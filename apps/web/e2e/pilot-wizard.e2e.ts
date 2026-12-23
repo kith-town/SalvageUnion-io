@@ -101,9 +101,9 @@ test('build a pilot from scratch, then edit to add a second ability', async ({ p
     timeout: 15_000
   })
   await openApp(page, '/')
-  // One sheet link on the roster, matched by href: this asserts a COUNT across
-  // all rows, so it must not depend on any single entity's name.
-  await expect(page.locator(sheetHref())).toHaveCount(1)
+  // One card on the roster: this asserts a COUNT across all of them, so it must
+  // not depend on any single entity's name.
+  await expect(page.locator('.su-pilot-cards > li')).toHaveCount(1)
 })
 
 test('every base class renders a selectable row', async ({ page }) => {

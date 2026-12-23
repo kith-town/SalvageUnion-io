@@ -32,13 +32,14 @@ const COVER = {
 
 const CROPPED = { height: 'auto', maxWidth: 'none', position: 'relative' } satisfies CSSProperties
 
+type OwnPicture = { photo: Photo | undefined; art: string | undefined }
+
 type PilotPicture = { photo: Photo | undefined; classRef: string | undefined }
 
-/** The pilot's own photo, else their class's art, skipping one that will not load. */
-function usePilotPicture({ photo, classRef }: PilotPicture) {
+/** Its own photo, else its default art, skipping one that will not load. */
+function useOwnPicture({ photo, art }: OwnPicture) {
   const [failed, setFailed] = useState<readonly string[]>([])
   const own = photo ? photoUrl(photo) : undefined
-  const art = classRef === undefined ? undefined : classArt(classRef)?.url
   const url = [own, art].find(it => it !== undefined && !failed.includes(it))
   if (url === undefined) return null
   // An uploaded file has no derivative; the CDN's art does.
@@ -51,12 +52,30 @@ function usePilotPicture({ photo, classRef }: PilotPicture) {
   }
 }
 
+const usePilotPicture = ({ photo, classRef }: PilotPicture) =>
+  useOwnPicture({ photo, art: classRef === undefined ? undefined : classArt(classRef)?.url })
+
 /** The picture filling its place from the top of the figure (a crew plate's); none draws nothing. */
 export function PilotPortrait(props: PilotPicture) {
   const picture = usePilotPicture(props)
   if (picture === null) return null
   return (
     <span className="su-pilot-portrait" aria-hidden="true">
+      <img src={picture.src} alt="" loading="lazy" decoding="async" onError={picture.onError} />
+    </span>
+  )
+}
+
+/** A Mech's picture on its pilot's card: its own photo, else its chassis's art. */
+export function MechPicture(props: OwnPicture) {
+  const picture = useOwnPicture(props)
+  if (picture === null) return null
+  return (
+    <span
+      className="su-pilot-card__art"
+      data-own={picture.url === props.art ? undefined : ''}
+      aria-hidden="true"
+    >
       <img src={picture.src} alt="" loading="lazy" decoding="async" onError={picture.onError} />
     </span>
   )

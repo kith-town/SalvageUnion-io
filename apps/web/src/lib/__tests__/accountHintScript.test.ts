@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { ACCOUNT_HINT_KEY, readAccountHint, STORED_SESSION_KEY } from '../accountHint'
 import { ACCOUNT_HINT_SCRIPT, ACCOUNT_NAME_PROPERTY } from '../accountHintScript'
-import { SIGNED_IN_ATTRIBUTE } from '../accountState'
+import { SESSION_ATTRIBUTE, SIGNED_IN_ATTRIBUTE } from '../accountState'
 
 const root = document.documentElement
 
@@ -20,6 +20,7 @@ afterEach(() => {
   localStorage.removeItem(STORED_SESSION_KEY)
   localStorage.removeItem(ACCOUNT_HINT_KEY)
   root.removeAttribute(SIGNED_IN_ATTRIBUTE)
+  root.removeAttribute(SESSION_ATTRIBUTE)
   root.style.removeProperty(ACCOUNT_NAME_PROPERTY)
 })
 
@@ -34,6 +35,13 @@ describe('the account hint, read before the first paint', () => {
     ['an account with no name', 's', '{"name":null,"avatarUrl":null}']
   ])('%s: it answers as readAccountHint does', (_case, session, hint) => {
     expect(drawn(session, hint).shown).toBe(readAccountHint(localStorage) !== null)
+  })
+
+  test('a stored session is marked, its account named yet or not', () => {
+    drawn(null, '{"name":"Ash","avatarUrl":null}')
+    expect(root.hasAttribute(SESSION_ATTRIBUTE)).toBe(false)
+    drawn('s', null)
+    expect(root.hasAttribute(SESSION_ATTRIBUTE)).toBe(true)
   })
 
   test('the name is a quoted CSS string, whatever it holds', () => {

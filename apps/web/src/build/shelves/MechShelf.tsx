@@ -71,7 +71,6 @@ export function MechShelf({
   mechs,
   readings,
   line,
-  action,
   empty,
   remove
 }: {
@@ -79,7 +78,6 @@ export function MechShelf({
   readings: ReadonlyMap<string, readonly UnitReading[]>
   /** What the page knows of a mech: its labels, its Game, its menu. */
   line: (mech: Mech) => MechLine
-  action?: ReactNode
   empty: string
   /** Select's `Delete N` (r6 E3): the Training Bay's Mechs, one notice for all. */
   remove?: ((mechs: Mech[]) => void) | undefined
@@ -170,7 +168,6 @@ export function MechShelf({
       title={buildShelvesCopy('mechs')}
       tone="mech"
       columns={MECH_COLUMNS}
-      action={action}
       empty={
         find.query.trim() ? buildShelvesCopy('noneFound', { query: find.query.trim() }) : empty
       }

@@ -115,6 +115,7 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
+  window.location.hash = ''
   // Process-global: a leaked signed-in state changes what later files exercise.
   resetSync()
 })
@@ -171,6 +172,7 @@ describe('Training Bay: everything you own', () => {
     await useUnits
       .getState()
       .adopt('crawler', crawlerFixture({ id: 'c-g2', name: 'Long Hauler', gameId: 'g2' }))
+    window.location.hash = '#shelf-crawlers'
     await renderHub()
 
     const crawlers = screen.getByRole('region', { name: 'Crawlers' })
@@ -193,6 +195,7 @@ describe('Training Bay: everything you own', () => {
         { appId: 'pat-tow-rig', body: { visibility: 'link', gameName: null, builtCount: 2 } }
       ]
     })
+    window.location.hash = '#shelf-patterns'
     await renderHub()
 
     const patterns = screen.getByRole('region', { name: 'Patterns' })

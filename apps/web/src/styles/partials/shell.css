@@ -460,6 +460,16 @@
 }
 
 /* ── The area rail: what the open area holds, a row under the Union bar ─── */
+:root {
+  --su-rail-h: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+}
+
+/* An area's landing page has tabs of its own for what the rail would list. */
+:root:has(.su-union-bar[data-landing='true']),
+:root[data-su-session]:has(.su-union-bar[data-landing='served']) {
+  --su-rail-h: 0rem; /* a length: margins sum it */
+}
+
 .su-union-bar__rail {
   display: none;
 }
@@ -475,6 +485,11 @@
     min-height: var(--size-compact);
     padding-inline: var(--space-16);
     position: relative;
+  }
+
+  :root .su-union-bar[data-landing='true'] .su-union-bar__rail[data-area],
+  :root[data-su-session] .su-union-bar[data-landing='served'] .su-union-bar__rail[data-area] {
+    display: none;
   }
 }
 

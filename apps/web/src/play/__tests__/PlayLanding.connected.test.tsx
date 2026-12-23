@@ -125,7 +125,7 @@ async function renderAs(status: SyncStatus) {
 
 const section = (name: string) => within(screen.getByRole('region', { name }))
 const card = (name: string) => {
-  const item = screen.getByRole('heading', { name: `${name} (Campaign)` }).closest('li')
+  const item = screen.getByRole('heading', { name }).closest<HTMLElement>('[role="article"]')
   if (!item) throw new Error(`no Campaign card for ${name}`)
   return within(item)
 }
@@ -164,7 +164,7 @@ describe('the Play landing', () => {
     expect(queryCalls()).toHaveLength(0)
   })
 
-  test('Your Campaigns: each a Compact opening its page, your role, and its doors: Mediate, then the seat’s', async () => {
+  test('Your Campaigns: each a card whose name opens its page, your role, and its doors: Mediate, then the seat’s', async () => {
     answerReads({
       'games.listMine': [TENACITY, WASTES],
       'downtime.state': IN_DOWNTIME,
@@ -172,7 +172,6 @@ describe('the Play landing', () => {
     })
     await renderAs('live')
     const tenacity = card('Tenacity')
-    // The whole Compact opens the Game's page in Play.
     expect(tenacity.getByRole('link', { name: 'Tenacity' }).getAttribute('href')).toBe(
       '/campaigns/land-g1'
     )
@@ -180,7 +179,7 @@ describe('the Play landing', () => {
     const play = tenacity.getByRole('link', { name: 'Open table as CASTLE in Tenacity' })
     expect(play.getAttribute('href')).toBe('/pilots/land-rook/play')
     expect(play.textContent).toBe('Open table')
-    expect(tenacity.getByText('Player')).toBeTruthy()
+    expect(tenacity.getByText('You play CASTLE.')).toBeTruthy()
     expect(tenacity.queryByRole('link', { name: /^Mediate/ })).toBeNull()
     // Presence, not a member count; Downtime as a chip with its step.
     expect(tenacity.queryByText('Members')).toBeNull()
@@ -188,7 +187,7 @@ describe('the Play landing', () => {
     expect(tenacity.getByText('Step 3')).toBeTruthy()
 
     const wastes = card('Wastes')
-    expect(wastes.getByText('Mediator')).toBeTruthy()
+    expect(wastes.getByText('You are the Mediator.')).toBeTruthy()
     const mediate = wastes.getByRole('link', { name: 'Mediate Wastes' })
     expect(mediate.getAttribute('href')).toBe('/campaigns/land-g2/mediate')
     expect(mediate.textContent).toBe('Mediate')
@@ -196,12 +195,6 @@ describe('the Play landing', () => {
     expect(
       wastes.getByRole('link', { name: 'Open table as Vane in Wastes' }).getAttribute('href')
     ).toBe('/pilots/land-vane/play')
-
-    // R56: a Game's name is kept whole: on a phone its doors are the body's
-    // first row rather than a cut name (the fit itself: chipFill.test.ts).
-    const heading = wastes.getByRole('heading', { name: 'Wastes (Campaign)' })
-    expect(heading.closest('[data-fill-whole]')).not.toBeNull()
-    expect(heading.className).toContain('su-entity-compact__title--whole')
   })
 
   // MD-03: "Join with a link" and "Mediator's Kit" in Play's sub-nav went to
@@ -378,7 +371,7 @@ describe('the Play landing', () => {
     const elsewhere = card('Elsewhere')
     expect(elsewhere.queryByText('Downtime')).toBeNull()
     expect(elsewhere.queryByText('Scene')).toBeNull()
-    // Its page is one tap away, and the only link on the Compact.
+    // Its page is one tap away, and the only link on the card.
     expect(elsewhere.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual([
       '/campaigns/land-g9'
     ])
@@ -389,7 +382,7 @@ describe('the Play landing', () => {
     await renderAs('live')
     expect(
       section('Your Campaigns').getByText(
-        'You’re in no Campaigns yet. Start one with + New Campaign, or join one with its invite link. Play works solo too: your Pilots are below.'
+        'You’re in no Campaigns yet. Start one with + New Campaign, or join one with its invite link. Play works solo too, from Your Pilots.'
       )
     ).toBeTruthy()
     const pilots = section('Your Pilots')
@@ -400,12 +393,12 @@ describe('the Play landing', () => {
     expect(wren.textContent).toBe('Play solo')
     expect(pilots.getByRole('link', { name: 'Play solo as Kestrel' })).toBeTruthy()
     // A pilot goes by its callsign, its line and its door alike (r8 F1).
-    const rook = pilots.getByRole('link', { name: 'CASTLE' }).closest('tr') as HTMLElement
+    const rook = pilots.getByRole('link', { name: 'CASTLE' }).closest('li') as HTMLElement
     expect(within(rook).getByRole('link', { name: 'Open table as CASTLE' }).textContent).toBe(
       'Open table'
     )
     // The mech a pilot flies rides its line.
-    const row = pilots.getByRole('link', { name: 'Wren' }).closest('tr') as HTMLElement
+    const row = pilots.getByRole('link', { name: 'Wren' }).closest('li') as HTMLElement
     expect(within(row).getByRole('link', { name: 'Scrapper' })).toBeTruthy()
   })
 
@@ -492,6 +485,7 @@ describe('the Play landing', () => {
 
   // r8 C8 (LG8-19): the Kit is a Mediator's.
   test('the Mediator’s Kit shows to whoever runs a table; a plain player reads one line', async () => {
+    window.location.hash = '#mediators-kit'
     answerReads({ 'games.listMine': [TENACITY], ...QUIET })
     await renderAs('live')
     expect(screen.getByText(/start a Campaign as its Mediator/)).toBeTruthy()
@@ -503,6 +497,7 @@ describe('the Play landing', () => {
     await renderAs('live')
     expect(screen.queryByText(/start a Campaign as its Mediator/)).toBeNull()
     expect(screen.getByRole('button', { name: '+ New encounter' })).toBeTruthy()
+    window.location.hash = ''
   })
 
   test('a Campaign’s channel is a chip on its card; there is no Discord section', async () => {
@@ -529,7 +524,7 @@ describe('the Play landing', () => {
     expect(screen.queryByRole('region', { name: 'Discord' })).toBeNull()
   })
 
-  test('the crew are Minis with their chips: a boarded pilot is its mech, else the pilot', async () => {
+  test('the crew are pictures: each pilot by name with the Mech they fly, then their crawler', async () => {
     answerReads({
       'games.listMine': [TENACITY],
       'downtime.state': IN_DOWNTIME,
@@ -602,28 +597,16 @@ describe('the Play landing', () => {
       }
     })
     await renderAs('live')
-    const tenacity = screen.getByRole('heading', { name: 'Tenacity (Campaign)' }).closest('li')
-    const minis = [...(tenacity?.querySelectorAll('[data-entity-linked] > *') ?? [])].map(
-      mini => mini.textContent ?? ''
+    const tenacity = card('Tenacity')
+    // Your own first, each with the Mech they fly, their name opening their sheet.
+    const crew = tenacity.getAllByRole('listitem')
+    expect(crew.map(line => line.textContent)).toEqual(['RookSpectrum', 'VesperThresher'])
+    expect(tenacity.getByRole('link', { name: 'Rook' }).getAttribute('href')).toBe('/pilots/a-p1')
+    expect(tenacity.getByRole('link', { name: 'Vesper' }).getAttribute('href')).toBe('/pilots/a-p2')
+    // The crawler they live on is a line under them.
+    expect(tenacity.getByRole('link', { name: 'Big Sal' }).getAttribute('href')).toBe(
+      '/crawlers/a-c1'
     )
-    // The crawler first; Rook is aboard, so the Mini is the mech's (its stats)
-    // still named Rook, with a MECH chip for Spectrum; Vesper is on foot, so the
-    // Mini is Vesper's with a MECH chip. Never both halves of a pair.
-    expect(minis).toHaveLength(3)
-    expect(minis[0]).toContain('Big Sal')
-    expect(minis[1]).toContain('Spectrum')
-    expect(minis[1]).toContain('Rook')
-    expect(minis[1]).toContain('SP')
-    expect(minis[2]).toContain('Vesper')
-    expect(minis[2]).toContain('Thresher')
-    expect(minis[2]).toContain('HP')
-    // Each opens its sheet in Build.
-    const hrefs = [...(tenacity?.querySelectorAll('[data-entity-linked] a') ?? [])].map(a =>
-      a.getAttribute('href')
-    )
-    // A pair opens its pilot's sheet, aboard or on foot.
-    expect(hrefs).toContain('/pilots/a-p1')
-    expect(hrefs).toContain('/pilots/a-p2')
   })
 
   test('Your Campaigns: how many are here now, from the Campaign’s room', async () => {
@@ -689,6 +672,8 @@ describe('the Play landing', () => {
     expect(screen.queryByRole('button', { name: '+ New Campaign' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Join with a link' })).toBeNull()
     expect(queryCalls()).toHaveLength(0)
+    // Nor does the Kit say its Mediator has nothing in it.
+    expect(screen.getByText('The Mediator’s Kit opens once the connection returns.')).toBeTruthy()
   })
 })
 

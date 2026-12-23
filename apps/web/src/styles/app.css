@@ -15,6 +15,7 @@
 @import './build/screens.css';
 @import './build/controls.css';
 /* The live and public sheet. */
+@import './build/plates.css';
 @import './build/split.css';
 @import './build/sheet.css';
 /* The sheet dashboard's grammar. */

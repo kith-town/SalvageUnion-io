@@ -4,9 +4,8 @@
  * something to play. Play runs a pilot solo or at a table (ADR-066); a Game is
  * needed for neither this strip nor the door.
  *
- * It is the Training Bay's own Ledger (`ShelfLedger`) with a Play door a line:
- * the pilot by callsign (`pilotLabel`), then under it their Class, the mech
- * they fly and the Game they are in: it stands in the hub's side half. Nothing here makes or keeps a unit (ADR-052
+ * A line a pilot, by callsign (`pilotLabel`), then under it their Class, the
+ * mech they fly and the Game they are in: a box in the hub's side half. Nothing here makes or keeps a unit (ADR-052
  * §3): each name opens its sheet in Build, and bare, the strip says Play works
  * solo and offers the way to build one.
  */
@@ -14,10 +13,9 @@
 import { cockpitPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { Fragment } from 'react'
-import { ShelfLedger, ShelfLink } from '../build/shelves/ShelfLedger'
+import { PlayDoor, ShelfLink } from '../build/shelves/ShelfLedger'
 import type { LinkedUnit } from '../components/index'
 import { Button, InlineRef, Pending } from '../components/index'
-import { PilotFace } from '../components/shared/PilotFace'
 import { useHydrateEntities, useOwnUnits, useSoftLinkList } from '../lib/entities'
 import type { ShelfGame } from '../lib/shelves/shelfItems'
 import { crewLinked, gameRelation, pilotFact } from '../lib/shelves/shelfItems'
@@ -66,7 +64,14 @@ export function PilotsAwaited() {
   return null
 }
 
-export function YourPilots({ games }: { games: readonly ShelfGame[] | undefined }) {
+export function YourPilots({
+  games,
+  besideCampaigns
+}: {
+  games: readonly ShelfGame[] | undefined
+  /** Your Campaigns are the open tab: a live session's one Join is on its card there. */
+  besideCampaigns: boolean
+}) {
   const loaded = useHydrateEntities(READS)
   const { canWrite } = useSync()
   const pilots = useOwnUnits('pilot')
@@ -75,48 +80,46 @@ export function YourPilots({ games }: { games: readonly ShelfGame[] | undefined 
   const mechNames = new Map(mechs.map(m => [m.id, m.name]))
 
   return (
-    <ShelfLedger
-      id="play-pilots"
-      title={playCopy('yourPilots')}
-      tone="pilot"
-      columns={[]}
-      action={
-        canWrite ? (
-          <Button href="/pilots/new" variant="default" size="compact">
-            {playCopy('newPilot')}
-          </Button>
-        ) : undefined
-      }
-      empty={
-        loaded ? (
-          <>
-            {playCopy('noPilotsPlayWorksSolo')}{' '}
-            <InlineRef href="/starter">{playCopy('openTheStarterSet')}</InlineRef>
-          </>
-        ) : (
-          <Pending as="span" label={playCopy('yourPilots')} />
-        )
-      }
-      rows={pilots.map(p => ({
-        id: p.id,
-        name: pilotLabel(p),
-        href: `/pilots/${p.id}`,
-        face: <PilotFace photo={p.photo} classRef={p.classRef} />,
-        cells: [],
-        // The side half has no room for columns: what they are and fly stands under their name.
-        under: (
-          <PilotLine
-            fact={pilotFact(p)}
-            mech={crewLinked({ kind: 'pilot', id: p.id, softLinks, names: mechNames })}
-            game={gameRelation(p, games ? [...games] : undefined)}
-          />
-        ),
-        menu: [],
-        play: cockpitPath(p.id),
-        playGameId: p.gameId ?? null,
-        // While its Game's session is live, the Game's card above has the one Join (r6 C4).
-        playYieldsWhileLive: true
-      }))}
-    />
+    <section id="play-pilots" aria-label={playCopy('yourPilots')} className="su-side-box">
+      <h2 className="su-side-box__title">{playCopy('yourPilots')}</h2>
+      {pilots.length > 0 ? (
+        <ul className="su-side-rows">
+          {pilots.map(p => (
+            <li key={p.id}>
+              <span>
+                <span className="su-side-rows__name">
+                  <InlineRef href={`/pilots/${p.id}`}>{pilotLabel(p)}</InlineRef>
+                </span>
+                {/* What they are and fly, and the Game they are in. */}
+                <PilotLine
+                  fact={pilotFact(p)}
+                  mech={crewLinked({ kind: 'pilot', id: p.id, softLinks, names: mechNames })}
+                  game={gameRelation(p, games ? [...games] : undefined)}
+                />
+              </span>
+              {/* While its Game's session is live, the Game's own card has the one Join (r6 C4). */}
+              <PlayDoor
+                href={cockpitPath(p.id)}
+                name={pilotLabel(p)}
+                gameId={p.gameId ?? null}
+                yields={besideCampaigns}
+              />
+            </li>
+          ))}
+        </ul>
+      ) : loaded ? (
+        <p className="su-side-box__line">
+          {playCopy('noPilotsPlayWorksSolo')}{' '}
+          <InlineRef href="/starter">{playCopy('openTheStarterSet')}</InlineRef>
+        </p>
+      ) : (
+        <Pending as="span" label={playCopy('yourPilots')} />
+      )}
+      {canWrite && (
+        <Button href="/pilots/new" variant="default" size="compact">
+          {playCopy('newPilot')}
+        </Button>
+      )}
+    </section>
   )
 }

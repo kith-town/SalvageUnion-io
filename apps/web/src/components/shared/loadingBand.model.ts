@@ -47,11 +47,11 @@ export const LOADING_BANDS = [
   ['^/p/npc/', { tone: 'adversary', acts: false, split: true }],
   ['^/encounters/add/?$', { tone: 'adversary', acts: false, split: true }],
   ['^/encounters/', { tone: 'denizen', acts: true, split: true }],
-  // The hub has Join and New Campaign; a Campaign's own acts are for its Mediator alone.
-  ['^/campaigns/?$', { tone: 'play', acts: true, split: true }],
-  ['^/campaigns/', { tone: 'play', acts: false, split: true }],
-  // Backups, and the crew's copy.
-  ['^/(?:starter/?)?$', { tone: 'build', acts: true, split: true }]
+  // The hub's New and Join stand in its side; a Campaign's own acts are for its Mediator alone.
+  ['^/campaigns(?:/|$)', { tone: 'play', acts: false, split: true }],
+  // The Training Bay's stand in its side too; the Starter Set has the crew's copy.
+  ['^/$', { tone: 'build', acts: false, split: true }],
+  ['^/starter/?$', { tone: 'build', acts: true, split: true }]
 ] as const satisfies readonly (readonly [pattern: string, band: Band | null])[]
 
 /** A band of the list's: the tones alone keep the page's types to the bands there are. */

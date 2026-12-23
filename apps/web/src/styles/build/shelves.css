@@ -55,3 +55,114 @@
     display: none;
   }
 }
+
+/* ── The Training Bay's pilots, a card each (`PilotCards`) ── */
+.su-pilot-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-pilot-card.su-pilot-card {
+  align-items: stretch;
+  display: grid;
+  gap: 0;
+}
+
+.su-pilot-card__pilot,
+.su-pilot-card__mech {
+  display: flex;
+  min-width: 0;
+}
+
+.su-pilot-card__pilot > .su-pilot-portrait {
+  flex-basis: 6.5rem;
+}
+
+.su-pilot-card__facts {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+  padding: var(--space-12);
+}
+
+.su-pilot-card__line {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.su-pilot-card__name {
+  font-family: var(--font-cond);
+  font-size: var(--text-lede);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.su-pilot-card__doors {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-block-start: auto;
+  padding-block-start: var(--space-4);
+}
+
+.su-pilot-card__mech {
+  border-block-start: var(--bw-hairline) solid var(--color-ink-20);
+}
+
+.su-pilot-card__mech > .su-crew-slot {
+  flex: 1 1 auto;
+  margin: var(--space-12);
+}
+
+/* The chassis prints on its own colour, which never turns with the look. */
+.su-pilot-card__art {
+  align-items: center;
+  background-color: var(--color-mech);
+  display: flex;
+  flex: 0 0 6.5rem;
+  isolation: isolate;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.su-pilot-card__art > img {
+  mix-blend-mode: multiply;
+  width: 100%;
+}
+
+/* A player's own photo keeps its colours, and fills its place. */
+.su-pilot-card__art[data-own] > img {
+  block-size: 100%;
+  mix-blend-mode: normal;
+  object-fit: cover;
+}
+
+@media (width >= 40rem) {
+  .su-pilot-card.su-pilot-card {
+    grid-template-columns: /* design-tokens-ignore(item-grid): a pilot and their Mech, a layout */
+      minmax(0, 6fr)
+      minmax(0, 5fr);
+  }
+
+  .su-pilot-card__pilot + .su-pilot-card__mech {
+    border-block-start: 0;
+    border-inline-start: var(--bw-hairline) solid var(--color-ink-20);
+  }
+}
+
+@media (width >= 80rem) {
+  .su-pilot-card__pilot > .su-pilot-portrait {
+    flex-basis: 9rem;
+  }
+}

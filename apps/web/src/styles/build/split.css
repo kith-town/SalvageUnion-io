@@ -340,6 +340,125 @@
   display: contents;
 }
 
+/* A landing page's boxes on the colour, cream, over its tabs on a phone (`BaySide`). */
+.su-side-boxes {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.su-side-box {
+  background-color: var(--color-wk-bg);
+  border-radius: var(--space-8);
+  color: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12);
+}
+
+.su-side-box__over,
+.su-side-box__line {
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  margin: 0;
+}
+
+.su-side-box__name,
+.su-side-box__title {
+  font-family: var(--font-cond);
+  font-size: var(--text-title, var(--text-lede));
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.su-side-box .su-btn {
+  inline-size: 100%;
+}
+
+.su-side-box__acts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* Over the tabs on a phone they stand in one row, so the page is near. */
+@media not (width >= 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit stacks the halves */
+  .su-side-box__acts {
+    flex-flow: row wrap;
+  }
+
+  .su-side-box .su-side-box__acts .su-btn {
+    flex: 1 1 auto;
+    font-size: var(--text-body);
+    inline-size: auto;
+    padding-inline: var(--space-8);
+  }
+}
+
+/* With no connection there is nothing to start: no box round nothing. */
+.su-side-box:has(> .su-side-box__acts:empty) {
+  display: none;
+}
+
+.su-side-boxes__quiet > .su-btn {
+  inline-size: 100%;
+}
+
+.su-side-boxes > .su-shelves-band__status {
+  flex: none;
+}
+
+.su-side-boxes > .su-shelves-band__status:empty {
+  margin-block-start: calc(-1 * var(--space-12));
+}
+
+/* Lines in a box: a name over what it is, its door at the end. */
+.su-side-rows {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-side-rows > li {
+  align-items: center;
+  border-block-start: var(--bw-hairline) solid var(--color-ink-20);
+  display: flex;
+  font-size: var(--text-caption);
+  gap: var(--space-8);
+  justify-content: space-between;
+  line-height: 1.4;
+  padding-block: var(--space-8);
+}
+
+/* A long word gives way to the door at the line's end. */
+.su-side-rows > li > :first-child {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+.su-side-rows__name {
+  display: block;
+  font-size: var(--text-lede);
+  font-weight: var(--font-weight-bold);
+}
+
+.su-side-box .su-side-rows .su-btn {
+  flex: none;
+  inline-size: auto;
+}
+
+/* The quote is the wide side's, at its foot. */
+:is(.su-side-boxes, .su-split-page__boxes) > .su-tagline {
+  display: none;
+}
+
 /* A section on the colour is a cream box, its title plain words at its head. */
 .su-split-page__side .su-slab-section {
   background-color: var(--color-wk-bg);
@@ -378,6 +497,14 @@
   .su-split-page__acts {
     justify-content: flex-end;
     padding-inline-start: 0;
+  }
+
+  .su-split-page__side :is(.su-side-boxes, .su-split-page__boxes) > .su-tagline.su-tagline {
+    align-items: flex-start;
+    color: var(--on-tone-band);
+    display: flex;
+    margin-block-start: var(--space-24);
+    text-align: start;
   }
 
   .su-split-page__frame:has(> [slot='rail']) > .su-split-page__page {
@@ -440,8 +567,8 @@
 @media (width >= 64rem) {
   /* The colour runs up behind the area rail. */
   .su-split-page__frame {
-    --su-split-hatch-top: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-    margin-block-start: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-    padding-block-start: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+    --su-split-hatch-top: var(--su-rail-h);
+    margin-block-start: calc(-1 * var(--su-rail-h));
+    padding-block-start: var(--su-rail-h);
   }
 }

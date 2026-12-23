@@ -55,6 +55,7 @@ export function renderUnionBar(
       createElement(SkipLink),
       createElement(UnionBar, {
         product: mode,
+        landing: true,
         search: slot('search', holds.search),
         actions: slot('actions', holds.actions),
         mobile: slot('mobile', holds.mobile)

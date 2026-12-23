@@ -118,6 +118,8 @@ type AppBarProps = {
   /** Mobile cluster (search trigger + hamburger drawer), shown below `lg`. */
   mobile?: ReactNode
   breadcrumbs?: BreadcrumbItem[]
+  /** An area's landing page, whose own tabs stand in for the area rail (`isLanding`). */
+  landing?: boolean
 }
 
 // Its ground and ink are `.su-union-bar`'s `--su-bar-*` properties. No rule under
@@ -161,7 +163,8 @@ export function AppBar({
   breadcrumbs,
   noCurrent = false,
   howToCurrent,
-  railCurrent
+  railCurrent,
+  landing = false
 }: AppBarProps) {
   const hasCrumbs = breadcrumbs !== undefined && breadcrumbs.length > 0
 
@@ -190,6 +193,7 @@ export function AppBar({
         // app's shell is marked for its route; the app moves it as it routes.
         data-mode={product}
         style={viewTransitionName ? { ...BAR, viewTransitionName } : BAR}
+        data-landing={landing ? 'served' : undefined}
       >
         {/* Both grains are served; the ground's shows (`.su-union-bar__grain`). */}
         <span className="su-union-bar__grain su-union-bar__grain--paper">

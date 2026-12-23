@@ -1,25 +1,23 @@
 /**
  * The Play hub's Your Games (ADR-052 §4) — pure, so `PlayLanding` only lays
- * them out. A Game is a contentful Compact (ruleset §1.9): the whole Compact
- * opens the Game's page in Play; its chips are your role, how many are here,
- * the Downtime state and its Discord channel; its body is the crew as
- * header-only Minis; its doors are the ways into play: the group session
- * (Start group session, then Mediate) and Play <pilot>.
+ * them out. A Game is a card (`CampaignCard`): its chips say how many are here,
+ * the Downtime state and its Discord channel; its body is the crew's pictures;
+ * its doors are the ways into play: the group session (Start group session,
+ * then Mediate) and Play <pilot>.
  */
 
 import { cockpitPath, mediatePath, sheetPath } from 'game-domain/entityKinds'
-import { parseCrawlerTechLevel } from 'salvageunion-reference/rules'
-import type { LinkedUnit } from '../components/entity/LinkedUnits'
-import type { PairSide } from '../lib/units/crewPair'
-import { crewPair, gauge, pool } from '../lib/units/crewPair'
-import { techLevelReading, VITAL } from '../lib/units/readings'
+import type { Photo } from 'game-domain/schemas/photo'
+import { PhotoSchema } from 'game-domain/schemas/photo'
+import { pool, VITAL } from '../lib/units/readings'
+import type { UnitReading } from '../lib/units/unitModel'
 import { playCopy } from '../messages/play'
 import { pilotMechs } from './games/crewMechs.model'
 import { gamePrepPath } from './games/prep/gamePrep.model'
 import { sessionDoor, sessionDoorAs } from './sessionDoor.model'
 import type { CrewVitals } from './useGameFeed'
 
-/** A label-first chip on a Game's Compact: `Mediator`, `3 here`, `DOWNTIME | Step 4`. */
+/** A label-first chip on a Game's Compact: `3 here`, `DOWNTIME | Step 4`. */
 export type HubChip = { key: string; label: string; value?: string }
 
 /**
@@ -29,13 +27,12 @@ export type HubChip = { key: string; label: string; value?: string }
 export type GameDoor = { label: string; href: string; ariaLabel: string; start?: true }
 
 /**
- * A Game's chips, in order: your role in it, Session live while a group
+ * A Game's chips, in order: Session live while a group
  * session runs, how many are here now (only when
  * anyone is), the Downtime state while it runs (its step, 1-based, once it
  * has one), and the Discord channel its rolls post to, once one is bound.
  */
 export function gameChips(args: {
-  mediator: boolean
   /** A group session is running (`session.state`). */
   live?: boolean
   here: number
@@ -49,9 +46,8 @@ export function gameChips(args: {
   /** The next plan (`sessionPlans`); null or absent with none. */
   next?: string | null
 }): HubChip[] {
-  const { mediator, live = false, here, downtime, channel, pending = 0, played, next } = args
+  const { live = false, here, downtime, channel, pending = 0, played, next } = args
   return [
-    { key: 'role', label: mediator ? 'Mediator' : 'Player' },
     ...(live ? [{ key: 'session', label: playCopy('sessionLive') }] : []),
     ...(here > 0 ? [{ key: 'here', label: `${here} here` }] : []),
     ...(downtime?.running
@@ -132,155 +128,99 @@ export function gameDoors(
   ]
 }
 
-type ListedRow = { _id: string; appId: string | null; body: unknown }
+type CrewPilot = Pick<
+  CrewVitals['pilots'][number],
+  | '_id'
+  | 'linkId'
+  | 'appId'
+  | 'ownerId'
+  | 'name'
+  | 'currentHP'
+  | 'maxHP'
+  | 'currentAP'
+  | 'maxAP'
+  | 'boarded'
+  | 'mechId'
+>
+type CrewMech = Pick<
+  CrewVitals['mechs'][number],
+  '_id' | 'linkId' | 'ownerId' | 'name' | 'currentSP' | 'maxSP'
+>
 
-/** What a Game's card reads: its crawlers (`useGameListing`) and its crew (`crew.vitals`). */
+/** What a Campaign's card reads: its crew's vitals (`crew.vitals`) and their records (`useGameListing`). */
 export type CrewSources = {
-  crawlers: readonly ListedRow[]
-  primaryCrawlerId: string | null
-  pilots: readonly Pick<
-    CrewVitals['pilots'][number],
-    | '_id'
-    | 'linkId'
-    | 'appId'
-    | 'ownerId'
-    | 'name'
-    | 'currentHP'
-    | 'maxHP'
-    | 'currentAP'
-    | 'maxAP'
-    | 'boarded'
-    | 'mechId'
-  >[]
-  mechs: readonly Pick<
-    CrewVitals['mechs'][number],
-    | '_id'
-    | 'linkId'
-    | 'appId'
-    | 'ownerId'
-    | 'name'
-    | 'currentSP'
-    | 'maxSP'
-    | 'currentEP'
-    | 'maxEP'
-    | 'currentHeat'
-    | 'maxHeat'
-    | 'techLevel'
-  >[]
+  rows: readonly { _id: string; body: unknown }[]
+  pilots: readonly CrewPilot[]
+  mechs: readonly CrewMech[]
 }
 
-const bodyText = (body: unknown, key: string): string | null => {
+const bodyText = (body: unknown, key: string): string | undefined => {
   const value = (body as Record<string, unknown> | null)?.[key]
-  return typeof value === 'string' && value !== '' ? value : null
+  return typeof value === 'string' && value !== '' ? value : undefined
 }
 
-/** One line of a Game's crew: whose it is, and whether a pilot leads it (aboard or on foot). */
-export type CrewEntry = { ownerId: string | null; pilot: boolean; unit: LinkedUnit }
-
-/**
- * The pilots and mechs of a Game as linked Minis with their chips, each pilot
- * paired with its mech (`crewPair`: the mech while the pilot is aboard, else
- * the pilot), then the mechs no pilot is assigned; each with whose it is, so
- * a member's card can list its own.
- */
-export function pairedCrew(sources: Pick<CrewSources, 'pilots' | 'mechs'>): CrewEntry[] {
-  const mechs = new Map(sources.mechs.map(m => [m.linkId ?? m._id, m]))
-  const mechSide = (m: CrewSources['mechs'][number]): PairSide => ({
-    id: m._id,
-    name: m.name,
-    href: sheetPath('mech', m.linkId ?? m.appId ?? m._id),
-    readings: [
-      ...techLevelReading(m.techLevel),
-      ...pool(VITAL.sp, m.currentSP, m.maxSP),
-      ...pool(VITAL.ep, m.currentEP, m.maxEP),
-      ...gauge(VITAL.heat, m.currentHeat, m.maxHeat)
-    ]
-  })
-  const out: CrewEntry[] = []
-  const placed = new Set<string>()
-  // A Mech is listed once, under one Pilot (r8 C5, `pilotMechs`).
-  const listed = pilotMechs(
-    sources.pilots.map(p => ({
-      id: p._id,
-      ownerId: p.ownerId,
-      boarded: p.boarded,
-      mechId: p.mechId
-    })),
-    id => mechs.get(id)?.ownerId
-  )
-  for (const p of sources.pilots) {
-    const mechId = listed.get(p._id) ?? null
-    const mech = mechId === null ? undefined : mechs.get(mechId)
-    if (mech !== undefined && mechId !== null) placed.add(mechId)
-    out.push({
-      ownerId: p.ownerId,
-      pilot: true,
-      unit: crewPair({
-        pilot: {
-          id: p._id,
-          name: p.name,
-          href: sheetPath('pilot', p.linkId ?? p.appId ?? p._id),
-          readings: [
-            ...pool(VITAL.hp, p.currentHP, p.maxHP),
-            ...pool(VITAL.ap, p.currentAP, p.maxAP)
-          ]
-        },
-        mech: mech === undefined ? null : mechSide(mech),
-        boarded: p.boarded
-      })
-    })
-  }
-  for (const [id, m] of mechs) {
-    if (placed.has(id)) continue
-    const side = mechSide(m)
-    out.push({
-      ownerId: m.ownerId,
-      pilot: false,
-      unit: { key: `mech:${m._id}`, kind: 'mech', ...side }
-    })
-  }
-  return out
+/** A pilot on a Campaign's card: their picture, and the Mech they fly by name. */
+export type CrewPortrait = {
+  id: string
+  name: string
+  href: string
+  mech: string | undefined
+  photo: Photo | undefined
+  classRef: string | undefined
+  /** What says they, or the Mech they are aboard, are Down (`UnitDown`). */
+  readings: UnitReading[]
 }
 
 /**
- * A Game's crew on its card, read-only, each a header-only Mini with its
- * chips that opens its sheet in Build (Play lists the crew, Build keeps it):
- * the viewer's own pilots first, each marked Yours (r7 C11), then the crawler
- * (the primary first), then everyone else's pilots and mechs (`pairedCrew`).
- * Spares nobody holds (a template's unassigned pregens) are the Mediator's to
- * hand out, so a plain player's card leaves them out (r8 C8, LG8-19).
+ * A Campaign's pilots on its card, the viewer's own first. Spares nobody holds
+ * (a template's unassigned pregens) are the Mediator's to hand out, so a plain
+ * player's card leaves them out (r8 C8, LG8-19). A Mech is listed once, under
+ * one Pilot (r8 C5, `pilotMechs`).
  */
-export function gameCrew(
-  sources: CrewSources,
+export function crewPortraits(
+  { rows, pilots, mechs }: CrewSources,
   viewerId: string | null = null,
   /** The viewer runs this table: its unassigned spares are listed. */
   runsTable = true
-): LinkedUnit[] {
-  const crawlers = [...sources.crawlers].sort(
-    (a, b) =>
-      Number(b._id === sources.primaryCrawlerId) - Number(a._id === sources.primaryCrawlerId)
+): CrewPortrait[] {
+  const mechOf = new Map(mechs.map(m => [m.linkId ?? m._id, m]))
+  const listed = pilotMechs(
+    pilots.map(p => ({ id: p._id, ownerId: p.ownerId, boarded: p.boarded, mechId: p.mechId })),
+    id => mechOf.get(id)?.ownerId
   )
-  const crew = pairedCrew(sources).filter(p => runsTable || p.ownerId !== null)
-  const isMine = (p: CrewEntry) => viewerId !== null && p.pilot && p.ownerId === viewerId
-  const mine = crew.filter(isMine).map(
-    ({ unit }): LinkedUnit => ({
-      ...unit,
-      relations: [...(unit.relations ?? []), { key: 'yours', name: playCopy('yours') }]
+  const mine = (p: CrewPilot) => viewerId !== null && p.ownerId === viewerId
+  return pilots
+    .filter(p => runsTable || p.ownerId !== null)
+    .toSorted((a, b) => Number(mine(b)) - Number(mine(a)))
+    .map(p => {
+      const id = p.linkId ?? p.appId ?? p._id
+      const body = rows.find(row => row._id === id || row._id === p._id)?.body
+      const mech = mechOf.get(listed.get(p._id) ?? '')
+      return {
+        id: p._id,
+        name: p.name,
+        href: sheetPath('pilot', id),
+        mech: mech?.name,
+        photo: PhotoSchema.safeParse((body as { photo?: unknown } | undefined)?.photo).data,
+        classRef: bodyText(body, 'classRef'),
+        readings: [
+          ...pool(VITAL.hp, p.currentHP, p.maxHP),
+          ...(p.boarded && mech ? pool(VITAL.sp, mech.currentSP, mech.maxSP) : [])
+        ]
+      }
     })
-  )
-  return [
-    ...mine,
-    ...crawlers.map(
-      (c): LinkedUnit => ({
-        key: `crawler:${c._id}`,
-        kind: 'crawler',
-        name: bodyText(c.body, 'name') ?? 'Crawler',
-        href: sheetPath('crawler', c.appId ?? bodyText(c.body, 'id') ?? c._id),
-        readings: techLevelReading(
-          parseCrawlerTechLevel((c.body as Record<string, unknown> | null)?.techLevel)
-        )
-      })
-    ),
-    ...crew.filter(p => !isMine(p)).map(p => p.unit)
-  ]
+}
+
+/** The crawler a Campaign's crew lives on: its primary one, else its first; null with none. */
+export function homeCrawler(sources: {
+  crawlers: readonly { _id: string; appId: string | null; body: unknown }[]
+  primaryCrawlerId: string | null
+}): { name: string; href: string } | null {
+  const crawler =
+    sources.crawlers.find(c => c._id === sources.primaryCrawlerId) ?? sources.crawlers[0]
+  if (!crawler) return null
+  return {
+    name: bodyText(crawler.body, 'name') ?? 'Crawler',
+    href: sheetPath('crawler', crawler.appId ?? bodyText(crawler.body, 'id') ?? crawler._id)
+  }
 }

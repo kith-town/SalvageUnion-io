@@ -6,7 +6,7 @@
  * It needs no Playwright test runner (no `expect`), so the tools run it too.
  * Every path is a browser path; `openApp` puts the app's base in front.
  */
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { APP_BASE, appPath } from 'game-domain/appAddress'
 
 /**
@@ -92,6 +92,18 @@ export function sheetLink(page: Page, name: string, kind = '') {
     .locator(`${href}[aria-label="${name}"]`)
     .or(page.locator(href, { hasText: name }))
     .first()
+}
+
+/**
+ * Open the Training Bay's tab that lists `line` (`sheetLink`), where another
+ * one is open: every tab's list is drawn, the others hidden (`PartTabs`).
+ */
+export async function showItsPart(page: Page, line: Locator, timeout = 15_000): Promise<void> {
+  await line.waitFor({ state: 'attached', timeout })
+  const part = await line.evaluate(
+    link => link.closest('.su-part[hidden]')?.querySelector('[id]')?.id ?? null
+  )
+  if (part) await page.locator(`.su-part-tabs a[href$="#${part}"]`).click()
 }
 
 /**

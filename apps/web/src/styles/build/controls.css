@@ -30,27 +30,3 @@ select.su-container-select {
 .su-move-to-container__select:disabled {
   opacity: 50%;
 }
-
-/* A Game on the Play hub (`PlayLanding`): its crew one Mini a line, each
-   filling the card's width (N4). */
-.su-hub-game .su-entity-linked {
-  display: grid;
-  flex: 1 1 100%;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-/* A Game's doors (Start session, Mediate, Prep, Play) are the Mediator's and
-   the player's way in from a phone: there each is a full touch target, not a
-   24px chip (r5 B13). */
-@media (pointer: coarse) {
-  .su-hub-game [data-role-door].su-btn {
-    min-height: var(--size-full);
-  }
-}
-
-/* A crew line is a link to its sheet, a line under the Game's doors: it
-   stands WCAG 2.2's 24px target (2.5.8). */
-.su-hub-game .su-entity-linked > a.su-entity-mini {
-  align-content: center;
-  min-block-size: var(--space-24);
-}

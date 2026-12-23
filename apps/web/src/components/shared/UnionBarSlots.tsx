@@ -3,7 +3,7 @@ import { useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { inAppRoute, markUnionBar, unionHere, useBarModeStore } from '../../lib/barLinks'
+import { inAppRoute, isLanding, markUnionBar, unionHere, useBarModeStore } from '../../lib/barLinks'
 import type { UnionSlot } from '../../shell/unionSlots'
 import { SLOT_HOLD_ATTRIBUTE, slotSelector, UNION_SLOTS } from '../../shell/unionSlots'
 import { UnionDrawer } from '../unionBar/UnionDrawer'
@@ -33,6 +33,8 @@ import { SiteLink } from './AppLink'
 type UnionBarSlotsProps = {
   /** The current route, to mark its tab current. */
   pathname: string
+  /** Signed out, a landing page is a front door with no tabs of its own: the area rail stays. */
+  frontDoor?: boolean
   /** Desktop search trigger, before the account control. */
   search?: ReactNode
   /** Phone search icon button, beside the hamburger below `lg`. */
@@ -68,6 +70,7 @@ function useSlots(): Partial<Record<UnionSlot, Element>> {
 
 export function UnionBarSlots({
   pathname,
+  frontDoor = false,
   search,
   mobileSearch,
   actions,
@@ -101,10 +104,11 @@ export function UnionBarSlots({
   // A page may say its own tab (a pilot in a Game is under Games, `useBarMode`).
   const held = useBarModeStore(s => s.mode)
   const mode = held ?? unionHere(pathname)
+  const landing = isLanding(pathname) && !frontDoor
   useLayoutEffect(() => {
     const bar = document.querySelector('.su-union-bar')
-    if (bar) markUnionBar(bar, mode)
-  }, [mode])
+    if (bar) markUnionBar(bar, mode, landing)
+  }, [mode, landing])
 
   const mobile = (
     <>

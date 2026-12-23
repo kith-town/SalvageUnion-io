@@ -24,6 +24,22 @@ export function unionHere(path: string): UnionMode {
   return PLAY_ROOTS.some(root => path === root || path.startsWith(`${root}/`)) ? 'play' : 'build'
 }
 
+/**
+ * An area's landing page, whose own tabs name what the area rail would (its
+ * shelves, the Mediator's Kit): the bar draws no rail over it.
+ */
+export function isLanding(path: string): boolean {
+  return path === '/' || path === '/campaigns' || path === '/campaigns/'
+}
+
+/**
+ * The bar's mark on a landing page (`isLanding`), which hides its rail. Signed
+ * out the same address is a front door with no tabs, and the rail stays: the
+ * shell is one HTML for everybody, so it says `served`, which counts only in a
+ * browser with a session stored; the app says `true` once it knows.
+ */
+export const LANDING_ATTRIBUTE = 'data-landing'
+
 /** The routes under the Games tab. */
 const PLAY_ROOTS = ['/campaigns', '/npcs', '/encounters'] as const
 
@@ -49,8 +65,10 @@ export function useBarMode(mode: UnionMode | null): void {
  * shell, moved as the app routes. The bar wears the mode (`data-mode`, its
  * colour) and its tab is current.
  */
-export function markUnionBar(bar: Element, mode: UnionMode): void {
+export function markUnionBar(bar: Element, mode: UnionMode, landing = false): void {
   bar.setAttribute('data-mode', mode)
+  if (landing) bar.setAttribute(LANDING_ATTRIBUTE, 'true')
+  else bar.removeAttribute(LANDING_ATTRIBUTE)
   for (const tab of bar.querySelectorAll<HTMLElement>('.su-union-bar__tab[data-tool]')) {
     if (tab.dataset.tool === mode) tab.setAttribute('aria-current', 'true')
     else tab.removeAttribute('aria-current')

@@ -459,8 +459,8 @@
 /* The band starts under the header's row, behind the rail (2.75rem). */
 @media (width >= 64rem) {
   .su-chapter-band:not([role='dialog'] *) {
-    margin-top: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-    padding-top: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+    margin-top: calc(-1 * var(--su-rail-h));
+    padding-top: var(--su-rail-h);
   }
 
   /* An app page's scroll sentinel (1px, pulled back by its own -1px margin)
@@ -468,9 +468,10 @@
      so the band takes the sentinel's pixel too. */
   div:not([class]) + .su-chapter-band:not([role='dialog'] *) {
     margin-top: calc(
-      -2.75rem -
+      -1 *
+      var(--su-rail-h) -
       1px
-    ); /* design-tokens-ignore(raw-spacing): the rail's height and the sentinel */
+    ); /* design-tokens-ignore(raw-spacing): the sentinel */
   }
 }
 

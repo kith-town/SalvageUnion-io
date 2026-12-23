@@ -96,7 +96,7 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
   )
 
   // The NPC is still in the Mediator's Kit, on Campaigns.
-  await openApp(page, '/campaigns/')
+  await openApp(page, '/campaigns/#mediators-kit')
   await expect(
     page
       .getByRole('region', { name: 'Mediator’s Kit' })

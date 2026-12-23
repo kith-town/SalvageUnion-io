@@ -132,7 +132,7 @@ export function BackupMenu({ canImport, onResult }: BackupMenuProps) {
     <>
       <HeaderMenu
         variant="button"
-        size="compact"
+        size="full"
         trigger={buildExportCopy('backupsMenu')}
         label={buildExportCopy('backups')}
         disabled={busy}

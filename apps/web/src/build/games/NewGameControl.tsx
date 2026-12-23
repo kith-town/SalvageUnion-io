@@ -274,7 +274,13 @@ function ConnectedNewGameDialog({
  * `stay` the new Game does not open: whoever asked (Move to a Game… with no
  * Game to move to, r4 E15) lists it and carries on.
  */
-export function NewGameControl({ stay = false }: { stay?: boolean }) {
+export function NewGameControl({
+  stay = false,
+  size = 'compact'
+}: {
+  stay?: boolean
+  size?: 'compact' | 'full'
+}) {
   const { status } = useSync()
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<KithTable | null>(null)
@@ -290,7 +296,7 @@ export function NewGameControl({ stay = false }: { stay?: boolean }) {
       <Button
         ref={opener}
         variant="default"
-        size="compact"
+        size={size}
         aria-busy={link.pending}
         onClick={link.ask}
       >

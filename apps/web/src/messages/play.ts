@@ -395,7 +395,6 @@ export const playCopy = messages({
   nPending: '{n} pending',
   lastPlayed: 'Last played',
   nextPlan: 'Next',
-  yours: 'Yours',
   startGroupSession: 'Start session',
   // A Downtime step waiting, off the Play screen (r6 C5).
   downtimeHasBegunIn: 'Downtime has begun · {game}',
@@ -411,7 +410,7 @@ export const playCopy = messages({
   prep: 'Prep',
   prepOf: 'Prep for {game}',
   noGamesYet:
-    'You’re in no Campaigns yet. Start one with + New Campaign, or join one with its invite link. Play works solo too: your Pilots are below.',
+    'You’re in no Campaigns yet. Start one with + New Campaign, or join one with its invite link. Play works solo too, from Your Pilots.',
   yourPilots: 'Your Pilots',
   newPilot: '+ New Pilot',
   noPilotsPlayWorksSolo:
@@ -591,6 +590,11 @@ export const playCopy = messages({
   isResolving: '{pilot} is resolving {name}',
   mechDestroyed: 'Mech destroyed',
   inAMech: 'In a Mech',
+  hubLede: 'Your crew, your crawler and the whole table on live sheets.',
+  youAreTheMediator: 'You are the Mediator.',
+  youPlay: 'You play {names}.',
+  youHaveNoPilotHere: 'You have no Pilot here yet.',
+  livesOn: 'Home is',
   onFootMechParked: 'On foot · {mech} parked',
   rollDidNotReachDiscord: 'The roll did not reach Discord.'
 })

@@ -5,11 +5,17 @@
  */
 import type { EntityKind } from 'game-domain/entityKinds'
 
-/** The line of the unit just made: the table row its name's link stands in. */
+/**
+ * The line of the unit just made: the table row its name's link stands in, or a
+ * pilot's card. The page's side may link to it too, outside any list.
+ */
 function rowOf(type: EntityKind, id: string): Element | null {
   const path = ['', `${type}s`, id].join('/')
   for (const link of document.getElementsByTagName('a'))
-    if (link.getAttribute('href')?.endsWith(path)) return link.closest('tr')
+    if (link.getAttribute('href')?.endsWith(path)) {
+      const row = link.closest(type === 'pilot' ? '.su-pilot-cards > li' : 'tr')
+      if (row) return row
+    }
   return null
 }
 

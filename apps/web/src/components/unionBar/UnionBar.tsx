@@ -36,6 +36,8 @@ type UnionBarProps = {
   howToCurrent?: 'page' | 'true'
   /** The rail link the open page sits under (`AppBar`'s `railCurrent`). */
   railCurrent?: { href: string; page: boolean }
+  /** The app's front doors (`AppBar`'s `landing`). */
+  landing?: boolean
 }
 
 export function UnionBar({
@@ -46,11 +48,13 @@ export function UnionBar({
   breadcrumbs,
   noCurrent,
   howToCurrent,
-  railCurrent
+  railCurrent,
+  landing
 }: UnionBarProps) {
   return (
     <AppBar
       product={product}
+      landing={landing}
       // One origin (ADR-048): the reference is the site's root, the app
       // under its base. Every link in the bar is a site path; the logo is the
       // site's root, the marketing home.
