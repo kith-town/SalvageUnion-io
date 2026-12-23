@@ -267,6 +267,7 @@ export { Mention } from './entity/forms/Mention'
 export type {
   LedgerColumn,
   LedgerGroup,
+  LedgerOpenProps,
   LedgerRow,
   LedgerSelect,
   LedgerSort

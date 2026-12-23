@@ -258,18 +258,11 @@ describe('Pilot hero — readOnly identity', () => {
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull()
   })
 
-  test('the class is the band’s stamp alone, not a field under it', () => {
+  test('the class is said once, in the side half under the name', () => {
     const pilot = makePilot()
     renderHero(pilot, undefined, true)
-    const band = must(
-      screen.getByRole('heading', { level: 1 }).closest<HTMLElement>('.su-chapter-band')
-    )
     const className = must(pilotStamp(pilot.classRef)).name
-    expect(within(band).getByText(className)).toBeTruthy()
-    expect(screen.getAllByText(className)).toHaveLength(1)
-    // `CLASS | Engineer` is the band's chip; there is no Class field under it.
-    const outsideBand = (el: HTMLElement) => el.closest('.su-chapter-band') === null
-    expect(screen.queryAllByText('Class').filter(outsideBand)).toHaveLength(0)
+    expect(screen.getByText(className).closest('.su-sheet-who')).not.toBeNull()
   })
 
   test('a callsign that differs from the name still prints', () => {
@@ -298,10 +291,10 @@ describe('Pilot hero — readOnly identity', () => {
     expect(screen.getByRole('button', { name: 'Change Class' })).toBeTruthy()
   })
 
-  test('one control changes the class, on the band ahead of the sheet (R57)', () => {
+  test('one control changes the class, beside the class in the side half (R57)', () => {
     renderHero(makePilot())
     const [change, ...others] = screen.getAllByRole('button', { name: /change class/i })
     expect(others).toHaveLength(0)
-    expect(must(change).closest('.su-chapter-band')).not.toBeNull()
+    expect(must(change).closest('.su-sheet-who__marks')).not.toBeNull()
   })
 })

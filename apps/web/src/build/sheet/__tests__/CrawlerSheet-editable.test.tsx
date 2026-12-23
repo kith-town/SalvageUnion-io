@@ -28,6 +28,7 @@ import { makeSingleUnitStore } from '../../../components/__tests__/mockEntitySto
 import { must } from '../../../components/__tests__/must'
 import { LIVE_SHEET_MANUAL, LIVE_SHEET_TXN } from '../../../replica/provenance'
 import { CrawlerSheet } from '../CrawlerSheet'
+import { onTab } from './sheetTabs'
 
 // ---------------------------------------------------------------------------
 // SalvageUnionReference.CrawlerBays.all patch (so bays resolve in the sheet)
@@ -107,7 +108,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
     restore?.()
   })
 
-  test('Repair shows only on the damaged bay, on its row', async () => {
+  test('Repair shows only on the damaged bay, on its card', async () => {
     restore = await patchCrawlerBays()
     render(<CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler)} />)
 
@@ -115,7 +116,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
     const repairs = screen.getAllByRole('button', { name: 'Repair' })
     expect(repairs.length).toBe(1)
     expect((repairs[0] as HTMLButtonElement).disabled).toBe(false)
-    expect(repairs[0]?.closest('tr')?.textContent).toContain('Command Bay')
+    expect(repairs[0]?.closest('.su-rule-card')?.textContent).toContain('Command Bay')
   })
 
   test('Repair decrements 5 Scrap from the crawler-TL bucket (spilling higher) and flips the bay Intact', async () => {
@@ -353,7 +354,12 @@ describe('CrawlerSheet — Scrap Pool steppers', () => {
   test('incrementing a tech-level bucket patches crawler.scrapPool', async () => {
     restore = await patchCrawlerBays()
     const update = mock(async () => fakeCrawler)
-    render(<CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler, { update })} />)
+    render(
+      onTab(
+        'cargo',
+        <CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler, { update })} />
+      )
+    )
 
     // fakeCrawler.scrapPool = { tl2: 3, tl3: 4 } → step T2 up to 4. The pool
     // reads as counts until Adjust opens its steppers; each TL box labels its
@@ -415,7 +421,12 @@ describe('CrawlerSheet — breaking a stowed part down', () => {
   test('Scrap sends a part’s Salvage Value into its Tech Level bucket; a sealed lot has no Scrap', async () => {
     restore = await patchCrawlerBays()
     const transfer = mock(async () => [])
-    render(<CrawlerSheet crawler={withPart} store={makeStubStore(withPart, { transfer })} />)
+    render(
+      onTab(
+        'cargo',
+        <CrawlerSheet crawler={withPart} store={makeStubStore(withPart, { transfer })} />
+      )
+    )
 
     expect(screen.queryByRole('button', { name: 'Scrap Sealed Crate' })).toBeNull()
     await act(async () => {
@@ -447,7 +458,12 @@ describe('CrawlerSheet — Bio-Salvage and Nanites, expansion bays', () => {
   test('a resource stepper patches its bucket beside the Tech buckets', async () => {
     restore = await patchCrawlerBays()
     const update = mock(async () => fakeCrawler)
-    render(<CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler, { update })} />)
+    render(
+      onTab(
+        'cargo',
+        <CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler, { update })} />
+      )
+    )
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Adjust Scrap' }))
     })

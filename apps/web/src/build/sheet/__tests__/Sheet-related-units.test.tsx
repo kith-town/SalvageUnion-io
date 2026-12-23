@@ -6,7 +6,7 @@
  * companion linking to its own page.
  */
 
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { render, within } from '@testing-library/react'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
@@ -20,6 +20,7 @@ import { must } from '../../../components/__tests__/must'
 import { mechPartnerSeeds, pilotPartnerSeeds, syncPartners } from '../../../lib/rules/partnerGrants'
 import { Sheet } from '../Sheet'
 import { SheetModeContext } from '../sheetMode.model'
+import { atTab } from './sheetTabs'
 
 beforeEach(hydrateStores)
 
@@ -60,6 +61,10 @@ function readSheet(kind: 'pilot' | 'mech' | 'crawler', id: string, readOnly = fa
   expect(section).toBeTruthy()
   return section as HTMLElement
 }
+
+// The units it is assigned to are a page of the sheet.
+beforeEach(() => atTab('related'))
+afterEach(() => atTab(''))
 
 describe('R70: Related units in Read', () => {
   test('a pilot with nothing linked draws a place per slot, and its companion', () => {

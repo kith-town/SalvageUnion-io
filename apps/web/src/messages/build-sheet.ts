@@ -269,9 +269,7 @@ export const buildSheetCopy = messages({
   chooseChassis: 'Choose chassis',
   noChassisYet: 'No chassis yet',
   chassisAbility: 'Chassis ability',
-  chassisAbilities: 'Chassis abilities',
   typeAbility: 'Type ability',
-  weaponsAbove: 'Weapons, above',
   scrapCost: 'Scrap cost: {parts}',
   scrapCostPart: '{scrap} at Tech {tl}',
   more: 'More',
@@ -491,7 +489,6 @@ export const buildSheetCopy = messages({
   // The sheet dashboard's words.
   whatHas: 'What {name} has',
   stored: 'Stored',
-  bayRules: 'Bay rules',
   ifDamaged: 'When damaged',
   markDamaged: 'Mark damaged',
   markIntact: 'Mark Intact',

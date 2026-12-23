@@ -1,0 +1,534 @@
+/*
+ * A unit's sheet in the shared split view (kithtown's `st-sheet halves`,
+ * `LiveSheet`), drawn as the book prints its own: the band's colour runs on down
+ * a side half, the name on it, everything marked on it in cream boxes, and the
+ * open page beside it is white paper. On a phone, or where the sheet has little
+ * room (`stacked`: Play's pane), the halves stack and the tabs stand between
+ * them. Paper is not split. `sheet.css` imports it, after the sheet's own rules.
+ */
+
+@media screen {
+  .su-kit-sheet[halves] {
+    --st-side: calc(var(--su-page-gutter-inline) + 20rem + var(--space-28));
+    --st-side-padding: var(--space-8) var(--su-page-gutter-inline) var(--space-20);
+    /* What stands in a box is on cream, whichever look is on. */
+    --st-side-ground: var(--color-wk-bg);
+    --st-side-raised: var(--color-surface);
+    --st-side-sunken: var(--color-desk);
+    --st-side-line: var(--color-ink-20);
+    --st-side-line-strong: var(--color-ink-40);
+    --st-side-ink: var(--color-ink);
+    --st-side-ink-muted: var(--color-ink-2);
+    --st-side-ink-subtle: var(--color-wk-muted);
+    --st-side-focus: var(--color-ink);
+    --st-side-brand: var(--color-ink);
+    --st-side-on-brand: var(--color-surface);
+    --st-side-accent: var(--color-ink);
+    --st-side-danger: var(--color-bad-ink);
+    --st-side-on-danger: var(--color-paper);
+    --st-side-success: var(--color-status-ok);
+    --st-side-warning: var(--color-status-warn);
+    --st-side-scheme: inherit;
+    --st-side-top: var(--space-16);
+  }
+
+  /* One paint: the header and the side half under it, up behind the area rail. */
+  .su-kit-sheet[halves]::part(sheet) {
+    background-color: var(--tone-band);
+    background-image: var(--su-grain-ink);
+    background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
+  }
+
+  .su-kit-sheet[halves]::part(side) {
+    background: none;
+    margin-block-start: 0;
+  }
+
+  .su-kit-sheet[halves]::part(stats) {
+    display: block;
+  }
+
+  .su-kit-sheet[halves]::part(light) {
+    background-color: var(--color-surface);
+    padding-inline: 0;
+  }
+
+  .su-kit-sheet[halves]::part(head) {
+    padding-block-end: 0;
+  }
+
+  .su-kit-sheet[halves]::part(pages),
+  .su-kit-sheet[halves]::part(actions) {
+    margin-block-start: 0;
+  }
+
+  /* The name on the colour, with no cut-out: the band paints nothing here. */
+  .su-kit-sheet[halves] > .su-sheet-head > .su-chapter-band.su-chapter-band {
+    background-color: transparent;
+    clip-path: none;
+    margin-top: 0;
+    overflow: visible;
+    padding-top: 0;
+  }
+
+  .su-kit-sheet[halves]
+    .su-chapter-band[data-on-band]
+    .su-chapter-band__title.su-chapter-band__title {
+    background: none;
+    border: 0;
+    line-height: 1;
+    overflow-wrap: anywhere;
+    padding: var(--space-12) 0 var(--space-8);
+    text-wrap: balance;
+  }
+
+  .su-kit-sheet[halves]
+    .su-chapter-band[data-on-band]
+    .su-chapter-band__title.su-chapter-band__title::before {
+    content: none;
+  }
+
+  /* A pilot's long real name wraps in the side half, as the callsign does. */
+  .su-kit-sheet[halves] .su-title-aka {
+    white-space: normal;
+  }
+
+  /* The switch at the header's far end; on a phone on the name's own column. */
+  .su-kit-sheet[halves] > .su-sheet-switch {
+    padding: 0 var(--su-page-gutter-inline) var(--space-8);
+  }
+
+  /* ── The side half ── */
+  .su-kit-sheet[halves] .su-sheet-stats__strip {
+    padding-inline: 0;
+  }
+
+  .su-kit-sheet[halves] .su-dash-top {
+    margin-inline: 0;
+  }
+
+  .su-kit-sheet[halves] .su-mast.su-mast {
+    background: none;
+    border: 0;
+    display: grid;
+    gap: var(--space-8) var(--space-16);
+    grid-template-columns: /* design-tokens-ignore(item-grid): the art beside who it is, a layout */
+      auto
+      minmax(0, 1fr);
+    padding-inline: 0;
+  }
+
+  .su-kit-sheet[halves] :is(.su-mast__board, .su-mast__aside) {
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+  }
+
+  .su-kit-sheet[halves] .su-mast__art:not(:empty) {
+    display: block;
+    inline-size: 7rem;
+    padding-block: var(--space-8);
+  }
+
+  /* On the colour: a small label over what it is, each a link where it leads. */
+  .su-kit-sheet[halves] .su-mast__who {
+    --su-ref-line: currentcolor;
+    align-content: center;
+    color: var(--on-tone-band);
+    display: grid;
+    gap: var(--space-8);
+    grid-column: 2;
+    min-width: 0;
+    padding-block: var(--space-8);
+  }
+
+  .su-kit-sheet[halves] .su-mast__who:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .su-sheet-who {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: 0;
+  }
+
+  .su-sheet-who__fact > dt {
+    font-family: var(--font-cond);
+    font-size: var(--text-chip);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+  }
+
+  .su-sheet-who__fact > dd {
+    font-size: var(--text-lede);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.3;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .su-sheet-who__fact .su-inline-ref.su-inline-ref {
+    border-color: currentcolor;
+    color: inherit;
+  }
+
+  /* The boxes. */
+  .su-kit-sheet[halves] .su-mast :is(.su-strip__vitals, .su-strip__cells) {
+    border: 0;
+    gap: var(--space-8);
+  }
+
+  .su-kit-sheet[halves]
+    .su-mast.su-mast
+    :is(.su-strip__cell.su-strip__cell, .su-mast__words, .su-strip__foot) {
+    background-color: var(--color-wk-bg);
+    border: 0;
+    border-radius: var(--space-8);
+    padding: var(--space-12) var(--space-12);
+  }
+
+  .su-kit-sheet[halves] .su-strip__cell--note {
+    grid-column: 1 / -1;
+  }
+
+  /* A line's once-a-Downtime Use stands beside its label. */
+  .su-kit-sheet[halves] .su-strip__cell--note:not([data-wide]) .su-strip__acts {
+    flex-basis: auto;
+  }
+
+  /* A figure's buttons do not fit beside its label here: they stand under its
+     number, not between the two. */
+  .su-kit-sheet[halves] .su-strip__cell--figure > .su-strip__label:has(> .su-strip__acts) {
+    display: contents;
+  }
+
+  .su-kit-sheet[halves] .su-strip__cell--figure > .su-strip__label > .su-strip__acts {
+    margin-block-start: var(--space-4);
+    order: 1;
+  }
+
+  /* Its steppers stand clear of the number, so its digits need no reserve. */
+  .su-kit-sheet[halves] .su-strip__vitals .su-strip__num > b {
+    min-inline-size: 0;
+    text-align: start;
+  }
+
+  .su-kit-sheet[halves] .su-strip__vitals .su-vital-max__why {
+    background-color: transparent;
+  }
+
+  /* ── The tabs over the page, the open one its paper ── */
+  .su-kit-sheet[halves] .su-sheet-tabs {
+    background: none;
+    border-block-end: 0;
+    overflow-x: auto;
+    padding-block-start: var(--space-8);
+    scrollbar-width: none;
+  }
+
+  .su-kit-sheet[halves] .su-sheet-tabs .su-sheet-tab {
+    background-color: color-mix(in srgb, var(--color-surface) 82%, var(--tone-band));
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .su-kit-sheet[halves] .su-sheet-tabs .su-sheet-tab[aria-current] {
+    background-color: var(--color-surface);
+  }
+
+  .su-kit-sheet[halves] .su-sheet-tabs .su-sheet-tab[aria-current]::after {
+    content: none;
+  }
+
+  /* ── Side by side ── */
+  /* The kit's st-sheet sets its halves side by side here. */
+  @media (width >= 60rem) {
+    /* design-tokens-ignore(raw-breakpoint): where the kit's st-sheet sets its halves side by side */
+    .su-kit-sheet[halves]:not([stacked]) {
+      --st-side-padding: var(--space-8) var(--space-28) var(--space-32) var(--su-page-gutter-inline);
+    }
+
+    .su-kit-sheet[halves]:not([stacked])::part(pages) {
+      padding-inline-start: 0;
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-sheet-tabs {
+      padding-inline: var(--space-28) 0;
+    }
+
+    .su-kit-sheet[halves]:not([stacked])::part(actions) {
+      padding-inline-start: var(--space-16);
+    }
+
+    .su-kit-sheet[halves]:not([stacked])
+      > .su-sheet-head
+      .su-chapter-band__row.su-chapter-band__row {
+      padding-inline: var(--su-page-gutter-inline) var(--space-28);
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-sheet-live-body {
+      padding-inline: var(--space-28) var(--su-page-gutter-inline);
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-sheet-bar {
+      padding-inline-start: var(--space-28);
+    }
+
+    /* A vital a row, its numeral at the chapter size beside its − | +. */
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals.su-strip__vitals {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__label small {
+      display: revert;
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__read {
+      align-items: flex-end;
+      flex-direction: row;
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__num > b {
+      font-size: var(--text-chapter);
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__num > i {
+      font-size: var(--text-title);
+    }
+
+    /* The side half is narrow but the window is not: a pilot's About stands
+       on it, cut short, where a phone leaves it to Story. */
+    .su-kit-sheet[halves]:not([stacked])
+      .su-mast__aside:has(> .su-mast__about--on-story:only-child) {
+      display: flex;
+    }
+
+    /* The figure you type into keeps the small dots a smaller one wears. */
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-numeral-field__button {
+      text-decoration-thickness: var(--bw-pill);
+      text-underline-offset: var(--space-4);
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__stepper {
+      align-self: auto;
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-mast.su-mast .su-strip__acts .su-btn {
+      height: var(--size-compact);
+    }
+
+    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__stepper > button {
+      flex: none;
+      height: var(--size-compact);
+    }
+  }
+
+  /* Play's pane is shorter than most side halves, and its Units column holds the
+     live numbers: there it scrolls with its page, so all of it can be reached. */
+  .su-play-sheet .su-kit-sheet[halves]::part(stats) {
+    position: static;
+  }
+
+  @media (width >= 64rem) {
+    .su-kit-sheet[halves]::part(sheet) {
+      margin-block-start: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+      padding-block-start: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+    }
+
+    /* Play's pane has no rail over it; nor has a sheet under a banner. */
+    .su-play-sheet .su-kit-sheet[halves]::part(sheet),
+    .su-sheet-lead + .su-kit-sheet[halves]::part(sheet) {
+      margin-block-start: 0;
+      padding-block-start: 0;
+    }
+  }
+}
+
+/* ── A section of what it has, each a card with its rules (`RuleCards`) ── */
+/* Its cards wear the colour, so its head is plain words over them. */
+.su-rule-cards > .su-rule-head.su-slab-section__head {
+  --su-head-on: var(--color-ink);
+  --su-strip: transparent;
+  align-items: baseline;
+  background: none;
+  clip-path: none;
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-inline: 0;
+  row-gap: var(--space-4);
+}
+
+.su-rule-cards > .su-rule-head.su-slab-section__head > * {
+  align-self: baseline;
+}
+
+.su-rule-cards > .su-rule-head.su-slab-section__head > .su-rule-head__label {
+  font-size: var(--text-title);
+  padding-inline: 0;
+}
+
+.su-rule-cards > .su-rule-head.su-slab-section__head > .su-rule-head__label::before {
+  content: none;
+}
+
+.su-rule-cards__list {
+  column-gap: var(--space-20);
+  columns: 22rem 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-rule-cards__list > li {
+  break-inside: avoid;
+  padding-block-end: var(--space-16);
+}
+
+.su-rule-card {
+  background-color: var(--color-surface);
+  border: var(--bw-hairline) solid var(--su-kind, var(--color-ink-40));
+  border-block-start-width: var(--space-6);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-14);
+}
+
+.su-rule-card__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.su-rule-card__name {
+  font-family: var(--font-body);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0;
+  line-height: 1.25;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-transform: none;
+}
+
+.su-rule-card__meta {
+  color: var(--color-ink-75);
+  font-size: var(--text-caption);
+}
+
+/* The rules' own line says it on a card. */
+.su-rule-card .su-open__phone-only {
+  display: none;
+}
+
+.su-rule-card__stamp,
+.su-rule-card__end,
+.su-rule-card__controls {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-8);
+}
+
+.su-rule-card__end {
+  margin-inline-start: auto;
+}
+
+/* As tall as the button it stands beside, a cost's plate too (§4.7). */
+.su-rule-card__figure {
+  align-items: center;
+  align-self: stretch;
+  display: inline-flex;
+  font-family: var(--font-cond);
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1;
+}
+
+.su-rule-card__end .su-cost {
+  min-block-size: var(--size-compact);
+}
+
+.su-rule-card__figure > small {
+  font-size: var(--text-chip);
+  margin-inline-end: var(--space-4);
+}
+
+.su-rule-card__foot {
+  align-items: center;
+  color: var(--color-ink-75);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--text-caption);
+  gap: var(--space-6) var(--space-14);
+}
+
+.su-rule-card__foot b {
+  color: var(--color-ink);
+}
+
+.su-rule-card__controls {
+  flex-basis: 100%;
+}
+
+.su-rule-card[data-dim] :is(.su-rule-card__name, .su-row-rules) {
+  opacity: 0.6;
+}
+
+/* ── A unit's sheet on its way (`SheetSkeleton`): the header's colour, the side
+   half's boxes and the page, where the sheet draws them ── */
+.su-sheet-skeleton__split > .su-sheet-skeleton__band {
+  background-color: transparent;
+}
+
+.su-sheet-skeleton__split .su-chapter-band[data-band-grain] {
+  background-color: var(--su-strip);
+  background-image: var(--su-strip-grain);
+  background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
+}
+
+.su-sheet-skeleton__side {
+  background-color: var(--su-kind, var(--color-stamp));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--su-page-gutter-inline) var(--space-20);
+}
+
+.su-sheet-skeleton__box {
+  background-color: var(--color-wk-bg);
+  border-radius: var(--space-8);
+  height: 7.5rem;
+}
+
+.su-sheet-skeleton__split .su-sheet-skeleton__body {
+  align-content: flex-start;
+  background-color: var(--color-surface);
+}
+
+/* The kit's st-sheet sets its halves side by side here. */
+@media (width >= 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit's st-sheet sets its halves side by side */
+  .su-sheet-skeleton__halves {
+    display: grid;
+    grid-template-columns: /* design-tokens-ignore(item-grid): the two halves, a layout */
+      calc(var(--su-page-gutter-inline) + 20rem + var(--space-28))
+      minmax(0, 1fr);
+    min-height: 70vh;
+  }
+
+  .su-sheet-skeleton__side {
+    padding-inline-end: var(--space-28);
+  }
+
+  .su-sheet-skeleton__split .su-sheet-skeleton__body {
+    padding-inline-start: var(--space-28);
+  }
+}

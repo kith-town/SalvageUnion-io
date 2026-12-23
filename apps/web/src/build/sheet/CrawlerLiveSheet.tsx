@@ -38,6 +38,8 @@ import { LiveSheet } from './LiveSheet'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
 import { SHEET_VITALS } from './sheetVitals.model'
 
+const CRAWLER_PAGES = ['sheet', 'cargo', 'related', 'story', 'log'] as const
+
 type CrawlerLiveSheetProps = SheetViewCommonProps & {
   crawler: Crawler
   /**
@@ -192,7 +194,7 @@ export function CrawlerLiveSheet({
     <>
       <LiveSheet
         variant="crawler"
-        pages
+        pages={CRAWLER_PAGES}
         name={crawler.name}
         strip={strip}
         segments={segments}

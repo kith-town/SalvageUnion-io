@@ -159,13 +159,9 @@ export function itemRows(
         )
       ],
       dim: condition === 'destroyed',
-      detail: entity ? (
-        <>
-          {/* An Intact item keeps its line clean: it is marked from its open row. */}
-          {condition === 'intact' && step}
-          <RowRules entity={entity} />
-        </>
-      ) : undefined
+      // An Intact item keeps its line clean: it is marked from its rules.
+      mark: condition === 'intact' && step ? step : undefined,
+      detail: entity ? <RowRules entity={entity} /> : undefined
     }
   })
 }

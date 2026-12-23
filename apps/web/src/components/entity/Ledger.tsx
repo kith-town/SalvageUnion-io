@@ -1,14 +1,12 @@
 // The LEDGER (docs/design-system: L1 to L9), the one table a list of entities
 // to compare or pick from is. `open` renders its open form (`LedgerOpen`): a
-// section's grouped rows that open in place, unframed. Otherwise it is ONE block: the Compact's frame in the list's band colour,
-// one column-head strip on the band carrying the column labels as stamps, then
-// a Mini-height line per entity: its name (the link and Peek, a `Mention`), an
-// optional stamp (TL, Starting), and its values in fixed columns, in the stat
-// order (ruleset 2.6). Rows band paper and cream as the roll table's do. Its
-// cut-outs are the app's own: the list's title on the Compact head's paper tab
-// (`.su-entity-compact__notch` + `__title`), notched into the head strip's
-// foot, and its sources on the card foot's cut-out (`EntityCardIdentityFooter`
-// on the band, `--su-foot-ground`). Styles: `styles/partials/ledger.css`.
+// section's grouped rows that open in place, unframed. Otherwise it is ONE
+// block: the Compact's frame in the list's band colour, one column-head strip
+// on the band, then a Mini-height line per entity: its name (the link and Peek,
+// a `Mention`), an optional stamp (TL, Starting), and its values in fixed
+// columns, in the stat order (ruleset 2.6). Its cut-outs are the app's own: the
+// list's title on the Compact head's paper tab, and its sources on the card
+// foot's (`EntityCardIdentityFooter`). Styles: `styles/partials/ledger.css`.
 import type { CSSProperties, ElementType, MouseEvent, ReactNode } from 'react'
 import { Fragment, useContext, useId } from 'react'
 import type { EntityRef } from 'salvageunion-reference'
@@ -93,6 +91,8 @@ export type LedgerRow = {
   trailing?: ReactNode
   /** The line under the name: the pick's marks (`CHOSEN | Energy`, R60), what it does. */
   under?: ReactNode
+  /** Open form: a control its opened rules start with (an Intact item's condition). */
+  mark?: ReactNode
   /** Open form: greyed, an ability not taken or a destroyed item. */
   dim?: boolean
   /**

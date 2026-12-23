@@ -36,7 +36,7 @@ import { FOCUS_RING } from './interaction'
 import { NumeralField } from './NumeralField'
 import { RuleBreakMark } from './RuleBreakMark'
 import { StatMeaningContext } from './statMeaning'
-import { useStripSlot } from './stripSlot'
+import { StripWho, useStripSlot } from './stripSlot'
 import { VitalMax } from './VitalMax'
 import type { PhoneVital } from './vitalControl'
 import { meterColumns, useVitalControl } from './vitalControl'
@@ -314,8 +314,9 @@ export function StripRow({
  *   board  the live vitals, numerals at the chapter rung over chunky segments;
  *          under them, in their columns, the figures and short lines; then any
  *          row at the board's width, and the marks a player must see.
- *   aside  what is reached for in play: a mech's weapons and chassis ability,
- *          a crawler's weapons and type ability, a pilot's About.
+ *   who    what it is built as, beside the art, on a Live Sheet (`StripWho`).
+ *   aside  what it does by nature: a mech's chassis abilities, a crawler's type
+ *          ability; a pilot's About.
  */
 export function Strip({
   label,
@@ -340,12 +341,14 @@ export function Strip({
 }) {
   // On a Live Sheet the strip is the shared layout's stats row (`LiveSheet`).
   const slot = useStripSlot()
+  const who = useContext(StripWho)
   const columns: CSSVarStyle = { '--su-cols': Math.max(1, vitals.length) }
   const strip = (
     <div className="su-dash-top" data-print-keep="">
       {/* biome-ignore lint/a11y/useSemanticElements: a labelled group, not a landmark */}
       <div role="group" aria-label={label} className="su-mast" data-aside={aside ? '' : undefined}>
         {art && <div className="su-mast__art">{art}</div>}
+        {who && <div className="su-mast__who">{who}</div>}
         <div className="su-mast__board" style={columns as CSSProperties}>
           {vitals.length > 0 && (
             <div className="su-strip__vitals">

@@ -31,6 +31,7 @@ import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { CrawlerSheet } from '../CrawlerSheet'
+import { ruleCard } from './sheetTabs'
 
 /** Open every crew lead's Details: in Edit a crew lead starts collapsed, its fields behind it. */
 function openCrewDetails() {
@@ -127,16 +128,6 @@ function makeStubStore(crawler: Crawler, spies?: Partial<Spies>) {
 // Crew identity (name, title, detail)
 // ---------------------------------------------------------------------------
 
-/** Read's crew manifest: a bay's line, by the bay's name. */
-function bayLine(name: string): HTMLElement {
-  const line = screen
-    .getAllByRole('rowheader')
-    .find(cell => cell.textContent?.startsWith(name))
-    ?.closest<HTMLElement>('tr')
-  if (!line) throw new Error(`no ${name} line`)
-  return line
-}
-
 describe('CrawlerSheet — crew lead identity (CrewLeadMini)', () => {
   let restore: () => void
   afterEach(() => {
@@ -148,9 +139,9 @@ describe('CrawlerSheet — crew lead identity (CrewLeadMini)', () => {
     render(<CrawlerSheet crawler={baseCrawler} store={makeStubStore(baseCrawler)} readOnly />)
     expandCards()
 
-    // Read is the crew manifest: the bay's line names its lead, their post
+    // Read is the crew manifest: the bay's card names its lead, their post
     // in the book's words, and their HP.
-    const line = bayLine('Command Bay')
+    const line = ruleCard('Command Bay')
     expect(line.textContent).toContain('Dax Orsund')
     expect(line.textContent).toContain('Princeps')
     expect(line.textContent).toContain('4/4')
@@ -285,8 +276,8 @@ describe('CrawlerSheet — crew HP editing (CrewLeadMini)', () => {
     expandCards()
     expect(screen.queryByRole('button', { name: 'Decrease HP' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Increase HP' })).toBeNull()
-    // The bay's line names the crew lead.
-    expect(bayLine('Command Bay').textContent).toContain('Dax Orsund')
+    // The bay's card names the crew lead.
+    expect(ruleCard('Command Bay').textContent).toContain('Dax Orsund')
   })
 
   test('Edit puts the fields and the HP gauge in the Mini body', async () => {
@@ -520,8 +511,8 @@ describe('CrawlerSheet — crew readOnly', () => {
     )
     expandCards()
 
-    // Read names the crew on the bay's line, the tracked values under it opened.
-    expect(bayLine('Command Bay').textContent).toContain('Dax Orsund')
+    // Read names the crew on the bay's card, the tracked values under it opened.
+    expect(ruleCard('Command Bay').textContent).toContain('Dax Orsund')
     const inset = screen.getByLabelText('Command Bay crew lead')
     expect(within(inset).getByText('A stern veteran.')).toBeTruthy()
     expect(within(inset).getByText('Hates synths')).toBeTruthy()

@@ -32,6 +32,8 @@ import {
 } from '../../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { closeRooms, serve } from '../../../replica/__tests__/fakeRooms'
+import type { SheetTab } from '../sheetTab.model'
+import { atTab } from './sheetTabs'
 
 /** Every `router.navigate` the view made. */
 const navigations: unknown[] = []
@@ -153,7 +155,8 @@ function runsTable(tableRunner: boolean) {
   return { _id: GAME, name: 'Tenacity', mediator: tableRunner, tableRunner }
 }
 
-async function view(kind: 'pilot' | 'mech' | 'crawler', id: string) {
+async function view(kind: 'pilot' | 'mech' | 'crawler', id: string, tab: SheetTab | '' = '') {
+  atTab(tab)
   await act(async () => {
     render(
       <SyncContext.Provider value={CONNECTED}>
@@ -171,7 +174,7 @@ describe("a crewmate's sheet", () => {
       'games.listing': listing(),
       'account.me': ME
     })
-    await view('pilot', THEIR_PILOT.id)
+    await view('pilot', THEIR_PILOT.id, 'related')
 
     // The assignments the frozen crew view could never show.
     expect(screen.getByRole('link', { name: /Iron Mongrel$/ }).getAttribute('href')).toBe(
@@ -298,7 +301,7 @@ describe('your own sheet', () => {
       'games.listing': listing({ softLinks: [] }),
       'account.me': ME
     })
-    await view('pilot', MY_PILOT.id)
+    await view('pilot', MY_PILOT.id, 'related')
 
     expect(screen.getByRole('link', { name: /Iron Mongrel$/ })).toBeTruthy()
     // Its ⋯ changes your pilot's Mech (in Read too); the link itself is undrawn
@@ -347,7 +350,7 @@ describe('your own sheet', () => {
       'games.listing': listing(),
       'account.me': ME
     })
-    await view('crawler', CRAWLER.id)
+    await view('crawler', CRAWLER.id, 'related')
 
     // Editable — this viewer runs the table, so the crawler is theirs (ADR-038 §5).
     expect(screen.getByRole('button', { name: /^Share this crawler$/ })).toBeTruthy()
@@ -426,7 +429,7 @@ describe("your own mech's hold, against the Campaign's crawler", () => {
       'account.me': ME,
       'games.get': runsTable(tableRunner)
     })
-    await view('mech', MY_MECH.id)
+    await view('mech', MY_MECH.id, 'cargo')
     return screen.getByRole('button', { name: /^Stow Sealed Crate$/ }) as HTMLButtonElement
   }
 

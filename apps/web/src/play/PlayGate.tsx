@@ -36,6 +36,7 @@ import { cockpitPath, sheetPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import { lazy, Suspense, useEffect, useRef } from 'react'
+import { sheetTabHref } from '../build/sheet/sheetTab.model'
 import { RoutePending } from '../components/shared/RouteFallbacks'
 import { playCopy } from '../messages/play'
 import { playGamesCopy } from '../messages/play-games'
@@ -137,9 +138,14 @@ function SignedInPlayGate({ id, offline }: { id: string; offline: boolean }) {
             ? playCopy('itMayHaveBeenDeleted')
             : playCopy('playRunsAPilotAssign', { name: mech.name })
         }
-        // A mech with no pilot: back to its page, where Related units lives.
+        // A mech with no pilot: its Related units, where one is assigned.
         link={
-          mech === null ? TO_TRAINING_BAY : { href: sheetPath('mech', mech.id), label: mech.name }
+          mech === null
+            ? TO_TRAINING_BAY
+            : {
+                href: sheetTabHref(sheetPath('mech', mech.id), 'related'),
+                label: mech.name
+              }
         }
       />
     )

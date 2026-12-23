@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, test } from 'bun:test'
-import { render, screen, within } from '@testing-library/react'
+import { render, within } from '@testing-library/react'
 import { crawlerFixture } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { CRAWLER_COLUMNS } from '../../shelves/shelfColumns'
@@ -32,8 +32,12 @@ describe('no crawler counts its bays (R46)', () => {
       )
       const figures = container.querySelector('.su-strip__figures')?.textContent ?? ''
       expect(figures).not.toMatch(/bays/i)
-      const bays = screen.getByRole('table', { name: /^Bays/ })
-      const head = must(bays.querySelector('thead')).textContent ?? ''
+      const bays = must(
+        [...container.querySelectorAll<HTMLElement>('.su-rule-cards')].find(section =>
+          section.querySelector('.su-rule-head')?.textContent?.startsWith('Bays')
+        )
+      )
+      const head = must(bays.querySelector('.su-rule-head')).textContent ?? ''
       expect(head).not.toMatch(/\d+\s*\/\s*\d+/)
       expect(head).not.toMatch(/intact/i)
       expect(within(bays).getAllByText(/Damaged/).length).toBeGreaterThan(0)

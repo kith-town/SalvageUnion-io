@@ -49,7 +49,7 @@ Each is a Size (ruleset §4.7) and an extent: **header-only** (overflow ends in 
 - **E19** A chassis ability shows only on its chassis and pattern pages, mech hero and Discord card; nested (wizard, Peek) a contentful Mini.
 - **E20** On a show page's plate: only the trail (app sheet: `corner`); stamps, chips, controls fill as E17 (`asideAt="notch"`), then Share (phone: glyph), Report a correction (glyph) and Build With This last (phone: chip size); a Page's stats lead its body as the stat column, all, four a row
 - **E22** A name and its cut-out start at their head's left; only the art or tier stands before them.
-- **E24** A title's size is its form's: a Page band's the chapter rung (phone: hero), a Compact's, Full's, index's or Peek's the title, a Page's own block display, a Mini's name caption; a Slab's stamp body, a Mini Slab's chip.
+- **E24** A title's size is its form's: a Page band's the chapter rung (phone: hero; on a split sheet's side half, sized to fit it), a Compact's, Full's, index's or Peek's the title, a Page's own block display, a Mini's name caption; a Slab's stamp body, a Mini Slab's chip.
 - **E25** Headings follow levels: h1 the band's title, h2 a level-0 section, h3 a level-1 title or sub-section, h4 level 2; none skipped, none at or above its section's.
 - **E26** A cross-reference goes both ways: a Page linking another (a part, level, book) is listed on it.
 

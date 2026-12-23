@@ -37,6 +37,7 @@ import {
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
+import { atTab } from './sheetTabs'
 
 // Module scope, before the imports below — see `serverMock.ts`.
 const serverMocks = await installServerMocks()
@@ -89,9 +90,8 @@ describe('Sheet responsive layout — wired composition (LiveSheet shell)', () =
     expect(container.querySelector('[data-variant="mech"]')).toBeTruthy()
   })
 
-  test('Sheet crawler body is the dashboard, its Storage Bay in the side column', () => {
-    // The bays and the Assigned Units are the wide column; what the crawler
-    // carries, its Storage Bay first, the side column, in Read and Edit (R11).
+  test('Sheet crawler body is the dashboard, its Storage Bay on the Cargo page', () => {
+    atTab('cargo')
     const { container } = render(
       <Sheet
         kind="crawler"
@@ -101,11 +101,10 @@ describe('Sheet responsive layout — wired composition (LiveSheet shell)', () =
       />
     )
     expect(container.querySelector('[class*="54fr"]')).toBeNull()
-    expect(container.querySelector('section[aria-label$="crawler sheet"] .su-dash')).toBeTruthy()
-    const side = container.querySelector(`[aria-label="What ${fakeCrawler.name} carries"]`)
-    expect(side?.querySelector('[data-storage-side="crawler"]')).toBeTruthy()
+    expect(container.querySelector('[data-storage-side="crawler"]')).toBeTruthy()
     // The Scrap Pool, named as the wizard asked for it (r8 D2), is the strip's.
     expect(container.querySelector('.su-mast')?.textContent).toContain('Scrap Pool')
+    atTab('')
   })
 })
 

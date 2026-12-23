@@ -76,7 +76,7 @@ async function sheetPath(page: Page, kind: string, name?: string): Promise<strin
 
 /**
  * The carried things the reference does not hold, so a sheet's lists show
- * them (an open Ledger's rows, L9): a generic
+ * them: a generic
  * entry in Bonesaw's inventory, a lot in the Mazona's hold and one in
  * Tenacity's Storage Bay, each through its sheet's own intake in Edit.
  */
@@ -86,7 +86,10 @@ async function seedCarried(
   sheets: { pilot: string; mech: string; crawler: string }
 ): Promise<void> {
   const carried = (name: string) =>
-    page.locator('.su-sheet-live-body .su-open__name').filter({ hasText: name }).first()
+    page
+      .locator('.su-sheet-live-body :is(.su-open__name, .su-rule-card__name)')
+      .filter({ hasText: name })
+      .first()
   await page.goto(`${base}${sheets.pilot}`, { waitUntil: 'networkidle' })
   await waitForReady(page)
   await editSheet(page)
@@ -96,7 +99,7 @@ async function seedCarried(
     [sheets.mech, 'Load cargo into the Mech hold', 'Salvaged Plating'],
     [sheets.crawler, 'Stow cargo into the Storage Bay', 'Sealed Crate']
   ] as const) {
-    await page.goto(`${base}${path}`, { waitUntil: 'networkidle' })
+    await page.goto(`${base}${path}?tab=cargo`, { waitUntil: 'networkidle' })
     await waitForReady(page)
     await editSheet(page)
     const adder = page.getByRole('button', { name: into })

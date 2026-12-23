@@ -21,6 +21,7 @@ import {
   makeEntityLookupMock,
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
+import { must } from '../../../components/__tests__/must'
 import { Sheet } from '../Sheet'
 import { UsedChip } from '../UsedChip'
 
@@ -196,7 +197,7 @@ describe('Print markup — PilotSheet', () => {
     )
     const button = within(container).getByRole('button', { name: 'Change Class' })
     expect(button.getAttribute('data-print')).toBeNull()
-    const name = [...container.querySelectorAll('.su-chapter-band *')].find(
+    const name = [...container.querySelectorAll('.su-sheet-who *')].find(
       el => el.textContent === 'Engineer'
     )
     expect(name).toBeTruthy()
@@ -227,24 +228,20 @@ describe('Print markup — MechSheet', () => {
         softLinkStore={makeSoftLinkStoreMock()}
       />
     )
-    const cargoFirst = () => {
-      const cargo = container.querySelector('[data-storage-side="mech"]')
-      const systems = container.querySelector('.su-open--loadout')
-      if (cargo === null || systems === null) throw new Error('no cargo or systems')
-      return (cargo.compareDocumentPosition(systems) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
-    }
-    expect(cargoFirst()).toBe(false)
-    const build = container.querySelector('.su-open--loadout')
+    const cargo = () => container.querySelector('[data-storage-side="mech"]')
+    // On screen Cargo is a page of its own.
+    expect(cargo()).toBeNull()
     act(() => {
       window.dispatchEvent(new Event('beforeprint'))
     })
-    expect(cargoFirst()).toBe(true)
+    const systems = must(container.querySelector('.su-open--loadout'))
+    expect(
+      must(cargo()).compareDocumentPosition(systems) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
     act(() => {
       window.dispatchEvent(new Event('afterprint'))
     })
-    expect(cargoFirst()).toBe(false)
-    // Moved, never drawn anew: a row left open stays open.
-    expect(container.querySelector('.su-open--loadout')).toBe(build)
+    expect(cargo()).toBeNull()
   })
 
   test('renders a <dl> for stats (print page-break-inside: avoid target)', () => {
@@ -296,14 +293,14 @@ describe('Print markup — MechSheet', () => {
     const loadout = () => [...container.querySelectorAll('table.su-open--loadout')]
     const rules = () =>
       loadout().flatMap(table => [...table.querySelectorAll('.su-open__detail-body')])
-    expect(loadout().length).toBe(2)
-    // On screen a row's rules wait behind its chevron.
-    expect(container.querySelectorAll('.su-open--loadout .su-open__toggle')).toHaveLength(2)
-    expect(rules()).toHaveLength(0)
+    // On screen each is a card with its rules.
+    expect(loadout()).toHaveLength(0)
+    expect(container.querySelectorAll('.su-rule-card')).toHaveLength(2)
     act(() => {
       window.dispatchEvent(new Event('beforeprint'))
     })
     // Floodlights and Zoom Optics: one rules line each, and no chevron to press.
+    expect(loadout()).toHaveLength(2)
     expect(rules()).toHaveLength(2)
     expect(rules().every(body => (body.textContent ?? '').length > 0)).toBe(true)
     expect(loadout().some(table => table.querySelector('.su-open__toggle'))).toBe(false)
@@ -340,6 +337,24 @@ describe('Print markup — CrawlerSheet', () => {
     )
     const section = container.querySelector('section[aria-label$="crawler sheet"]')
     expect(section).toBeTruthy()
+  })
+
+  test("on paper a crawler's bays and its type's ability print whole", () => {
+    const { container } = render(
+      <Sheet
+        kind="crawler"
+        id="print-crawler-1"
+        entityStore={makeEntityLookupMock([fakeCrawler])}
+        softLinkStore={makeSoftLinkStoreMock()}
+      />
+    )
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    // The Command Bay's rules, with no chevron to press and nothing cut short.
+    expect(container.querySelector('.su-open__detail-body')?.textContent).toMatch(/./)
+    expect(container.querySelector('.su-open__toggle')).toBeNull()
+    expect(container.querySelector('.su-dash-prose[data-clamp]')).toBeNull()
   })
 })
 

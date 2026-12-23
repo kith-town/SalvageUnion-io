@@ -37,6 +37,7 @@ import {
   mechToPilot,
   pilotToCrawler
 } from './sheetFixtures'
+import { atTab } from './sheetTabs'
 
 // Each, not All: the afterEach below un-hydrates the live store.
 beforeEach(hydrateStores)
@@ -70,6 +71,10 @@ function linkTo(href: string): HTMLElement {
   if (!match) throw new Error(`no link to ${href}`)
   return match
 }
+
+// The units it is assigned to are a page of the sheet.
+beforeEach(() => atTab('related'))
+afterEach(() => atTab(''))
 
 describe('Sheet — rail cross-links', () => {
   test('wired pilot sheet links to its assigned mech and home crawler', () => {

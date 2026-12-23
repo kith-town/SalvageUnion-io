@@ -390,6 +390,10 @@ summary.su-table-notice__text::-webkit-details-marker {
 /* A loading page's band (`LoadingBand`): its notch stands empty, as wide as a
    short name, and where there is no area rail the band keeps the row its
    page's acts take (`RailActs`: 44px of them). */
+.su-chapter-band__title.su-chapter-band__title:has(.su-loading-band__name[data-split])::before {
+  content: none;
+}
+
 .su-loading-band__name {
   display: inline-block;
   width: 5ch;

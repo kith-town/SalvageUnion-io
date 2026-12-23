@@ -227,7 +227,7 @@ describe('PilotSheet — generic inventory entries', () => {
     )
   })
 
-  test('a generic entry is its Ledger row: its quantity, its note, its slots, ✕ at its end (R35)', () => {
+  test('a generic entry is its card: its quantity, its note, its slots, ✕ at its end (R35)', () => {
     const pilot = makePilot({
       genericInventory: [
         { id: 'gen-ration', name: 'Ration Pack', slotCost: 1, qty: 4, note: 'Galley issue' }
@@ -235,11 +235,11 @@ describe('PilotSheet — generic inventory entries', () => {
     })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
     const remove = screen.getByRole('button', { name: 'Remove Ration Pack' })
-    const row = remove.closest('.su-open__row')
+    const row = remove.closest('.su-rule-card')
     expect(row).not.toBeNull()
-    expect(row?.querySelector('.su-open__name')?.textContent).toBe('Ration Pack ×4')
+    expect(row?.querySelector('.su-rule-card__name')?.textContent).toBe('Ration Pack ×4')
     expect(row?.textContent).toContain('Galley issue')
-    expect(remove.closest('.su-open__controls')).not.toBeNull()
+    expect(remove.closest('.su-rule-card__controls')).not.toBeNull()
   })
 
   test('removing a generic entry filters it out', async () => {

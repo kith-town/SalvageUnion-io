@@ -12,14 +12,19 @@ import { expect, test } from './fixtures'
  */
 
 /**
- * The Med Bay's line in the crawler sheet's bays Ledger (R46): the bay, its
+ * The Med Bay's card on the crawler sheet, in Read: the bay, its rules, its
  * crew lead, its condition. The crew lead is the book's line until a designed
  * NPC crews the bay.
  */
-function medBayCrew(page: Page) {
+async function medBayCrew(page: Page) {
+  // A sheet left in Edit opens there, where the lead's fields stand on the card.
+  const edit = page.getByRole('button', { name: 'Edit', exact: true }).first()
+  const done = page.getByRole('button', { name: 'Done', exact: true }).first()
+  await edit.or(done).first().waitFor({ timeout: 15_000 })
+  if (await done.isVisible()) await done.click()
   return page
-    .getByRole('row')
-    .filter({ has: page.getByRole('button', { name: 'Med Bay', exact: true }) })
+    .locator('.su-rule-card')
+    .filter({ has: page.getByRole('heading', { name: 'Med Bay', exact: true }) })
 }
 
 test('design an NPC from a template, crew a bay with it, and give the bay back', async ({
@@ -49,12 +54,11 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
 
   // --- The crawler's Med Bay keeps the book's line until it is crewed ---
   await openSheetFor(page, 'Tin Lizzy')
-  const bookCrew = medBayCrew(page)
+  const bookCrew = await medBayCrew(page)
   await expect(bookCrew).toHaveCount(1)
   await expect(bookCrew).not.toContainText('Sergeant Kessler')
-  // The crew lead's cell, the row's first after its bay: the bay's condition
-  // chip in the row header shows once the sheet is live, so it is left out.
-  const inlineCrewBefore = await bookCrew.getByRole('cell').first().innerText()
+  // The crew lead's name alone: the bay's condition shows once the sheet is live.
+  const inlineCrewBefore = await bookCrew.locator('.su-rule-card__foot b').first().innerText()
   expect(inlineCrewBefore.trim()).not.toBe('')
 
   // --- N2: Crawler crew, from the Bays section's one Crew… link ---
@@ -69,7 +73,7 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
 
   // The bay's line names the NPC in place of its inline crew.
   await openSheetFor(page, 'Tin Lizzy')
-  const crewNow = medBayCrew(page)
+  const crewNow = await medBayCrew(page)
   await expect(crewNow).toHaveCount(1)
   await expect(crewNow).toContainText('Sergeant Kessler')
 
@@ -84,10 +88,12 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
 
   await openSheetFor(page, 'Tin Lizzy')
   // The Gate: the inline crew is back byte for byte (P7 section 4).
-  const crewAfter = medBayCrew(page)
+  const crewAfter = await medBayCrew(page)
   await expect(crewAfter).toHaveCount(1)
   await expect(crewAfter).not.toContainText('Sergeant Kessler')
-  expect(await crewAfter.getByRole('cell').first().innerText()).toBe(inlineCrewBefore)
+  expect(await crewAfter.locator('.su-rule-card__foot b').first().innerText()).toBe(
+    inlineCrewBefore
+  )
 
   // The NPC is still in the Mediator's Kit, on Campaigns.
   await openApp(page, '/campaigns/')

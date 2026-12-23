@@ -16,8 +16,10 @@ import type { ChapterTone } from '../atoms/chapterBandColor'
 /**
  * A band before its page: the tone, and whether the page's acts (Share, ⋯)
  * take a row in it where there is no area rail to carry them (`RailActs`).
+ * `split` is a unit's sheet, whose name stands on the colour with no cut-out
+ * and whose colour runs on down beside the page (`LiveSheet`).
  */
-type Band = { tone: ChapterTone; acts: boolean }
+type Band = { tone: ChapterTone; acts: boolean; split?: true }
 
 export const LOADING_BANDS = [
   // A Cockpit draws its own bar and no band (`hidesUnionBar`).
@@ -32,12 +34,14 @@ export const LOADING_BANDS = [
   ['^/crawlers/new/?$', { tone: 'crawler', acts: false }],
   ['^/npcs/[^/]+/design/?$', { tone: 'adversary', acts: false }],
   // The sheets: yours and the Starter Set's have acts, a shared one has none.
-  ['^/(?:pilots|starter/pilot)/', { tone: 'pilot', acts: true }],
-  ['^/p/pilot/', { tone: 'pilot', acts: false }],
-  ['^/(?:mechs|starter/(?:mech|pattern))/', { tone: 'mech', acts: true }],
-  ['^/p/(?:mech|pattern)/', { tone: 'mech', acts: false }],
-  ['^/(?:crawlers|starter/crawler)/', { tone: 'crawler', acts: true }],
-  ['^/p/crawler/', { tone: 'crawler', acts: false }],
+  ['^/(?:pilots|starter/pilot)/', { tone: 'pilot', acts: true, split: true }],
+  ['^/p/pilot/', { tone: 'pilot', acts: false, split: true }],
+  ['^/(?:mechs|starter/mech)/', { tone: 'mech', acts: true, split: true }],
+  ['^/starter/pattern/', { tone: 'mech', acts: true }],
+  ['^/p/mech/', { tone: 'mech', acts: false, split: true }],
+  ['^/p/pattern/', { tone: 'mech', acts: false }],
+  ['^/(?:crawlers|starter/crawler)/', { tone: 'crawler', acts: true, split: true }],
+  ['^/p/crawler/', { tone: 'crawler', acts: false, split: true }],
   ['^/npcs/', { tone: 'adversary', acts: true }],
   ['^/p/npc/', { tone: 'adversary', acts: false }],
   ['^/campaigns(?:/invite/.*)?/?$', { tone: 'play', acts: false }],
@@ -45,7 +49,10 @@ export const LOADING_BANDS = [
   ['^/(?:starter/?)?$', { tone: 'build', acts: true }]
 ] as const satisfies readonly (readonly [pattern: string, band: Band | null])[]
 
-export type LoadingBandShape = Exclude<(typeof LOADING_BANDS)[number][1], null>
+/** A band of the list's: the tones alone keep the page's types to the bands there are. */
+export type LoadingBandShape = Omit<Band, 'tone'> & {
+  tone: Exclude<(typeof LOADING_BANDS)[number][1], null>['tone']
+}
 
 /** The band of the page at `pathname` (a site path), or null where it has none to promise. */
 export function loadingBandAt(pathname: string): LoadingBandShape | null {

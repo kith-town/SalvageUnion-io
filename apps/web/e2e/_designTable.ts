@@ -133,9 +133,8 @@ export const designRoutes: readonly DesignRoute[] = [
  * on a page that draws none, so it never passes by reading nothing.
  *
  * - `contentful-mini`: a contentful Mini (N3) of each kind a sheet or a Page
- *   draws: a crawler's type ability, bays and crew, a pilot's abilities and
- *   equipment, a mech's chassis ability, systems and modules, a class's
- *   ability track, a bio-titan's parts, an NPC's actions (`token-cutout.e2e.ts`).
+ *   draws: a crawler's crew, the units a mech is related to, a pilot's
+ *   equipment, a class's ability track, a bio-titan's parts, an NPC's actions (`token-cutout.e2e.ts`).
  *   A chassis's patterns and a pattern's loadout are Ledger rows, no Mini.
  * - `header-mini`: a header-only Mini: a pattern's loadout where it draws them
  *   (Drontek's) (`token-cutout.e2e.ts`).
@@ -198,9 +197,7 @@ const STARTER_TRAITS: Partial<Record<(typeof STARTER_SHEETS)[number], readonly C
   'pilot/starter-pilot-hotdog': ['dash-trees'],
   'pilot/starter-pilot-judge': ['dash-trees'],
   'pilot/starter-pilot-pickle': ['dash-trees'],
-  'pilot/starter-pilot-razor': ['dash-trees'],
-  'mech/starter-mech-mule': ['contentful-mini'],
-  'crawler/starter-crawler-tenacity': ['contentful-mini']
+  'pilot/starter-pilot-razor': ['dash-trees']
 }
 
 const page = (path: string, ...traits: CorpusTrait[]): CorpusPage => ({
@@ -257,6 +254,17 @@ export const REFERENCE_CORPUS: readonly CorpusPage[] = [
   page('/guides/crawler-downtime/', 'seam'),
   { family: 'training-bay', path: at('/') },
   { family: 'starter-set', path: at('/starter') },
+  // A mech's and a crawler's Minis stand on their Related units tab.
+  {
+    family: 'starter-set',
+    path: at('/starter/mech/starter-mech-mule?tab=related'),
+    traits: ['contentful-mini']
+  },
+  {
+    family: 'starter-set',
+    path: at('/starter/crawler/starter-crawler-tenacity?tab=related'),
+    traits: ['contentful-mini']
+  },
   ...STARTER_SHEETS.map(
     (sheet): CorpusPage => ({
       family: 'starter-set',

@@ -13,9 +13,9 @@ import { MechSheet } from '../MechSheet'
 
 const FABRICATOR = ['chassis-modder']
 
-/** The strip's chassis abilities: one reads, several are named. */
+/** The strip's chassis abilities, each with its words. */
 function abilityList(): HTMLElement {
-  const words = document.querySelector<HTMLElement>('.su-mast__aside .su-mast__words')
+  const words = document.querySelector<HTMLElement>('.su-mast__aside')
   if (!words) throw new Error('no chassis ability on the strip')
   return words
 }

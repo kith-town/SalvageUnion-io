@@ -13,9 +13,15 @@ import type { SlabCount } from '../../components/index'
 import { Field, SlabSection } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
 
-export function Dash({ children }: { children: ReactNode }) {
+export function Dash({
+  children,
+  side = true
+}: {
+  children: ReactNode /** A second column beside the main list. */
+  side?: boolean
+}) {
   return (
-    <div className="su-dash" data-side="">
+    <div className="su-dash" data-side={side ? '' : undefined}>
       {children}
     </div>
   )

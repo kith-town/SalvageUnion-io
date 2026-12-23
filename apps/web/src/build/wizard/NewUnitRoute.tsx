@@ -123,7 +123,7 @@ export function NewUnitRoute({
     if (id === undefined) return goBack()
     if (kind === 'crawler') {
       // A crawler made from a pilot's or mech's "+ Create" takes that unit and
-      // its pair, and the sheet it was asked from shows them assigned (r4 E19).
+      // its pair, and the Related units it was asked from show them assigned (r4 E19).
       const origin =
         pilot !== undefined
           ? ({ type: 'pilot', id: pilot.id } as const)
@@ -137,11 +137,15 @@ export function NewUnitRoute({
       crewNewCrawler(id, origin).then(
         () =>
           toPlay === undefined
-            ? void navigate({ to: SHEET_PATH[origin.type], params: { id: origin.id } })
+            ? void navigate({
+                to: SHEET_PATH[origin.type],
+                params: { id: origin.id },
+                search: { tab: 'related' }
+              })
             : goBack(),
         (err: unknown) => {
           toast.error(failureMessage(err, buildWizardCopy('crawlerNotCrewed')))
-          void navigate({ to: '/crawlers/$id', params: { id } })
+          void navigate({ to: '/crawlers/$id', params: { id }, search: { tab: 'related' } })
         }
       )
       return

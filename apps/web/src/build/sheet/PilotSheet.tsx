@@ -162,7 +162,7 @@ export function PilotSheet({
         phone={phone}
       />
       {/* Read reaches a companion from Related units (R70); Edit fits it here. */}
-      {!readOnly && tab !== 'party' && companions(true)}
+      {!readOnly && tab === 'sheet' && companions(true)}
 
       <PilotSheetPickers
         picker={picker}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { createContext, useContext } from 'react'
 
 /**
@@ -10,3 +11,10 @@ export const StripSlot = createContext<HTMLElement | null>(null)
 
 /** The sheet's stats slot, or null where the strip stays where it is rendered. */
 export const useStripSlot = (): HTMLElement | null => useContext(StripSlot)
+
+/**
+ * Who the unit is, beside its art at the head of the strip: a Live Sheet's
+ * class, chassis or type, its pattern and its Game (`LiveSheet` gives it, the
+ * unit's own body draws the strip). Null everywhere else.
+ */
+export const StripWho = createContext<ReactNode>(null)

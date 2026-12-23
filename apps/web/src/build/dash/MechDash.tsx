@@ -3,19 +3,19 @@
  * dashboard, in the order the game uses it at the table.
  *
  *   The strip, the same on every tab, in Read and in Edit: the art, SP · EP ·
- *     Heat live, SYS · MODS · CARGO in their columns, the Quirk; beside them
- *     the weapons it fires and what its chassis does.
- *   What it has: Systems (a line counts the weapons shown above), then
- *     Modules, a line an item under its slot budget, and what the build costs.
- *   What it carries: Cargo, then the units it is assigned to.
+ *     Heat live, SYS · MODS · CARGO in their columns, the Quirk, and what its
+ *     chassis does.
+ *   Sheet: its Weapons, its other Systems, then its Modules, each a card with
+ *     its rules printed (`RuleCards`), and what the build costs.
+ *   Cargo: its Hold. Related units: who it is assigned to.
  *   Story: what was written about it, and Edit's fields and picture.
  *
  * Edit is the same dashboard with its controls in place (R11): the maxima and
  * the Quirk where they are read; each item's condition, Uses, Repair, Details
  * and remove, Manage, the conditions, the Chassis Modder pick, the Hold's
- * moves and its intake, and the drones' cards under the columns, where their
- * loadouts are fitted. On paper the weapons are listed with the Systems and
- * each part prints its rules.
+ * moves and its intake, and the drones' cards under the parts, where their
+ * loadouts are fitted. On paper it is one page: the weapons are listed with the
+ * Systems, each part prints its rules, and the Hold and Related units follow.
  */
 
 import { copyKeys } from 'game-domain/itemCopies'
@@ -55,7 +55,6 @@ import type { MechSheetModel } from '../sheet/mechSheet.model'
 import type { ItemKind, MechSheetActions } from '../sheet/mechSheetActions.model'
 import { overSlots, slotCount } from '../sheet/mechSlots.model'
 import { usePrinting } from '../sheet/printing.model'
-import { FoldEmptyRelated } from '../sheet/relatedUnitsFold.model'
 import { cargoBreakToast } from '../sheet/ruleBreakToast.model'
 import { useSheetTab } from '../sheet/sheetTab.model'
 import { SHEET_VITALS } from '../sheet/sheetVitals.model'
@@ -64,41 +63,18 @@ import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { ITEM_COLUMNS, itemRows, stackedRows, USES_AT } from './itemRows'
 import { mechVitalRows } from './mechVitalRows.model'
 import { RowRules } from './RowRules'
+import { RuleCards } from './RuleCards'
 import { StripAbility } from './StripAbility'
 import { unloadLot } from './unloadLot.model'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
-/** Where Range, Damage, Uses and the cost stand in an item's line (`ITEM_COLUMNS`). */
+/** Where Damage stands in an item's line (`ITEM_COLUMNS`). */
 const at = (key: string): number => ITEM_COLUMNS.findIndex(column => column.key === key)
-const RANGE_AT = at('range')
 const DAMAGE_AT = at('damage')
-const ACTION_AT = at('action')
-const COST_AT = at('cost')
-const SLOTS_AT = at('slots')
-
-/** A part that does damage is a weapon: the strip lists it, not the Systems. */
+/** A part that does damage is a weapon: it has a section of its own, not the Systems'. */
 const isWeapon = (row: LedgerRow): boolean => (row.cells[DAMAGE_AT] ?? '') !== ''
-
-const WEAPON_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'range', label: buildSheetCopy('rng'), title: buildSheetCopy('range'), phone: true },
-  { key: 'damage', label: buildSheetCopy('dmg'), title: buildSheetCopy('damage'), phone: true },
-  { key: 'uses', label: buildSheetCopy('uses'), phone: true }
-]
-
-/** A weapon as the strip lists it: its kind of action and its cost on the line under its name. */
-const weaponRow = ({ meta: _, controls, ...row }: LedgerRow): LedgerRow => ({
-  ...row,
-  cells: [row.cells[RANGE_AT], row.cells[DAMAGE_AT], row.cells[USES_AT]],
-  under: (
-    <span className="su-mast__under">
-      {row.cells[ACTION_AT]}
-      {row.cells[COST_AT]}
-      {controls}
-    </span>
-  )
-})
 
 const CARGO_COLUMNS: readonly LedgerColumn[] = [
   { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
@@ -119,7 +95,7 @@ type MechDashProps = {
   store: UnitsStore
   crawler: Crawler | null
   linkedUnits?: ReactNode
-  /** The drones its chassis fields, in Edit: their cards under the columns. */
+  /** The drones its chassis fields, in Edit: their cards under its parts. */
   partners?: ReactNode
   /** A phone: the groups stacked. */
   phone: boolean
@@ -300,55 +276,48 @@ export function MechDash({
       }
     })
   }
-  // Edit lists every System with its controls; Read's list leaves the weapons to
-  // the strip, and its last line counts the slots they fill.
-  const weapons = printing ? [] : readRows('system').filter(isWeapon)
-  const systemRows = (): LedgerRow[] => {
-    const rows = loadoutRows('system')
-    if (edit || weapons.length === 0) return rows
-    const slots = weapons.reduce((sum, row) => sum + Number(row.cells[SLOTS_AT] || 0), 0)
-    const others = rows.filter(row => !isWeapon(row))
-    // Blank, not a dash: but a column no other System fills (Damage) still drops.
-    const cell = (index: number) =>
-      others.some(row => (row.cells[index] ?? '') !== '') ? <span key={index} /> : ''
-    return [
-      ...others,
-      {
-        id: 'weapons-above',
-        name: <span className="su-dash-quiet">{buildSheetCopy('weaponsAbove')}</span>,
-        cells: ITEM_COLUMNS.map((_, index) => (index === SLOTS_AT ? slots : cell(index)))
-      }
-    ]
-  }
+  // The weapons are Systems, in a section of their own over the rest; paper keeps
+  // the one list, whose rows count the slots they fill.
+  const systems = loadoutRows('system')
+  const weapons = printing ? [] : systems.filter(isWeapon)
+  const others = printing ? systems : systems.filter(row => !isWeapon(row))
   // On paper each part prints its rules line, with no opener to press (r5 C17).
   const loadout = {
     open: true,
     as: 'h2',
     className: 'su-open--loadout',
     columns: ITEM_COLUMNS,
-    whole: printing
+    whole: printing,
+    edit
   } as const
   // What the build is worth, as the Scrap of each Tech Level it takes.
   const scrap = mechScrap(mech).byTechLevel
   const build = (
     <DashColumn key="build" label={buildSheetCopy('whatHas', { name: mech.name })}>
-      {(mech.systems.length > 0 || edit) && (
-        <Ledger
+      {weapons.length > 0 && (
+        <RuleCards
+          {...loadout}
+          title={buildSheetCopy('weapons')}
+          groups={[{ key: 'weapons', rows: weapons }]}
+        />
+      )}
+      {(others.length > 0 || edit) && (
+        <RuleCards
           {...loadout}
           title={buildSheetCopy('systems')}
           actions={manage('system', buildSheetCopy('manageSystems'))}
-          empty={buildSheetCopy('noSystemsInstalled')}
+          empty={mech.systems.length === 0 ? buildSheetCopy('noSystemsInstalled') : undefined}
           tally={slotCount(
             capacity.systemSlotsUsed,
             capacity.systemSlotsMax,
             capacity.asPrinted,
             'systems'
           )}
-          groups={[{ key: 'systems', rows: systemRows() }]}
+          groups={[{ key: 'systems', rows: others }]}
         />
       )}
       {(mech.modules.length > 0 || edit) && (
-        <Ledger
+        <RuleCards
           {...loadout}
           title={buildSheetCopy('modules')}
           actions={manage('module', buildSheetCopy('manageModules'))}
@@ -375,17 +344,14 @@ export function MechDash({
       )}
     </DashColumn>
   )
-  // On paper it comes before the build, whose rules run for pages: the Chassis
-  // Ability and the Hold stand on page one.
-  const side = (
-    <DashColumn key="side" label={buildSheetCopy('whatCarries', { name: mech.name })}>
-      {edit && (
-        <DashGroup title={buildSheetCopy('conditions')}>
-          <MechConditionsEditor mech={mech} store={store} />
-        </DashGroup>
-      )}
+  // What Edit writes that is no part's: over the parts.
+  const marks = edit && (
+    <DashColumn key="marks">
+      <DashGroup title={buildSheetCopy('conditions')}>
+        <MechConditionsEditor mech={mech} store={store} />
+      </DashGroup>
       {/* Change Chassis is the header's alone (r6 E7): here, only the Chassis Modder's pick. */}
-      {edit && model.chassisModder && (
+      {model.chassisModder && (
         <DashGroup
           title={buildSheetCopy('chassisAbility')}
           actions={
@@ -396,137 +362,116 @@ export function MechDash({
           }
         />
       )}
-      {/* On paper the ability prints whole, its table with it. */}
-      {printing &&
-        chassisAbilities.map(ability => (
-          <DashGroup
-            key={ability.id}
-            title={buildSheetCopy('chassisAbility')}
-            tally={chassisAbilityHead(ability)}
-          >
-            <div className="su-dash-item su-chassis-ability">
-              <RowRules entity={ability} chassisName={model.chassisName} />
-            </div>
-          </DashGroup>
-        ))}
-      <div className="su-dash-group" data-storage-side="mech">
-        <Ledger
-          open
-          as="h2"
-          title={buildSheetCopy('cargo')}
-          tally={{
-            label: buildSheetCopy('slots'),
-            value: used,
-            max: cap,
-            ...(over ? { state: 'critical' as const } : {})
-          }}
-          columns={CARGO_COLUMNS}
-          groups={[
-            {
-              key: 'lots',
-              rows: lots.map(lot => ({
-                id: lot.id,
-                name: lot.name,
-                meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag lot={lot} />,
-                controls: edit ? (
-                  <CargoLotControls
-                    lot={lot}
-                    side="mech"
-                    cargo={cargo}
-                    linked={crawler !== null}
-                    onRemove={qty => unloadLot(cargo, lot, qty, mech.id)}
-                  />
-                ) : undefined,
-                cells: [
-                  lot.tl !== undefined ? <TechLevel key="tl" level={lot.tl} /> : '',
-                  lot.units
-                ]
-              }))
-            }
-          ]}
-          empty={buildSheetCopy('nothingInTheHold')}
-        />
-        <div className="su-dash-slots">
-          {/* No slot cells; the head counts the slots. */}
-          {free > 0 && <span className="su-dash-quiet">{buildSheetCopy('free', { free })}</span>}
-        </div>
-        {/* Said on the page, not only in a tooltip a touch screen never shows. */}
-        {edit && cargo.crawlerLocked !== null && (
-          <p className="su-dash-quiet">{cargo.crawlerLocked}</p>
-        )}
-        {/* Why Stow is greyed, said on the page (r5 B4): it needs a crawler's Storage Bay. */}
-        {edit && crawler === null && lots.length > 0 && (
-          <p className="su-dash-quiet">{buildSheetCopy('stowNeedsCrawler')}</p>
-        )}
-        {edit && (
-          <HoldAdder
-            verb="Load"
-            containerLabel={buildSheetCopy('mechHold')}
-            onAdd={lot =>
-              reportCargo(
-                cargo.addMechLot(lot).then(result => {
-                  cargoBreakToast(mech.id, cargo.usage, result)
-                  return result
-                })
-              )
-            }
-          />
-        )}
+    </DashColumn>
+  )
+  const hold = (
+    <div className="su-dash-group" data-storage-side="mech">
+      <Ledger
+        open
+        as="h2"
+        title={buildSheetCopy('cargo')}
+        tally={{
+          label: buildSheetCopy('slots'),
+          value: used,
+          max: cap,
+          ...(over ? { state: 'critical' as const } : {})
+        }}
+        columns={CARGO_COLUMNS}
+        groups={[
+          {
+            key: 'lots',
+            rows: lots.map(lot => ({
+              id: lot.id,
+              name: lot.name,
+              meta: lot.cat === 'SCRAP' ? undefined : <CargoCatTag lot={lot} />,
+              controls: edit ? (
+                <CargoLotControls
+                  lot={lot}
+                  side="mech"
+                  cargo={cargo}
+                  linked={crawler !== null}
+                  onRemove={qty => unloadLot(cargo, lot, qty, mech.id)}
+                />
+              ) : undefined,
+              cells: [lot.tl !== undefined ? <TechLevel key="tl" level={lot.tl} /> : '', lot.units]
+            }))
+          }
+        ]}
+        empty={buildSheetCopy('nothingInTheHold')}
+      />
+      <div className="su-dash-slots">
+        {/* No slot cells; the head counts the slots. */}
+        {free > 0 && <span className="su-dash-quiet">{buildSheetCopy('free', { free })}</span>}
       </div>
-      {printing && mech.description && (
+      {/* Said on the page, not only in a tooltip a touch screen never shows. */}
+      {edit && cargo.crawlerLocked !== null && (
+        <p className="su-dash-quiet">{cargo.crawlerLocked}</p>
+      )}
+      {/* Why Stow is greyed, said on the page (r5 B4): it needs a crawler's Storage Bay. */}
+      {edit && crawler === null && lots.length > 0 && (
+        <p className="su-dash-quiet">{buildSheetCopy('stowNeedsCrawler')}</p>
+      )}
+      {edit && (
+        <HoldAdder
+          verb="Load"
+          containerLabel={buildSheetCopy('mechHold')}
+          onAdd={lot =>
+            reportCargo(
+              cargo.addMechLot(lot).then(result => {
+                cargoBreakToast(mech.id, cargo.usage, result)
+                return result
+              })
+            )
+          }
+        />
+      )}
+    </div>
+  )
+  // Paper is one page: the Chassis Ability, the Hold and its words come before
+  // the build, whose rules run for pages.
+  const side = printing && (
+    <DashColumn key="side" label={buildSheetCopy('whatCarries', { name: mech.name })}>
+      {/* On paper the ability prints whole, its table with it. */}
+      {chassisAbilities.map(ability => (
+        <DashGroup
+          key={ability.id}
+          title={buildSheetCopy('chassisAbility')}
+          tally={chassisAbilityHead(ability)}
+        >
+          <div className="su-dash-item su-chassis-ability">
+            <RowRules entity={ability} chassisName={model.chassisName} />
+          </div>
+        </DashGroup>
+      ))}
+      {hold}
+      {mech.description && (
         <DashGroup title={buildSheetCopy('about')}>
           <Prose text={mech.description} lines="all" />
         </DashGroup>
       )}
-      {printing && (mech.appearance ?? '').trim() !== '' && (
+      {(mech.appearance ?? '').trim() !== '' && (
         <DashGroup title={buildSheetCopy('appearance')}>
           <Prose text={mech.appearance ?? ''} lines="all" />
         </DashGroup>
       )}
-      {!phone && linkedUnits}
+      {linkedUnits}
     </DashColumn>
   )
-  const [only] = chassisAbilities
-  const aside = printing ? undefined : (
-    <>
-      {weapons.length > 0 && (
-        <Ledger
-          open
-          as="h2"
-          className="su-open--strip"
-          title={buildSheetCopy('weapons')}
-          columns={WEAPON_COLUMNS}
-          groups={[{ key: 'weapons', rows: weapons.map(weaponRow) }]}
-        />
-      )}
-      {/* One ability reads here, its first lines; several are named, each a press from its words. */}
-      {chassisAbilities.length > 0 && (
-        <div className="su-mast__words">
+  const aside = printing
+    ? undefined
+    : chassisAbilities.map(ability => (
+        <div key={ability.id} className="su-mast__words">
           <p className={cn('su-mast__head', CAPS)}>
-            {chassisAbilities.length === 1 && only
-              ? chassisAbilityHead(only)
-              : buildSheetCopy('chassisAbilities')}
-            {chassisAbilities.length === 1 && <small>{buildSheetCopy('chassisAbility')}</small>}
+            {chassisAbilityHead(ability)}
+            <small>{buildSheetCopy('chassisAbility')}</small>
           </p>
-          {chassisAbilities.length === 1 && only ? (
-            <StripAbility
-              entityRef={toEntityModel(only).ref}
-              content={(only.content ?? []) as ComponentProps<typeof Content>['body']}
-              chassisName={model.chassisName}
-            />
-          ) : (
-            <ul className="su-mast__names">
-              {chassisAbilities.map(ability => (
-                <li key={ability.id} className={cn('su-mast__head', CAPS)}>
-                  {chassisAbilityHead(ability)}
-                </li>
-              ))}
-            </ul>
-          )}
+          <StripAbility
+            entityRef={toEntityModel(ability).ref}
+            content={(ability.content ?? []) as ComponentProps<typeof Content>['body']}
+            chassisName={model.chassisName}
+          />
         </div>
-      )}
-    </>
-  )
+      ))
   const strip = (
     <Strip
       label={buildSheetCopy('unitVitals', { name: mech.name })}
@@ -534,11 +479,27 @@ export function MechDash({
       vitals={vitals}
       cells={cells}
       foot={foot}
-      aside={weapons.length + chassisAbilities.length > 0 ? aside : undefined}
+      aside={chassisAbilities.length > 0 ? aside : undefined}
     />
   )
   // The Log page draws its own list under the strip (`LiveSheet`).
   if (tab === 'log') return strip
+  if (tab === 'cargo') {
+    return (
+      <>
+        {strip}
+        {hold}
+      </>
+    )
+  }
+  if (tab === 'related') {
+    return (
+      <>
+        {strip}
+        {linkedUnits}
+      </>
+    )
+  }
   // The Story page: the strip, then the unit's words in full.
   if (tab === 'story') {
     return (
@@ -583,14 +544,12 @@ export function MechDash({
   return (
     <>
       {strip}
-      <Dash>
-        {/* Keyed, so going to paper and back moves the columns and an open row stays open. */}
-        {printing ? [side, build] : [build, side]}
+      <Dash side={printing}>
+        {side}
+        {marks}
+        {build}
       </Dash>
       {partners}
-      {/* A phone leads with the loadout: Related units comes last, and with
-          none linked it is one line (r6 E10). */}
-      {phone && <FoldEmptyRelated.Provider value>{linkedUnits}</FoldEmptyRelated.Provider>}
     </>
   )
 }
