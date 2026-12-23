@@ -64,6 +64,12 @@ export const APOSTROPHE_EXEMPTIONS: readonly ApostropheExemption[] = [
       "The Starter Set crew's backstories and mech descriptions are the book's own words (Reclamation of the Wastes pre-generated sheets), kept character for character as the dataset keeps its text: the book's apostrophe is not the app's to restyle."
   },
   {
+    file: 'apps/web/src/components/referenceEntity/card/artCredit.ts',
+    words: ["Thatcher's"],
+    reason:
+      "The book's title as the dataset spells its source, a key matched against `entity.source` and never drawn."
+  },
+  {
     file: 'packages/salvageunion-reference/lib/dataRulings.ts',
     words: ["gear's", "Crawler's", "Companion's", "Pilot's"],
     reason:
