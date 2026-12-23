@@ -4,8 +4,8 @@
  * is pinned above them below `lg`.
  *
  *  - The player's (`playerPanes`): from `lg` Units | Act | Crew, then Tables,
- *    in the end column; below it the tabs Act, Crew, Feed, Rules
- *    (`PLAYER_TABS`, r8 A5), the roll tables under the Rules, the Units pane
+ *    in the end column; below it the tabs Act, Crew, Feed, Rolls &
+ *    Rules (`PLAYER_TABS`, r8 A5), the roll tables first there, the Units pane
  *    opened from ⋯. Crew is a Game's, so a
  *    solo screen has three.
  *  - The Mediator's: Table, Opposition, Tables, Propose (`mediatorPanes`; the
@@ -26,7 +26,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import { playCopy } from '../messages/play'
 import { mediatorCopy } from '../messages/play-mediator'
 import type { ReactorState } from './reactorWrites.model'
-import { reactorStates } from './reactorWrites.model'
+import { otherConditions, reactorStates } from './reactorWrites.model'
 import type { Situation } from './situation.model'
 import type { UnitGauge } from './unitStats.model'
 import { mechStats, pilotVitals } from './unitStats.model'
@@ -83,14 +83,15 @@ export function playerPhonePanes(
   const panes: readonly PaneSpec<PlayerPane>[] = [
     ...playerPanes(solo).filter(p => p.value !== 'tables'),
     { value: 'feed', label: playCopy('feed'), column: 'end' },
-    { value: 'rules', label: playCopy('rules'), column: 'end' }
+    // Named for both, so a player told to roll finds the die (the Tables head it).
+    { value: 'rules', label: playCopy('rollsAndRules'), column: 'end' }
   ]
   return panes.map(p => (p.value === waiting ? { ...p, dot: true } : p))
 }
 
 /**
  * The player's tabs below `lg`, in a fixed order a thumb learns: Act · Crew ·
- * Feed · Rules (r8 A5). Units has no tab: its vitals are pinned above every pane,
+ * Feed · Rolls & Rules (r8 A5). Units has no tab: its vitals are pinned above every pane,
  * and the bar's ⋯ opens the pane for the rest (range, effects, the hangar).
  */
 export const PLAYER_TABS: readonly PlayerPane[] = ['act', 'crew', 'feed', 'rules']
@@ -138,6 +139,8 @@ export type PinnedUnit = {
   vitals: UnitGauge[]
   /** A mech's Shut down and Vulnerable, which the strip says too (r7 B2). */
   states?: ReactorState[]
+  /** Its other conditions, in words (Prone): the sheet's list. */
+  conditions?: string[]
 }
 
 type PinnedArgs = {
@@ -169,7 +172,8 @@ export function pinnedUnits({
     {
       kind: 'pilot',
       name: pilotLabel(pilot),
-      vitals: pilotVitals(pilot, crawler).gauges
+      vitals: pilotVitals(pilot, crawler).gauges,
+      conditions: pilot.conditions ?? []
     }
   ]
   if (situation !== 'onFoot' && mech !== null) {
@@ -182,7 +186,8 @@ export function pinnedUnits({
         { label: 'EP', value: s.ep, max: s.maxEP },
         { label: 'Heat', value: s.heat, max: s.maxHeat }
       ],
-      states: reactorStates(mech.conditions)
+      states: reactorStates(mech.conditions),
+      conditions: otherConditions(mech.conditions)
     })
   }
   return units

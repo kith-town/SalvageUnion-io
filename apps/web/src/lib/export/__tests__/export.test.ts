@@ -87,7 +87,7 @@ describe('parseImportBundle', () => {
   })
 
   test('rejects malformed JSON', () => {
-    expect(() => parseImportBundle('{not json')).toThrow('not valid JSON')
+    expect(() => parseImportBundle('{not json')).toThrow('is not a SalvageUnion.io backup')
   })
 
   test('rejects a schemaVersion 1 bundle', () => {
@@ -97,9 +97,7 @@ describe('parseImportBundle', () => {
       entities: { pilots: [], mechs: [], crawlers: [] },
       softLinks: []
     }
-    expect(() => parseImportBundle(JSON.stringify(v1Bundle))).toThrow(
-      'Import failed: unsupported schemaVersion "1". This build reads version 2.'
-    )
+    expect(() => parseImportBundle(JSON.stringify(v1Bundle))).toThrow('older version of the site')
   })
 
   test('rejects bundle with wrong schemaVersion', () => {
@@ -111,7 +109,7 @@ describe('parseImportBundle', () => {
       mechPatterns: [],
       encounterNpcs: []
     }
-    expect(() => parseImportBundle(JSON.stringify(badBundle))).toThrow('unsupported schemaVersion')
+    expect(() => parseImportBundle(JSON.stringify(badBundle))).toThrow('newer version of the site')
   })
 
   test('a v2 bundle carrying a `workspaces` key parses, and the key is dropped', () => {
@@ -128,7 +126,20 @@ describe('parseImportBundle', () => {
 
   test('rejects bundle missing required fields', () => {
     const incomplete = { schemaVersion: 2, exportedAt: FIXTURE_NOW }
-    expect(() => parseImportBundle(JSON.stringify(incomplete))).toThrow('Import failed')
+    expect(() => parseImportBundle(JSON.stringify(incomplete))).toThrow('Choose one named')
+  })
+
+  test('any other file gets one sentence saying which to choose, never code (UX audit 48)', () => {
+    for (const file of [{ hello: 1 }, [], 'words', { exportedAt: FIXTURE_NOW, pilots: [] }]) {
+      try {
+        parseImportBundle(JSON.stringify(file))
+        throw new Error('read')
+      } catch (error) {
+        const { message } = error as Error
+        expect(message).toContain('salvageunion-backup')
+        expect(message).not.toMatch(/[{}[\]]/)
+      }
+    }
   })
 })
 

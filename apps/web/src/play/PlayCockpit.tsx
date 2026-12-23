@@ -62,6 +62,7 @@ import { PLAY_TXN, PLAY_UNDO } from '../replica/provenance'
 import { readsHeld, useSync } from '../replica/syncContext'
 import { useUnits } from '../replica/units'
 import { useTableRead } from '../replica/useTable'
+import type { TableEvent } from '../rooms/game/tableEvent'
 import { afterKit } from './afterKit.model'
 import { useBoardOnArrival } from './boardIntent.model'
 import { hereCount } from './crew.model'
@@ -88,6 +89,7 @@ import { PLAY_RULES_ASKED, RULES_SEARCH } from './useFindKey'
 import { useGamePresence } from './useGamePresence'
 import { useGameSession } from './useGameSession'
 import { ShowSheetContext } from './useOpenSheet'
+import { useOwedCritical } from './useOwedCritical'
 import type { PlayActionsDeps } from './usePlayActions'
 import { usePlayChannelBinding } from './usePlayChannel'
 import { usePlayChannelControls } from './usePlayChannelControls'
@@ -140,6 +142,9 @@ type PlayCockpitProps = {
   /** A signed-out trial of a book pilot (r6 F1): "‹ Sheet" goes back to its book page. */
   trial?: boolean
 }
+
+/** Solo, no table tells of a roll. */
+const NO_EVENTS: readonly TableEvent[] = []
 
 export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps) {
   const activity = useActivity()
@@ -247,6 +252,12 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
     if (from !== undefined)
       zeroVitalNotice(zeroUnit(useUnits.getState(), kind, id), field, from, to)
   }
+  const { events } = side.feed
+  useOwedCritical(
+    { pilot: units.live.pilot ? pilotId : null, mech: units.live.mech ? mechId : null },
+    solo ? NO_EVENTS : events,
+    !inDowntime
+  )
   // The button on that notice: the roll tables, where the table opens (`PlayTables`).
   const closeSheet = onScreen.close
   useEffect(
@@ -280,6 +291,7 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
     )
     afterKit(field ?? null, () => field?.focus())
   }, [toRules])
+  const feed = <PlayFeedSection side={side} idPrefix="play" canWrite={play.canWrite} />
   const nodes: Record<PlayerPane, ReactNode> = {
     act: (
       <PlayActionsColumn
@@ -294,9 +306,8 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
         {...actions}
       />
     ),
-    // From `lg` the
-    // Feed, the table's log, runs under the Units, and the Reference under the
-    // Tables, so both side columns end with the centre one.
+    // From `lg` the Feed, the table's log, runs under the Crew, where there is
+    // room for it in sight; solo, with no Crew, under the Units.
     units: (
       <>
         <PlayUnitsColumn
@@ -304,13 +315,18 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
           play={play}
           onClose={wide ? undefined : () => openTab('act')}
         />
-        {wide && <PlayFeedSection side={side} idPrefix="play" canWrite={play.canWrite} />}
+        {wide && solo && feed}
       </>
     ),
-    crew: <PlayCrewSection target={target} play={play} side={side} />,
+    crew: (
+      <>
+        <PlayCrewSection target={target} play={play} side={side} />
+        {wide && feed}
+      </>
+    ),
     tables: <PlayerTablesAndFeed target={target} play={play} side={side} feed={false} />,
     // Below `lg` the Feed's own tab (r8 A5).
-    feed: <PlayFeedSection side={side} idPrefix="play" canWrite={play.canWrite} />,
+    feed,
     // The Reference inside Play, a player's too (the Mediator's `SrdExplorer`);
     // below `lg` the roll tables at its head (r8 A5).
     rules: wide ? (
@@ -352,7 +368,11 @@ export function PlayCockpit({ target, actions, trial = false }: PlayCockpitProps
     <ShowSheetContext.Provider value={onScreen.show}>
       <PlayFrame
         wide={wide}
-        labels={[playCopy('unitsAndFeed'), playCopy('actions'), playCopy('crewTablesAndRules')]}
+        labels={[
+          playCopy(solo ? 'unitsAndFeed' : 'units'),
+          playCopy('actions'),
+          playCopy(solo ? 'crewTablesAndRules' : 'crewFeedTablesAndRules')
+        ]}
         bar={
           <>
             <PlayBar

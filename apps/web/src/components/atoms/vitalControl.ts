@@ -12,7 +12,7 @@
  * same way.
  */
 
-import type { KeyboardEvent, MouseEvent } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { atomsCopy } from '../../messages/components-atoms'
 import type { TrackSegmentState } from './pipRows'
@@ -43,6 +43,8 @@ export type PhoneVital = {
    * opens a field, with where it comes from and a revert once overridden.
    */
   maxEdit?: VitalMaxEdit
+  /** A press the number leads to: Training Points' Learn an Ability. It takes a counter's empty meter place. */
+  action?: ReactNode
 }
 
 /** The max's override, as `VitalGauge`'s `onMaxChange` family takes it. */

@@ -42,6 +42,7 @@ import { crewPair } from '../../lib/units/crewPair'
 import { unitRowModel } from '../../lib/units/unitModel'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { PlayVitalAmount } from '../PlayVitalAmount'
+import { usePlayWide } from '../usePlayWide'
 import { ActedMark } from './MediatorInitiative'
 import { NOTE, NOTE_MUTED } from './mediatorStyles.model'
 import type { MediatorSeat } from './mediatorTable.model'
@@ -111,6 +112,7 @@ export function PlayMediatorSeat({
 }: PlayMediatorSeatProps) {
   // The vital whose amount is being typed: one at a time.
   const [hitting, setHitting] = useState<SeatHit['label'] | null>(null)
+  const wide = usePlayWide()
   const open = hits.find(h => h.label === hitting)
   const pressable = new Set(hits.map(h => h.label))
   const away = !seat.present
@@ -212,7 +214,8 @@ export function PlayMediatorSeat({
                     pressable.has(v.label as SeatHit['label']) ? (
                       <Button
                         key={v.label}
-                        size="mini"
+                        // A thumb's target on a phone; the strip's own Size on a desk.
+                        size={wide ? 'mini' : 'full'}
                         variant="pencil"
                         aria-expanded={hitting === v.label}
                         aria-label={mediatorCopy('hitSeatFor', {
@@ -238,6 +241,9 @@ export function PlayMediatorSeat({
                       />
                     )
                   )}
+                {seat.conditions.map(condition => (
+                  <Stat key={condition} size="mini" state="critical" label={condition} />
+                ))}
                 {acted && (
                   <ActedMark name={seat.name} acted={acted.acted} onToggle={acted.onToggle} />
                 )}
@@ -260,6 +266,7 @@ export function PlayMediatorSeat({
                   max={open.max}
                   onChange={next => open.onPropose(next)}
                   onClose={() => setHitting(null)}
+                  proposes
                 />
               ) : null}
               <SeatLine seat={seat} stepLine={stepLine} />

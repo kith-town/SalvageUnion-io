@@ -157,6 +157,7 @@ const ROSTER = {
     'isLegalStartingPatternOf',
     'WhenDamaged',
     'EntityRollMini',
+    'TokenChips', // a contentful Mini's facts and traits as a strip of their own (Play's open action)
     'EntityChoices',
     'LinkedUnits', // EDL: a linked unit is its header-only Mini, never a chip
     'damagedEffectOf',

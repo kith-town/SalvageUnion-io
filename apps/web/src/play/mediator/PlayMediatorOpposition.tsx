@@ -41,6 +41,7 @@ import { moraleDue } from '../../lib/rules/opposition'
 import { playCopy } from '../../messages/play'
 import { mediatorCopy } from '../../messages/play-mediator'
 import { SalvageAreaDialog } from '../SalvageAreaDialog'
+import { usePlayWide } from '../usePlayWide'
 import { sceneConditionNames } from '../useScene'
 import { useSessionLive } from '../useSessionLive'
 import { ClearFieldDialog, EndEncounterDialog } from './ClearFieldDialogs'
@@ -178,6 +179,8 @@ export function PlayMediatorOpposition({
     .filter(t => t.kind === 'mech')
     .map(t => ({ id: t.id, label: t.label }))
 
+  // What ends or clears a fight is a thumb's target on a phone.
+  const press = usePlayWide() ? 'mini' : 'full'
   // A group's roll reads once, under its header (r7 C7, MD7-08): never again on its members.
   const box = (unit: TrayNpc, groupLast: MoraleRoll | null) => {
     const npc =
@@ -318,7 +321,7 @@ export function PlayMediatorOpposition({
           <Stat label={mediatorCopy('running')} value={prep.running.name} size="mini" />
           <Button
             variant="ghost"
-            size="mini"
+            size={press}
             disabled={!canWrite}
             aria-label={mediatorCopy('endEncounter', { name: prep.running.name })}
             // With the field empty there is nothing to ask about.
@@ -401,13 +404,13 @@ export function PlayMediatorOpposition({
         <div style={RUNNING}>
           {/* One press for every downed unit, with Undo, never a confirm each (r6 B8). */}
           {npcs.some(npc => npc.down) && (
-            <Button variant="ghost" size="mini" disabled={!canWrite} onClick={clearDowned}>
+            <Button variant="ghost" size={press} disabled={!canWrite} onClick={clearDowned}>
               {mediatorCopy('clearTheDowned')}
             </Button>
           )}
           <Button
             variant="ghost"
-            size="mini"
+            size={press}
             disabled={!canWrite}
             onClick={() => setClearing(true)}
           >

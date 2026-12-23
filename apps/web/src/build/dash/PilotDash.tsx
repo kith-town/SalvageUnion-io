@@ -155,6 +155,8 @@ type PilotDashProps = {
   edit?: boolean
   /** Opens a collection's picker (Edit's Manage). */
   onManage?: (picker: PilotPicker) => void
+  /** Beside Training Points: opens where they are spent. */
+  learn?: (points: number) => ReactNode
   /** Where an item's choices are saved (Edit's Details). */
   store: UnitsStore
   /** Related units, companions included (R70), last on the sheet. */
@@ -170,6 +172,7 @@ export function PilotDash({
   live,
   edit = false,
   onManage,
+  learn,
   store,
   linkedUnits,
   phone
@@ -178,7 +181,7 @@ export function PilotDash({
   const printing = usePrinting()
   const storyMore = useStoryMore()
   const writes = live || edit
-  const vitals = pilotVitalRows({ pilot, model, actions, writes, edit })
+  const vitals = pilotVitalRows({ pilot, model, actions, writes, edit, learn })
   const used = pilot.usedAbilities ?? []
   const injuries = injuryLines(pilot)
   const foot =

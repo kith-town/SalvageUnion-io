@@ -17,6 +17,8 @@ export const libSharingCopy = messages({
   npcMediatorOnly:
     'It is in {game}. Only its Mediator can see it, on the field too: players never see the Opposition.',
   npcCrewLater: 'The crew sees an NPC once it crews the Campaign’s crawler.',
+  crawlerGameOnShelf:
+    'Move it into a Campaign to share it with that Campaign’s crew. Only the Campaign’s Mediator can bring a crawler in.',
   sheetGameOnShelf: 'Move it into a Campaign to share it with that Campaign’s crew.',
   sheetLink:
     'One live, read-only page anyone can open with no account. It follows every edit, and everything on it goes too, bio and appearance text included.',

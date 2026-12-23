@@ -106,13 +106,18 @@ export function PlayPinnedVitals({
   })
   // A mech's Shut down and Vulnerable, under the five (r7 B2).
   const states = units.flatMap(unit => unit.states ?? [])
+  // And every other condition the sheets hold (Prone), so it is not forgotten.
+  const conditions = [...new Set(units.flatMap(unit => unit.conditions ?? []))]
   return (
     <section ref={host} aria-label={playCopy('pinnedVitals')} className="su-play-pins">
       <PhoneVitalsGlance cells={cells} />
-      {states.length > 0 ? (
+      {states.length + conditions.length > 0 ? (
         <div className="su-play-pins__states">
           {states.map(state => (
             <Stat key={state} size="mini" state="critical" label={REACTOR_STATE_TEXT[state]} />
+          ))}
+          {conditions.map(condition => (
+            <Stat key={condition} size="mini" state="critical" label={condition} />
           ))}
         </div>
       ) : null}

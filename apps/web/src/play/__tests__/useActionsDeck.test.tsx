@@ -278,16 +278,14 @@ describe('the resolve', () => {
     expect(container.querySelector('.su-play-resolve')).toBeNull()
   })
 
-  test('the resolve offers Cancel / Start over and an Apply gated on a roll', async () => {
+  test('the resolve offers Cancel / Start over, and no Apply: a roll writes nothing', async () => {
     const mech = makeMech()
     const { store } = stubStore(mech)
     const { container } = renderDeck(mech, store)
     clickPrimaryAction(container)
     expect(screen.getByText('Cancel')).toBeTruthy()
     expect(screen.getByText('Start over')).toBeTruthy()
-    // Apply is disabled until there is a roll to commit.
-    const apply = screen.getByText<HTMLButtonElement>('Apply')
-    expect(apply.disabled).toBe(true)
+    expect(screen.queryByText('Apply')).toBeNull()
     await clickRolling('Roll the Die')
     // A roll that writes nothing has nothing to apply (r6 A5).
     expect(screen.queryByText('Apply')).toBeNull()
@@ -370,12 +368,11 @@ describe('the resolve', () => {
     expect(screen.getByText<HTMLButtonElement>('Apply').disabled).toBe(true)
   })
 
-  test('Apply commits a rolled outcome without ever auto-writing a destructive condition', () => {
+  test('a Cascade Failure says the Mediator picks, at once, and writes nothing', () => {
     const mech = makeMech()
     const { store, calls } = stubStore(mech)
     const action = buildMechActions(mech)[0]
     if (!action) throw new Error('the costed system has no action')
-    // A Cascade Failure is the one Core Mechanic result Apply has to say (r6 A5).
     render(
       <ActionsDeck
         mech={mech}
@@ -389,10 +386,8 @@ describe('the resolve', () => {
         }}
       />
     )
-    fireEvent.click(screen.getByText('Apply'))
-    expect(screen.getByText(/^Cascade Failure: a severe/)).toBeTruthy()
-    // Apply performs no store write at all (the cost lands at Activate or Roll; a
-    // destructive band is the player's to take on the gauge, never auto-applied).
+    expect(screen.queryByText('Apply')).toBeNull()
+    expect(screen.getByText(/^The Mediator picks the consequence/)).toBeTruthy()
     expect(calls).toHaveLength(0)
   })
 
@@ -632,7 +627,6 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     expect(mechMaxHeat(mech, resolveChassisRef('leviathan'))).toBe(18)
     const { store, calls } = stubStore(mech)
     const seen: { view: ResolveModel | null } = { view: null }
-    // A Success: a Failure with no Push open closes itself (r6 A5).
     render(<Harness mech={mech} store={store} seen={seen} rollFor={rollFourteen} />)
     fireEvent.click(screen.getByRole('button', { name: 'Resolve' }))
     const resolve = (): Resolving => {
@@ -653,7 +647,7 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     expect(cost.uses).toBeGreaterThanOrEqual(0)
   })
 
-  test('a Failure with no Push open closes itself, its row saying the roll (r6 A5)', async () => {
+  test('a Failure with no Push open stays to be read; Done closes it, its row saying the roll', async () => {
     const mech = mechFixture({
       id: 'm1',
       name: 'Rig',
@@ -669,6 +663,10 @@ describe('useActionsDeck — Push and the Heat Cap', () => {
     await act(async () => {
       if (seen.view?.kind === 'resolve') seen.view.controls.onRoll()
     })
+    const read = seen.view
+    if (read?.kind !== 'resolve') throw new Error('the Failure closed before it was read')
+    expect(read.roll?.band).toBe('failure')
+    act(() => read.onBack())
     expect(seen.view?.kind).toBe('idle')
     expect(seen.done).toBeTruthy()
     expect(seen.says).toBe('Rolled 3 · Failure')

@@ -18,11 +18,13 @@ import { crawlerMaxSP, resolveChassisRef } from 'salvageunion-reference/rules'
 import { resolveClass } from '../../lib/classRef'
 import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
+import { buildLogCopy } from '../../messages/build-log'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { usePatterns } from '../../replica/collections'
 import type { EntityLogRow } from '../../rooms/ops'
 import { origin } from './changeOrigin.model'
 import { MERGED } from './changeStory.model'
+import { recordLines } from './logRecords.model'
 import { injuriesNamed, usedMarksText } from './logWords.model'
 import { heldByLater, isPartField, partsTakenBack } from './partsTakenBack.model'
 
@@ -155,8 +157,8 @@ export function fieldLabel(field: string): string {
     .join(' ')
 }
 
-/** A logged value in full: nothing is cut. An absent side is stored as null. */
-function valueText(value: unknown): string {
+/** A logged value in full, or null for a record it has no words for. An absent side is stored as null. */
+function valueText(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return buildSheetCopy('logNone')
   if (typeof value === 'string') return value
   if (typeof value === 'number' || typeof value === 'boolean') return String(value)
@@ -168,7 +170,7 @@ function valueText(value: unknown): string {
   if (Array.isArray(value) && value.every(named)) {
     return value.length === 0 ? buildSheetCopy('logNone') : value.map(nameAndCount).join(', ')
   }
-  return JSON.stringify(value)
+  return null
 }
 
 type Named = { name: string; units?: unknown; quantity?: unknown }
@@ -228,6 +230,9 @@ function rowLines(row: EntityLogRow, defaults: LogDefaults): LogLine[] {
     }
     if (lines.length > 0) return lines
   }
+  const records = recordLines(row.field, row.before, row.after)
+  if (records && records.length > 0)
+    return records.map((line, at) => ({ key: `${row._id}:${at}`, ...line }))
   const ref = REFS[row.field]
   const text = (value: unknown) =>
     ref && typeof value === 'string' && value !== '' ? (ref.name(value) ?? value) : valueText(value)
@@ -238,14 +243,12 @@ function rowLines(row: EntityLogRow, defaults: LogDefaults): LogLine[] {
     value === null || value === undefined
       ? (defaults[row.field] ?? (row.field in OVERRIDES ? buildSheetCopy('logBook') : value))
       : value
-  return [
-    {
-      key: row._id,
-      label: fieldLabel(row.field),
-      before: text(filled(row.before)),
-      after: text(filled(row.after))
-    }
-  ]
+  const label = fieldLabel(row.field)
+  const [was, now] = [text(filled(row.before)), text(filled(row.after))]
+  // Never the stored record (UX audit 44): what moved inside it is said as a change.
+  if (was === null || now === null || (was === now && typeof row.after === 'object'))
+    return [{ key: row._id, text: buildLogCopy('changed', { label }) }]
+  return [{ key: row._id, label, before: was, after: now }]
 }
 
 /** A row's write: its id is `<op id>:<field>`. */
@@ -524,7 +527,9 @@ export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversa
   const value = values[0]
   if (only && value && 'label' in value && change.lines.length === 1) {
     const absent = only.before === undefined || only.before === null || only.before === ''
-    if (absent && defaults[only.field] === undefined) {
+    // An absent record's part still reads as something (Intact): it is set back, not cleared.
+    const partOfARecord = recordLines(only.field, only.before, only.after) !== null
+    if (absent && defaults[only.field] === undefined && !partOfARecord) {
       return {
         label: buildSheetCopy('logClear'),
         done: buildSheetCopy('logClearDone', { label: value.label }),

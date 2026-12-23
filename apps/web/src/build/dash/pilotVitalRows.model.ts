@@ -3,6 +3,7 @@
  */
 
 import type { Pilot } from 'game-domain/schemas/pilot'
+import type { ReactNode } from 'react'
 import { pinFor } from 'salvageunion-reference/rules'
 import type { PhoneVital } from '../../components/index'
 import { changeUndoToast } from '../../lib/changeUndoToast'
@@ -24,13 +25,16 @@ export function pilotVitalRows({
   model,
   actions,
   writes,
-  edit = false
+  edit = false,
+  learn
 }: {
   pilot: Pilot
   model: PilotSheetModel
   actions: PilotSheetActions
   writes: boolean
   edit?: boolean
+  /** Beside Training Points: where they are spent (UX audit 45). */
+  learn?: (points: number) => ReactNode
 }): PhoneVital[] {
   const change = (
     field: 'currentHP' | 'currentAP' | 'trainingPoints',
@@ -92,7 +96,7 @@ export function pilotVitalRows({
       name: buildSheetCopy('trainingPoints'),
       note: buildSheetCopy('trainingPoints'),
       value: tp,
-      ...(onTp ? { onChange: onTp } : {})
+      ...(onTp ? { onChange: onTp, action: learn?.(tp) } : {})
     }
   ]
 }

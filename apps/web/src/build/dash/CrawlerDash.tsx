@@ -3,7 +3,7 @@
  * sheet as a dashboard, in the printed sheet's order.
  *
  *   The strip, the same on every tab, in Read and in Edit: the art, SP and the
- *     Upgrade Pool live; Tech Level, then Upkeep with Pay Upkeep and Fund; the
+ *     Upgrade Pool live; Tech Level, then Upkeep with Pay Upkeep and Upgrade; the
  *     Scrap Pool with Trade; beside them the weapons and what its type does.
  *   The bays: ONE crew manifest, a line a bay in the sheet's own order: who
  *     leads it, their Keepsake and Motto, their HP, and a stamp only where
@@ -115,7 +115,7 @@ type CrawlerDashProps = {
   liveCondition: boolean
   /** SP, the Upgrade Pool and Upkeep as rows (`CrawlerLiveSheet`). */
   vitals: readonly PhoneVital[]
-  /** Pay Upkeep, Fund, Trade: the economy's dialogs. */
+  /** Pay Upkeep, Upgrade, Trade: the economy's dialogs. */
   vitalActions: readonly { key: string; label: string; onClick: () => void }[]
   linkedUnits?: ReactNode
   crew?: readonly CrewAssignment[] | undefined
@@ -444,7 +444,14 @@ export function CrawlerDash({
             />
           </DashColumn>
           <DashColumn label={buildSheetCopy('whatCarries', { name: crawler.name })}>
-            <StorageBay crawler={crawler} mech={mech} cargo={cargo} store={store} edit={editing} />
+            <StorageBay
+              crawler={crawler}
+              mech={mech}
+              cargo={cargo}
+              store={store}
+              edit={editing}
+              writes={liveCondition || editing}
+            />
             {/* Mounted and taken off here; the strip shows what it fires. */}
             {edit && weaponsLedger}
             {/* The type's crew lead is a section of its own. */}

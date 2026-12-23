@@ -107,7 +107,7 @@ export function MediatorTablesAndFeed({
   side: SideFeed
   /** The Rolls head's own control: the Private rolls switch. */
   actions?: ReactNode
-  /** The running encounter's Briefing and Notes head the pane (off where the Opposition tab holds them). */
+  /** The running encounter's Briefing and Notes head the pane (off where the Plan or the Opposition tab holds them). */
   notes?: boolean
 }) {
   const running = mediator.prep.running

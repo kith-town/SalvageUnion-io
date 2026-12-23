@@ -25,7 +25,11 @@ function pressable(selector: string): HTMLElement | null {
 }
 
 /** While mounted, T, R, N and "?" are Mediate's; answers whether the keys sheet is open. */
-export function useMediatorKeys(onTell: () => void): { keysOpen: boolean; closeKeys: () => void } {
+export function useMediatorKeys(onTell: () => void): {
+  keysOpen: boolean
+  openKeys: () => void
+  closeKeys: () => void
+} {
   const [keysOpen, setKeysOpen] = useState(false)
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -52,5 +56,5 @@ export function useMediatorKeys(onTell: () => void): { keysOpen: boolean; closeK
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onTell])
-  return { keysOpen, closeKeys: () => setKeysOpen(false) }
+  return { keysOpen, openKeys: () => setKeysOpen(true), closeKeys: () => setKeysOpen(false) }
 }

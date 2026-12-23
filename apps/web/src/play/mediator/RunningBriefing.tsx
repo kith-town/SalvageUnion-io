@@ -10,6 +10,7 @@ import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { Button, SlabSection, toast, tokens } from '../../components/index'
 import { mediatorCopy } from '../../messages/play-mediator'
+import { usePlayWide } from '../usePlayWide'
 
 const PROSE = {
   color: tokens.color.ink,
@@ -31,6 +32,8 @@ export function RunningBriefing({
   /** Resolves once sent; rejects with the server's refusal (already explained). */
   onTell: (message: string) => Promise<void>
 }) {
+  // A thumb's target on a phone.
+  const wide = usePlayWide()
   const [telling, setTelling] = useState(false)
   const tell = () => {
     setTelling(true)
@@ -46,7 +49,7 @@ export function RunningBriefing({
       id="mediate-briefing"
       title={mediatorCopy('briefing')}
       actions={
-        <Button size="mini" disabled={!canWrite || telling} onClick={tell}>
+        <Button size={wide ? 'mini' : 'full'} disabled={!canWrite || telling} onClick={tell}>
           {mediatorCopy('sendTheBriefing')}
         </Button>
       }

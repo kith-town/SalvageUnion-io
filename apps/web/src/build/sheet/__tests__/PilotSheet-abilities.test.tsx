@@ -451,3 +451,33 @@ describe('PilotSheet — a taken ability reads its full rules', () => {
     })
   }
 })
+
+describe('PilotSheet — Learn an Ability beside Training Points', () => {
+  const learn = () => screen.queryByRole('button', { name: 'Learn an Ability' })
+  const sheet = (tp: number, live = true) => {
+    const pilot = makePilot({ trainingPoints: tp })
+    render(
+      <EntitySurfaceProvider value={{}}>
+        <PilotSheet pilot={pilot} store={makeStubStore(pilot)} readOnly live={live} />
+      </EntitySurfaceProvider>
+    )
+  }
+
+  test('with points to spend, Read opens the picker that spends them', async () => {
+    sheet(2)
+    await act(async () => {
+      fireEvent.click(learn() as HTMLElement)
+    })
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
+
+  test('it is off with none to spend', () => {
+    sheet(0)
+    expect((learn() as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  test('it is not offered on a sheet the viewer cannot write', () => {
+    sheet(2, false)
+    expect(learn()).toBeNull()
+  })
+})

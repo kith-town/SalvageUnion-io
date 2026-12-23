@@ -54,6 +54,8 @@ type ShareStatusDialogProps = {
   gameId?: string | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Opens Move to a Campaign in this dialog's place, for a sheet in none. */
+  onMove?: () => void
   /** Injectable clipboard writer for testing. */
   clipboardWriter?: (text: string) => Promise<void>
 }
@@ -79,6 +81,7 @@ export function ShareStatusDialog({
   gameId,
   open,
   onOpenChange,
+  onMove,
   clipboardWriter
 }: ShareStatusDialogProps) {
   const { status } = useSync()
@@ -110,6 +113,13 @@ export function ShareStatusDialog({
             appId={id}
             name={name}
             gameId={gameId}
+            onMove={
+              onMove &&
+              (() => {
+                onOpenChange(false)
+                onMove()
+              })
+            }
             clipboardWriter={clipboardWriter}
           />
         ) : status === 'signedOut' ? (

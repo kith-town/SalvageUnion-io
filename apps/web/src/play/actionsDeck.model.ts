@@ -112,7 +112,7 @@ export type ResolveModel =
         /** The band's name; empty on an action's own table, whose rows may have none. */
         bandLabel: string
         bandSummary: string
-        /** A Cascade Failure: Apply hands it to the Compact's Callout, never writes it. */
+        /** A Cascade Failure: the resolve says so in its Callout, never writes it. */
         destructive: boolean
       } | null
       pushLog?: string | null
@@ -133,7 +133,9 @@ export type ResolveModel =
       applyRouted: boolean
       /** The roll writes nothing to any unit: no Apply, nor its note (r6 A5). */
       nothingToApply: boolean
-      /** What the row says when the roll closes it, nothing being left to do; null while it stays. */
+      /** What it leaves the player to do by hand once it is used ("Now add 3 HP …"); null for nothing. */
+      byHand?: string | null
+      /** What the row says when its use closes it, nothing being left to do; null while it stays. */
       closesItself: string | null
       /** Something was done with it (activated, rolled): its close reads Done, never Cancel. */
       progressed: boolean

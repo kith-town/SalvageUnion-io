@@ -37,7 +37,7 @@ describe('ProposalInbox', () => {
     expect(container.innerHTML).toBe('')
   })
 
-  test('shows what is asked and why, with Apply and Decline', () => {
+  test('shows what is asked and why, with Accept and Decline', () => {
     serve('g1', {
       proposals: [
         {
@@ -59,7 +59,7 @@ describe('ProposalInbox', () => {
     expect(screen.getByText('“Rifle Squad volley”')).toBeTruthy()
     // Signed by whoever sent it (r5 A11).
     expect(screen.getByText('From Ash')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Apply Spectrum · SP → 6' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Accept Spectrum · SP → 6' })).toBeTruthy()
     // Decline is a peer, not a dismissal.
     expect(screen.getByRole('button', { name: 'Decline Spectrum · SP → 6' })).toBeTruthy()
   })

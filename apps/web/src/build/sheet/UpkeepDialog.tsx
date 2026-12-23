@@ -4,9 +4,9 @@
  * Upgrade Pool, so the roll stays the one main button until it is made.
  */
 
-import { useReducer } from 'react'
+import { useReducer, useState } from 'react'
 import { crawlerUpkeepCost } from 'salvageunion-reference/rules'
-import { DialogActions, FieldError } from '../../components/app'
+import { Cluster, DialogActions, FieldError } from '../../components/app'
 import { Button, ModalShell } from '../../components/index'
 import { resolveCrawlerBay } from '../../lib/crawlerRefs'
 import { keptRoll, letDiceGo, sheetDeterioration } from '../../lib/keptDice'
@@ -20,6 +20,7 @@ import {
 import { useScrapTurn } from '../../lib/useScrapTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { useTableRead } from '../../replica/useTable'
+import { ScrapSteppers } from '../dash/ScrapSteppers'
 import {
   describeDeterioration,
   describeUpkeepPaid,
@@ -40,6 +41,7 @@ export function UpkeepDialog({
   const storeState = store()
   const { saving, press } = useScrapTurn(crawler.id)
   const [{ result, choosePrompt, done }, dispatch] = useReducer(upkeepReducer, INITIAL_UPKEEP_STATE)
+  const [adjusting, setAdjusting] = useState(false)
   // A running Downtime pays its Upkeep, or rolls for it, once (`downtime.claim`), in Play.
   const downtime = useTableRead(
     'downtime.state',
@@ -125,6 +127,17 @@ export function UpkeepDialog({
 
         {!done && shortfall > 0 && (
           <FieldError>{buildSheetCopy('thePoolIsScrapShort', { shortfall })}</FieldError>
+        )}
+        {/* The table's Scrap is often counted after the fact: add it here (UX audit 47). */}
+        {!done && !inDowntime && (shortfall > 0 || adjusting) && (
+          <>
+            <Cluster gap={8}>
+              <Button size="compact" onClick={() => setAdjusting(value => !value)}>
+                {adjusting ? buildSheetCopy('doneAdjusting') : buildSheetCopy('adjustScrap')}
+              </Button>
+            </Cluster>
+            {adjusting && <ScrapSteppers crawler={crawler} store={store} exotic={false} />}
+          </>
         )}
 
         {result && (

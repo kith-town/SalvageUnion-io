@@ -28,6 +28,41 @@ export function rememberRole(id: string): void {
   }
 }
 
+/** Where the notices answered are remembered, so a reload does not bring them back. */
+const HEARD = 'su-notices-heard'
+
+/**
+ * Notices this browser has dismissed or pressed Got it on, by key: a set that
+ * outlives the tab, the oldest dropped. `list` keeps the two apart.
+ */
+export function heardNotices(list: 'dismissed' | 'acknowledged'): {
+  keys: ReadonlySet<string>
+  add: (key: string) => void
+} {
+  const at = `${HEARD}:${list}`
+  const keys = new Set<string>()
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(at) ?? '[]')
+    if (Array.isArray(kept)) for (const key of kept) if (typeof key === 'string') keys.add(key)
+  } catch {
+    // Storage is off or unreadable: nothing is remembered.
+  }
+  const keep = () => {
+    try {
+      localStorage.setItem(at, JSON.stringify([...keys].slice(-40)))
+    } catch {
+      // Storage is off: they are remembered for this tab alone.
+    }
+  }
+  return {
+    keys,
+    add: key => {
+      keys.add(key)
+      keep()
+    }
+  }
+}
+
 /**
  * Says the notices' height changed (Play's frame fills the window below them)
  * and publishes it as `--su-table-notices-h`: at the window's foot they stand

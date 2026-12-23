@@ -38,6 +38,7 @@ import { toast } from '../components/index'
 import type { UndoChange } from '../lib/changeUndoToast'
 import { changesUndoToast } from '../lib/changeUndoToast'
 import type { PlayAction, PlayActionCompanion, PlayActionCurrency } from '../lib/rules/actionList'
+import { isAreaSalvage } from '../lib/rules/actionList'
 import { activationPatch, pilotActivationPatch } from '../lib/rules/actionPatches'
 import type { MechItemEconomy } from '../lib/rules/mechItems'
 import { itemUsesRemaining } from '../lib/rules/mechItems'
@@ -46,6 +47,7 @@ import { equipmentMaxUses, resolveEquipment } from '../lib/rules/pilotInventory'
 import { runWrite } from '../lib/runWrite'
 import { loadoutTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
+import { playActionsCopy } from '../messages/play-actions'
 import { PLAY_TXN, PLAY_UNDO, playTxn } from '../replica/provenance'
 import { companionVitalNow, writeCompanion } from './companionWrites.model'
 import type { PlayStore } from './play.model'
@@ -151,6 +153,66 @@ export function actionUsesLeft(
   if (!units.mech) return null
   const fresh = units.store.get('mech', units.mech.id) ?? units.mech
   return { left: itemUsesRemaining(max, fresh.itemUses?.[usesKey(action)]), max }
+}
+
+/**
+ * What an activation is paid in before the player picks: its own currency, but
+ * Area Salvage costs "1 AP for a Pilot or 1 EP in a Mech" (p.248). `aboard` is
+ * in a mech that can act.
+ */
+export function chargedCurrency(action: PlayAction, aboard: boolean): PlayActionCurrency {
+  return aboard && isAreaSalvage(action.action) ? 'EP' : action.currency
+}
+
+/** What `currency`'s pool holds now for `action`: the pilot's AP, or the mech's or companion's EP; null with no unit to pay. */
+function poolLeft(
+  units: ActivationUnits,
+  action: PlayAction,
+  currency: PlayActionCurrency
+): number | null {
+  const { store, pilot, crawler } = units
+  if (currency === 'AP') {
+    if (!pilot) return null
+    const fresh = store.get('pilot', pilot.id) ?? pilot
+    return resolvePoolStart(
+      fresh.currentAP,
+      pilotMaxAP({ ...fresh, crawlerTechLevel: resolveEffectiveCrawlerLevel(fresh, crawler) })
+    )
+  }
+  if (action.companion) {
+    const now = companionNow(units, action.companion)
+    return now && resolvePoolStart(now.partner.currentEP, now.maxEP)
+  }
+  if (!units.mech) return null
+  const fresh = store.get('mech', units.mech.id) ?? units.mech
+  return resolvePoolStart(fresh.currentEP, mechMaxEP(fresh, resolveChassisRef(fresh.chassisRef)))
+}
+
+/**
+ * Why an activation cannot be paid for: more AP or EP than its pool holds, or
+ * no Uses left ("blocking an action whose resources are short", surfaces.md
+ * §3). Null while it can.
+ */
+export function activationShort(
+  units: ActivationUnits,
+  action: PlayAction,
+  currency: PlayActionCurrency = action.currency,
+  cost: number = action.economy.epCost
+): string | null {
+  const left = cost > 0 ? poolLeft(units, action, currency) : null
+  if (left !== null && left < cost)
+    return playActionsCopy('needsMore', { cost, pool: currency, left })
+  return actionUsesLeft(units, action, currency)?.left === 0 ? playActionsCopy('noUsesLeft') : null
+}
+
+/** The HP an action's text gives back ("regains 3 Hit Points", "heals … up to 10 HP"); null where it heals nothing. */
+export function healsHp(action: PlayAction): number | null {
+  for (const block of action.action.content ?? []) {
+    if (typeof block.value !== 'string') continue
+    const healed = /\b(?:regains|heals\b[^.]*?\bup to) (\d+) (?:HP|Hit Points)\b/.exec(block.value)
+    if (healed) return Number(healed[1])
+  }
+  return null
 }
 
 function payPilot(

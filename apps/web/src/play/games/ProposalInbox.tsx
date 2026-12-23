@@ -15,7 +15,7 @@ import { HUB_BODY } from './hubStyles.model'
  * a reason; this is where the player decides, against the value they
  * are already looking at on their own sheet.
  *
- * **Decline is a peer of Apply, not a dismissal.** Declining is a recorded
+ * **Decline is a peer of Accept, not a dismissal.** Declining is a recorded
  * answer, so it gets equal weight; hiding it behind an X would imply the only
  * real option is to accept.
  *
@@ -72,7 +72,7 @@ export function ProposalInbox({
                     variant="primary"
                     size="compact"
                     disabled={!canWrite}
-                    aria-label={playGamesCopy('apply2', { what })}
+                    aria-label={playGamesCopy('accept2', { what })}
                     onClick={() =>
                       void reply
                         .run(() => apply({ opId: p._id }))
@@ -81,7 +81,7 @@ export function ProposalInbox({
                         })
                     }
                   >
-                    {playGamesCopy('apply')}
+                    {playGamesCopy('accept')}
                   </Button>
                   <Button
                     variant="default"

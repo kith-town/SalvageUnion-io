@@ -2,10 +2,9 @@
  * The Storage Bay on a crawler's dashboard: what is stored, a row a lot. Its
  * Scrap is read on the strip (`ScrapBoard`), on every tab.
  *
- * Edit adds its controls in place: Adjust opens the Scrap board's counts as
- * steppers whose numbers are typed too (r6 E18: 8 Scrap is "8, Enter"; so
- * the bay is not eighteen controls at rest; each a Free Edit of the pool,
- * ADR-021), each lot's Load onto the docked mech and its
+ * Adjust opens the Scrap board's counts as steppers (`ScrapSteppers`), in Read
+ * too, so the bay is not eighteen controls at rest. Edit adds its controls in
+ * place: each lot's Load onto the docked mech and its
  * Unstow, and the Stow intake under the rows. Unstow asks how many and where
  * they go (`UnstowDialog`), and its toast carries Undo (r5 B4).
  */
@@ -14,32 +13,19 @@ import type { CargoLot } from 'game-domain/schemas/cargoLot'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import { lazy, Suspense, useState } from 'react'
-import { NUMERIC_TECH_LEVELS } from 'salvageunion-reference/rules'
-import { Facts } from '../../components/app'
-import type { CSSVarStyle, LedgerColumn } from '../../components/index'
-import { Button, Ledger, Stat, TechLevel } from '../../components/index'
-import {
-  addToScrapPool,
-  loadableQty,
-  perUnitCost,
-  scrapPoolBucket,
-  scrapYield
-} from '../../lib/cargo/cargoTransfer'
+import type { LedgerColumn } from '../../components/index'
+import { Button, Ledger, TechLevel } from '../../components/index'
+import { loadableQty, perUnitCost, scrapYield } from '../../lib/cargo/cargoTransfer'
 import { reportCargo } from '../../lib/cargo/reportCargo'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
-import type { ExoticKey } from '../../lib/rules/exoticSalvage'
-import { addToExotic, EXOTIC_RESOURCES, exoticBucket } from '../../lib/rules/exoticSalvage'
-import { runWrite } from '../../lib/runWrite'
-import { scrapTurn, writeInTurn } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
 import { CargoCatTag } from '../sheet/CargoCatTag'
 import { CargoLotControls } from '../sheet/CargoLotItem'
-import { EXOTIC_NAME } from '../sheet/exoticNames.model'
 import { HoldAdder } from '../sheet/HoldAdder'
 import { undoToast } from '../sheet/undoToast.model'
 import { DashGroup } from './Dash'
+import { ScrapSteppers } from './ScrapSteppers'
 import type { UnstowTo } from './UnstowDialog'
 
 /** Fetched when Unstow is pressed: the sheet's page load carries none of it. */
@@ -124,7 +110,8 @@ export function StorageBay({
   mech,
   cargo,
   store,
-  edit
+  edit,
+  writes = edit
 }: {
   crawler: Crawler
   /** The docked mech: a lot's Load target. */
@@ -132,30 +119,15 @@ export function StorageBay({
   cargo: UseCargoResult
   store: UnitsStore
   edit: boolean
+  /** The viewer may write the crawler, so its Scrap is adjusted in Read too (UX audit 47). */
+  writes?: boolean
 }) {
-  const storeState = store()
   const [adjusting, setAdjusting] = useState(false)
   const [unstowing, setUnstowing] = useState<CargoLot | null>(null)
-  const stepping = edit && adjusting
-  const pool = crawler.scrapPool ?? {}
+  const stepping = writes && adjusting
   const lots = cargo.state.depotLots
 
-  /** Write the freshest pool with one bucket moved to `next` (floored at 0). */
-  function setPool(next: (current: NonNullable<Crawler['scrapPool']>) => Crawler['scrapPool']) {
-    runWrite(() =>
-      writeInTurn(scrapTurn(crawler.id), () => {
-        const fresh = storeState.get('crawler', crawler.id) ?? crawler
-        const scrapPool = next(fresh.scrapPool ?? {})
-        return storeState.update('crawler', crawler.id, { scrapPool }, LIVE_SHEET_MANUAL)
-      })
-    )
-  }
-  const setScrap = (level: number, value: number) =>
-    setPool(current => addToScrapPool(current, level, value - scrapPoolBucket(current, level)))
-  const setExotic = (key: ExoticKey, value: number) =>
-    setPool(current => addToExotic(current, key, value - exoticBucket(current, key)))
-
-  const adjust = edit ? (
+  const adjust = writes ? (
     <Button size="compact" onClick={() => setAdjusting(value => !value)}>
       {adjusting ? buildSheetCopy('doneAdjusting') : buildSheetCopy('adjustScrap')}
     </Button>
@@ -165,43 +137,7 @@ export function StorageBay({
     <div className="su-dash-group" data-storage-side="crawler">
       {stepping && (
         <DashGroup title={buildSheetCopy('scrapPool')}>
-          <Facts
-            className="su-scrap su-scrap--stepping"
-            itemClassName="su-scrap__cell"
-            label={buildSheetCopy('scrapPool')}
-            facts={NUMERIC_TECH_LEVELS.map(level => ({
-              key: String(level),
-              label: <TechLevel level={level} />,
-              value: (
-                <Stat
-                  label={buildSheetCopy('t', { t: level })}
-                  value={scrapPoolBucket(pool, level)}
-                  min={0}
-                  mode="edit"
-                  typeable
-                  stepperLabel={buildSheetCopy('tlScrap', { t: level })}
-                  onChange={next => setScrap(level, next)}
-                />
-              ),
-              style: { '--tl': `var(--color-tl-${level})` } as CSSVarStyle
-            }))}
-          />
-          <Facts
-            facts={EXOTIC_RESOURCES.map(resource => ({
-              key: resource.key,
-              label: EXOTIC_NAME[resource.key],
-              value: (
-                <Stat
-                  label={EXOTIC_NAME[resource.key]}
-                  value={exoticBucket(pool, resource.key)}
-                  min={0}
-                  mode="edit"
-                  typeable
-                  onChange={next => setExotic(resource.key, next)}
-                />
-              )
-            }))}
-          />
+          <ScrapSteppers crawler={crawler} store={store} />
         </DashGroup>
       )}
       <Ledger

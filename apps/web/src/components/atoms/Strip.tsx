@@ -140,7 +140,9 @@ function StripVital({ vital }: { vital: PhoneVital }) {
           </span>
         )}
       </div>
-      {max === undefined ? (
+      {vital.action ? (
+        <span className="su-strip__acts su-strip__lead">{vital.action}</span>
+      ) : max === undefined ? (
         // A counter has no meter: its place is kept, so its numeral sits on
         // the line its neighbours' do.
         <div className="su-strip__meter" aria-hidden="true" style={{ visibility: 'hidden' }}>
@@ -194,7 +196,7 @@ export type StripFigureProps = {
   over?: boolean
   /** The stat's key, where its label opens what it means (`inventory`, r4 E21). */
   statKey?: string
-  /** Presses beside the label: a crawler's Pay Upkeep and Fund. */
+  /** Presses beside the label: a crawler's Pay Upkeep and Upgrade. */
   action?: ReactNode
 }
 

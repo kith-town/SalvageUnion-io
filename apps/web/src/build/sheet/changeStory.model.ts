@@ -12,12 +12,14 @@ export const MERGED = ','
 const MERGE_WINDOW_MS = 60_000
 
 /** A change of one value, alone: what the log merges with its neighbours. */
-function oneValue(change: LogChange): LogField | undefined {
+function oneValue(change: LogChange): (LogField & { label: string }) | undefined {
   const [only] = change.fields
   const [line] = change.lines
   if (change.fields.length !== 1 || change.lines.length !== 1 || !only || !line) return undefined
   if (!('label' in line) || change.state !== 'applied' || change.reverses) return undefined
-  return Array.isArray(only.before) || Array.isArray(only.after) ? undefined : only
+  return Array.isArray(only.before) || Array.isArray(only.after)
+    ? undefined
+    : { ...only, label: line.label }
 }
 
 const mergeable = (newer: LogChange, older: LogChange): boolean => {
@@ -26,6 +28,7 @@ const mergeable = (newer: LogChange, older: LogChange): boolean => {
     a !== undefined &&
     b !== undefined &&
     a.field === b.field &&
+    a.label === b.label &&
     newer.kind === older.kind &&
     newer.from === older.from &&
     newer.did === older.did &&

@@ -172,7 +172,8 @@ function SignedInAccount() {
 
       <Section id="account-data" title={buildAccountCopy('yourData')}>
         <Text variant="body" style={NOTE}>
-          {buildAccountCopy('everythingYouOwnCrewmatesCharacters')}
+          {buildAccountCopy('everythingYouOwnCrewmatesCharacters')}{' '}
+          {buildAccountCopy('dataIsNotABackup')}
         </Text>
         <Cluster gap={8}>
           {/* Sign-in's export (`GET /auth/export-account`), fetched then saved. */}

@@ -84,6 +84,13 @@ export function reactorStates(conditions: readonly string[]): ReactorState[] {
   ]
 }
 
+/** A mech's conditions no other mark on its card says: all but its power's and Destroyed, its stamp. */
+export function otherConditions(conditions: readonly string[]): string[] {
+  return conditions.filter(
+    c => !['Shutdown', 'Vulnerable', 'Destroyed'].some(said => hasCondition([c], said))
+  )
+}
+
 /** Each state's chip. */
 export const REACTOR_STATE_TEXT: Record<ReactorState, string> = {
   shutdown: playCopy('shutDown'),

@@ -115,4 +115,23 @@ describe('one primary per action (r8 A6)', () => {
     expect(screen.queryByRole('button', { name: 'Activate' })).toBeNull()
     expect(screen.getByRole('button', { name: /on Core Mechanic/ })).toBeTruthy()
   })
+
+  test('paid before its die lands, the keyboard stays off Done until it does', () => {
+    const row = (resolve: Resolving) => (
+      <div className="su-play-act">
+        <PlayResolveSteps view={resolve} canWrite />
+        <button type="button" className="su-play-act__use">
+          Cancel
+        </button>
+      </div>
+    )
+    const paid = { rollLeads: true, nothingToApply: true }
+    const { rerender } = render(row(view(paid)))
+    const cancel = screen.getByRole('button', { name: 'Cancel' })
+    fireEvent.click(screen.getByRole('button', { name: /on Core Mechanic/ }))
+    rerender(row(view({ ...paid, progressed: true })))
+    expect(document.activeElement).not.toBe(cancel)
+    rerender(row({ ...rolled('failure', () => undefined), rollLeads: true }))
+    expect(document.activeElement).toBe(cancel)
+  })
 })

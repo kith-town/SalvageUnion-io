@@ -66,7 +66,7 @@ export function PlayMediatorBarActions({
   const lastChange = useLastChange(mediator.gameId)
   // T, R, N and "?" (r8 B10).
   const tell = useCallback(() => setTelling(true), [])
-  const { keysOpen, closeKeys } = useMediatorKeys(tell)
+  const { keysOpen, openKeys, closeKeys } = useMediatorKeys(tell)
 
   return (
     <>
@@ -116,7 +116,7 @@ export function PlayMediatorBarActions({
             },
             // From `lg` the Rules are a pane beside the board (`mediatorPanes`).
             ...(wide
-              ? []
+              ? [{ id: 'keys', label: playCopy('playKeys'), hint: '?', onSelect: openKeys }]
               : [
                   {
                     id: 'reference',

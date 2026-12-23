@@ -303,6 +303,19 @@ describe('the pinned notices', () => {
     expect(screen.queryByRole('link', { name: 'Open table' })).toBeNull()
   })
 
+  test('a dismissed session stays dismissed, and the next one is said', async () => {
+    const live = (startedAt: number) => ({ 'session.state': { live: true, startedAt } })
+    await renderNotices(live(501))
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /^Dismiss/ }))
+    })
+    expect(notice('session')).toBeNull()
+    await act(async () => {
+      serveAll(answers(live(502)))
+    })
+    expect(notice('session')?.textContent).toContain('Session live')
+  })
+
   test('a live session offers its door everywhere but on a Play screen, and says when it ends', async () => {
     // On one of the Game's own pages: "Session ended" is said there alone (r2 C5).
     await renderNotices({ 'session.state': { live: true, startedAt: 7 } }, '/campaigns/g1/prep')

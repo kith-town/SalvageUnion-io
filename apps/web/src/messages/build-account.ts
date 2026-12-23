@@ -52,6 +52,8 @@ export const buildAccountCopy = messages({
   yourData: 'Your data',
   everythingYouOwnCrewmatesCharacters:
     'Everything you own. Crewmates’ characters and shared crawlers are theirs.',
+  dataIsNotABackup:
+    'It is a copy to keep, and cannot be imported. For sheets you can bring back, use Backups in Build.',
   downloadMyData: 'Download my data',
   deleteAccount: 'Delete account',
   // One list, said by the section and its dialog alike (r5 C13).

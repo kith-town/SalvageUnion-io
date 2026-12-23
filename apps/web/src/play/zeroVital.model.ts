@@ -19,10 +19,20 @@ import { pilotCallsign } from 'game-domain/pilotLabel'
 import { mechHasCondition } from 'game-domain/rules/crewStatus'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
-import { createElement, useSyncExternalStore } from 'react'
+import { createElement, Fragment, useSyncExternalStore } from 'react'
 import { damageTableName, overloadTableOf, resolveChassisRef } from 'salvageunion-reference/rules'
 import { Button, toast } from '../components/index'
+import {
+  clearCriticalRolls,
+  criticalRolledAt,
+  forgetCriticalRolled,
+  markCriticalRolled,
+  onCriticalForgotten
+} from '../lib/criticalRolls'
 import { playCopy } from '../messages/play'
+import { playActionsCopy } from '../messages/play-actions'
+import type { TableEvent } from '../rooms/game/tableEvent'
+import type { EntityLogRow } from '../rooms/ops'
 import { noteLoss, tableLoss, withdrawLoss } from './partLoss.model'
 import { onPlayRoll, recordPlayChange } from './playRolls.model'
 import type { Notice } from './TableNoticeStack'
@@ -84,12 +94,12 @@ export function tablePicked(): void {
 }
 
 /** The viewer's own Down units on the strip, each until its Critical roll lands (r7 A1). */
-const downs = new Map<string, Notice & { table: string }>()
+const downs = new Map<string, Notice & { table: string; fell: number }>()
 
 function showDue(): void {
   setScreenNotices(
     'down',
-    [...downs.values()].map(({ table: _, ...notice }) => notice)
+    [...downs.values()].map(({ table: _, fell: __, ...notice }) => notice)
   )
 }
 
@@ -137,7 +147,10 @@ onPlayRoll(roll => {
   }
   if (again !== undefined) serving = null
   // With more than one waiting, a roll made for none of them leaves each its button.
-  if (rolledFor !== undefined) clearDue(rolledFor)
+  if (rolledFor !== undefined) {
+    markCriticalRolled(rolledFor, downs.get(rolledFor)?.fell)
+    clearDue(rolledFor)
+  }
   const name = rowName(roll.outcome)
   const text = [roll.tableName, roll.rolls.join(', '), ...(name === null ? [] : [name])]
   const result = { table: roll.tableName, text: text.join(' · ') }
@@ -176,6 +189,7 @@ export function clearDownResults(): void {
   serving = null
   awaited = null
   downs.clear()
+  clearCriticalRolls()
   showDue()
   for (const watch of resultWatchers) watch()
 }
@@ -214,6 +228,21 @@ export function zeroVitalTable(
 
 const toastId = (unitId: string, field: string) => `zero:${unitId}:${field}`
 
+/** A unit above 0, wherever it was healed: its notice, its result and its roll are over. */
+export function unitRisen(at: ZeroUnit | null, field: string): void {
+  if (at === null) return
+  const { id } = at.unit
+  toast.dismiss(toastId(id, field))
+  forgetCriticalRolled(id)
+}
+
+// Healed on its sheet too: the last fall's notice and result go with its roll.
+onCriticalForgotten(unitId => {
+  clearDue(unitId)
+  lost.delete(unitId)
+  if (results.has(unitId)) keepResult(unitId, null)
+})
+
 /**
  * Say a vital has just reached 0: the Feed line, and the toast with its
  * button. A change that does not end at 0, or started there, says nothing.
@@ -229,15 +258,11 @@ export function zeroVitalNotice(
   const id = toastId(at.unit.id, field)
   if (to !== 0 || from <= 0) {
     // Undone, or healed: the notice has nothing left to say, nor the result kept.
-    if (to > 0) {
-      toast.dismiss(id)
-      clearDue(at.unit.id)
-      keepResult(at.unit.id, null)
-      lost.delete(at.unit.id)
-    }
+    if (to > 0) unitRisen(at, field)
     return
   }
-  const name = at.kind === 'pilot' ? pilotCallsign(at.unit) : at.unit.name
+  forgetCriticalRolled(at.unit.id)
+  const name = unitName(at)
   recordPlayChange(playCopy('reachedZeroFeed', { name, label: due.label, from, table: due.table }))
   const title = playCopy('reachedZero', { name, label: due.label, table: due.table })
   if (listeners.size === 0) {
@@ -245,12 +270,72 @@ export function zeroVitalNotice(
     return
   }
   // On Play it leads the strip, never a toast that leaves on its own (r7 A1).
-  const roll = () => {
-    awaited = { unitId: at.unit.id, table: due.table, toastId: id }
-    // One press rolls it (r5 A1): the press is the player's own.
-    askPlayTable(due.table, true)
+  dueNotice(at.unit.id, id, title, due.table, Date.now())
+}
+
+const unitName = (at: ZeroUnit): string =>
+  at.kind === 'pilot' ? pilotCallsign(at.unit) : at.unit.name
+
+/** The server may stamp a fall and a browser its roll: their clocks differ by about this much. */
+const CLOCK_SLACK_MS = 5_000
+
+const latest = (stamps: readonly { ts: number }[]) => Math.max(0, ...stamps.map(s => s.ts))
+
+/** What says whether a Down unit's Critical roll was made. */
+export type OwedEvidence = {
+  /** The unit's own Change Log, which holds every fall, wherever it was written. */
+  log: readonly Pick<EntityLogRow, 'ts' | 'field' | 'state'>[]
+  /** The table's events, whose rolls are signed by their Pilot, whoever fell. */
+  events: readonly Pick<TableEvent, 'ts' | 'kind' | 'text'>[]
+  /** The Pilot who rolls for this unit, as their rolls are signed. */
+  roller: string
+}
+
+/**
+ * The viewer's unit as its Play opens (a reload, another device), or as its
+ * vital meets 0 elsewhere: the strip asks for its Critical roll,
+ * unless one was made since the vital last changed, as this browser saw or the
+ * table's events hold. The player may also say it was made.
+ */
+export function owedCriticalNotice(
+  at: ZeroUnit | null,
+  field: string,
+  current: number | null | undefined,
+  { log, events, roller }: OwedEvidence
+): void {
+  const due = at === null ? null : zeroVitalTable(at, field)
+  if (at === null || due === null || !isDown(current)) return
+  const { id } = at.unit
+  const rolled = latest(
+    events.filter(
+      e =>
+        e.kind === 'roll' &&
+        e.text.startsWith(`${roller} · `) &&
+        e.text.split(' · ').includes(due.table)
+    )
+  )
+  const asked = downs.get(id)
+  // Its last fall: as its log has it, or as this screen saw it before the log did.
+  const fell = Math.max(
+    latest(log.filter(row => row.field === field && row.state === 'applied')),
+    asked?.fell ?? 0
+  )
+  if (asked !== undefined) {
+    // Rolled on another screen.
+    if (rolled > 0 && rolled + CLOCK_SLACK_MS >= fell) clearDue(id)
+    // The log may stamp the fall later than this screen's clock did: its roll is marked after both.
+    else asked.fell = fell
+    return
   }
-  dueNotice(at.unit.id, id, title, due.table, roll)
+  const made = Math.max(rolled, criticalRolledAt(id) ?? 0)
+  if (made > 0 && made + CLOCK_SLACK_MS >= fell) return
+  // The result kept, if any, was an earlier fall's.
+  if (results.has(id)) keepResult(id, null)
+  const title = playCopy('reachedZero', { name: unitName(at), label: due.label, table: due.table })
+  dueNotice(id, toastId(id, field), title, due.table, fell, () => {
+    markCriticalRolled(id, downs.get(id)?.fell ?? fell)
+    clearDue(id)
+  })
 }
 
 /** The viewer's unit Down, on the strip until its roll lands (r7 A1). */
@@ -259,23 +344,49 @@ function dueNotice(
   key: string,
   title: string,
   table: string,
-  roll: () => void
+  /** When it fell, as far as is known; 0 for not. */
+  fell: number,
+  /** The player says the roll was made: offered where this screen did not see the fall. */
+  onRolled?: () => void
 ): void {
   // The next roll on its table is its own, not a re-roll of one before it.
   if (serving?.table === table) serving = null
+  const roll = () => {
+    awaited = { unitId, table, toastId: key }
+    // One press rolls it (r5 A1): the press is the player's own.
+    askPlayTable(table, true)
+  }
+  const rollIt = createElement(
+    Button,
+    { variant: 'primary', size: 'compact', onClick: roll },
+    playCopy('rollTable', { table })
+  )
   downs.set(unitId, {
     key,
     kind: 'down',
     rank: 'down',
     ts: Date.now(),
     title,
-    actions: createElement(
-      Button,
-      { variant: 'primary', size: 'compact', onClick: roll },
-      playCopy('rollTable', { table })
-    ),
+    actions:
+      onRolled === undefined
+        ? rollIt
+        : createElement(
+            Fragment,
+            null,
+            rollIt,
+            createElement(
+              Button,
+              {
+                size: 'compact',
+                'aria-label': playActionsCopy('alreadyRolled2', { table }),
+                onClick: onRolled
+              },
+              playActionsCopy('alreadyRolled')
+            )
+          ),
     sig: `down:${key}:${title}`,
-    table
+    table,
+    fell
   })
   showDue()
 }

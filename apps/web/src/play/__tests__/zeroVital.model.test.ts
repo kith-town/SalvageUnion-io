@@ -10,6 +10,7 @@ import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { ReactElement } from 'react'
 import { toast } from '../../components/containers/toast'
+import { forgetCriticalRolled, markCriticalRolled } from '../../lib/criticalRolls'
 import type { PlayRoll } from '../playRolls.model'
 import { clearPlayRolls, onPlayRoll, recordPlayRoll } from '../playRolls.model'
 import { screenNoticesNow } from '../tableStripSlot.model'
@@ -18,6 +19,8 @@ import {
   downResult,
   isDown,
   onPlayTableAsked,
+  owedCriticalNotice,
+  unitRisen,
   zeroUnit,
   zeroVitalNotice,
   zeroVitalTable
@@ -37,6 +40,24 @@ const press = (id: string) => {
   button?.props.onClick()
   return button !== undefined
 }
+
+/** The notice's two buttons: roll it, already rolled. */
+type Pressable = ReactElement<{ children: ReactElement<{ onClick: () => void }>[] }>
+
+/** The mech's vital as Play opens on it, with its falls in its own Change Log and the table's rolls, in minutes. */
+const owed = (
+  current: number,
+  { falls = [], rolls = [] }: { falls?: number[]; rolls?: { min: number; by?: string }[] } = {}
+) =>
+  owedCriticalNotice(mech, 'currentSP', current, {
+    log: falls.map(min => ({ ts: min * 60_000, field: 'currentSP', state: 'applied' as const })),
+    events: rolls.map(({ min, by = 'Hex' }) => ({
+      ts: min * 60_000,
+      kind: 'roll' as const,
+      text: `${by} · Critical Damage · 14 · Core Damage`
+    })),
+    roller: 'Hex'
+  })
 
 describe('a vital at 0 says what happens next', () => {
   afterEach(() => {
@@ -108,6 +129,125 @@ describe('a vital at 0 says what happens next', () => {
       })
       expect(downResult('m-zero')).toBe('Critical Damage · 19 · Core Damage')
       expect(onStrip('zero:m-zero:currentSP')).toBeUndefined()
+    } finally {
+      stopAsked()
+    }
+  })
+
+  test('a unit found at 0 on load is asked for its roll, until it is made', () => {
+    const key = 'zero:m-zero:currentSP'
+    const stopAsked = onPlayTableAsked(() => undefined)
+    try {
+      owed(3)
+      expect(onStrip(key)).toBeUndefined()
+      owed(0)
+      expect(onStrip(key)).toMatchObject({ rank: 'down' })
+      recordPlayRoll({ tableName: 'Critical Damage', rolls: [18], label: 'Critical Damage' })
+      expect(onStrip(key)).toBeUndefined()
+      // Made: the next load asks no more, until it falls again.
+      owed(0)
+      expect(onStrip(key)).toBeUndefined()
+      zeroVitalNotice(mech, 'currentSP', 0, 3)
+      zeroVitalNotice(mech, 'currentSP', 3, 0)
+      expect(onStrip(key)).toMatchObject({ rank: 'down' })
+    } finally {
+      stopAsked()
+    }
+  })
+
+  test('a roll the table holds counts once it follows the fall, signed by its player', () => {
+    const key = 'zero:m-zero:currentSP'
+    owed(0, { falls: [1], rolls: [{ min: 3 }] })
+    expect(onStrip(key)).toBeUndefined()
+    // Another player's roll on the same table is not this one's.
+    owed(0, { falls: [1], rolls: [{ min: 3, by: 'Ash' }] })
+    expect(onStrip(key)).toBeDefined()
+    clearDownResults()
+    // The roll was an earlier fall's: this one is still owed, however soon it came.
+    owed(0, { falls: [3.5, 1], rolls: [{ min: 3 }] })
+    expect(onStrip(key)).toBeDefined()
+  })
+
+  test('a roll made on another screen takes this one’s asking down', () => {
+    const key = 'zero:m-zero:currentSP'
+    owed(0)
+    expect(onStrip(key)).toBeDefined()
+    owed(0, { rolls: [{ min: Date.now() / 60_000 + 1 }] })
+    expect(onStrip(key)).toBeUndefined()
+  })
+
+  test('an older roll leaves a fall just seen here asked for', () => {
+    const key = 'zero:m-zero:currentSP'
+    const stopAsked = onPlayTableAsked(() => undefined)
+    try {
+      zeroVitalNotice(mech, 'currentSP', 6, 0)
+      // Its log has yet to say so.
+      owed(0, { rolls: [{ min: 3 }] })
+      expect(onStrip(key)).toBeDefined()
+    } finally {
+      stopAsked()
+    }
+  })
+
+  test('a fall elsewhere, after the roll this browser saw, is owed its own', () => {
+    const key = 'zero:m-zero:currentSP'
+    markCriticalRolled('m-zero')
+    owed(0)
+    expect(onStrip(key)).toBeUndefined()
+    owed(0, { falls: [Date.now() / 60_000 + 5] })
+    expect(onStrip(key)).toBeDefined()
+  })
+
+  test('a roll made on a slow clock still answers the fall it was made for', () => {
+    const key = 'zero:m-zero:currentSP'
+    const stopAsked = onPlayTableAsked(() => undefined)
+    // The fall's log is stamped a minute ahead of this browser.
+    const ahead = { falls: [Date.now() / 60_000 + 1] }
+    try {
+      zeroVitalNotice(mech, 'currentSP', 6, 0)
+      owed(0, ahead)
+      expect(onStrip(key)).toBeDefined()
+      recordPlayRoll({ tableName: 'Critical Damage', rolls: [18], label: 'Critical Damage' })
+      owed(0, ahead)
+      expect(onStrip(key)).toBeUndefined()
+    } finally {
+      stopAsked()
+    }
+  })
+
+  test('healed on its sheet, the notice and the kept result go, and the next fall is asked for', () => {
+    const key = 'zero:m-zero:currentSP'
+    const stopAsked = onPlayTableAsked(() => undefined)
+    try {
+      owed(0)
+      const buttons = onStrip(key)?.actions as Pressable | undefined
+      buttons?.props.children[0]?.props.onClick()
+      recordPlayRoll({ tableName: 'Critical Damage', rolls: [18], label: 'Critical Damage' })
+      expect(downResult('m-zero')).not.toBeNull()
+      forgetCriticalRolled('m-zero')
+      expect(downResult('m-zero')).toBeNull()
+      owed(0)
+      expect(onStrip(key)).toBeDefined()
+      unitRisen(mech, 'currentSP')
+      expect(onStrip(key)).toBeUndefined()
+    } finally {
+      stopAsked()
+    }
+  })
+
+  test('one roll answers for one unit: the one whose button was pressed', () => {
+    const other = { kind: 'mech', unit: { ...mech.unit, id: 'm-two', name: 'Dig' } } as const
+    const stopAsked = onPlayTableAsked(() => undefined)
+    const roll = () =>
+      recordPlayRoll({ tableName: 'Critical Damage', rolls: [18], label: 'Critical Damage' })
+    try {
+      zeroVitalNotice(mech, 'currentSP', 6, 0)
+      zeroVitalNotice(other, 'currentSP', 6, 0)
+      press('zero:m-zero:currentSP')
+      roll()
+      expect(onStrip('zero:m-zero:currentSP')).toBeUndefined()
+      roll()
+      expect(onStrip('zero:m-two:currentSP')).toBeUndefined()
     } finally {
       stopAsked()
     }

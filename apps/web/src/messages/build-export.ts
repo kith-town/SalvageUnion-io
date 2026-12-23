@@ -14,6 +14,12 @@ export const buildExportCopy = messages({
   import: 'Import…',
   importFailed:
     'The import did not finish. Some of it may be here already, and trying again adds another copy: look before you do.',
+  notABackup:
+    'That file is not a SalvageUnion.io backup. Choose one named salvageunion-backup, or a sheet you exported.',
+  accountCopy:
+    'That is the copy of your account data, which cannot be imported. Choose a file named salvageunion-backup, or a sheet you exported.',
+  backupTooOld: 'That backup is from an older version of the site, which can no longer be read.',
+  backupTooNew: 'That backup is from a newer version of the site. Reload this page and try again.',
   backupFailed: 'The backup could not be downloaded. Try again.',
   importComplete: 'Import complete: {added} added.',
   importSomeHere: 'What was already here stayed as it is.',

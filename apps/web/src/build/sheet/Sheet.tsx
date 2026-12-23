@@ -574,6 +574,7 @@ export function Sheet({
             gameId={entity.gameId ?? null}
             open={shareOpen}
             onOpenChange={setShareOpen}
+            onMove={() => setMoving({ type: kind, id, entity })}
           />
           {resolved.kind === 'mech' && savePatternMounted && (
             <Suspense fallback={null}>
