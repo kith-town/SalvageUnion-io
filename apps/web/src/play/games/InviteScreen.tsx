@@ -5,11 +5,15 @@ import { useEffect, useRef } from 'react'
 import { SignInControl } from '../../build/account/SignInControl'
 import { FieldError, PageShell } from '../../components/app'
 import { Button, Callout, ChapterBand, Text, TitledBox, tokens } from '../../components/index'
+import { Together } from '../../components/shared/Together'
+import { readAccountHint } from '../../lib/accountHint'
+import { browserStorage } from '../../lib/accountState'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import type { InvitePreviewAnswer } from '../../lib/linkPreview/previewSummary'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { useInvitePreview } from '../../lib/sharing/reads'
 import { playGamesCopy } from '../../messages/play-games'
+import { useAwaited } from '../../replica/awaited'
 import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { TableNameField } from './TableNameField'
@@ -226,6 +230,12 @@ function SignedOutInvite({ token }: { token: string }) {
   )
 }
 
+/** The invite's place while a browser that remembers its reader signs them in. */
+function InviteUnread() {
+  useAwaited(true)
+  return <Text>{playGamesCopy('checkingThatInvite')}</Text>
+}
+
 export function InviteScreen({ token, joinOnArrival = false }: InviteProps) {
   const { status } = useSync()
   const preview = useInvitePreview(token)
@@ -242,6 +252,7 @@ export function InviteScreen({ token, joinOnArrival = false }: InviteProps) {
         </Callout>
       )
     }
+    if (status === 'syncing' && readAccountHint(browserStorage()) !== null) return <InviteUnread />
     return <SignedOutInvite token={token} />
   }
 
@@ -254,7 +265,9 @@ export function InviteScreen({ token, joinOnArrival = false }: InviteProps) {
         </ChapterBand>
       }
     >
-      <div style={COLUMN}>{body()}</div>
+      <div style={COLUMN}>
+        <Together>{body()}</Together>
+      </div>
     </PageShell>
   )
 }

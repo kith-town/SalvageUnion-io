@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { answerRoutes, withWorkerRoutes } from '../../../lib/sharing/__tests__/workerRoutes'
 import { sharedPaths } from '../../../lib/sharing/paths'
 import { LinkPreviewSurface } from '../LinkPreviewSurface'
@@ -42,10 +42,13 @@ describe('LinkPreviewSurface', () => {
     expect(container.querySelector('[data-og-card="private"]')).not.toBeNull()
   })
 
-  test('draws nothing while the answer is on its way', () => {
+  test('draws nothing while the answer is on its way', async () => {
     // No answer yet: the route is still being asked.
     answerRoutes({})
     const { container } = render(<LinkPreviewSurface kind="mech" id="m-1" />)
+    expect(container.querySelector('[data-og-card]')).toBeNull()
+    // Nor when the ask fails: it is asked again.
+    await act(async () => {})
     expect(container.querySelector('[data-og-card]')).toBeNull()
   })
 

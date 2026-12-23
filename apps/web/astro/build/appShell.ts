@@ -12,12 +12,13 @@ import { originOf } from '../../src/lib/site'
 import { SITE_MANIFEST } from '../../src/pwa'
 import { shellParts } from '../../src/shell/shell'
 import { BASE_STYLESHEET } from '../lib/assets'
+import { BAR_HOLDS } from './barHolds'
 
 export function appShell(
   siteOrigin: string | undefined,
   root = ''
 ): { lead: string; head: string; body: string } {
-  const { head, body } = shellParts(root)
+  const { head, body } = shellParts(root, BAR_HOLDS)
   const links = `<link rel="stylesheet" href="${BASE_STYLESHEET.href}"><link rel="manifest" href="${SITE_MANIFEST}">`
   const named = head.replaceAll(
     `${originOf()}${appPath('/')}`,

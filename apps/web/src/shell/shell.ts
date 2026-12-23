@@ -20,6 +20,7 @@
  *   with the reference site) is linked after the title, by the page in the
  *   build and by `baseStylesheetLink` in dev.
  */
+import type { ReactNode } from 'react'
 import { createElement, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import {
@@ -35,6 +36,10 @@ import { appUrl, originOf } from '../lib/site'
 import { THEME_SCRIPT } from '../lib/themeScript'
 import { shellCopy } from '../messages/shell'
 import { renderUnionBar } from './unionBar'
+import type { UnionSlot } from './unionSlots'
+
+/** What stands in the bar's slots until the app fills them. */
+type BarHolds = Partial<Record<UnionSlot, ReactNode>>
 
 /** Build's name (`PRODUCT.build`; `lib/__tests__/productName.test.ts` holds them equal). */
 const BUILD_NAME = shellCopy('trainingBay')
@@ -98,7 +103,7 @@ function headTags(): string {
  * markup (`root`, `astro/build/frontDoor.tsx`), which the app's first render
  * replaces.
  */
-function bodyMarkup(root = ''): string {
+function bodyMarkup(root = '', holds: BarHolds = {}): string {
   const mount = createElement('div', {
     id: 'root',
     'data-main': '',
@@ -109,7 +114,9 @@ function bodyMarkup(root = ''): string {
     createElement('st-page', {
       native: true,
       // biome-ignore lint/security/noDangerouslySetInnerHtml: the bar's own markup, already rendered
-      dangerouslySetInnerHTML: { __html: renderUnionBar() + renderToStaticMarkup(mount) }
+      dangerouslySetInnerHTML: {
+        __html: renderUnionBar('build', holds) + renderToStaticMarkup(mount)
+      }
     })
   )
 }
@@ -124,10 +131,13 @@ function bodyTags(): string {
 /**
  * The shell's head and body without its entry script, for the build's page
  * (`astro/pages/build/index.astro`), which bundles the entry itself; `root`
- * is the markup its root starts with.
+ * is the markup its root starts with, `holds` its bar's.
  */
-export function shellParts(root = ''): { head: string; body: string } {
-  return { head: `${headTags()}${META_START}${previewTags()}${META_END}`, body: bodyMarkup(root) }
+export function shellParts(root = '', holds: BarHolds = {}): { head: string; body: string } {
+  return {
+    head: `${headTags()}${META_START}${previewTags()}${META_END}`,
+    body: bodyMarkup(root, holds)
+  }
 }
 
 /**

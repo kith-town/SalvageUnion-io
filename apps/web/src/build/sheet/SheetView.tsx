@@ -34,8 +34,11 @@ import { containerOf } from 'game-domain/container'
 import type { SheetKind } from 'game-domain/entityKinds'
 import { gamePath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { readLastGame } from '../../lib/accountHint'
+import { localStore } from '../../lib/safeLocalStorage'
 import { AssignSelfButton } from '../../play/games/AssignSelfButton'
+import { useSettled } from '../../play/useSettled'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { CrewSheetBanner } from './CrewSheetBanner'
@@ -65,8 +68,23 @@ export function SheetView({ kind, id }: SheetViewProps) {
     sync === 'live' && tableId !== null ? { gameId: tableId } : 'skip'
   )
   const crawlerReadOnly = tableId !== null && table?.tableRunner !== true
-  // The Game it is in, a GAME chip on the band.
-  const game = tableId !== null && table ? { name: table.name, href: gamePath(tableId) } : undefined
+  // The Game it is in, a GAME chip on the band: named by what this browser last
+  // opened until the server answers.
+  const [last] = useState(() => readLastGame(localStore()))
+  const gameName = table?.name ?? (table === null || last?.id !== tableId ? undefined : last?.name)
+  const game =
+    tableId !== null && gameName !== undefined
+      ? { name: gameName, href: gamePath(tableId) }
+      : undefined
+  // The chip takes a row on a phone, so the sheet waits to be drawn with it.
+  const chipKnown = useSettled(
+    tableId === null ||
+      gameName !== undefined ||
+      table === null ||
+      !(sync === 'live' || sync === 'syncing'),
+    // Until the unit is held nothing says which Game it is in.
+    `${id} ${status}`
+  )
 
   // Who holds each listed pilot and mech: the owner chips on Related units.
   const ownerOf = useMemo<OwnerOf | undefined>(
@@ -85,6 +103,7 @@ export function SheetView({ kind, id }: SheetViewProps) {
 
   // Yours: the local copy, editable. It opens in Read, and the band's
   // Read | Edit switches (`sheetMode.model.ts`).
+  if (status === 'yours' && !chipKnown) return <SheetFallback kind={kind} status="loading" />
   if (status === 'yours') {
     return (
       <SheetModeContext.Provider value={sheetMode}>

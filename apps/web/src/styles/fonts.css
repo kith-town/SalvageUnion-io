@@ -1,0 +1,96 @@
+/*
+ * The stand-ins: a face every reader has, sized to each webfont's own widths
+ * and line, so text drawn before the webfont lands takes the room it will have
+ * in it, and nothing re-wraps or moves at the swap. `astro/build/fonts.ts`
+ * names them as each family's fallback.
+ *
+ * `size-adjust` is the webfont's measured width over the local face's, on
+ * running text (Barlow Semi Condensed, which sets the capitals, on capitals);
+ * the ascent and descent are the webfont's own, over that. Caveat sets one
+ * line, the tagline, so its stand-in is sized to that line, quotes included.
+ */
+
+@font-face {
+  font-family: 'Barlow Stand-in';
+  font-weight: 400;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 95.74%;
+  ascent-override: 104.45%;
+  descent-override: 20.89%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Barlow Stand-in';
+  font-weight: 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 96.74%;
+  ascent-override: 103.37%;
+  descent-override: 20.67%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Barlow Stand-in';
+  font-weight: 600;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 90.85%;
+  ascent-override: 110.07%;
+  descent-override: 22.01%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Barlow Stand-in';
+  font-weight: 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 91.77%;
+  ascent-override: 108.97%;
+  descent-override: 21.79%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed Stand-in';
+  font-weight: 500;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 76.88%;
+  ascent-override: 130.07%;
+  descent-override: 26.01%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed Stand-in';
+  font-weight: 600;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 76.61%;
+  ascent-override: 130.53%;
+  descent-override: 26.11%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Barlow Semi Condensed Stand-in';
+  font-weight: 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 77.39%;
+  ascent-override: 129.22%;
+  descent-override: 25.84%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Caveat Stand-in';
+  font-weight: 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  size-adjust: 68.6%;
+  ascent-override: 139.94%;
+  descent-override: 43.73%;
+  line-gap-override: 0%;
+}

@@ -14,6 +14,7 @@
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { useSyncExternalStore } from 'react'
 import type { ServerCrawler, ServerOwnable } from '../lib/games/gameRoster'
+import { useAwaited } from './awaited'
 import type { Scope } from './replica'
 import { gameScope, getView, rowsOf, subscribe } from './replica'
 import { readTableState, subscribeTableState } from './tableState'
@@ -83,7 +84,9 @@ function subscribeBoth(listener: () => void): () => void {
 
 /** The Game's listing (`gameId` null: none asked), live from the replica. */
 export function useGameListing(gameId: string | null): GameListing | undefined {
-  return useSyncExternalStore(subscribeBoth, () =>
+  const listing = useSyncExternalStore(subscribeBoth, () =>
     gameId === null ? undefined : stableListing(gameId)
   )
+  useAwaited(gameId !== null && listing === undefined)
+  return listing
 }

@@ -1,6 +1,7 @@
 /** The shared sheet layout (`st-sheet`): loading it, and whether its sticky bar shows. */
 
 import { useEffect, useState } from 'react'
+import { kitSheet } from '../../lib/kitSheet'
 
 /**
  * True while the shared sheet layout (`st-sheet`) shows its sticky bar: the
@@ -22,6 +23,6 @@ export function useCompact(sheet: HTMLElement | null): boolean {
 /** Loads `st-sheet` once, off the app's entry chunk (its Lit stays in its own). */
 export function useKitSheet(): void {
   useEffect(() => {
-    void import('kithtown/ui/sheet').catch(() => undefined)
+    void kitSheet()
   }, [])
 }

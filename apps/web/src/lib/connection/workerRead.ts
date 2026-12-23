@@ -9,11 +9,14 @@
  */
 
 import { useEffect, useSyncExternalStore } from 'react'
+import { useAwaited, useIsHeld } from '../../replica/awaited'
 import { RoomDeclined } from '../../replica/roomSocket'
 
 const answers = new Map<string, unknown>()
 const asking = new Map<string, Promise<void>>()
 const listeners = new Set<() => void>()
+/** Addresses whose last ask failed: whatever shows them stops waiting. */
+const failed = new Set<string>()
 
 function changed(): void {
   for (const listener of listeners) listener()
@@ -44,10 +47,13 @@ function ask(path: string): Promise<void> {
     .then(answerOf)
     .then(value => {
       answers.set(path, value)
+      failed.delete(path)
       changed()
     })
     .catch(() => {
       // A read that fails keeps loading, as a query offline does; the next ask tries again.
+      failed.add(path)
+      changed()
     })
     .finally(() => asking.delete(path))
   asking.set(path, next)
@@ -59,9 +65,17 @@ export function useWorkerRead<T>(path: string | null): T | undefined {
   useEffect(() => {
     if (path !== null && !answers.has(path)) void ask(path)
   }, [path])
-  return useSyncExternalStore(subscribe, () =>
+  const value = useSyncExternalStore(subscribe, () =>
     path === null ? undefined : (answers.get(path) as T | undefined)
   )
+  const held = useIsHeld()
+  useAwaited(
+    useSyncExternalStore(
+      subscribe,
+      () => held && path !== null && !answers.has(path) && !failed.has(path)
+    )
+  )
+  return value
 }
 
 /** Ask again every held read whose address starts with `prefix`. */
@@ -91,5 +105,6 @@ export function holdWorkerRead(path: string, value: unknown): void {
 /** Drop every held read, telling no one, so the next ask goes to the route again: a test's fresh start. */
 export function forgetWorkerReads(): void {
   answers.clear()
+  failed.clear()
   asking.clear()
 }

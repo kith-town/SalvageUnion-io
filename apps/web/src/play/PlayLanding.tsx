@@ -1,8 +1,7 @@
 /**
  * PlayLanding — the Games hub (`/campaigns/`, ADR-066): your Games, and one tap
  * from each into play. Play only plays (ADR-052 §3): nothing here makes or
- * keeps a unit; each unit
- * opens its sheet in Build. A Manage page (ruleset §1.9): paper under the
+ * keeps a unit; each unit opens its sheet in Build. A Manage page (ruleset §1.9): paper under the
  * `play` band, on the page measure every hub takes.
  *
  *  - **The band**: the Games' name with the
@@ -65,6 +64,7 @@ import {
   tokens
 } from '../components/index'
 import { RoutePending } from '../components/shared/RouteFallbacks'
+import { Together } from '../components/shared/Together'
 import { useGo } from '../components/shared/useGo'
 import { Tagline } from '../components/Tagline'
 import { signIn } from '../lib/auth/session'
@@ -77,8 +77,10 @@ import { inviteTokenFrom } from '../lib/games/inviteLink'
 import { PAGE_MEASURE } from '../lib/pageMeasure'
 import { playCopy } from '../messages/play'
 import { playGamesCopy } from '../messages/play-games'
+import { useAwaited } from '../replica/awaited'
 import { useEncounters } from '../replica/collections'
 import { useGameListing } from '../replica/gameListing'
+import { CampaignsAwaited } from '../replica/ReadAwaited'
 import type { GameCallResult } from '../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../replica/roomCalls'
 import { useSync } from '../replica/syncContext'
@@ -268,8 +270,7 @@ type PlayLandingViewProps = {
 function PlayLandingView({ games, channels, connected = false }: PlayLandingViewProps) {
   // Your own: the replica also holds every crewmate's pilot, for Play (LG-01).
   const pilots = useOwnUnits('pilot')
-  // The Kit is a Mediator's (r8 C8, LG8-19): shown to whoever runs a table,
-  // and to anyone whose Kit already holds something, so nothing made is out of reach.
+  // A Mediator's (r8 C8, LG8-19): shown to whoever runs a table, or has something in it.
   const npcs = useOwnUnits('npc')
   const encounters = useEncounters(s => s.encounters)
   const showsKit =
@@ -294,75 +295,78 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
       }
     >
       <div style={BODY}>
-        <Shelf
-          title={playCopy('yourGames')}
-          id="play-games"
-          action={
-            <div style={CONTROLS}>
-              <NewGameControl />
-              <JoinGame connected={connected} />
-            </div>
-          }
-          isEmpty={games === undefined || games.length === 0}
-          empty={
-            games !== undefined ? (
-              playCopy('noGamesYet')
-            ) : connected ? (
-              <Pending as="span" label={playCopy('yourGames2')} />
-            ) : (
-              playCopy('gamesListOffline')
-            )
-          }
-        >
-          {games?.map(game => (
-            <PlayGameItem
-              key={game._id}
-              game={game}
-              // The seat's door is told apart by callsign when there are several (`gameDoors`).
-              pilots={gamePilots(pilots, game._id).map(p => ({
-                id: p.id,
-                name: pilotCallsign(p)
-              }))}
-              channel={channelOf.get(game._id) ?? null}
-            />
-          ))}
-        </Shelf>
-        {connected && <AwayGames />}
-        {/* What the header's Play can always play: your pilots, solo or in a Game. */}
-        <YourPilots games={games} />
-        {/* The Mediator's Kit lives with the tables
-            it is for. */}
-        {/* A plain player's Kit is its one line, the sub-nav's target (r8 C8). */}
-        {connected && !showsKit && (
-          <SlabSection
-            id={MEDIATORS_KIT_ANCHOR}
-            as="h2"
-            title={playCopy('mediatorsKit')}
-            actions={
-              <Button href="/npcs/new" variant="default" size="compact">
-                {playGamesCopy('designAnNpc')}
-              </Button>
+        <Together>
+          {connected && <CampaignsAwaited />}
+          <Shelf
+            title={playCopy('yourGames')}
+            id="play-games"
+            action={
+              <div style={CONTROLS}>
+                <NewGameControl />
+                <JoinGame connected={connected} />
+              </div>
+            }
+            isEmpty={games === undefined || games.length === 0}
+            empty={
+              games !== undefined ? (
+                playCopy('noGamesYet')
+              ) : connected ? (
+                <Pending as="span" label={playCopy('yourGames2')} />
+              ) : (
+                playCopy('gamesListOffline')
+              )
             }
           >
-            <Text variant="hint">{playGamesCopy('kitIsTheMediators')}</Text>
-          </SlabSection>
-        )}
-        {kitShown && (
-          // A band with its title's cut-out, as Your Games wears.
-          <SlabSection
-            id={MEDIATORS_KIT_ANCHOR}
-            as="h2"
-            title={playCopy('mediatorsKit')}
-            className="su-mediator-kit-section"
-            // The Kit's two lists, each under its own tab, side by side: the
-            // section names the pair, never one list alone (Ledger law).
-            bodyClassName={cn('su-shelf-ledgers', 'su-mediator-kit')}
-          >
-            <ShelvesPart.Provider value="kit">
-              <Shelves />
-            </ShelvesPart.Provider>
-          </SlabSection>
-        )}
+            {games?.map(game => (
+              <PlayGameItem
+                key={game._id}
+                game={game}
+                // The seat's door is told apart by callsign when there are several (`gameDoors`).
+                pilots={gamePilots(pilots, game._id).map(p => ({
+                  id: p.id,
+                  name: pilotCallsign(p)
+                }))}
+                channel={channelOf.get(game._id) ?? null}
+              />
+            ))}
+          </Shelf>
+          {connected && <AwayGames />}
+          {/* What the header's Play can always play: your pilots, solo or in a Game. */}
+          <YourPilots games={games} />
+          {/* The Mediator's Kit lives with the tables
+            it is for. */}
+          {/* A plain player's Kit is its one line, the sub-nav's target (r8 C8). */}
+          {connected && !showsKit && (
+            <SlabSection
+              id={MEDIATORS_KIT_ANCHOR}
+              as="h2"
+              title={playCopy('mediatorsKit')}
+              actions={
+                <Button href="/npcs/new" variant="default" size="compact">
+                  {playGamesCopy('designAnNpc')}
+                </Button>
+              }
+            >
+              <Text variant="hint">{playGamesCopy('kitIsTheMediators')}</Text>
+            </SlabSection>
+          )}
+          {kitShown && (
+            // A band with its title's cut-out, as Your Games wears.
+            <SlabSection
+              id={MEDIATORS_KIT_ANCHOR}
+              as="h2"
+              title={playCopy('mediatorsKit')}
+              className="su-mediator-kit-section"
+              // The Kit's two lists, each under its own tab, side by side: the
+              // section names the pair, never one list alone (Ledger law).
+              bodyClassName={cn('su-shelf-ledgers', 'su-mediator-kit')}
+            >
+              <ShelvesPart.Provider value="kit">
+                <Shelves />
+              </ShelvesPart.Provider>
+            </SlabSection>
+          )}
+        </Together>
       </div>
     </PageShell>
   )
@@ -518,6 +522,7 @@ function PlayGameItem({
   const settled = useSettled(
     session !== null && listing !== undefined && vitals != null && campaign.read
   )
+  useAwaited(!settled)
   const chips = settled
     ? gameChips({ mediator: game.mediator, live, here, downtime, channel, ...campaign })
     : []

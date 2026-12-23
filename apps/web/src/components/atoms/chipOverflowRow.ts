@@ -49,11 +49,32 @@ export function writeOverflowRow(row: HTMLElement, out: readonly HTMLElement[]):
       el.style?.removeProperty('--su-fill')
       el.style?.removeProperty('--su-corner-max')
     }
+    copyKitButtons(copy, item)
     forwardClicks(copy, item)
     lane.append(copy)
   }
   row.replaceChildren(...lanes)
   row.hidden = out.length === 0
+}
+
+/**
+ * A kit button's settings are properties, which reach its attributes a moment
+ * later: one cloned before that drew the kit's own button round SU's, a button
+ * inside a button. Its copy is given them outright.
+ */
+function copyKitButtons(copy: HTMLElement, item: HTMLElement): void {
+  const kitButtons = (el: HTMLElement) => [
+    ...(el.matches('st-button') ? [el] : []),
+    ...el.querySelectorAll<HTMLElement>('st-button')
+  ]
+  const from = kitButtons(item) as (HTMLElement & { variant?: string; size?: string })[]
+  for (const [i, el] of kitButtons(copy).entries()) {
+    el.setAttribute('native', '')
+    for (const name of ['variant', 'size'] as const) {
+      const value = from[i]?.[name] ?? from[i]?.getAttribute(name)
+      if (value) el.setAttribute(name, value)
+    }
+  }
 }
 
 /** Every toggle and here-state in an item (a sheet's in-place pages mark the shown one current). */
