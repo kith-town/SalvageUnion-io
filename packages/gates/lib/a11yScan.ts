@@ -78,27 +78,32 @@ type PageResult = {
   details: AxeViolation[]
 }
 
+type InPageElement = {
+  dataset: Record<string, string | undefined>
+  getAttribute: (name: string) => string | null
+  hasAttribute: (name: string) => boolean
+  querySelector: (selector: string) => unknown
+  getClientRects: () => { length: number }
+  getBoundingClientRect: () => { top: number; bottom: number; left: number; right: number }
+  scrollIntoView: (to: { block: 'center'; behavior: 'instant' }) => void
+  style: { visibility: string }
+}
+
 /** The slice of the browser global the in-page functions touch; tools/ has no DOM lib. */
 type InPage = {
   document: {
     readyState: string
     querySelector: (selector: string) => unknown
-    querySelectorAll: (selector: string) => Iterable<{
-      dataset: Record<string, string | undefined>
-      getAttribute: (name: string) => string | null
-      hasAttribute: (name: string) => boolean
-      querySelector: (selector: string) => unknown
-      getClientRects: () => { length: number }
-      getBoundingClientRect: () => { top: number; bottom: number; left: number; right: number }
-    }>
+    querySelectorAll: (selector: string) => Iterable<InPageElement>
   }
   innerHeight: number
   innerWidth: number
   requestAnimationFrame: (callback: () => void) => number
+  scrollTo: (to: { top: number; behavior: 'instant' }) => void
   axe: {
     run: (
       context: unknown,
-      options: { runOnly: string[] }
+      options: { runOnly: string[] | { type: 'rule'; values: string[] } }
     ) => Promise<{ violations: AxeViolation[]; passes: unknown[]; incomplete: unknown[] }>
   }
 }
@@ -142,6 +147,54 @@ function unsettled(): string {
   return document.querySelector('[aria-busy="true"]') === null ? '' : 'a region is still busy'
 }
 
+/**
+ * Of the controls axe finds too small a target, those that are. What floats over
+ * the app's pages (`.su-afloat`: the Stop Sign, Undo and Roll) is `sticky`, which
+ * axe counts as covering whatever it passes over, where it forgives a `fixed`
+ * element. So a control is let go only when it is large enough with the floats
+ * hidden, and the page can scroll it clear of them. Runs in the page.
+ */
+async function tooSmall(nodes: AxeNode[]): Promise<AxeNode[]> {
+  const { axe, document, scrollTo } = globalThis as unknown as InPage
+  const [strip] = document.querySelectorAll('.su-afloat')
+  if (!strip) return nodes
+  // Each control as it stood, before a scroll mounts anything that looks like it.
+  const found = nodes.map(node => {
+    // One plain selector names a control; a path into a shadow root is left reported.
+    const [selector, ...inside] = node.target
+    const plain = typeof selector === 'string' && inside.length === 0
+    return { node, control: plain ? [...document.querySelectorAll(selector)][0] : undefined }
+  })
+  const underFloats = new Map<AxeNode, InPageElement>()
+  strip.style.visibility = 'hidden'
+  for (const { node, control } of found) {
+    if (!control) continue
+    const rule = { type: 'rule' as const, values: ['target-size'] }
+    const bare = await axe.run(control, { runOnly: rule })
+    if (bare.passes.length > 0 && bare.violations.length + bare.incomplete.length === 0)
+      underFloats.set(node, control)
+  }
+  strip.style.visibility = ''
+  const kept = nodes.filter(node => {
+    const control = underFloats.get(node)
+    if (!control) return true
+    control.scrollIntoView({ block: 'center', behavior: 'instant' })
+    if (control.getClientRects().length === 0) return true
+    const box = control.getBoundingClientRect()
+    return [...document.querySelectorAll('.su-afloat > *')].some(float => {
+      const over = float.getBoundingClientRect()
+      return (
+        over.top < box.bottom &&
+        over.bottom > box.top &&
+        over.left < box.right &&
+        over.right > box.left
+      )
+    })
+  })
+  scrollTo({ top: 0, behavior: 'instant' })
+  return kept
+}
+
 /** Resolves after two animation frames. Runs in the page. */
 function twoFrames(): Promise<void> {
   const page = globalThis as unknown as InPage
@@ -152,7 +205,8 @@ function twoFrames(): Promise<void> {
 
 /**
  * Runs axe over the document with `tags` ({@link AXE_TAGS}) and keeps the
- * first five nodes per violation. Runs in the page.
+ * first five nodes per violation, all of them for the one {@link tooSmall} reads
+ * again. Runs in the page.
  */
 async function runAxe(tags: string[]): Promise<Omit<PageResult, 'page' | 'device'>> {
   const { axe, document } = globalThis as unknown as InPage
@@ -166,7 +220,7 @@ async function runAxe(tags: string[]): Promise<Omit<PageResult, 'page' | 'device
       impact: v.impact,
       description: v.description,
       helpUrl: v.helpUrl,
-      nodes: v.nodes.slice(0, 5).map(n => ({
+      nodes: v.nodes.slice(0, v.id === 'target-size' ? undefined : 5).map(n => ({
         html: n.html.substring(0, 200),
         target: n.target,
         failureSummary: n.failureSummary
@@ -251,7 +305,11 @@ async function scanAs(
       await waitUntilSettled(page, inFlight, ready)
       // `addScriptTag` resolves once the script has run, so `window.axe` exists.
       await page.addScriptTag({ path: AXE_PATH })
-      results.push({ page: pathname, device, ...(await page.evaluate(runAxe, AXE_TAGS)) })
+      const found = await page.evaluate(runAxe, AXE_TAGS)
+      const small = found.details.find(({ id }) => id === 'target-size')
+      if (small) small.nodes = await page.evaluate(tooSmall, small.nodes)
+      const details = found.details.filter(({ nodes }) => nodes.length > 0)
+      results.push({ page: pathname, device, ...found, violations: details.length, details })
     } catch (err) {
       console.error(`a11y: error scanning ${pathname} (${device}): ${err}`)
       results.push({
