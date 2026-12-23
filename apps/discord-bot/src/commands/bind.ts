@@ -10,8 +10,7 @@ import { respondWithSite, site } from './siteReply'
  *
  * `/su bind game:<Game>` binds the channel it runs in (its id, and its name
  * so Play can show `#salvage-run`), and the category it sits in, to one of
- * your Games (its Mediator only, ADR-068 §6): the Activity opens that Game
- * anywhere in the category (ADR-068 §6), while rolls post to this channel.
+ * your Games (its Mediator only, ADR-068 §6): its rolls post to this channel.
  * `/su bind` with no Game binds the channel alone to your solo play. A Game
  * posts to one channel and so does a person, so binding again moves it. A Game's
  * bind asks only that role; a solo bind in a server takes Manage Channels in

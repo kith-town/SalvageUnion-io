@@ -140,14 +140,6 @@ export function strategyFor(request: RoutedRequest, origin: string): Strategy {
   if (request.method !== 'GET') return 'bypass'
   const url = new URL(request.url)
   if (url.origin !== origin) return 'bypass'
-  // A Discord Activity launch is `/` with its frame's ids, answered with the app
-  // (`worker/activityLaunch.ts`): kept under `/` it would replace the home page.
-  if (
-    url.pathname === '/' &&
-    url.searchParams.has('frame_id') &&
-    url.searchParams.has('instance_id')
-  )
-    return 'bypass'
   if (request.mode === 'navigate') return 'page'
   if (url.pathname.startsWith('/assets/')) return 'immutable'
   if (url.pathname === '/search-index.json') return 'refresh'

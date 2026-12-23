@@ -10,8 +10,6 @@
 
 import { createFileRoute } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
-import { ActivityHome } from '../../activity/ActivityHome'
-import { useActivity } from '../../activity/activityStore'
 import { areaTitle } from '../../lib/pageTitle'
 import { routesCopy } from '../../messages/routes'
 import { GamePage } from '../../play/games/GamePage'
@@ -31,9 +29,6 @@ export const Route = createFileRoute('/campaigns/$gameId')({
 function GamePageRoute() {
   const { gameId } = Route.useParams()
   const { tab } = Route.useSearch()
-  const activity = useActivity()
-  // In the Discord Activity: the Game's line and its door; managing it is the web's.
-  if (activity !== null) return <ActivityHome only={gameId} />
   // Parsed again here: the router keeps a raw value that `validateSearch` dropped.
   return <GamePage gameId={gameId} tab={parseGameTab(tab)} />
 }

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { LEAVING } from '../../../rooms/game/units'
 import { RoomRefusal } from '../../../rooms/refusal'
 import type { GameRoomStub } from '../../roomStubs'
-import { bindChannel, launchBinding } from '../channelBindings'
+import { bindChannel } from '../channelBindings'
 import { gameCall } from '../gameCalls'
 import { gameOfInvite, gamesOf, invitePreview, membershipGameIds, membershipOf } from '../games'
 import {
@@ -184,7 +184,7 @@ describe('a Kith.town campaign hidden and shown', () => {
     ])
   })
 
-  test('its shared sheets are read by nobody, and its channel opens nothing but stays its Mediator’s', async () => {
+  test('its shared sheets are read by nobody, and its channel stays its Mediator’s', async () => {
     const { db, deps } = world()
     db.sqlite.exec(`
       insert into public_sheets (kind, app_id, owner_id, page, preview, room, created_at, updated_at) values
@@ -193,22 +193,13 @@ describe('a Kith.town campaign hidden and shown', () => {
         ('pilot', 'pilot-one', '${GM}', '{"a":3}', '{"b":3}', 'account:${GM}', 1, 1);
       insert into channel_bindings (channel_id, game_id, bound_by, bound_at) values ('c1', 'g1', '${GM}', 1);
     `)
-    const at = { channelId: 'c1', categoryId: null, guildId: null }
-    expect(await launchBinding(db, at)).not.toBeNull()
     await shown({ kithCampaignId: 'k1', shown: false }, deps)
     expect(await publicPage(db, 'crawler', 'crawler-one')).toBeNull()
     expect(await publicPage(db, 'crawler', 'crawler-two')).toEqual({ a: 2 })
     expect(await publicPage(db, 'pilot', 'pilot-one')).toEqual({ a: 3 })
-    expect(await launchBinding(db, at)).toBeNull()
-    // Nor the server's other Campaign, in the hidden one's own channel.
     db.sqlite.exec(`
-      update channel_bindings set guild_id = 's1';
-      insert into channel_bindings (channel_id, game_id, bound_by, bound_at, guild_id) values ('c2', 'g2', '${GM}', 1, 's1');
+      insert into channel_bindings (channel_id, game_id, bound_by, bound_at) values ('c2', 'g2', '${GM}', 1);
     `)
-    expect(await launchBinding(db, { ...at, guildId: 's1' })).toBeNull()
-    // In a channel nothing is bound to, the server's one Campaign that shows.
-    const unbound = { ...at, channelId: 'c9', guildId: 's1' }
-    expect((await launchBinding(db, unbound))?.gameId).toBe('g2')
     // Its Mediator may give the channel to another of theirs; nobody else may.
     expect((await bindChannel(db, GM, { channelId: 'c1', gameId: 'g2' })).ok).toBe(true)
   })

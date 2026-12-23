@@ -1,6 +1,5 @@
 import { deployCommandsFromEnv } from 'kithtown/bot/deploy-commands'
 import { commands } from './commands/index'
-import { entryPointCommand } from './entryPoint'
 
 /**
  * Register the slash commands with Discord, the kit's way. A local CLI (`bun
@@ -12,8 +11,7 @@ import { entryPointCommand } from './entryPoint'
 const { DISCORD_TOKEN, DISCORD_CLIENT_ID, DISCORD_GUILD_ID, DEPLOY_GLOBAL } = process.env
 
 await deployCommandsFromEnv(
-  // The Entry Point command rides along: Discord launches it, so it has no handler here.
-  [...Array.from(commands.values(), cmd => cmd.data.toJSON()), entryPointCommand],
+  Array.from(commands.values(), cmd => cmd.data.toJSON()),
   // This app's names for the kit's variables.
   {
     DISCORD_BOT_TOKEN: DISCORD_TOKEN,

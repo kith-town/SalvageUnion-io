@@ -12,9 +12,7 @@
  * sends it as `manageChannels`); in a DM, where it is absent, nobody needs it.
  *
  * A Game's binding also keeps the Discord category its channel sits in and its
- * server (ADR-068 §6): the Activity launched anywhere in that category opens
- * that Game, and a server with one bound Game opens it from any channel
- * (`launchBinding`). A category holds one Game: another Game's binding in it
+ * server (ADR-068 §6). A category holds one Game: another Game's binding in it
  * is taken only by that Game's Mediator.
  *
  * Binding again moves the binding: the Game's (or the account's) old channel
@@ -36,7 +34,6 @@ import { BIND_NEEDS_MANAGE_CHANNELS } from 'game-domain/botWire'
 import { mayBindChannel } from 'game-domain/games/discord'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
-import { isAway, notAway } from './kithAway'
 
 /** The refusal when the caller names a Game they are not in, or none exists. */
 export const GAME_NOT_FOUND = 'That Campaign could not be found, or you are not in it.'
@@ -258,44 +255,6 @@ async function categoryHolders(
     .bind(categoryId, gameId)
     .all<BindingColumns>()
   return results
-}
-
-/**
- * The Game the Activity opens where it was launched (ADR-068 §6): the Game
- * bound in the launch channel's category, else the one bound to the channel
- * itself, else the server's only bound Game; null when none fits.
- */
-export async function launchBinding(
-  db: SharedDb,
-  at: { channelId: string; categoryId: string | null; guildId: string | null }
-): Promise<ChannelBindingSummary | null> {
-  const bound = await boundAt(db, at)
-  // A channel of one hidden with its Kith.town campaign opens nothing, never another's table.
-  return bound?.gameId && (await isAway(db, bound.gameId)) ? null : bound
-}
-
-/** The Game bound at a launch place, hidden or not. */
-async function boundAt(
-  db: SharedDb,
-  at: { channelId: string; categoryId: string | null; guildId: string | null }
-): Promise<ChannelBindingSummary | null> {
-  const game = 'b.game_id is not null'
-  if (at.categoryId !== null) {
-    const row = await db
-      .prepare(`${BINDING} where ${game} and b.category_id = ?1 order by b.bound_at desc`)
-      .bind(at.categoryId)
-      .first<BindingColumns>()
-    if (row !== null) return summaryOf(row)
-  }
-  const own = await bindingBy(db, 'channel', at.channelId)
-  if (own !== null && own.game_id !== null) return summaryOf(own)
-  if (at.guildId === null) return null
-  const { results } = await db
-    .prepare(`${BINDING} where ${game} and ${notAway('b.game_id')} and b.guild_id = ?1 limit 2`)
-    .bind(at.guildId)
-    .all<BindingColumns>()
-  const [only, another] = results
-  return only !== undefined && another === undefined ? summaryOf(only) : null
 }
 
 /**

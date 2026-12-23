@@ -38,21 +38,13 @@
     border-radius: var(--radius-card);
     inline-size: min(25rem, 100vw - var(--space-32));
     inset-block-end: calc(var(--space-16) + var(--su-floats-foot, 0px));
-    inset-inline: auto
-      calc(
-        var(--space-16) +
-        max(env(safe-area-inset-right, 0px), var(--discord-safe-area-inset-right, 0px))
-      );
+    inset-inline: auto calc(var(--space-16) + env(safe-area-inset-right, 0px));
   }
 }
 
 /* A toast stands at the window's top while the panel has its foot: over it, it would hide the roll it is about. */
 :root:has(.su-sheet-floats):has(.su-steps) st-toaster[native][position='bottom-right'] {
-  inset-block: calc(
-      var(--space-16) +
-      max(env(safe-area-inset-top, 0px), var(--discord-safe-area-inset-top, 0px))
-    )
-    auto;
+  inset-block: calc(var(--space-16) + env(safe-area-inset-top, 0px)) auto;
 }
 
 .su-steps__head {
@@ -91,11 +83,7 @@
   gap: var(--space-12);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-12) var(--space-12)
-    calc(
-      var(--space-16) +
-      max(env(safe-area-inset-bottom, 0px), var(--discord-safe-area-inset-bottom, 0px))
-    );
+  padding: var(--space-12) var(--space-12) calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
 }
 
 .su-steps__body p {

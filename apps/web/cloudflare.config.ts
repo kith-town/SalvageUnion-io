@@ -115,14 +115,12 @@ export default defineConfig((ctx: ConfigContext) => {
         // `/assets/*` rule's year of `immutable`. Not SPA mode either: the reference site is
         // pre-rendered, so a miss is genuinely a miss.
         notFoundHandling: 'none',
-        // `/`, for the Discord Activity's launch there (src/worker/index.ts).
         // `/build`, `/campaigns` and below (and `/play` and `/games`, retired, for their 301s): the app, whose Worker reads every answer
         // (src/worker/app.ts, `RUN_WORKER_FIRST`, which the routing test holds
         // equal). A positive list only: a negative pattern sends its matches
         // straight to the assets, and `true` would run the script for every SRD
         // page.
         runWorkerFirst: [
-          '/',
           '/build',
           '/build/*',
           '/campaigns',

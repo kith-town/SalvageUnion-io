@@ -46,8 +46,8 @@ import { isRefused, mediatorNow, nameOwed, nameSettled, sayNow } from './kithSay
 import { invitedAt, inviteSeenTo, seatRefusal } from './kithSeats'
 import { linkedSoon } from './kithStart'
 import { later } from './later'
-import { bindablePlaces } from './launchBinding'
 import type { Named } from './people'
+import { bindablePlaces } from './pickedChannel'
 
 /** What linking, or answering, refuses with: the player's words. */
 const KITH_REFUSALS = {

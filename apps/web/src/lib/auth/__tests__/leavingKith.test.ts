@@ -62,10 +62,8 @@ describe('signing out of Kith.town too', () => {
     expect(went).toEqual([])
   })
 
-  test('has nothing to end on a local build, or in the Discord Activity’s frame', () => {
+  test('has nothing to end on a local build', () => {
     at('http://localhost:4321/build')
-    expect(leavingKith()).toBeNull()
-    at('https://1442878052823470172.discordsays.com/build')
     expect(leavingKith()).toBeNull()
   })
 })

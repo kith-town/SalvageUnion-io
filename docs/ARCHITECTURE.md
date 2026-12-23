@@ -92,7 +92,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     D1 migrates before the Worker ships and never back, so a migration is expand-only: a drop or rename lands once no Worker in production reads it, whatever staging runs (the `migrations` gate).
 29. **Staging** <a id="staging"></a>
     https://staging.salvageunion.io: `--mode staging` of both `cloudflare.config.ts` files, its own rooms, D1 and buckets, built and deployed with `TARGET=staging`. `PRODUCTION` and `STAGING` there hold what differs; a new binding takes its name from both. Flagged surfaces show there. No Previews.
-    It talks to staging.kith.town alone. Every Discord post lands in one Staging channel through a webhook, its bot holds no token, and `apps/web/staging.sql` counts every Campaign as bound; slash commands and the Activity stay on production.
+    It talks to staging.kith.town alone. Every Discord post lands in one Staging channel through a webhook, its bot holds no token, and `apps/web/staging.sql` counts every Campaign as bound; slash commands stay on production.
 30. **Dependencies** <a id="dependencies"></a>
     Dependabot: Actions and own libraries (no bump); others by hand, pinned exactly, with a 3-day `bunfig.toml` cooldown.
     Declare every import; a shared runtime package is a root `catalog:` entry, a shared dev tool a root devDependency.

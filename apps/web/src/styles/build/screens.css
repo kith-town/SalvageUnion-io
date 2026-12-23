@@ -132,7 +132,7 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
 
 /* Inside the screen-tall shell, so a short page still fits its screen. */
 @media screen {
-  html:has(.su-table-notices[data-at-foot]:not(:empty)) :is(st-page, .su-activity-shell) {
+  html:has(.su-table-notices[data-at-foot]:not(:empty)) st-page {
     box-sizing: border-box;
     padding-bottom: var(--su-table-notices-h, 0px);
   }

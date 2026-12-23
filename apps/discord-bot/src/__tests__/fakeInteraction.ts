@@ -42,8 +42,6 @@ export type FakeExecute = {
   sent: Array<'edit' | 'followUp'>
   /** Whether `deferReply` was called, and with what. */
   deferred: { called: boolean; ephemeral: boolean }
-  /** How many times `launchActivity` was called. */
-  launched: { count: number }
 }
 
 export type FakeExecuteOptions = {
@@ -79,7 +77,6 @@ export function fakeExecute(options: FakeExecuteOptions = {}): FakeExecute {
   const followUps: ReplyArg[] = []
   const sent: Array<'edit' | 'followUp'> = []
   const deferred = { called: false, ephemeral: false }
-  const launched = { count: 0 }
   const strings = options.strings ?? {}
   const booleans = options.booleans ?? {}
 
@@ -126,14 +123,10 @@ export function fakeExecute(options: FakeExecuteOptions = {}): FakeExecute {
       followUps.push(arg)
       sent.push('followUp')
       return Promise.resolve()
-    },
-    launchActivity: () => {
-      launched.count += 1
-      return Promise.resolve()
     }
   }
 
-  return { interaction, replies, edits, followUps, sent, deferred, launched }
+  return { interaction, replies, edits, followUps, sent, deferred }
 }
 
 export type FakeAutocomplete = {
