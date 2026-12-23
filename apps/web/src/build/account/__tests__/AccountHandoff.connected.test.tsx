@@ -6,11 +6,14 @@
 import { afterAll, afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
+import { toast } from '../../../components/containers/toast'
 import { ACCOUNT_HINT_KEY } from '../../../lib/accountHint'
-import { markSignOutPress } from '../../../lib/auth/signOutPress'
 import type { SyncState } from '../../../replica/syncContext'
+import { markSignOutNotice, owedSignOutNotice } from '../../../runtime/signOutNotice'
 
 let signedOut = 0
+let noted = 0
+let canNote = true
 let refusal: Error | null = null
 const serverMocks = await installServerMocks({
   router: 'probed',
@@ -18,6 +21,10 @@ const serverMocks = await installServerMocks({
     signOut: async () => {
       if (refusal !== null) throw refusal
       signedOut++
+    },
+    noteSignOut: async () => {
+      noted++
+      return canNote
     }
   }
 })
@@ -38,6 +45,8 @@ let replaceSpy: ReturnType<typeof spyOn> | null = null
 beforeEach(() => {
   refusal = null
   signedOut = 0
+  noted = 0
+  canNote = true
   replaced = []
   window.location.href = 'http://localhost/npcs/raider/'
   serverMocks.navigations.length = 0
@@ -47,6 +56,9 @@ beforeEach(() => {
   })
 })
 afterEach(() => {
+  // A sign-out's page left, as going off to the next one does.
+  window.dispatchEvent(new Event('pagehide'))
+  document.body.inert = false
   replaceSpy?.mockRestore()
   window.location.href = 'http://localhost/'
 })
@@ -122,7 +134,7 @@ describe('/sign-out', () => {
     expect(signedOut).toBe(1)
   })
 
-  test('a session that already lapsed is not signed out again: straight back', async () => {
+  test('a session that already lapsed: the press is noted, for the next Sign in to ask who, then back', async () => {
     localStorage.setItem(ACCOUNT_HINT_KEY, '{}')
     await act(async () => {
       render(
@@ -132,62 +144,82 @@ describe('/sign-out', () => {
       )
     })
     expect(signedOut).toBe(0)
+    expect(noted).toBe(1)
     expect(localStorage.getItem(ACCOUNT_HINT_KEY)).toBeNull()
     expect(replaced).toEqual(['http://localhost/chassis/mule/'])
   })
 
-  test('a lapsed session still ends Kith.town’s, or says it could not', async () => {
+  test('a lapsed session’s sign-out that did not go through says so', async () => {
+    canNote = false
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={sync('signedOut')}>
+          <SignOutHandoff to="/chassis/mule/" />
+        </SyncContext.Provider>
+      )
+    })
+    await waitFor(() => expect(serverMocks.navigations).toEqual([{ to: '/', replace: true }]))
+    expect(replaced).toEqual([])
+    expect(toast.getToasts().map(line => line.title)).toEqual([
+      expect.stringMatching(/may open your account again/)
+    ])
+    toast.dismiss()
+    sessionStorage.clear()
+  })
+
+  test('reloaded on the way, it goes on telling of a copy still in this browser', async () => {
+    canNote = false
+    markSignOutNotice('signedOutCopyLeft')
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={sync('signedOut')}>
+          <SignOutHandoff to="/chassis/mule/" />
+        </SyncContext.Provider>
+      )
+    })
+    await waitFor(() => expect(serverMocks.navigations).toHaveLength(1))
+    expect(toast.getToasts().map(line => line.title)).toEqual([
+      expect.stringMatching(/could not be removed/)
+    ])
+    toast.dismiss()
+    sessionStorage.clear()
+  })
+
+  test.each([
+    ['signOutNotNoted', undefined],
+    ['signedOutCopyLeft', 'signedOutCopyLeft']
+  ] as const)('noted this time, what is still owed of %s goes on: %s', async (marked, owed) => {
+    markSignOutNotice(marked)
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={sync('signedOut')}>
+          <SignOutHandoff to="/chassis/mule/" />
+        </SyncContext.Provider>
+      )
+    })
+    await waitFor(() => expect(replaced).toHaveLength(1))
+    expect(owedSignOutNotice()).toBe(owed)
+    sessionStorage.clear()
+  })
+
+  test('Kith.town is neither asked nor visited: it stays signed in', async () => {
     window.location.href = 'https://salvageunion.io/build/sign-out'
-    const answers = spyOn(globalThis, 'fetch')
-    markSignOutPress()
-    const open = (status: SyncState['status'] = 'signedOut') =>
-      act(async () => {
+    const asked = spyOn(globalThis, 'fetch').mockImplementation(
+      (async () => new Response()) as unknown as typeof fetch
+    )
+    try {
+      await act(async () => {
         render(
-          <SyncContext.Provider value={sync(status)}>
+          <SyncContext.Provider value={sync('live')}>
             <SignOutHandoff to="/chassis/mule/" />
           </SyncContext.Provider>
         )
       })
-    try {
-      answers.mockImplementation((async () => new Response()) as unknown as typeof fetch)
-      await open()
-      await waitFor(() => expect(replaced).toHaveLength(1))
-      expect(new URL(replaced[0] ?? '').origin).toBe('https://kith.town')
-      expect(new URL(replaced[0] ?? '').searchParams.get('to')).toBe('/chassis/mule/')
-      window.dispatchEvent(new Event('pagehide'))
-      expect(serverMocks.navigations).toEqual([])
-
-      answers.mockImplementation(
-        (async () => new Response('', { status: 503 })) as unknown as typeof fetch
-      )
-      await open()
-      await waitFor(() => expect(serverMocks.navigations).toEqual([{ to: '/', replace: true }]))
-      expect(replaced).toHaveLength(1)
-
-      // Signed in and pressed here: on to Kith.town once, and nowhere else.
-      window.location.href = 'https://salvageunion.io/build/sign-out'
-      replaced.length = 0
-      markSignOutPress()
-      answers.mockImplementation((async () => new Response()) as unknown as typeof fetch)
-      await open('live')
-      await waitFor(() => expect(replaced).toHaveLength(1))
-      expect(new URL(replaced[0] ?? '').origin).toBe('https://kith.town')
-      await act(async () => {
-        window.dispatchEvent(new Event('pagehide'))
-        await new Promise(done => setTimeout(done, 20))
-      })
-      expect(replaced).toHaveLength(1)
-
-      // Another site's link: nobody pressed Sign out here.
-      sessionStorage.clear()
-      await open()
-      expect(replaced[1]).toBe('https://salvageunion.io/chassis/mule/')
-      await open('live')
-      await waitFor(() => expect(replaced[2]).toBe('https://salvageunion.io/chassis/mule/'))
-      expect(signedOut).toBe(2)
+      await waitFor(() => expect(replaced).toEqual(['https://salvageunion.io/chassis/mule/']))
+      expect(signedOut).toBe(1)
+      expect(asked.mock.calls.filter(([to]) => String(to).includes('kith.town'))).toEqual([])
     } finally {
-      answers.mockRestore()
-      sessionStorage.clear()
+      asked.mockRestore()
     }
   })
 

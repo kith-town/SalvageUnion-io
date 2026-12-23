@@ -1,10 +1,11 @@
 /**
  * signOutNotice — what a player who has just signed out must still read, in the
- * document's one toaster (`toast.ts`), until they close it.
+ * document's one toaster (`toast.ts`), until they close it: their work could not be
+ * removed from this browser, or the next Sign in here may open their account again.
  *
  * Signing out takes them home, and a page change is a whole page load once a new
  * build is live (`lib/sw/softUpdate.ts`): the notice is marked for the page that
- * comes next, which says it again (`main.tsx`).
+ * comes next, which says it again (`main.tsx`; on a reference page, `islands.client.ts`).
  */
 
 import { toast } from '../components/containers/toast'
@@ -12,17 +13,19 @@ import { appPath } from '../lib/appBase'
 import { signedIn } from '../lib/auth/session'
 import { buildAccountCopy } from '../messages/build-account'
 
-/** Signed out here, but the browser's copy, or Kith.town's session, is still there. */
-const NOTICES = ['signedOutCopyLeft', 'stillOnKith'] as const
+const NOTICES = ['signedOutCopyLeft', 'signOutNotNoted'] as const
 export type SignOutNotice = (typeof NOTICES)[number]
 
 const MARK = 'su:sign-out-notice'
 /** Past the time a load takes to leave the page: after it, the notice is no news. */
 const MARKED_MS = 5_000
-/** And for the next page to come, by way of Kith.town, which may have a question to ask. */
+/** And for the next page to come. */
 const NEWS_MS = 600_000
 
-function unmark(): void {
+/** The wait before a notice said here is no news to the next page. */
+let reading: ReturnType<typeof setTimeout> | undefined
+
+export function unmarkSignOutNotice(): void {
   try {
     sessionStorage.removeItem(MARK)
   } catch {
@@ -30,82 +33,59 @@ function unmark(): void {
   }
 }
 
-const show = (notice: SignOutNotice) =>
-  toast.warning(buildAccountCopy(notice === 'stillOnKith' ? 'stillOnKith' : 'signedOutCopyLeft'), {
-    id: 'sign-out',
-    duration: Number.POSITIVE_INFINITY,
-    closeButton: true,
-    stays: true,
-    onDismiss: unmark
-  })
-
-export function saySignOutNotice(notice: SignOutNotice): void {
-  show(notice)
+/** For the next page to say (`saySignOutNoticeAgain`), however long it takes to come. */
+export function markSignOutNotice(notice: SignOutNotice): boolean {
+  clearTimeout(reading)
   try {
     sessionStorage.setItem(MARK, `${notice} ${Date.now()}`)
-    // Still here: it was read on this page, and is no news to the next.
-    setTimeout(unmark, MARKED_MS)
+    return true
   } catch {
-    // No storage: said on this page only.
+    // No storage: there is nothing to tell the next page with.
+    return false
   }
 }
 
-/** The mark as it stands, unless it is old: a trip that ended elsewhere leaves one behind. */
-function marked(): { notice: SignOutNotice; setOff: boolean } | undefined {
+export function saySignOutNotice(notice: SignOutNotice): void {
+  toast.warning(
+    buildAccountCopy(notice === 'signOutNotNoted' ? 'signOutNotNoted' : 'signedOutCopyLeft'),
+    {
+      id: 'sign-out',
+      duration: Number.POSITIVE_INFINITY,
+      closeButton: true,
+      stays: true,
+      onDismiss: unmarkSignOutNotice
+    }
+  )
+  // Still here after a while: it was read on this page, and is no news to the next.
+  if (markSignOutNotice(notice)) reading = setTimeout(unmarkSignOutNotice, MARKED_MS)
+}
+
+/** The notice marked, if lately: a tab restored later has nothing to say. */
+export function owedSignOutNotice(): SignOutNotice | undefined {
   try {
-    const [name, at, off] = sessionStorage.getItem(MARK)?.split(' ') ?? []
-    const notice = NOTICES.find(each => each === name)
-    if (notice === undefined || !(Date.now() - Number(at) < NEWS_MS)) return undefined
-    return { notice, setOff: off === 'off' }
+    const [name, at] = sessionStorage.getItem(MARK)?.split(' ') ?? []
+    return Date.now() - Number(at) < NEWS_MS ? NOTICES.find(each => each === name) : undefined
   } catch {
-    // No storage: nothing was marked.
     return undefined
   }
 }
 
-/** The notice still owed, if any: the page the trip to Kith.town ends on takes it away. */
-export const owedSignOutNotice = (): SignOutNotice | undefined => marked()?.notice
-
 /**
- * Signed out here, and on the way to Kith.town: what the next page is to say. Once
- * `setOff`, only a page come back to, not the one the trip ends on.
+ * As a page loads: the notice the last one had no time to show. Not to a player who
+ * has signed in again since, nor on `/sign-out`, which is passed through and passes it on
+ * (`SignOutHandoff`).
  */
-export function markSignOutNotice(notice: SignOutNotice, setOff = false): void {
-  try {
-    sessionStorage.setItem(MARK, `${notice} ${Date.now()} ${setOff ? 'off' : ''}`)
-  } catch {
-    // No storage: said on this page only.
-  }
-}
-
-/** Whether this page was reloaded or come back to, rather than arrived at. */
-const cameBack = () => {
-  const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
-  return entry !== undefined && entry.type !== 'navigate'
-}
-
-/**
- * As a page loads: the notice the last one had no time to show. Not one from a tab
- * restored later, nor to a player who has signed in again since. The sign-out page says
- * nothing: reloaded, it sets off again, and still owes it (`goByKith`). `restored` is a
- * page Back brought as it was.
- */
-export function saySignOutNoticeAgain(restored = false): void {
-  if (window.location.pathname === appPath('/sign-out')) return
-  const mark = marked()
-  // Arrived, so by way of Kith.town, whose session is over. It had answered as the page set
-  // off. Its page may ask first, and whoever goes back from it chose to stay signed in there.
-  if (
-    mark === undefined ||
-    (mark.notice === 'stillOnKith' && mark.setOff && !restored && !cameBack())
-  ) {
-    unmark()
+export function saySignOutNoticeAgain(): void {
+  if (window.location.pathname.startsWith(appPath('/sign-out'))) return
+  const notice = owedSignOutNotice()
+  if (notice === undefined) {
+    unmarkSignOutNotice()
     return
   }
   // This browser's own record of who is signed in is not written yet as a page loads. Marked
   // until it has stood here a while: the player may go on to another page at once.
   void signedIn().then(someone => {
-    if (someone) unmark()
-    else saySignOutNotice(mark.notice)
+    if (someone) unmarkSignOutNotice()
+    else saySignOutNotice(notice)
   })
 }

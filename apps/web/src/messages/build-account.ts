@@ -76,11 +76,10 @@ export const buildAccountCopy = messages({
   feedbackNeedsAConnection: 'Your account is unreachable right now. Reconnect to send a note.',
   signOut: 'Sign out',
   notSignedOut: 'You are still signed in: that didn’t go through. Try again in a moment.',
+  signOutNotNoted:
+    'That didn’t go through, so the next Sign in here may open your account again. If others use this browser, sign in and then sign out.',
   signedOutCopyLeft:
-    'You are signed out, but your work could not be removed from this browser. Clear this site’s data in your browser to remove it, and sign out on Kith.town too.',
-  signingOutOfKith: 'You are signed out here. Signing you out of Kith.town too…',
-  stillOnKith:
-    'You are signed out here, but Kith.town can’t be reached, so you may still be signed in there. Sign out on Kith.town too if others use this browser.',
+    'You are signed out, but your work could not be removed from this browser. Clear this site’s data in your browser to remove it.',
   draftKept: '{name} (draft)',
   draftNpc: 'NPC',
   planUnsaved: 'a Campaign plan',

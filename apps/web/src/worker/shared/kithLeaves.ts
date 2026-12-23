@@ -272,8 +272,13 @@ async function tellLeft(deps: Omit<LeavesDeps, 'waitUntil'>, seat: Seat): Promis
     const discordId = await outwardName(db, person)
     if (isKithPerson(discordId) && (await kithKnows(db, discordId))) {
       const client = siteGateway(kith, discordId)
+      // When they left, in Kith's seconds: a place taken there since stands.
+      const leftAt = Math.floor(left.left_at / 1000)
       try {
-        await client.leave(left.kith_campaign_id, left.removed === 1 ? { removed: true } : {})
+        await client.leave(
+          left.kith_campaign_id,
+          left.removed === 1 ? { removed: true, leftAt } : { leftAt }
+        )
       } catch (error) {
         if (!settles(error, left.removed === 1)) {
           // Back here meanwhile, and Kith may take them off all the same: their page says so again.
@@ -284,7 +289,7 @@ async function tellLeft(deps: Omit<LeavesDeps, 'waitUntil'>, seat: Seat): Promis
         // leaving is all there is to say. Otherwise its no to a removal stands: the Mediator
         // here is not who runs the campaign there.
         if (left.removed === 1 && !(await seatsHere(db, left.kith_campaign_id, gameId)))
-          await client.leave(left.kith_campaign_id, {}).catch(failed => {
+          await client.leave(left.kith_campaign_id, { leftAt }).catch(failed => {
             if (!settles(failed, false)) throw failed
           })
       }

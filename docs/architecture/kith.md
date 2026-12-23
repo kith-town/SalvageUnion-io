@@ -110,9 +110,8 @@ down before the room lets them go (`kith_leaves`, `migrations/0027_kith_leaves.s
 told after the answer, and again hourly until Kith answers (whether they are still in is the
 room's word, `membership`, which the shared rows trail); while it waits, Kith
 seating them is refused unless they followed an invite since. It outlives a Game
-that ends. A known limit: Kith's `leave` takes no time, so one told late takes off somebody
-who has since followed Kith's own invite, when Kith could not reach this site as they did;
-following an invite once more seats them. Coming off the Kith table takes them off the Game
+that ends. Kith is told when they left (`leftAt`), so a leaving told late leaves alone a place
+taken there since. Coming off the Kith table takes them off the Game
 (`KithSite.unseat`), their units home as when they leave, unless they joined here
 since; that keeps no removal, so either site's invite brings them back.
 
