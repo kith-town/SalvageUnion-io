@@ -1100,13 +1100,30 @@ describe('Again and the Table’s Moment (ADR-068)', () => {
     expect(document.querySelector('[data-table-moment]')).toBeNull()
   })
 
-  test('from `lg`, a beat on the Moment and the list share one split; Ready has none', async () => {
-    renderBoarded()
-    expect(document.querySelector('.su-play-moment-split')).toBeNull()
-    await click(use(primary().name))
-    const split = document.querySelector('.su-play-moment-split')
-    expect(split?.querySelector(':scope > [data-play-moment]')).toBeTruthy()
-    expect(split?.querySelector(':scope > .su-play-act-list')).toBeTruthy()
+  test('from `xl`, a beat on the Moment and the list share one split; Ready has none', async () => {
+    const restore = narrowViewport(1440)
+    try {
+      renderBoarded()
+      expect(document.querySelector('.su-play-moment-split')).toBeNull()
+      await click(use(primary().name))
+      const split = document.querySelector('.su-play-moment-split')
+      // The list first, as it is read: the Moment is at its right.
+      expect(split?.querySelector(':scope > .su-play-act-list ~ [data-play-moment]')).toBeTruthy()
+    } finally {
+      restore()
+    }
+  })
+
+  test('between `lg` and `xl` the Moment stands over the list, and is read first', async () => {
+    const restore = narrowViewport(1024)
+    try {
+      renderBoarded()
+      await click(use(primary().name))
+      expect(document.querySelector('.su-play-moment-split')).toBeNull()
+      expect(document.querySelector('[data-play-moment] ~ .su-play-act-list')).toBeTruthy()
+    } finally {
+      restore()
+    }
   })
 
   test('what the Mediator put on the table heads Ready, over a crewmate’s beat (§4)', async () => {
