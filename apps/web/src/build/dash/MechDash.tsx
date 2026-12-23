@@ -44,6 +44,7 @@ import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
+import { useRollShortcut } from '../roll/rollContext.model'
 import { CargoCatTag } from '../sheet/CargoCatTag'
 import { CargoLotControls } from '../sheet/CargoLotItem'
 import { ChassisModderControl } from '../sheet/chassisControls'
@@ -87,13 +88,14 @@ const WEAPON_COLUMNS: readonly LedgerColumn[] = [
 ]
 
 /** A weapon as the strip lists it: its kind of action and its cost on the line under its name. */
-const weaponRow = ({ meta: _, ...row }: LedgerRow): LedgerRow => ({
+const weaponRow = ({ meta: _, controls, ...row }: LedgerRow): LedgerRow => ({
   ...row,
   cells: [row.cells[RANGE_AT], row.cells[DAMAGE_AT], row.cells[USES_AT]],
   under: (
     <span className="su-mast__under">
       {row.cells[ACTION_AT]}
       {row.cells[COST_AT]}
+      {controls}
     </span>
   )
 })
@@ -160,6 +162,9 @@ export function MechDash({
           })
         }
       : undefined
+  // Paper hides buttons: a part's condition prints as its stamp.
+  const printing = usePrinting()
+  const shortcut = useRollShortcut()
   const conditions = mech.conditions ?? []
   const foot =
     conditions.length > 0 ? (
@@ -237,6 +242,7 @@ export function MechDash({
       <>
         <Mention entityRef={ref}>{ability.name}</Mention>
         {cost && <Cost cost={cost} />}
+        {!printing && shortcut({ slug: mech.chassisRef, action: ability.name })}
         {modder && nameToSlug(ability.name) === model.chassisModder?.current && (
           // The ability a Chassis Modder added names where it comes from.
           <Mention entityRef={entityRef(modder)}>{modder.name}</Mention>
@@ -250,21 +256,15 @@ export function MechDash({
         {label}
       </Button>
     ) : undefined
-  const printing = usePrinting()
   /** A collection's lines as Read sets them, copies stacked as a pattern's page does (r7 G7). */
   const readRows = (kind: ItemKind): LedgerRow[] => stackedRows(rowsOf(kind), mech, kind)
   const slugsOf = (kind: ItemKind) => (kind === 'system' ? mech.systems : mech.modules)
   /** Read steps a part's condition from its line; paper hides buttons, so there it prints as its stamp. */
-  const rowsOf = (kind: ItemKind): LedgerRow[] =>
-    itemRows(
-      mech,
-      kind,
-      true,
-      spendEP,
-      live && !edit && !printing
-        ? itemKey => runWrite(() => actions.cycleItemCondition(kind, itemKey))
-        : undefined
-    )
+  const rowsOf = (kind: ItemKind): LedgerRow[] => {
+    const step = (itemKey: string) => runWrite(() => actions.cycleItemCondition(kind, itemKey))
+    const steps = live && !edit && !printing ? step : undefined
+    return itemRows(mech, kind, true, spendEP, steps, printing ? undefined : shortcut)
+  }
   /** A collection's rows; in Edit each item's controls close its line. */
   const loadoutRows = (kind: ItemKind): LedgerRow[] => {
     if (!edit) return readRows(kind)

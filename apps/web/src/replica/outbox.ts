@@ -17,6 +17,7 @@ import type { EntityRef } from 'game-domain/schemas/entity'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { myPerson } from '../lib/auth/session'
 import { sharedCopy } from '../messages/components-shared'
+import { noteFold } from './madeHere'
 import { gameGone } from './myGames'
 import { foldOps } from './outboxFold'
 import { keepOutbox as keepOnDevice, readOutbox } from './persist'
@@ -293,6 +294,7 @@ async function queue(write: Omit<Waiting, 'made'>): Promise<void> {
   }
   const was = same.op.id
   same.op = foldOps(same.op, write.op)
+  noteFold(was, write.op.id)
   // Where the unit is now: a hidden Game sent it home since.
   same.gameId = write.gameId
   // One kept by an older version has none, and keeps none: half would mislead.

@@ -51,6 +51,7 @@ import { resolveCrawlerSystem } from '../../lib/rules/crawlerItems'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
+import { useRollShortcut } from '../roll/rollContext.model'
 import type { CrawlerBayEntry } from '../sheet/CrawlerSheetItems'
 import { usePrinting } from '../sheet/printing.model'
 import { SheetRemoveButton } from '../sheet/rowControls'
@@ -141,6 +142,7 @@ export function CrawlerDash({
 }: CrawlerDashProps) {
   const tab = useSheetTab()
   const printing = usePrinting()
+  const shortcut = useRollShortcut()
   const editing = edit !== undefined
   const tl = crawler.techLevel
   const bays = crawler.crawlerBays ?? []
@@ -322,7 +324,10 @@ export function CrawlerDash({
           groups={[
             {
               key: 'weapons',
-              rows: weapons.map(({ controls: _, ...row }) => row)
+              rows: weapons.map(({ controls: _, ...row }) => {
+                const act = printing ? undefined : shortcut({ slug: row.id })
+                return act ? { ...row, under: <span className="su-mast__under">{act}</span> } : row
+              })
             }
           ]}
         />

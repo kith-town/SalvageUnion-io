@@ -21,6 +21,8 @@ import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
+import { useRollsInOnePlace, useTableShortcut } from '../roll/rollContext.model'
+import { bayTable } from '../roll/sheetRoll.model'
 import { CrawlerCrewLead } from '../sheet/CrawlerCrewLead'
 import type { CrawlerBayEntry } from '../sheet/CrawlerSheetItems'
 import { splitBayContent } from '../sheet/CrawlerSheetItems'
@@ -60,6 +62,8 @@ export function BayDetail({
     crawler.bayChoices?.[entry.bayRef],
     store
   )
+  const inOnePlace = useRollsInOnePlace()
+  const tableShortcut = useTableShortcut()
   const bay = resolveCrawlerBay(entry.bayRef)
   if (!bay) return null
   const damaged = (entry.condition ?? 'intact') === 'damaged'
@@ -83,7 +87,11 @@ export function BayDetail({
           onSelectionChange={edit ? setSelections : undefined}
           techLevel={crawler.techLevel}
         />
-        <EntityRollMini entity={bay} disabled={damaged} />
+        <EntityRollMini
+          entity={bay}
+          disabled={damaged || inOnePlace(bayTable(bay, crawler.type))}
+        />
+        {!damaged && tableShortcut(bay.name, bayTable(bay, crawler.type))}
         {contents}
       </div>
       <div className="su-bay-detail__part">

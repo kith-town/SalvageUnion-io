@@ -34,7 +34,7 @@ import type { SoftLink } from 'game-domain/schemas/softLink'
 import { useCallback, useSyncExternalStore } from 'react'
 import { linksClearedByMove } from '../lib/links/clearedByMove'
 import { LinkRefused } from '../lib/links/linkRefused'
-import { noteMade } from './madeHere'
+import { noteMade, unmadeUnless } from './madeHere'
 import type { Applied } from './outbox'
 import { queues, sendLink, sendOp, sendRow, sendTransfer } from './outbox'
 import type { ChangeMeta } from './provenance'
@@ -275,7 +275,8 @@ async function updateNow<T extends EntityType>(
     await sendLink('upsert', updated as unknown as SoftLink)
   } else if (before !== null) {
     const { op, move } = opOf(type, id, before, updated, patch, meta)
-    const sent = await sendOp(type, (updated as ContainerFields).gameId ?? null, op, move)
+    const { gameId = null } = updated as ContainerFields
+    const sent = await unmadeUnless([op], sendOp(type, gameId, op, move))
     arrived = move === undefined && arrivedSince(type, op)
     // Waiting, the room's copy lacks this change: it goes on top of that copy,
     // unless that copy wrote the same field, when the room will refuse this one.
@@ -335,7 +336,10 @@ async function transferNow(ops: { updates?: TransferUpdate[] }, meta: ChangeMeta
     gameId: (pu.record as ContainerFields).gameId ?? null,
     ...opOf(pu.type, pu.id, pu.before as object, pu.record, pu.patch, meta)
   }))
-  await sendTransfer(sent)
+  await unmadeUnless(
+    sent.map(({ op }) => op),
+    sendTransfer(sent)
+  )
 
   // Hold it as one change, each half knowing the others (`transferPartsOf`).
   holdAll(

@@ -16,6 +16,7 @@ const { RoomDeclined } = await import('../roomSocket')
 const outbox = await import('../outbox')
 const { flushOutbox, forgetOutbox, refusedEdits, sendOp, waitingUnits } = outbox
 const { applyAgain } = await import('../refusedEdits')
+const { loggedAs } = await import('../madeHere')
 const { refusedPatch } = await import('../../build/account/refusedEdits.model')
 const { resetSync, setSyncStatus } = await import('../sync')
 const { units } = await import('../units')
@@ -93,6 +94,8 @@ describe('an edit the room does not take', () => {
     expect(sent?.id).not.toBe(edit.op.id)
     expect(units.get('pilot', 'p1')?.currentHP).toBe(3)
     expect(refusedEdits()).toEqual([])
+    // What the old one was made for is known by the new.
+    expect(loggedAs(edit.op.id)).toBe(roomOps.at(-1)?.ops[0]?.id ?? '')
     expect(await kept()).toEqual([])
   })
 

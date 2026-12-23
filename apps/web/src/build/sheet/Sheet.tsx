@@ -44,6 +44,8 @@ import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import { exportToFoundry } from '../export/exportToFoundry.model'
+import { SheetRoll } from '../roll/SheetRoll'
+import { rollUnitOf } from '../roll/sheetRoll.model'
 import { ShareStatusDialog } from '../sharing/ShareStatusDialog'
 import type { MoveSubject } from '../shelves/MoveToGameDialog'
 import type { SoftLinkStore } from '../wiring/useSoftLinks'
@@ -57,7 +59,6 @@ import { typeNameOnArrival } from './nameOnArrival.model'
 import { PilotLiveSheet } from './PilotLiveSheet'
 import { usePrinting } from './printing.model'
 import { SheetFallback } from './SheetFallback'
-import { SheetFloats } from './SheetFloats'
 import { SheetLog } from './SheetLog'
 import { SheetModeToggle } from './SheetModeToggle'
 import { sheetDeleteItem } from './sheetDelete.model'
@@ -68,8 +69,7 @@ import { undoMenuItems } from './undoMenu.model'
 import { leaveSheet } from './undoToast.model'
 import type { OwnerOf } from './unitOwners.model'
 
-// Each opens from the ⋯ menu, so each is a chunk of its own, fetched on the
-// first opening (`useOpenedOnce`): a sheet nobody opens them on never carries them.
+// Each opens from the ⋯ menu: a chunk of its own, fetched on the first opening (`useOpenedOnce`).
 const SavePatternDialog = lazy(() =>
   import('../mech/Pattern/SavePatternDialog').then(m => ({ default: m.SavePatternDialog }))
 )
@@ -474,8 +474,7 @@ export function Sheet({
   }
 
   /**
-   * Persist a partial patch on the sheet's own entity (fire-and-forget), the
-   * updater form on the FRESHEST store record (see SheetPatch docs).
+   * Persist a patch on the sheet's own entity, the updater form on the FRESHEST record (`SheetPatch`).
    */
   const patch: SheetPatch = input => {
     const write = () => {
@@ -559,12 +558,17 @@ export function Sheet({
         open={changeLogOpen}
         onOpenChange={setChangeLogOpen}
       >
-        {sheetView}
+        <SheetRoll
+          unit={readOnlyProp ? null : rollUnitOf(resolved, composition, holds)}
+          canWrite={!writesBlocked}
+          store={storeState}
+          undo={status === 'live' && !writesBlocked ? undo : null}
+        >
+          {sheetView}
+        </SheetRoll>
       </SheetLog>
       {!readOnlyProp && (
         <>
-          <SheetFloats undo={status === 'live' ? undo : null} />
-          {/* Outlives the control that opens it; its contents render only while it is open. */}
           <ShareStatusDialog
             kind={kind}
             id={id}

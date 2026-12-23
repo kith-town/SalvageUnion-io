@@ -89,8 +89,6 @@ export const buildSheetCopy = messages({
   logEarlier: 'Earlier',
   undo: 'Undo',
   roll: 'Roll',
-  rollCoreMechanic: 'Roll 1d20 on the Core Mechanic',
-  rollFailed: 'The dice did not load. Check your connection, then roll again.',
   undoLastChange: 'Undo last change',
   undoNamed: 'Undo: {what}',
   redoNamed: 'Redo: {what}',

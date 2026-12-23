@@ -11,6 +11,7 @@ import { crawlerFixture, mechFixture } from '../../../components/__tests__/fixtu
 import { copyNow } from '../../../lib/cargo/mountsBack'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
+import { onStoodBack } from '../../../replica/madeHere'
 import { flushOutbox, forgetOutbox, refusedEdits } from '../../../replica/outbox'
 import {
   LIVE_SHEET_MANUAL,
@@ -95,6 +96,24 @@ describe('a change stands to be taken back', () => {
         )
     })
     expect(result.current.standing).toBe(true)
+    unmount()
+  })
+
+  test('and says so once it is, and once it is made again, by its op', async () => {
+    const { result, unmount } = await sheet()
+    const heard: [readonly string[], boolean][] = []
+    const stop = onStoodBack((ops, back) => heard.push([ops, back]))
+    roomAnswer.act = logOfRoom
+    await act(async () => void (await hurt(6)))
+    const op = roomOps.at(-1)?.ops.at(-1)?.id ?? ''
+    await act(async () => void (await result.current.undoLast()))
+    expect(heard).toEqual([[[op], true]])
+    await act(async () => {
+      result.current.redoLast()
+      await tick()
+    })
+    expect(heard.at(-1)).toEqual([[op], false])
+    stop()
     unmount()
   })
 
@@ -293,6 +312,23 @@ describe('a change stands to be taken back', () => {
     expect(useUnits.getState().get('mech', ID)?.currentEP).toBe(4)
     // Named now, it is the next press's.
     expect(result.current.next).toContain('EP')
+    unmount()
+  })
+
+  test('an Undo of one change, already on its way back, takes back no other', async () => {
+    const { result, unmount } = await sheet()
+    roomAnswer.act = logOfRoom
+    await act(async () => {
+      await useUnits.getState().update('mech', ID, { currentEP: 4 }, LIVE_SHEET_MANUAL)
+      await hurt(9)
+      await tick()
+    })
+    const op = roomOps.at(-1)?.ops.at(-1)?.id ?? ''
+    await act(async () => {
+      await result.current.undoLast(op)
+      expect(await result.current.undoLast(op)).toBe(false)
+    })
+    expect(useUnits.getState().get('mech', ID)).toMatchObject({ currentSP: 10, currentEP: 4 })
     unmount()
   })
 

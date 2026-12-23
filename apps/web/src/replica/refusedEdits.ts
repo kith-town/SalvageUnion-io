@@ -5,6 +5,7 @@
  */
 
 import { useSyncExternalStore } from 'react'
+import { noteFold, onMade, stoodBack } from './madeHere'
 import type { RefusedEdit } from './outbox'
 import { dropRefusedEdit, onRefusedEdits, refusedEdits, stillRefused } from './outbox'
 import { units } from './units'
@@ -26,6 +27,19 @@ export async function applyAgain(
   const { unit, op } = edit
   if (!(await stillRefused(op.id))) return
   const patch = patchOn(edit, (units.get(unit, op.unitId) ?? {}) as Record<string, unknown>)
-  await units.update(unit, op.unitId, patch, { kind: op.kind, source: op.source })
+  let again: string | undefined
+  const stop = onMade(made => {
+    if (made.unitId === op.unitId && made.source === op.source) again ??= made.id
+  })
+  try {
+    await units.update(unit, op.unitId, patch, { kind: op.kind, source: op.source })
+  } finally {
+    stop()
+  }
+  // What it was made for stands again, under the new edit.
+  if (again !== undefined) {
+    noteFold(op.id, again)
+    stoodBack([op.id], false)
+  }
   await dropRefusedEdit(op.id)
 }

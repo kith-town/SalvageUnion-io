@@ -40,14 +40,14 @@ export const TRADING_AVAILABILITY_LABEL: Record<TradingAvailability, string> = {
 }
 
 /** The two Trading Bay tables, by their reference names. */
-const TRADING_BAY_TABLE = 'Trading Bay'
+export const TRADING_BAY_TABLE = 'Trading Bay'
 const IMPROVED_TRADING_BAY_TABLE = 'Improved Trading Bay'
 
 /**
  * The table a crawler of this type rolls its wares on: the type's own where it
  * has one (Trade Caravan, p.217), else the Trading Bay's (p.223).
  */
-function tradingTable(typeRef: string | undefined): string {
+export function tradingTable(typeRef: string | undefined): string {
   const abilities = typeRef ? (resolveCrawlerType(typeRef)?.actions ?? []) : []
   return abilities.includes(IMPROVED_TRADING_BAY_TABLE)
     ? IMPROVED_TRADING_BAY_TABLE

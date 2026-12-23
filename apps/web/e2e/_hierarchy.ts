@@ -146,8 +146,10 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
   const isRust = (c: Element) => getComputedStyle(c).backgroundColor === rust
   const isMake = (c: Element) => /^\+\s*(?:New|Design)\b/i.test(label(c))
   // A Use is an act. A Mark used toggle (`aria-pressed`) that reads "Use" while
-  // unset is a state, never rust (§3.1, `Toggle`).
-  const isUse = (c: Element) => !c.hasAttribute('aria-pressed') && /^Use\b/.test(label(c))
+  // unset is a state, never rust (§3.1, `Toggle`). A sheet row's Use only opens
+  // the sheet's Roll, whose own Roll is the act (`RollAct`).
+  const isUse = (c: Element) =>
+    !c.hasAttribute('aria-pressed') && !c.matches('.su-steps-act') && /^Use\b/.test(label(c))
   // A band whose cut-out is a hole paints nothing itself: its cut-out draws
   // its paint (`--su-strip`) round the hole (`partials/cutout.css`).
   const HOLE_HOST =
@@ -296,12 +298,13 @@ type Look = { act: string; variant: string }
  * pressed plate and the page you are on (`aria-current`, a sheet's Sheet ·
  * Story · Log) are state, not emphasis, and a role's door (`data-role-door`,
  * §1.9) is rust by the viewer's role. A band's act (`.su-page-action`: Edit,
- * Open table, Share) is drawn as the band's words, whatever its variant.
+ * Open table, Share) is drawn as the band's words, whatever its variant. A sheet
+ * row's Attack or Use (`.su-steps-act`) opens the sheet's Roll: outlined (§3.13).
  */
 function readActsIn(): Look[] {
   const out: Look[] = []
   for (const el of document.querySelectorAll(
-    '.su-btn:not([aria-pressed], [aria-current], [data-role-door], .su-page-action)'
+    '.su-btn:not([aria-pressed], [aria-current], [data-role-door], .su-page-action, .su-steps-act)'
   )) {
     const r = el.getBoundingClientRect()
     const s = getComputedStyle(el)

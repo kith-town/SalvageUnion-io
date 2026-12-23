@@ -378,6 +378,11 @@ export function ownRollTable(action: RefMetaAction): string | null {
   return action.tableName
 }
 
+/** The table an attack rolls on once it has hit (`ON_A_HIT`); null for every other action. */
+export function onAHitTable(action: RefMetaAction): string | null {
+  return ON_A_HIT.includes(nameToSlug(action.name)) ? (action.tableName ?? null) : null
+}
+
 /** An everyday action that rolls nothing (Repair, Load): its row states the rule, with nothing to press. */
 export function isReadOnlyAction(action: PlayAction): boolean {
   return action.everyday === true && !actionRolls(action.action)
