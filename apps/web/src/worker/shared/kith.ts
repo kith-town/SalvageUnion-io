@@ -37,6 +37,7 @@ import {
 } from 'kithtown/kith/worker'
 import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
+import { reportError } from '../errorReports'
 import { bindChannel, bindingBy } from './channelBindings'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
@@ -462,18 +463,20 @@ export async function answerKith(
  * makes a table for it in its Mediator's own circle and links it back here
  * (Kith asks `KithSite.adopt`) at once if they use Kith.town, or the first
  * time they sign in there. Asked after the Game is saved, after the answer
- * (`CallDeps.waitUntil`), so New Game never waits on Kith.
+ * (`CallDeps.waitUntil`), so New Game never waits on Kith. Answers what stopped it,
+ * when Kith couldn't be asked: made or refused, that is undefined.
  */
 async function setUpOnKith(
   deps: Pick<KithDeps, 'kith' | 'db'>,
   who: Caller,
   a: { gameId: string; name: string; pick: object }
-): Promise<string | null> {
-  if (deps.kith === undefined) return null
+): Promise<unknown> {
+  if (deps.kith === undefined) return undefined
   // Whoever runs it as it is first asked: Kith may make it theirs without the answer coming, and
   // refuses anybody else after, so a new Mediator since is told as them (`sayNow`).
   const gm = (await mediatorNow(deps.db, a.gameId, who)) ?? who
   let first: string | undefined
+  let failed: unknown
   // Kith keeps one table per Game, so a second try after a stumble is safe.
   for (const wait of [0, SETUP_RETRY_MS]) {
     if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait))
@@ -485,7 +488,7 @@ async function setUpOnKith(
       )
       .bind(a.gameId)
       .first<{ go: number }>()
-    if (go?.go !== 1) return null
+    if (go?.go !== 1) return undefined
     const name = (await gameName(deps.db, a.gameId).catch(() => '')).trim() || a.name
     first ??= name
     try {
@@ -506,14 +509,15 @@ async function setUpOnKith(
       // Kith has this one now: a rename since is owed still.
       const taken = renamed ? named.trim() : name
       if (!renamed || said === 'changed') await nameSettled(deps.db, a.gameId, taken)
-      return campaignId
+      return undefined
     } catch (error) {
       console.warn(`[kith] ${a.gameId} was not set up`, error)
       // Refused (another GM's table, a bad name): asking again changes nothing. Busy is not refused.
-      if (isRefused(error)) return null
+      if (isRefused(error)) return undefined
+      failed = error
     }
   }
-  return null
+  return failed
 }
 
 /**
@@ -546,9 +550,14 @@ async function setUpNewGame(
     const name = (await gameName(deps.db, gameId).catch(() => typed)).trim()
     // No name to give Kith: a later back-port run picks it up.
     if (name === '') return
-    await setUpOnKith(deps, who, { gameId, name, pick })
-    if (pick.campaignId === undefined || (await linkedSoon(deps.db, gameId))) return
-    await setUpOnKith(deps, who, { gameId, name, pick })
+    const failed = await setUpOnKith(deps, who, { gameId, name, pick })
+    if (pick.campaignId !== undefined && (await linkedSoon(deps.db, gameId))) return
+    // Said before the second ask, which a slow Kith.town may outlast.
+    if (failed !== undefined) reportError(failed, { where: 'kith.setup', gameId })
+    if (pick.campaignId === undefined) return
+    const again = await setUpOnKith(deps, who, { gameId, name, pick })
+    if (failed === undefined && again !== undefined)
+      reportError(again, { where: 'kith.setup', gameId })
   } catch (error) {
     console.warn('[kith] a Campaign’s Kith.town side was not set up', error)
   }
