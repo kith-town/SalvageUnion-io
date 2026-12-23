@@ -553,15 +553,35 @@ button.su-play-dt-board__step:disabled {
     gap: var(--space-12);
   }
 
-  /* Its column is a phone's width: the filter and Find each take a line. */
-  .su-play-moment-split .su-play-act-head > div:last-child,
+  /* Half the pane: the heading, the filter and Find still share their one line,
+     closer together, so the list never moves down as the Moment opens. */
+  .su-play-moment-split .su-play-act-head,
   .su-play-moment-split .su-play-act-tools {
-    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  /* The heading's rule gives its room to the tools. */
+  .su-play-moment-split .su-play-act-head > span[aria-hidden] {
+    display: none;
+  }
+
+  .su-play-moment-split .su-play-act-head > div:last-child {
+    flex: 1 1 0%;
+  }
+
+  .su-play-moment-split .su-play-act-tools .su-seg {
+    flex: none;
+  }
+
+  .su-play-moment-split .su-play-act-tools .su-seg__option {
+    padding-inline: var(--space-6);
   }
 
   .su-play-moment-split .su-play-act-find {
-    flex-basis: 100%;
-    max-width: none;
+    flex-basis: 0%;
+    gap: var(--space-4);
+    min-width: 0;
+    padding-inline: var(--space-8);
   }
 }
 

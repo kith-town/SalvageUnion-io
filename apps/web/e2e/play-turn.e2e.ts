@@ -43,9 +43,10 @@ import { expect, test } from './fixtures'
  * PR, and the nightly `e2e` job again.
  */
 
-/** How far from the window's left edge it is drawn. */
-async function leftOf(target: Locator): Promise<number> {
-  return Math.round((await target.boundingBox())?.x ?? Number.NaN)
+/** Its top left corner in the window. */
+async function cornerOf(target: Locator): Promise<{ x: number; y: number }> {
+  const box = await target.boundingBox()
+  return { x: Math.round(box?.x ?? Number.NaN), y: Math.round(box?.y ?? Number.NaN) }
 }
 
 /** Board, Use, Activate, Roll, Done; resolves to the action's name. */
@@ -67,16 +68,16 @@ async function boardedTurn(page: Page): Promise<string> {
   const name = ((await use.getAttribute('aria-label')) ?? '').replace(/^Use /, '')
   expect(name, 'an action on hand to use').not.toBe('')
   const list = page.locator('.su-play-act-list')
-  const listLeft = await leftOf(list.locator('li[data-action-key]').first())
+  const listAt = await cornerOf(list.locator('li[data-action-key]').first())
   await use.click()
   // Use lifts the action out of the list onto the Moment (ADR-068).
   const moment = page.locator('[data-play-moment]')
   await expect(moment.locator(`[data-action-key="${key}"]`)).toHaveCount(1)
   await expect(moment.getByRole('button', { name: `Cancel ${name}` })).toBeVisible()
-  // On the columns the list keeps its left edge, and the Moment opens at its right.
+  // On the columns the list stays where it was, and the Moment opens at its right.
   if (page.viewportSize()?.width === WIDE.width) {
-    expect(await leftOf(list.locator('li[data-action-key]').first())).toBe(listLeft)
-    expect(await leftOf(moment)).toBeGreaterThan(listLeft)
+    expect(await cornerOf(list.locator('li[data-action-key]').first())).toEqual(listAt)
+    expect((await cornerOf(moment)).x).toBeGreaterThan(listAt.x)
   }
 
   // Activate pays the cost where there is one to pay; a free action has none, nor an attack (r5 A16).
