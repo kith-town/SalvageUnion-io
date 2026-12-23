@@ -19,7 +19,6 @@ import type { CallDeps } from '../gameCalls'
 import { gameCall } from '../gameCalls'
 import { invitePreview, memberAccountNames } from '../games'
 import { setUpAfter } from '../kith'
-import type { ProvisionInput } from '../kithSite'
 import { adopt, ProvisionRefusal, provision, seat, seated } from '../kithSite'
 import { RoomPublisher } from '../roomRows'
 import { publish, signedIn, testDb } from './d1'
@@ -1067,11 +1066,10 @@ describe('a Campaign run on Kith (ADR-070)', () => {
 })
 
 describe('a Kith table made here too (ADR-070 §6)', () => {
-  const INPUT: ProvisionInput = {
+  const INPUT = {
     discordId: '111111111111111111',
     name: 'Morgan',
     avatarUrl: null,
-    aliases: [],
     kithCampaignId: 'hollow-crown',
     campaignName: 'The Hollow Crown'
   }
@@ -1560,11 +1558,10 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
 })
 
 describe('a player seated here because they joined the Kith table (ADR-070 §6)', () => {
-  const GM: ProvisionInput = {
+  const GM = {
     discordId: '111111111111111111',
     name: 'Morgan',
     avatarUrl: null,
-    aliases: [],
     kithCampaignId: 'hollow-crown',
     campaignName: 'The Hollow Crown'
   }
@@ -1572,7 +1569,6 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     discordId: '333333333333333333',
     name: 'Riley',
     avatarUrl: null,
-    aliases: [],
     kithCampaignId: 'hollow-crown',
     gm: '111111111111111111'
   }
@@ -1687,16 +1683,19 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect((await memberAccountNames(db, made.gameId)).find(m => m.person === rileyId)?.name).toBe(
       RILEY.name
     )
-    // Riley attached Discord on Kith since: Kith names them by it, with their older name.
-    const attached = { ...riley, discordId: RILEY.discordId, aliases: ['account:k-riley'] }
+    // Riley attached Discord on Kith since: Kith names it beside their account.
+    const attached = {
+      ...riley,
+      accountId: 'k-riley',
+      discordId: undefined,
+      attachedDiscord: RILEY.discordId
+    }
     expect(await seated(db, deps.sql, attached)).toEqual({ seated: true, gm: 'account:k-gm' })
     expect(await seat(attached, deps)).toEqual(made)
     const n = await db.prepare('select count(*) as n from memberships').first<{ n: number }>()
     expect(n?.n).toBe(2)
     // The GM likewise: the same Game, not a second one.
-    expect(
-      await provision({ ...GM, discordId: '111111111111111111', aliases: ['account:k-gm'] }, deps)
-    ).toEqual(made)
+    expect(await provision({ ...GM, accountId: 'k-gm' }, deps)).toEqual(made)
   })
 
   test('takes the Campaign Kith made for the table over one linked by hand', async () => {

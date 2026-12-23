@@ -35,7 +35,6 @@ const RILEY = {
   discordId: '444444444444444444',
   name: 'Riley',
   avatarUrl: null,
-  aliases: [],
   kithCampaignId: 'hollow-crown',
   gm: MORGAN.discordId
 }
@@ -79,7 +78,6 @@ beforeAll(async () => {
         discordId: MORGAN.discordId,
         name: 'Morgan',
         avatarUrl: null,
-        aliases: [],
         kithCampaignId: 'hollow-crown',
         campaignName: 'The Hollow Crown'
       },

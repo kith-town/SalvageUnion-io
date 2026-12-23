@@ -11,8 +11,7 @@ describe('KithSite', () => {
     name: 'Morgan',
     avatarUrl: null,
     kithCampaignId: 'hollow-crown',
-    campaignName: 'The Hollow Crown',
-    aliases: []
+    campaignName: 'The Hollow Crown'
   }
 
   it('refuses a binding that does not name Kith', async () => {
@@ -49,7 +48,7 @@ describe('KithSite.adopt', () => {
   it('refuses a binding that does not name Kith', async () => {
     const site = new KithSite({ props: {} } as never, { SHARED: testDb() } as never)
     await expect(
-      site.adopt({ discordId: '111111111111111111', gameId: 'g', kithCampaignId: 'k', aliases: [] })
+      site.adopt({ discordId: '111111111111111111', gameId: 'g', kithCampaignId: 'k' })
     ).rejects.toThrow('not_kith')
   })
 
@@ -59,8 +58,7 @@ describe('KithSite.adopt', () => {
       await site.adopt({
         discordId: '111111111111111111',
         gameId: 'g',
-        kithCampaignId: 'k',
-        aliases: []
+        kithCampaignId: 'k'
       })
     ).toEqual({ ok: false, refusal: 'They no longer run that Campaign' })
   })
@@ -95,14 +93,14 @@ describe('KithSite.account', () => {
       held: false,
       url: 'https://salvageunion.io/account/'
     })
-    // Somebody without Discord: by their Kith account, as Kith names them, or as an older name.
+    // Somebody without Discord: by their Kith account, with a Discord attached since or not.
     await d1Sql(db as never).run(
       "insert into accounts (account_id, discord_id, central_id, name, created_at, updated_at) values ('u-2', null, 'kith:k-2', 'Riley', 1, 1)"
     )
     expect((await site.account({ discordId: 'account:k-2' })).held).toBe(true)
-    expect(
-      (await site.account({ discordId: '333333333333333333', aliases: ['account:k-2'] })).held
-    ).toBe(true)
+    expect((await site.account({ accountId: 'k-2', discordId: '333333333333333333' })).held).toBe(
+      true
+    )
     expect((await site.account({ discordId: 'account:u-2' })).held).toBe(false)
     // An account here with neither Discord nor a tie: Kith's names never reach it.
     await d1Sql(db as never).run(
@@ -129,7 +127,6 @@ describe('KithSite.seat and seated', () => {
     discordId: '111111111111111111',
     name: 'Riley',
     avatarUrl: null,
-    aliases: [],
     kithCampaignId: 'k',
     gm: '2'
   }
