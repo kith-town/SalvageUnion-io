@@ -18,6 +18,7 @@
  *     section from its page, or shows it again; the Game stays run there.
  *   - `kith.answer` `{gameId, sessionId, intent}`: in, maybe or out for the
  *     Kith table's next session.
+ *   - `kith.safety` is `./kithSafety.ts`.
  *
  * A new Game gets its Kith.town side on its own (`setUpNewGame`).
  */
@@ -97,7 +98,7 @@ const TAKEN_OFF = 'Its Mediator took this Campaign off Kith.town for good.'
 const SETUP_RETRY_MS = 3_000
 
 /** A kit refusal in this site's words, as the player reads it. */
-function refusalOf(error: unknown): never {
+export function refusalOf(error: unknown): never {
   if (!(error instanceof KithRefusal)) throw error
   if (error.code === 'kith') throw new RoomRefusal(error.message)
   throw new RoomRefusal(KITH_REFUSALS[error.code])
@@ -124,7 +125,7 @@ async function gameName(db: SharedDb, gameId: string): Promise<string> {
   return row.name
 }
 
-async function member(db: SharedDb, gameId: string, who: Caller) {
+export async function member(db: SharedDb, gameId: string, who: Caller) {
   const found = await membershipOf(db, gameId, who.person)
   if (found === null) throw new RoomRefusal(KITH_REFUSALS.notInGame)
   return found

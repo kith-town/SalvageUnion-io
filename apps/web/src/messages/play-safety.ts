@@ -17,5 +17,7 @@ export const playSafetyCopy = messages({
   liftedYours: 'Your Stop Sign is lifted. Play resumes.',
   didNotReachTheTable: 'The Stop Sign may not have reached the table. Say it aloud.',
   couldNotShow: 'The Stop Sign could not be shown. Say so out loud.',
-  couldNotResume: 'Play could not be resumed. Try again.'
+  couldNotResume: 'Play could not be resumed. Try again.',
+  toolsUnread: 'The lines and veils could not be read. Try again in a moment.',
+  toolsUnsaved: 'That could not be sent. Try again in a moment.'
 })

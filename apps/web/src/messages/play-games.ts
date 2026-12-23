@@ -321,6 +321,7 @@ export const playGamesCopy = messages({
   tabOverview: 'Overview',
   tabCrew: 'Crew',
   tabTable: 'Table',
+  tabSafety: 'Safety',
   tableForPlayers:
     'What the Mediator asks of the crew lands here. Downtime and play happen in Play.',
   noProposalsWaiting: 'No proposals waiting.',
