@@ -1,47 +1,15 @@
 /*
  * games.css — a Game's management pages (`play/games/`): its page and its Prep.
- * The page is the Kith Framework family's campaign layout (`st-campaign`) in SU's
- * look: the tabs on their own line under the band (`GameTabs`), the open tab's
- * sections, the rail beside them. The invite URL sits in a framed well.
+ * Both are `SplitPage`s (`styles/build/split.css`); the page's tabs stand in its
+ * header (`GameTabs`). The invite URL sits in a framed well.
  */
 
-/* The layout: the rail 18rem, the columns 24px apart. Until its script
-   loads the element is its children, laid out the same way. */
-/* The page's own type and colour, before the script loads and after: the
-   element's defaults are the kit's. */
-.su-play-game {
-  --st-campaign-rail: 18rem;
-  color: inherit;
-  display: block;
-  font: inherit;
-}
-
-/* The title is the band's and the tabs stand above the element, so its own top row is empty:
-   it takes no room, and the page body's padding stays the only space under
-   the band (§1.7). */
-.su-play-game::part(top) {
-  display: none;
-}
-
-.su-play-game:not(:defined) {
-  align-items: flex-start;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-24);
-}
-
-.su-play-game::part(body) {
-  gap: var(--space-24);
-}
-
-/* The tabs: folder tabs on the sections they switch, as a sheet's are. The
-   open one takes the page's ground and covers the row's rule, so it and the
-   sections read as one. */
+/* The tabs: folder tabs in the header, as a sheet's are; the open one is the
+   page's own white (`split.css`). */
 .su-game-tabs {
-  border-block-end: var(--bw-pill) solid var(--color-ink);
   display: flex;
   gap: var(--space-6);
-  margin-block-end: var(--space-24);
+  padding-inline: var(--su-page-gutter-inline);
 }
 
 .su-game-tabs .su-game-tab {
@@ -58,22 +26,17 @@
   position: relative;
 }
 
-.su-game-tabs .su-game-tab[aria-current] {
-  background-color: var(--color-wk-bg);
+/* The next session wants the reader's answer (its words are for a screen reader). */
+.su-game-tab__dot {
+  background-color: currentcolor;
+  block-size: var(--space-8);
+  border-radius: 50%;
+  inline-size: var(--space-8);
 }
 
 /* The one focus ring (K9) the tab's look takes off it. */
 .su-game-tabs .su-game-tab:focus-visible {
   box-shadow: var(--focus-ring-shadow);
-}
-
-/* Its ground runs over the rule under it. */
-.su-game-tabs .su-game-tab[aria-current]::after {
-  background-color: inherit;
-  content: '';
-  height: var(--bw-pill);
-  inset: 100% 0 auto;
-  position: absolute;
 }
 
 @media (hover: hover) {
@@ -87,6 +50,12 @@
   .su-game-tabs .su-game-tab {
     flex: 1 1 0;
     padding-inline: var(--space-4);
+  }
+
+  /* In the tab's corner, where it widens nothing. */
+  .su-game-tab__dot {
+    inset: var(--space-4) var(--space-4) auto auto;
+    position: absolute;
   }
 }
 

@@ -52,6 +52,7 @@ const serverMocks = await installServerMocks({
   call: (name, args) => {
     if (name === 'kith.table') {
       kithReads += 1
+      if (kithSide instanceof Error) throw kithSide
       return kithSide
     }
     // The Discord servers a Mediator could bind a channel of: none.
@@ -267,7 +268,7 @@ describe('a Manage page in Play (ADR-052 §5, §7)', () => {
 })
 
 describe('the sections under the roster', () => {
-  test('every member gets the answer queue and The Campaign, below the lists; no Crew & seats', async () => {
+  test('every member gets the answer queue and The Campaign beside the lists; no Crew & seats', async () => {
     await renderHub({
       'ops.pending': [
         { _id: 'c1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null }
@@ -281,10 +282,11 @@ describe('the sections under the roster', () => {
     expect(heading('Crew & seats')).toBeNull()
     // Downtime runs in Play, not on the Game page.
     expect(heading('Downtime')).toBeNull()
-    // The crew comes first in the document.
-    const pilots = screen.getByRole('heading', { level: 2, name: 'Crew' })
-    const game = screen.getByRole('heading', { level: 2, name: 'The Campaign' })
-    expect(pilots.compareDocumentPosition(game) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // The table's people stand in the side half, beside the crew.
+    const people = screen.getByRole('heading', { level: 2, name: 'The Campaign' })
+    expect(theRail().contains(people)).toBe(true)
+    const crew = screen.getByRole('heading', { level: 2, name: 'Crew' })
+    expect(theRail().contains(crew)).toBe(false)
   })
 
   test('a plain member gets none of the Mediator’s admin', async () => {
@@ -342,6 +344,38 @@ describe('the sections under the roster', () => {
     const dialog = within(screen.getByRole('alertdialog'))
     expect(dialog.getByRole('heading', { name: 'Remove Sam (Pumpkin)?' })).toBeTruthy()
     expect(dialog.getByRole('button', { name: 'Remove Sam (Pumpkin)' })).toBeTruthy()
+  })
+
+  test('a link reset with a removal is the one the side half shows and copies', async () => {
+    const { SyncContext } = await import('../../../replica/syncContext')
+    answer(
+      answers({
+        'games.get': { ...GAME, mediator: true },
+        'games.members': [
+          { userId: 'u1', displayName: 'Ash', mediator: true, joinedAt: 1 },
+          { userId: 'u2', displayName: 'Beefcake', mediator: false, joinedAt: 2 }
+        ]
+      })
+    )
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={{ status: 'live', canWrite: true, outdated: false }}>
+          <GameHub gameId="g1" />
+        </SyncContext.Provider>
+      )
+    })
+    mutations.length = 0
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Beefcake from this Campaign' }))
+    const removing = within(screen.getByRole('alertdialog'))
+    fireEvent.click(removing.getByText('Make a new invite link too'))
+    await act(async () => {
+      fireEvent.click(removing.getByRole('button', { name: 'Remove Beefcake' }))
+    })
+    expect(mutations.map(m => m.name)).toEqual([
+      'games.removeMember',
+      'invites.reset',
+      'invites.link'
+    ])
   })
 
   test('the Mediator removes a member, and renames and describes the Campaign (MD-11, MD-12)', async () => {
@@ -1342,8 +1376,10 @@ function kithCard() {
 }
 
 describe('Kith (ADR-070)', () => {
+  const renderKith = (over: Parameters<typeof renderHub>[0]) => renderHub(over, 'kith')
+
   test('a Campaign not linked yet says it is powered by kith.town, and asks nothing of anybody', async () => {
-    await renderHub({ 'games.get': { ...GAME, mediator: true, tableRunner: true } })
+    await renderKith({ 'games.get': { ...GAME, mediator: true, tableRunner: true } })
     expect(heading('Kith.town')).toBeTruthy()
     const powered = screen.getByRole('link', { name: 'Powered by Kith.town' })
     expect(powered.getAttribute('href')).toBe('https://kith.town/')
@@ -1355,19 +1391,46 @@ describe('Kith (ADR-070)', () => {
     expect(screen.queryByRole('button', { name: /Stop running it/ })).toBeNull()
   })
 
-  test("the Kith section leads the Campaign's home, in the main column, and no other tab", async () => {
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+  test('everything of Kith.town’s is on its own tab, and nothing of it on any other', async () => {
+    await renderKith({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     expect(theRail().contains(kithCard())).toBe(false)
-    const main = document.querySelector('st-campaign > :not([slot])')
-    expect(main?.firstElementChild?.contains(kithCard())).toBe(true)
+    for (const tab of ['overview', 'crew'] as const) {
+      cleanup()
+      // Another tab still reads the Kith side (a seated player's Kith seat is kept), and shows none of it.
+      kithReads = 0
+      await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } }, tab)
+      await screen.findByRole('region', { name: 'Crew' })
+      await waitFor(() => expect(kithReads).toBe(1))
+      expect(document.querySelector('st-campaign-card')).toBeNull()
+      expect(heading('Kith.town')).toBeNull()
+    }
+  })
+
+  test('its tab says so while the next session wants your answer', async () => {
+    const asked = { ...HOLLOW, next: { ...HOLLOW.next, myIntent: null } }
+    await renderHub({ 'kith.table': { campaignId: 'hollow', table: asked } })
+    expect(
+      await screen.findByRole('link', {
+        name: /^Kith\.town ?, the next session wants your answer$/
+      })
+    ).toBeTruthy()
     cleanup()
-    // Another tab still reads the Kith side (a seated player's Kith seat is kept), and shows none of it.
-    kithReads = 0
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } }, 'crew')
-    await screen.findByRole('region', { name: 'Crew' })
-    await waitFor(() => expect(kithReads).toBe(1))
-    expect(document.querySelector('st-campaign-card')).toBeNull()
+    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+    expect(screen.getByRole('link', { name: 'Kith.town' })).toBeTruthy()
+  })
+
+  test('its tab says Kith.town could not be read, with no connection to ask it', async () => {
+    const { SyncContext } = await import('../../../replica/syncContext')
+    answer(answers({}))
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={{ status: 'offline', canWrite: false, outdated: false }}>
+          <GameHub gameId="g1" tab="kith" />
+        </SyncContext.Provider>
+      )
+    })
+    expect(screen.getByText(/isn’t answering just now/)).toBeTruthy()
   })
 
   test('a line that drops leaves the name being typed, unsaved, in its field', async () => {
@@ -1392,7 +1455,7 @@ describe('Kith (ADR-070)', () => {
     const { SyncContext } = await import('../../../replica/syncContext')
     const as = (status: 'offline' | 'live') => (
       <SyncContext.Provider value={{ status, canWrite: status === 'live', outdated: false }}>
-        <GameHub gameId="g1" />
+        <GameHub gameId="g1" tab="kith" />
       </SyncContext.Provider>
     )
     kithSide = { campaignId: 'hollow', table: HOLLOW }
@@ -1409,7 +1472,7 @@ describe('Kith (ADR-070)', () => {
   })
 
   test('a page left open reads its Kith section again as the reader comes back, and keeps it while Kith.town is away', async () => {
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+    await renderKith({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     const comeBack = () =>
       act(async () => void document.dispatchEvent(new Event('visibilitychange')))
@@ -1429,8 +1492,16 @@ describe('Kith (ADR-070)', () => {
     await waitFor(() => expect(document.querySelector('st-campaign-card')).toBeNull())
   })
 
+  test('a read of Kith.town that failed is made again as the reader comes back', async () => {
+    await renderKith({ 'kith.table': new Error('503') })
+    await waitFor(() => expect(screen.getByText(/isn’t answering just now/)).toBeTruthy())
+    kithSide = { campaignId: 'hollow', table: HOLLOW }
+    await act(async () => void document.dispatchEvent(new Event('visibilitychange')))
+    await waitFor(() => kithCard())
+  })
+
   test('a Campaign taken off Kith.town before says so, with nothing to hide', async () => {
-    await renderHub({
+    await renderKith({
       'games.get': { ...GAME, mediator: true, tableRunner: true },
       'kith.table': { campaignId: null, table: null, off: true }
     })
@@ -1443,7 +1514,7 @@ describe('Kith (ADR-070)', () => {
   })
 
   test("a linked Campaign shows the kit's Kith section: next session, answers, latest recap", async () => {
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+    await renderKith({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     const card = kithCard()
     expect(card.variant).toBe('member')
@@ -1459,7 +1530,7 @@ describe('Kith (ADR-070)', () => {
   })
 
   test('an answer picked in the Kith section goes to Kith through the Campaign', async () => {
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+    await renderKith({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     await act(async () => {
       kithCard().dispatchEvent(
@@ -1473,13 +1544,13 @@ describe('Kith (ADR-070)', () => {
   })
 
   test('a player sees the Kith section with no way to hide it', async () => {
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+    await renderKith({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
     await waitFor(() => kithCard())
     expect(screen.queryByRole('button', { name: 'Hide the Kith.town section' })).toBeNull()
   })
 
   test('the Mediator hides the Kith section for everyone, and can show it again', async () => {
-    await renderHub({
+    await renderKith({
       'games.get': { ...GAME, mediator: true, tableRunner: true },
       'kith.table': { campaignId: 'hollow', table: HOLLOW }
     })
@@ -1498,16 +1569,34 @@ describe('Kith (ADR-070)', () => {
     await waitFor(() => kithCard())
   })
 
-  test('a hidden Kith section shows nothing to a player', async () => {
-    await renderHub({ 'kith.table': { campaignId: 'hollow', table: null, hidden: true } })
+  test('a hidden Kith section leaves a player no tab, and its address opens Overview', async () => {
+    await renderKith({ 'kith.table': { campaignId: 'hollow', table: null, hidden: true } })
+    expect(screen.queryByRole('link', { name: 'Kith.town' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
     expect(heading('Kith.town')).toBeNull()
     expect(document.querySelector('st-campaign-card')).toBeNull()
+  })
+
+  test('a Kith section hidden when last read stays hidden from a player while it cannot be read', async () => {
+    localStorage.setItem('su:session', 's')
+    localStorage.setItem(
+      'su:last-game',
+      JSON.stringify({ id: 'g1', name: 'Kept', kithHidden: true })
+    )
+    try {
+      await renderKith({ 'kith.table': new Error('503') })
+      expect(screen.queryByRole('link', { name: 'Kith.town' })).toBeNull()
+      expect(screen.queryByText(/isn’t answering just now/)).toBeNull()
+    } finally {
+      localStorage.removeItem('su:session')
+      localStorage.removeItem('su:last-game')
+    }
   })
 
   test('a Campaign just made asks once more, by when Kith.town has set it up', async () => {
     jest.useFakeTimers()
     try {
-      await renderHub({ 'kith.table': { campaignId: null, table: null, why: 'setup' } })
+      await renderKith({ 'kith.table': { campaignId: null, table: null, why: 'setup' } })
       expect(screen.getByText(/isn’t on Kith.town yet/)).toBeTruthy()
       kithSide = { campaignId: 'hollow', table: HOLLOW }
       await act(async () => {
@@ -1531,29 +1620,42 @@ describe('Kith (ADR-070)', () => {
   ])(
     'a Campaign with no Kith.town campaign to show says why, and plays on: %o',
     async (side, words) => {
-      await renderHub({ 'kith.table': { ...side, table: null } as never })
+      await renderKith({ 'kith.table': { ...side, table: null } as never })
       expect(screen.getByText(words)).toBeTruthy()
       expect(document.querySelector('st-campaign-card')).toBeNull()
     }
   )
 })
 
-describe('the tabs under the band (the Kith Framework family’s campaign layout)', () => {
-  test('Overview, Crew, Table and Safety sit under the band, the open one marked, each its own address', async () => {
+describe('the tabs in the header (the Kith Framework family’s campaign layout)', () => {
+  test('Overview, Crew, Table, Safety and Kith.town, the open one marked, each its own address', async () => {
     await renderHub({}, 'crew')
     expect(
       screen.getByRole('navigation', { name: 'This Campaign' }).closest('.su-chapter-band')
     ).toBeNull()
     const row = within(screen.getByRole('navigation', { name: 'This Campaign' }))
     const links = row.getAllByRole('link')
-    expect(links.map(link => link.textContent)).toEqual(['Overview', 'Crew', 'Table', 'Safety'])
+    expect(links.map(link => link.textContent)).toEqual([
+      'Overview',
+      'Crew',
+      'Table',
+      'Safety',
+      'Kith.town'
+    ])
     expect(links.map(link => link.getAttribute('href'))).toEqual([
       '/campaigns/g1?tab=overview',
       '/campaigns/g1?tab=crew',
       '/campaigns/g1?tab=table',
-      '/campaigns/g1?tab=safety'
+      '/campaigns/g1?tab=safety',
+      '/campaigns/g1?tab=kith'
     ])
-    expect(links.map(link => link.getAttribute('aria-current'))).toEqual([null, 'page', null, null])
+    expect(links.map(link => link.getAttribute('aria-current'))).toEqual([
+      null,
+      'page',
+      null,
+      null,
+      null
+    ])
   })
 
   test('a player’s Table says what lands there, with no Prep and no proposals sent', async () => {
@@ -1564,21 +1666,34 @@ describe('the tabs under the band (the Kith Framework family’s campaign layout
     expect(heading('Proposals you sent')).toBeNull()
   })
 
-  test('the invite is on Overview until somebody has joined, and always on Crew', async () => {
-    const mediates = { 'games.get': { ...GAME, mediator: true } }
-    const alone = {
-      ...mediates,
-      'games.members': [{ userId: 'u1', displayName: 'Ash', mediator: true, joinedAt: 1 }]
+  test('the Mediator’s invite stands beside every tab', async () => {
+    for (const tab of ['overview', 'table'] as const) {
+      await renderHub({ 'games.get': { ...GAME, mediator: true } }, tab)
+      const invite = heading('Invite link')
+      expect(invite && theRail().contains(invite)).toBe(true)
+      cleanup()
     }
-    await renderHub(alone)
-    expect(heading('Crew')).toBeTruthy()
-    expect(heading('Invite link')).toBeTruthy()
-    cleanup()
-    await renderHub(mediates)
-    expect(heading('Crew')).toBeTruthy()
-    expect(heading('Invite link')).toBeNull()
-    cleanup()
-    await renderHub(mediates, 'crew')
-    expect(heading('Invite link')).toBeTruthy()
+  })
+
+  test('who runs the Campaign and how its session stands are said under its name', async () => {
+    answer(
+      answers({
+        'games.members': [
+          { userId: 'u1', displayName: 'Ash', mediator: false },
+          { userId: 'u2', displayName: 'Beefcake', mediator: true }
+        ],
+        'session.state': { live: true, startedAt: 1 }
+      })
+    )
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={{ status: 'live', canWrite: true, outdated: false }}>
+          <GameHub gameId="g1" />
+        </SyncContext.Provider>
+      )
+    })
+    const facts = theRail().querySelector('dl')?.textContent
+    expect(facts).toContain('MediatorBeefcake')
+    expect(facts).toContain('Group sessionLive now')
   })
 })

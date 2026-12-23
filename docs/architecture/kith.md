@@ -22,13 +22,13 @@ its section from the Game's page, for everyone, and show it again (`kith.hide`, 
 `kith_unlinked` row (`migrations/0019_kith_unlinked.sql`), which keeps Kith from
 linking them again. A Game that ends drops its link.
 
-2. **What it shows.** Linked, the Game's home (its Overview tab) opens with the kit's Kith section
+2. **What it shows.** Everything of Kith.town's is on the Game page's last tab, Kith.town (Jrvs, Dec 23): linked, the kit's Kith section
 (`<st-campaign-card variant="member">`, the same on every site): next session
 and who is coming, the reader's answer, the Discord channel, what is coming up
 and the last recap. A member with a seat at the Kith table answers from it
-(`kith.answer`), which Kith keeps as their own answer. Every Game's home says
-"Powered by kith.town", linked or not: the Kith section leads the home of every
-campaign page in the Kith Framework family (Jrvs, Dec 17).
+(`kith.answer`), which Kith keeps as their own answer; until they have, the tab
+wears a dot. Every Game's tab says "Powered by Kith.town", linked or not. Hidden by
+the Mediator, players have no such tab, and the Mediator's offers to show it again.
 
 3. **The channel.** When the Mediator links a Kith table they run and Kith
 names its Discord channel, that channel becomes the Game's, once

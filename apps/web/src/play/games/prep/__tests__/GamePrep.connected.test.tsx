@@ -210,7 +210,7 @@ describe('who may open a Campaign’s Prep', () => {
     expect(screen.getByRole('link', { name: 'Mediate' }).getAttribute('href')).toBe(
       '/campaigns/g1/mediate'
     )
-    expect(screen.getByRole('complementary', { name: 'The plan' })).toBeTruthy()
+    expect(document.querySelector('st-campaign')?.getAttribute('rail-label')).toBe('The plan')
   })
 })
 

@@ -138,6 +138,22 @@ export function RouteNotFound() {
  */
 export function RoutePending({ label = sharedCopy('thePage') }: { label?: string }) {
   const band = loadingBandAt(window.location.pathname)
+  if (band?.split) {
+    // Its colour runs on down beside the page, as the page's own will (`SplitPage`).
+    return (
+      <main aria-busy="true" className="su-sheet-skeleton__split">
+        <div className="su-sheet-skeleton__band">
+          <LoadingBand {...band} />
+        </div>
+        <div className="su-page-gutters su-sheet-skeleton__halves">
+          <div className="su-sheet-skeleton__side" />
+          <div className="su-sheet-skeleton__body">
+            <Pending label={label} />
+          </div>
+        </div>
+      </main>
+    )
+  }
   if (band !== null) {
     return (
       <main aria-busy="true">

@@ -74,8 +74,11 @@ export function writeAccountHint(hint: AccountHint, storage: Storage | null): vo
 /** The `localStorage` key of the last Game opened. */
 export const LAST_GAME_KEY = 'su:last-game'
 
-/** `mediator`: the reader mediates it, so its page opens with the Mediator's doors in place. */
-export type LastGameHint = { id: string; name: string; mediator?: boolean }
+/**
+ * `mediator`: the reader mediates it, so its page opens with the Mediator's doors in place.
+ * `kithHidden`: its Mediator hid Kith.town, so its page opens without that tab.
+ */
+export type LastGameHint = { id: string; name: string; mediator?: boolean; kithHidden?: boolean }
 
 /** The last Game the signed-in reader opened, or null (nobody signed in, none opened, unreadable). */
 export function readLastGame(storage: Storage | null): LastGameHint | null {
@@ -85,22 +88,29 @@ export function readLastGame(storage: Storage | null): LastGameHint | null {
     if (raw === null || !storage.getItem(STORED_SESSION_KEY)) return null
     const parsed: unknown = JSON.parse(raw)
     if (typeof parsed !== 'object' || parsed === null) return null
-    const { id, name, mediator } = parsed as Record<string, unknown>
+    const { id, name, mediator, kithHidden } = parsed as Record<string, unknown>
     const [gameId, gameName] = [textOrNull(id), textOrNull(name)]
     return gameId && gameName
-      ? { id: gameId, name: gameName, ...(typeof mediator === 'boolean' ? { mediator } : {}) }
+      ? {
+          id: gameId,
+          name: gameName,
+          ...(typeof mediator === 'boolean' ? { mediator } : {}),
+          ...(typeof kithHidden === 'boolean' ? { kithHidden } : {})
+        }
       : null
   } catch {
     return null
   }
 }
 
-/** Records the Game the reader has open. */
+/** Records the Game the reader has open. Its `kithHidden`, left out, stays as last known. */
 export function writeLastGame(game: LastGameHint, storage: Storage | null): void {
+  const before = readLastGame(storage)
+  const kithHidden = game.kithHidden ?? (before?.id === game.id ? before.kithHidden : undefined)
   try {
     storage?.setItem(
       LAST_GAME_KEY,
-      JSON.stringify({ id: game.id, name: game.name, mediator: game.mediator })
+      JSON.stringify({ id: game.id, name: game.name, mediator: game.mediator, kithHidden })
     )
   } catch {
     // Full or blocked storage: the home names no Game, and still links to Games.

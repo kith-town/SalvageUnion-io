@@ -1,5 +1,6 @@
 /**
- * GameKith — the Game's Kith.town section, leading its Overview tab (ADR-070).
+ * GameKith — the Game's Kith.town tab: everything of Kith.town's on the page
+ * stands here and nowhere else (Jrvs, Dec 23; ADR-070).
  * Kith.town keeps the Game's schedule underneath: a Game made here gets its
  * Kith.town side on its own, so nobody pastes or links anything. Linked,
  * every member sees the kit's Kith section (`<st-campaign-card
@@ -56,10 +57,20 @@ export function GameKith({
   kith: readonly [Side | null | undefined, (side: Side | null | undefined) => void]
 }) {
   const [side, setSide] = kith
-  // Not read: nothing, for a section that could only guess.
-  if (side === null) return null
-  // While it is asked, the section stands at its unlinked height, so the crew
-  // under it is drawn where it stays.
+  // Not read (no connection, or the call failed): the tab says so.
+  if (side === null)
+    return (
+      <SlabSection
+        as="h2"
+        id="kith-heading"
+        title={playKithCopy('kith')}
+        panel
+        bodyStyle={HUB_BODY}
+      >
+        <Text variant="note">{playKithCopy('kithAway')}</Text>
+      </SlabSection>
+    )
+  // While it is asked, the section stands at its unlinked height.
   if (side === undefined)
     return (
       <SlabSection
