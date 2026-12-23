@@ -4,11 +4,11 @@
  * is: a companion is an entry of its host's `partners`, read and written
  * through the host.
  *
- * The band in the companion's own paint (a drone wears its tech level) with
- * "Companion of <host>" linking back; the masthead (art, SP · EP · Heat live,
- * the slot tallies and its short lines, About at the right); then its
- * abilities, Systems and Modules as tables whose rows open in place, Cargo in
- * the side column, and the cite.
+ * Split as every sheet is (`LiveSheet`), in the companion's own paint (a drone
+ * wears its tech level): on the side half whose it is and what it is, its art,
+ * SP · EP · Heat live, the slot tallies, its short lines and About; on the page its
+ * abilities, Systems and Modules as tables whose rows open in place, Cargo and
+ * the cite.
  *
  * `CompanionSheetView` is both routes' page body: the host is located as any
  * sheet is (`useLocatedSheet`). Your own host's companion steps live where the
@@ -28,16 +28,7 @@ import { getAssetUrl, STAT_LABELS, toEntityModel } from 'salvageunion-reference'
 import { installedSlots, resolveGauge, resolvePool } from 'salvageunion-reference/rules'
 import { Prose, STRIP_ART, Strip, StripFigure, StripNote } from '../../components/app'
 import type { LedgerColumn, LedgerRow, PhoneVital } from '../../components/index'
-import {
-  ChapterBand,
-  Chips,
-  capsLabel,
-  Ledger,
-  Mention,
-  relation,
-  Tag,
-  TechLevel
-} from '../../components/index'
+import { capsLabel, Ledger, Mention, TechLevel } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { space } from '../../design/tokens'
@@ -57,6 +48,7 @@ import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import { useSync } from '../../replica/syncContext'
 import type { UnitsStore } from '../../replica/units'
 import { useUnits } from '../../replica/units'
+import { LiveSheet } from '../sheet/LiveSheet'
 import { partnerDisplayName } from '../sheet/partnerDisplay.model'
 import { makeReadOnlySheetStore, sheetDataFromListing } from '../sheet/readOnlySheetStore.model'
 import { SheetFallback } from '../sheet/SheetFallback'
@@ -81,9 +73,7 @@ const CARGO_COLUMNS: readonly LedgerColumn[] = [
   { key: 'slots', label: buildSheetCopy('slots'), phone: true }
 ]
 
-// The page is as tall as its content; `#root`'s
-// column keeps a short page's foot on the window's edge.
-const ROOT = { background: 'var(--color-wk-bg)' } satisfies CSSProperties
+const COMPANION_PAGES = ['sheet'] as const
 
 const SHEET = {
   containerType: 'inline-size',
@@ -91,8 +81,6 @@ const SHEET = {
   flexDirection: 'column',
   gap: space[24]
 } satisfies CSSProperties
-
-const NO_CHIPS = { durations: [], facts: [], tags: [] }
 
 type Props = { hostKind: 'mech' | 'pilot'; hostId: string; partnerId: string }
 
@@ -279,55 +267,20 @@ export function CompanionSheet({
   const sysUsed = slots.systems
   const modUsed = slots.modules
 
-  const fill = bandFillFor(partner.hostSchema, block) ?? 'var(--color-tl-1)'
-
   return (
-    <main
-      className="su-sheet--mech su-page-gutters su-companion-sheet"
-      data-variant="mech"
-      style={{ ...ROOT, '--sheet-tone': fill } as CSSProperties}
-    >
-      <ChapterBand
-        tone="mech"
-        fill={fill}
-        asideAt="notch"
-        aside={
-          <Chips
-            className="su-entity-stamps su-sheet-band-stamps"
-            size="compact"
-            chips={NO_CHIPS}
-            nodes={{
-              relation: (
-                <>
-                  <Tag
-                    tag={relation('host', buildSheetCopy('companionOf'), hostName, {
-                      href: hostHref
-                    })}
-                    linkable
-                    wrap
-                  />
-                  <Tag
-                    tag={relation(
-                      'stamp',
-                      partner.hostSchema === 'drones' ? 'Drone' : 'Equipment',
-                      model.title,
-                      {
-                        ref: model.ref
-                      }
-                    )}
-                    linkable
-                    wrap
-                  />
-                </>
-              )
-            }}
-          />
-        }
-      >
-        {name}
-      </ChapterBand>
-      <div className="su-sheet-live-body">
-        <section className="su-sheet-section" style={SHEET}>
+    <LiveSheet
+      variant="companion"
+      pages={COMPANION_PAGES}
+      paint={bandFillFor(partner.hostSchema, block) ?? 'var(--color-tl-1)'}
+      name={name}
+      host={{ name: hostName, href: hostHref }}
+      kindDetail={{
+        label: partner.hostSchema === 'drones' ? 'Drone' : 'Equipment',
+        name: model.title,
+        entityRef: model.ref
+      }}
+      renderBody={() => (
+        <section aria-label={name} className="su-sheet-section" style={SHEET}>
           <Strip
             label={buildSheetCopy('unitVitals', { name })}
             art={
@@ -444,7 +397,7 @@ export function CompanionSheet({
             </DashColumn>
           </Dash>
         </section>
-      </div>
-    </main>
+      )}
+    />
   )
 }

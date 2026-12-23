@@ -1,12 +1,11 @@
 /**
  * SheetSkeleton — a sheet page (`/pilots/:id`, …) while the entity store
- * hydrates: the kind's own band, then for a unit its two halves (`LiveSheet`),
- * the colour running down beside the page with the vitals' boxes on it, or for
- * a built NPC the paper strip its vitals stand on; and two panels headed in the
- * kind's colour, so the swap to the real one doesn't shift the page. The kind is
- * the address's
- * (`loadingBandAt`), as the shell's own band before the app boots; an address
- * that doesn't tell it (a companion's) waits without a band.
+ * hydrates: the kind's own band, then its two halves (`LiveSheet`), the colour
+ * running down beside the page with the vitals' boxes on it, and two panels
+ * headed in the kind's colour, so the swap to the real one doesn't shift the
+ * page. The kind is the address's (`loadingBandAt`), as the shell's own band
+ * before the app boots; an address that doesn't tell it (a companion's) waits on
+ * a paper strip without a band.
  *
  * The band holds still; what is under it is the pulsing status.
  */

@@ -2,7 +2,7 @@
  * Who a unit is, on its Live Sheet: what it is built as, its pattern and its
  * Game, then its marks (where it came from, its rank, out of play). A split
  * sheet says it at the head of the side half, beside the art (`SheetWho`);
- * paper, a built NPC and an encounter stamp it on the band (`SheetBandStamps`).
+ * paper stamps it on the band (`SheetBandStamps`).
  */
 
 import type { ReactNode } from 'react'
@@ -24,7 +24,13 @@ import type { SheetBand } from './sheetViewProps.model'
 /** A unit that is out of play: its stamp ("Killed in Action") and what that means. */
 export type SheetUnitOut = { stamp: string; note: string }
 
+/** Whose companion it is. */
+export type SheetHost = { name: string; href: string }
+
 type SheetAbout = {
+  host?: SheetHost | undefined
+  /** A player's own making, and whose. */
+  userMade?: { madeBy: string } | undefined
   stamp?: BandStamp | undefined
   fromPattern?: PatternStamp | undefined
   game?: SheetBand['game']
@@ -48,7 +54,9 @@ export function SheetWho({
   out,
   rank,
   kindAction,
-  inRail
+  inRail,
+  host,
+  userMade
 }: SheetAbout) {
   return (
     <>
@@ -56,6 +64,11 @@ export function SheetWho({
         className="su-split-who"
         itemClassName="su-split-who__fact"
         facts={[
+          host && {
+            key: 'host',
+            label: buildSheetCopy('companionOf'),
+            value: <InlineRef href={host.href}>{host.name}</InlineRef>
+          },
           stamp && {
             key: 'stamp',
             label: stamp.label,
@@ -70,6 +83,11 @@ export function SheetWho({
             key: 'game',
             label: buildSheetCopy('game'),
             value: game.href ? <InlineRef href={game.href}>{game.name}</InlineRef> : game.name
+          },
+          userMade && {
+            key: 'made-by',
+            label: buildSheetCopy('madeBy'),
+            value: userMade.madeBy
           }
         ]}
       />
@@ -79,7 +97,7 @@ export function SheetWho({
         chips={NO_CHIPS}
         marks={
           <>
-            {source === 'homebrew' && <HomebrewStamp size="full" />}
+            {(userMade || source === 'homebrew') && <HomebrewStamp size="full" />}
             {source === 'starter' && <Stat label={buildSheetCopy('starterKit')} />}
           </>
         }
@@ -102,8 +120,9 @@ export function SheetBandStamps({
   rank,
   kindAction,
   inRail,
+  host,
   userMade
-}: SheetAbout & { userMade?: { madeBy: string } | undefined }) {
+}: SheetAbout) {
   return (
     // One `Chips` strip (C2), each stamp in its class's lane: the marks, the
     // rank, what it is built as and who made it (the relations), then the
@@ -122,6 +141,15 @@ export function SheetBandStamps({
         rank: inRail ? undefined : rank,
         relation: (
           <>
+            {host && (
+              <Tag
+                tag={relation('host', buildSheetCopy('companionOf'), host.name, {
+                  href: host.href
+                })}
+                linkable
+                wrap
+              />
+            )}
             {stamp &&
               (stamp.entityRef ? (
                 <Tag

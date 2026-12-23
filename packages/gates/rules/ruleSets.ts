@@ -13,6 +13,7 @@ import { entityNesting } from './entityNesting'
 import { hierarchy } from './hierarchy'
 import { noImportant } from './noImportant'
 import { selectMode } from './selectMode'
+import { splitPages } from './splitPages'
 import { srdCss } from './srdCss'
 import { stylingOwnership } from './stylingOwnership'
 import { toneGround } from './toneGround'
@@ -31,6 +32,7 @@ export const RULE_SETS: readonly RuleSet[] = [
   selectMode,
   controlLaws,
   hierarchy,
+  splitPages,
   copyTerms,
   uiStrings
 ]

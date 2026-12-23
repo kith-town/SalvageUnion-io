@@ -361,6 +361,7 @@
     :is(
       .su-sheet--pilot,
       .su-sheet--mech,
+      .su-sheet--companion,
       .su-sheet--crawler,
       .su-sheet--npc,
       .su-sheet--encounter
@@ -499,6 +500,7 @@
    `--sheet-tone` overrides the tone without redefining the grounds. */
 .su-sheet--pilot,
 .su-sheet--mech,
+.su-sheet--companion,
 .su-sheet--crawler,
 .su-sheet--npc,
 .su-sheet--encounter {
@@ -526,6 +528,15 @@
 }
 
 .su-sheet--mech {
+  --tone-default: var(--color-sheet-mech);
+  --tone-deep: var(--color-sheet-mech-deep);
+  --ground: oklch(from var(--tone) 0.955 0.022 h);
+  --tone-band: var(--tone);
+  --on-tone-band: var(--color-tone-ink);
+}
+
+/* A companion wears its own colour (`LiveSheet`'s `paint`). */
+.su-sheet--companion {
   --tone-default: var(--color-sheet-mech);
   --tone-deep: var(--color-sheet-mech-deep);
   --ground: oklch(from var(--tone) 0.955 0.022 h);

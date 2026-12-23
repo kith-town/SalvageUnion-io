@@ -455,8 +455,6 @@ export const buildSheetCopy = messages({
   couldNotShowThis: 'Could not show this {name}',
   thisSDataDoesntMatch:
     'This {name}’s data doesn’t match anything this app knows how to show. It may have been built in a newer version.',
-  sheetHeader: '{name} sheet header',
-  vitals: 'Vitals',
   uses: 'Uses',
   uses2: '{name} uses: {remaining}',
   remove: 'Remove {name}',
@@ -511,6 +509,7 @@ export const buildSheetCopy = messages({
   kindPilotLabel: 'Pilot',
   kindMechLabel: 'Mech',
   kindCrawlerLabel: 'Union Crawler',
+  kindCompanionLabel: 'Companion',
   kindNpcLabel: 'NPC',
   kindEncounterLabel: 'Encounter',
   noCrawlerNothingToStow: 'No crawler assigned — nothing to stow to.',

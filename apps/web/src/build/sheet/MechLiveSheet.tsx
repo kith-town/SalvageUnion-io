@@ -3,7 +3,7 @@
  * it), in the poster layout.
  *
  * The body owns the identity band (Workshop-Manual layout): `MechSheet`
- * renders the `SheetHero` band as its first region. This
+ * draws the `Strip` on the side half. This
  * component's remaining job is the condensed top-bar strip and the Assigned
  * units (`assignedUnitsFor`), handed to `MechSheet` as `linkedUnits`. Push / Heat Check are Guided-Play transactions that live on
  * Play, not the Free-Edit Live Sheet (ADR-021).

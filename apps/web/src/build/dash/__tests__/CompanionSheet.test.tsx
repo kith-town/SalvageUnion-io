@@ -74,7 +74,7 @@ describe('CompanionSheet', () => {
       />
     )
 
-    const main = must(document.querySelector('main.su-companion-sheet')) as HTMLElement
+    const main = must(document.querySelector('main[data-variant="companion"]')) as HTMLElement
     expect(main.textContent).toContain('Companion of')
     const back = within(main).getByRole('link', { name: /Custos/ })
     expect(back.getAttribute('href')).toContain(`/mechs/${mech.id}`)

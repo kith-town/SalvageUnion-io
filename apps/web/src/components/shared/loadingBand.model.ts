@@ -16,7 +16,7 @@ import type { ChapterTone } from '../atoms/chapterBandColor'
 /**
  * A band before its page: the tone, and whether the page's acts (Share, ⋯)
  * take a row in it where there is no area rail to carry them (`RailActs`).
- * `split` is a unit's sheet or a Campaign's page, whose name stands on the colour with no cut-out
+ * `split` is a sheet or a Campaign's page, whose name stands on the colour with no cut-out
  * and whose colour runs on down beside the page (`LiveSheet`, `SplitPage`).
  */
 type Band = { tone: ChapterTone; acts: boolean; split?: true }
@@ -43,8 +43,10 @@ export const LOADING_BANDS = [
   ['^/p/pattern/', { tone: 'mech', acts: false, split: true }],
   ['^/(?:crawlers|starter/crawler)/', { tone: 'crawler', acts: true, split: true }],
   ['^/p/crawler/', { tone: 'crawler', acts: false, split: true }],
-  ['^/npcs/', { tone: 'adversary', acts: true }],
-  ['^/p/npc/', { tone: 'adversary', acts: false }],
+  ['^/npcs/', { tone: 'adversary', acts: true, split: true }],
+  ['^/p/npc/', { tone: 'adversary', acts: false, split: true }],
+  ['^/encounters/add/?$', { tone: 'adversary', acts: false, split: true }],
+  ['^/encounters/', { tone: 'denizen', acts: true, split: true }],
   // The hub has Join and New Campaign; a Campaign's own acts are for its Mediator alone.
   ['^/campaigns/?$', { tone: 'play', acts: true, split: true }],
   ['^/campaigns/', { tone: 'play', acts: false, split: true }],
