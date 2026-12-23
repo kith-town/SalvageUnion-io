@@ -13,6 +13,7 @@ import { referenceEntityCopy } from '../../../messages/components-reference-enti
 import type { Size } from '../../../styles/sizing'
 import { CardImage } from '../../compositions/CardImage'
 import { embeddedPeekAddress, tablePeekAddress } from '../../entity/peekContext'
+import { artCredit } from './artCredit'
 import { resolveBodyLayout } from './bodyBlocks'
 import { CardProse, FoldedActionProse, PatternProse } from './CardProse'
 import { CardRollTable } from './CardRollTable'
@@ -179,7 +180,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
         aside={asideLead}
         hero={onPage}
         bare={assetBare}
-        caption={referenceEntityCopy('artCredit', { name: entityName })}
+        caption={artCredit(entity, entityName)}
       />
     ) : undefined
 
