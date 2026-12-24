@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { RosterSkeleton } from '../../components/app'
 import { Together } from '../../components/shared/Together'
 import { useGameListing } from '../../replica/gameListing'
 import { ReadAwaited } from '../../replica/ReadAwaited'
@@ -34,7 +35,7 @@ export function ShelvesTogether({ ready, games, sharing, ghosts, children }: She
       {games?.map(game => (
         <GameAwaited key={game._id} gameId={game._id} />
       ))}
-      {ready && children}
+      {ready ? children : <RosterSkeleton />}
     </Together>
   )
 }

@@ -62,14 +62,10 @@ export function Together({ waiting: above = false, ghosts = 'rows', children }: 
   return (
     <AwaitedContext value={hold}>
       <Awaited on={above} />
-      {!shown && ghosts === 'rows' && <Skeleton shape="rows" />}
-      {!shown && ghosts === 'side' && (
-        <div className="su-together__side">
-          <SideGhosts />
-        </div>
-      )}
       <div className="su-together" data-held={shown ? undefined : ''} aria-busy={!shown}>
-        {children}
+        {!shown && ghosts === 'rows' && <Skeleton shape="rows" />}
+        {!shown && ghosts === 'side' && <SideGhosts />}
+        <div className="su-together__parts">{children}</div>
       </div>
     </AwaitedContext>
   )

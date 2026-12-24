@@ -28,7 +28,7 @@
 import { useRouter } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
 import { useEffect, useState } from 'react'
-import { SplitPage } from '../../components/app'
+import { SideGhosts, SplitPage } from '../../components/app'
 import { Button, Skeleton, SlabSection, Stack, Text } from '../../components/index'
 import { Together } from '../../components/shared/Together'
 import { readLastGame, writeLastGame } from '../../lib/accountHint'
@@ -262,9 +262,12 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
       facts={game !== null && <GameFacts gameId={gameId} mediator={shown?.mediator} />}
       side={
         game !== null && (
-          <Together ghosts="side" waiting={game === undefined}>
-            {game && (
+          // Its own wait starts once the Game is in: a new one, by the key.
+          <Together key={game ? 'in' : 'unread'} ghosts="side" waiting={game === undefined}>
+            {game ? (
               <GameSide game={game} kithDay={kithDay} onDelete={() => setConfirmingDelete(true)} />
+            ) : (
+              <SideGhosts />
             )}
           </Together>
         )

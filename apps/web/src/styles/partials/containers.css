@@ -285,24 +285,38 @@
 }
 
 /* Together (`components/shared/Together.tsx`): a page's parts held unseen until
-   they can all be shown, under the ghosts that stand in their place. */
-.su-together {
+   they can all be shown, and the ghosts that stand in their place in one cell
+   with them, so what is under both stays put as one goes for the other. */
+.su-together,
+.su-together__parts {
   display: contents;
 }
 
-.su-together[data-held] {
+.su-together[data-held]:has(> [data-ghosts]) {
+  align-items: start;
+  display: grid;
+  gap: inherit;
+  grid-template: 'one' / minmax(0, 1fr);
+}
+
+.su-together[data-held] > [data-ghosts] {
+  grid-area: one;
+}
+
+.su-together[data-held] > .su-together__parts {
   visibility: hidden;
 }
 
-/* The side half's ghosts take no room (nor its gap): on a phone the page is
-   under them, and would jump up as they go. */
-.su-together__side {
-  height: 0;
-  margin-block-end: calc(-1 * var(--space-8));
+.su-together[data-held] > [data-ghosts] + .su-together__parts {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  grid-area: one;
+  min-width: 0;
 }
 
-/* There a page's side boxes end the page, under rows that are ghosts already. */
-.su-split-page__page .su-together__side {
+/* On a phone a page's side boxes end the page, under rows that are ghosts already. */
+.su-split-page__page .su-side-ghosts {
   display: none;
 }
 

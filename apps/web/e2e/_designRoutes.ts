@@ -57,7 +57,7 @@ async function settle(page: Page): Promise<void> {
     timeout: 15_000
   })
   // A skeleton (`SkeletonFrame`) says so in its name alone, never in its text.
-  await expect(page.locator('.su-pulse[role="status"]'), 'no skeleton is left').toHaveCount(0, {
+  await expect(page.locator('[data-ghosts]'), 'no skeleton is left').toHaveCount(0, {
     timeout: 15_000
   })
   // The chip fill's later turns (`chipFillWatch.ts`): every head fitted.

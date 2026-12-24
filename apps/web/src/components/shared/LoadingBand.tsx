@@ -54,7 +54,11 @@ export function LoadingSplit({
         <LoadingBand {...band} />
       </div>
       <div className="su-page-gutters su-sheet-skeleton__halves">
-        <div className="su-sheet-skeleton__side">
+        <div
+          className="su-sheet-skeleton__side"
+          // A Campaign page's boxes stand under the page where the halves stack.
+          data-under={band.tone === 'play' ? '' : undefined}
+        >
           <SideGhosts />
         </div>
         <PanelGhosts label={label} />
