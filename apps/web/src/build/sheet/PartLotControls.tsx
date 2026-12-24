@@ -58,7 +58,7 @@ export function PartLotControls({
         // Its Undo steps the sheet's history, so Ctrl+Z then goes one change further back.
         { stack: true, wrote: result.wrote ?? {} }
       )
-      ruleBreakToast(sheet, result.breaks ?? [], { besideActions: true })
+      ruleBreakToast(sheet, result.breaks ?? [], { besideAll: true })
     })
   }
 

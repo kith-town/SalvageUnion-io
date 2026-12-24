@@ -211,16 +211,15 @@ describe('where the page is one column the slot opens in a modal (§5)', () => {
     }
   })
 
-  test('the modal names the slot once, and its body carries its own gutter', async () => {
+  test('the modal names the slot once, its body in the shell’s margin', async () => {
     const restore = onPhone()
     try {
       await renderBoard('c1', 'med-bay')
       const dialog = await screen.findByRole('dialog')
       // The modal title is the only heading naming the slot: the panel drops its own.
       expect(within(dialog).getAllByRole('heading', { name: 'Med Bay · the Doc' })).toHaveLength(1)
-      // ModalShell's Card body adds no padding, so the panel's wrapper does.
       const intro = within(dialog).getByText(/position Doc, 4 Hit Points/)
-      expect(intro.parentElement?.style.padding).not.toBe('')
+      expect(intro.closest('.su-modal-body')).not.toBeNull()
     } finally {
       restore()
     }

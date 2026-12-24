@@ -30,6 +30,7 @@ import * as tokens from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { atomsCopy } from '../../messages/components-atoms'
 import type { CSSVarStyle } from '../../styles/cssVars'
+import { Button } from './Button'
 import { capsLabel } from './capsLabel'
 import { FieldEditor } from './FieldEditor'
 import { FOCUS_RING } from './interaction'
@@ -76,7 +77,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
     </>
   )
   const control = useVitalControl(vital)
-  const { shown, count, summary } = control
+  const { shown, count, summary, limit } = control
   const segments = Array.from({ length: count }, (_, index) => (
     <span
       // biome-ignore lint/suspicious/noArrayIndexKey: a meter's segments are its positions
@@ -95,6 +96,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
       className="su-strip__cell"
       data-vital={vital.key}
       data-counter={max === undefined ? '' : undefined}
+      data-limit={limit ? '' : undefined}
     >
       {/* The label opens what the number means, where the sheet says how (r4 E21). */}
       <p className={cn('su-strip__label', CAPS)}>{meaning ? meaning(vital.key, words) : words}</p>
@@ -103,7 +105,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
           {/* A live counter is typed as well as stepped (r6 E18): 6 TP is "6, Enter". */}
           <b style={digitsOf(max)}>
             {onChange && max === undefined ? (
-              <NumeralField label={name} value={shown} onSet={onChange} />
+              <NumeralField label={name} value={shown} onSet={control.set} />
             ) : (
               shown
             )}
@@ -116,6 +118,12 @@ function StripVital({ vital }: { vital: PhoneVital }) {
             ) : (
               <i>/{max}</i>
             ))}
+          {/* Always there where the row has an end to say, so a reader hears it come. */}
+          {vital.limit && (
+            <span role="status" className="su-strip__word">
+              {limit?.word}
+            </span>
+          )}
         </p>
         {onChange && (
           <span className="su-strip__stepper">
@@ -178,6 +186,11 @@ function StripVital({ vital }: { vital: PhoneVital }) {
         >
           {segments}
         </div>
+      )}
+      {limit?.act && (
+        <Button size="full" className="su-strip__due" data-print="hide" onClick={limit.act.onPress}>
+          {limit.act.label}
+        </Button>
       )}
     </div>
   )

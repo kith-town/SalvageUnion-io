@@ -18,8 +18,7 @@ import { HUB_ACTIONS } from './hubStyles.model'
 const NOTES = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[16],
-  padding: tokens.space[20]
+  gap: tokens.space[16]
 } satisfies CSSProperties
 
 export function FormerNotes({ gameId }: { gameId: string }) {
@@ -34,7 +33,12 @@ export function FormerNotes({ gameId }: { gameId: string }) {
           {playGamesCopy('readYourNotes')}
         </Button>
       </div>
-      <ModalShell open={open} onOpenChange={setOpen} title={playGamesCopy('formerNotes')}>
+      <ModalShell
+        tone="campaign"
+        open={open}
+        onOpenChange={setOpen}
+        title={playGamesCopy('formerNotes')}
+      >
         <div style={NOTES}>
           <Field label={playGamesCopy('gameNotes')} value={mine.notes} multiline />
           {mine.sessions.map((session, at) => (

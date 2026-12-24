@@ -25,6 +25,7 @@ import {
   mechMaxHeat,
   overloadTableName,
   overloadTableOf,
+  performHeatCheck,
   resolveChassisRef,
   resolveGauge
 } from 'salvageunion-reference/rules'
@@ -75,10 +76,12 @@ import {
   rollChoices,
   rollCost,
   rollEconomy,
+  rolled,
   rollsLeft,
   tableOf,
   tablesReached,
-  techLevelOf
+  techLevelOf,
+  zeroTable
 } from './sheetRoll.model'
 
 /** What the panel draws and calls. */
@@ -273,11 +276,40 @@ function OwnSheetRoll({
       })
     })
 
+  /**
+   * A Heat Check at the Heat the Mech stands at: what an overload does is on its
+   * table, rolled next. It posts nowhere, being on no table; that one does.
+   */
+  const rollHeat = () =>
+    void once(async () => {
+      if (mech === null) return
+      const began = turn.current
+      const table = overloadTableOf(resolveChassisRef(mech.chassisRef))
+      const [dice] = await Promise.all([
+        rollFor(overloadTableName(table), { plainD20s: 1 }),
+        unitsSettled([id])
+      ])
+      if (turn.current !== began) return
+      const now = store.get('mech', mech.id) ?? mech
+      const { heatCheckRoll, heatAtCheck, overloaded } = performHeatCheck({
+        heat: resolveGauge(now.currentHeat),
+        currentSP: 0,
+        roll: dice,
+        table
+      }).result
+      open({
+        at: 'heat',
+        roll: heatCheckRoll,
+        heat: heatAtCheck,
+        table: overloaded ? overloadTableName(table) : null
+      })
+    })
+
   const rollAction = (action: PlayAction) =>
     void once(async () => {
       const began = turn.current
-      // The dice first: a roll that cannot be made spends nothing.
-      const die = await actionDie(rollFor, ownRollTable(action.action))
+      // The dice first: a roll that cannot be made spends nothing. Some actions have none.
+      const die = rolled(action) ? await actionDie(rollFor, ownRollTable(action.action)) : null
       // It pays from what the sheet holds once the steps on their way have landed.
       await unitsSettled([id])
       if (turn.current !== began) return
@@ -304,8 +336,8 @@ function OwnSheetRoll({
       // Paid from a sheet since left for another unit's: its Change Log has it.
       if (latest.current.id !== id) return
       const table = tableOf(action)
-      const roll = die()
-      void post(unit, { table, roll: roll.roll, label: action.name })
+      const roll = die?.() ?? null
+      if (roll) void post(unit, { table, roll: roll.roll, label: action.name })
       open({
         at: 'result',
         action,
@@ -314,7 +346,7 @@ function OwnSheetRoll({
         spent: free ? null : cost,
         paid,
         picks: now?.at === 'check' ? picks : null,
-        more: rollsLeft(action, picks),
+        more: roll ? rollsLeft(action, picks) : 0,
         push: null,
         meltdown: false,
         marked: null
@@ -366,7 +398,7 @@ function OwnSheetRoll({
   }
 
   const push = ((): SheetRollView['push'] => {
-    if (step?.at !== 'result' || step.push !== null || mech === null) return null
+    if (step?.at !== 'result' || !step.roll || step.push !== null || mech === null) return null
     const { action } = step
     // A plain check on a mech's sheet is Pushed too; a table alone, and a companion's or a turret's roll, are not.
     if (action?.variantOf !== undefined) return null
@@ -517,8 +549,20 @@ function OwnSheetRoll({
   }, [])
   // Whether a write now is a change of its own in the Change Log: those made offline go up as one.
   const logs = undo !== null
-  const latest = useRef({ id, step, kept, sheetOps, heatScale, start, rollTable, costOf, logs })
-  latest.current = { id, step, kept, sheetOps, heatScale, start, rollTable, costOf, logs }
+  const now = {
+    id,
+    step,
+    kept,
+    sheetOps,
+    heatScale,
+    start,
+    rollTable,
+    rollHeat,
+    costOf,
+    logs
+  }
+  const latest = useRef(now)
+  latest.current = now
   const keys = actions.map(action => action.key).join()
   // biome-ignore lint/correctness/useExhaustiveDependencies: the actions are these while their keys are
   const host = useMemo(
@@ -526,7 +570,9 @@ function OwnSheetRoll({
       actions,
       start: (from: readonly PlayAction[]) => latest.current.start(from),
       startTable: (table: string) => latest.current.rollTable(table),
-      tables: tablesReached(unit)
+      tables: tablesReached(unit),
+      atZero: zeroTable(unit),
+      startHeatCheck: unit.kind === 'mech' ? () => latest.current.rollHeat() : null
     }),
     [keys, unit]
   )

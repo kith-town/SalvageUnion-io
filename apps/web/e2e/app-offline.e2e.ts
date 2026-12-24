@@ -302,15 +302,22 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
   })
 })
 
-/** Open `name`'s sheet in Edit and take one point off `vital`; answers the value before. */
+/**
+ * Offline, open `name`'s sheet in Edit and take one point off `vital`; answers
+ * the value before. The gauge shows the step at the press, before the device
+ * holds it (leaving in between asks first, `replica/unsaved.ts`), so this
+ * waits for the edit in the outbox.
+ */
 async function stepDown(page: Page, name: string, vital: string): Promise<number> {
   await openSheetFor(page, name)
   await editSheet(page)
   const gauge = page.getByRole('slider', { name: vital, exact: true }).first()
   const before = Number(await gauge.getAttribute('aria-valuenow'))
   expect(before, `${name}'s ${vital} should start above 0`).toBeGreaterThan(0)
+  const waiting = await outboxLength(page)
   await gauge.press('ArrowLeft')
   await expect(gauge).toHaveAttribute('aria-valuenow', String(before - 1))
+  await expect.poll(() => outboxLength(page)).toBeGreaterThan(waiting)
   return before
 }
 

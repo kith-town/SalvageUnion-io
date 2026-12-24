@@ -1,8 +1,8 @@
 /**
  * useStopSign — a Game's Stop Sign, read once per screen (`safety.stopSign`,
  * live), with its two writes: show it (anyone) and lift it (whoever showed
- * it, or the table runner). Its button is `StopSign.tsx`'s, its words the strip's
- * (`GameNotices`).
+ * it, or the table runner). Its button is `StopSign.tsx`'s, its words the band's
+ * (`StopBand`).
  *
  * The Stop Sign asks the table to pause; it locks nothing, and sheets stay
  * usable (r5 A8). Whoever showed it is told when it is lifted by someone else

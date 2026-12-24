@@ -1,8 +1,10 @@
 import type { Mech } from 'game-domain/schemas/mech'
 import { pinFor } from 'salvageunion-reference/rules'
 import { heatDangerFrom } from '../../components/app'
-import type { PhoneVital } from '../../components/index'
+import type { PhoneVital, VitalLimit } from '../../components/index'
 import { changeUndoToast } from '../../lib/changeUndoToast'
+import { buildSheetCopy } from '../../messages/build-sheet'
+import type { DueRoll } from '../roll/rollContext.model'
 import type { MechSheetModel } from '../sheet/mechSheet.model'
 import type { MechSheetActions } from '../sheet/mechSheetActions.model'
 import { SHEET_VITALS, vitalName } from '../sheet/sheetVitals.model'
@@ -17,13 +19,18 @@ export function mechVitalRows({
   model,
   actions,
   writes,
-  edit = false
+  edit = false,
+  atZero,
+  atFullHeat
 }: {
   mech: Mech
   model: MechSheetModel
   actions: MechSheetActions
   writes: boolean
   edit?: boolean
+  /** The roll that is due at 0 SP, and at full Heat. */
+  atZero?: DueRoll | undefined
+  atFullHeat?: DueRoll | undefined
 }): PhoneVital[] {
   const change = (field: 'currentSP' | 'currentEP' | 'currentHeat', label: string, from: number) =>
     writes
@@ -40,6 +47,18 @@ export function mechVitalRows({
         }
       : undefined
   const { maxSP, maxEP, heatCap } = model
+  const limits: Partial<Record<'sp' | 'ep' | 'heat', VitalLimit>> = {
+    sp: { at: 'floor', word: buildSheetCopy('down'), ...(atZero ? { act: atZero } : {}) },
+    ...(heatCap > 0
+      ? {
+          heat: {
+            at: 'ceiling',
+            word: buildSheetCopy('full'),
+            ...(atFullHeat ? { act: atFullHeat } : {})
+          }
+        }
+      : {})
+  }
   const row = (
     key: 'sp' | 'ep' | 'heat',
     field: 'currentSP' | 'currentEP' | 'currentHeat',
@@ -56,6 +75,7 @@ export function mechVitalRows({
       name: vitalName(key),
       value,
       max,
+      ...(limits[key] ? { limit: limits[key] } : {}),
       ...(key === 'heat' && max > 0 ? { danger: heatDangerFrom(max) } : {}),
       ...(onChange ? { onChange } : {}),
       ...(edit

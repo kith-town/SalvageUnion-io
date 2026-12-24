@@ -101,6 +101,7 @@ export function SavePatternDialog({ source, open, onOpenChange, onSaved }: SaveP
   const nameRef = useRef<HTMLInputElement | null>(null)
   return (
     <ModalShell
+      tone="mech"
       open={open}
       onOpenChange={onOpenChange}
       title={mechCopy('saveAsPattern')}

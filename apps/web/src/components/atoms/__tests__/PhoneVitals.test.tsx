@@ -48,7 +48,8 @@ describe('PhoneVitals', () => {
         jest.advanceTimersByTime(420 + 110)
       })
       fireEvent.pointerUp(minus)
-      fireEvent.click(minus)
+      // A pointer's click; one with no detail is a key's, which always steps.
+      fireEvent.click(minus, { detail: 1 })
     } finally {
       jest.useRealTimers()
     }

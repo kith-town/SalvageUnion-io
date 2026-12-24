@@ -59,7 +59,7 @@ type ConfirmDialogProps = {
   cancelLabel?: string
   /**
    * `danger` for destructive confirms — the danger header, focus on Cancel.
-   * `default` for constructive ones — pilot-blue header, focus on the
+   * `default` for constructive ones — ink header, focus on the
    * confirm. The confirm button is rust either way: no state colour fills a
    * button (ruleset §3.1).
    */
@@ -85,9 +85,7 @@ const GENERIC_FAILURE = containersCopy('thatDidNotWork')
 const panelStyle = {
   display: 'flex',
   flexDirection: 'column',
-  gap: space[16],
-  padding: space[20],
-  backgroundColor: themed.surface
+  gap: space[16]
 } satisfies CSSProperties
 
 // The body's paragraphs sit on the panel's own 16px rhythm, which is the gap
@@ -173,7 +171,7 @@ export function ConfirmDialog({
       onOpenChange={handleOpenChange}
       title={title}
       description={null}
-      tone={danger ? 'danger' : 'action'}
+      tone={danger ? 'danger' : 'ink'}
       initialFocus={danger ? cancelRef : (initialFocus ?? confirmRef)}
     >
       <div style={panelStyle} aria-busy={pending || undefined}>

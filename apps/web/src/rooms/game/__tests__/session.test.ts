@@ -151,6 +151,18 @@ describe('the group session', () => {
       expect(tidied).toBeUndefined()
     })
 
+    test('nor does one that a stop sign follows', () => {
+      const stopped = lapsed(t => {
+        say(t)
+        runAct(
+          { room: t.room, actor: PLAYER, gameId: t.gameId, at: AT + 1 },
+          'safety.showStop',
+          undefined
+        )
+      })
+      expect(stopped).toBeUndefined()
+    })
+
     test('a message that a roll follows does', () => {
       const played = lapsed(t => {
         say(t)

@@ -82,16 +82,19 @@ export function writesInFlight(): boolean {
   return inFlight > 0
 }
 
+/** Hear, once, when no write is on its way any more, landed or refused. Answers the way to stop hearing. */
+export function onWritesSettled(heard: () => void): () => void {
+  const stop = subscribe(() => {
+    if (inFlight > 0) return
+    stop()
+    heard()
+  })
+  return stop
+}
+
 /** Resolves once no write is on its way, landed or refused. */
 export function writesSettled(): Promise<void> {
-  if (inFlight === 0) return Promise.resolve()
-  return new Promise(resolve => {
-    const stop = subscribe(() => {
-      if (inFlight > 0) return
-      stop()
-      resolve()
-    })
-  })
+  return inFlight === 0 ? Promise.resolve() : new Promise(resolve => onWritesSettled(resolve))
 }
 
 /** The tab's latest write to a unit, null before any: on a sheet, the sheet's own. */

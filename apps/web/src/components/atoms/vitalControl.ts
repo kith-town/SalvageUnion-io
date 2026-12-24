@@ -4,17 +4,20 @@
  * it, so a vital words, clamps and writes one way (R12: one stepper).
  *
  * Writes are server-first: the replica keeps the old value until the server
- * answers. So every step counts from the latest value it ASKED for, not the
- * render's, until the store catches up: two fast taps on + write value + 2,
- * never value + 1 twice. A step that never lands (refused, offline) stops
- * counting after `ASK_HOLDS`. The − | + press repeats on a hold; the meter's
+ * answers, one write after another. The kit's `Stepper` draws the value last
+ * ASKED for, and counts every step from it, until no write is out: however slow
+ * the line, eight taps are eight steps, and the number never runs back through
+ * the ones still landing. Then the store's own value shows again, the old one
+ * where the write was refused. The − | + press repeats on a hold; the meter's
  * arrow keys, Home and End, and a tap on a segment (`pipClickValue`) step the
  * same way.
  */
 
+import { Stepper } from 'kithtown/ui/stepper'
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { atomsCopy } from '../../messages/components-atoms'
+import { onWritesSettled, writesInFlight } from '../../replica/unsaved'
 import type { TrackSegmentState } from './pipRows'
 import { pipClickValue, trackSegmentState } from './pipRows'
 import type { ProvenanceLine } from './StatProvenance'
@@ -43,6 +46,15 @@ export type PhoneVital = {
   maxEdit?: VitalMaxEdit
   /** A press the number leads to: Training Points' Learn an Ability. It takes a counter's empty meter place. */
   action?: ReactNode
+  /** What the row says and offers once it runs out, or fills up (0 HP, full Heat). */
+  limit?: VitalLimit
+}
+
+/** A row at its end: the word beside its number, and the roll that is due there. */
+export type VitalLimit = {
+  at: 'floor' | 'ceiling'
+  word: string
+  act?: { label: string; onPress: () => void }
 }
 
 /** The max's override, as `VitalGauge`'s `onMaxChange` family takes it. */
@@ -55,15 +67,11 @@ export type VitalMaxEdit = {
   provenance?: ProvenanceLine[]
 }
 
-/** A hold repeats after this long, then at this pace. */
-const HOLD_DELAY = 420
-const HOLD_EVERY = 110
-/** How long a step it asked for counts before the store must have caught up. */
-const ASK_HOLDS = 1500
-
 export type VitalControl = {
-  /** The value drawn: the store's, clamped where it steps. */
+  /** The value drawn: the one last asked for while its write is out, else the store's; clamped where it steps. */
   shown: number
+  /** Ask for a value outright (a counter's typed numeral). */
+  set: (next: number) => void
   /** Past its max (a read-out over capacity). */
   over: boolean
   /** The meter's segment count: its max, or the value when over it. */
@@ -72,6 +80,8 @@ export type VitalControl = {
   summary: string
   /** Each segment's state on the track. */
   segment: (index: number) => TrackSegmentState
+  /** The end the row stands at now, where it has something to say of it. */
+  limit: VitalLimit | undefined
   /** Can step down / up from the latest asked value. */
   atFloor: boolean
   atCeiling: boolean
@@ -81,7 +91,7 @@ export type VitalControl = {
     onPointerUp: () => void
     onPointerLeave: () => void
     onPointerCancel: () => void
-    onClick: () => void
+    onClick: (event: MouseEvent) => void
   }
   /** The meter-slider's arrow keys, Home and End. */
   onKeyDown: (event: KeyboardEvent) => void
@@ -89,77 +99,35 @@ export type VitalControl = {
   onMeterClick: (event: MouseEvent<HTMLElement>) => void
 }
 
+/** Hears, once, when every write on its way has landed or been refused; undefined where none is out. */
+const onSettled = (heard: () => void) => (writesInFlight() ? onWritesSettled(heard) : undefined)
+
 export function useVitalControl(vital: PhoneVital): VitalControl {
   const { name, value, max, danger, onChange } = vital
-  const ceiling = max ?? Number.POSITIVE_INFINITY
-  const clamp = (next: number) => Math.min(Math.max(next, 0), ceiling)
-  const shown = onChange ? clamp(value) : Math.max(0, value)
-
-  // The step last asked for, until the store reaches it; and the freshest
-  // value and writer, for a hold that began renders ago. Synced after render,
-  // never during it.
-  const asked = useRef<{ value: number; timer: ReturnType<typeof setTimeout> } | null>(null)
-  const live = useRef({ shown, onChange, ceiling })
-  useLayoutEffect(() => {
-    if (asked.current?.value === shown) {
-      clearTimeout(asked.current.timer)
-      asked.current = null
-    }
-    live.current = { shown: asked.current?.value ?? shown, onChange, ceiling }
-  })
-  const hold = useRef<{ timer?: ReturnType<typeof setTimeout>; held: boolean }>({ held: false })
-  // A row that leaves mid-hold or mid-ask stops its timers.
-  useEffect(
-    () => () => {
-      clearTimeout(hold.current.timer)
-      clearTimeout(asked.current?.timer)
-    },
-    []
-  )
-
-  const setTo = (target: number) => {
-    const now = live.current
-    const next = Math.min(Math.max(target, 0), now.ceiling)
-    if (next === now.shown || !now.onChange) return
-    clearTimeout(asked.current?.timer)
-    asked.current = {
-      value: next,
-      timer: setTimeout(() => {
-        asked.current = null
-      }, ASK_HOLDS)
-    }
-    now.shown = next
-    now.onChange(next)
+  const [, draw] = useReducer((drawn: number) => drawn + 1, 0)
+  const given = {
+    value,
+    max: max ?? Number.POSITIVE_INFINITY,
+    onChange: (next: number) => onChange?.(next)
   }
-  const stepBy = (delta: number) => setTo(live.current.shown + delta)
-  const stop = () => {
-    clearTimeout(hold.current.timer)
-    hold.current.timer = undefined
-  }
+  const [stepper] = useState(() => new Stepper({ ...given, onSettled, told: draw }))
+  // The freshest value and writer, also for a hold that began renders ago.
+  stepper.update(given)
+  // A row that leaves mid-hold or mid-write stops its timers.
+  useEffect(() => () => stepper.stop(), [stepper])
+  const shown = onChange ? stepper.shown : Math.max(0, value)
 
   const press = (delta: number) => ({
-    onPointerDown: () => {
-      hold.current.held = false
-      const repeat = () => {
-        hold.current.held = true
-        stepBy(delta)
-        hold.current.timer = setTimeout(repeat, HOLD_EVERY)
-      }
-      hold.current.timer = setTimeout(repeat, HOLD_DELAY)
-    },
-    onPointerUp: stop,
-    onPointerLeave: stop,
-    onPointerCancel: stop,
-    // The press itself (and a key's): one step, unless a hold already stepped.
-    onClick: () => {
-      if (!hold.current.held) stepBy(delta)
-      hold.current.held = false
-    }
+    onPointerDown: () => stepper.press(delta),
+    onPointerUp: () => stepper.release(),
+    onPointerLeave: () => stepper.release(),
+    onPointerCancel: () => stepper.release(),
+    onClick: (event: MouseEvent) => stepper.click(delta, event)
   })
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (!onChange || max === undefined) return
-    const from = live.current.shown
+    const from = stepper.shown
     const to: Record<string, number> = {
       ArrowRight: from + 1,
       ArrowUp: from + 1,
@@ -171,16 +139,21 @@ export function useVitalControl(vital: PhoneVital): VitalControl {
     const next = to[event.key]
     if (next === undefined) return
     event.preventDefault()
-    setTo(next)
+    stepper.set(next)
   }
   const onMeterClick = (event: MouseEvent<HTMLElement>) => {
     if (!onChange || !(event.target instanceof Element)) return
     const raw = event.target.closest('[data-pip-index]')?.getAttribute('data-pip-index')
-    if (raw != null) setTo(pipClickValue(Number(raw), live.current.shown))
+    if (raw != null) stepper.set(pipClickValue(Number(raw), stepper.shown))
   }
+
+  const { limit } = vital
+  const atLimit = limit?.at === 'floor' ? shown <= 0 : max !== undefined && shown >= max
 
   return {
     shown,
+    limit: atLimit ? limit : undefined,
+    set: next => stepper.set(next),
     over: max !== undefined && shown > max,
     count: max === undefined ? 0 : Math.max(max, shown),
     summary:
@@ -188,8 +161,8 @@ export function useVitalControl(vital: PhoneVital): VitalControl {
         ? atomsCopy('valueOf', { name, value: shown })
         : atomsCopy('valueOfMax', { name, value: shown, max }),
     segment: index => trackSegmentState(index, shown, max ?? 0, danger),
-    atFloor: shown <= 0,
-    atCeiling: shown >= ceiling,
+    atFloor: stepper.atMin,
+    atCeiling: stepper.atMax,
     press,
     onKeyDown,
     onMeterClick

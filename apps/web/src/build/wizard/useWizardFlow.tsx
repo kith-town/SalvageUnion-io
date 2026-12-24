@@ -25,6 +25,7 @@ import { moveTo } from 'game-domain/container'
 import type { EntityKind } from 'game-domain/entityKinds'
 import { startTransition, useEffect, useRef, useState } from 'react'
 import { toast } from '../../components/index'
+import { routeInApp } from '../../lib/appBase'
 import { focusHeadingOnArrival } from '../../lib/arrivalFocus'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { unitDisplayName } from '../../lib/entities/unitDisplayName'
@@ -210,6 +211,8 @@ export function useWizardFlow<
       state.mounted = false
       queueMicrotask(() => {
         if (state.mounted || state.settled || !state.dirty || entityType === 'npc') return
+        // The Builder itself lists the draft (`WizardDrafts`): nothing to add there.
+        if (routeInApp(window.location.pathname) === '/') return
         const draft = wizardDraftSummary(entityType)
         if (draft)
           toast.info(

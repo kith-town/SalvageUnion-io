@@ -130,7 +130,7 @@ export class GameSession {
       `select 1 from change_log
          where ts >= ? and field not in ('alert', 'left', 'returned', 'shelved') and id not like 'discord-missed:%' and not
            (field = 'event' and json_extract(after, '$.kind') in
-             ('session', 'join', 'leave', 'role', 'assign', 'withdrawn'))
+             ('session', 'join', 'leave', 'role', 'assign', 'stop', 'withdrawn'))
          limit 1`,
       startedAt
     )

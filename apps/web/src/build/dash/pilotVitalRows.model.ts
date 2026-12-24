@@ -8,6 +8,7 @@ import { pinFor } from 'salvageunion-reference/rules'
 import type { PhoneVital } from '../../components/index'
 import { changeUndoToast } from '../../lib/changeUndoToast'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import type { DueRoll } from '../roll/rollContext.model'
 import type { PilotSheetModel } from '../sheet/pilotSheet.model'
 import type { PilotSheetActions } from '../sheet/pilotSheetActions.model'
 import { SHEET_VITALS } from '../sheet/sheetVitals.model'
@@ -26,7 +27,8 @@ export function pilotVitalRows({
   actions,
   writes,
   edit = false,
-  learn
+  learn,
+  due
 }: {
   pilot: Pilot
   model: PilotSheetModel
@@ -35,6 +37,8 @@ export function pilotVitalRows({
   edit?: boolean
   /** Beside Training Points: where they are spent (UX audit 45). */
   learn?: (points: number) => ReactNode
+  /** The roll that is due at 0 HP. */
+  due?: DueRoll | undefined
 }): PhoneVital[] {
   const change = (
     field: 'currentHP' | 'currentAP' | 'trainingPoints',
@@ -58,6 +62,7 @@ export function pilotVitalRows({
       name: SHEET_VITALS.hp.label,
       value: hp,
       max: maxHP,
+      limit: { at: 'floor', word: buildSheetCopy('down'), ...(due ? { act: due } : {}) },
       ...(onHp ? { onChange: onHp } : {}),
       ...(edit
         ? {

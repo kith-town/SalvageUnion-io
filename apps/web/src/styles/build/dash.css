@@ -112,6 +112,52 @@
   margin-left: var(--space-2);
 }
 
+.su-strip__word {
+  font-size: var(--text-lede);
+  font-weight: var(--font-weight-extrabold);
+  margin-inline-start: var(--space-12);
+}
+
+.su-strip__word:empty {
+  display: none;
+}
+
+/* A number at its end (0 HP, full Heat); `theme.css` puts its words in the light print. */
+.su-strip__vitals .su-strip__cell[data-limit] {
+  background-color: var(--st-danger);
+}
+
+.su-strip__cell[data-limit] .su-strip__seg:is([data-state='danger'], [data-state='on']) {
+  background-color: var(--tone);
+}
+
+.su-strip__due.su-strip__due {
+  background-color: var(--tone);
+  border-color: var(--color-paper);
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  color: var(--color-stamp);
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  min-block-size: var(--size-full);
+  min-inline-size: 0;
+  padding: var(--space-6) var(--space-8);
+  white-space: normal;
+}
+
+/* Three vitals share a phone's line: the words take a row of their own where they must. */
+@media not (width >= 40rem) {
+  .su-strip__cell[data-limit] .su-strip__num {
+    white-space: normal;
+  }
+
+  .su-strip__due.su-strip__due {
+    font-size: var(--text-chip);
+    letter-spacing: normal;
+  }
+}
+
 .su-strip__value {
   display: flex;
   flex-direction: column;

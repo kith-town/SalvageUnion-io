@@ -15,18 +15,16 @@
 
 import type { CSSProperties } from 'react'
 import type { SoftWarning } from 'salvageunion-reference/rules'
-import { space, themed } from '../../design/tokens'
+import { space } from '../../design/tokens'
 import { sharedCopy } from '../../messages/components-shared'
 import { Banner, DialogActions } from '../app'
 import { Text } from '../atoms/Text'
 import { Button, ModalShell } from '../index'
 
 const BODY = {
-  backgroundColor: themed.surface,
   display: 'flex',
   flexDirection: 'column',
-  gap: space[16],
-  padding: space[20]
+  gap: space[16]
 } satisfies CSSProperties
 
 type SoftWarningDialogProps = {

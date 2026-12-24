@@ -4,6 +4,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { toast } from '../../components/containers/toast'
 import { changeUndoToast } from '../changeUndoToast'
+import { holdFloatingUndo } from '../floatingUndo'
 
 const open = (id: string) =>
   toast.getToasts().filter(t => t.id === id && !('dismiss' in t && t.dismiss))
@@ -28,6 +29,16 @@ describe('one line a number', () => {
     action?.onClick(undefined as never)
     // Back to 6, where the hit left it: never to 9.
     expect(undone).toEqual([6])
+  })
+
+  test('beside a floating Undo the line only says what changed', () => {
+    const release = holdFloatingUndo()
+    changeUndoToast({ id: 'n:f', label: 'HP', from: 8, to: 7, undo: () => {} })
+    release()
+    expect(open('n:f')).toHaveLength(1)
+    expect(open('n:f')[0]).not.toHaveProperty('action')
+    changeUndoToast({ id: 'n:g', label: 'HP', from: 7, to: 6, undo: () => {} })
+    expect(open('n:g')[0]).toHaveProperty('action')
   })
 
   test('a change that moves nothing shows no line', () => {

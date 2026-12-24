@@ -497,7 +497,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
     expect(useUnits.getState().get('mech', created[0] as string)?.chassisRef).toBe('magpie')
   })
 
-  test('a kept draft is offered on the wizard: Continue your draft, or Discard (which clears it, r6 F6)', async () => {
+  test('a kept draft is one quiet line on the wizard; Start over asks, then clears it', async () => {
     draftStorage().setItem(wizardDraftKey('mech'), JSON.stringify({ name: 'Half built' }))
     render(
       <NewEntityScreen
@@ -508,33 +508,17 @@ describe('BlankCreateDialog — blank pilot create', () => {
         onCreated={noop}
       />
     )
-    expect(screen.getByRole('button', { name: 'Continue your draft' })).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(screen.getByRole('status').textContent).toBe('Draft restored.')
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     // It asks first, as Cancel does.
     const ask = within(screen.getByRole('alertdialog', { name: 'Discard this draft?' }))
     expect(draftStorage().getItem(wizardDraftKey('mech'))).not.toBeNull()
     await act(async () => {
-      fireEvent.click(ask.getByRole('button', { name: 'Discard' }))
+      fireEvent.click(ask.getByRole('button', { name: 'Start over' }))
     })
     expect(draftStorage().getItem(wizardDraftKey('mech'))).toBeNull()
-    // The wizard starts again, with no draft to offer.
-    expect(screen.queryByRole('button', { name: 'Continue your draft' })).toBeNull()
-  })
-
-  test('Continue your draft keeps it and puts the offer away', () => {
-    draftStorage().setItem(wizardDraftKey('pilot'), JSON.stringify({ name: 'Half built' }))
-    render(
-      <NewEntityScreen
-        kind="pilot"
-        mode={undefined}
-        wizard={<WizStartLines active={0} redesign={false} />}
-        onModeChange={noop}
-        onCreated={noop}
-      />
-    )
-    fireEvent.click(screen.getByRole('button', { name: 'Continue your draft' }))
-    expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull()
-    expect(draftStorage().getItem(wizardDraftKey('pilot'))).not.toBeNull()
+    // The wizard starts again, with no draft to speak of.
+    expect(screen.queryByText('Draft restored.')).toBeNull()
   })
 
   test('a book pattern above Tech 1 builds from its patterns, as printed, in one press (r4 E23)', async () => {

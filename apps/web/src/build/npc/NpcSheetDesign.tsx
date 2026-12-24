@@ -14,6 +14,7 @@
  */
 
 import type { Npc } from 'game-domain/schemas/npc'
+import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { SlabSection } from '../../components/index'
 import { npcCreationStepGate } from '../../lib/rules/creation'
@@ -22,6 +23,9 @@ import type { NpcFormState } from '../../lib/wizard/npcFormState'
 import { NPC_STEP_LABELS, npcFormFromNpc } from '../../lib/wizard/npcFormState'
 import { NpcActionsFields, NpcStatsFields } from './NpcDesignFields'
 import { saveNpcRedesign } from './redesign.model'
+
+/** Where "Add an action" lands: clear of the header that stays at the top. */
+const LANDING = { outline: 'none', scrollMarginTop: '8rem' } satisfies CSSProperties
 
 /** The form's stat block: what this panel edits and saves. */
 type StatBlock = Pick<
@@ -35,7 +39,14 @@ type StatBlock = Pick<
   | 'offeredTraits'
 >
 
-export function NpcSheetDesign({ npc }: { npc: Npc }) {
+export function NpcSheetDesign({
+  npc,
+  onLand
+}: {
+  npc: Npc
+  /** Opened to add an action: its actions come into view with the keyboard on them, and this hears it. */
+  onLand?: (() => void) | undefined
+}) {
   const [form, setForm] = useState<NpcFormState>(() => npcFormFromNpc(npc))
   // The NPC as it stands now: the sheet's own fields may have changed its name since.
   const latest = useRef(npc)
@@ -58,6 +69,14 @@ export function NpcSheetDesign({ npc }: { npc: Npc }) {
     setForm(next)
     if (now) commit.current()
   }
+
+  const actionsAt = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!onLand) return
+    actionsAt.current?.focus({ preventScroll: true })
+    actionsAt.current?.scrollIntoView({ block: 'start' })
+    onLand()
+  }, [onLand])
 
   // Leaving Edit, the sheet or the page saves what is still unsaved.
   useEffect(() => {
@@ -84,9 +103,11 @@ export function NpcSheetDesign({ npc }: { npc: Npc }) {
           onLeave={() => commit.current()}
         />
       </SlabSection>
-      <SlabSection fold="open" title={NPC_STEP_LABELS.actions}>
-        <NpcActionsFields form={form} onChange={update => change(update, true)} />
-      </SlabSection>
+      <div ref={actionsAt} tabIndex={-1} style={LANDING}>
+        <SlabSection fold="open" title={NPC_STEP_LABELS.actions}>
+          <NpcActionsFields form={form} onChange={update => change(update, true)} />
+        </SlabSection>
+      </div>
     </>
   )
 }

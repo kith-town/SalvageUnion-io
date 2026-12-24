@@ -8,6 +8,7 @@
 import { toast } from '../../components/index'
 import type { CargoTransferResult } from '../../lib/cargo/cargoTransfer'
 import { carrierCargoUsage } from '../../lib/cargo/cargoTransfer'
+import { hasFloatingUndo } from '../../lib/floatingUndo'
 import type { RuleBreak, RuleBreakStat } from '../../lib/rules/ruleBreaks'
 import { cargoRuleBreaks, ruleBreaksMade } from '../../lib/rules/ruleBreaks'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -38,13 +39,13 @@ export function ruleBreakLine(made: RuleBreak): string {
 const toastId = (unitId: string, stat: RuleBreakStat) => `rule-break:${unitId}:${stat}`
 
 /**
- * Say each break an edit made, on the document's one toaster; `besideActions`
- * where the edit has just posted its own Undo, which stays.
+ * Say each break an edit made, on the document's one toaster; `besideAll`
+ * where the edit has just posted its own line, which stays.
  */
 export function ruleBreakToast(
   unitId: string,
   made: readonly RuleBreak[],
-  options: { besideActions?: boolean } = {}
+  options: { besideAll?: boolean } = {}
 ) {
   for (const one of made)
     toast.warning(ruleBreakLine(one), { id: toastId(unitId, one.stat), ...options })
@@ -55,13 +56,13 @@ const buildToastId = (unitId: string) => `rule-break:${unitId}:build`
 /**
  * A build edit that saved against the book's advice (an ability out of its
  * tree's order, one added with too few Training Points): one line says what
- * it breaks, and Undo takes the edit back (r3 B5). It stays as a removal's
- * Undo does (chrome K5), and leaves with its sheet.
+ * it breaks, and Undo takes the edit back (r3 B5), its own where the sheet has
+ * no floating one. It stays as a removal's line does, and leaves with its sheet.
  */
 export function buildBreakToast(unitId: string, broken: readonly string[], undo: () => void) {
   toast.warning(buildSheetCopy('savedBreaking', { rules: broken.join(' ') }), {
     id: buildToastId(unitId),
-    action: { label: componentsCopy('undo'), onClick: undo }
+    ...(hasFloatingUndo() ? {} : { action: { label: componentsCopy('undo'), onClick: undo } })
   })
 }
 

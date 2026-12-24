@@ -143,3 +143,10 @@ test('a message alone does not replace a real session, and is listed in one', ()
   expect(record?.lines.map(l => l.ts)).toEqual([3, 2])
   expect(lastSession([e(1, { kind: 'alert' })])).toBeNull()
 })
+
+// E1: raising the stop sign is never written down as a night of play.
+test('a stop sign is not play, alone or after it', () => {
+  expect(lastSession([e(1, { kind: 'stop' }), e(2, { kind: 'stop' })])).toBeNull()
+  const record = lastSession([e(1, { kind: 'roll' }), e(3), e(8, { kind: 'stop' })])
+  expect(record).toMatchObject({ startedAt: 1, endedAt: 3, rolls: 1, changes: 1 })
+})

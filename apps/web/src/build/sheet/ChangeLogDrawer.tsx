@@ -101,9 +101,6 @@ const BEFORE = { ...MUTED, textDecorationLine: 'line-through' } satisfies CSSPro
 
 const AFTER = { fontWeight: tokens.weight.medium, color: tokens.themed.ink } satisfies CSSProperties
 
-/** The drawer body's fill; its padding steps up at `sm` (`.su-sheet-changelog-body`). */
-const BODY = { backgroundColor: tokens.themed.surface } satisfies CSSProperties
-
 /** The log's two runs ("Just now", then what the dialog opened with), and each run. */
 const RUNS = { display: 'grid', gap: tokens.space[16] } satisfies CSSProperties
 const RUN = { display: 'grid', gap: tokens.space[8] } satisfies CSSProperties
@@ -240,7 +237,7 @@ function ChangeLogBody({ entityType, entityId, onRestore, defaults }: ChangeLogP
   // Whether the entries MOUNT: they read the unit's room, so they render only on a live connection, as the Share dialog's
   // live panel does.
   return (
-    <div className="su-sheet-changelog-body" style={BODY}>
+    <div>
       {status === 'live' ? (
         <ChangeLogEntries
           entityType={entityType}
@@ -279,7 +276,7 @@ export function ChangeLogDrawer({
       onOpenChange={onOpenChange}
       title={buildSheetCopy('changeLog')}
       subtitle={entityName}
-      tone="danger"
+      tone={entityType}
       width="default"
       description={buildSheetCopy('changeHistoryFor', { entityName })}
     >

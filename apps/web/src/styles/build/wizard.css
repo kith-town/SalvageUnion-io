@@ -601,8 +601,39 @@
   }
 }
 
-/* CrawlerCrewStep: an open crew row's fields, as many across as fit, the
-   last row filling the line. */
+/* CrawlerCrewStep: the table is its frame's width whatever is typed in it, a
+   long name breaking under its post. */
+.su-wiz-crew .su-ledger__table {
+  table-layout: fixed;
+}
+.su-wiz-crew .su-ledger__table [data-kind='figure'] {
+  width: 3rem;
+}
+.su-wiz-crew .su-ledger__table [data-kind='text'] {
+  width: 34%;
+}
+@media (width >= 40rem) {
+  .su-wiz-crew .su-ledger__table [data-kind='trailing'] {
+    width: 4.5rem;
+  }
+}
+.su-wiz-crew .su-ledger__table tbody th {
+  white-space: normal;
+}
+.su-wiz-crew .su-ledger__table tbody [data-kind='text'] {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.su-wiz-crew__name {
+  display: block;
+  color: var(--color-wk-muted);
+}
+.su-ledger__table tr[data-picked] .su-wiz-crew__name {
+  color: inherit;
+}
+
+/* An open crew row's fields, as many across as fit, the last row filling
+   the line. */
 .su-wiz-crew-fields {
   display: flex;
   flex-wrap: wrap;

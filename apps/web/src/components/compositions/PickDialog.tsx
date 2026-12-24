@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { space, themed } from '../../design/tokens'
+import { space } from '../../design/tokens'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Button } from '../atoms/Button'
 import { FieldError } from '../atoms/FieldError'
@@ -73,11 +73,9 @@ type PickDialogProps = {
 }
 
 const BODY = {
-  backgroundColor: themed.surface,
   display: 'flex',
   flexDirection: 'column',
-  gap: space[16],
-  padding: space[20]
+  gap: space[16]
 } satisfies CSSProperties
 
 /** The groups, one radio group: 16px between them. */

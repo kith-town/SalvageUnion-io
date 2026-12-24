@@ -54,15 +54,15 @@ export function gameOfPage(
   return games.find(game => onGamePages(pathname, game.root, game.pilotRoots))?.id ?? null
 }
 
-/** One notice on the strip: the Stop Sign leads, then who runs the table, then the rest newest first. */
+/** One notice on the strip: who runs the table leads, then the rest newest first. */
 export type StackedNotice = {
   key: string
-  rank: 'stop' | 'role' | 'news'
+  rank: 'role' | 'news'
   /** When it became news: the newest leads. */
   ts: number
 }
 
-const FIRST: Record<StackedNotice['rank'], number> = { stop: 0, role: 1, news: 2 }
+const FIRST: Record<StackedNotice['rank'], number> = { role: 0, news: 1 }
 
 /** The one notice the strip shows, and what waits behind it; `top` is null with none. */
 export function shownNotices<N extends StackedNotice>(

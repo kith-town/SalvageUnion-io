@@ -1,5 +1,5 @@
 /**
- * undoToast — an edit that takes something off a sheet (a removed System, a
+ * undoToast: an edit that takes something off a sheet (a removed System, a
  * swapped chassis) lands at once, as every Free Edit write does, and says so
  * in a toast whose Undo puts it back: a mis-press costs one press, as Play's
  * spends do.
@@ -15,6 +15,9 @@
  * took off, on the sheet as it is now (`takeBack`), so it is safe after later
  * edits and each removal keeps its own line (`stack`), the newest three (K5).
  *
+ * Where the sheet's floating Undo is on show (`lib/floatingUndo`) the line only
+ * says what changed: that is the one Undo. An undo's Redo keeps its button.
+ *
  * Given what the edit wrote (`wrote`), Undo steps that change back through the
  * open sheet's history (r8 E1, `lib/sheetHistory`), as the ⋯ menu's Undo does,
  * and runs `undo` only where the history cannot place it.
@@ -22,6 +25,7 @@
 
 import { MOST_ACTION_TOASTS, toast } from '../../components/index'
 import { dismissChangeUndo } from '../../lib/changeUndoToast'
+import { hasFloatingUndo } from '../../lib/floatingUndo'
 import { stepBackOr } from '../../lib/sheetHistory'
 import { componentsCopy } from '../../messages/components'
 import { onUnitWrite } from '../../replica/unitWatch'
@@ -65,7 +69,7 @@ export function undoToast(
   sheetId: string,
   {
     stack = false,
-    label = componentsCopy('undo'),
+    label,
     wrote,
     landed,
     also
@@ -83,34 +87,33 @@ export function undoToast(
   const step = wrote ? () => stepBackOr(sheetId, marks, undo) : undo
   // The history holds no such change until it lands: asked before, it could take back an older one.
   const back = landed ? () => void landed.then(did => did && step()) : step
+  // A floating Undo is the sheet's one: the line keeps only what that cannot do.
+  const undoes = label !== undefined || !hasFloatingUndo()
   if (stack) {
     serial += 1
     const lineId = `${toastId(sheetId)}:${serial}`
     const lines = [...(stacked.get(sheetId) ?? []), lineId]
     for (const old of lines.splice(0, Math.max(0, lines.length - STACK))) toast.dismiss(old)
     stacked.set(sheetId, lines)
+    const answer = (says: string, does: () => void) => ({
+      label: says,
+      onClick: () => {
+        unstack(sheetId, lineId)
+        toast.dismiss(lineId)
+        does()
+      }
+    })
+    const second = also && answer(also.label, also.onClick)
     toast(message, {
       id: lineId,
-      action: {
-        label,
-        onClick: () => {
-          unstack(sheetId, lineId)
-          toast.dismiss(lineId)
-          back()
-        }
-      },
-      ...(also
+      ...(undoes
         ? {
-            cancel: {
-              label: also.label,
-              onClick: () => {
-                unstack(sheetId, lineId)
-                toast.dismiss(lineId)
-                also.onClick()
-              }
-            }
+            action: answer(label ?? componentsCopy('undo'), back),
+            ...(second ? { cancel: second } : {})
           }
-        : {}),
+        : second
+          ? { action: second }
+          : {}),
       onDismiss: () => unstack(sheetId, lineId)
     })
     return
@@ -122,13 +125,17 @@ export function undoToast(
   standing.add(sheetId)
   toast(message, {
     id: toastId(sheetId),
-    action: {
-      label,
-      onClick: () => {
-        standing.delete(sheetId)
-        back()
-      }
-    },
+    ...(undoes
+      ? {
+          action: {
+            label: label ?? componentsCopy('undo'),
+            onClick: () => {
+              standing.delete(sheetId)
+              back()
+            }
+          }
+        }
+      : {}),
     onDismiss: () => standing.delete(sheetId)
   })
 }

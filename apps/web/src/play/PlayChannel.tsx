@@ -61,6 +61,7 @@ export function PlayChannelDialog({
   const { copied, flash } = useCopied()
   return (
     <ModalShell
+      tone="campaign"
       open={open}
       onOpenChange={next => {
         if (!next) onClose()

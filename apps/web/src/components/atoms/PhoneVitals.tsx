@@ -34,7 +34,7 @@ import { StatMeaningContext } from './statMeaning'
 import type { PhoneVital } from './vitalControl'
 import { meterColumns, useVitalControl } from './vitalControl'
 
-export type { PhoneVital } from './vitalControl'
+export type { PhoneVital, VitalLimit } from './vitalControl'
 
 type PhoneVitalsProps = {
   /** Names the block: "Mazona vitals". */
@@ -124,7 +124,7 @@ function Row({ vital }: { vital: PhoneVital }) {
         {/* A live counter is typed as well as stepped (r6 E18). */}
         <b>
           {onChange && max === undefined ? (
-            <NumeralField label={name} value={shown} onSet={onChange} />
+            <NumeralField label={name} value={shown} onSet={control.set} />
           ) : (
             shown
           )}

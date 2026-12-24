@@ -4,8 +4,9 @@
  * and stands only while there is one; Roll opens the three steps.
  */
 
-import { useCallback, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { Button } from '../../components/index'
+import { holdFloatingUndo } from '../../lib/floatingUndo'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { Afloat } from '../../shell/Afloat'
 import type { useSheetUndo } from './sheetUndo.model'
@@ -17,6 +18,9 @@ export type SheetFloatsProps = {
 
 export function SheetFloats({ undo, onRoll }: SheetFloatsProps & { onRoll: () => void }) {
   const roll = useRef<HTMLButtonElement>(null)
+  // The one Undo on the sheet: a change's own line says only what changed.
+  const offered = undo !== null
+  useEffect(() => (offered ? holdFloatingUndo() : undefined), [offered])
   // Pressed for the last change, Undo leaves with the focus: Roll beside it takes it.
   const handOver = useCallback((button: HTMLButtonElement | null) => {
     if (button === null) return undefined

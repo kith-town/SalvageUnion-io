@@ -1,4 +1,5 @@
 import { NUMERIC_TECH_LEVELS } from 'salvageunion-reference/rules'
+
 /**
  * CrawlerLiveSheet — the crawler branch of the live sheet (`Sheet`
  * dispatches to it).
@@ -26,6 +27,7 @@ import { bayGate, upkeepOwed } from '../../lib/rules/crawlerEconomy'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_OVERRIDE } from '../../replica/provenance'
+import { useDueRolls } from '../roll/rollContext.model'
 import { assignedRail } from './assignedRail'
 import { crawlerStamp } from './bandStamps.model'
 import { ChangeType } from './ChangeType'
@@ -147,6 +149,7 @@ export function CrawlerLiveSheet({
   // The crawler's numbers as rows (R11): the dashboard's masthead draws them.
   // The Upkeep owed, after the type's own reduction, with its working (r4 A8).
   const upkeep = upkeepOwed(tl, crawler.type)
+  const { atZero } = useDueRolls()
   const vitalRows: PhoneVital[] = [
     {
       key: 'sp',
@@ -154,6 +157,7 @@ export function CrawlerLiveSheet({
       name: SHEET_VITALS.sp.label,
       value: sp,
       max: maxSP,
+      limit: { at: 'floor', word: buildSheetCopy('down'), ...(atZero ? { act: atZero } : {}) },
       ...(onSp ? { onChange: onSp } : {}),
       ...(!readOnly && editable
         ? {

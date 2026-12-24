@@ -193,6 +193,7 @@ describe('useWizardFlow — signed out', () => {
   }
 
   test('leaving with a build in progress says the draft is kept (r2 D1)', async () => {
+    window.location.href = 'http://localhost/campaigns/'
     const said = spyOn(toast, 'info').mockImplementation(() => 'id')
     try {
       draftStorage().setItem(
@@ -207,6 +208,26 @@ describe('useWizardFlow — signed out', () => {
         'Your Mule mech draft is kept in this browser. Resume it from the Builder.'
       )
     } finally {
+      said.mockRestore()
+    }
+  })
+
+  test('landing on the Builder, which lists the draft, says nothing', async () => {
+    window.location.href = 'http://localhost/build/mechs/new'
+    const said = spyOn(toast, 'info').mockImplementation(() => 'id')
+    const from = window.location.href
+    try {
+      draftStorage().setItem(
+        wizardDraftKey('mech'),
+        JSON.stringify({ ...EMPTY_MECH_FORM_STATE, chassisName: 'mule' })
+      )
+      const { unmount } = leavable(true)
+      window.history.replaceState(null, '', '/build/')
+      unmount()
+      await Promise.resolve()
+      expect(said).not.toHaveBeenCalled()
+    } finally {
+      window.history.replaceState(null, '', from)
       said.mockRestore()
     }
   })

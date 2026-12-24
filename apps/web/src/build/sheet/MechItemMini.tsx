@@ -42,11 +42,9 @@ const BODY_SM = {
 } satisfies CSSProperties
 
 const CONFIRM = {
-  backgroundColor: tokens.themed.surface,
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
-  padding: tokens.space[20]
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 type MechItemMiniProps = {
@@ -186,6 +184,7 @@ export function RepairControl({
   // Repair confirm — a modal (design: no inline confirm cluster / footer).
   const repairModal = confirmingRepair ? (
     <ModalShell
+      tone="mech"
       open={confirmingRepair}
       onOpenChange={next => {
         if (!next) setConfirmingRepair(false)

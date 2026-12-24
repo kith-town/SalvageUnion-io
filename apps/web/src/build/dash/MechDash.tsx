@@ -43,7 +43,7 @@ import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
-import { useRollShortcut } from '../roll/rollContext.model'
+import { useDueRolls, useRollShortcut } from '../roll/rollContext.model'
 import { CargoCatTag } from '../sheet/CargoCatTag'
 import { CargoLotControls } from '../sheet/CargoLotItem'
 import { ChassisModderControl } from '../sheet/chassisControls'
@@ -109,7 +109,14 @@ export function MechDash({
 }: MechDashProps) {
   const tab = useSheetTab()
   const { capacity, cargo } = model
-  const vitals = mechVitalRows({ mech, model, actions, writes: live || edit, edit })
+  const vitals = mechVitalRows({
+    mech,
+    model,
+    actions,
+    writes: live || edit,
+    edit,
+    ...useDueRolls()
+  })
   // An item's EP is spent from its row (r5 C9), in a write that names it, with
   // the vitals' one Undo a change (K5); with too little EP left it spends none.
   const spendEP =

@@ -2,6 +2,7 @@
 
 import { describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { hasFloatingUndo } from '../../../lib/floatingUndo'
 import { SheetFloats } from '../SheetFloats'
 
 const undo = (standing: boolean, next?: string) => ({
@@ -28,6 +29,15 @@ describe('SheetFloats', () => {
     expect(button('Undo')?.getAttribute('title')).toBe('Undo: HP 10 to 9')
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }))
     expect(one.undoLast).toHaveBeenCalledTimes(1)
+  })
+
+  test('a change’s own line leaves Undo to it, only where there is one', () => {
+    const { rerender, unmount } = render(<SheetFloats undo={null} onRoll={() => {}} />)
+    expect(hasFloatingUndo()).toBe(false)
+    rerender(<SheetFloats undo={undo(false)} onRoll={() => {}} />)
+    expect(hasFloatingUndo()).toBe(true)
+    unmount()
+    expect(hasFloatingUndo()).toBe(false)
   })
 
   test('Undo hands the focus to Roll as it leaves with it', () => {

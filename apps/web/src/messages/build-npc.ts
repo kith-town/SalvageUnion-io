@@ -112,6 +112,8 @@ export const npcCopy = messages({
   at0HpNothingIs: 'At 0 HP. Nothing is removed: heal them on the HP track.',
   npcSheet: '{name} NPC sheet',
   actions: 'Actions',
+  noActionsYet: 'No actions yet.',
+  addAnAction: '+ Add an action',
   introTemplate:
     'Start from anything in the reference’s NPCs & Creatures (an NPC, a Squad, a Creature, a Vehicle, a Drone, a Meld, a Bio-Titan): it fills the stats, actions and traits, and you change what you like. Or start blank.',
   introStats: 'Hit Points, whether they are HP or SP, and what the NPC is worth as bio-salvage.',

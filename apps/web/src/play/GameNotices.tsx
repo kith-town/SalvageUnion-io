@@ -1,9 +1,9 @@
 /**
  * GameNotices — one Game's notices for the strip every app screen shows
- * (`TableNotices`): the Stop Sign, which also renames the tab, "You now
+ * (`TableNotices`): "You now
  * mediate" after a hand over, and the proposals waiting for the viewer, with
  * the way to the Game's page, where they are answered. A change someone else made to the viewer's own
- * unit is a toast (`useTableToasts`), and so is losing the Mediator's role
+ * unit is a toast (`useTableToasts`), a raised Stop Sign a band (`StopBand`), and so is losing the Mediator's role
  * (r3 A4).
  */
 
@@ -11,14 +11,11 @@ import { gamePath } from 'game-domain/entityKinds'
 import { useEffect, useRef, useState } from 'react'
 import { Button, toast } from '../components/index'
 import { playCopy } from '../messages/play'
-import { playSafetyCopy } from '../messages/play-safety'
 import { useTableRead } from '../replica/useTable'
 import { proposalChange } from './proposalAnswer.model'
-import { StopSignActions } from './StopSign'
 import type { Notice } from './TableNoticeStack'
-import { lostRole, pausedTitle, pinnedRole, resumedTitle } from './tableNotices.model'
+import { lostRole, pinnedRole } from './tableNotices.model'
 import { rememberRole, seenRoles } from './tableNoticesDom.model'
-import { useStopSign } from './useStopSign'
 import { useTableToasts } from './useTableToasts'
 
 /** One Game's notices, as its own reads make them, reported up to `TableNotices`. */
@@ -39,7 +36,6 @@ export function GameNotices({
   /** Hand the strip this Game's notices (`TableNotices`). */
   report: (gameId: string, notices: readonly Notice[]) => void
 }) {
-  const sign = useStopSign(gameId)
   const events = useTableRead('changeLog.events', { gameId })
   const pending = useTableRead('ops.pending', { gameId }) ?? []
   const [, redraw] = useState(0)
@@ -54,27 +50,6 @@ export function GameNotices({
     toast(playCopy('youNoLongerMediate'), { id: `table-role-${gameId}`, description: gameName })
   }, [mediator, gameId, gameName])
 
-  // The Stop Sign names the tab, whatever screen set its title.
-  const paused = sign?.shown === true
-  useEffect(() => {
-    if (!paused) return
-    const prefix = playCopy('pausedTitlePrefix')
-    const wear = () => {
-      const next = pausedTitle(document.title, prefix)
-      if (next !== document.title) document.title = next
-    }
-    wear()
-    const title = document.querySelector('title')
-    const watch = typeof MutationObserver === 'undefined' ? null : new MutationObserver(wear)
-    if (title !== null)
-      watch?.observe(title, { childList: true, characterData: true, subtree: true })
-    watch?.observe(document.head, { childList: true })
-    return () => {
-      watch?.disconnect()
-      document.title = resumedTitle(document.title, prefix)
-    }
-  }, [paused])
-
   // A hand over made the viewer the Mediator: pinned while they still are.
   const role = mediator
     ? pinnedRole(events ?? [], new Set(seenRoles()), viewerId, Date.now())
@@ -88,22 +63,6 @@ export function GameNotices({
   )
 
   const notices: Notice[] = []
-  // The Stop Sign leads the strip (r6 A1): the table's state, never folded.
-  if (sign !== null && paused) {
-    notices.push({
-      key: `stop:${gameId}`,
-      kind: 'stop',
-      rank: 'stop',
-      ts: 0,
-      title: playCopy('pausedIn', { game: gameName }),
-      body: [
-        playSafetyCopy(sign.mine ? 'pausedYours' : 'pausedBody'),
-        ...(sign.missed ? [playSafetyCopy('notInDiscord')] : [])
-      ].join(' '),
-      actions: <StopSignActions sign={sign} />,
-      sig: `stop:${gameId}:${sign.by}:${sign.mine}:${sign.missed}:${sign.mayLift}:${sign.canWrite}:${sign.pending}`
-    })
-  }
   if (role !== null) {
     notices.push({
       key: `role:${role._id}`,

@@ -19,10 +19,8 @@ import { unitName } from './keptHere.model'
 import { refusedLines, refusedPatch } from './refusedEdits.model'
 
 const BODY = {
-  backgroundColor: tokens.themed.surface,
   display: 'grid',
-  gap: tokens.space[16],
-  padding: tokens.space[20]
+  gap: tokens.space[16]
 } satisfies CSSProperties
 
 const EDIT = { display: 'grid', gap: tokens.space[8] } satisfies CSSProperties

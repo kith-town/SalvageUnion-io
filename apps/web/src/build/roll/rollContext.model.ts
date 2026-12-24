@@ -8,6 +8,7 @@
 import type { ReactNode } from 'react'
 import { createContext, createElement, useContext } from 'react'
 import type { PlayAction } from '../../lib/rules/actionList'
+import { buildRollCopy } from '../../messages/build-roll'
 import { RollAct } from './RollAct'
 import { attacks } from './sheetRoll.model'
 
@@ -18,6 +19,10 @@ export type SheetRollHost = {
   start: (actions: readonly PlayAction[]) => void
   /** Roll a table that costs nothing (a bay's). */
   startTable: (table: string) => void
+  /** The table the unit rolls on at 0 HP or SP. */
+  atZero: string
+  /** Roll a Mech's Heat Check; null on any other unit. */
+  startHeatCheck: (() => void) | null
   /** The tables its steps get to. */
   tables: ReadonlySet<string>
 }
@@ -65,6 +70,30 @@ export function useRollShortcut(): RollShortcut {
       attack: actions.some(attacks),
       onRoll: () => host.start(actions)
     })
+  }
+}
+
+/** A roll that is due, as a vital's row offers it: its words and its press. */
+export type DueRoll = { label: string; onPress: () => void }
+
+/** The rolls a unit's vitals call for at their ends; none on a sheet that rolls nothing. */
+export function useDueRolls(): { atZero?: DueRoll; atFullHeat?: DueRoll } {
+  const host = useContext(SheetRollContext)
+  if (!host) return {}
+  const { atZero, startTable, startHeatCheck } = host
+  return {
+    atZero: {
+      label: buildRollCopy('rollOnHit', { table: atZero }),
+      onPress: () => startTable(atZero)
+    },
+    ...(startHeatCheck
+      ? {
+          atFullHeat: {
+            label: buildRollCopy('rollOnHit', { table: buildRollCopy('heatCheck') }),
+            onPress: startHeatCheck
+          }
+        }
+      : {})
   }
 }
 

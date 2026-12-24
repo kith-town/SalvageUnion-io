@@ -16,8 +16,7 @@ const BODY = {
   alignItems: 'flex-start',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
-  padding: tokens.space[16]
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 export function UnloadDialog({
@@ -34,6 +33,7 @@ export function UnloadDialog({
   const [count, setCount] = useState(1)
   return (
     <ModalShell
+      tone="mech"
       open
       onOpenChange={next => {
         if (!next) onClose()

@@ -21,7 +21,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    2. **Live Sheet — the pencil** — `free`; a side half in the unit's colour holds who it is and what is marked, the page beside it what it does, rules printed. Read is typeset (empties omitted unless fillable) and steps session state (vitals, Uses, condition). Edit holds build state: dashed fields, counts and overrides, dashed-ringed and logged; rules show, never gate. The side half is a `Strip`, the same on every tab. On a phone it stands over the tabs.
    3. **Play — the instrument panel** — its lists are Minis; the only transactional surface: bookkeeping `auto`, destruction `confirm`; each mutation logs a Change Log row, each roll a Game log row.
       Its ground wears the phase's band (`PHASE_TONE`). On a phone: tabs under pinned vitals (ADR-051 §10).
-   4. **Use opens the action** — in Play an on-hand action's Mini carries a rust Use after its cost, which resolves it in place (ADR-051 §6). A sheet lists no actions but in its Roll (R8).
+   4. **Use opens the action** — a sheet row's Use opens the sheet's Roll on that action, which pays its cost and resolves it (ADR-051 §6). A sheet lists no actions but in its Roll (R8).
    5. **Compact — one entity, one click** — `<Entity size="compact">`, a level-1 list item ([E6](entity-display-language.md)): one-row head, chip group (E17); nothing edits or expands in place but a read-only prep card.
    6. **Peek — the glance** — a Compact contentful (`PeekCard`) on a lifted plate, opened from a `data-peek` Mention or Tag by one `PeekHost` per app; terminal (E16).
    7. **Page — the entity's own route** — the Description first, plain; a chassis's stats as tiles, every other's on the band (E20); then rules, the art, tiles and what follows it on the side half (EDL Forms 5).
@@ -76,7 +76,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    4. **Well** — labelled value: `Stat`, label first (steppers when edited). 5. **Gauge** — segmented current/max: `VitalGauge`. 6. **Btn** — the only mutator: `Button`.
    7. **Slab** — solid section stamp + leader rule, every section head. 8. **RollTable** — banded d20 map: `RollTableInstrument`. 9. **Condition** — tri-state glyph: `StatusBadge`.
    10. **SlotGrid** — dashed addressable cargo cells. 11. **Icons** — `currentColor` `lucide-react` and local glyphs at the line's Size, stroke 2 (K11). 12. **Ledger** — a list's one table: `Ledger` ([ledger.md](ledger.md)). The technique: StampSeam (§7.2), `STAMP_SEAM`.
-   - **Actions nest** — no tray: an action is a contentful Mini (N3) showing its effect alone, under an Actions Slab on a Page, one masonry in Play, never on a sheet (R65).
+   - **Actions nest** — no tray: an action is a contentful Mini (N3) showing its effect alone, under an Actions Slab on a Page, never on a sheet (R65).
    - **Nesting** — children stack in the parent's frame under their own titles, one tone each (E6); a child hides prose its parent shows.
    - **No titled box inside an entity** (N5) — a non-entity block in an entity is a Slab if a section (When Damaged), an unlabelled Callout if a note; an SRD Page's level-1 block may stay a TitledBox.
    - **A container of entities is untitled** (N6) — a wizard step is its title and content; a dialog's head is its chrome (level 0).

@@ -122,7 +122,7 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
     )
   }
   return (
-    <div className="su-wiz-stack su-wiz-stack--12">
+    <div className="su-wiz-stack su-wiz-stack--12 su-wiz-crew">
       <p style={LEDE}>{crawlerCopy('eachCrewedBayIsRun')}</p>
       <PickList
         title={crawlerCopy('crew')}
@@ -140,14 +140,25 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
   )
 }
 
-/** A crew line's columns: who leads the Bay, their HP, the name given so far. */
+/** A crew line's columns: who leads the Bay, by the name given so far, and their HP. */
 const CREW_COLUMNS = (crew: Record<string, CrewNpcForm>): readonly PickColumn<NpcSource>[] => [
   {
     key: 'lead',
     label: crawlerCopy('lead'),
     kind: 'text',
     phone: true,
-    value: source => source.npc.position ?? ''
+    // The name stands under the post: a column of its own came as the first letter was typed.
+    value: source => {
+      const name = crew[source.ref]?.name
+      return name ? (
+        <>
+          {source.npc.position}
+          <span className="su-wiz-crew__name">{name}</span>
+        </>
+      ) : (
+        (source.npc.position ?? '')
+      )
+    }
   },
   {
     key: 'hp',
@@ -155,11 +166,5 @@ const CREW_COLUMNS = (crew: Record<string, CrewNpcForm>): readonly PickColumn<Np
     title: crawlerCopy('hitPoints'),
     phone: true,
     value: source => (source.npc.hitPoints ? source.npc.hitPoints : '')
-  },
-  {
-    key: 'name',
-    label: crawlerCopy('name'),
-    kind: 'quiet',
-    value: source => crew[source.ref]?.name ?? ''
   }
 ]

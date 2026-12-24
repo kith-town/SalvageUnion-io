@@ -31,8 +31,9 @@ export type SiblingMismatch = {
 const CONTROL = [
   // A compact gauge's value is its head's read-out, pressable (`VitalGaugeValue`):
   // it heads the pips, and is no control on the steppers' line beside them.
-  // Nor is a max Edit writes: it is the figure's own words.
-  'button:not(.su-chip-link):not(.su-vital-gauge__value-button):not(.su-vital-max__button)',
+  // Nor is a max Edit writes: it is the figure's own words. Nor is an entity's
+  // name that opens it (`InlineRef`), as its anchor form is not one here either.
+  'button:not(.su-chip-link):not(.su-vital-gauge__value-button):not(.su-vital-max__button):not(.su-inline-ref)',
   'a.su-btn',
   // A multiline field's read state is prose as tall as it runs, as its
   // `Textarea` is: neither is a control on a line. Nor are words written where

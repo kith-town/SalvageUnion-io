@@ -42,6 +42,24 @@ export function invalidateActionMap(): void {
   _actionMap = null
 }
 
+/** The shared actions a pilot's item has, by the action they are. */
+const asEquipment = new WeakMap<RefMetaAction, RefMetaAction>()
+
+/**
+ * An action as its carrier takes it. The book prints a few actions once for a
+ * mech's System and a pilot's Equipment (the Riveting Gun's repairs, Core Book
+ * p.80): on the Equipment it is the Equipment's, so its cost reads in AP.
+ */
+function asCarried(action: RefMetaAction, carrier: object): RefMetaAction {
+  if (!('schemaName' in carrier) || carrier.schemaName !== 'equipment') return action
+  if (!['systems', 'modules', 'chassis'].includes(action.actionSource ?? '')) return action
+  const known = asEquipment.get(action)
+  if (known) return known
+  const its: RefMetaAction = { ...action, actionSource: 'equipment' }
+  asEquipment.set(action, its)
+  return its
+}
+
 /**
  * Extract actions from an entity
  * Resolves action names to full action objects from actions schema
@@ -82,7 +100,7 @@ function extractActionsFromCarrier(
     }
     const action = actionMap.get(actionName)
     if (action) {
-      resolved.push(action)
+      resolved.push(asCarried(action, entity))
     } else {
       console.warn(`Action "${actionName}" not found in actions schema`)
     }

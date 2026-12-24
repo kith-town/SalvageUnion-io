@@ -169,6 +169,17 @@
   background-color: color-mix(in srgb, var(--color-tone-ink) 85%, transparent);
 }
 
+/* The one margin round a dialog's body: no dialog pads itself. */
+.su-modal-body {
+  padding: var(--space-16);
+  background-color: var(--color-surface);
+}
+@media (width >= 40rem) {
+  .su-modal-body {
+    padding: var(--space-20);
+  }
+}
+
 /* A Base UI Drawer's panel slides in from the edge it is swiped away to
    (`data-swipe-direction`), and follows the finger while it is being swiped.
    A transition, not a keyframe: Base UI unmounts the panel when it ends, and

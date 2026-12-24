@@ -463,3 +463,16 @@ st-state.su-state::part(actions) {
     color: var(--color-ink);
   }
 }
+
+/* A raised Stop Sign's band, under the header of every page (`StopBand`). It
+   stays in sight as the page scrolls, over a list's own sticky head; on the
+   Reference its island is no box of its own, or it would stick to nothing. */
+.su-stop-band {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--z-sticky) + 1);
+}
+
+[data-island='StopBandIsland'] {
+  display: contents;
+}

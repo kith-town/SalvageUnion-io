@@ -299,6 +299,7 @@
   --st-brand: var(--color-rust);
   --st-on-brand: var(--color-paper);
   --st-accent: var(--color-rust-ink);
+  --st-danger: rgb(156, 31, 31); /* #9c1f1f */
   --st-danger-ink: var(--color-bad-ink);
   --st-success: var(--color-status-ok);
   --st-warning: var(--color-status-warn);
@@ -559,6 +560,18 @@
   --ground: oklch(from var(--tone) 0.955 0.03 h);
   --tone-band: var(--color-crawler-band);
   --on-tone-band: var(--color-paper);
+}
+
+/* A number at its end (0 HP, full Heat): the red of what cannot wait, its words
+   in the light print, in both looks; the roll that is due there, cream on it. */
+.su-strip__vitals .su-strip__cell[data-limit] {
+  --color-ink: var(--color-paper);
+  --color-ink-10: var(--color-paper-30);
+  --color-ink-30: var(--color-paper-70);
+  --color-ink-40: var(--color-paper-70);
+  --color-ink-75: var(--color-paper-85);
+  --color-wk-bg: var(--st-danger);
+  --tone: var(--color-paper);
 }
 
 /* The NPC designer's wizard (WizShell, hard rule R16) and a built NPC's

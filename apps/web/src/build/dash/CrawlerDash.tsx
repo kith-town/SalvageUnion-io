@@ -62,7 +62,6 @@ import { BayCraft } from './BayCraft'
 import { BayControls, BayDetail } from './BayRow'
 import { LeadCell } from './bayLead'
 import { leadOf } from './bayLead.model'
-import { CrawlerAtZero } from './CrawlerAtZero'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { itemFact } from './itemFact.model'
 import { RowRules } from './RowRules'
@@ -428,7 +427,6 @@ export function CrawlerDash({
         }
         aside={abilities.length > 0 ? aside : undefined}
       />
-      <CrawlerAtZero crawler={crawler} />
       {(tab === 'sheet' || whole) && (
         <Dash side={printing}>
           <DashColumn label={buildSheetCopy('bays')}>
