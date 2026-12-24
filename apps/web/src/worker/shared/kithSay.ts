@@ -22,7 +22,7 @@ export const isRefused = (error: unknown): boolean =>
 const RETRY_MS = 2_000
 
 /** A Game's Mediator now: `who` while they still run it, else whoever does. */
-export async function mediatorNow(db: SharedDb, gameId: string, who: Named): Promise<Named | null> {
+async function mediatorNow(db: SharedDb, gameId: string, who: Named): Promise<Named | null> {
   const row = await db
     .prepare(
       `select discord_id from memberships where game_id = ?1 and mediator = 1
@@ -40,7 +40,7 @@ export async function mediatorNow(db: SharedDb, gameId: string, who: Named): Pro
  * nothing to change, since a page's `gm` is true of everybody who manages the circle. Without a
  * `campaignId`, of the campaign Kith made for the Game that is still to be linked to it.
  */
-export async function runsThere(
+async function runsThere(
   kith: KithBinding,
   name: string,
   about: { siteCampaignId: string; campaignId?: string }
@@ -121,65 +121,4 @@ export async function sayNow(
       await new Promise(resolve => setTimeout(resolve, RETRY_MS))
     }
   }
-}
-
-/**
- * A Game renamed while Kith has no campaign for it: whoever links the two says `name`. Answers
- * how to take that back.
- */
-export async function oweName(
-  db: SharedDb,
-  gameId: string,
-  name: string
-): Promise<() => Promise<void>> {
-  const before = await nameOwed(db, gameId)
-  await db
-    .prepare(
-      `insert into kith_names_owed (game_id, name) values (?1, ?2)
-       on conflict (game_id) do update set name = excluded.name`
-    )
-    .bind(gameId, name)
-    .run()
-  return async () => {
-    if (before === null) return nameSettled(db, gameId, name)
-    await db
-      .prepare('update kith_names_owed set name = ?3 where game_id = ?1 and name = ?2')
-      .bind(gameId, name, before)
-      .run()
-  }
-}
-
-/** The name Kith is owed for a Game; null when it is owed none. */
-export async function nameOwed(db: SharedDb, gameId: string): Promise<string | null> {
-  const row = await db
-    .prepare('select name from kith_names_owed where game_id = ?1')
-    .bind(gameId)
-    .first<{ name: string }>()
-  return row?.name ?? null
-}
-
-/** `name` said, or Kith's own taken instead. Another, given since, is owed still. */
-export async function nameSettled(
-  db: SharedDb,
-  gameId: string,
-  name: string | null
-): Promise<void> {
-  if (name === null) return
-  await db
-    .prepare('delete from kith_names_owed where game_id = ?1 and name = ?2')
-    .bind(gameId, name)
-    .run()
-}
-
-/** Says a name owed. False when none is, or Kith had nothing to take it: Kith's own stands. */
-export async function sayNameOwed(
-  deps: { db: SharedDb; kith?: KithBinding | undefined },
-  who: Named,
-  about: { gameId: string; campaignId: string }
-): Promise<boolean> {
-  const name = await nameOwed(deps.db, about.gameId)
-  if (name === null) return false
-  const said = await sayNow(deps, who, { ...about, name })
-  await nameSettled(deps.db, about.gameId, name)
-  return said === 'changed'
 }

@@ -37,11 +37,10 @@ function define(): Promise<unknown> {
   return import('kithtown/kith/ui/campaign-card').catch(() => undefined)
 }
 
-/** Why the section has no campaign to show, in Kith.town's words where it gave some. */
+/** Why the section has no campaign to show. */
 function whyNot(side: Side, mediator: boolean): string {
   if (side.why === 'setup') return playKithCopy('notOnKithYet')
   if (side.why === 'away') return playKithCopy('kithAway')
-  if (side.says !== undefined) return `${side.says} ${playKithCopy('playsOn')}`
   return playKithCopy(mediator ? 'notShownMediator' : 'notShownPlayer')
 }
 

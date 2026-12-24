@@ -1,818 +1,426 @@
 import { describe, expect, test } from 'bun:test'
-import { fakeKith } from 'kithtown/client/testing'
-import type { GameRoomStub } from '../../roomStubs'
-import { gameCall } from '../gameCalls'
-import { setUpAfter } from '../kith'
-import { renamed } from '../kithChange'
-import { payHandBacks } from '../kithHandBack'
-import { seated } from '../kithSite'
-import { signedIn, testDb } from './d1'
+import { pilotFixture } from '../../../components/__tests__/fixtures'
+import type { Caller } from '../gameCalls'
+import { CHANGE_REFUSALS, letCampaignsGo, renamed } from '../kithChange'
+import { linkUp } from '../kithLink'
+import { GM, KIT, LOCAL, linked, person, RAE, who, world } from './kithed'
 
-/** A Campaign's name and GM, which Kith.town holds (kith.md §11): made-up people throughout. */
+/** Changing a Campaign, on Kith.town first where it is linked (kith.md §11): made-up people throughout. */
 
-const GM = '111111111111111111'
-const PLAYER = '222222222222222222'
-const OTHER = '333333333333333333'
-/** Signed in here some other way, so Kith.town has no name for them. */
-const LOCAL = 'a-local'
-const WHO = { discordId: GM, person: 'a-gm', accountId: 'a-gm' }
-
-function world({ linked = true }: { linked?: boolean } = {}) {
-  const db = testDb()
-  signedIn(
-    db,
-    { accountId: 'a-gm', discordId: GM, name: 'Gale' },
-    { accountId: 'a-player', discordId: PLAYER, name: 'Rosa' },
-    { accountId: 'a-other', discordId: OTHER, name: 'Sam' }
-  )
-  db.sqlite.exec(`
-    insert into games (game_id, name, mediated_by, updated_at) values ('g1', 'Rust', 'Gale', 1), ('g2', 'Other', 'Gale', 1);
-    insert into memberships (game_id, discord_id, mediator) values
-      ('g1', 'a-gm', 1), ('g1', 'a-player', 0), ('g2', 'a-gm', 1);
-  `)
-  if (linked)
-    db.sqlite.exec(
-      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g1', 'k1', 1)"
-    )
-  /** What happened, in order: Kith asked, then the room's own act. */
-  const log: unknown[] = []
-  /** `runs`: who may change the campaign there, which is asked with nothing to change. */
-  const kith = { outcome: 'changed', status: 200, runs: [GM] }
-  const members = [
-    { userId: 'a-gm', mediator: true },
-    { userId: 'a-player', mediator: false },
-    { userId: 'a-other', mediator: false },
-    { userId: LOCAL, mediator: false }
-  ]
-  const deps = {
-    db,
-    kith: {
-      fetch: async (request: Request) => {
-        // Read back after a rename: nothing to see.
-        if (request.method === 'GET') return Response.json({ code: 'not_found' }, { status: 404 })
-        log.push([
-          new URL(request.url).pathname,
-          request.headers.get('kith-viewer'),
-          await request.json()
-        ])
-        return Response.json({ outcome: kith.outcome }, { status: kith.status })
-      }
-    } as { fetch: (request: Request) => Promise<Response> },
-    game: (gameId: string) =>
-      ({
-        act: async (actor: string, name: string, args: unknown) => {
-          if (name === 'members')
-            return { ok: true, value: members.some(m => m.userId === actor) ? members : [] }
-          log.push([name, gameId, args])
-          const { name: named } = args as { name?: string }
-          if (name === 'setMediator')
-            db.sqlite
-              .query('update memberships set mediator = (discord_id = ?) where game_id = ?')
-              .run((args as { userId: string }).userId, gameId)
-          if (named !== undefined)
-            db.sqlite.query('update games set name = ? where game_id = ?').run(named.trim(), gameId)
-          return { ok: true, value: null }
-        },
-        renamed: async (name: string) => void log.push(['renamed', gameId, name]),
-        republish: async () => ({ sheets: 0, homebrew: 0 })
-      }) as unknown as GameRoomStub
+/** A linked Game with Rae in it, and each change to it as whoever makes it. */
+async function changing() {
+  const w = await linked([person(RAE.discordId)])
+  const { gameId, copy, ask } = w
+  const change = {
+    join: () => ask(KIT, 'invites.redeem', { code: copy.invite }),
+    leave: () => ask(RAE, 'games.removeMember', { gameId }),
+    remove: () => ask(GM, 'games.removeMember', { gameId, userId: RAE.person }),
+    rename: () => ask(GM, 'games.update', { gameId, name: ' Iron Coast ' }),
+    handOver: () => ask(GM, 'games.setMediator', { gameId, userId: RAE.person, mediator: true }),
+    invite: () => ask(GM, 'invites.reset', { gameId }),
+    delete: () => ask(GM, 'games.destroy', { gameId })
   }
-  // Whether somebody runs it is answered here, unlogged, whatever a test puts in Kith's place.
-  let { fetch } = deps.kith
-  Object.defineProperty(deps.kith, 'fetch', {
-    get: () => {
-      const answer = fetch
-      return async (request: Request) => {
-        const asked = request.method === 'GET' ? {} : ((await request.clone().json()) as object)
-        if (!('campaignId' in asked) || 'name' in asked || 'gm' in asked) return answer(request)
-        const runs = kith.runs.includes(request.headers.get('kith-viewer') ?? '')
-        return Response.json({ outcome: runs ? 'changed' : 'none' })
-      }
-    },
-    set: (next: typeof fetch) => {
-      fetch = next
-    }
-  })
-  const rename = (name: string, who = WHO) =>
-    gameCall('games.update', { gameId: 'g1', name }, who, deps as never)
-  const handOver = (userId: string) =>
-    gameCall('games.setMediator', { gameId: 'g1', userId, mediator: true }, WHO, deps as never)
-  return { db, deps, log, kith, rename, handOver }
+  const last = () => w.kith.state.changes.at(-1)
+  return { ...w, change, last }
 }
 
-const PATH = '/v1/site-campaign-changed'
-const acts = (log: unknown[]) => log.filter(line => (line as unknown[])[0] !== PATH)
+const refused = (why: string) => ({ refused: why })
 
-describe('a change made here', () => {
-  test('Kith.town takes a new name before the Campaign does', async () => {
-    const { log, rename } = world()
-    expect(await rename(' Iron Coast ')).toMatchObject({ ok: true })
-    expect(log).toEqual([
-      [PATH, GM, { siteCampaignId: 'g1', campaignId: 'k1', name: 'Iron Coast' }],
-      ['updateSettings', 'g1', { name: ' Iron Coast ' }]
-    ])
-  })
+describe('a change to a Campaign on Kith.town', () => {
+  test('is asked for there, as whoever makes it, and shows here at once', async () => {
+    const { ask, change, last, here, copy, kith, gameId } = await changing()
+    expect(await change.join()).toEqual({ kind: 'joined', gameId })
+    expect(last()).toEqual({ viewer: KIT.discordId, body: { change: 'join', invite: copy.invite } })
+    const both = [KIT.person, RAE.person]
+    expect(await here(gameId)).toMatchObject({ players: both, room: { players: both } })
+    // In it already, following the link again asks for nothing.
+    const asked = kith.state.changes.length
+    expect(await change.join()).toEqual({ kind: 'already', gameId })
+    expect(kith.state.changes).toHaveLength(asked)
 
-  test('a newer name given on Kith.town meanwhile stands', async () => {
-    const { log, deps, rename } = world()
-    const { fetch } = deps.kith
-    const there = fakeKith({ campaignId: 'k1', name: 'Iron Crown', gm: GM })
-    deps.kith.fetch = async request =>
-      request.method === 'GET' ? there.binding.fetch(request) : fetch(request)
-    expect(await rename('Iron Coast')).toMatchObject({ ok: true })
-    expect(log.at(-1)).toEqual(['renamed', 'g1', 'Iron Crown'])
-  })
+    await change.leave()
+    expect(last()).toEqual({ viewer: RAE.discordId, body: { change: 'leave' } })
+    expect((await here(gameId))?.players).toEqual([KIT.person])
 
-  test.each([
-    [403, true],
-    [429, false],
-    [500, false]
-  ])('one not linked, answered %i, is renamed alone: %p', async (status, ok) => {
-    const { log, kith, rename } = world({ linked: false })
-    kith.status = status
-    expect(await rename('Iron Coast')).toMatchObject({ ok })
-    expect(acts(log)).toHaveLength(ok ? 1 : 0)
-  })
-
-  test('a hand-over names the new GM as Kith.town knows them', async () => {
-    const { log, handOver } = world()
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
-    expect(log).toEqual([
-      [PATH, GM, { siteCampaignId: 'g1', campaignId: 'k1', gm: PLAYER }],
-      ['setMediator', 'g1', { userId: 'a-player', mediator: true }]
-    ])
-  })
-
-  test('one not linked yet asks too, and changes alone when Kith.town has none', async () => {
-    const { log, kith, rename } = world({ linked: false })
-    kith.outcome = 'none'
-    expect(await rename('Iron Coast')).toMatchObject({ ok: true })
-    // Said again after: Kith may have made its side meanwhile, under the old name.
-    const said = [PATH, GM, { siteCampaignId: 'g1', name: 'Iron Coast' }]
-    expect(log).toEqual([said, ['updateSettings', 'g1', { name: 'Iron Coast' }], said])
-  })
-
-  test.each([
-    ['unknown-gm', 200, 'sign in to Kith.town first'],
-    ['elsewhere', 200, 'another game site'],
-    ['later', 200, 'again in a moment'],
-    ['changed', 400, 'wouldn’t take this'],
-    ['changed', 500, 'again in a moment']
-  ])('changes nothing here when Kith.town answers %s (%i)', async (outcome, status, words) => {
-    const { log, kith, handOver } = world()
-    Object.assign(kith, { outcome, status })
-    expect(await handOver('a-player')).toEqual({
-      ok: false,
-      refusal: expect.stringContaining(words)
+    await change.rename()
+    expect(last()).toEqual({
+      viewer: GM.discordId,
+      body: { change: 'rename', name: 'Iron Coast' }
     })
-    expect(acts(log)).toEqual([])
+    expect((await here(gameId))?.name).toBe('Iron Coast')
+
+    const invite = await change.invite()
+    expect(last()?.body).toEqual({ change: 'new-invite', replaces: copy.invite })
+    expect(invite).not.toBe(copy.invite)
+    expect(invite).toBe(kith.state.copy?.invite)
+    expect(await ask(GM, 'invites.link', { gameId })).toBe(invite)
+
+    await change.delete()
+    expect(last()?.body).toEqual({ change: 'delete' })
+    expect(await here(gameId)).toBeNull()
   })
 
-  test('a hand-over Kith.town made without saying so in time is made here too', async () => {
-    const { log, deps, kith, handOver } = world()
-    const { fetch } = deps.kith
-    const there = fakeKith({ campaignId: 'k1', gm: PLAYER, players: [GM] })
-    let asked = 0
-    deps.kith.fetch = async request => {
-      // Rosa runs it there now.
-      if (request.method === 'GET') return there.binding.fetch(request)
-      if (++asked > 1) return Response.json({ outcome: 'none' })
-      await fetch(request)
-      kith.runs = [PLAYER]
-      throw new Error('timed out')
-    }
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
-    expect(acts(log)).toHaveLength(1)
-  })
-
-  test.each([
-    [
-      'somebody else in it runs it on Kith.town',
-      fakeKith({ campaignId: 'k1', gm: OTHER, players: [GM] }),
-      false
-    ],
-    ['its GM on Kith.town left it', fakeKith({ campaignId: 'k1', gm: '3', players: [GM] }), true],
-    ['its Kith.town campaign is gone', fakeKith({ campaignId: 'another' }), true]
-  ])('answered `none` as %s, a hand-over is made here: %p', async (_, there, ok) => {
-    const { log, deps, kith, handOver } = world()
-    kith.runs = [ok ? '3' : OTHER]
-    deps.kith.fetch = async request =>
-      request.method === 'GET' ? there.binding.fetch(request) : Response.json({ outcome: 'none' })
-    expect(await handOver('a-player')).toMatchObject({ ok })
-    expect(acts(log)).toHaveLength(ok ? 1 : 0)
-  })
-
-  test('nor is a rename, when somebody else runs it on Kith.town', async () => {
-    const { log, deps, kith, rename } = world()
-    kith.runs = ['3']
-    const there = fakeKith({ campaignId: 'k1', gm: '3', players: [GM] })
-    deps.kith.fetch = async request =>
-      request.method === 'GET' ? there.binding.fetch(request) : Response.json({ outcome: 'none' })
-    expect(await rename('Iron Coast')).toMatchObject({ ok: false })
-    expect(acts(log)).toEqual([])
-  })
-
-  test('linked while Kith.town is asked, it is asked again by its id there', async () => {
-    const { db, log, deps, rename } = world({ linked: false })
-    const { fetch } = deps.kith
-    deps.kith.fetch = async request => {
-      const answer = await fetch(request)
-      if (log.length > 1) return answer
-      db.sqlite.exec("insert into kith_links values ('g1', 'k1', 1)")
-      return Response.json({ outcome: 'none' })
-    }
-    expect(await rename('Iron Coast')).toMatchObject({ ok: true })
-    expect(log[1]).toEqual([
-      PATH,
-      GM,
-      { siteCampaignId: 'g1', campaignId: 'k1', name: 'Iron Coast' }
-    ])
-  })
-
-  test.each([
-    ['who runs it there', PLAYER, true],
-    ['nobody while its GM is in it', GM, false]
-  ])('a Mediator Kith.town cannot name hands it only to %s', async (_, gm, ok) => {
-    const { log, deps, kith } = world()
-    kith.runs = [gm]
-    deps.kith.fetch = fakeKith({ campaignId: 'k1', gm, players: [PLAYER] }).binding.fetch as never
-    const args = { gameId: 'g1', userId: 'a-player', mediator: true }
-    const who = { ...WHO, discordId: 'a-gm' }
-    expect(await gameCall('games.setMediator', args, who, deps as never)).toMatchObject({ ok })
-    expect(log).toHaveLength(ok ? 1 : 0)
-  })
-
-  test('a hand-over Kith.town made without ever saying so is made here too', async () => {
-    const { log, deps, kith, handOver } = world()
-    deps.kith.fetch = async () => {
-      kith.runs = [PLAYER]
-      throw new Error('timed out')
-    }
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
-    expect(acts(log)).toHaveLength(1)
-  })
-
-  test('somebody who only manages its circle is not taken for its GM', async () => {
-    const { log, deps, kith, handOver } = world()
-    kith.runs = [OTHER]
-    const there = fakeKith({ campaignId: 'k1', gm: PLAYER, players: [GM, OTHER] })
-    deps.kith.fetch = async request =>
-      request.method === 'GET' ? there.binding.fetch(request) : Response.json({ outcome: 'none' })
-    expect(await handOver('a-player')).toMatchObject({ ok: false })
-    expect(acts(log)).toEqual([])
-  })
-
-  test('made here though its shared rows failed, Kith.town still hears of it', async () => {
-    const { log, deps, kith, handOver } = world({ linked: false })
-    kith.outcome = 'none'
-    const { game } = deps
-    let tries = 0
-    deps.game = id => {
-      const republish = async () => {
-        if (++tries === 1) throw new Error('d1 away')
-      }
-      return { ...game(id), republish } as unknown as GameRoomStub
-    }
-    await expect(handOver('a-player')).rejects.toThrow('d1 away')
-    expect(log.at(-1)).toEqual([PATH, GM, { siteCampaignId: 'g1', gm: PLAYER }])
-  })
-
-  test('refused here, who ran it on Kith.town already keeps it', async () => {
-    const { log, deps, kith, handOver } = world()
-    kith.runs = [PLAYER]
-    let asked = 0
-    const there = fakeKith({ campaignId: 'k1', gm: PLAYER, players: [GM] })
-    deps.kith.fetch = async request => {
-      if (request.method === 'GET') return there.binding.fetch(request)
-      if (++asked === 1) throw new Error('timed out')
-      return Response.json({ outcome: 'none' })
-    }
-    const { game } = deps
-    deps.game = id => {
-      const room = game(id)
-      return {
-        ...room,
-        act: async (...call: Parameters<GameRoomStub['act']>) =>
-          call[1] === 'setMediator' ? { ok: false, refusal: 'They left.' } : room.act(...call)
-      } as unknown as GameRoomStub
-    }
-    expect(await handOver('a-player')).toMatchObject({ ok: false })
-    expect(asked).toBe(2)
-    expect(acts(log)).toEqual([])
-  })
-
-  test('a rename is asked once: a newer one may have been made before a second try', async () => {
-    const { log, kith, rename } = world()
-    kith.status = 500
-    expect(await rename('Iron Coast')).toMatchObject({ ok: false })
-    expect(log).toHaveLength(1)
-  })
-
-  /** The room refuses the hand-over, `mediator` running the Game by then. */
-  const refusing = (w: ReturnType<typeof world>, mediator: string) => {
-    const { game } = w.deps
-    w.db.sqlite.exec("insert into memberships values ('g1', 'a-other', 0, 0)")
-    w.deps.game = id => {
-      const room = game(id)
-      return {
-        ...room,
-        act: async (...call: Parameters<GameRoomStub['act']>) => {
-          if (call[1] !== 'setMediator') return room.act(...call)
-          w.db.sqlite
-            .query("update memberships set mediator = (discord_id = ?) where game_id = 'g1'")
-            .run(mediator)
-          return { ok: false, refusal: 'Only the Mediator.' }
-        }
-      } as unknown as GameRoomStub
-    }
-  }
-  const owed = (w: ReturnType<typeof world>) =>
-    w.db.sqlite.query('select game_id, discord_id from kith_hand_backs').all()
-
-  test('a second press of a hand-over that landed takes nothing back', async () => {
-    const w = world()
-    refusing(w, 'a-player')
-    expect(await w.handOver('a-player')).toMatchObject({ ok: false })
-    expect(w.log).toHaveLength(1)
-    expect(owed(w)).toEqual([])
-  })
-
-  test('beaten by another hand-over at once, Kith.town gets the GM the Campaign has', async () => {
-    const w = world()
-    refusing(w, 'a-other')
-    expect(await w.handOver('a-player')).toMatchObject({ ok: false })
-    const back = { siteCampaignId: 'g1', campaignId: 'k1', gm: OTHER }
-    expect(w.log.at(-1)).toEqual([PATH, PLAYER, back])
-  })
-
-  test('one Kith.town may still make after no answer is handed back by the hourly run', async () => {
-    const w = world()
-    const { fetch } = w.deps.kith
-    w.deps.kith.fetch = async () => {
-      throw new Error('timed out')
-    }
-    expect(await w.handOver('a-player')).toMatchObject({ ok: false })
-    expect(acts(w.log)).toEqual([])
-    w.deps.kith.fetch = fetch
-    // Left alone by the run while it may still land.
-    await payHandBacks(w.deps)
-    expect(w.log).toEqual([])
-    // Another campaign since: the one handed over is asked about.
-    w.db.sqlite.exec("update kith_links set kith_campaign_id = 'k2'")
-    await payHandBacks(w.deps, Date.now() + 120_000)
-    const back = { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }
-    expect(w.log).toEqual([[PATH, PLAYER, back]])
-    expect(owed(w)).toEqual([])
-  })
-
-  test('a hand-over Kith.town makes late is handed back, though a change came between', async () => {
-    const w = world()
-    const { fetch } = w.deps.kith
-    w.deps.kith.fetch = async () => {
-      throw new Error('timed out')
-    }
-    await w.handOver('a-player')
-    w.deps.kith.fetch = async request => {
-      await fetch(request)
-      const theirs = request.headers.get('kith-viewer') === PLAYER
-      return Response.json({ outcome: theirs ? 'none' : 'changed' })
-    }
-    expect(await w.rename('Iron Coast')).toMatchObject({ ok: true })
-    expect(owed(w)).toHaveLength(1)
-    w.deps.kith.fetch = fetch
-    await payHandBacks(w.deps, Date.now() + 120_000)
-    expect(w.log.at(-1)).toEqual([PATH, PLAYER, { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }])
-  })
-
-  test('one Kith.town made without its answer coming is made here, its circle’s owner in it too', async () => {
-    const { log, deps, kith, handOver } = world()
-    kith.runs = [GM, OTHER]
-    let asked = 0
-    const there = fakeKith({ campaignId: 'k1', gm: PLAYER, players: [GM, OTHER] })
-    deps.kith.fetch = async request => {
-      if (request.method === 'GET') return there.binding.fetch(request)
-      if (++asked > 1) return Response.json({ outcome: 'none' })
-      kith.runs = [PLAYER, OTHER]
-      throw new Error('timed out')
-    }
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
-    expect(acts(log)).toHaveLength(1)
-  })
-
-  test('a name owed is over once a newer one is taken', async () => {
-    const w = world()
-    w.db.sqlite.exec("insert into kith_names_owed values ('g1', 'Older')")
-    expect(await w.rename('Iron Coast')).toMatchObject({ ok: true })
-    expect(w.db.sqlite.query('select * from kith_names_owed').all()).toEqual([])
-  })
-
-  test('kept from a Mediator Kith.town can’t name, it says to sign in there', async () => {
-    const w = world()
-    refusing(w, 'a-gm')
-    const { fetch } = w.deps.kith
-    w.deps.kith.fetch = async request => {
-      const { gm } = (await request.clone().json()) as { gm?: string }
-      return gm === GM ? Response.json({ outcome: 'unknown-gm' }) : fetch(request)
-    }
-    expect(await w.handOver('a-player')).toMatchObject({ ok: false })
-    expect(owed(w)).toHaveLength(1)
-    expect(await w.handOver('a-other')).toEqual({
-      ok: false,
-      refusal: expect.stringContaining('sign in to Kith.town first')
+  test('hands it over there, by their name on Kith.town', async () => {
+    const { change, last, here, gameId } = await changing()
+    await change.handOver()
+    expect(last()?.body).toEqual({ change: 'hand-over', person: `p${RAE.discordId}` })
+    expect(await here(gameId)).toMatchObject({
+      gm: RAE.person,
+      players: [GM.person],
+      room: { gm: RAE.person }
     })
   })
 
-  test('with nobody Kith.town can be asked as, a rename says to sign in there', async () => {
-    const { log, deps, rename } = world()
-    const { game } = deps
-    deps.game = id =>
-      ({
-        ...game(id),
-        act: async () => ({ ok: true, value: [{ userId: LOCAL, mediator: true }] })
-      }) as unknown as GameRoomStub
-    expect(
-      await rename('Iron Coast', { discordId: LOCAL, person: LOCAL, accountId: LOCAL })
-    ).toEqual({
-      ok: false,
-      refusal: expect.stringContaining('sign in there first')
+  test('takes a player off by their name there, with an account here or not', async () => {
+    const { ask, change, last, here, send, gameId } = await changing()
+    await change.remove()
+    expect(last()?.body).toEqual({ change: 'remove', person: `p${RAE.discordId}` })
+    expect((await here(gameId))?.players).toEqual([])
+    const lee = person('555555555555555555')
+    await send({ players: [lee] })
+    await ask(GM, 'games.removeMember', { gameId, userId: lee.person })
+    expect(last()?.body).toEqual({ change: 'remove', person: lee.person })
+    expect(await ask(GM, 'games.waiting', { gameId })).toEqual([])
+  })
+
+  test('takes the Campaign’s own invite from before it was linked', async () => {
+    const { deps, ask, kith, here } = world()
+    const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
+    const code = await ask(GM, 'invites.link', { gameId })
+    expect(await linkUp(deps, gameId)).toBe('linked')
+    expect(await ask(RAE, 'invites.redeem', { code })).toEqual({ kind: 'joined', gameId })
+    expect(kith.state.changes).toEqual([{ viewer: RAE.discordId, body: { change: 'join' } }])
+    expect((await here(gameId))?.players).toEqual([RAE.person])
+  })
+
+  test('changes nothing while Kith.town is away, and says so', async () => {
+    const { change, here, kith, gameId } = await changing()
+    const before = await here(gameId)
+    kith.state.up = false
+    for (const [name, make] of Object.entries(change))
+      expect([name, await make()]).toEqual([name, refused(CHANGE_REFUSALS.away)])
+    expect(await here(gameId)).toEqual(before)
+    kith.state.up = true
+    await change.leave()
+    expect((await here(gameId))?.players).toEqual([])
+  })
+
+  test('leaves everything else working meanwhile', async () => {
+    const { ask, game, kith, gameId } = await changing()
+    kith.state.up = false
+    expect(await ask(RAE, 'games.listMine', {})).toMatchObject([{ _id: gameId, name: 'Marlowe' }])
+    expect(await ask(RAE, 'games.get', { gameId })).toMatchObject({ name: 'Marlowe' })
+    expect(await ask(RAE, 'kith.table', { gameId })).toMatchObject({ why: 'away' })
+    await ask(GM, 'games.update', { gameId, description: 'The bridge burns.' })
+    expect(await ask(GM, 'games.get', { gameId })).toMatchObject({
+      description: 'The bridge burns.'
     })
-    expect(log).toEqual([])
+    const made = await game(gameId).act(RAE.person, 'createUnit', {
+      id: 'p1',
+      kind: 'pilot',
+      body: pilotFixture({ id: 'p1', name: 'Brick' })
+    } as never)
+    expect(made.ok).toBe(true)
+    expect(await ask(GM, 'invites.link', { gameId })).toBe(kith.state.copy?.invite)
   })
 
-  test('of two Mediators, the one who asked is given it back by the hourly run', async () => {
-    const w = world()
-    // Before the one-GM rule: ahead of who asked in every read.
-    w.db.sqlite.exec(
-      "insert into memberships (game_id, discord_id, mediator) values ('g1', 'a-a-first', 1), ('g1', 'a-other', 1)"
-    )
-    signedIn(w.db, { accountId: 'a-a-first', discordId: '444444444444444444', name: 'Ann' })
-    w.db.sqlite.exec(
-      "insert into kith_hand_backs (game_id, kith_campaign_id, discord_id, asked_by, owed_at, free_at) values ('g1', 'k1', 'a-player', 'a-gm', 50, 0)"
-    )
-    await payHandBacks(w.deps, Date.now() + 120_000)
-    expect(w.log).toEqual([[PATH, PLAYER, { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }]])
-    expect(owed(w)).toEqual([])
-  })
-
-  test('hand-backs that can’t be settled yet hold up no other', async () => {
-    const w = world()
-    for (let n = 0; n < 21; n++)
-      w.db.sqlite.exec(`insert into games (game_id, name, updated_at) values ('x${n}', 'X', 1);
-        insert into memberships (game_id, discord_id, mediator) values ('x${n}', '${LOCAL}', 1);
-        insert into kith_hand_backs (game_id, discord_id, owed_at, free_at)
-          values ('x${n}', 'a-player', ${n}, 0)`)
-    w.db.sqlite.exec(
-      "insert into kith_hand_backs (game_id, kith_campaign_id, discord_id, owed_at, free_at) values ('g1', 'k1', 'a-player', 50, 0)"
-    )
-    const later = Date.now() + 120_000
-    await payHandBacks(w.deps, later)
-    await payHandBacks(w.deps, later + 3_600_000)
-    expect(owed(w)).toHaveLength(21)
-    expect(w.log).toHaveLength(1)
-  })
-
-  test('its circle’s owner hands back nothing they were never given', async () => {
-    const w = world()
-    w.kith.runs = [GM, PLAYER]
-    const { fetch } = w.deps.kith
-    w.deps.kith.fetch = async () => {
-      throw new Error('timed out')
+  test('changes nothing when Kith.town says no, or never finished answering', async () => {
+    const { change, here, kith, gameId } = await changing()
+    const before = await here(gameId)
+    const { fetch } = kith.binding
+    const answer = (status: number, code: string) => {
+      kith.binding.fetch = async () =>
+        Response.json({ error: { code, message: 'That campaign has ended.' } }, { status })
     }
-    expect(await w.handOver('a-player')).toMatchObject({ ok: false })
-    expect(owed(w)).toHaveLength(1)
-    w.deps.kith.fetch = fetch
-    await payHandBacks(w.deps, Date.now() + 120_000)
-    expect(w.log).toEqual([])
-    expect(owed(w)).toEqual([])
+    answer(409, 'conflict')
+    expect(await change.join()).toEqual(refused('That campaign has ended.'))
+    answer(500, 'internal')
+    expect(await change.join()).toMatchObject({ refused: expect.any(String) })
+    expect(await here(gameId)).toEqual(before)
+    kith.binding.fetch = fetch
+    expect(await change.join()).toEqual({ kind: 'joined', gameId })
   })
 
-  test('a rename the Campaign refuses owes Kith.town no name', async () => {
-    const w = world({ linked: false })
-    w.kith.outcome = 'none'
-    const { game } = w.deps
-    w.deps.game = id => {
-      const room = game(id)
-      return {
-        ...room,
-        act: async (...call: Parameters<GameRoomStub['act']>) =>
-          call[1] === 'updateSettings' ? { ok: false, refusal: 'Too long.' } : room.act(...call)
-      } as unknown as GameRoomStub
+  test('seats somebody Kith.town has on it already, whose account here is new', async () => {
+    const { change, game, kith, here, gameId } = await changing()
+    await change.join()
+    await game(gameId).dismiss(KIT.person, KIT.person)
+    await game(gameId).republish()
+    // Kith changes nothing, and answers the copy held here.
+    const same = kith.state.copy
+    kith.binding.fetch = async () => Response.json({ outcome: 'done', copy: same })
+    expect(await change.join()).toEqual({ kind: 'joined', gameId })
+    expect((await here(gameId))?.players).toContain(KIT.person)
+  })
+
+  test('says so when they are on its waiting list', async () => {
+    const { change, kith, here, copy, gameId } = await changing()
+    const number = (kith.state.copy?.number ?? 0) + 1
+    const listed = { ...copy, players: [person(RAE.discordId)], number }
+    kith.binding.fetch = async () => Response.json({ outcome: 'waitlisted', copy: listed })
+    expect(await change.join()).toEqual(refused(CHANGE_REFUSALS.waitlisted))
+    expect((await here(gameId))?.players).toEqual([RAE.person])
+  })
+
+  test('says so when Kith.town takes no new players', async () => {
+    const { ask, send, gameId } = await changing()
+    await send({ invite: null })
+    expect(await ask(GM, 'invites.link', { gameId })).toEqual(refused(CHANGE_REFUSALS.noInvite))
+  })
+
+  test('never asks what the Campaign itself refuses', async () => {
+    const { ask, kith, here, gameId } = await changing()
+    const before = await here(gameId)
+    const asked = kith.state.asks.length
+    for (const [name, args] of [
+      ['games.update', { gameId, name: 'Mine' }],
+      ['games.setMediator', { gameId, userId: RAE.person, mediator: true }],
+      ['games.removeMember', { gameId, userId: GM.person }],
+      ['invites.reset', { gameId }],
+      ['invites.link', { gameId }],
+      ['games.destroy', { gameId }]
+    ] as const)
+      expect([name, await ask(RAE, name, args)]).toEqual([
+        name,
+        refused(expect.any(String) as never)
+      ])
+    // Its Mediator hands it over before they leave.
+    expect(await ask(GM, 'games.removeMember', { gameId })).toMatchObject({
+      refused: expect.any(String)
+    })
+    expect(kith.state.asks).toHaveLength(asked)
+    expect(await here(gameId)).toEqual(before)
+  })
+
+  test('is this site’s own again once Kith.town has let it go', async () => {
+    const { change, kith, here, gameId } = await changing()
+    kith.state.copy = null
+    expect(await change.rename()).toMatchObject({ refused: expect.any(String) })
+    expect((await here(gameId))?.name).toBe('Marlowe')
+    await change.rename()
+    expect((await here(gameId))?.name).toBe('Iron Coast')
+    await change.delete()
+    expect(await here(gameId)).toBeNull()
+  })
+
+  test('links one from before copies first', async () => {
+    const { db, change, copy, kith, here, gameId } = await changing()
+    db.sqlite.exec('delete from kith_copies')
+    kith.state.up = false
+    expect(await change.leave()).toEqual(refused(CHANGE_REFUSALS.away))
+    expect((await here(gameId))?.players).toEqual([RAE.person])
+    kith.state.up = true
+    // Named by the campaign it is linked to already, which the fake takes only for one picked.
+    const real = kith.binding.fetch
+    kith.binding.fetch = async (request: Request) => {
+      if (request.method !== 'POST' || !request.url.endsWith('/site-campaigns'))
+        return real(request)
+      const { campaignId, ...rest } = (await request.json()) as Record<string, unknown>
+      expect(campaignId).toBe(copy.campaignId)
+      const { url, method, headers } = request
+      return real(new Request(url, { method, headers, body: JSON.stringify(rest) }))
     }
-    expect(await w.rename('Iron Coast')).toMatchObject({ ok: false })
-    expect(w.db.sqlite.query('select * from kith_names_owed').all()).toEqual([])
+    // Kith.town's own are higher than any it sent before.
+    if (kith.state.copy) kith.state.copy = { ...kith.state.copy, number: 7 }
+    await change.rename()
+    expect((await here(gameId))?.name).toBe('Iron Coast')
   })
 
-  test('after no answer, the next change settles it first', async () => {
-    const w = world()
-    const { fetch } = w.deps.kith
-    w.deps.kith.fetch = async () => {
-      throw new Error('timed out')
+  test('never renames or hands over one that somebody else runs there', async () => {
+    const { db, ask, change, kith, here, gameId } = await changing()
+    db.sqlite.exec('delete from kith_copies')
+    const real = kith.binding.fetch
+    let seen = true
+    kith.binding.fetch = async (request: Request) => {
+      if (request.method === 'POST')
+        return Response.json({ error: { code: 'conflict', message: 'No.' } }, { status: 409 })
+      if (seen) return real(request)
+      return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
     }
-    await w.handOver('a-player')
-    w.deps.kith.fetch = fetch
-    expect(await w.rename('Iron Coast')).toMatchObject({ ok: true })
-    expect(w.log.slice(0, 2)).toEqual([
-      [PATH, PLAYER, { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }],
-      [PATH, GM, { siteCampaignId: 'g1', campaignId: 'k1', name: 'Iron Coast' }]
-    ])
+    expect(await change.rename()).toEqual(refused(CHANGE_REFUSALS.theirs))
+    const over = { gameId, userId: RAE.person, mediator: true }
+    expect(await ask(GM, 'games.setMediator', over)).toEqual(refused(CHANGE_REFUSALS.theirs))
+    expect(await here(gameId)).toMatchObject({ name: 'Marlowe', gm: GM.person })
+    // One nobody can see there is gone, and its name is this site's again.
+    seen = false
+    await change.rename()
+    expect((await here(gameId))?.name).toBe('Iron Coast')
   })
 
-  test('handed to its circle’s owner, it is refused while another runs it there', async () => {
-    const { log, deps, kith, handOver } = world()
-    kith.runs = [PLAYER, OTHER]
-    const there = fakeKith({ campaignId: 'k1', gm: OTHER, players: [GM, PLAYER] })
-    deps.kith.fetch = async request =>
-      request.method === 'GET' ? there.binding.fetch(request) : Response.json({ outcome: 'none' })
-    expect(await handOver('a-player')).toMatchObject({ ok: false })
-    expect(acts(log)).toEqual([])
+  test('lets a player leave one that has ended there, and stay off it', async () => {
+    const { change, here, send, kith, gameId } = await changing()
+    await send({ state: 'ended' })
+    const asked = kith.state.changes.length
+    await change.leave()
+    expect(kith.state.changes).toHaveLength(asked)
+    expect((await here(gameId))?.players).toEqual([])
+    await send({ state: 'ended' })
+    expect((await here(gameId))?.players).toEqual([])
   })
 
-  test('one Kith.town never took back is owed, and paid by the hourly run', async () => {
-    const w = world()
-    refusing(w, 'a-gm')
-    const { fetch } = w.deps.kith
-    let asked = 0
-    w.deps.kith.fetch = async request => {
-      if (++asked > 1) throw new Error('away')
-      return fetch(request)
-    }
-    expect(await w.handOver('a-player')).toMatchObject({ ok: false })
-    expect(owed(w)).toEqual([{ game_id: 'g1', discord_id: 'a-player' }])
-    w.deps.kith.fetch = fetch
-    await payHandBacks(w.deps, Date.now() + 120_000)
-    const back = { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }
-    expect(w.log.at(-1)).toEqual([PATH, PLAYER, back])
-    expect(owed(w)).toEqual([])
-  })
-
-  test('renamed while Kith.town was making its side, the new name follows', async () => {
-    const { db, deps } = world({ linked: false })
-    const asked: unknown[] = []
-    deps.kith.fetch = async request => {
-      asked.push(await request.json())
-      db.sqlite.exec("update games set name = 'Iron Coast' where game_id = 'g1'")
-      return Response.json({ campaignId: 'k1', outcome: 'changed' }, { status: 201 })
-    }
-    const made = { name: 'games.create', args: { name: 'Rust' }, answer: { ok: true, value: 'g1' } }
-    await setUpAfter(deps, WHO, made)
-    expect(asked).toEqual([
-      { siteCampaignId: 'g1', name: 'Rust' },
-      { siteCampaignId: 'g1', campaignId: 'k1', name: 'Iron Coast' }
-    ])
-  })
-
-  test('handed over while Kith.town was making its side, Kith.town hears of the new GM', async () => {
-    const { db, deps } = world({ linked: false })
-    const asked: unknown[] = []
-    deps.kith.fetch = async request => {
-      asked.push(await request.json())
-      db.sqlite.exec(
-        "update memberships set mediator = (discord_id = 'a-player') where game_id = 'g1'"
-      )
-      return Response.json({ campaignId: 'k1', outcome: 'changed' }, { status: 201 })
-    }
-    const made = { name: 'games.create', args: { name: 'Rust' }, answer: { ok: true, value: 'g1' } }
-    await setUpAfter(deps, WHO, made)
-    expect(asked[1]).toEqual({ siteCampaignId: 'g1', campaignId: 'k1', gm: PLAYER })
-  })
-
-  test('Kith.town cannot take the new GM: it still hears of the new name', async () => {
-    const { db, deps } = world({ linked: false })
-    const asked: { gm?: string }[] = []
-    deps.kith.fetch = async request => {
-      asked.push((await request.json()) as { gm?: string })
-      db.sqlite.exec(`update games set name = 'Iron Coast' where game_id = 'g1';
-        update memberships set mediator = (discord_id = 'a-player') where game_id = 'g1'`)
-      const outcome = asked.at(-1)?.gm === undefined ? 'changed' : 'unknown-gm'
-      return Response.json({ campaignId: 'k1', outcome }, { status: 201 })
-    }
-    const made = { name: 'games.create', args: { name: 'Rust' }, answer: { ok: true, value: 'g1' } }
-    await setUpAfter(deps, WHO, made)
-    expect(asked.slice(1)).toEqual([
-      { siteCampaignId: 'g1', campaignId: 'k1', name: 'Iron Coast', gm: PLAYER },
-      { siteCampaignId: 'g1', campaignId: 'k1', name: 'Iron Coast' }
-    ] as never)
-  })
-
-  test('a second ask answered `later` as the first one landed is made here too', async () => {
-    const { log, deps, kith, handOver } = world()
-    let asked = 0
-    deps.kith.fetch = async () => {
-      if (++asked > 1) return Response.json({ outcome: 'later' })
-      kith.runs = [PLAYER]
-      throw new Error('timed out')
-    }
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
-    expect(acts(log)).toHaveLength(1)
-  })
-
-  test('handed over before Kith.town has a campaign for it, it is said again after', async () => {
-    const { log, kith, handOver } = world({ linked: false })
-    kith.outcome = 'none'
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
-    const [asked, act, said] = log as [unknown[], unknown[], unknown[]]
-    expect(asked[2]).toEqual({ siteCampaignId: 'g1', gm: PLAYER })
-    expect(act[0]).toBe('setMediator')
-    expect(said[2]).toEqual({ siteCampaignId: 'g1', gm: PLAYER })
-  })
-
-  test('not linked, a hand-over whose answer was lost is taken back when refused here', async () => {
-    const { log, deps, handOver } = world({ linked: false })
-    let asked = 0
-    const { fetch } = deps.kith
-    deps.kith.fetch = async request => {
-      asked++
-      if (asked === 1) throw new Error('timed out')
-      const answer = await fetch(request)
-      return asked === 2 ? Response.json({ outcome: 'none' }) : answer
-    }
-    const { game } = deps
-    deps.game = id => {
-      const room = game(id)
-      return {
-        ...room,
-        act: async (...call: Parameters<GameRoomStub['act']>) =>
-          call[1] === 'setMediator' ? { ok: false, refusal: 'They left.' } : room.act(...call)
-      } as unknown as GameRoomStub
-    }
-    expect(await handOver('a-player')).toMatchObject({ ok: false })
-    expect(log.at(-1)).toEqual([PATH, PLAYER, { siteCampaignId: 'g1', gm: GM }])
-  })
-
-  test('refused here while Kith.town may still be making it, it is handed back once linked', async () => {
-    const { db, log, deps, kith, handOver } = world({ linked: false })
-    let asked = 0
-    const { fetch } = deps.kith
-    deps.kith.fetch = async request => {
-      if (++asked === 1) throw new Error('timed out')
-      return fetch(request)
-    }
-    const { game } = deps
-    deps.game = id => {
-      const room = game(id)
-      return {
-        ...room,
-        act: async (...call: Parameters<GameRoomStub['act']>) =>
-          call[1] === 'setMediator' ? { ok: false, refusal: 'They left.' } : room.act(...call)
-      } as unknown as GameRoomStub
-    }
-    kith.outcome = 'none'
-    expect(await handOver('a-player')).toMatchObject({ ok: false })
-    const owed = () => db.sqlite.query('select kith_campaign_id as k from kith_hand_backs').all()
-    expect(owed()).toEqual([{ k: null }])
-    db.sqlite.exec("insert into kith_links values ('g1', 'k1', 1)")
-    kith.outcome = 'changed'
-    await payHandBacks(deps as never, Date.now() + 120_000)
-    expect(log.at(-1)).toEqual([PATH, PLAYER, { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }])
-    expect(owed()).toEqual([])
-  })
-
-  test('one Kith.town asked for and never finished linking is linked, then handed over there', async () => {
-    const { db, log, handOver } = world({ linked: false })
-    db.sqlite.exec("insert into kith_provisions values ('a-gm', 'k1', 'g1', 1, null)")
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
-    expect(log[0]).toEqual([PATH, GM, { siteCampaignId: 'g1', campaignId: 'k1', gm: PLAYER }])
-    expect(db.sqlite.query('select kith_campaign_id as k from kith_links').all()).toEqual([
-      { k: 'k1' }
-    ])
-  })
-
-  test('a hand-over the Campaign then refuses is handed back on Kith.town', async () => {
-    const { log, deps, handOver } = world()
-    const { game } = deps
-    const { fetch } = deps.kith
-    let asked = 0
-    // The first hand-back is lost: it is tried again.
-    deps.kith.fetch = async request => {
-      if (++asked === 2) throw new Error('timed out')
-      return fetch(request)
-    }
-    deps.game = id => {
-      const room = game(id)
-      return {
-        ...room,
-        act: async (...call: Parameters<GameRoomStub['act']>) =>
-          call[1] === 'setMediator' ? { ok: false, refusal: 'They left.' } : room.act(...call)
-      } as unknown as GameRoomStub
-    }
-    expect(await handOver('a-player')).toEqual({ ok: false, refusal: 'They left.' })
-    expect(log).toEqual([
-      [PATH, GM, { siteCampaignId: 'g1', campaignId: 'k1', gm: PLAYER }],
-      [PATH, PLAYER, { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }]
-    ])
-  })
-
-  test('a hand-over whose room was away is handed back once it answers', async () => {
-    const { log, deps, handOver } = world()
-    const { game } = deps
-    let away = 0
-    const { fetch } = deps.kith
-    let asked = 0
-    // The first hand-back is lost: it is tried again.
-    deps.kith.fetch = async request => {
-      if (++asked === 2) throw new Error('timed out')
-      return fetch(request)
-    }
-    deps.game = id => {
-      const room = game(id)
-      return {
-        ...room,
-        act: async (...call: Parameters<GameRoomStub['act']>) => {
-          if (call[1] === 'setMediator') away = 1
-          else if (away-- > 0) throw new Error('room reset')
-          if (call[1] === 'setMediator') throw new Error('room reset')
-          return room.act(...call)
-        }
-      } as unknown as GameRoomStub
-    }
-    await expect(handOver('a-player')).rejects.toThrow('room reset')
-    expect(log).toEqual([
-      [PATH, GM, { siteCampaignId: 'g1', campaignId: 'k1', gm: PLAYER }],
-      [PATH, PLAYER, { siteCampaignId: 'g1', campaignId: 'k1', gm: GM }]
-    ])
-  })
-
-  test('a Campaign on Kith.town is not handed to somebody it cannot name; one that is not, is', async () => {
-    const on = world()
-    on.deps.kith.fetch = fakeKith({ campaignId: 'k1', gm: GM }).binding.fetch as never
-    expect(await on.handOver(LOCAL)).toMatchObject({ ok: false })
-    expect(on.log).toEqual([])
-    // Not linked yet, Kith.town may have one waiting for it.
-    const waiting = world({ linked: false })
-    expect(await waiting.handOver(LOCAL)).toMatchObject({ ok: false })
-    expect(waiting.log).toEqual([[PATH, GM, { siteCampaignId: 'g1' }]])
-    const alone = world({ linked: false })
-    alone.kith.outcome = 'none'
-    expect(await alone.handOver(LOCAL)).toMatchObject({ ok: true })
-    expect(acts(alone.log)).toEqual([['setMediator', 'g1', { userId: LOCAL, mediator: true }]])
-  })
-
-  test('two of their Campaigns on one Kith.town campaign: neither is handed over', async () => {
-    const { db, deps, log, handOver } = world()
-    const { fetch } = deps.kith
-    const there = fakeKith({ campaignId: 'k1', gm: GM, players: [PLAYER] })
-    deps.kith.fetch = async request =>
-      request.method === 'GET' ? there.binding.fetch(request) : fetch(request)
+  test('never shows the link it just ended', async () => {
+    const { ask, db, gameId } = await changing()
     db.sqlite.exec(
-      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g2', 'k1', 2)"
+      `create trigger full before update of number on kith_copies begin select raise(abort, 'full'); end`
     )
-    expect(await handOver('a-player')).toEqual({
-      ok: false,
-      refusal: expect.stringContaining('shares this one’s Kith.town campaign')
-    })
-    expect(log).toEqual([])
-    db.sqlite.exec("update memberships set discord_id = 'a-player' where game_id = 'g2'")
-    expect(await handOver('a-player')).toEqual({
-      ok: false,
-      refusal: expect.stringContaining('They run another Campaign')
-    })
-    expect(log).toEqual([])
-    // Kith hears that there are several, not that it has no GM here.
-    expect(
-      await seated(db, undefined as never, { discordId: PLAYER, kithCampaignId: 'k1' } as never)
-    ).toEqual({ seated: false, gm: null, several: true })
-    // Gone from Kith, it holds nobody up.
-    deps.kith.fetch = fetch
-    expect(await handOver('a-player')).toMatchObject({ ok: true })
+    expect(await ask(GM, 'invites.reset', { gameId })).toEqual(
+      refused(CHANGE_REFUSALS.behindInvite)
+    )
   })
 
-  test('what the Campaign itself refuses is never sent', async () => {
-    const { log, deps, rename } = world()
-    expect(await rename('  ')).toEqual({ ok: false, refusal: 'A Campaign needs a name' })
-    const long = { gameId: 'g1', name: 'Iron Coast', description: 'd'.repeat(10_000) }
-    expect(await gameCall('games.update', long, WHO, deps as never)).toMatchObject({ ok: false })
-    const player = { discordId: PLAYER, person: 'a-player', accountId: 'a-player' }
-    await rename('Mine now', player)
-    await gameCall('games.update', { gameId: 'g1', description: 'Dust.' }, WHO, deps as never)
-    await gameCall(
-      'games.setMediator',
-      { gameId: 'g1', userId: 'a-gm', mediator: true },
-      WHO,
-      deps as never
-    )
-    expect(log).toHaveLength(acts(log).length)
+  test('lets in somebody Kith.town has no name for, here alone', async () => {
+    const { ask, copy, here, kith, gameId } = await changing()
+    const asked = kith.state.changes.length
+    expect(await ask(LOCAL, 'invites.redeem', { code: copy.invite })).toEqual({
+      kind: 'joined',
+      gameId
+    })
+    expect((await here(gameId))?.players).toEqual([LOCAL.person, RAE.person])
+    await ask(LOCAL, 'games.removeMember', { gameId })
+    expect((await here(gameId))?.players).toEqual([RAE.person])
+    expect(kith.state.changes).toHaveLength(asked)
+  })
+})
+
+describe('a Campaign that is not on Kith.town', () => {
+  test('changes here alone, and asks nothing of it', async () => {
+    const { ask, here, kith } = world()
+    const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
+    kith.state.up = false
+    kith.state.asks.length = 0
+    const code = await ask(GM, 'invites.link', { gameId })
+    for (const one of [RAE, KIT])
+      expect(await ask(one, 'invites.redeem', { code })).toEqual({ kind: 'joined', gameId })
+    await ask(RAE, 'games.removeMember', { gameId })
+    await ask(GM, 'games.removeMember', { gameId, userId: KIT.person })
+    expect((await here(gameId))?.players).toEqual([])
+    const next = await ask(GM, 'invites.reset', { gameId })
+    expect(next).not.toBe(code)
+    expect(await ask(RAE, 'invites.redeem', { code })).toEqual(refused(CHANGE_REFUSALS.notValid))
+    await ask(RAE, 'invites.redeem', { code: next })
+    await ask(GM, 'games.update', { gameId, name: 'Iron Coast' })
+    await ask(GM, 'games.setMediator', { gameId, userId: RAE.person, mediator: true })
+    expect(await here(gameId)).toMatchObject({
+      name: 'Iron Coast',
+      gm: RAE.person,
+      players: [GM.person]
+    })
+    await ask(RAE, 'games.destroy', { gameId })
+    expect(await here(gameId)).toBeNull()
+    expect(kith.state.asks).toEqual([])
+  })
+})
+
+describe('a Campaign as it is linked', () => {
+  test('goes from Kith.town too when it is deleted while Kith.town answers', async () => {
+    const { deps, ask, call, kith, db } = world()
+    const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
+    const { fetch } = kith.binding
+    kith.binding.fetch = async request => {
+      const answer = await fetch(request)
+      if (new URL(request.url).pathname === '/v1/site-campaigns' && request.method === 'POST')
+        await call('games.destroy', { gameId }, GM)
+      return answer
+    }
+    expect(await linkUp(deps, gameId, { retry: null })).toBe('alone')
+    expect(kith.state.changes).toEqual([{ viewer: GM.discordId, body: { change: 'delete' } }])
+    expect(db.sqlite.query('select 1 from kith_links').all()).toEqual([])
   })
 
-  test('one taken off Kith.town for good stays its own', async () => {
-    const { db, log, rename } = world({ linked: false })
-    db.sqlite.exec("insert into kith_unlinked (game_id, unlinked_at) values ('g1', 1)")
-    expect(await rename('Iron Coast')).toMatchObject({ ok: true })
-    expect(log).toHaveLength(acts(log).length)
+  test('keeps a name given while Kith.town answers', async () => {
+    const { deps, ask, kith, here } = world()
+    const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
+    const { fetch } = kith.binding
+    kith.binding.fetch = async request => {
+      const answer = await fetch(request)
+      if (new URL(request.url).pathname === '/v1/site-campaigns' && request.method === 'POST')
+        await ask(GM, 'games.update', { gameId, name: 'Iron Coast' })
+      return answer
+    }
+    expect(await linkUp(deps, gameId)).toBe('linked')
+    expect(kith.state.copy?.name).toBe('Iron Coast')
+    expect((await here(gameId))?.name).toBe('Iron Coast')
+  })
+})
+
+describe('deleting an account', () => {
+  const letGo = (w: Awaited<ReturnType<typeof changing>>, one: Caller) =>
+    letCampaignsGo(w.deps, one, [])
+
+  test('hands the Campaigns it runs to a player there, and waits while Kith.town is away', async () => {
+    const w = await changing()
+    w.kith.state.up = false
+    await expect(letGo(w, GM)).rejects.toThrow(CHANGE_REFUSALS.away)
+    // Somebody who runs none has nothing to wait for.
+    await letGo(w, RAE)
+    w.kith.state.up = true
+    await letGo(w, GM)
+    expect(await w.here(w.gameId)).toMatchObject({ gm: RAE.person, players: [GM.person] })
+    expect(w.last()?.body).toEqual({ change: 'hand-over', person: `p${RAE.discordId}` })
+  })
+
+  test('says so when Kith.town stops answering with some handed on already', async () => {
+    const w = await changing()
+    const other = await w.call('games.create', { name: 'Hollow' }, GM)
+    w.db.sqlite.exec(`
+      insert into kith_links select '${other}', kith_campaign_id, 0 from kith_links limit 1;
+      insert into kith_copies (game_id, link, number, kith_campaign_id, copy, taken_at)
+      select '${other}', link, number, kith_campaign_id, copy, 0 from kith_copies limit 1`)
+    const real = w.kith.binding.fetch
+    let took = false
+    w.kith.binding.fetch = async (request: Request) => {
+      if (took) return new Response('Bad gateway', { status: 502 })
+      const answer = await real(request)
+      took = request.url.endsWith('/changes')
+      return answer
+    }
+    await expect(letGo(w, GM)).rejects.toThrow(CHANGE_REFUSALS.partWay)
+  })
+
+  test('lets one go there with nobody to take it', async () => {
+    const w = await changing()
+    await w.change.remove()
+    await letGo(w, GM)
+    expect(w.last()?.body).toEqual({ change: 'delete' })
+    expect(w.kith.state.copy).toBeNull()
+    expect(w.db.sqlite.query('select 1 from kith_links').all()).toEqual([])
+  })
+
+  test('is not held up by a Campaign Kith.town says they don’t run', async () => {
+    const w = await changing()
+    w.kith.binding.fetch = async () =>
+      Response.json({ error: { code: 'forbidden', message: 'No.' } }, { status: 403 })
+    await letGo(w, GM)
+    await letGo(w, who('nobody', '777777777777777777'))
   })
 })
 
 describe('a campaign renamed on Kith.town', () => {
+  const linkedTo = (campaignId: string | null) => {
+    const { deps, db } = world()
+    db.sqlite.exec(
+      "insert into games (game_id, name, updated_at) values ('g1', 'Rust', 1), ('g2', 'Other', 1)"
+    )
+    if (campaignId !== null)
+      db.sqlite.query("insert into kith_links values ('g1', ?, 1)").run(campaignId)
+    const log: unknown[] = []
+    const game = (gameId: string) => ({
+      renamed: async (name: string) => void log.push([gameId, name])
+    })
+    return { db, log, deps: { ...deps, game } }
+  }
+
   test('renames every Campaign linked to it, and no other', async () => {
-    const { deps, log } = world()
+    const { deps, log } = linkedTo('k1')
     expect(await renamed(deps, { kithCampaignId: 'k1', name: ' Iron Coast ' })).toEqual({
       ok: true
     })
-    expect(log).toEqual([['renamed', 'g1', 'Iron Coast']])
+    expect(log).toEqual([['g1', 'Iron Coast']])
     await expect(renamed(deps, { kithCampaignId: 'k1', name: ' ' })).rejects.toThrow('ill-formed')
   })
 
   test('waits for one being made for it, but not for one never finished', async () => {
-    const { db, deps } = world({ linked: false })
+    const { db, deps } = linkedTo(null)
     db.sqlite.exec("insert into kith_provisions values ('a-gm', 'k1', 'g1', 1000, null)")
     const told = { kithCampaignId: 'k1', name: 'Iron Coast' }
     await expect(renamed(deps, told, 2000)).rejects.toThrow('still being made')

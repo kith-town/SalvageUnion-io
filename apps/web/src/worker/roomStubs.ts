@@ -36,6 +36,7 @@ export type GameRoomStub = {
     | 'unit'
     | 'disband'
     | 'dismiss'
+    | 'keep'
     | 'shelve'
     | 'unshelve'
     | 'forget'

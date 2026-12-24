@@ -32,6 +32,21 @@ export function shownProfile(
   }
 }
 
+/** What a roster shows of a player with an account here, by {@link shownProfile}. */
+export async function profileOf(
+  deps: {
+    db: SharedDb
+    account(person: string): { profile(actor: string): Promise<Profile | null> }
+  },
+  who: { accountId: string; person: string }
+): Promise<Profile> {
+  const [discord, own] = await Promise.all([
+    signInProfile(deps.db, who.accountId),
+    deps.account(who.person).profile(who.person)
+  ])
+  return shownProfile(own, discord)
+}
+
 /** The account signed in with Discord user `discordId`, or null for none. */
 export function accountByDiscordId(
   db: SharedDb,

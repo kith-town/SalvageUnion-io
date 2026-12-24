@@ -7,7 +7,7 @@ import { KITH_CAMPAIGN_ID, stoppedOf } from 'kithtown/kith/worker'
 import type { StopHeard } from '../../rooms/game/safety'
 import { reportError } from '../errorReports'
 import type { SharedDb } from './db'
-import { linkedKith } from './kithAway'
+import { kithLinkOf } from './kith'
 import { outwardName } from './people'
 
 /**
@@ -46,7 +46,7 @@ export async function kithOf(
 ): Promise<{ campaign: string; viewer: string } | null> {
   if (!env.SHARED || !env.KITH) return null
   try {
-    const campaign = await linkedKith(env.SHARED, gameId)
+    const campaign = await kithLinkOf(env.SHARED, gameId)
     return campaign === null ? null : { campaign, viewer: await outwardName(env.SHARED, person) }
   } catch (error) {
     // The bot posts instead: better twice than not at all.

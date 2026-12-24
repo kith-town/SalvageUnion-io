@@ -45,12 +45,13 @@ import type { Env } from './env'
 import { handleErrorReport } from './errorReports'
 import { serveGameCall } from './gameCalls'
 import { serveHomebrew } from './homebrew'
+import { kithDepsOf } from './kithDeps'
 import { serveMiss } from './miss'
 import { isPhotosPath, servePhotos } from './photos'
 import { serveAccountSocket, serveGameSocket, serveRoomsHealth } from './roomRoutes'
-import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { WorkerRouteName } from './routeTable'
+import type { AccountDeletionDeps } from './shared/accountDeletion'
 import { deleteRoomAccount } from './shared/accountDeletion'
 import type { SharedDb } from './shared/db'
 import { named } from './shared/people'
@@ -78,10 +79,11 @@ async function auth(
     adminIds: env.ADMIN_DISCORD_IDS,
     removeAccount: who =>
       deleteRoomAccount(named(who), {
-        db: env.SHARED as unknown as SharedDb,
-        game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
-        account: person => rooms().AccountRoom.getByName(person),
-        kith: env.KITH,
+        ...kithDepsOf({ ...env, SHARED: env.SHARED as unknown as SharedDb }),
+        account: person =>
+          rooms().AccountRoom.getByName(person) as unknown as ReturnType<
+            AccountDeletionDeps['account']
+          >,
         waitUntil
       }),
     exportAccount: who => accountExportOf(env, named(who)).catch(exportFailed),

@@ -40,7 +40,7 @@ import { cn } from '../../lib/cn'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
-import { useGamesCall } from '../../replica/roomCalls'
+import { useGamesCall, useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { CREWMATE, useTableRead } from '../../replica/useTable'
 import { postsToLabel } from '../channels.model'
@@ -70,6 +70,20 @@ const LINES = {
   padding: 0
 } satisfies CSSProperties
 
+/** The Mediator's menu for a player: Remove. */
+function RemoveMenu({ name, onSelect }: { name: string; onSelect: (() => void) | undefined }) {
+  return (
+    <HeaderMenu
+      variant="overflow"
+      trigger={null}
+      label={playGamesCopy('moreFor', { name })}
+      sections={[
+        [{ id: 'remove', label: playGamesCopy('removeFromGame'), tone: 'danger', onSelect }]
+      ]}
+    />
+  )
+}
+
 /** A member as an entity: their Discord name, in Discord's colour. */
 export function TheGame({
   gameId,
@@ -96,6 +110,8 @@ export function TheGame({
 }) {
   const id = useId()
   const members = useTableRead('games.members', { gameId })
+  // On Kith.town, and in this Campaign once they first sign in here.
+  const waiting = useGamesQuery('games.waiting', { gameId })
   // Who plays whom: each member's pilots, a relation chip on their Mini (C11).
   const listing = useGameListing(gameId)
   const pilotsOf = (userId: string) =>
@@ -115,7 +131,11 @@ export function TheGame({
   // A dropped connection shuts its dialog for good: it never comes back over something else.
   if (channel === undefined && channelOpen) setChannelOpen(false)
   // Who is going: the viewer (Leave) or a member the Mediator removes.
-  const [going, setGoing] = useState<{ userId: string; name: string } | null>(null)
+  const [going, setGoing] = useState<{
+    userId: string
+    name: string
+    waiting?: true
+  } | null>(null)
 
   // The viewer is "You" when their account has no name (never "Player 2 (you)").
   const name = (m: { userId: string; displayName: string; unnamed?: true }) =>
@@ -235,23 +255,14 @@ export function TheGame({
             <span className="su-game-member__marks">
               {m.mediator && <Stat label={playGamesCopy('mediator')} size="mini" />}
               {mediates && !m.mediator && (
-                <HeaderMenu
-                  variant="overflow"
-                  trigger={null}
-                  label={playGamesCopy('moreFor', { name: m.displayName })}
-                  sections={[
-                    [
-                      {
-                        id: 'remove',
-                        label: playGamesCopy('removeFromGame'),
-                        tone: 'danger',
-                        // The person and their Pilot, so the right friend goes (r7 C2, LG7-20).
-                        onSelect: canWrite
-                          ? () => setGoing({ userId: m.userId, name: whoWithPilots(m) })
-                          : undefined
-                      }
-                    ]
-                  ]}
+                <RemoveMenu
+                  name={m.displayName}
+                  // The person and their Pilot, so the right friend goes (r7 C2, LG7-20).
+                  onSelect={
+                    canWrite
+                      ? () => setGoing({ userId: m.userId, name: whoWithPilots(m) })
+                      : undefined
+                  }
                 />
               )}
             </span>
@@ -263,6 +274,24 @@ export function TheGame({
                   .join(' · ') || playGamesCopy('noPilotYet')}
               </span>
             )}
+          </li>
+        ))}
+        {waiting?.map(player => (
+          <li key={player.person} className="su-game-member">
+            <span className="su-game-member__name">{player.name}</span>
+            <span className="su-game-member__marks">
+              {mediates && (
+                <RemoveMenu
+                  name={player.name}
+                  onSelect={
+                    canWrite
+                      ? () => setGoing({ userId: player.person, name: player.name, waiting: true })
+                      : undefined
+                  }
+                />
+              )}
+            </span>
+            <span className={cn('su-game-member__pilots', CAPS)}>{playGamesCopy('notInYet')}</span>
           </li>
         ))}
       </ul>

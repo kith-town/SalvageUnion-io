@@ -274,3 +274,8 @@ export const GAME_ROOM_STOP_STATE: readonly string[] = [
   'alter table stop_sign add column state text',
   'alter table stop_sign add column told_by_kith integer not null default 0'
 ]
+
+/** Step 12 of `GAME_ROOM`: the number of Kith.town's copy the roster last followed (`copied.ts`). */
+export const GAME_ROOM_KITH_NUMBER: readonly string[] = [
+  'alter table game add column kith_number integer not null default 0'
+]

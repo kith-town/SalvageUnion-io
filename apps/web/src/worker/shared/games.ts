@@ -111,7 +111,8 @@ export async function gameOfInvite(db: SharedDb, code: string): Promise<string |
 /**
  * What an invite may say to whoever holds it: the Game's name, who mediates,
  * and the Pilots in it by name and Class, never the code or a player's name;
- * null for a code that is no Game's now.
+ * null for a code that is no Game's now. Kith.town's own invite for a linked Game
+ * answers as the Game's does; its codes are told apart by case.
  */
 export async function invitePreview(
   db: SharedDb,
@@ -119,10 +120,12 @@ export async function invitePreview(
 ): Promise<InvitePreviewAnswer | null> {
   const row = await db
     .prepare(
-      `select g.name, g.mediated_by, g.description, g.party from invites i join games g on g.game_id = i.game_id
-       where i.code = ?1 and ${notAway('i.game_id')}`
+      `select g.name, g.mediated_by, g.description, g.party from games g
+       where g.game_id = coalesce((select game_id from invites where code = ?1),
+           (select game_id from kith_copies where invite = ?2 and link is not null))
+         and ${notAway('g.game_id')}`
     )
-    .bind(code.trim().toUpperCase())
+    .bind(code.trim().toUpperCase(), code.trim())
     .first<{
       name: string
       mediated_by: string | null

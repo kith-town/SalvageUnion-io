@@ -91,7 +91,8 @@ export function LeaveGameDialog({
 }: {
   gameId: string
   gameName: string
-  member: { userId: string; name: string } | null
+  /** `waiting`: on Kith.town, with no account here yet. */
+  member: { userId: string; name: string; waiting?: true } | null
   /** What the member holds here: what goes back with them, and the Game's own, which stay. */
   held?: HeldByMember | undefined
   /** The viewer is the one going. */
@@ -145,7 +146,7 @@ export function LeaveGameDialog({
           </>
         ) : (
           <>
-            <Text>{playGamesCopy('removeBody')}</Text>
+            <Text>{playGamesCopy(member?.waiting ? 'removeWaitingBody' : 'removeBody')}</Text>
             {lists}
             {/* The words name the tick and toggle it (`Checkbox words`, R16). */}
             <Checkbox

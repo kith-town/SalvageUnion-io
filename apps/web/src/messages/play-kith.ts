@@ -13,7 +13,6 @@ export const playKithCopy = messages({
     'Kith.town isn’t showing you this Campaign as its GM, so its schedule and recaps don’t show here. The Campaign plays on without it.',
   notShownPlayer:
     'Kith.town isn’t showing you this Campaign, so you may not have a seat there. Ask your Mediator. The Campaign plays on without it.',
-  playsOn: 'The Campaign here plays on without it.',
   answerWanted: ', the next session wants your answer',
   offKith: 'Its Mediator took this Campaign off Kith.town. It plays on here alone.',
   answerDidNotLand: 'Your answer did not reach Kith.town. Try again.'

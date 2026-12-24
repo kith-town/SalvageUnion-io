@@ -6,8 +6,7 @@
  * test) is refused rather than trusted.
  */
 import { WorkerEntrypoint } from 'cloudflare:workers'
-import type { BotRelay } from 'game-domain/botWire'
-import type { KithBinding } from 'kithtown/client'
+import type { CopyAnswer, SiteLinkAnswer } from 'kithtown/client'
 import type {
   AdoptCall,
   KithSiteAnswer as Answer,
@@ -26,19 +25,17 @@ import type {
 import { kithNames, kithSiteAnswer } from 'kithtown/kith/worker'
 import { d1Sql } from 'kithtown/worker/d1'
 import { SITE_URL } from '../lib/siteUrl'
-import type { GameRoomStub } from './roomStubs'
-import { rooms } from './roomStubs'
-import type { SharedDb } from './shared/db'
-import type { CallDeps } from './shared/gameCalls'
+import type { KithEnv } from './kithDeps'
+import { kithDepsOf } from './kithDeps'
 import type { closeIfAway } from './shared/kithAway'
 import { closeAllAway, shown } from './shared/kithAway'
 import { renamed } from './shared/kithChange'
+import { takeCopy } from './shared/kithCopy'
 import { unseat } from './shared/kithLeaves'
+import { link } from './shared/kithLink'
 import type { Provisioned, SeatInput } from './shared/kithSite'
 import { adopt, personHere, provision, seat, seated } from './shared/kithSite'
 import { stopHeard, stopLinked } from './shared/stopSign'
-
-type KithSiteEnv = { SHARED: SharedDb; BOT?: BotRelay; KITH?: KithBinding }
 
 /** What Kith gets back: the Game, or why not in words for the Mediator. */
 export type KithSiteAnswer = Answer<Provisioned>
@@ -48,9 +45,23 @@ const ACCOUNT_PAGE = `${SITE_URL}/account/`
 
 /** @public Loaded by workerd: Kith's binding names it as its `entrypoint`. */
 export class KithSite
-  extends WorkerEntrypoint<KithSiteEnv, { caller?: string }>
+  extends WorkerEntrypoint<KithEnv, { caller?: string }>
   implements KithSiteContract<Provisioned>
 {
+  /**
+   * A linked campaign as Kith.town has it now, whole and numbered (`shared/kithCopy.ts`): sent
+   * after each change until this answers with the number, or that there is no such Campaign here.
+   */
+  async campaign(copy: unknown): Promise<CopyAnswer> {
+    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    return takeCopy({ ...depsOf(this.env), waitUntil: work => this.ctx.waitUntil(work) }, copy)
+  }
+
+  /** Link a Campaign here to Kith.town's, made if need be, and say what is here (`shared/kithLink.ts`). */
+  link(ask: unknown): Promise<SiteLinkAnswer> {
+    return kithSiteAnswer(this.ctx.props, 'link', () => link(depsOf(this.env), ask))
+  }
+
   /**
    * Make the Mediator's account, Game and its Kith link here for a Kith table,
    * or find them. A refusal comes back as words for the Mediator; anything else
@@ -159,15 +170,4 @@ async function linkedNow(
 }
 
 /** What provisioning reaches here. Outside the class: RPC answers every method on it. */
-function depsOf(env: KithSiteEnv) {
-  return {
-    db: env.SHARED,
-    sql: d1Sql(env.SHARED as never),
-    game: (gameId: string) => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
-    account: (person: string) =>
-      rooms().AccountRoom.getByName(person) as unknown as ReturnType<CallDeps['account']>,
-    bot: env.BOT,
-    kith: env.KITH,
-    newId: () => crypto.randomUUID()
-  }
-}
+const depsOf = (env: KithEnv) => ({ ...kithDepsOf(env), sql: d1Sql(env.SHARED as never) })

@@ -17,7 +17,7 @@ import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { ConfirmDialog, CopiedIcon, CopiedStatus, useCopied } from '../../components/app'
 import { Button, ModalShell, Text, toast, tokens } from '../../components/index'
-import { useServerAction } from '../../lib/connection/useServerAction'
+import { failureMessage, useServerAction } from '../../lib/connection/useServerAction'
 import { inviteUrl } from '../../lib/games/inviteLink'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGamesCall } from '../../replica/roomCalls'
@@ -85,6 +85,8 @@ function ConnectedInviteLink({
 }: InviteLinkProps) {
   const link = useGamesCall('invites.link')
   const [url, setUrl] = useState<string | null>(null)
+  /** Why there is no link: a linked Campaign may have none just now. */
+  const [why, setWhy] = useState<string | null>(null)
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per Game; `link` is a fresh closure each render
   useEffect(() => {
     let live = true
@@ -92,8 +94,9 @@ function ConnectedInviteLink({
       token => {
         if (live) setUrl(inviteUrl(token))
       },
-      // Unread, Copy still fetches it on the press.
-      () => undefined
+      error => {
+        if (live) setWhy(failureMessage(error, playGamesCopy('inviteLinkUnread')))
+      }
     )
     return () => {
       live = false
@@ -117,6 +120,7 @@ function ConnectedInviteLink({
     if (result.ok) flash()
   }
 
+  if (url === null && why !== null) return <Text>{why}</Text>
   return (
     <>
       {/* The link in its own framed well, selected whole; a beat of "…" until it is read. */}
