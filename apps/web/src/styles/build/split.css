@@ -25,8 +25,7 @@
     --st-side-brand: var(--color-ink);
     --st-side-on-brand: var(--color-surface);
     --st-side-accent: var(--color-ink);
-    --st-side-danger: var(--color-bad-ink);
-    --st-side-on-danger: var(--color-paper);
+    --st-side-danger-ink: var(--color-bad-ink);
     --st-side-success: var(--color-status-ok);
     --st-side-warning: var(--color-status-warn);
     --st-side-scheme: inherit;

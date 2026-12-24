@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "license": "https://leyline.press/pages/salvage-union-open-game-licence-1-0b",
   "workspaces": {
     "packages": [
@@ -14,8 +14,8 @@
     ],
     "catalog": {
       "@base-ui/react": "1.6.0",
-      "@randsum/games": "7.1.0",
-      "@randsum/roller": "7.1.0",
+      "@randsum/games": "7.1.1",
+      "@randsum/roller": "7.1.1",
       "@fontsource/barlow": "5.3.0",
       "@fontsource/barlow-semi-condensed": "5.3.0",
       "@fontsource/caveat": "5.3.0",
@@ -23,7 +23,7 @@
       "react": "19.2.8",
       "react-dom": "19.2.8",
       "sharp": "0.35.5",
-      "kithtown": "3.15.1"
+      "kithtown": "4.0.0"
     }
   },
   "overrides": {
@@ -56,7 +56,7 @@
     "@types/node": "26.2.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
-    "bun-types": "1.4.5",
+    "bun-types": "1.5.0",
     "cf": "1.2.0",
     "jrvs-works-ci": "github:alxjrvs/ci#v1",
     "knip": "6.32.2",

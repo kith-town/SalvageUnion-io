@@ -142,17 +142,19 @@ async function crewOnKith(deps: Pick<KithDeps, 'game'>, gameId: string): Promise
 /**
  * The Kith channel of a table this Game was just linked to on Kith's asking
  * (`./kithSite.ts`), bound as a link by hand binds it: best effort, as `who`.
+ * `read` is the table when the caller has just read it (`takeKithName`); else it is read here.
  */
 export async function bindLinkedChannel(
   deps: KithDeps,
   who: Caller,
   gameId: string,
-  campaignId: string
+  campaignId: string,
+  read?: ManagedTable
 ): Promise<void> {
   if (deps.kith === undefined) return
   await crewOnKith(deps, gameId)
   try {
-    const table = await tableOf(gateway(deps.kith, who.discordId), campaignId)
+    const table = read ?? (await tableOf(gateway(deps.kith, who.discordId), campaignId))
     // Still linked to it once Kith answered: an unlink meanwhile binds nothing.
     if ((await kithLinkOf(deps.db, gameId)) !== campaignId) return
     await bindKithChannel(deps, who, gameId, table)
@@ -283,7 +285,8 @@ const NAME_RETRY_MS = 1000
 /**
  * A Game linked by hand, or just renamed here, takes its Kith campaign's name, read once the link is
  * there: from then on Kith tells it of a new one. `known` is what it was just called, for when
- * Kith doesn't answer again. False when it wasn't taken.
+ * Kith doesn't answer again. False when it wasn't taken; else the table as last read, where Kith
+ * answered, so a caller need not read it again.
  */
 export async function takeKithName(
   deps: Pick<KithDeps, 'db' | 'game' | 'kith'>,
@@ -291,7 +294,7 @@ export async function takeKithName(
   gameId: string,
   campaignId: string,
   known?: string
-): Promise<boolean> {
+): Promise<ManagedTable | boolean> {
   if (deps.kith === undefined) return true
   const client = gateway(deps.kith, who.discordId)
   let given: string | undefined
@@ -302,7 +305,7 @@ export async function takeKithName(
     if (table === 'refused') return true
     const name = table === 'away' ? (given ?? known) : table.name
     if (name === undefined) continue
-    if (name === given) return true
+    if (name === given) return table === 'away' ? true : table
     // Linked to another meanwhile, or to none.
     if ((await kithLinkOf(deps.db, gameId)) !== campaignId) return true
     try {
