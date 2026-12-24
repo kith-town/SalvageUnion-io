@@ -156,12 +156,25 @@ const tellsToRoll = (action: RefMetaAction): boolean =>
  * speaks of another roll (a Chimerium Harvester), or some other roll reads its
  * table (a Prawn Sifter), which keeps its Roll in the item's row.
  */
-const rolled = (action: PlayAction): boolean =>
+export const rolled = (action: PlayAction): boolean =>
   !said(action.action).some(text => ALWAYS_HITS.test(text)) &&
   (attacks(action) ||
     (action.action.actionType !== undefined &&
       action.action.actionType !== 'Passive' &&
       tellsToRoll(action.action)))
+
+/**
+ * An action the player uses and pays for with nothing to roll: a First Aid Kit,
+ * a repair. A Passive is never used, and one of no type spends only what it
+ * prints as its cost or its Uses. One paid in "SP or HP" is left to the player.
+ */
+const spends = (action: PlayAction): boolean => {
+  const { actionType, activationCurrency } = action.action
+  if (actionType === 'Passive' || activationCurrency === 'SP or HP') return false
+  const { epCost, maxUses, heat } = action.economy
+  if (epCost > 0 || maxUses > 0 || asks(action).cost) return true
+  return actionType !== undefined && heat > 0
+}
 
 /** A printed action as a crawler makes it: with no EP and no Heat of its own, it pays neither. */
 const free = ({ activationCost: _, ...action }: RefMetaAction): RefMetaAction => ({
@@ -246,11 +259,10 @@ function unitActions(unit: RollUnit): PlayAction[] {
 
 const ALTERNATE_DAMAGE = /\b(?:alternate|instead of the) Critical Damage Table\b/i
 
-/** The table a unit at 0 HP or SP rolls on; null above it. */
-function dueTable(unit: RollUnit): string | null {
-  if (unit.kind === 'pilot') return isDown(unit.pilot.currentHP) ? CRITICAL_INJURY_TABLE : null
+/** The table a unit rolls on at 0 HP or SP. */
+export function zeroTable(unit: RollUnit): string {
+  if (unit.kind === 'pilot') return CRITICAL_INJURY_TABLE
   if (unit.kind === 'mech') {
-    if (!isDown(unit.mech.currentSP)) return null
     // A Reinforced Chassis and a Meld Regenerator each roll on a table of their own for it.
     const own = unitActions(unit).find(
       action =>
@@ -260,11 +272,16 @@ function dueTable(unit: RollUnit): string | null {
     )?.action.tableName
     return own ?? damageTableName(overloadTableOf(resolveChassisRef(unit.mech.chassisRef)))
   }
-  const { crawler } = unit
-  return resolvePool(crawler.currentSP, crawlerMaxSP(crawler)) <= 0
-    ? buildRollCopy('crawlerDamage')
-    : null
+  return buildRollCopy('crawlerDamage')
 }
+
+/** Whether a unit stands at 0 HP or SP. */
+const atZero = (unit: RollUnit): boolean =>
+  unit.kind === 'pilot'
+    ? isDown(unit.pilot.currentHP)
+    : unit.kind === 'mech'
+      ? isDown(unit.mech.currentSP)
+      : resolvePool(unit.crawler.currentSP, crawlerMaxSP(unit.crawler)) <= 0
 
 /** The table a bay rolls on: a Trade Caravan's Trading Bay has its type's own. */
 export const bayTable = (
@@ -275,7 +292,9 @@ export const bayTable = (
 
 /** What step one lists. */
 export function rollChoices(unit: RollUnit): RollChoices {
-  const actions = oneOfEach(unitActions(unit).filter(itemWorks).filter(rolled))
+  const actions = oneOfEach(
+    unitActions(unit).filter(action => itemWorks(action) && (rolled(action) || spends(action)))
+  )
   const bays =
     unit.kind === 'crawler'
       ? (unit.crawler.crawlerBays ?? []).flatMap(entry => {
@@ -287,7 +306,7 @@ export function rollChoices(unit: RollUnit): RollChoices {
         })
       : []
   return {
-    due: dueTable(unit),
+    due: atZero(unit) ? zeroTable(unit) : null,
     attacks: actions.filter(attacks),
     uses: actions.filter(action => !attacks(action)),
     bays

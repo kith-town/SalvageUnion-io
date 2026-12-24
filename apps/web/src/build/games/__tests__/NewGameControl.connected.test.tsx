@@ -97,6 +97,10 @@ async function renderOpen(template?: typeof CREW): Promise<void> {
   await press('+ New Campaign')
 }
 
+/** A name for the new Campaign: Create waits for one. */
+const nameIt = (value = 'Rust Coast') =>
+  fireEvent.change(screen.getByLabelText('New Campaign name'), { target: { value } })
+
 async function press(name: string): Promise<void> {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name }))
@@ -134,12 +138,10 @@ describe('who gets it', () => {
 
   test('"+ New Campaign" opens the one form, with no premade crew in it and no code to type', async () => {
     await renderOpen()
-    expect(screen.getByRole('heading', { name: 'Start a Campaign' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'New Campaign' })).toBeTruthy()
     expect(screen.queryByText(/Reclamation of the Wastes/)).toBeNull()
     expect(screen.queryByLabelText('Invite code')).toBeNull()
-    // Joining is an invite link's job, and the dialog says where to look.
     expect(screen.queryByRole('button', { name: 'Join game' })).toBeNull()
-    expect(screen.getByText(/Open the invite link/)).toBeTruthy()
   })
 })
 
@@ -162,14 +164,14 @@ describe('the dialog’s focus (MD2-04)', () => {
 })
 
 describe('starting a game', () => {
-  // r7 C15 (LG7-04): the suggested name is a value, so Create works at once.
-  test('Create takes the suggested name as it stands', async () => {
+  test('it starts with no name of ours: the field only shows an example', async () => {
     await renderOpen()
     const field = screen.getByLabelText('New Campaign name') as HTMLInputElement
-    expect(field.value).toBe('Union Crawler #430')
-    expect(field.getAttribute('placeholder')).toBeNull()
-    await press('Create')
-    expect(mutations).toEqual([{ name: 'games.create', args: { name: 'Union Crawler #430' } }])
+    expect(field.value).toBe('')
+    expect(field.placeholder).toBe('Union Crawler #430')
+    expect(screen.getByRole('button', { name: 'Create' }).hasAttribute('disabled')).toBe(true)
+    await press('Cancel')
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   test('Create waits for a name, then makes the game and shows it', async () => {
@@ -184,7 +186,7 @@ describe('starting a game', () => {
       target: { value: 'Union Crawler #430' }
     })
     // Its maker is its Mediator, and is told so; nothing is asked.
-    expect(screen.getByText(/You will be this Campaign’s Mediator/)).toBeTruthy()
+    expect(screen.getByText(/You run it as its Mediator/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Yes' })).toBeNull()
     await press('Create')
 
@@ -225,6 +227,7 @@ describe('starting a game', () => {
 
   test('a refusal is shown in the server’s own words, and goes nowhere', async () => {
     await renderOpen()
+    nameIt()
     mutationError = new RoomDeclined('You have too many games')
     await press('Create')
 
@@ -239,6 +242,7 @@ describe('the Display name', () => {
     accountAnswers.me = { displayName: 'Sam' }
     await renderOpen()
     expect((screen.getByLabelText('Display name') as HTMLInputElement).value).toBe('Sam')
+    nameIt()
     await press('Create')
     expect(accountWrites).toEqual([])
     expect(mutations.map(m => m.name)).toEqual(['games.create'])
@@ -251,7 +255,7 @@ describe('the Display name', () => {
     const field = screen.getByLabelText('Display name') as HTMLInputElement
     expect(field.value).toBe('')
     expect(field.placeholder).toBe('mara.k')
-    expect(screen.getByText(/This is how the table will see you/)).toBeTruthy()
+    nameIt()
     await press('Create')
     expect(accountWrites).toEqual([{ name: 'updateProfile', args: { displayName: 'mara.k' } }])
   })
@@ -260,6 +264,7 @@ describe('the Display name', () => {
     accountAnswers.me = { displayName: null }
     await renderOpen()
     fireEvent.change(screen.getByLabelText('Display name'), { target: { value: ' Jo ' } })
+    nameIt()
     await press('Create')
     expect(accountWrites).toEqual([{ name: 'updateProfile', args: { displayName: 'Jo' } }])
     expect(mutations.map(m => m.name)).toEqual(['games.create'])
@@ -279,13 +284,14 @@ describe('Kith.town first (kith.md §12)', () => {
     kithSays = ({ link }) => ({ ...LINKED, linked: link === true })
     await renderOpen()
     expect(linkDialog()).toMatchObject({ open: true, away: false, linked: false })
-    expect(screen.queryByRole('heading', { name: 'Start a Campaign' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'New Campaign' })).toBeNull()
 
     await say('st-link', { campaignId: null })
     expect(starts).toEqual([{}, { link: true }])
     expect(linkDialog().open).toBe(false)
+    nameIt()
     await press('Create')
-    expect(mutations).toEqual([{ name: 'games.create', args: { name: 'Union Crawler #430' } }])
+    expect(mutations).toEqual([{ name: 'games.create', args: { name: 'Rust Coast' } }])
   })
 
   test('Not now starts nothing', async () => {
@@ -293,7 +299,7 @@ describe('Kith.town first (kith.md §12)', () => {
     await renderOpen()
     await say('st-cancel')
     expect(linkDialog().open).toBe(false)
-    expect(screen.queryByRole('heading', { name: 'Start a Campaign' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'New Campaign' })).toBeNull()
     expect(starts).toEqual([{}])
   })
 
@@ -304,7 +310,7 @@ describe('Kith.town first (kith.md §12)', () => {
     kithSays = () => LINKED
     await say('st-retry')
     expect(linkDialog().open).toBe(false)
-    expect(screen.getByRole('heading', { name: 'Start a Campaign' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'New Campaign' })).toBeTruthy()
   })
 
   test('asking again and failing says so in the dialog, which covers the page', async () => {
@@ -322,7 +328,7 @@ describe('Kith.town first (kith.md §12)', () => {
     await renderOpen()
     await say('st-link', { campaignId: null })
     expect(linkDialog()).toMatchObject({ open: true, away: true })
-    expect(screen.queryByRole('heading', { name: 'Start a Campaign' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'New Campaign' })).toBeNull()
   })
 
   test('a campaign they run there is picked, and names the new one', async () => {

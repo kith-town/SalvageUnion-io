@@ -27,8 +27,8 @@
 import { gamePath } from 'game-domain/entityKinds'
 import type { CSSProperties, RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { FieldError } from '../../components/app'
-import { Button, Field, Input, ModalShell, SlabSection, Text, tokens } from '../../components/index'
+import { DialogActions, FieldError } from '../../components/app'
+import { Button, Field, Input, ModalShell, Text, tokens } from '../../components/index'
 import { useGo } from '../../components/shared/useGo'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { buildGamesCopy } from '../../messages/build-games'
@@ -47,22 +47,10 @@ const NAME_LIMIT = 80
 type TemplateId = GameCallArgs<'templates.createGame'>['templateId']
 
 const BODY = {
-  backgroundColor: tokens.themed.surface,
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[24],
-  padding: tokens.space[20]
+  gap: tokens.space[16]
 } satisfies CSSProperties
-
-/** A field and its button on one line, wrapping on a phone. */
-const ROW = {
-  alignItems: 'flex-end',
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: tokens.space[12]
-} satisfies CSSProperties
-
-const GROW = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
 
 /** The crew a Game starts with, and the name it is given unless its starter types another. */
 export type NewGameTemplate = { id: TemplateId; name: string }
@@ -92,8 +80,8 @@ function ConnectedNewGameDialog({
   const createFromTemplate = useGamesCall('templates.createGame')
   const go = useGo()
 
-  // The suggested name is a real value, so Create works from the start (r7 C15, LG7-04).
-  const suggested = template?.name ?? buildGamesCopy('unionCrawler430')
+  // A new Campaign is theirs to name; the Starter Kit's crew comes with its own.
+  const suggested = template?.name ?? ''
   const [name, setName] = useState(suggested)
   // How the table will call its maker, asked here once and filled in (r7 C1).
   const you = useTableName()
@@ -138,56 +126,54 @@ function ConnectedNewGameDialog({
 
   return (
     <ModalShell
+      tone="campaign"
       open={open}
       onOpenChange={onOpenChange}
       title={buildGamesCopy('newGame')}
+      width="narrow"
       initialFocus={nameField}
       finalFocus={opener}
     >
       <div style={BODY}>
-        <TableNameField name={you} />
-        <Text variant="hint">{buildGamesCopy('youMediate')}</Text>
         <Text variant="hint">
           {picked === null
-            ? buildGamesCopy('keptOnKith')
+            ? buildGamesCopy('youMediate')
             : buildGamesCopy('pickedOnKith', { name: picked.name })}
         </Text>
-        <SlabSection as="h3" id="new-game-start" title={buildGamesCopy('startAGame')}>
-          <div style={ROW}>
-            <div style={GROW}>
-              <Field label={buildGamesCopy('gameName')}>
-                <Input
-                  ref={nameField}
-                  aria-label={buildGamesCopy('newGameName')}
-                  value={called}
-                  readOnly={picked !== null}
-                  // The suggestion goes as the first key is typed.
-                  onFocus={e => e.currentTarget.select()}
-                  maxLength={NAME_LIMIT}
-                  onChange={e => setName(e.target.value)}
-                  // The cursor starts here, so Enter is Create (LG3-10).
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' && !busy && called.trim().length > 0) {
-                      void startGame()
-                    }
-                  }}
-                />
-              </Field>
-            </div>
-            <Button
-              variant="primary"
-              size="full"
-              disabled={busy || called.trim().length === 0}
-              onClick={() => void startGame()}
-            >
-              {buildGamesCopy('create')}
-            </Button>
-          </div>
-        </SlabSection>
-
-        <Text variant="hint">{buildGamesCopy('joiningAFriendsGameOpen')}</Text>
-
+        <Field label={buildGamesCopy('gameName')}>
+          <Input
+            ref={nameField}
+            aria-label={buildGamesCopy('newGameName')}
+            placeholder={buildGamesCopy('unionCrawler430')}
+            value={called}
+            readOnly={picked !== null}
+            // The Starter Kit's own name goes as the first key is typed.
+            onFocus={e => e.currentTarget.select()}
+            maxLength={NAME_LIMIT}
+            onChange={e => setName(e.target.value)}
+            // The cursor starts here, so Enter is Create (LG3-10).
+            onKeyDown={e => {
+              if (e.key === 'Enter' && !busy && called.trim().length > 0) {
+                void startGame()
+              }
+            }}
+          />
+        </Field>
+        <TableNameField name={you} hint={false} />
         <FieldError>{error}</FieldError>
+        <DialogActions>
+          <Button variant="ghost" size="compact" onClick={() => onOpenChange(false)}>
+            {buildGamesCopy('cancel')}
+          </Button>
+          <Button
+            variant="primary"
+            size="compact"
+            disabled={busy || called.trim().length === 0}
+            onClick={() => void startGame()}
+          >
+            {buildGamesCopy('create')}
+          </Button>
+        </DialogActions>
       </div>
     </ModalShell>
   )

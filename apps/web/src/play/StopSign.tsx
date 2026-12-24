@@ -5,18 +5,16 @@
  * It is the red button every Kith.town site floats at the foot of a page
  * (`kithtown/ui/stop-sign`), which asks once before it sends anything. The
  * root's `TableNotices` draws the one there is, on every page of a Campaign:
- * its own, its Prep, and the sheet of a unit in it. The strip
- * (`GameNotices`) says it is up on every screen of the app; only the Mediator
+ * its own, its Prep, and the sheet of a unit in it. The band
+ * (`StopBand`) says it is up on every page of the site; only the Mediator
  * may ask who showed it. Whoever did, or the table runner, may lift it.
  * Solo play has no table, so it has none.
  */
 
 import { StopSign as KitStopSign } from 'kithtown/ui/react/stop-sign'
-import { useRef, useState } from 'react'
-import { Button } from '../components/index'
+import { useRef } from 'react'
 import { playSafetyCopy } from '../messages/play-safety'
 import { Afloat } from '../shell/Afloat'
-import type { StopSign } from './useStopSign'
 import { useStopSign } from './useStopSign'
 
 /** Campaign `gameId`'s Stop Sign, or nothing while it loads. */
@@ -44,37 +42,10 @@ export function GameStopSign({
         runs={runs}
         runner={playSafetyCopy('runner')}
         unavailable={sign.offline ? playSafetyCopy('offlineSayAloud') : undefined}
-        // The viewer's own is up already: the strip says so, with its Resume.
+        // The viewer's own is up already: the band says so, with its Resume.
         busy={sign.pending || sign.mine}
         onStStop={sign.show}
       />
     </Afloat>
-  )
-}
-
-/** The strip's controls while the sign is up: Resume for who may lift it, and who showed it. */
-export function StopSignActions({ sign }: { sign: StopSign }) {
-  return (
-    <>
-      {sign.mayLift && (
-        <Button size="compact" disabled={!sign.canWrite || sign.pending} onClick={sign.lift}>
-          {playSafetyCopy('resume')}
-        </Button>
-      )}
-      {sign.by !== undefined && <WhoShowedIt by={sign.by} />}
-    </>
-  )
-}
-
-/** Who showed the sign, for the Mediator alone, on a press: the table may see their screen. */
-function WhoShowedIt({ by }: { by: string }) {
-  const [shown, setShown] = useState(false)
-  return (
-    <>
-      <span role="status">{shown ? playSafetyCopy('shownBy', { name: by }) : ''}</span>
-      <Button size="compact" onClick={() => setShown(now => !now)}>
-        {playSafetyCopy(shown ? 'hideWho' : 'showWho')}
-      </Button>
-    </>
   )
 }

@@ -83,6 +83,14 @@ async function renderNotices(over: QueryAnswers = {}, pathname = '/pilots/p1'): 
   })
 }
 
+/** The kit's notice inside the red band, and its buttons, by their words. */
+const band = () => document.querySelector('.su-stop-band st-stop-notice')
+const bandText = () => band()?.shadowRoot?.textContent ?? ''
+const bandButton = (label: string) =>
+  [...(band()?.shadowRoot?.querySelectorAll('st-button') ?? [])].find(
+    button => button.textContent?.trim() === label
+  ) as HTMLElement | undefined
+
 const notice = (kind: string) => document.querySelector(`[data-table-notice="${kind}"]`)
 
 describe('the pinned notices', () => {
@@ -91,13 +99,15 @@ describe('the pinned notices', () => {
     expect(screen.getByRole('region', { name: 'Table notices' }).childElementCount).toBe(0)
   })
 
-  test('the Stop Sign pins on a sheet too, names the tab, and whoever may lift it resumes', async () => {
+  test('the Stop Sign is a band on a sheet too, names the tab, and whoever may lift it resumes', async () => {
     document.title = 'Bonesaw · Builder'
     await renderNotices({ 'safety.stopSign': { stop: { shownAt: 1, mine: true }, mayLift: true } })
-    expect(screen.getByText('Stop Sign · Tenacity: the table is asked to pause')).toBeTruthy()
+    expect(bandText()).toContain('Stop Sign: Tenacity is paused.')
     expect(document.title).toBe('Paused · Bonesaw · Builder')
+    // It is not one of the strip's notices, so nothing can cover or dismiss it.
+    expect(screen.getByRole('region', { name: 'Table notices' }).childElementCount).toBe(0)
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Resume play' }))
+      bandButton('Resume play')?.click()
     })
     expect(mutations).toEqual([{ name: 'safety.liftStop', args: {} }])
   })
@@ -124,12 +134,13 @@ describe('the pinned notices', () => {
     await renderNotices({ 'ops.pending': [asks('o1', 1), asks('o2', 2)] })
     expect(notice('proposal')?.textContent).toContain('2 proposals wait for your answer.')
     cleanup()
-    // Behind the Stop Sign it is counted; neither can be dismissed, so nothing offers to.
+    // Beside a Stop Sign it still shows; it can't be dismissed, so nothing offers to.
     await renderNotices({
       'ops.pending': [asks('o1', 1)],
       'safety.stopSign': { stop: { shownAt: 1, mine: true }, mayLift: true }
     })
-    expect(screen.getByRole('button', { name: /^Show 1 more|1 more/ })).toBeTruthy()
+    expect(notice('proposal')).not.toBeNull()
+    expect(band()).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'Dismiss all' })).toBeNull()
     cleanup()
     await renderNotices({ 'ops.pending': [asks('o1', 1)] }, '/campaigns/g1')
@@ -161,32 +172,33 @@ describe('the pinned notices', () => {
     }
   })
 
-  test('the Mediator may ask who showed it, and nobody else is offered to', async () => {
+  test('the Mediator may ask who pressed it, and nobody else is offered to', async () => {
     const up = { shownAt: 1, mine: false }
     await renderNotices({ 'safety.stopSign': { stop: { ...up, by: 'Ash' }, mayLift: true } })
-    expect(notice('stop')?.textContent).not.toContain('Ash')
+    expect(bandText()).not.toContain('Ash')
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Show me who showed it' }))
+      bandButton('Show me who pressed it')?.click()
     })
-    expect(notice('stop')?.textContent).toContain('Ash showed it. Only you are told.')
+    expect(bandText()).toContain('Ash pressed it. Only you can see this.')
     cleanup()
     await renderNotices({ 'safety.stopSign': { stop: up, mayLift: false } })
-    expect(screen.queryByRole('button', { name: 'Show me who showed it' })).toBeNull()
+    expect(band()).not.toBeNull()
+    expect(bandButton('Show me who pressed it')).toBeUndefined()
   })
 
   test('a Stop Sign that did not reach Discord says to say it aloud', async () => {
     await renderNotices({
       'safety.stopSign': { stop: { shownAt: 1, mine: true, missed: true }, mayLift: true }
     })
-    expect(notice('stop')?.textContent).toContain('It did not reach Discord. Say it aloud')
+    expect(band()?.textContent).toContain('It did not reach Discord. Say it aloud')
   })
 
   test('someone else’s Stop Sign offers no Resume', async () => {
     await renderNotices({
       'safety.stopSign': { stop: { shownAt: 1, mine: false }, mayLift: false }
     })
-    expect(notice('stop')).not.toBeNull()
-    expect(screen.queryByRole('button', { name: 'Resume play' })).toBeNull()
+    expect(band()).not.toBeNull()
+    expect(bandButton('Resume play')).toBeUndefined()
   })
 
   test('a hand over pins "You now mediate" for the new Mediator until dismissed (r2 B3)', async () => {
@@ -231,7 +243,7 @@ describe('the pinned notices', () => {
     expect(within(notice('role') as HTMLElement).queryByRole('link')).toBeNull()
   })
 
-  test('several notices share one strip: the Stop Sign leads, and Dismiss all leaves it (r6 A1)', async () => {
+  test('a Stop Sign leaves the strip to the other notices, and Dismiss leaves it up', async () => {
     const made = {
       _id: 'r-stack',
       ts: Date.now() - 2000,
@@ -245,21 +257,12 @@ describe('the pinned notices', () => {
       'safety.stopSign': { stop: { shownAt: 1, mine: false }, mayLift: true },
       'changeLog.events': [made]
     })
-    const strips = () =>
-      [...document.querySelectorAll('[data-table-notice]')].map(el =>
-        el.getAttribute('data-table-notice')
-      )
-    expect(strips()).toEqual(['stop'])
-    const more = document.querySelector('[aria-expanded="false"]') as HTMLElement
-    expect(more.textContent).toBe('1 more')
+    expect(notice('role')).not.toBeNull()
     await act(async () => {
-      fireEvent.click(more)
+      fireEvent.click(screen.getByRole('button', { name: /^Dismiss/ }))
     })
-    expect(strips()).toEqual(['stop', 'role'])
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Dismiss all' }))
-    })
-    expect(strips()).toEqual(['stop'])
+    expect(notice('role')).toBeNull()
+    expect(band()).not.toBeNull()
   })
 
   test('one hidden with its Kith.town campaign is not said to have removed them (kith.md §9)', async () => {

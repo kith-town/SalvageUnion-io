@@ -35,6 +35,7 @@ export type IslandName =
   | 'HomebrewIsland'
   | 'SearchResultsIsland'
   | 'SignInIsland'
+  | 'StopBandIsland'
 
 /**
  * When the client mounts an island: Astro's directive of the same name, or
@@ -75,7 +76,8 @@ export type IslandProps = {
   trigger?: string
   /**
    * Mount only while somebody is signed in (`lib/accountBar.ts`): the account
-   * menu, which a signed-out reader never loads (`directives/signedIn.ts`).
+   * menu and the Stop Sign's band, which a signed-out reader never loads
+   * (`directives/signedIn.ts`).
    */
   when?: 'signed-in'
 }

@@ -1,11 +1,12 @@
 /**
  * TableNotices — what a member's Games tell them wherever they are in the app:
  * mounted once, in the root route, above every screen. One strip for them all
- * (`TableNoticeStack`): each Game's Stop Sign and hand over (`GameNotices`),
+ * (`TableNoticeStack`): each Game's hand over and proposals (`GameNotices`),
  * and a Game the viewer was removed from, which would otherwise just vanish.
  * It stands at the window's foot, or on the page's docked bar where it has one
  * (`tableStripSlot.model.ts`). Offline it keeps what it last showed, marked
- * Offline (r6 A14). The Stop Sign's own button floats on a Game's pages and the
+ * Offline (r6 A14). A raised Stop Sign is a band of its own under the header
+ * (`StopBand`); the button that raises it floats on a Game's pages and the
  * sheets in it.
  */
 
@@ -18,6 +19,7 @@ import { roomCall, useGamesQuery, useViewerId } from '../replica/roomCalls'
 import { useSync } from '../replica/syncContext'
 import { GameNotices } from './GameNotices'
 import { gamePilots } from './play.model'
+import { StopBand } from './StopBand'
 import { GameStopSign } from './StopSign'
 import type { Notice } from './TableNoticeStack'
 import { NoticeStack } from './TableNoticeStack'
@@ -120,6 +122,9 @@ export function TableNotices({ pathname }: { pathname: string }) {
   const onBar = foot !== null
   return (
     <>
+      {games.map(game => (
+        <StopBand key={game._id} gameId={game._id} gameName={game.name} />
+      ))}
       <section
         ref={onBar ? undefined : measured}
         className={onBar ? undefined : 'su-table-notices'}

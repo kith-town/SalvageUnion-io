@@ -9,6 +9,7 @@
 import type { ReactNode } from 'react'
 import { useEffect, useId, useRef } from 'react'
 import { toEntityModel } from 'salvageunion-reference'
+import type { CoreRollResult } from 'salvageunion-reference/rules'
 import { Facts, FieldError, ListPick } from '../../components/app'
 import { Button, capsLabel, InlineRef, Stat, TraitProse } from '../../components/index'
 import { cn } from '../../lib/cn'
@@ -20,7 +21,7 @@ import { deckRollView } from '../../play/deckRoll.model'
 import { CORE_MECHANIC_TABLE } from '../../play/tables.model'
 import { Cost } from '../dash/Cost'
 import { stated } from '../dash/itemFact.model'
-import type { RollStep } from './rollSteps.model'
+import type { Result, RollStep } from './rollSteps.model'
 import type { SheetRollView } from './SheetRoll'
 import {
   asks,
@@ -29,6 +30,7 @@ import {
   heatIsCost,
   leastOf,
   mostCost,
+  rolled,
   rolledHot,
   spendLine
 } from './sheetRoll.model'
@@ -97,7 +99,9 @@ function PickStep({
     const whose = action.companion?.name ?? action.ownerName
     const does = attacks(action)
       ? facts.join(', ')
-      : buildRollCopy(ownRollTable(action.action) === null ? 'coreMechanic' : 'ownTable')
+      : !rolled(action)
+        ? ''
+        : buildRollCopy(ownRollTable(action.action) === null ? 'coreMechanic' : 'ownTable')
     const { heat, usesLeft } = costOf(action)
     const printed =
       (heatIsCost(action.action) ? undefined : toEntityModel(action.action).cost) ??
@@ -116,7 +120,7 @@ function PickStep({
         name={action.name}
         note={
           whose === action.name || does === ''
-            ? does || whose
+            ? does || (whose === action.name ? undefined : whose)
             : buildRollCopy('of', { name: whose, note: does })
         }
         cost={
@@ -184,6 +188,7 @@ function CheckStep({
   const least = leastOf(action)
   const hot = rolledHot(action.action)
   const own = ownRollTable(action.action)
+  const rolls = rolled(action)
   const facts = factsOf(action, view.techLevel)
   // Its Uses are what it spends, said below; a Range or Damage stated as a keyword is said above.
   const traits = actionRow(action, { techLevel: view.techLevel }).model.traits.filter(
@@ -205,11 +210,13 @@ function CheckStep({
           }
         ]}
       />
-      <p>
-        {own !== null
-          ? buildRollCopy('rollsOwn', { table: own })
-          : buildRollCopy(attacks(action) ? 'rollsCoreAttack' : 'rollsCore')}
-      </p>
+      {rolls && (
+        <p>
+          {own !== null
+            ? buildRollCopy('rollsOwn', { table: own })
+            : buildRollCopy(attacks(action) ? 'rollsCoreAttack' : 'rollsCore')}
+        </p>
+      )}
       {asked.cost && (
         <Stat
           label={buildRollCopy(action.currency === 'AP' ? 'apToSpend' : 'epToSpend')}
@@ -246,7 +253,69 @@ function CheckStep({
           disabled={cost.refused !== null}
           onClick={view.roll}
         >
-          {buildRollCopy('roll')}
+          {buildRollCopy(rolls ? 'roll' : 'use')}
+        </Button>
+      </div>
+    </>
+  )
+}
+
+/** A Heat Check as it fell; an overload's own roll is the next press. */
+function HeatStep({
+  step: { roll, heat, table },
+  view
+}: {
+  step: Extract<RollStep, { at: 'heat' }>
+  view: SheetRollView
+}) {
+  return (
+    <>
+      <div role="status" className="su-steps__result">
+        <span className="su-steps__die">{roll}</span>
+        <div>
+          <p className={cn('su-steps__band', CAPS)}>
+            {buildRollCopy(table === null ? 'heatHeld' : 'heatFailed')}
+          </p>
+          <p className="su-steps__quiet">{buildRollCopy('heatAgainst', { roll, heat })}</p>
+        </div>
+      </div>
+      <div className="su-steps__go">
+        <Button
+          variant="primary"
+          size="full"
+          data-roll-lead=""
+          onClick={table === null ? view.done : () => view.rollTable(table)}
+        >
+          {table === null ? buildRollCopy('done') : buildRollCopy('rollOnHit', { table })}
+        </Button>
+      </div>
+    </>
+  )
+}
+
+/** What a payment took, and its Undo while it is still the sheet's last change. */
+function SpentLine({ step, view }: { step: Result; view: SheetRollView }) {
+  if (!step.spent && !step.push) return null
+  return (
+    <p className="su-steps__quiet">
+      {step.spent && spendLine(step.spent, true)}{' '}
+      {view.undo && (
+        <InlineRef onOpen={view.undo}>{buildRollCopy(step.push ? 'undoPush' : 'undo')}</InlineRef>
+      )}
+    </p>
+  )
+}
+
+/** An action used and paid for, with nothing to roll. */
+function UsedStep({ step, view }: { step: Result; view: SheetRollView }) {
+  return (
+    <>
+      <div role="status">
+        <SpentLine step={step} view={view} />
+      </div>
+      <div className="su-steps__go">
+        <Button variant="primary" size="full" data-roll-lead="" onClick={view.done}>
+          {buildRollCopy(view.goesBack ? 'backToRolls' : 'done')}
         </Button>
       </div>
     </>
@@ -255,12 +324,14 @@ function CheckStep({
 
 function ResultStep({
   step,
+  roll,
   view
 }: {
-  step: Extract<RollStep, { at: 'result' }>
+  step: Result
+  roll: CoreRollResult
   view: SheetRollView
 }) {
-  const { roll, action, table } = step
+  const { action, table } = step
   const hot = action && rolledHot(action.action)
   const own = table === CORE_MECHANIC_TABLE ? null : table
   const said = deckRollView(roll, own).view
@@ -315,17 +386,7 @@ function ResultStep({
           </Button>
         </div>
       )}
-      {(step.spent || step.push) && (
-        // Undo takes back the sheet's last change, so it stands only while that is this roll's.
-        <p className="su-steps__quiet">
-          {step.spent && spendLine(step.spent, true)}{' '}
-          {view.undo && (
-            <InlineRef onOpen={view.undo}>
-              {buildRollCopy(step.push ? 'undoPush' : 'undo')}
-            </InlineRef>
-          )}
-        </p>
-      )}
+      <SpentLine step={step} view={view} />
       {push?.refused && (
         <p className="su-steps__quiet">{buildRollCopy('noPush', { heat: push.heat })}</p>
       )}
@@ -361,6 +422,7 @@ function ResultStep({
 const titleOf = (step: RollStep): string => {
   if (step.at === 'tables') return buildRollCopy('whichTable')
   if (step.at === 'check') return step.action.name
+  if (step.at === 'heat') return buildRollCopy('heatCheck')
   if (step.at === 'result') return step.action?.name ?? step.table
   return step.only?.[0]?.ownerName ?? buildRollCopy('whatAreYouRolling')
 }
@@ -426,8 +488,12 @@ export function RollPanel({ step, view }: { step: RollStep; view: SheetRollView 
           </Group>
         ) : step.at === 'check' ? (
           <CheckStep step={step} view={view} />
+        ) : step.at === 'heat' ? (
+          <HeatStep step={step} view={view} />
+        ) : step.roll ? (
+          <ResultStep step={step} roll={step.roll} view={view} />
         ) : (
-          <ResultStep step={step} view={view} />
+          <UsedStep step={step} view={view} />
         )}
       </div>
     </div>

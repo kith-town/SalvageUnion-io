@@ -13,8 +13,9 @@
  *   book's.
  * - Down at 0 HP is the one unit-out treatment.
  *
- * Read is the printed sheet: an empty line is left out and nothing writes;
- * Edit gives the fields, the HP track and the photo control back, and its
+ * Read is the printed sheet: an empty line is left out, and only its HP
+ * writes, as on a Pilot's (each change said with Undo); Edit gives the
+ * fields and the photo control back, and its
  * stats and actions (`NpcSheetDesign`, r6 B12): one Edit edits everything.
  * "⋯" holds "Redesign from a template", the designer on this NPC
  * (`NpcRedesignPage`). A crewmate's
@@ -31,6 +32,7 @@ import { STRIP_ART, Strip } from '../../components/app'
 import {
   ActionMinis,
   Button,
+  EmptyState,
   InlineRef,
   SlabSection,
   Tags,
@@ -40,6 +42,7 @@ import {
 } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import type { Confirm } from '../../components/shared/useConfirm'
+import { changeUndoToast } from '../../lib/changeUndoToast'
 import { copyBeside, namesOn } from '../../lib/copyEntity'
 import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import type { NpcView } from '../../lib/npcs/npcModel'
@@ -141,6 +144,8 @@ export function NpcSheet({
   readOnlyNote
 }: NpcSheetProps) {
   const [shareOpen, setShareOpen] = useState(false)
+  // "Add an action" opens Edit on the actions, not at the top of its fields.
+  const [adding, setAdding] = useState(false)
   const { canWrite, status } = useSync()
   const sheetMode = useSheetMode()
   const view: NpcView = npc
@@ -150,7 +155,8 @@ export function NpcSheet({
   // Paper is always the Read view (r4 E9).
   const printing = usePrinting()
   const editing = !printing && (sheetMode === null || sheetMode.editing)
-  const editable = !readOnlyProp && !writesBlocked && editing
+  const writes = !readOnlyProp && !writesBlocked && !printing
+  const editable = writes && editing
 
   function patch(fields: Partial<Npc>) {
     runWrite(() => useUnits.getState().update('npc', npc.id, fields, LIVE_SHEET_MANUAL))
@@ -284,6 +290,16 @@ export function NpcSheet({
     .map(slug => resolveNpcAction(slug))
     .filter(action => action !== null)
     .map(action => ({ ...action, schemaName: 'actions' }))
+  const changeHP = (next: number) => {
+    patch({ currentHP: next })
+    changeUndoToast({
+      id: `npc:${npc.id}:currentHP`,
+      label: SHEET_VITALS[vital].short,
+      from: hp,
+      to: next,
+      undo: value => patch({ currentHP: value })
+    })
+  }
   const traits = traitTags(toEntityModel(npcAsReferenceEntity(view)).traits)
 
   const portrait = {
@@ -353,9 +369,7 @@ export function NpcSheet({
                         name: SHEET_VITALS[vital].label,
                         value: hp,
                         max: npc.hitPoints,
-                        ...(editable
-                          ? { onChange: (next: number) => patch({ currentHP: next }) }
-                          : {})
+                        ...(writes ? { onChange: changeHP } : {})
                       }
                     ]
                   : []
@@ -391,19 +405,40 @@ export function NpcSheet({
                 )}
                 {editable && isRedesignable(npc) ? (
                   <Suspense fallback={null}>
-                    <NpcSheetDesign key={npc.id} npc={npc} />
+                    <NpcSheetDesign
+                      key={npc.id}
+                      npc={npc}
+                      onLand={adding ? () => setAdding(false) : undefined}
+                    />
                   </Suspense>
+                ) : npcActions.length > 0 ? (
+                  <SlabSection fold="open" title={npcCopy('actions')} count={npcActions.length}>
+                    <ActionMinis
+                      actions={npcActions}
+                      size="compact"
+                      hostName={npc.name}
+                      chassisName={undefined}
+                      grid
+                    />
+                  </SlabSection>
                 ) : (
-                  npcActions.length > 0 && (
-                    <SlabSection fold="open" title={npcCopy('actions')} count={npcActions.length}>
-                      <ActionMinis
-                        actions={npcActions}
-                        size="compact"
-                        hostName={npc.name}
-                        chassisName={undefined}
-                        grid
-                      />
-                    </SlabSection>
+                  writes &&
+                  sheetMode !== null &&
+                  isRedesignable(npc) && (
+                    <EmptyState
+                      variant="quiet"
+                      body={npcCopy('noActionsYet')}
+                      action={
+                        <Button
+                          onClick={() => {
+                            setAdding(true)
+                            sheetMode.setEditing(true)
+                          }}
+                        >
+                          {npcCopy('addAnAction')}
+                        </Button>
+                      }
+                    />
                   )
                 )}
               </DashColumn>

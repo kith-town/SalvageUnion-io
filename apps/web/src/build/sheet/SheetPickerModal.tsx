@@ -8,19 +8,14 @@
  * opposition picker opens it too.
  */
 
-import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { cloneElement, isValidElement } from 'react'
-import { ModalShell, tokens } from '../../components/index'
+import { ModalShell } from '../../components/index'
 import { usePickerHistory } from './usePickerHistory'
 
 // ---------------------------------------------------------------------------
 // The ONE shared picker modal (collections + single-select pickers)
 // ---------------------------------------------------------------------------
-
-const PICKER_BODY = {
-  backgroundColor: tokens.themed.surface,
-  padding: tokens.space[20]
-} satisfies CSSProperties
 
 type SheetPickerModalProps = {
   open: boolean
@@ -92,7 +87,7 @@ export function SheetPickerModal({
       title={title}
       width="default"
     >
-      <div style={PICKER_BODY}>{children}</div>
+      {children}
     </ModalShell>
   )
 }

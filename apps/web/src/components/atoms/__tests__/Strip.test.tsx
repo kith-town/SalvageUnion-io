@@ -6,7 +6,8 @@
  * the store catches up: fast taps never lose a step (`useVitalControl`).
  */
 import { describe, expect, mock, test } from 'bun:test'
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
+import { noteWrite } from '../../../replica/unsaved'
 import type { PhoneVital } from '../PhoneVitals'
 import { Strip } from '../Strip'
 
@@ -97,6 +98,31 @@ describe("a live vital's meter", () => {
     const { slider, onChange } = renderVital()
     fireEvent.keyDown(slider, { key: 'a' })
     expect(onChange).not.toHaveBeenCalled()
+  })
+
+  test('the number follows the thumb while writes are out, and a refusal gives the old one back', async () => {
+    let refuse: (reason: Error) => void = () => {}
+    const onChange = mock((_next: number) => {
+      const out = noteWrite(new Promise<void>((_, reject) => (refuse = reject)))
+      out.catch(() => {})
+    })
+    const { view, slider } = renderVital({ onChange })
+    fireEvent.click(view.getByRole('button', { name: 'Decrease Structure Points' }))
+    expect(slider.getAttribute('aria-valuenow')).toBe('2')
+    await act(async () => refuse(new Error('refused')))
+    expect(slider.getAttribute('aria-valuenow')).toBe('3')
+  })
+
+  test('at its end the row says so and offers the roll that is due', () => {
+    const onPress = mock(() => {})
+    const limit = { at: 'floor' as const, word: 'Down', act: { label: 'Roll Critical', onPress } }
+    const { view } = renderVital({ limit })
+    expect(view.queryByText('Down')).toBeNull()
+    view.unmount()
+    const down = renderVital({ value: 0, limit })
+    expect(down.view.getByRole('status').textContent).toBe('Down')
+    fireEvent.click(down.view.getByRole('button', { name: 'Roll Critical' }))
+    expect(onPress).toHaveBeenCalledTimes(1)
   })
 
   test('a lit segment clears from there; an unlit one fills up to it', () => {

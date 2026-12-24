@@ -1,16 +1,6 @@
 /* The chrome sheet group's rules: only what a style object cannot express. */
 
 /* ShareStatusDialog + ShareSettings (components/sharing). */
-.su-sheet-share-body {
-  padding: var(--space-16);
-}
-
-@media (width >= 40rem) {
-  .su-sheet-share-body {
-    padding: var(--space-20);
-  }
-}
-
 /* LinkQr: the tile is a Box at the code's 128px, under the Compact's 12rem floor. */
 .su-sheet-qr-tile {
   min-width: 0;
@@ -23,16 +13,6 @@
 }
 
 /* ChangeLogDrawer. */
-.su-sheet-changelog-body {
-  padding: var(--space-16);
-}
-
-@media (width >= 40rem) {
-  .su-sheet-changelog-body {
-    padding: var(--space-20);
-  }
-}
-
 /* A read-only sheet's banner stands over the band (`LiveSheet`). From 64rem the
    band runs up behind the area rail (`chapter-band-controls.css`); under a
    banner it stays in the flow, or it would cover it. */

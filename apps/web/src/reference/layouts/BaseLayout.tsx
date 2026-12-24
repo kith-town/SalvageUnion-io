@@ -253,6 +253,8 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
             home={pathname === '/'}
             pathname={pathname}
           />
+          {/* A raised Stop Sign reaches its table here too, under the bar. */}
+          <Island name="StopBandIsland" client="idle" when="signed-in" />
           {/*
             `tabIndex={-1}` is what makes the skip link actually work. Following
             a fragment moves the browser's scroll position but NOT its focus

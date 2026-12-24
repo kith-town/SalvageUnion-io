@@ -1,8 +1,8 @@
 /**
  * Every change of a live number on a
- * sheet or in Play shows one line with Undo ("EP 10 → 8 · Undo"), on the
- * document's one toaster (`ToasterMount`), as `destroyedUndoToast` does for a
- * destroyed item.
+ * sheet shows one line ("EP 10 → 8"), on the document's one toaster
+ * (`ToasterMount`), as `destroyedUndoToast` does for a destroyed item. It has
+ * an Undo of its own only where no floating one is on show (`floatingUndo`).
  *
  * Each change has its own Undo (r3 B2): a second change to the same number
  * while its line is up replaces the line, and Undo writes back the value from
@@ -14,6 +14,7 @@
 import { toast, tokens } from '../components/index'
 import { componentsCopy } from '../messages/components'
 import { onUnitWriteRefused } from '../replica/unitWatch'
+import { hasFloatingUndo } from './floatingUndo'
 import { stepBackOr } from './sheetHistory'
 
 /** One number a line moves: its name, the value just before the change, and now. */
@@ -164,23 +165,21 @@ export function changesUndoToast({
   // An activation's line speaks of each number it moved; any other names its field in its key.
   const [, , field = ''] = id.split(':')
   open.set(id, field === 'activation' ? moved.map(c => c.key) : [field])
+  const takeBack = () => {
+    open.delete(id)
+    const marks = sheet
+      ? moved.flatMap(c => {
+          const field = sheet.fields[c.key]
+          return field === undefined ? [] : [{ field, to: c.to }]
+        })
+      : []
+    if (sheet) stepBackOr(sheet.id, marks, () => undo(start))
+    else undo(start)
+    if (lastUsed instanceof HTMLElement && lastUsed.isConnected) lastUsed.focus()
+  }
   toast(figuresLine(did, moved), {
     id,
-    action: {
-      label: componentsCopy('undo'),
-      onClick: () => {
-        open.delete(id)
-        const marks = sheet
-          ? moved.flatMap(c => {
-              const field = sheet.fields[c.key]
-              return field === undefined ? [] : [{ field, to: c.to }]
-            })
-          : []
-        if (sheet) stepBackOr(sheet.id, marks, () => undo(start))
-        else undo(start)
-        if (lastUsed instanceof HTMLElement && lastUsed.isConnected) lastUsed.focus()
-      }
-    },
+    ...(hasFloatingUndo() ? {} : { action: { label: componentsCopy('undo'), onClick: takeBack } }),
     onDismiss: () => open.delete(id),
     onAutoClose: () => open.delete(id)
   })

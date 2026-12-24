@@ -17,8 +17,7 @@ const BODY = {
   alignItems: 'stretch',
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
-  padding: tokens.space[16]
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 /** Where an unstowed lot goes. */
@@ -47,6 +46,7 @@ export function UnstowDialog({
   const qty = Math.min(count, max)
   return (
     <ModalShell
+      tone="crawler"
       open
       onOpenChange={next => {
         if (!next) onClose()

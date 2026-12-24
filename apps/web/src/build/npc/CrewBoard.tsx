@@ -82,7 +82,6 @@ import {
   FIELD_ROW,
   HINT,
   LIST,
-  MODAL_BODY,
   NOTE,
   PENCIL,
   ROW
@@ -318,6 +317,7 @@ function CrewSlots({
             </section>
           ) : (
             <ModalShell
+              tone="crawler"
               open={selected !== undefined}
               onOpenChange={open => {
                 if (!open) onSelect(undefined)
@@ -325,8 +325,7 @@ function CrewSlots({
               title={selected ? slotTitle(selected) : npcCopy('crewSlot')}
               align="top"
             >
-              {/* ModalShell's Card body supplies no padding: the gutter is ours. */}
-              <div style={MODAL_BODY}>{panel(true)}</div>
+              <div style={COLUMN}>{panel(true)}</div>
             </ModalShell>
           )}
         </>

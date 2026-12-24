@@ -5,7 +5,7 @@
  * columns table is the same instrument.
  */
 import { describe, expect, test } from 'bun:test'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { ToasterMount } from '../../../containers/Toaster'
 import { CardRollTable } from '../CardRollTable'
@@ -176,7 +176,8 @@ describe('CardRollTable', () => {
     expect(stamp.textContent).toBe('Roll the Dice')
     fireEvent.click(stamp)
     expect(await screen.findByText(/^Callsign Table: rolled \d+ \(column /)).toBeTruthy()
-    expect(grid.querySelectorAll('td[aria-current="true"]')).toHaveLength(1)
+    // The toaster draws its own DOM, so the toast can stand before React has drawn the mark.
+    await waitFor(() => expect(grid.querySelectorAll('td[aria-current="true"]')).toHaveLength(1))
     // Pressed again, the same button rolls again: there is no second Roll.
     expect(screen.queryAllByRole('button', { name: /^Roll/ })).toHaveLength(1)
   })

@@ -68,7 +68,7 @@ export { FOCUS_RING } from './atoms/interaction'
 // KofiButton — the Ko-fi support widget, with a plain link until its script loads
 export { KofiButton } from './atoms/KofiButton'
 // A phone's vitals block, for the sheets and Play.
-export type { PhoneVital } from './atoms/PhoneVitals'
+export type { PhoneVital, VitalLimit } from './atoms/PhoneVitals'
 export { PlateCite } from './atoms/PlateCite'
 export { ScrapSplit } from './atoms/ScrapSplit'
 export { SearchField } from './atoms/SearchField'

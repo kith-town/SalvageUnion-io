@@ -64,8 +64,8 @@ describe('the one strip (r6 A1, r7 A1)', () => {
   })
 
   test('one notice shows; the rest wait behind the count; with none the strip says nothing (r7 A2)', () => {
-    const shown = shownNotices([n('gone', 'news', 900), n('stop', 'stop', 0)])
-    expect(shown.top?.key).toBe('stop')
+    const shown = shownNotices([n('gone', 'news', 900), n('role', 'role', 0)])
+    expect(shown.top?.key).toBe('role')
     expect(shown.rest.map(notice => notice.key)).toEqual(['gone'])
     expect(shownNotices([])).toEqual({ top: null, rest: [] })
   })

@@ -5,7 +5,7 @@
  */
 
 import { afterEach, describe, expect, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { EMPTY_PILOT_FORM_STATE } from '../../../lib/wizard/pilotFormState'
 import { draftStorage, readWizardDraft, wizardDraftKey } from '../../../lib/wizard/wizardDraft'
@@ -88,5 +88,17 @@ describe('WizardDrafts', () => {
     render(<WizardDrafts />)
     expect(screen.getByText('Draft: Hacker pilot')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Resume: Hacker pilot' })).toBeTruthy()
+  })
+
+  test('Discard asks first, then the line goes with its draft', async () => {
+    hacker()
+    const { container } = render(<WizardDrafts />)
+    fireEvent.click(screen.getByRole('button', { name: 'Discard: Hacker pilot' }))
+    expect(screen.getByText('Draft: Hacker pilot')).toBeTruthy()
+    const ask = await screen.findByRole('alertdialog', { name: 'Discard this draft?' })
+    await act(async () => {
+      fireEvent.click(within(ask).getByRole('button', { name: 'Discard' }))
+    })
+    expect(container.textContent).toBe('')
   })
 })

@@ -13,8 +13,7 @@ const JOIN = {
   display: 'flex',
   flexDirection: 'column',
   gap: tokens.space[12],
-  margin: 0,
-  padding: tokens.space[20]
+  margin: 0
 } satisfies CSSProperties
 
 const JOIN_TEXT = { margin: 0 } satisfies CSSProperties
@@ -98,6 +97,7 @@ export function JoinGame({ connected }: { connected: boolean }) {
         {playCopy('joinWithALink')}
       </Button>
       <ModalShell
+        tone="campaign"
         open={open}
         onOpenChange={next => (next ? setOpen(true) : shut())}
         title={playCopy('joinAGame')}
@@ -158,7 +158,12 @@ export function JoinSignedOut() {
     return () => document.removeEventListener('click', pressed, true)
   }, [])
   return (
-    <ModalShell open={joining} onOpenChange={setJoining} title={playCopy('joinWithALink')}>
+    <ModalShell
+      tone="campaign"
+      open={joining}
+      onOpenChange={setJoining}
+      title={playCopy('joinWithALink')}
+    >
       <div style={JOIN}>
         <p style={JOIN_TEXT}>{playCopy('joinSignedOut')}</p>
         <div style={JOIN_ROW}>

@@ -17,7 +17,7 @@ import { noteMade, stoodBack, unmadeUnless } from '../../../replica/madeHere'
 import { RowRules } from '../../dash/RowRules'
 import type { RollMade } from '../postRoll.model'
 import { postRoll } from '../postRoll.model'
-import { useRollShortcut } from '../rollContext.model'
+import { useDueRolls, useRollShortcut } from '../rollContext.model'
 import { SheetRoll } from '../SheetRoll'
 import type { RollUnit } from '../sheetRoll.model'
 import {
@@ -29,6 +29,7 @@ import {
   rollChoices,
   rollCost,
   rollEconomy,
+  rolled,
   rollsLeft,
   tablesReached,
   techLevelOf
@@ -43,6 +44,15 @@ function Weapon() {
   return <div>{useRollShortcut()({ slug: MORTAR })}</div>
 }
 
+/** The rolls the mech's vitals call for at their ends, as its rows offer them. */
+function Due() {
+  return Object.values(useDueRolls()).map(({ label, onPress }) => (
+    <button type="button" key={label} onClick={onPress}>
+      {label}
+    </button>
+  ))
+}
+
 /** How many ops the tests have made. */
 let made = 0
 
@@ -55,7 +65,7 @@ const dice =
 function sheet(
   over: Partial<Mech> = {},
   unit?: RollUnit | null,
-  { live = true, canWrite = true, children = (<Weapon />) as ReactNode } = {}
+  { live = true, canWrite = true, children = (<Weapon />) as ReactNode, die = 12 } = {}
 ) {
   const mech = mechFixture({
     id: 'mech-roll-1',
@@ -95,7 +105,7 @@ function sheet(
       canWrite={canWrite}
       store={logged as never}
       undo={live ? { standing: false, next: undefined, undoLast } : null}
-      rollFor={dice(12)}
+      rollFor={dice(die)}
       post={post}
     >
       {children}
@@ -248,6 +258,47 @@ describe('SheetRoll', () => {
     expect(panel().textContent?.indexOf('Critical Damage')).toBeLessThan(
       panel().textContent?.indexOf('Mini Mortar') ?? 0
     )
+  })
+
+  test('an action with nothing to roll is used: it spends, and shows no die', async () => {
+    const { calls, post } = sheet({ modules: ['evasion-protocols'] })
+    press('Roll')
+    press(/^Evasion Protocols/)
+    fireEvent.click(within(panel()).getByRole('button', { name: 'Use' }))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('spent'))
+    expect(calls).toHaveLength(1)
+    expect(post).not.toHaveBeenCalled()
+    expect(panel().querySelector('.su-steps__die')).toBeNull()
+  })
+
+  test('at 0 SP the row’s own press rolls the table that is due', async () => {
+    sheet({ currentSP: 0 }, undefined, { children: <Due /> })
+    press('Roll Critical Damage')
+    await screen.findByRole('status')
+    expect(panel().textContent).toContain('Critical Damage')
+  })
+
+  // C3: full Heat asks for a Heat Check, and overloads only where that fails.
+  const heatCheck = async (die: number, currentHeat: number) => {
+    const { calls } = sheet({ currentHeat }, undefined, { children: <Due />, die })
+    press('Roll Heat Check')
+    const said = (await screen.findByRole('status')).textContent
+    expect(calls).toEqual([])
+    return said
+  }
+
+  test('a Heat Check over the Heat holds, and a 20 always does', async () => {
+    expect(await heatCheck(12, 6)).toContain('The reactor holds')
+    cleanup()
+    expect(await heatCheck(20, 25)).toContain('The reactor holds')
+    expect(screen.queryByRole('button', { name: /^Roll Reactor/ })).toBeNull()
+  })
+
+  test('a Heat Check that fails leads to the overload', async () => {
+    expect(await heatCheck(6, 6)).toContain('The reactor overloads')
+    await Promise.resolve()
+    press('Roll Reactor Overload')
+    await waitFor(() => expect(panel().textContent).toContain('on Reactor Overload'))
   })
 
   test('what cannot be paid cannot be rolled, and says why', () => {
@@ -597,17 +648,17 @@ test('a Trade Caravan’s Trading Bay rolls on its own table', () => {
   expect(trading('augmented')).toEqual([{ name: 'Trading Bay', table: 'Trading Bay' }])
 })
 
-test('an action that speaks of another’s roll has no Use; one that has you roll does', () => {
+test('an action that speaks of another’s roll is paid for, not rolled; one that has you roll is', () => {
   const mech = mechFixture({
     id: 'mech-rolls',
     modules: ['reactor-overload', 'evasion-protocols'],
     systems: ['hydraulic-shunter']
   })
   const { attacks, uses } = rollChoices(mechUnit(mech))
-  const names = [...attacks, ...uses].map(({ name }) => name)
-  expect(names).not.toContain('Reactor Overload')
-  expect(names).not.toContain('Evasion Protocols')
-  expect(names).toContain('Hydraulic Shunter')
+  const rolls = [...attacks, ...uses].map(action => [action.name, rolled(action)])
+  expect(rolls).toContainEqual(['Reactor Overload', false])
+  expect(rolls).toContainEqual(['Evasion Protocols', false])
+  expect(rolls).toContainEqual(['Hydraulic Shunter', true])
 })
 
 test('an attack told by its hit is rolled; a setup note’s roll is not', () => {
@@ -688,9 +739,13 @@ test('a Jackhammer at 0 SP rolls on its own Critical Damage table', () => {
   expect(rollChoices(mechUnit(mech)).due).toBe('Reinforced Chassis')
 })
 
-test('a volley that always hits has no roll to make', () => {
+test('a volley that always hits is paid for, with no roll to make', () => {
   const mech = mechFixture({ id: 'mech-rolls', systems: ['needle-missile-pod', MORTAR] })
-  expect(owners(rollChoices(mechUnit(mech)).attacks)).toEqual(['Mini Mortar'])
+  const { attacks } = rollChoices(mechUnit(mech))
+  expect(attacks.map(action => [action.ownerName, rolled(action)])).toEqual([
+    ['Needle Missile Pod', false],
+    ['Mini Mortar', true]
+  ])
 })
 
 test('a cost a target stops at the most targets; a 20-only table adds to the attack', () => {

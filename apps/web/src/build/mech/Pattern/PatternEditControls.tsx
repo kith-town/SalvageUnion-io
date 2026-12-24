@@ -130,6 +130,7 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
         subject={
           renaming
             ? {
+                about: 'mech',
                 name: own.name,
                 label: mechCopy('patternName'),
                 save: name => patchPattern(own.id, { name })

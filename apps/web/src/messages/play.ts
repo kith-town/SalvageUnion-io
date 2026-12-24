@@ -104,7 +104,6 @@ export const playCopy = messages({
   saidJoined: 'joined the Campaign',
   tableNotices: 'Table notices',
   pausedTitlePrefix: 'Paused · ',
-  pausedIn: 'Stop Sign · {game}: the table is asked to pause',
 
   stopsPosting: ' stops posting.',
   rollTheDiceStamp: 'Roll the Dice:',

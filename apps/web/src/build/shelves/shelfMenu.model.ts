@@ -9,6 +9,8 @@ import { buildShelvesCopy } from '../../messages/build-shelves'
  * are kept filled.
  */
 export type RenameSubject = {
+  /** What it names, whose colour the dialog wears. */
+  about: 'pilot' | 'mech'
   name: string
   label: string
   /** The dialog's title names this where it is not `name` alone (a pilot's callsign, `GHOST`). */

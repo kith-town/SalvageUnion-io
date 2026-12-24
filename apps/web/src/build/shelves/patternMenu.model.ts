@@ -119,6 +119,7 @@ function usedLine(patterns: readonly MechPattern[]): string {
 
 /** A pattern's Rename…: its one name. */
 const patternRename = (pattern: MechPattern): RenameSubject => ({
+  about: 'mech',
   name: pattern.name,
   label: buildShelvesCopy('patternName'),
   save: name => usePatterns.getState().update(pattern.id, { name })

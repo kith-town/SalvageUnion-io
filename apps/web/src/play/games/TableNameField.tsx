@@ -7,11 +7,14 @@ import type { TableName } from './useTableName'
 /** The Display name field itself, on the door's own form. */
 export function TableNameField({
   name,
-  onEnter
+  onEnter,
+  hint = true
 }: {
   name: TableName
   /** Enter in the name presses the door's button. */
   onEnter?: () => void
+  /** The line under it; off where the field's own words are enough (New Campaign). */
+  hint?: boolean
 }) {
   return (
     <Field label={playGamesCopy('displayName')}>
@@ -30,7 +33,7 @@ export function TableNameField({
           onEnter()
         }}
       />
-      <Text variant="hint">{playGamesCopy('displayNameHint')}</Text>
+      {hint && <Text variant="hint">{playGamesCopy('displayNameHint')}</Text>}
     </Field>
   )
 }

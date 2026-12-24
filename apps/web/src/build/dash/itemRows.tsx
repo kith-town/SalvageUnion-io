@@ -161,7 +161,9 @@ export function itemRows(
       dim: condition === 'destroyed',
       // An Intact item keeps its line clean: it is marked from its rules.
       mark: condition === 'intact' && step ? step : undefined,
-      detail: entity ? <RowRules entity={entity} /> : undefined
+      detail: entity ? (
+        <RowRules entity={entity} item={shortcut ? slug : undefined} itemKey={itemKey} />
+      ) : undefined
     }
   })
 }

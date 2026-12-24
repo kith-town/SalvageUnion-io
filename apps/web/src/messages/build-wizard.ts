@@ -64,6 +64,7 @@ export const buildWizardCopy = messages({
   draftCrawler: 'crawler',
   draftLine: 'Draft: {label}',
   resume: 'Resume',
+  discardNamed: 'Discard: {label}',
   draftsInThisTab: 'Drafts in this tab',
   draftsInThisBrowser: 'Drafts in this browser',
   resumeOrStartNew: 'Resume your {draft} draft, or start a new {fresh}?',
@@ -92,7 +93,7 @@ export const buildWizardCopy = messages({
   orBuildItGuided: 'Or build it step by step, guided',
   // The guided build offers Tech Level 1 alone, so not always the chassis asked for.
   orBuildAStartingMech: 'Or build a starting Mech step by step, guided',
-  continueYourDraft: 'Continue your draft',
+  draftRestored: 'Draft restored.',
   fromAPattern: 'From a pattern',
   aPatternIsYourPlan:
     'A Pattern is a plan for a Mech: one the book prints, at any Tech Level, or one of your own. Build With This makes the Mech.',

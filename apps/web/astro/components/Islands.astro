@@ -22,6 +22,7 @@ import { SchemaViewerIslandClient } from '../../src/components/islands/SchemaVie
 import { SearchIslandClient } from '../../src/components/islands/SearchIsland'
 import { SearchResultsIslandClient } from '../../src/components/islands/SearchResultsIsland'
 import { SignInIsland } from '../../src/components/islands/SignInIsland'
+import { StopBandIslandClient } from '../../src/components/islands/StopBandIsland'
 import type { InteractionOptions } from '../../src/runtime/directives/interaction'
 import type { IslandPart } from '../lib/islandParts'
 import { nowProps } from '../lib/islandParts'
@@ -41,6 +42,7 @@ const idle = { timeout: 2000 }
 {name === 'PeekIsland' && <PeekIslandClient client:interaction={wake} {...p} />}
 {name === 'AccountIsland' && <AccountIslandClient client:signedIn {...p}><Fragment set:html={standIn} /></AccountIslandClient>}
 {name === 'AccountAvatarIsland' && <AccountAvatarIslandClient client:signedIn {...p}><Fragment set:html={standIn} /></AccountAvatarIslandClient>}
+{name === 'StopBandIsland' && <StopBandIslandClient client:signedIn {...p} />}
 {name === 'ReferenceEntityIsland' && <ReferenceEntityIslandClient client:inView {...p}><Fragment set:html={standIn} /></ReferenceEntityIslandClient>}
 {name === 'KofiIsland' && <KofiIslandClient client:visible {...p}><Fragment set:html={standIn} /></KofiIslandClient>}
 {name === 'DidYouMeanIsland' && <DidYouMeanIslandClient client:idle={idle} {...p} />}

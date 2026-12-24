@@ -6,9 +6,10 @@
 
 import 'kithtown/ui/share'
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { npcFixture } from '../../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
+import { toast } from '../../../components/containers/toast'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import type { SyncState } from '../../../replica/syncContext'
 
@@ -66,13 +67,13 @@ async function renderSheet(props: Partial<Parameters<typeof NpcSheet>[0]> = {}) 
 }
 
 /** The sheet in Sheet view (`editing: false`) or Edit, as `LiveSheet`'s toggle sets it. */
-async function renderInMode(editing: boolean) {
+async function renderInMode(editing: boolean, npc = KESSLER, setEditing = (_: boolean) => {}) {
   const { SheetModeContext } = await import('../../sheet/sheetMode.model')
   await act(async () => {
     render(
       <SyncContext.Provider value={CONNECTED}>
-        <SheetModeContext.Provider value={{ editing, setEditing: () => undefined } as never}>
-          <NpcSheet npc={KESSLER} madeBy="alxjrvs" readOnly={false} confirm={() => undefined} />
+        <SheetModeContext.Provider value={{ editing, setEditing } as never}>
+          <NpcSheet npc={npc} madeBy="alxjrvs" readOnly={false} confirm={() => undefined} />
         </SheetModeContext.Provider>
       </SyncContext.Provider>
     )
@@ -142,6 +143,35 @@ describe('the sheet', () => {
   test('its HP is the sheet’s one vital gauge, in full words', async () => {
     await renderInMode(false)
     expect(screen.getByText('Hit Points')).toBeTruthy()
+  })
+
+  test('its owner changes its HP in Read, and the change has its Undo', async () => {
+    await renderInMode(false)
+    const from = useUnits.getState().get('npc', 'n1')?.currentHP ?? KESSLER.hitPoints
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Decrease Hit Points' }))
+    })
+    expect(useUnits.getState().get('npc', 'n1')?.currentHP).toBe(from - 1)
+    const line = toast.getToasts().find(t => t.id === 'npc:n1:currentHP')
+    expect(line).toHaveProperty('action')
+    toast.dismiss()
+  })
+
+  test('someone else’s NPC has no HP buttons', async () => {
+    await renderSheet({ readOnly: true })
+    expect(screen.queryByRole('button', { name: 'Decrease Hit Points' })).toBeNull()
+  })
+
+  test('with no actions, its owner is offered one; nobody else is', async () => {
+    const bare = { ...KESSLER, actions: [] }
+    const asked: boolean[] = []
+    await renderInMode(false, bare, next => asked.push(next))
+    expect(screen.getByText('No actions yet.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '+ Add an action' }))
+    expect(asked).toEqual([true])
+    cleanup()
+    await renderSheet({ npc: bare, readOnly: true })
+    expect(screen.queryByText('No actions yet.')).toBeNull()
   })
 
   test('its owner may move it or delete it', async () => {

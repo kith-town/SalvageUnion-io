@@ -64,12 +64,6 @@ export const HINT = {
 /** The name field: the one page a template opens onto focuses it (WizShell's `focusId`, r6 B3). */
 export const NPC_NAME_ID = 'npc-name'
 
-/** The phone modal's body: the gutter and rhythm the wide column gets from the page. */
-export const MODAL_BODY = {
-  ...COLUMN,
-  padding: tokens.space[20]
-} satisfies CSSProperties
-
 export const FIELD_ROW = {
   alignItems: 'stretch',
   display: 'flex',

@@ -18,6 +18,7 @@
 
 import { PRODUCT } from 'game-domain/product'
 import type { ReactNode } from 'react'
+import { useReducer } from 'react'
 import { assetUrl } from 'salvageunion-reference'
 import { FrontPitch, SplitPage, StartHere } from '../../components/app'
 import { Button } from '../../components/index'
@@ -142,9 +143,10 @@ function BuildStartHere({ id, anchored = false }: { id: string; anchored?: boole
  * mid-wizard, and Resume), then the way in while it holds nothing yet.
  */
 export function ShelfLead({ empty }: { empty: boolean }) {
+  const [, redraw] = useReducer((n: number) => n + 1, 0)
   return (
     <>
-      <WizardDrafts />
+      <WizardDrafts onDiscard={redraw} />
       {empty && <BuildStartHere id="shelf-start" />}
     </>
   )
@@ -152,10 +154,11 @@ export function ShelfLead({ empty }: { empty: boolean }) {
 
 /** Build's front door: its pitch, its steps. */
 export function BuildFrontDoor() {
+  const [, redraw] = useReducer((n: number) => n + 1, 0)
   return (
     <FrontDoor
       area="build"
-      lead={<WizardDrafts />}
+      lead={<WizardDrafts onDiscard={redraw} />}
       steps={<BuildStartHere id="front-door-start" anchored />}
     />
   )

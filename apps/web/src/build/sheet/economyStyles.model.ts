@@ -51,9 +51,7 @@ export const ACTION_ROW = {
 export const BODY = {
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[16],
-  backgroundColor: tokens.themed.surface,
-  padding: tokens.space[20]
+  gap: tokens.space[16]
 } satisfies CSSProperties
 
 export const MUTED = { ...TEXT, color: tokens.themed.wkMuted } satisfies CSSProperties

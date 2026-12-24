@@ -212,4 +212,16 @@ describe('SalvageUnionReference.resolveActions', () => {
       expect(abilityActions).toBeDefined()
     })
   })
+
+  // Two of its actions are printed on the Mech's Riveting Gun too.
+  it('prices a carried weapon in AP, and its Mech twin in EP', () => {
+    const carried = defined(SalvageUnionReference.Equipment.getByName('Handheld Riveting Gun'))
+    const mounted = defined(SalvageUnionReference.Systems.getByName('Riveting Gun'))
+    const sources = (entity: typeof carried | typeof mounted) =>
+      new Set(
+        defined(SalvageUnionReference.resolveActions(entity)).map(action => action.actionSource)
+      )
+    expect([...sources(carried)]).toEqual(['equipment'])
+    expect(sources(mounted).has('equipment')).toBe(false)
+  })
 })

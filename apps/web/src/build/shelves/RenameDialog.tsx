@@ -28,6 +28,7 @@ export function RenameDialog({
 }) {
   return (
     <ModalShell
+      tone={subject?.about ?? 'ink'}
       open={subject !== null}
       onOpenChange={open => !open && onClose()}
       title={subject ? buildShelvesCopy('renameName', { name: subject.title ?? subject.name }) : ''}

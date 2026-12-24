@@ -159,6 +159,7 @@ export function BlankCreateDialog({
 
   return (
     <ModalShell
+      tone={kind}
       open={open}
       onOpenChange={next => {
         if (!next) onClose()

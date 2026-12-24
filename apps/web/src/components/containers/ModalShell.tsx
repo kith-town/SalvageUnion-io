@@ -51,10 +51,10 @@ type ModalShellProps = {
    */
   role?: 'dialog' | 'alertdialog'
   /**
-   * Band tone (ruleset §6): 'action' (pilot, the default) for constructive
-   * flows, 'danger' (adversary rust) for destructive confirms.
+   * The band's colour: what the dialog is about (a unit's kind, a Campaign),
+   * or 'danger' for a destructive confirm. Ink, the default, for the rest.
    */
-  tone?: 'action' | 'danger'
+  tone?: DialogTone
   /**
    * One of the three dialog widths (chrome K7), and nothing
    * else: `'narrow'` (28rem) for a confirm, a short prompt or a picker of one
@@ -71,7 +71,7 @@ type ModalShellProps = {
   /**
    * Chromeless: skip the cut-out frame and its head and render `children` as the
    * entire modal body inside a NON-scrolling, fit-height popup. The child owns
-   * its own frame + header + close control + any internal scroll (e.g. the
+   * its own padding, frame + header + close control + any internal scroll (e.g. the
    * floating EntitySearcher). `title` is still used for the sr-only a11y label.
    * It stands from the top, never centred: its filters change its height, and
    * a centred popup would move its own head and search (chrome K17).
@@ -90,6 +90,19 @@ type ModalShellProps = {
   finalFocus?: RefObject<HTMLElement | null>
   children?: ReactNode
 }
+
+/** What a dialog can be about, as the band token it wears. */
+const BAND = {
+  ink: 'ink',
+  danger: 'status-bad',
+  pilot: 'pilot',
+  mech: 'mech',
+  crawler: 'crawler',
+  campaign: 'crawler',
+  npc: 'adversary',
+  encounter: 'adversary'
+} as const
+type DialogTone = keyof typeof BAND
 
 /** The three dialog widths (chrome K7). */
 const DIALOG_WIDTH = { narrow: '28rem', default: '48rem', page: '72rem' } as const
@@ -130,12 +143,11 @@ type StDialogLike = HTMLElement & {
 }
 
 /**
- * The subtitle: a line of the paper under the cut-out, in the head's
+ * The subtitle: the body's first line under the cut-out, in the head's
  * condensed caps, muted, before the body (it says what the dialog acts on).
  */
 const SUBTITLE = {
-  margin: 0,
-  padding: `${space[12]} ${space[20]} 0`,
+  margin: `0 0 ${space[12]}`,
   fontSize: fontSize.chip,
   lineHeight: 1.2,
   color: themed.wkMuted
@@ -157,7 +169,7 @@ export function ModalShell({
   description,
   ownTitle = false,
   role = 'dialog',
-  tone,
+  tone = 'ink',
   width = 'default',
   align = 'center',
   initialFocus,
@@ -169,9 +181,7 @@ export function ModalShell({
   // `tone` is the whole API: a union, never a raw class string compared by
   // value, so a token rename cannot silently change the behaviour.
   const surface = useEntitySurface()
-  const paint = paintFor(tone === 'danger' ? 'status-bad' : 'pilot', {
-    texture: surface.texture
-  })
+  const paint = paintFor(BAND[tone], { texture: surface.texture })
   const titleId = useId()
   const descriptionId = useId()
   const host = useRef<StDialogLike | null>(null)
@@ -319,12 +329,14 @@ export function ModalShell({
                   </span>
                 }
               >
-                {subtitle && (
-                  <p className={SUBTITLE_CAPS} style={SUBTITLE}>
-                    {subtitle}
-                  </p>
-                )}
-                {children}
+                <div className="su-modal-body">
+                  {subtitle && (
+                    <p className={SUBTITLE_CAPS} style={SUBTITLE}>
+                      {subtitle}
+                    </p>
+                  )}
+                  {children}
+                </div>
               </TitledBox>
             )}
           </OverlayRootContext>

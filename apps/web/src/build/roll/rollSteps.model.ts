@@ -19,11 +19,14 @@ export type RollStep = { from?: RollStep | null } & (
   | { at: 'pick'; only?: readonly PlayAction[] }
   | { at: 'tables' }
   | { at: 'check'; action: PlayAction; picks: RollPicks }
+  /** A Heat Check as it fell; `table` is what an overload rolls on, null where the reactor held. */
+  | { at: 'heat'; roll: number; heat: number; table: string | null }
   | {
       at: 'result'
       action: PlayAction | null
       table: string
-      roll: CoreRollResult
+      /** Null where the action is paid and has nothing to roll. */
+      roll: CoreRollResult | null
       spent: RollCost | null
       /** The ops of its payment. */
       paid: Written

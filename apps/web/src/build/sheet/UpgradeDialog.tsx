@@ -65,6 +65,7 @@ export function UpgradeDialog({ crawler, store, txn, onClose }: EconomyDialogPro
 
   return (
     <ModalShell
+      tone="crawler"
       open
       onOpenChange={next => {
         if (!next) onClose()

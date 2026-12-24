@@ -111,6 +111,7 @@ export function UpkeepDialog({
 
   return (
     <ModalShell
+      tone="crawler"
       open
       onOpenChange={next => {
         if (!next) onClose()

@@ -29,6 +29,7 @@ type Props = {
 export function PatternDescriptionDialog({ open, onClose, name, description, save }: Props) {
   return (
     <ModalShell
+      tone="mech"
       open={open}
       onOpenChange={next => !next && onClose()}
       title={mechCopy('editDescriptionOf', { name })}

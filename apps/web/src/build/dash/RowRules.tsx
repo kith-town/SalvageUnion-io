@@ -13,7 +13,7 @@ import type { EntityInstance, RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { Content, capsLabel, EntityRollMini } from '../../components/index'
 import { cn } from '../../lib/cn'
-import { useRollsInOnePlace } from '../roll/rollContext.model'
+import { useRollShortcut, useRollsInOnePlace } from '../roll/rollContext.model'
 import { Cost } from './Cost'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
@@ -42,16 +42,23 @@ const tableNameOf = (entity: RefMetaEntity): string | undefined =>
 export function RowRules({
   entity,
   instance,
-  chassisName
+  chassisName,
+  item,
+  itemKey
 }: {
   entity: RefMetaEntity
   /** The carried item's picks and Tech Level: its marks read the player's item (R60). */
   instance?: EntityInstance
   /** A chassis ability names its chassis by a token; this fills it. */
   chassisName?: string
+  /** The row's item, by its slug, where each of its actions has its own Use. */
+  item?: string | undefined
+  /** Which copy of it. */
+  itemKey?: string
 }) {
   // A table the sheet's own Roll rolls only reads here.
   const inOnePlace = useRollsInOnePlace()
+  const shortcut = useRollShortcut()
   const model = toEntityModel(entity, instance)
   const actions = (SalvageUnionReference.resolveActions(entity) ?? []).filter(
     action => !action.hidden
@@ -98,6 +105,8 @@ export function RowRules({
                 <span className={cn('su-row-rules__marks', CAPS)}>{actionMarks.join(' · ')}</span>
               )}
               {actionModel.cost && <Cost cost={actionModel.cost} />}
+              {item !== undefined &&
+                shortcut({ slug: item, action: action.name, ...(itemKey ? { itemKey } : {}) })}
             </p>
             <div className="su-row-rules__text">
               <Content

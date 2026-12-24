@@ -60,7 +60,7 @@ type ShareStatusDialogProps = {
   clipboardWriter?: (text: string) => Promise<void>
 }
 
-/** The dialog body's stack; its padding steps up at `sm` (`.su-sheet-share-body`). */
+/** The dialog body's stack. */
 const BODY = {
   display: 'flex',
   flexDirection: 'column',
@@ -91,6 +91,7 @@ export function ShareStatusDialog({
 
   return (
     <ModalShell
+      tone={kind === 'pattern' ? 'mech' : kind}
       open={open}
       onOpenChange={onOpenChange}
       title={buildSharingCopy('shareStatus')}
@@ -100,10 +101,9 @@ export function ShareStatusDialog({
     >
       {/*
         Sections, not Boxes. ModalShell already frames this in its TitledBox,
-        and a bordered Box inside it is the double framing the sheet rules
-        forbid. ModalShell's body supplies no padding, so this does.
+        and a bordered Box inside it is the double framing the sheet rules forbid.
       */}
-      <div className="su-sheet-share-body" style={BODY}>
+      <div style={BODY}>
         {/* Read-only is the promise that holds whichever branch renders below. */}
         <Text variant="note">{buildSharingCopy('whoeverCanSeeGetsA', { name })}</Text>
 

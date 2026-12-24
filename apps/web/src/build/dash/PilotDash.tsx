@@ -50,7 +50,7 @@ import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
-import { useRollShortcut } from '../roll/rollContext.model'
+import { useDueRolls, useRollShortcut } from '../roll/rollContext.model'
 import { AbilityMenu, GenericEntryAdder, PilotAbilityItem } from '../sheet/PilotSheetItems'
 import type { PilotPicker } from '../sheet/PilotSheetPickers'
 import type { AbilityEntry, AbilityTreeGroup, PilotSheetModel } from '../sheet/pilotSheet.model'
@@ -174,7 +174,8 @@ export function PilotDash({
   const storyMore = useStoryMore()
   const shortcut = useRollShortcut()
   const writes = live || edit
-  const vitals = pilotVitalRows({ pilot, model, actions, writes, edit, learn })
+  const { atZero } = useDueRolls()
+  const vitals = pilotVitalRows({ pilot, model, actions, writes, edit, learn, due: atZero })
   const used = pilot.usedAbilities ?? []
   const injuries = injuryLines(pilot)
   const foot =
@@ -231,7 +232,7 @@ export function PilotDash({
         shortcut({ slug: entry.slug })
       ),
       cells: [action, ability.cost ? <Cost key="cost" cost={ability.cost} /> : ''],
-      detail: <RowRules entity={entry.ability} />
+      detail: <RowRules entity={entry.ability} item={edit ? undefined : entry.slug} />
     }
   })
 
@@ -338,7 +339,10 @@ export function PilotDash({
           ? gearLine(actionWord(item?.actionType), equipmentSlotCost(entity))
           : undefined,
         dim: condition === 'destroyed',
-        detail: entity && !granted ? <RowRules entity={entity} instance={instance} /> : undefined
+        detail:
+          entity && !granted ? (
+            <RowRules entity={entity} instance={instance} item={edit ? undefined : slug} />
+          ) : undefined
       }
     }),
     ...model.genericInventory.map(

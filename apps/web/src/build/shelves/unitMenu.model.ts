@@ -44,6 +44,7 @@ type Unit = { id: string; name: string; gameId?: string | null }
 
 /** A mech's Rename…: its one name. */
 const mechRename = (unit: { id: string; name: string }): RenameSubject => ({
+  about: 'mech',
   name: unit.name,
   label: buildShelvesCopy('mechName'),
   save: name => useUnits.getState().update('mech', unit.id, { name }, LIVE_SHEET_MANUAL)
@@ -51,6 +52,7 @@ const mechRename = (unit: { id: string; name: string }): RenameSubject => ({
 
 /** A pilot's Rename…: its callsign and its name, the two it goes by (r4 E20). */
 const pilotRename = (pilot: Pilot): RenameSubject => ({
+  about: 'pilot',
   title: pilotLabel(pilot),
   name: pilot.callsign,
   label: buildShelvesCopy('callsign'),

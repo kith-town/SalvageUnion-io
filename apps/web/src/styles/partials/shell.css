@@ -579,4 +579,18 @@
     .su-union-bar__rail[data-area] {
     background-color: transparent;
   }
+
+  /* A raised Stop Sign's band parts the header from the page (`StopBand`), so
+     the rail has no page band to float over: it is the header's ink. */
+  :root:has(.su-stop-band) {
+    --su-rail-h: 0rem; /* a length: margins sum it */
+  }
+
+  :root:has(.su-stop-band) .su-union-bar[data-mode]:not(#\#) .su-union-bar__rail[data-area] {
+    --su-bar-fg: var(--color-paper);
+    --su-bar-fg-60: var(--color-paper);
+    --su-bar-fg-70: var(--color-paper);
+    --su-bar-fg-85: var(--color-paper);
+    background-color: var(--color-ink-deep);
+  }
 }

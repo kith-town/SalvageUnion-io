@@ -15,12 +15,12 @@ const STRONG = { fontWeight: tokens.weight.bold } satisfies React.CSSProperties
 /** One pinned notice, as the strip draws it. */
 export type Notice = StackedNotice & {
   /** What `data-table-notice` names it. */
-  kind: 'stop' | 'removed' | 'role' | 'proposal'
+  kind: 'removed' | 'role' | 'proposal'
   title: string
   body?: string
-  /** Its own controls, before Dismiss: Resume, a door. */
+  /** Its own controls, before Dismiss: a door. */
   actions?: React.ReactNode
-  /** Take it down; the Stop Sign has none. */
+  /** Take it down; a proposal has none: it waits for its answer. */
   dismiss?: () => void
   /** What makes it a different notice to draw: its words and what its controls allow. */
   sig: string
@@ -86,7 +86,7 @@ function NoticeStrip({
 }) {
   return (
     <div role="status" data-table-notice={notice.kind}>
-      <Callout tone={notice.rank === 'stop' ? 'bad' : 'ink'}>
+      <Callout tone="ink">
         <div className="su-table-notice">
           <div className="su-table-notice__text">
             <Text style={STRONG}>{notice.title}</Text>

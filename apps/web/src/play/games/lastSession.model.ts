@@ -29,7 +29,7 @@ export type SessionRecord = {
   changes: number
 }
 
-/** Who is at the table, who runs it, and what they tell it: said on the page, but not play. */
+/** Who is at the table, who runs it, what they tell it, and its Stop Sign: said on the page, but not play. */
 const NOT_PLAY: ReadonlySet<TableEventKind> = new Set([
   'session',
   'join',
@@ -37,6 +37,7 @@ const NOT_PLAY: ReadonlySet<TableEventKind> = new Set([
   'role',
   'assign',
   'alert',
+  'stop',
   'withdrawn'
 ])
 
@@ -80,7 +81,7 @@ export function lastSession(events: readonly TableEvent[]): SessionRecord | null
   const running = shown.end === null && shown === cut.at(-1) && started(shown)
   return {
     startedAt: first.ts,
-    endedAt: running ? null : (shown.end?.ts ?? within.at(-1)?.ts ?? first.ts),
+    endedAt: running ? null : (shown.end?.ts ?? within.findLast(isPlay)?.ts ?? first.ts),
     lines: within.reverse(),
     rolls: within.filter(event => event.kind === 'roll' && event.private !== true).length,
     privateRolls: within.filter(event => event.kind === 'roll' && event.private === true).length,

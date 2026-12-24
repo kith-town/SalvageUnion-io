@@ -41,11 +41,9 @@ import { NewGameControl } from '../games/NewGameControl'
 const NOT_IN_A_GAME = buildShelvesCopy('notInAGame')
 
 const BODY = {
-  backgroundColor: tokens.themed.surface,
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[12],
-  padding: tokens.space[20]
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 /** The mech assigned to a pilot, where it sits in the pilot's own container: it moves with them. */
@@ -136,6 +134,7 @@ export function MoveToGameDialog({ subject, onClose, games, confirm }: MoveToGam
 
   return (
     <ModalShell
+      tone={subject?.type ?? 'ink'}
       open={subject !== null}
       onOpenChange={open => {
         if (!open) onClose()

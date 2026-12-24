@@ -27,11 +27,9 @@ export const fullWidthStyle = { width: '100%' } satisfies CSSProperties
 
 /** A small dialog's paper body: copy, fields, then the actions row. */
 export const dialogBodyStyle = {
-  backgroundColor: tokens.themed.surface,
   display: 'flex',
   flexDirection: 'column',
-  gap: tokens.space[16],
-  padding: tokens.space[20]
+  gap: tokens.space[16]
 } satisfies CSSProperties
 
 /** The dialog's explanatory line. */

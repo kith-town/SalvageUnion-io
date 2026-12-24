@@ -139,7 +139,7 @@ describe('ModalShell', () => {
     expect(screen.getByRole('dialog').className).toBe('su-modal')
   })
 
-  test('the danger band declares an ink ground for its ×, the pilot band a paper one (K1)', () => {
+  test('a dark band declares an ink ground for its ×, a light one a paper ground (K1)', () => {
     const { unmount } = render(
       <ModalShell open={true} onOpenChange={() => {}} title="Delete" tone="danger">
         <p>Content</p>
@@ -149,12 +149,29 @@ describe('ModalShell', () => {
     expect(danger.closest('[data-ground]')?.getAttribute('data-ground')).toBe('ink')
     unmount()
     render(
-      <ModalShell open={true} onOpenChange={() => {}} title="Edit">
+      <ModalShell open={true} onOpenChange={() => {}} title="Edit" tone="pilot">
         <p>Content</p>
       </ModalShell>
     )
     const edit = screen.getByRole('button', { name: 'Close' })
     expect(edit.closest('[data-ground]')?.getAttribute('data-ground')).toBe('paper')
+  })
+
+  test('the band wears what the dialog is about, ink for the rest; the body has its one margin', () => {
+    const band = (tone?: 'campaign' | 'mech') => {
+      const { unmount } = render(
+        <ModalShell open={true} onOpenChange={() => {}} title="Edit" {...(tone ? { tone } : {})}>
+          <p>Content</p>
+        </ModalShell>
+      )
+      expect(screen.getByText('Content').parentElement?.className).toBe('su-modal-body')
+      const drawn = screen.getByRole('dialog').innerHTML
+      unmount()
+      return drawn
+    }
+    expect(band()).toContain('var(--color-stamp)')
+    expect(band('campaign')).toContain('var(--color-crawler-band)')
+    expect(band('mech')).toContain('var(--color-mech)')
   })
 
   test('a backdrop press that closes a menu opened inside it leaves the dialog open', async () => {
