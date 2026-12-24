@@ -12,11 +12,13 @@ import { bayGate, convertedCount, convertScrap } from '../../lib/rules/crawlerEc
 import {
   performTradingRoll,
   TRADING_AVAILABILITY_LABEL,
-  tradingSourceTl
+  tradingSourceTl,
+  tradingTable
 } from '../../lib/rules/tradingBay'
 import { useScrapTurn } from '../../lib/useScrapTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { libRulesCopy } from '../../messages/lib-rules'
+import { postRoll } from '../roll/postRoll.model'
 import { initialTradeState, tradeReducer, tradeStep } from './crawlerEconomyDialogState.model'
 import { ExoticTrade } from './ExoticTrade'
 import type { EconomyDialogProps, RollFor } from './economyDialog.model'
@@ -86,6 +88,10 @@ export function TradeDialog({
       typeRef: crawler.type,
       rollOn: rollFor
     })
+    void postRoll(
+      { kind: 'crawler', crawler },
+      { table: tradingTable(crawler.type), roll: result.roll }
+    )
     dispatch({ type: 'rolled', result })
   }
 

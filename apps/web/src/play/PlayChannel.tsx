@@ -73,7 +73,7 @@ export function PlayChannelDialog({
           <p style={P}>{playCopy('noDiscordChannelIsBound', { whose: gameName })}</p>
         ) : (
           <p style={P}>
-            {playCopy('newsPostsToIts', {
+            {playCopy('rollsPostToIts', {
               whose: gameName,
               dateTime: formatDateTime(binding.boundAt)
             })}

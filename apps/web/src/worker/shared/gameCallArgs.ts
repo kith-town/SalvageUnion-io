@@ -76,8 +76,7 @@ export const CALL_ARGS = {
   }),
   // Checked by the kit as it is made (`./kithSafety.ts`).
   'kith.safety': GAME.extend({ change: z.unknown() }),
-  'channelBindings.postRoll': z.object({
-    gameId: z.string().optional(),
+  'channelBindings.postRoll': GAME.extend({
     pilotId: z.string().optional(),
     roll: z.object({
       tableName: z.string(),

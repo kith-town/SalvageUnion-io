@@ -18,8 +18,8 @@ import { outwardName } from './people'
  * channel is bound everything posts there, with no opt-in; unbinding is how it
  * stops.
  *
- * The channel is the Game's, or, with none bound, a table runner's own (as
- * their rolls fall back to it, `rollChannel`). Never whoever showed the Stop
+ * The channel is the one Kith.town gave the Game, else the one its Mediator
+ * bound (`./channelBindings.ts`), or, with neither, a table runner's own. Never whoever showed the Stop
  * Sign's: their channel would name them, and the Stop Sign never says who.
  *
  * The posts are the kit's relay (`kithtown/bot/relay`); the bot sets each in
@@ -125,8 +125,8 @@ async function postToTable(
 }
 
 /**
- * The Game's bound channel, else the first table runner's own (solo) one; null
- * when there is neither. Read here, not through `channelBindings.ts`, whose
+ * The Game's channel for news, Kith.town's before the Mediator's, else the
+ * first table runner's own (solo) one; null when there is none. Read here, not through `channelBindings.ts`, whose
  * Game reads pull the link previews' components into the room's bundle.
  */
 async function tableChannel(
@@ -135,7 +135,9 @@ async function tableChannel(
   runners: readonly string[]
 ): Promise<string | null> {
   const game = await db
-    .prepare('select channel_id as channelId from channel_bindings where game_id = ?1')
+    .prepare(
+      'select channel_id as channelId from channel_bindings where game_id = ?1 order by from_kith desc'
+    )
     .bind(gameId)
     .first<{ channelId: string }>()
   if (game !== null) return game.channelId

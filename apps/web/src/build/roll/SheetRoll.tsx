@@ -11,7 +11,7 @@
  * The rules are shared (`payActivation`, `actionDie`, `pushMech`); the writes
  * are this sheet's, named for the action in the Change Log. What a result
  * does is the table's to play (ADR-007): only the cost and a Push are written.
- * A roll stays on this screen.
+ * A roll in a Campaign also posts to the Discord channel its Mediator bound (`postRoll`).
  *
  * On the unit's own page, for whoever may write it.
  */
@@ -51,6 +51,7 @@ import type { UnitsState } from '../../replica/units'
 import { unitsSettled } from '../../replica/unitTurns'
 import type { SheetFloatsProps } from '../sheet/SheetFloats'
 import { SheetFloats } from '../sheet/SheetFloats'
+import { postRoll } from './postRoll.model'
 import { RollPanel } from './RollPanel'
 import { SheetRollContext } from './rollContext.model'
 import type { Result, RollStep } from './rollSteps.model'
@@ -132,6 +133,8 @@ type SheetRollProps = SheetFloatsProps & {
   children: ReactNode
   /** The dice; a test gives its own. */
   rollFor?: typeof rollForTable
+  /** Sends a roll to the Campaign's Discord channel; a test hears it instead. */
+  post?: typeof postRoll
 }
 
 export function SheetRoll({ unit, ...props }: SheetRollProps) {
@@ -149,7 +152,8 @@ function OwnSheetRoll({
   undo,
   away = false,
   children,
-  rollFor = rollForTable
+  rollFor = rollForTable,
+  post = postRoll
 }: SheetRollProps & { unit: RollUnit }) {
   // Set at the press, so a second one before the first has landed does nothing.
   const pressed = useRef(false)
@@ -252,11 +256,13 @@ function OwnSheetRoll({
       const began = turn.current
       const die = await actionDie(rollFor, table === CORE_MECHANIC_TABLE ? null : table)
       if (turn.current !== began) return
+      const roll = die()
+      void post(unit, { table, roll: roll.roll })
       open({
         at: 'result',
         action: null,
         table,
-        roll: die(),
+        roll,
         spent: null,
         paid: NOTHING_WRITTEN,
         picks: null,
@@ -297,11 +303,14 @@ function OwnSheetRoll({
       if (paid === null) return
       // Paid from a sheet since left for another unit's: its Change Log has it.
       if (latest.current.id !== id) return
+      const table = tableOf(action)
+      const roll = die()
+      void post(unit, { table, roll: roll.roll, label: action.name })
       open({
         at: 'result',
         action,
-        table: tableOf(action),
-        roll: die(),
+        table,
+        roll,
         spent: free ? null : cost,
         paid,
         picks: now?.at === 'check' ? picks : null,
@@ -332,7 +341,9 @@ function OwnSheetRoll({
       if (turn.current !== began || !holdsRoll(latest.current.step, result)) return
       const { kept: steps, sheetOps: ops } = latest.current
       const from = onShow(steps, ops)?.from ?? null
-      open({ ...result, from, roll: die(), more: more - 1, push: null })
+      const roll = die()
+      void post(unit, { table, roll: roll.roll, label: result.action?.name })
+      open({ ...result, from, roll, more: more - 1, push: null })
     })
 
   /** Step two where the roll spends something, asks something or is refused; else the roll. */
@@ -417,17 +428,26 @@ function OwnSheetRoll({
         })
       const wrote = await writing(as.source, push)
       if (wrote === null || pushed === null) return
-      const { effect, text, meltdown } = pushed as Pushed
+      const { effect, text, meltdown, overloadRoll } = pushed as Pushed
       // A Bio-Chassis's harm to its pilot is a change of the pilot's, which an Undo here leaves.
       const harm = effect.pilotDamage !== undefined || effect.pilotInjury !== undefined
       const hurt = harm && pilotIsTheirs && pilot !== null
+      const again = die()
+      const name = step.action?.name ?? step.table
+      void post(unit, {
+        table: step.table,
+        roll: again.roll,
+        label: buildRollCopy('pushed', { name })
+      })
+      if (overloadRoll !== undefined)
+        void post(unit, { table: overloadTableName(table), roll: overloadRoll })
       onPushed(step, {
         push: {
           text: harm && !hurt ? `${text} ${buildRollCopy('markPilotHarm')}` : text,
           wrote: { ...wrote, alone: wrote.alone && !hurt },
           before: step
         },
-        roll: die(),
+        roll: again,
         meltdown
       })
     })

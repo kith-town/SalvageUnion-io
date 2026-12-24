@@ -39,7 +39,7 @@ export const suCommand = {
     .addSubcommand(sub => meCommand.subcommand(sub))
     .addSubcommand(sub => gamesCommand.subcommand(sub))
     .addSubcommand(sub => sheetCommand.subcommand(sub))
-    // Which channel a Game's news posts to.
+    // Which channel a Game's dice rolls post to.
     .addSubcommand(sub => bindCommand.subcommand(sub))
     .addSubcommand(sub => unbindCommand.subcommand(sub))
     // The Stop Sign, from Discord.

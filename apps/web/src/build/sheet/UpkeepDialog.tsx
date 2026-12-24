@@ -23,6 +23,7 @@ import { useScrapTurn } from '../../lib/useScrapTurn'
 import { useStanding } from '../../lib/useStanding'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { ScrapSteppers } from '../dash/ScrapSteppers'
+import { postRoll } from '../roll/postRoll.model'
 import {
   describeDeterioration,
   describeUpkeepPaid,
@@ -96,6 +97,10 @@ export function UpkeepDialog({
       await storeState.update('crawler', crawler.id, patch, txn)
     }
     letDiceGo(sheetDeterioration(crawler.id))
+    void postRoll(
+      { kind: 'crawler', crawler },
+      { table: 'Crawler Deterioration', roll: effect.roll }
+    )
     const bayName = bayRef === null ? null : (resolveCrawlerBay(bayRef)?.name ?? bayRef)
     dispatch({
       type: 'deteriorated',

@@ -304,5 +304,5 @@ export const playGamesCopy = messages({
   tableForPlayers: 'Changes your Mediator has asked you to make are listed here.',
   noProposalsWaiting: 'No proposals waiting.',
   discordChannelMenu: 'Discord channel…',
-  channelIsOptional: 'Optional: posts Campaign news there'
+  channelIsOptional: 'Optional: posts dice rolls there'
 })

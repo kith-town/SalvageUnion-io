@@ -148,7 +148,7 @@ const HUB_PARTS = ['play-games', MEDIATORS_KIT_ANCHOR] as const
 type PlayLandingViewProps = {
   /** Your Games; undefined while they load, or with no server to ask. */
   games: readonly GameSummary[] | undefined
-  /** Where each Game's news posts; undefined while it loads. */
+  /** Where each Game's dice rolls post; undefined while it loads. */
   channels: MyChannels | undefined
   /** There is a server to ask: an unanswered list is loading, not waiting. */
   connected?: boolean

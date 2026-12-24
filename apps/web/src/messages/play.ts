@@ -11,9 +11,9 @@ export const playCopy = messages({
   addTheBotFirst: 'The SalvageUnion.io bot has to be in the Discord server first.',
   copySuBind: 'Copy /su bind',
   noDiscordChannelIsBound:
-    'No Discord channel is bound to {whose} yet, so its news stays on this site.',
-  newsPostsToIts:
-    'News of {whose} posts to its bound Discord channel: damage, repairs, who joined or left, and the Stop Sign. Bound {dateTime}.',
+    'No Discord channel is bound to {whose} yet, so its dice rolls stay on this site.',
+  rollsPostToIts:
+    'Dice rolled on the sheets of {whose} post to its bound Discord channel. So does its news (damage, repairs, who joined or left, and the Stop Sign), unless Kith.town gave it a channel of its own. Bound {dateTime}.',
   toConnectOneRun: 'To connect one, run ',
   toMoveItRun: 'To move it, run ',
   suBind: '/su bind',
@@ -109,8 +109,8 @@ export const playCopy = messages({
   stopsPosting: ' stops posting.',
   rollTheDiceStamp: 'Roll the Dice:',
   copy: 'Copy',
-  newsPostsTo: 'News posts to {tag}',
-  newsPostsToTheChannel: 'News posts to the Campaign’s channel',
+  rollsPostTo: 'Dice rolls post to {tag}',
+  rollsPostToTheChannel: 'Dice rolls post to the Campaign’s channel',
   craftShort: 'Short by {short} Tech {tl}+ Scrap: nothing spent.',
   craftCost: 'Scrap',
   techShort: 'T{tl}',

@@ -35,7 +35,7 @@ import { handOff } from '../../rooms/handoff'
 import { RoomRefusal } from '../../rooms/refusal'
 import type { GameRoomStub } from '../roomStubs'
 import { shownProfile, signInProfile } from './accounts'
-import { gameBindingView, rollChannel, soloBindingView } from './channelBindings'
+import { gameBindingView, soloBindingView } from './channelBindings'
 import type { SharedDb } from './db'
 import { CALL_ARGS } from './gameCallArgs'
 import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games'
@@ -142,11 +142,11 @@ async function republished<T>(room: GameRoomStub, value: T): Promise<T> {
 /** Who a roll card says rolled: the pilot, when the player may see it there, else the player. */
 async function rollerName(
   who: Caller,
-  gameId: string | null,
+  gameId: string,
   pilotId: string | undefined,
   deps: CallDeps
 ) {
-  if (pilotId !== undefined && gameId !== null) {
+  if (pilotId !== undefined) {
     const unit = await act(deps.game(gameId), who.person, 'unit', { unitId: pilotId })
     const named = unit?.kind === 'pilot' ? pilotLabelOf(unit.body) : null
     if (named !== null) return named
@@ -472,24 +472,23 @@ const CALLS = {
   'channelBindings.current': async (who: Caller, a: { gameId?: string }, deps: CallDeps) => {
     if (a.gameId === undefined) return soloBindingView(deps.db, who.person)
     const read = await act(deps.game(a.gameId), who.person, 'read', undefined as never)
-    return read === null ? null : rollChannel(deps.db, who.person, a.gameId)
+    return read === null ? null : gameBindingView(deps.db, a.gameId)
   },
   ...KITH_CALLS,
+  /** A roll made on a unit's sheet, to the channel its Campaign's Mediator bound; none, and it stays here. */
   'channelBindings.postRoll': async (
     who: Caller,
     a: {
-      gameId?: string
+      gameId: string
       pilotId?: string
       roll: { tableName: string; rolls: number[]; label?: string | undefined }
     },
     deps: CallDeps
   ): Promise<PostRollResult> => {
-    const gameId = a.gameId ?? null
-    if (gameId !== null) {
-      const read = await act(deps.game(gameId), who.person, 'read', undefined as never)
-      if (read === null) throw new RoomRefusal('Not a member of this Campaign')
-    }
-    const binding = await rollChannel(deps.db, who.person, gameId)
+    const { gameId } = a
+    const read = await act(deps.game(gameId), who.person, 'read', undefined as never)
+    if (read === null) throw new RoomRefusal('Not a member of this Campaign')
+    const binding = await gameBindingView(deps.db, gameId)
     if (binding === null) return { kind: 'unbound' }
     const { channelId } = binding
     const { tableName, rolls, label } = a.roll
