@@ -370,7 +370,7 @@ export type LiftStopResult = { stop: 'down' | 'over' }
 /** The table every check rolls on, whose Feed rows are kind `core`. */
 export const CORE_MECHANIC_TABLE = 'Core Mechanic'
 
-/** `feedback`: a `/su feedback` note, sent on for filing as a GitHub issue. */
+/** `feedback`: a `/su feedback` note, sent on to be emailed. */
 export type BotFeedbackArgs = { discordId: string; kind: 'suggestion' | 'report'; text: string }
 
 /** Whether the note was taken, and the words to show its sender either way. */

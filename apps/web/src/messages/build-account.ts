@@ -9,9 +9,8 @@ export const buildAccountCopy = messages({
   sending: 'Sending…',
   sayALittleMore: 'Say a little more: at least {min} characters.',
   yourNoteCouldNotBeSent: 'Your note could not be sent. Try again.',
-  yourNoteBecomesAPublic: 'Your note becomes a public',
-  githubIssue: 'GitHub issue',
-  withoutYourNamePlease: ', without your name. Please leave out anything private.',
+  yourNoteIsEmailed:
+    'Your note is emailed to us, without your name. If you’d like an answer, say how to reach you.',
   kindOfNote: 'Kind of note',
   suggestion: 'Suggestion',
   reportAProblem: 'Report a problem',

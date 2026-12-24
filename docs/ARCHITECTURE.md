@@ -138,7 +138,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 45. **The Mediator's prep** · ADR-059, ADR-067 · [spec](architecture/prep.md) <a id="prep"></a>
     Encounters and designed NPCs are their maker's, run into a Game as a copy; a Game's Prep keeps its plan, whose notes stay their author's.
 46. **Usage signals and feedback** · ADR-057 · [spec](architecture/signals.md) <a id="signals"></a>
-    Aggregate counts only, never a log of people; feedback is filed as public GitHub issues with no name.
+    Aggregate counts only, never a log of people; feedback is emailed to feedback@salvageunion.io with no name.
 47. **Feature flags** · ADR-060 <a id="flags"></a>
     `src/lib/flags.ts`: an unfinished surface merges dark, off on production's origin and on in staging, dev and test builds. Build-time and all-or-nothing, never a kill switch; the PR that finishes the surface deletes its flag.
     The Worker and rooms are not flagged: a flagged surface's calls must be safe live, its schema changes additive.

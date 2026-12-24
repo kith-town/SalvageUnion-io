@@ -1,11 +1,11 @@
 /**
  * "Suggest or report" and `/su feedback` in the shared database (ADR-057): a
- * player's note waits here, then the hourly cron files it as a labelled
- * issue on the public SU-SRD repository, with no name on it.
+ * player's note waits here, then the hourly cron emails it to
+ * feedback@salvageunion.io, with no name on it.
  *
- * A note is written first and filed after, so a GitHub outage or a missing
- * token loses nothing: the next sweep files whatever is still waiting. The
- * text goes once filed, and the row once it is a day old, which is as long
+ * A note is written first and sent after, so a mail outage or a missing
+ * binding loses nothing: the next sweep sends whatever is still waiting. The
+ * text goes once sent, and the row once it is a day old, which is as long
  * as the five-a-day limit needs it.
  */
 
@@ -14,17 +14,17 @@ import {
   FEEDBACK_DAILY_LIMIT,
   FEEDBACK_MAX,
   FEEDBACK_MIN,
-  FEEDBACK_REPO,
   FEEDBACK_SOURCES
 } from 'game-domain/feedback'
-import type { SweepResult } from 'kithtown/worker/feedback'
+import { FEEDBACK_TO } from 'game-domain/feedbackAddress'
+import type { FeedbackMailBinding, SweepResult } from 'kithtown/worker/feedback'
 import { feedbackDesk } from 'kithtown/worker/feedback'
 import type { SharedDb } from './db'
 
-/** SU's desk: the kit's (`kithtown/worker/feedback`), filing into the public repository. */
+/** SU's desk: the kit's (`kithtown/worker/feedback`), emailing `FEEDBACK_TO`. */
 const desk = feedbackDesk({
-  repo: FEEDBACK_REPO,
-  userAgent: 'salvageunion.io feedback',
+  to: FEEDBACK_TO,
+  name: 'SalvageUnion.io feedback',
   sources: FEEDBACK_SOURCES,
   min: FEEDBACK_MIN,
   max: FEEDBACK_MAX,
@@ -58,18 +58,17 @@ export function dropFeedbackOf(db: SharedDb, senders: string[]): Promise<void> {
   return desk.dropOf(db, senders)
 }
 
-export type { SweepResult }
+export type { FeedbackMailBinding, SweepResult }
 
 /**
- * The hourly sweep: delete filed rows a day old and notes that waited a week,
- * then file what is waiting with `token` (a token that may open issues on
- * `FEEDBACK_REPO`). Without a token nothing is filed and the notes wait.
+ * The hourly sweep: delete sent rows a day old and notes that waited a week,
+ * then email what is waiting through `mail` (the `EMAIL` binding), staging's
+ * marked. Without it nothing is sent and the notes wait.
  */
 export function sweepFeedback(
   db: SharedDb,
-  token: string | undefined,
-  fetchImpl: (input: string, init?: RequestInit) => Promise<Response> = fetch,
-  now = Date.now()
+  mail: FeedbackMailBinding | undefined,
+  options: { now?: number; staging?: boolean } = {}
 ): Promise<SweepResult> {
-  return desk.sweep(db, token, fetchImpl, now)
+  return desk.sweep(db, mail, options)
 }

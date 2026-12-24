@@ -85,7 +85,7 @@ export type SiteClient = {
   showStop(args: ShowStopArgs): Promise<SiteResult<ShowStopResult>>
   /** Its "Resume play". */
   liftStop(args: LiftStopArgs): Promise<SiteResult<LiftStopResult>>
-  /** `/su feedback`: hand a note on to be filed as a GitHub issue. */
+  /** `/su feedback`: hand a note on to be emailed. */
   feedback(
     discordId: string,
     kind: BotFeedbackArgs['kind'],

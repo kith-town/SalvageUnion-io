@@ -25,7 +25,9 @@ export const referenceCopy = messages({
   shareThisPage: 'Share this page',
   share: 'Share',
   reportACorrection: 'Report a correction',
-  correctionTitle: 'Correction: {name}',
+  reportACorrectionTo: 'Report a correction to {address}',
+  byEmail: '(by email)',
+  correctionSubject: 'Correction: {name}',
   correctionBody:
     'Page: {name} ({kind})\n\nWhat the page says:\n\n\nWhat the book says (book and page):\n',
   copied: 'Copied',

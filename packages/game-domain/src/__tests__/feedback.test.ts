@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { pagePath } from '../feedback'
 
-describe('the page a public issue names', () => {
+describe('the page the email of a note names', () => {
   test.each([
     ['/chassis/mule/', '/chassis/mule/'],
     ['/search/?q=secret', '/search/'],
