@@ -327,6 +327,13 @@
   order: 2;
 }
 
+.su-marks
+  .su-strip__cell--figure.su-strip__cell.su-strip__cell.su-strip__cell.su-strip__cell
+  > .su-strip__acts {
+  margin-inline-start: 0;
+  order: 3;
+}
+
 .su-marks .su-strip__cell--figure .su-strip__num > b {
   font-size: var(--text-lede);
 }

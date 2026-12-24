@@ -200,15 +200,41 @@
     margin-inline-end: calc(-1 * var(--space-12));
   }
 
-  /* A phone: two buttons do not fit beside a figure's tab, so they stand in its box. */
-  @media (width < 40rem) {
-    /* design-tokens-ignore(raw-breakpoint): where Pay Upkeep would cover its label */
-    .su-kit-sheet[halves] .su-mast .su-strip__cell--figure > .su-strip__acts:not(.su-strip__lead) {
-      flex-wrap: wrap;
-      grid-area: 3 / 1 / auto / -1;
-      justify-self: start;
-      margin: 0;
-    }
+  /* A figure's button stands in its box, at the far end of its number's line; a
+     row's under what it holds (a crawler's Trade under its scrap). */
+  .su-kit-sheet[halves] .su-mast.su-mast .su-strip__cell--figure.su-strip__cell {
+    grid-template-columns: /* design-tokens-ignore(item-grid): the number, then its button */
+      minmax(0, 1fr)
+      auto;
+  }
+
+  .su-kit-sheet[halves] .su-mast.su-mast .su-strip__cell--figure.su-strip__cell > .su-strip__label {
+    grid-column: 1 / -1;
+    /* The box is wider than its tab, so their corners never meet. */
+    margin-inline-end: 0;
+  }
+
+  .su-kit-sheet[halves] .su-mast .su-strip__cell--figure:has(> .su-strip__acts) > .su-strip__value {
+    grid-area: 2 / 1;
+  }
+
+  .su-kit-sheet[halves] .su-mast .su-strip__cell--figure > .su-strip__acts:not(.su-strip__lead) {
+    grid-area: 2 / 2;
+    margin: 0;
+  }
+
+  .su-kit-sheet[halves] .su-mast .su-strip__cell--row > .su-strip__acts:not(.su-strip__lead) {
+    grid-area: 3 / 1 / auto / -1;
+    margin: 0;
+  }
+
+  /* A level is as wide as its name, and what is beside it takes the rest. */
+  .su-kit-sheet[halves]
+    .su-mast
+    .su-strip__cells:has(> .su-strip__cell--figure:last-child:nth-child(2)) {
+    grid-template-columns: /* design-tokens-ignore(item-grid): a level beside its upkeep, a fixed track */
+      max-content
+      minmax(0, 1fr);
   }
 
   /* On the colour, so its words are the wall's, not the paper's, and a set pip shows. */
@@ -352,6 +378,16 @@
       --su-split-hatch-top: 0;
       margin-block-start: 0;
       padding-block-start: 0;
+    }
+
+    /* The banner stands between the rail and the sheet, so the sheet's paint
+       runs up behind the rail from the banner's own box. */
+    main > .su-sheet-lead {
+      background-color: var(--tone-band);
+      background-image: var(--su-grain-ink);
+      background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
+      margin-block-start: calc(-1 * var(--su-rail-h));
+      padding-block-start: var(--su-rail-h);
     }
   }
 }

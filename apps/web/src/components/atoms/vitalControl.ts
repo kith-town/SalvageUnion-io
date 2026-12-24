@@ -46,6 +46,8 @@ export type PhoneVital = {
   maxEdit?: VitalMaxEdit
   /** A press the number leads to: Training Points' Learn an Ability. It takes a counter's empty meter place. */
   action?: ReactNode
+  /** A press that spends the number, before its − | +: a crawler's Upgrade. The wide strip draws it. */
+  spend?: ReactNode
   /** What the row says and offers once it runs out, or fills up (0 HP, full Heat). */
   limit?: VitalLimit
 }

@@ -214,6 +214,13 @@
   background-color: color-mix(in srgb, var(--color-status-bad) 28%, var(--color-surface));
 }
 
+/* What spends the number, before its − | +. */
+.su-strip__spend {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+}
+
 /* − | +: one joined control beside the numeral. */
 .su-strip__stepper {
   display: inline-flex;

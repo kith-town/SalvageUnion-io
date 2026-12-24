@@ -220,3 +220,21 @@ describe('Sheet — crawler+pilots wired composition', () => {
     expect(screen.queryByText(/No lead pilot set/)).toBeNull()
   })
 })
+
+describe('Sheet — a crawler’s presses, each in the box of the number it changes', () => {
+  test('Upgrade is beside the Upgrade Pool’s steps, Pay Upkeep beside the Upkeep', () => {
+    atTab('')
+    render(
+      <Sheet
+        kind="crawler"
+        id="crawler-comp-1"
+        entityStore={makeEntityLookupMock([fakeCrawler])}
+        softLinkStore={makeSoftLinkStoreMock([])}
+      />
+    )
+    const boxOf = (name: string) =>
+      screen.getByRole('button', { name }).closest('.su-strip__cell')?.textContent
+    expect(boxOf('Upgrade')).toBe(boxOf('Increase Upgrade Pool'))
+    expect(boxOf('Pay Upkeep')).toStartWith('Upkeep')
+  })
+})

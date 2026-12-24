@@ -3,8 +3,8 @@
  * sheet as a dashboard, in the printed sheet's order.
  *
  *   The strip, the same on every tab, in Read and in Edit: the art, SP and the
- *     Upgrade Pool live; Tech Level, then Upkeep with Pay Upkeep and Upgrade; the
- *     Scrap Pool with Trade; and what its type does.
+ *     Upgrade Pool live, with Upgrade; Tech Level, then Upkeep with Pay Upkeep;
+ *     the Scrap Pool with Trade; and what its type does.
  *   Sheet: its bays in the sheet's own order, its weapons after the Armament Bay
  *     that holds them (Jrvs: no section of their own), each a card
  *     (`RuleCards`): its rules, what it does when Damaged, its choices, who
@@ -154,7 +154,6 @@ export function CrawlerDash({
   const bays = crawler.crawlerBays ?? []
   const type = crawler.type ? resolveCrawlerType(crawler.type) : null
   const abilities = resolveCrawlerTypeAbilities(crawler.type)
-  const gauges = vitals.filter(vital => vital.max !== undefined)
   const upkeep = vitals.find(vital => vital.key === 'upkeep')
 
   // A Damaged Armament Bay's weapons cannot be used: they say so too.
@@ -301,10 +300,17 @@ export function CrawlerDash({
     vitalActions
       .filter(action => keys.includes(action.key))
       .map(action => (
-        <Button key={action.key} size="mini" onClick={action.onClick}>
+        <Button key={action.key} size="compact" onClick={action.onClick}>
           {action.label}
         </Button>
       ))
+  // Each press is in the box of the number it changes.
+  const upgrade = press(['upgrade'])
+  const gauges = vitals
+    .filter(vital => vital.max !== undefined)
+    .map(vital =>
+      vital.key === 'upgrade' && upgrade.length > 0 ? { ...vital, spend: upgrade } : vital
+    )
   const does = phone && !editing ? vitalActions.filter(({ key }) => key !== 'trade') : []
   const banked = vitals.find(vital => vital.key === 'upgrade')
   const acts = does.map(
@@ -333,12 +339,22 @@ export function CrawlerDash({
           // The row's note carries the working where the type takes some off (r4 A8).
           name={upkeep.note ?? buildSheetCopy('tScrapEachDowntime', { tl })}
           value={upkeep.value}
-          action={press(['upkeep', 'upgrade'])}
+          action={press(['upkeep'])}
           unit={
             owed.less > 0
               ? `${buildSheetCopy('tScrap', { tl })} ${buildSheetCopy('upkeepWorking', owed)}`
               : buildSheetCopy('tScrap', { tl })
           }
+        />
+      )}
+      {/* The phone's counters have no room for a press, so Edit gives it a line. */}
+      {phone && editing && banked && upgrade.length > 0 && (
+        <StripFigure
+          label={banked.name}
+          name={banked.name}
+          value={banked.value}
+          {...(banked.max === undefined ? {} : { max: banked.max })}
+          action={upgrade}
         />
       )}
     </>

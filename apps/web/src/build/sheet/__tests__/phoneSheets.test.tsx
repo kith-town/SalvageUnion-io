@@ -149,6 +149,14 @@ describe('a sheet on a phone', () => {
     expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull()
   })
 
+  test('a crawler’s Edit: Pay Upkeep and Upgrade each stand on the line of the number they change', () => {
+    draw('crawler', crawler, { editing: true })
+    const lineOf = (name: string) =>
+      screen.getByRole('button', { name }).closest('.su-strip__cell')?.textContent
+    expect(lineOf('Pay Upkeep')).toStartWith('Upkeep')
+    expect(lineOf('Upgrade')).toStartWith('Upgrade Pool')
+  })
+
   test('someone else’s sheet has its numbers, and nothing to press on them', () => {
     const { container } = draw('mech', mech, { readOnly: true })
     const counters = container.querySelector('.su-counters') as HTMLElement

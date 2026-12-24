@@ -126,6 +126,11 @@ function StripVital({ vital }: { vital: PhoneVital }) {
             </span>
           )}
         </p>
+        {vital.spend && (
+          <span className="su-strip__spend" data-print="hide">
+            {vital.spend}
+          </span>
+        )}
         {onChange && (
           <span className="su-strip__stepper">
             <button
@@ -210,11 +215,11 @@ export type StripFigureProps = {
   over?: boolean
   /** The stat's key, where its label opens what it means (`inventory`, r4 E21). */
   statKey?: string
-  /** Presses beside the label: a crawler's Pay Upkeep and Upgrade. */
+  /** What acts on it, in its box: a crawler's Pay Upkeep. */
   action?: ReactNode
 }
 
-/** A fixed figure: its label, what acts on it beside it, and the numeral. */
+/** A fixed figure: its label, the numeral, and what acts on it. */
 export function StripFigure({
   label,
   name,
