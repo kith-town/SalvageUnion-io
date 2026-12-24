@@ -1,7 +1,7 @@
 /**
- * The Game's invite URL, the Mediator's, on the Game page: the link itself
- * as text, "Copy link", "Share invite link" on a phone, and "New
- * link", in the Invite link section (r8 C7).
+ * The Game's invite, the Mediator's, on the Game page: **Invite** opens the
+ * link itself as text, with "Copy link" and, on a phone, "Share invite link"
+ * (r8 C7). "New invite link…" (`NewLinkDialog`) is in The Game's ⋯ menu.
  *
  * Copying hands out the Game's one URL (`invites.link`); pressing it again
  * copies the same one. Where the clipboard refuses, the link is on show to
@@ -16,11 +16,10 @@ import { Link2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useEffect, useState } from 'react'
 import { ConfirmDialog, CopiedIcon, CopiedStatus, useCopied } from '../../components/app'
-import { Button, toast, tokens } from '../../components/index'
+import { Button, ModalShell, Text, toast, tokens } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { inviteUrl } from '../../lib/games/inviteLink'
 import { playGamesCopy } from '../../messages/play-games'
-import { useAwaited } from '../../replica/awaited'
 import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 
@@ -45,11 +44,18 @@ async function writeClipboardPromise(text: Promise<string>): Promise<void> {
   await navigator.clipboard.writeText(await text)
 }
 
-/** Copy, Share and Reset: one row under the link, wrapping on a phone. */
+/** Copy and Share: one row under the link, wrapping on a phone. */
 const ACTIONS = {
   display: 'flex',
   flexWrap: 'wrap',
   gap: tokens.space[8]
+} satisfies CSSProperties
+
+/** What the dialog holds, a line under a line. */
+const LINK = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: tokens.space[12]
 } satisfies CSSProperties
 
 /**
@@ -66,14 +72,11 @@ type InviteLinkProps = CopyInviteLinkProps & {
   share?: ((data: ShareData) => Promise<void>) | undefined
 }
 
-/** The Games whose link this page has read: only the first read holds the tab. */
-const askedLinks = new Set<string>()
-
 /**
- * The invite link on show, with Copy beside it, Share on a phone, and Reset
+ * The invite link on show, with Copy beside it and Share on a phone
  * (r8 C7, SB8-21): where the clipboard refuses, the link is already there to
- * select. It is read as the panel opens (`invites.link`, the same URL every
- * time), and a reset shows the new one.
+ * select. It is read as the dialog opens (`invites.link`), so a new link is
+ * the one it shows.
  */
 function ConnectedInviteLink({
   gameId,
@@ -82,20 +85,15 @@ function ConnectedInviteLink({
 }: InviteLinkProps) {
   const link = useGamesCall('invites.link')
   const [url, setUrl] = useState<string | null>(null)
-  const [asked, setAsked] = useState(() => askedLinks.has(gameId))
-  useAwaited(!asked)
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per Game; `link` is a fresh closure each render
   useEffect(() => {
     let live = true
     link({ gameId }).then(
       token => {
-        if (!live) return
-        setUrl(inviteUrl(token))
-        askedLinks.add(gameId)
-        setAsked(true)
+        if (live) setUrl(inviteUrl(token))
       },
       // Unread, Copy still fetches it on the press.
-      () => live && setAsked(true)
+      () => undefined
     )
     return () => {
       live = false
@@ -126,7 +124,12 @@ function ConnectedInviteLink({
         {url ?? '…'}
       </p>
       <div style={ACTIONS}>
-        <Button size="compact" disabled={copyLink.pending} onClick={() => void copy()}>
+        <Button
+          variant="primary"
+          size="compact"
+          disabled={copyLink.pending}
+          onClick={() => void copy()}
+        >
           <CopiedIcon
             copied={copied}
             size="compact"
@@ -146,54 +149,74 @@ function ConnectedInviteLink({
             {playGamesCopy('shareInviteLink')}
           </Button>
         )}
-        <ConnectedResetInviteLink gameId={gameId} onReset={setUrl} />
       </div>
     </>
   )
 }
 
-/** The Mediator's invite link: on show, Copy, Share on a phone, and Reset. Connected only. */
+/** The Mediator's invite link: on show, Copy, and Share on a phone. Connected only. */
 export function InviteLink(props: InviteLinkProps) {
   const { status } = useSync()
   if (status !== 'live') return null
   return <ConnectedInviteLink {...props} />
 }
 
-function ConnectedResetInviteLink({
-  gameId,
-  onReset
-}: {
-  gameId: string
-  /** The new link, for whatever shows it. */
-  onReset?: (url: string) => void
-}) {
-  const reset = useGamesCall('invites.reset')
-  const [confirming, setConfirming] = useState(false)
-
-  async function run(): Promise<void> {
-    const token = await reset({ gameId })
-    if (typeof token === 'string') onReset?.(inviteUrl(token))
-    toast.success(playGamesCopy('inviteLinkResetTheOld'), {
-      id: 'invite-link-reset'
-    })
-  }
-
+/** The one way in for new players: a button that opens the link to send them. */
+export function InviteButton({ gameId, gameName }: { gameId: string; gameName: string }) {
+  const { status } = useSync()
+  const [open, setOpen] = useState(false)
+  // A dropped connection shuts it: there is no link to show.
+  if (status !== 'live' && open) setOpen(false)
   return (
     <>
-      {/* Quiet beside Copy: the act most visits never need. */}
-      <Button variant="ghost" size="compact" onClick={() => setConfirming(true)}>
-        {playGamesCopy('resetLink')}
+      <Button
+        variant="primary"
+        size="compact"
+        disabled={status !== 'live'}
+        onClick={() => setOpen(true)}
+      >
+        {playGamesCopy('invite')}
       </Button>
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        tone="caution"
-        title={playGamesCopy('resetTheInviteLink')}
-        body={playGamesCopy('theCurrentLinkStopsWorking')}
-        confirmLabel={playGamesCopy('resetLink')}
-        pendingLabel={playGamesCopy('resetting')}
-        onConfirm={run}
-      />
+      <ModalShell
+        open={open}
+        onOpenChange={setOpen}
+        title={playGamesCopy('inviteTo', { name: gameName })}
+        tone="campaign"
+        width="narrow"
+      >
+        <div style={LINK}>
+          <Text>{playGamesCopy('inviteLinkSend')}</Text>
+          <InviteLink gameId={gameId} />
+        </div>
+      </ModalShell>
     </>
+  )
+}
+
+/** "New invite link…": the old one stops working, after a confirm. */
+export function NewLinkDialog({
+  gameId,
+  open,
+  onOpenChange
+}: {
+  gameId: string
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const reset = useGamesCall('invites.reset')
+  return (
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      tone="caution"
+      title={playGamesCopy('resetTheInviteLink')}
+      body={playGamesCopy('theCurrentLinkStopsWorking')}
+      confirmLabel={playGamesCopy('resetLink')}
+      pendingLabel={playGamesCopy('resetting')}
+      onConfirm={async () => {
+        await reset({ gameId })
+        toast.success(playGamesCopy('inviteLinkResetTheOld'), { id: 'invite-link-reset' })
+      }}
+    />
   )
 }

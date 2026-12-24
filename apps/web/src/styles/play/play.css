@@ -1,8 +1,8 @@
 /*
  * play.css — the Games' stylesheet bundle (docs/architecture/play.md): the hub
- * and a Game's page, and the Crafting Bay's panel. Imported by the screens
- * that draw them (`PlayLanding.tsx`, `GamePage.tsx`, `CraftingBay.tsx`), never
- * by a library component.
+ * and a Game's page, its invite, and the Crafting Bay's panel. Imported by the
+ * screens that draw them (`PlayLanding.tsx`, `GamePage.tsx`, `InviteScreen.tsx`,
+ * `CraftingBay.tsx`), never by a library component.
  */
 @import './crafting.css';
 @import './games.css';

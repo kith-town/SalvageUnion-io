@@ -1,8 +1,8 @@
 /**
  * A Game's page — /campaigns/:gameId (ADR-052 §5)
  *
- * The Game's page: its roster, crew and seats, proposals,
- * the invite link, the Mediator and the Game's settings (`GamePage`). Who may see it is `games.get`'s question, asked live in
+ * The Game's page: its party, proposals,
+ * the invite, the Mediator, their Prep and the Game's settings (`GamePage`). Who may see it is `games.get`'s question, asked live in
  * the component: a Game you are not in reads as an explanation.
  */
 
@@ -16,7 +16,7 @@ import { parseGameTab } from '../../play/games/gameTabs.model'
 
 export const Route = createFileRoute('/campaigns/$gameId')({
   head: () => ({ meta: [{ title: areaTitle(PRODUCT.play, routesCopy('game')) }] }),
-  // The page's tab (`?tab=crew`); Overview is the page with none.
+  // The page's tab (`?tab=party`); Overview is the page with none.
   validateSearch: (search: Record<string, unknown>): { tab?: GameTab } => {
     const tab = parseGameTab(search.tab)
     return tab === 'overview' ? {} : { tab }

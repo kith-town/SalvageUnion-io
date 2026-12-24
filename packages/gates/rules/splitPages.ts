@@ -66,7 +66,7 @@ const PAGES: Readonly<Record<string, readonly string[] | string>> = {
   'routes/admin/metrics.tsx': ['build/account/MetricsScreen.tsx'],
   'routes/campaigns/index.tsx': ['play/PlayLanding.tsx'],
   'routes/campaigns/$gameId.tsx': ['play/games/GameHub.tsx', 'play/PlayRefusal.tsx'],
-  'routes/campaigns/$gameId_/prep.tsx': ['play/games/prep/GamePrep.tsx'],
+  'routes/campaigns/$gameId_/prep.tsx': 'opens the Campaign’s Prep tab',
   'routes/campaigns/$gameId_/mediate.tsx': 'opens the Campaign’s page while Play is away',
   'routes/campaigns/invite/$token.tsx': ['play/games/InviteScreen.tsx'],
   'routes/crawlers/$id.tsx': SHEETS,

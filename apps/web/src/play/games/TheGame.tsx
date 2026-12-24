@@ -2,9 +2,10 @@
  * TheGame — "The Game", the sidebar of a Game's own page
  * (docs/architecture/play.md §3): its people, each a small social card (R50):
  * a header-only Mini in Discord's colour, their name and chips for their
- * roles. What they hold rides the Crew list. And, for the Mediator, the
- * Game's GM, **Hand over** and **Delete this Game**: a chip and the ⋯ menu on
- * the section's head, as every contextual action is.
+ * roles and the pilots they play. For the Mediator, the Game's GM, one button,
+ * **Invite** (`InviteButton`); everything rarer waits in the ⋯ menu on the
+ * section's head (settings, a new link, Hand over, Delete) and in each
+ * player's own (Remove).
  *
  * A Game has a GM and players, nothing between (Jrvs, Dec 16): its creator is
  * its Mediator (`games.create`), and Hand over (`games.setMediator`,
@@ -26,20 +27,17 @@ import type { CSSProperties } from 'react'
 import { useId, useState } from 'react'
 import { ConfirmDialog } from '../../components/app'
 import {
-  Button,
   capsLabel,
   Field,
   HeaderMenu,
   Select,
   SlabSection,
   Stat,
-  Text,
   toast,
   tokens
 } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { failureMessage } from '../../lib/connection/useServerAction'
-import { formatDay, todayDay } from '../../lib/formatDate'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
 import { useGamesCall } from '../../replica/roomCalls'
@@ -49,6 +47,7 @@ import { postsToLabel } from '../channels.model'
 import { PlayChannelDialog } from '../PlayChannel'
 import { standingDownOnPurpose } from '../tableNotices.model'
 import { useChannelBinding } from '../useChannelBinding'
+import { InviteButton, NewLinkDialog } from './CopyInviteLink'
 import { GameSettingsDialog, LeaveGameDialog } from './GameSettings'
 import { HUB_BODY } from './hubStyles.model'
 import { heldByMember } from './leaving.model'
@@ -60,14 +59,6 @@ type Named = { callsign?: unknown; name?: unknown }
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
 const { space } = tokens
-
-/** Why Hand over rests, said under the roles. */
-const REASON = {
-  color: tokens.themed.ink2,
-  fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.body,
-  margin: 0
-} satisfies CSSProperties
 
 /** The members' small cards, one a line. */
 const LINES = {
@@ -85,30 +76,23 @@ export function TheGame({
   viewerId,
   mediates,
   game,
-  kithDay,
   onDelete,
-  onLeft,
-  onLinkReset
+  onLeft
 }: {
   gameId: string
-  /** The Game's name and description, for its settings, and the days its table next meets. */
+  /** The Game's name, and its description for its settings. */
   game: {
     name: string
     description?: string | null
-    sessionDays?: readonly string[]
     /** The pilots and mechs a template Game came with: they stay when their holder goes. */
     templateUnitIds?: readonly string[] | undefined
   }
-  /** The day Kith.town has it next meeting, which stands over the one from Prep. */
-  kithDay?: string | undefined
   /** After the viewer has left the Game. */
   onLeft: () => void
   viewerId: string | null
   /** The viewer is this Game's Mediator: Hand over, settings and Delete are theirs. */
   mediates: boolean
   onDelete: () => void
-  /** A removal reset the invite link too. */
-  onLinkReset?: (() => void) | undefined
 }) {
   const id = useId()
   const members = useTableRead('games.members', { gameId })
@@ -117,13 +101,14 @@ export function TheGame({
   const pilotsOf = (userId: string) =>
     (listing?.pilots ?? [])
       .filter(p => p.ownerId === userId && pilotLabelOf(p.body as Named) !== null)
-      // By callsign, as Crew names them (r7 C2, LG7-02).
+      // By callsign, as Party names them (r7 C2, LG7-02).
       .map(p => ({ id: p._id, name: pilotCallsign(p.body as Named) }))
   const setMediator = useGamesCall('games.setMediator')
   const { canWrite } = useSync()
   const [handing, setHanding] = useState(false)
   const [chosen, setChosen] = useState<string>('')
   const [settings, setSettings] = useState(false)
+  const [renewing, setRenewing] = useState(false)
   // Where its dice rolls post (MD-20); undefined while unknown, when it is not offered.
   const channel = useChannelBinding(gameId)
   const [channelOpen, setChannelOpen] = useState(false)
@@ -147,11 +132,6 @@ export function TheGame({
       : playGamesCopy('nameAndPilots', { name: m.displayName, pilots: pilots.join(', ') })
   }
   const candidates = members?.filter(m => !m.mediator) ?? []
-  // The next day the table meets, by the viewer's own clock (the room answers from yesterday on).
-  const today = todayDay()
-  const planned = game.sessionDays?.find(day => day >= today)
-  const nextSession = planned && (kithDay ?? planned)
-
   return (
     <SlabSection
       as="h2"
@@ -162,16 +142,7 @@ export function TheGame({
       actions={
         mediates ? (
           <>
-            <Button
-              size="compact"
-              disabled={!canWrite || candidates.length === 0}
-              onClick={() => {
-                setChosen(candidates[0]?.userId ?? '')
-                setHanding(true)
-              }}
-            >
-              {playGamesCopy('handOver')}
-            </Button>
+            <InviteButton gameId={gameId} gameName={game.name} />
             <HeaderMenu
               variant="overflow"
               size="compact"
@@ -197,6 +168,29 @@ export function TheGame({
                           onSelect: () => setChannelOpen(true)
                         }
                       ])
+                ],
+                [
+                  {
+                    id: 'new-link',
+                    label: playGamesCopy('newLinkMenu'),
+                    onSelect: canWrite ? () => setRenewing(true) : undefined
+                  },
+                  {
+                    id: 'hand-over',
+                    label: playGamesCopy('handOverMenu'),
+                    // Why it rests: there is nobody else at the table to take it.
+                    hint:
+                      members !== undefined && candidates.length === 0
+                        ? playGamesCopy('nobodyToHandOverTo')
+                        : undefined,
+                    onSelect:
+                      canWrite && candidates.length > 0
+                        ? () => {
+                            setChosen(candidates[0]?.userId ?? '')
+                            setHanding(true)
+                          }
+                        : undefined
+                  }
                 ],
                 [
                   {
@@ -232,16 +226,6 @@ export function TheGame({
         )
       }
     >
-      {/* What the Game is and when it next meets, for every member (MD2-07). */}
-      {game.description != null && game.description !== '' && <Text>{game.description}</Text>}
-      {nextSession !== undefined && (
-        <Stat
-          label={playGamesCopy('nextSession')}
-          value={formatDay(nextSession)}
-          size="mini"
-          wrap
-        />
-      )}
       {/* The table's people as rows — the
           name, what they run, and the pilot they hold — not painted Minis. */}
       <ul aria-label={playGamesCopy('members')} data-names-whole="" style={LINES}>
@@ -250,35 +234,39 @@ export function TheGame({
             <span className="su-game-member__name">{name(m)}</span>
             <span className="su-game-member__marks">
               {m.mediator && <Stat label={playGamesCopy('mediator')} size="mini" />}
+              {mediates && !m.mediator && (
+                <HeaderMenu
+                  variant="overflow"
+                  trigger={null}
+                  label={playGamesCopy('moreFor', { name: m.displayName })}
+                  sections={[
+                    [
+                      {
+                        id: 'remove',
+                        label: playGamesCopy('removeFromGame'),
+                        tone: 'danger',
+                        // The person and their Pilot, so the right friend goes (r7 C2, LG7-20).
+                        onSelect: canWrite
+                          ? () => setGoing({ userId: m.userId, name: whoWithPilots(m) })
+                          : undefined
+                      }
+                    ]
+                  ]}
+                />
+              )}
             </span>
-            {pilotsOf(m.userId).length > 0 && (
+            {/* A player with none yet says so; a Mediator needs none. */}
+            {(pilotsOf(m.userId).length > 0 || (!m.mediator && listing !== undefined)) && (
               <span className={cn('su-game-member__pilots', CAPS)}>
                 {pilotsOf(m.userId)
                   .map(pilot => pilot.name)
-                  .join(' · ')}
-              </span>
-            )}
-            {mediates && !m.mediator && (
-              <span className="su-game-member__marks">
-                <Button
-                  variant="ghost"
-                  size="mini"
-                  disabled={!canWrite}
-                  aria-label={playGamesCopy('removeMember', { name: m.displayName })}
-                  // The person and their Pilot, so the right friend goes (r7 C2, LG7-20).
-                  onClick={() => setGoing({ userId: m.userId, name: whoWithPilots(m) })}
-                >
-                  {playGamesCopy('remove')}
-                </Button>
+                  .join(' · ') || playGamesCopy('noPilotYet')}
               </span>
             )}
           </li>
         ))}
       </ul>
-      {/* Why Hand over rests, under the people: there is nobody else at the table to take it. */}
-      {mediates && members !== undefined && candidates.length === 0 && (
-        <p style={REASON}>{playGamesCopy('nobodyToHandOverTo')}</p>
-      )}
+      <NewLinkDialog gameId={gameId} open={renewing} onOpenChange={setRenewing} />
       {mediates && channel !== undefined && (
         <PlayChannelDialog
           open={channelOpen}
@@ -306,7 +294,6 @@ export function TheGame({
         }
         onClose={() => setGoing(null)}
         onLeft={onLeft}
-        onLinkReset={onLinkReset}
       />
       <ConfirmDialog
         open={handing}

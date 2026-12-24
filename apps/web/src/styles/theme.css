@@ -317,6 +317,14 @@
   --st-font-body: var(--font-body);
   --st-font-display: var(--font-cond);
   --st-radius: var(--radius-card);
+  --st-radius-lg: var(--radius-card);
+  /* The kit's own dialogs (Stop, sign-out) and safety cards take the shape of the
+     site's: square, an ink head, and headings and buttons in capitals. */
+  --st-dialog-radius: 0;
+  --st-dialog-head: var(--color-ink);
+  --st-dialog-on-head: var(--color-paper);
+  --st-heading-case: uppercase;
+  --st-button-case: uppercase;
   --st-motion: var(--dur-fast);
 }
 

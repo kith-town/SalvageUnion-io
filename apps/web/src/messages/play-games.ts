@@ -11,6 +11,10 @@ export const playGamesCopy = messages({
   signInToKith: 'Sign in to Kith.town',
   inviteLinkResetTheOld: 'New invite link made. The old link no longer works.',
   resetLink: 'New link',
+  newLinkMenu: 'New invite link…',
+  invite: 'Invite',
+  inviteTo: 'Invite to {name}',
+  inviteLinkSend: 'Send this link to your players.',
   resetTheInviteLink: 'Make a new invite link?',
   theCurrentLinkStopsWorking:
     'The current link stops working. Anyone who has it but has not joined yet needs the new one.',
@@ -18,7 +22,7 @@ export const playGamesCopy = messages({
   delete: 'Delete {value}?',
   deleteGame: 'Delete Campaign',
   deleting: 'Deleting…',
-  whatACampaignTakes: 'the crew list, invite link, your notes, session plans and the log.',
+  whatACampaignTakes: 'the party list, invite link, your notes, session plans and the log.',
   whatACampaignLeaves:
     'everyone’s Pilots and Mechs go back to their owners’ {build}. {yours} and anything unassigned come to yours. NPCs and encounters stay with whoever made them.',
   whatACampaignLeavesNoCrawler:
@@ -30,13 +34,12 @@ export const playGamesCopy = messages({
   gameDeletedMoved: '{game} is deleted. {count} moved to your {build}.',
   you: 'You',
   nameYou: '{name} (you)',
-  nobodyToHandOverTo: 'Hand over needs another member: invite a crewmate first.',
+  nobodyToHandOverTo: 'Needs another member first',
   notYourCampaign: 'Not your Campaign',
   youAreNotInThis:
     'You are not in this Campaign. Ask its Mediator for the invite link, then open it to join.',
   // The way back names the place the header names (glossary 9).
   play: 'Campaigns',
-  inviteLink: 'Invite link',
   thisGame: 'this Campaign',
   signInToOpenThis: 'Sign in to open this Campaign',
   aGameLivesOnIts:
@@ -55,9 +58,15 @@ export const playGamesCopy = messages({
   delete2: 'Delete…',
   primary: '★ Primary',
   moreFor: 'More for {name}',
-  crew: 'Crew',
-  seats: 'Assigned',
-  seatsMeans: '{claimed} of the {total} Pilots in this Campaign are assigned to a player.',
+  // The page's own list of who plays, never a Crawler's people (they are its crew).
+  party: 'Party',
+  theParty: 'the party',
+  withAPilot: 'With a Pilot',
+  withAPilotMeans: '{count} of {players} players have a Pilot.',
+  openParty: 'Open Party',
+  nobodyHasJoined: 'Nobody has joined yet.',
+  youreIn: 'You’re in. Bring a Pilot.',
+  choosePilot: 'Choose a Pilot',
   newPilot: '+ New Pilot',
   newMech: '+ New Mech',
   newCrawler: '+ New Crawler',
@@ -90,7 +99,6 @@ export const playGamesCopy = messages({
   moveTheseIn: 'Move these into {game}?',
   moveTheseBack:
     'You can move them back to your Builder later, but you’ll need to make those assignments again.',
-  theCrew: 'the crew',
   nobodyHasBroughtAUnit: 'Nobody has brought a unit to this Campaign yet.',
   checkingThatInvite: 'Checking that invite…',
   youHaveBeenInvited: 'You have been invited',
@@ -135,6 +143,8 @@ export const playGamesCopy = messages({
   member: 'Member',
   theGame: 'The Campaign',
   handOver: 'Hand over',
+  handOverMenu: 'Hand over…',
+  removeFromGame: 'Remove from this Campaign…',
   moreForTheGame: 'More for The Campaign',
   deleteThisGame: 'Delete this Campaign…',
   gameSettingsMenu: 'Campaign settings…',
@@ -166,7 +176,6 @@ export const playGamesCopy = messages({
   assignedTo: '{name} is assigned to {to}.',
   assignedToYou: '{name} is assigned to you.',
   leave: 'Leave',
-  removeMember: 'Remove {name} from this Campaign',
   removeNamed: 'Remove {name}?',
   removeWho: 'Remove {name}',
   nameAndPilots: '{name} ({pilots})',
@@ -177,7 +186,7 @@ export const playGamesCopy = messages({
   removedAndReset:
     'Removed {name} from {game}. There is a new invite link; the old one no longer works.',
   removedNotReset:
-    'Removed {name} from {game}, but no new invite link was made. Use New link under Invite link to stop the old one working.',
+    'Removed {name} from {game}, but no new invite link was made. Use New invite link in The Campaign’s menu to stop the old one working.',
   remove: 'Remove',
   couldNotLeave: 'That did not work. Try again.',
   mediator: 'Mediator',
@@ -185,7 +194,7 @@ export const playGamesCopy = messages({
   handTheTableOver: 'Hand the table over?',
   whoeverMediatesNowStandsDown: ' Whoever mediates now stands down.',
   handOverGoes:
-    'Goes across: the Campaign and its crew, and the session plans with their days and titles.',
+    'Goes across: the Campaign and its party, and the session plans with their days and titles.',
   handOverStays:
     'Stays with you: your Campaign notes and private session notes, which you can still read on the Campaign’s page, and your NPCs and encounters. The new Mediator starts with empty notes.',
   formerNotes: 'Your notes from when you ran it',
@@ -197,18 +206,9 @@ export const playGamesCopy = messages({
   whoMediates: 'Who mediates',
   handedOverTo: '{name} now mediates {game}.',
   gameDeleted: '{game} is deleted.',
-  yourPrep: 'Prep',
   encounters: 'Encounters',
   npcs: 'NPCs',
-  openPrep: 'Open this Campaign’s Prep',
-  prepLede:
-    'What you prepare for this Campaign: its encounters in order, its NPCs, your notes and session plans.',
   prep: 'Prep',
-  prepFor: '{name} · Prep',
-  game: 'Campaign',
-  prepIsTheMediators:
-    'A Campaign’s Prep is its Mediator’s. Ask its Mediator to hand it over to you.',
-  thePlan: 'The plan',
   moveUp: 'Move up',
   moveDown: 'Move down',
   takeOutOfThisGame: 'Take out of this Campaign',
@@ -272,8 +272,7 @@ export const playGamesCopy = messages({
   inviteLinkDoesNotWork: 'That invite link has expired.',
   inviteLinkAskAgain:
     'It may have been replaced, or not copied whole. Ask whoever invited you for the current link.',
-  youreInvitedTo: 'You’re invited to ',
-  mediatedBy: ', mediated by {name}',
+  invitedYou: '{name} asked you to play.',
   inviteNotUsed: 'That invite could not be used. Try again.',
   answerDidNotLand: 'Your answer did not land. Try again.',
   theMediatorRunsTheTable:
@@ -289,11 +288,7 @@ export const playGamesCopy = messages({
     'NPCs and encounters for a table you run. Design an NPC now and it is kept here; start a Campaign as its Mediator to prepare encounters.',
   gameTabs: 'This Campaign',
   tabOverview: 'Overview',
-  tabCrew: 'Crew',
-  tabTable: 'Table',
   tabSafety: 'Safety',
-  tableForPlayers: 'Changes your Mediator has asked you to make are listed here.',
-  noProposalsWaiting: 'No proposals waiting.',
   discordChannelMenu: 'Discord channel…',
   channelIsOptional: 'Optional: posts dice rolls there'
 })

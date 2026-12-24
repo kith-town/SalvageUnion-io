@@ -4,16 +4,16 @@
  * dated list. Pure.
  */
 
-import { gamePath } from 'game-domain/entityKinds'
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { GamePlan, PlanSession } from 'game-domain/schemas/gamePlan'
+import { gameTabPath } from '../gameTabs.model'
 
 /** NPCs & Encounters, on the Games front: every NPC and encounter, across Games. */
 export const KIT_PATH = '/campaigns/#mediators-kit'
 
-/** A Game's Prep, under its page: `/campaigns/<gameId>/prep`. */
+/** A Game's Prep, a tab of its page. */
 export function gamePrepPath(gameId: string): string {
-  return `${gamePath(gameId)}/prep`
+  return gameTabPath(gameId, 'prep')
 }
 
 type Ordered = Pick<Encounter, 'id' | 'gameId' | 'order' | 'createdAt'>

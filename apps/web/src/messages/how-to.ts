@@ -135,7 +135,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Send the invite link.',
-          text: 'It’s on the Campaign’s page, whichever tab is open. Anyone who has it can sign in and join, so make a new link if it gets out.'
+          text: 'Press “Invite” on the Campaign’s page, whichever tab is open. Anyone who has the link can sign in and join, so make a new one from the ⋯ menu if it gets out.'
         },
         {
           title: 'Add a Union Crawler.',

@@ -59,7 +59,7 @@ export type CrewLinks = Pick<Listing, 'pilots' | 'mechs' | 'softLinks'>
 
 /**
  * Each Pilot's listed Mech by its link id, null for none (r8 C5, LG8-09), the
- * one rule the Game page's Crew and the Campaigns card read: the one assigned
+ * one rule the Game page's Party and the Campaigns card read: the one assigned
  * to it (`mech-to-pilot`), as their sheets say, while both are held alike. So a
  * pregen's spare taken by another player leaves its old Pilot's line. A seat
  * left aboard a Mech when Play went away says nothing here.
@@ -94,7 +94,7 @@ export function seatRows(
   members: Members,
   viewerId: string | null,
   vitals?: Vitals
-): { rows: SeatRow[]; claimed: number; total: number } {
+): { rows: SeatRow[] } {
   const hp = hpById(vitals)
   const mechOfPilot = pilotMechIds(listing)
   const mechName = new Map<string, string>()
@@ -160,5 +160,21 @@ export function seatRows(
       hp: hp.get(pilot._id) ?? null
     })
   }
-  return { rows, claimed: listing.pilots.length - open.length, total: listing.pilots.length }
+  return { rows }
+}
+
+/**
+ * How many of a Game's players have a Pilot in it. A Mediator needs none, so
+ * they count only once they play one.
+ */
+export function playersReady(
+  listing: { pilots: readonly { ownerId: string | null }[] },
+  members: readonly { userId: string; mediator: boolean }[]
+): { withPilot: number; players: number } {
+  const holders = new Set(listing.pilots.map(p => p.ownerId))
+  const players = members.filter(m => !m.mediator || holders.has(m.userId))
+  return {
+    withPilot: players.filter(m => holders.has(m.userId)).length,
+    players: players.length
+  }
 }

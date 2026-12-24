@@ -78,6 +78,14 @@
       padding-block-start: 0;
     }
 
+    /* On a phone the Pilot and Mech switch stands under the name: beside it, in Edit, it left the name
+       less than a word's width. */
+    @media not (width >= 40rem) {
+      .su-kit-sheet[halves]::part(actions) {
+        flex-basis: 100%;
+      }
+    }
+
     /* A pilot's six tabs fit a phone's width, and fewer fill it. */
     @media not (width >= 40rem) {
       .su-kit-sheet[halves] .su-sheet-tabs {

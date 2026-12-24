@@ -1,7 +1,9 @@
 import type { EntityKind } from 'game-domain/entityKinds'
 import type { LinkShape } from 'game-domain/links/linkRules'
 import { memberName } from 'game-domain/memberName'
+import { pilotLabel } from 'game-domain/pilotLabel'
 import { parseCrawlerTechLevel } from 'salvageunion-reference/rules'
+import type { InvitePilot } from '../lib/linkPreview/previewSummary'
 import type { GameStore, UnitRow } from './game/store'
 import { fromJson } from './game/store'
 import { unitName } from './game/units'
@@ -69,6 +71,8 @@ export type PublishedRoster = {
     members: { discordId: string; mediator: boolean }[]
     invite: string | null
     units: UnitTotals
+    /** The Pilots its players have in it, for its invite. */
+    party?: InvitePilot[]
   } | null
 }
 
@@ -132,6 +136,23 @@ export function shelfPublished(store: GameStore): Published {
   })
 }
 
+/** The most Pilots an invite shows. */
+const INVITE_PILOTS = 12
+
+/** The Pilots players hold here, in the order they came; a spare or one on its way out is nobody's. */
+function partyOf(units: readonly UnitRow[]): InvitePilot[] {
+  return units
+    .filter(u => u.kind === 'pilot' && u.ownerId !== null && u.leaseId === null)
+    .slice(0, INVITE_PILOTS)
+    .map(({ body }) => {
+      const pilot = body as { classRef?: unknown }
+      return {
+        name: pilotLabel(body),
+        ...(typeof pilot.classRef === 'string' ? { classRef: pilot.classRef } : {})
+      }
+    })
+}
+
 /** What a Game room publishes: its roster and shared units, named by it; nothing once it is wiped. */
 export function gamePublished(store: GameStore, gameId: string): Published {
   const game = store.game()
@@ -165,7 +186,8 @@ export function gamePublished(store: GameStore, gameId: string): Published {
           mediator: m.mediator
         })),
         invite: invite === undefined ? null : String(invite.code),
-        units: unitTotals(store.units())
+        units: unitTotals(store.units()),
+        party: partyOf(store.units())
       }
     }
   }

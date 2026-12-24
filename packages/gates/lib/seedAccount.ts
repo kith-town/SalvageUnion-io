@@ -119,11 +119,12 @@ export async function createGame(page: Page, name: string, base = ''): Promise<s
 }
 
 /**
- * Copy the open Game's invite link from its page ("Copy link", the
+ * Copy the open Game's invite link from its page (Invite, then "Copy link", the
  * Mediator's) and read its token off the clipboard.
  */
 export async function makeInviteLink(page: Page): Promise<string> {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.getByRole('button', { name: 'Invite', exact: true }).click()
   await page.getByRole('button', { name: 'Copy link' }).click()
   // The copy control's own swap and its polite status (chrome K5), never a toast.
   await page

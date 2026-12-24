@@ -40,7 +40,8 @@ export function AddFromTrainingBay({
   gameId,
   gameName,
   crawler,
-  confirm
+  confirm,
+  variant = 'default'
 }: {
   gameId: string
   gameName: string | null
@@ -48,6 +49,8 @@ export function AddFromTrainingBay({
   crawler: boolean
   /** The page's confirm, which outlives the dialog. */
   confirm: Confirm
+  /** `primary` where it is the page's one next step. */
+  variant?: 'default' | 'primary'
 }) {
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<readonly string[]>([])
@@ -161,7 +164,7 @@ export function AddFromTrainingBay({
   return (
     <>
       <Button
-        variant="default"
+        variant={variant}
         size="compact"
         disabled={!canWrite}
         onClick={() => {

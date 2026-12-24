@@ -25,7 +25,7 @@ const serverMocks = await installServerMocks({
   }
 })
 
-const { InviteLink } = await import('../CopyInviteLink')
+const { InviteButton, InviteLink, NewLinkDialog } = await import('../CopyInviteLink')
 const { SyncProvider } = await import('../../../replica/SyncProvider')
 const { resetSync } = await import('../../../replica/sync')
 
@@ -111,32 +111,53 @@ describe('the invite link', () => {
   })
 })
 
-describe('New link', () => {
-  async function openConfirm(): Promise<void> {
-    await renderPanel()
-    mutations.length = 0
+describe('Invite', () => {
+  test('holds the link behind one button, asked for only once it is opened', async () => {
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'New link' }))
+      render(
+        <SyncProvider>
+          <InviteButton gameId="g1" gameName="Rust Road" />
+        </SyncProvider>
+      )
     })
+    expect(mutations).toEqual([])
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Invite' }))
+    })
+    const dialog = within(screen.getByRole('dialog', { name: 'Invite to Rust Road' }))
+    expect(dialog.getByText(URL)).toBeTruthy()
+    expect(dialog.getByRole('button', { name: 'Copy link' })).toBeTruthy()
+  })
+})
+
+describe('New link', () => {
+  const closed: boolean[] = []
+  async function openConfirm() {
+    closed.length = 0
+    await act(async () => {
+      render(
+        <SyncProvider>
+          <NewLinkDialog gameId="g1" open onOpenChange={open => closed.push(open)} />
+        </SyncProvider>
+      )
+    })
+    return within(screen.getByRole('alertdialog', { name: 'Make a new invite link?' }))
   }
 
   test('asks before resetting, and Cancel resets nothing', async () => {
-    await openConfirm()
-    expect(screen.getByRole('alertdialog', { name: 'Make a new invite link?' })).toBeTruthy()
+    const dialog = await openConfirm()
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+      fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }))
     })
-
     expect(mutations).toEqual([])
+    expect(closed).toEqual([false])
   })
 
   test('confirming asks the server for a new link for this Campaign', async () => {
-    await openConfirm()
-    const dialog = screen.getByRole('alertdialog', { name: 'Make a new invite link?' })
+    const dialog = await openConfirm()
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'New link' }))
+      fireEvent.click(dialog.getByRole('button', { name: 'New link' }))
     })
-
     expect(mutations).toEqual([{ name: 'invites.reset', args: { gameId: 'g1' } }])
   })
 })

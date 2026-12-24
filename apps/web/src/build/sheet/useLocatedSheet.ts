@@ -29,17 +29,17 @@
 import type { LinkProps } from '@tanstack/react-router'
 import { useRouter } from '@tanstack/react-router'
 import type { EntityKind } from 'game-domain/entityKinds'
-import { gamePath, sheetPath } from 'game-domain/entityKinds'
+import { sheetPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import { useEffect, useMemo } from 'react'
 import { useMe } from '../../lib/account/accountApi'
-import { useBarMode } from '../../lib/barLinks'
 import type { ServerCrawler, ServerOwnable } from '../../lib/games/gameRoster'
 import { areaTitle } from '../../lib/pageTitle'
 import { useTabTitle } from '../../lib/useTabTitle'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { routesCopy } from '../../messages/routes'
+import { gameTabPath } from '../../play/games/gameTabs.model'
 import { useGameListing } from '../../replica/gameListing'
 import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
@@ -90,8 +90,7 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
   // can only say "Sheet": it runs once per navigation, and a loader may not
   // read a player entity (`.claude/rules/tanstack-router.md`). One this browser
   // does not hold (a crewmate's) keeps the generic title.
-  // A pilot in a Game is that Game's: titled with it, under the Games tab
-  // (glossary §9). Every other sheet is the Builder's.
+  // A pilot in a Game is titled with it. Every other sheet is the Builder's.
   const name = held === null ? null : kind === 'pilot' ? pilotLabel(held) : held.name
   const inGame = kind === 'pilot' && gameId !== null
   const game = useGamesQuery('games.get', inGame && online ? { gameId } : 'skip')
@@ -101,7 +100,6 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
     : kind === 'npc'
       ? routesCopy('mediatorsKit')
       : PRODUCT.build
-  useBarMode(inGame && !inset ? 'play' : null)
   const titled = useTabbedName(name || (kind === 'npc' ? 'NPC' : 'Sheet'))
   useTabTitle(inset ? null : areaTitle(area, titled))
 
@@ -146,7 +144,10 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
     /** Who the listing names as the viewer: their id as its holders are named. */
     viewerId,
     sheetMode,
-    /** The way back from a crewmate's sheet: that Game's own page, in Play. */
-    crew: gameId === null ? undefined : { href: gamePath(gameId), label: buildSheetCopy('theCrew') }
+    /** The way back from a crewmate's sheet: that Game's Party tab. */
+    crew:
+      gameId === null
+        ? undefined
+        : { href: gameTabPath(gameId, 'party'), label: buildSheetCopy('theCrew') }
   }
 }

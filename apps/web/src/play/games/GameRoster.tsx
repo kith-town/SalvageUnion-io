@@ -17,7 +17,7 @@
  * they fly. Then one Ledger: the mechs nobody flies, each its own row so it can
  * be picked up, and the crawler (★ Primary first). Yours lead each kind; a seal
  * says whose one is (`OwnerSeal`), an UNASSIGNED seal assigning it to you. The
- * head counts the seats.
+ * head counts the players who have one.
  *
  * ## What stays here
  *
@@ -81,7 +81,7 @@ import { CrewPlate, CrewSlot } from './CrewPlate'
 import { crawlerVitals, readCrawler } from './crawlerReading.model'
 import { OwnerSeal } from './OwnerSeal'
 import type { SeatRow } from './seatRows.model'
-import { pilotMechIds, seatRows } from './seatRows.model'
+import { pilotMechIds, playersReady, seatRows } from './seatRows.model'
 import { useRowActions } from './useRowActions'
 
 /**
@@ -179,11 +179,13 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     primaryCrawlerId: listing?.primaryCrawlerId ?? null
   })
   // The seats are no section of their own: each pilot's HP and mech ride its row, the
-  // head counts the assigned ones, the crawler's row its vitals.
+  // crawler's row its vitals. The head counts the players who have a pilot.
   const seats =
     listing === undefined || members === undefined
       ? null
       : seatRows(listing, members, viewerId, vitals)
+  const ready =
+    listing === undefined || members === undefined ? null : playersReady(listing, members)
   const seatOf = new Map<string, SeatRow>(seats?.rows.map(seat => [seat.key, seat]) ?? [])
   const crawlerOf = new Map((listing?.crawlers ?? []).map(c => [c._id as string, readCrawler(c)]))
 
@@ -503,21 +505,24 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     <>
       <SlabSection
         as="h2"
-        id="crew-heading"
-        title={playGamesCopy('crew')}
-        {...(seats !== null && seats.total > 0
+        id="party-heading"
+        title={playGamesCopy('party')}
+        {...(ready !== null && ready.players > 0
           ? {
               count: {
-                label: playGamesCopy('seats'),
-                value: seats.claimed,
-                max: seats.total,
-                title: playGamesCopy('seatsMeans', { claimed: seats.claimed, total: seats.total })
+                label: playGamesCopy('withAPilot'),
+                value: ready.withPilot,
+                max: ready.players,
+                title: playGamesCopy('withAPilotMeans', {
+                  count: ready.withPilot,
+                  players: ready.players
+                })
               }
             }
           : {})}
       >
         {loading ? (
-          <RosterSkeleton label={playGamesCopy('theCrew')} />
+          <RosterSkeleton label={playGamesCopy('theParty')} />
         ) : (
           // The pilots lead, a plate each, then the mechs nobody flies and the
           // crawler as lines, and under them the ways to grow the crew (the

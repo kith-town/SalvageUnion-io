@@ -5,7 +5,7 @@
  * invite link is looked up here before any room is woken.
  */
 
-import type { InvitePreviewAnswer } from '../../lib/linkPreview/previewSummary'
+import type { InvitePilot, InvitePreviewAnswer } from '../../lib/linkPreview/previewSummary'
 import type { SharedDb } from './db'
 import { notAway } from './kithAway'
 
@@ -109,8 +109,9 @@ export async function gameOfInvite(db: SharedDb, code: string): Promise<string |
 }
 
 /**
- * What an invite's link preview may say: the Game's name and who mediates,
- * never the code or the crew; null for a code that is no Game's now.
+ * What an invite may say to whoever holds it: the Game's name, who mediates,
+ * and the Pilots in it by name and Class, never the code or a player's name;
+ * null for a code that is no Game's now.
  */
 export async function invitePreview(
   db: SharedDb,
@@ -118,16 +119,22 @@ export async function invitePreview(
 ): Promise<InvitePreviewAnswer | null> {
   const row = await db
     .prepare(
-      `select g.name, g.mediated_by, g.description from invites i join games g on g.game_id = i.game_id
+      `select g.name, g.mediated_by, g.description, g.party from invites i join games g on g.game_id = i.game_id
        where i.code = ?1 and ${notAway('i.game_id')}`
     )
     .bind(code.trim().toUpperCase())
-    .first<{ name: string; mediated_by: string | null; description: string | null }>()
+    .first<{
+      name: string
+      mediated_by: string | null
+      description: string | null
+      party: string | null
+    }>()
   return row === null
     ? null
     : {
         gameName: row.name,
         mediatedBy: row.mediated_by,
-        ...(row.description ? { description: row.description } : {})
+        ...(row.description ? { description: row.description } : {}),
+        ...(row.party ? { party: JSON.parse(row.party) as InvitePilot[] } : {})
       }
 }

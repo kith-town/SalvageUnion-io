@@ -121,7 +121,8 @@ describe('what a Campaign room publishes', () => {
           { discordId: MEDIATOR, mediator: true }
         ],
         invite: code,
-        units: { pilots: 1, mechs: 0, crawlers: 1, npcs: 0 }
+        units: { pilots: 1, mechs: 0, crawlers: 1, npcs: 0 },
+        party: [{ name: 'p1', classRef: 'salvager' }]
       }
     })
     const { code: next } = room.roster.resetInvite(MEDIATOR, AT + 5)

@@ -247,11 +247,11 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
   return [
     db
       .prepare(
-        `insert into games (game_id, name, mediated_by, updated_at, pilots, mechs, crawlers, npcs, description)
-         values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+        `insert into games (game_id, name, mediated_by, updated_at, pilots, mechs, crawlers, npcs, description, party)
+         values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
          on conflict (game_id) do update set
            name = excluded.name, mediated_by = excluded.mediated_by, updated_at = excluded.updated_at,
-           description = excluded.description,
+           description = excluded.description, party = excluded.party,
            pilots = excluded.pilots, mechs = excluded.mechs, crawlers = excluded.crawlers,
            npcs = excluded.npcs`
       )
@@ -264,7 +264,8 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
         game.units.mechs,
         game.units.crawlers,
         game.units.npcs,
-        game.description ?? null
+        game.description ?? null,
+        game.party === undefined || game.party.length === 0 ? null : JSON.stringify(game.party)
       ),
     ...clear,
     ...game.members.map(m => member.bind(gameId, m.discordId, bit(m.mediator))),

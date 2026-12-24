@@ -15,7 +15,6 @@
  */
 
 import { SHELF } from 'game-domain/container'
-import { gamePath } from 'game-domain/entityKinds'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
@@ -41,6 +40,7 @@ import {
   starterRoster
 } from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
+import { gameTabPath } from '../../play/games/gameTabs.model'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { serializeContainer } from '../entityContainer/containerKey.model'
@@ -276,7 +276,7 @@ export function StarterKit({ search, onSearch }: StarterKitProps) {
       if (!whole) return
       const { builds } = await copyStarterCrew(place.container, crew.id)
       toast.success(buildStarterSetCopy('copiedBuildsTo', { builds, label }))
-      land(place.container.kind === 'game' ? gamePath(place.container.gameId) : '/')
+      land(place.container.kind === 'game' ? gameTabPath(place.container.gameId, 'party') : '/')
     } catch (err) {
       toast.error(failureMessage(err, buildStarterSetCopy('theCrewCouldNotBe')))
     } finally {

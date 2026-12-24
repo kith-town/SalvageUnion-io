@@ -1,7 +1,7 @@
 /**
  * The pilot a new mech in a Game is plainly for: the member's one pilot there
  * with no mech. Two such pilots, or none, and nobody can say whose it is, so
- * nothing is assumed (the Crew's "Assign to a Pilot…" asks instead).
+ * nothing is assumed (Party's "Assign to a Pilot…" asks instead).
  */
 
 import type { Pilot } from 'game-domain/schemas/pilot'
