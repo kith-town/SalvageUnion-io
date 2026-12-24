@@ -34,7 +34,8 @@ import { containerOf } from 'game-domain/container'
 import type { SheetKind } from 'game-domain/entityKinds'
 import { gamePath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
-import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { readLastGame } from '../../lib/accountHint'
 import { localStore } from '../../lib/safeLocalStorage'
 import { AssignSelfButton } from '../../play/games/AssignSelfButton'
@@ -43,13 +44,30 @@ import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { CrewSheetBanner } from './CrewSheetBanner'
 import type { EntityLookup } from './composition.model'
+import type { LinkedTab } from './linkedTabs.model'
 import { makeReadOnlySheetStore, sheetDataFromListing } from './readOnlySheetStore.model'
 import { Sheet } from './Sheet'
 import { SheetFallback } from './SheetFallback'
+import { useSheetInset } from './sheetInset.model'
 import { SheetModeContext } from './sheetMode.model'
 import type { OwnerOf } from './unitOwners.model'
 import { ownersFromListing } from './unitOwners.model'
 import { useLocatedSheet } from './useLocatedSheet'
+
+// Opened from a tab: a chunk of its own.
+const CompanionSheetView = lazy(() =>
+  import('../dash/CompanionSheet').then(m => ({ default: m.CompanionSheetView }))
+)
+
+/** Each linked unit is located as its own page would: yours to edit, a crewmate's to read. */
+const showLinked = (tab: LinkedTab): ReactNode =>
+  tab.shows === 'unit' ? (
+    <SheetView kind={tab.kind} id={tab.id} />
+  ) : (
+    <Suspense fallback={null}>
+      <CompanionSheetView hostKind={tab.hostKind} hostId={tab.hostId} partnerId={tab.partnerId} />
+    </Suspense>
+  )
 
 type SheetViewProps = { kind: SheetKind; id: string }
 
@@ -103,7 +121,10 @@ export function SheetView({ kind, id }: SheetViewProps) {
 
   // Yours: the local copy, editable. It opens in Read, and the band's
   // Read | Edit switches (`sheetMode.model.ts`).
-  if (status === 'yours' && !chipKnown) return <SheetFallback kind={kind} status="loading" />
+  // Its pilot's page says which Game it is in, once.
+  const inset = useSheetInset() !== null
+  if (status === 'yours' && !chipKnown && !inset)
+    return <SheetFallback kind={kind} status="loading" />
   if (status === 'yours') {
     return (
       <SheetModeContext.Provider value={sheetMode}>
@@ -115,7 +136,8 @@ export function SheetView({ kind, id }: SheetViewProps) {
           others={others}
           crawlerReadOnly={crawlerReadOnly}
           ownerOf={ownerOf}
-          game={game}
+          game={inset ? undefined : game}
+          showLinked={showLinked}
         />
       </SheetModeContext.Provider>
     )
@@ -151,7 +173,16 @@ export function SheetView({ kind, id }: SheetViewProps) {
         ) : undefined
       }
     >
-      <Sheet kind={kind} id={id} store={store} back={crew} readOnly ownerOf={ownerOf} game={game} />
+      <Sheet
+        kind={kind}
+        id={id}
+        store={store}
+        back={crew}
+        readOnly
+        ownerOf={ownerOf}
+        game={inset ? undefined : game}
+        showLinked={showLinked}
+      />
     </CrewSheetBanner>
   )
 }

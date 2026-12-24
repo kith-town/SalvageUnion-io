@@ -13,7 +13,7 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
 import type { UnitsState } from '../../replica/units'
 import type { SheetComposition } from './composition.model'
-import type { LiveSheetSegment } from './LiveSheet'
+import type { LinkedSheet, LiveSheetSegment } from './LiveSheet'
 import type { OwnerOf } from './unitOwners.model'
 
 /**
@@ -36,6 +36,8 @@ export type SheetBand = {
   edit?: ReactNode
   /** The Game the unit is in: a GAME relation chip on the band, linking to its page. */
   game?: { name: string; href: string } | undefined
+  /** On a tab of its pilot's sheet: its own page. */
+  page?: string | undefined
   /** In a Game, under the door: solo play is now that Game's table (r5 A15). */
   doorNote?: string | undefined
 }
@@ -46,6 +48,8 @@ export type SheetViewCommonProps = {
   /** Top-bar trailing actions; undefined on read-only sheets. */
   actions: ReactNode
   segments?: LiveSheetSegment[]
+  /** A pilot's: the tabs that show their mech, crawler and companions. */
+  linkedSheets?: readonly LinkedSheet[]
   editable: boolean
   readOnly: boolean
   /**

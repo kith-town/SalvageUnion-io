@@ -8,7 +8,8 @@ import type { UnitsStore } from '../../replica/units'
  * chips (live mini stats, whole-chip navigation), variant sheet as the body.
  *
  * Linked entities are not co-rendered as full sheets — they live in the rail
- * and navigate.
+ * and navigate. A pilot's own page is the exception: a tab each shows their mech,
+ * crawler and companions, their whole sheets (`linkedTabs.model.ts`).
  *
  * Stats are store-backed: hero trackers write current* fields through the
  * entity store; the condensed strip reads the same record, so hero and strip
@@ -23,10 +24,10 @@ import type { Crawler } from 'game-domain/schemas/crawler'
 import type { EntityRef } from 'game-domain/schemas/entity'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { HeaderMenuItem } from '../../components/index'
-import { Button, HeaderMenu, toast, tokens } from '../../components/index'
+import { toast } from '../../components/index'
 import { useConfirm } from '../../components/shared/useConfirm'
 import { useGo } from '../../components/shared/useGo'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -53,16 +54,20 @@ import { CrawlerLiveSheet } from './CrawlerLiveSheet'
 import { logDefaults } from './changeLog.model'
 import type { EntityLookup } from './composition.model'
 import { resolveSheetComposition } from './composition.model'
-import type { LiveSheetSegment } from './LiveSheet'
+import { linkedSheetsOf, useLinkedTabs } from './LinkedSheets'
+import type { LinkedTab } from './linkedTabs.model'
 import { MechLiveSheet } from './MechLiveSheet'
 import { typeNameOnArrival } from './nameOnArrival.model'
 import { PilotLiveSheet } from './PilotLiveSheet'
 import { usePrinting } from './printing.model'
+import { SheetActs } from './SheetActs'
 import { SheetFallback } from './SheetFallback'
 import { SheetLog } from './SheetLog'
 import { SheetModeToggle } from './SheetModeToggle'
 import { sheetDeleteItem } from './sheetDelete.model'
+import { useSheetInset } from './sheetInset.model'
 import { useSheetMode } from './sheetMode.model'
+import { sheetSegments } from './sheetSegments.model'
 import { useSheetUndo } from './sheetUndo.model'
 import type { SheetBand, SheetPatch, WithheldUnit } from './sheetViewProps.model'
 import { undoMenuItems } from './undoMenu.model'
@@ -163,16 +168,11 @@ type SheetProps = {
   game?: SheetBand['game']
   /** Who holds each unit in the Game: the owner chips on its Related units. */
   ownerOf?: OwnerOf
+  /** Draws a pilot's linked sheet on its tab; from this sheet's own store when omitted. */
+  showLinked?: (tab: LinkedTab) => ReactNode
 }
 
 const NONE_WITHHELD: readonly WithheldUnit[] = []
-
-/** The bar's trailing cluster: Play, Share (while this sheet can write) and ⋯. */
-const ACTIONS = {
-  alignItems: 'center',
-  display: 'flex',
-  gap: tokens.space[8]
-} satisfies CSSProperties
 
 export function Sheet({
   kind,
@@ -189,7 +189,8 @@ export function Sheet({
   withheld = NONE_WITHHELD,
   ownerOf,
   bandActions,
-  game
+  game,
+  showLinked
 }: SheetProps) {
   const storeState = store()
   const [changeLogOpen, setChangeLogOpen] = useState(false)
@@ -255,6 +256,10 @@ export function Sheet({
   // A crawler's Hold trades cargo with its first docked mech, so that has to be
   // one this sheet can write — a crewmate's mech docked alongside is listed on
   // the rail, never offered as a transfer target.
+  // A pilot's page shows their mech, crawler and companions too, a tab each. Inside
+  // another page (Play's) a sheet has only its own.
+  const inset = useSheetInset()
+  const linkedOn = useLinkedTabs()
   const composition =
     kind === 'crawler' && others
       ? { ...linked, mech: linked.crawlerMechs.find(m => holds('mech', m.id)) ?? null }
@@ -270,13 +275,19 @@ export function Sheet({
             ? { ...resolved, pilotAbilities: pilotAbilities ?? composition.pilot?.abilities }
             : resolved
       )
+  const { linkedTabs, away } = linkedOn(
+    resolved?.kind === 'pilot' ? resolved.entity : null,
+    composition,
+    hrefFor
+  )
   const undo = useSheetUndo({
     kind,
     id,
     gameId: resolved?.entity.gameId ?? null,
     storeState,
     defaults,
-    blocked: readOnlyProp || writesBlocked || !resolved
+    blocked: readOnlyProp || writesBlocked || !resolved,
+    away
   })
 
   if (!resolved) {
@@ -285,10 +296,7 @@ export function Sheet({
 
   const { entity } = resolved
   const wired = composition.mode === 'wired'
-  // Top-bar trailing actions (app-bar right group, design source
-  // clean-pilot.html `.bar-actions`): Share stays inline; Print,
-  // Export and the container control tuck into the "⋯" overflow at every width — the app
-  // bar's priority row is just Share + overflow.
+  // The band's corner keeps Share inline; Print, Export and the rest tuck into the "⋯".
   // Read | Edit is the band's (`sheetMode.model.ts`): Read withdraws every write
   // affordance; Edit gives back the unified edit language (in-place fields,
   // collection add/remove, live pips).
@@ -316,7 +324,10 @@ export function Sheet({
   const exportFlown = resolved.kind === 'pilot' ? composition.mech?.name : undefined
   const menu: HeaderMenuItem[][] = [
     [
-      { id: 'print', label: buildSheetCopy('print'), onSelect: () => window.print() },
+      // Paper is the page's own sheet.
+      ...(inset
+        ? []
+        : [{ id: 'print', label: buildSheetCopy('print'), onSelect: () => window.print() }]),
       {
         id: 'export',
         // A pilot's export takes the Mech they fly, and says so (r6 E17).
@@ -350,7 +361,6 @@ export function Sheet({
       {
         id: 'move',
         label: buildSheetCopy('moveToAGame'),
-        // Moves need the server's list of Games.
         onSelect:
           !writesBlocked && status === 'live'
             ? () => setMoving({ type: kind, id, entity })
@@ -387,7 +397,10 @@ export function Sheet({
         { kind, id, name: shownName, inGame },
         storeState,
         confirm,
-        () => go(back.href),
+        // Deleted from its pilot's page, the pilot stays.
+        () => {
+          if (inset === null) go(back.href)
+        },
         writable
       )
     ]
@@ -420,58 +433,21 @@ export function Sheet({
   // a write to a server this session cannot reach — and the bar's sync badge
   // says why.
   //
-  // Share opens a dialog OVER this sheet rather than navigating to a share
-  // screen. That screen's whole left half was a preview of the sheet you were
-  // one click away from; standing on the real thing is a better preview than any
-  // component could be, and it cannot disagree with what the recipient sees.
-  // See ShareStatusDialog's header.
-  const actions = !readOnlyProp ? (
-    <div style={ACTIONS}>
-      {!writesBlocked && (
-        <Button
-          aria-label={buildSheetCopy('shareThis', { kind })}
-          onClick={() => setShareOpen(true)}
-          className="su-page-action"
-        >
-          {buildSheetCopy('share')}
-        </Button>
-      )}
-      <HeaderMenu
-        variant="overflow"
-        size="compact"
-        className="su-page-action"
-        trigger={null}
-        label={buildSheetCopy('moreActions')}
-        sections={menu}
-        onOpenChange={open => {
-          if (open && !writesBlocked && status === 'live') void undo.look()
-        }}
-      />
-    </div>
-  ) : undefined
+  // Share opens a dialog OVER this sheet, the best preview of itself (ShareStatusDialog's header).
+  const actions = readOnlyProp ? undefined : (
+    <SheetActs
+      kind={kind}
+      menu={menu}
+      onShare={writesBlocked ? undefined : () => setShareOpen(true)}
+      onMenuOpen={() => {
+        if (!writesBlocked && status === 'live') void undo.look()
+      }}
+    />
+  )
 
-  // Mobile segmented Pilot/Mech/Crawler switch — wired pilot and mech sheets
-  // only; each present counterpart gets a segment, the viewed kind is active.
-  // A counterpart with nowhere to go (`hrefFor` → undefined) gets no segment.
-  // A crawler has none: it homes a whole crew, many pilots and mechs, so one
-  // Pilot and one Mech segment (and the sticky bar's linked Minis, which read
-  // the same set) misname it; its Related units list them all.
-  let segments: LiveSheetSegment[] | undefined
-  if (wired && kind !== 'crawler') {
-    segments = []
-    const counterparts = [
-      { key: 'pilot', label: buildSheetCopy('pilot'), unit: composition.pilot },
-      { key: 'mech', label: buildSheetCopy('mech'), unit: composition.mech },
-      { key: 'crawler', label: buildSheetCopy('crawler'), unit: composition.crawler }
-    ] as const
-    for (const { key, label, unit } of counterparts) {
-      const href = unit ? hrefFor(key, unit.id) : undefined
-      if (unit && href !== undefined) {
-        const name = unitDisplayName(unit)
-        segments.push({ key, label, name, id: unit.id, href, active: kind === key })
-      }
-    }
-  }
+  // A pilot whose tabs show the others needs no switch to them.
+  const segments =
+    linkedTabs.length > 0 ? undefined : sheetSegments(kind, composition, wired, hrefFor)
 
   /**
    * Persist a patch on the sheet's own entity, the updater form on the FRESHEST record (`SheetPatch`).
@@ -507,8 +483,31 @@ export function Sheet({
           {bandActions}
         </>
       ),
-    edit: editable ? <SheetModeToggle mode={sheetMode} /> : undefined
+    edit: editable ? <SheetModeToggle mode={sheetMode} /> : undefined,
+    page: inset ? hrefFor(kind, id) : undefined
   }
+
+  const linkedSheets = linkedSheetsOf(linkedTabs, {
+    show: showLinked,
+    hostEdits: editable,
+    // From this sheet's own store: a shared or Starter Set crew's.
+    unit: tab => (
+      <Sheet
+        key={tab.id}
+        kind={tab.kind}
+        id={tab.id}
+        entityStore={entityStore}
+        softLinkStore={softLinkStore}
+        store={store}
+        readOnly={readOnlyProp}
+        crawlerReadOnly={crawlerReadOnly}
+        others={others}
+        hrefFor={hrefFor}
+        ownerOf={ownerOf}
+      />
+    ),
+    companions: { store, writes: !readOnlyProp && canWrite }
+  })
 
   const common = {
     band,
@@ -531,7 +530,7 @@ export function Sheet({
 
   const sheetView =
     resolved.kind === 'pilot' ? (
-      <PilotLiveSheet pilot={resolved.entity} {...common} />
+      <PilotLiveSheet pilot={resolved.entity} linkedSheets={linkedSheets} {...common} />
     ) : resolved.kind === 'mech' ? (
       <MechLiveSheet mech={resolved.entity} pilotAbilities={pilotAbilities} {...common} />
     ) : (
@@ -563,6 +562,7 @@ export function Sheet({
           canWrite={!writesBlocked}
           store={storeState}
           undo={status === 'live' && !writesBlocked ? undo : null}
+          away={away}
         >
           {sheetView}
         </SheetRoll>

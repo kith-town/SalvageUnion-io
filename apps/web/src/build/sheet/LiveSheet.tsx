@@ -29,11 +29,10 @@
 
 import type { SheetKind } from 'game-domain/entityKinds'
 import type { CSSProperties, ReactNode } from 'react'
-import { createElement, useContext, useRef, useState } from 'react'
+import { createElement, Fragment, useContext, useRef, useState } from 'react'
 import { StatMeanings, StripSlot, StripWho, sideNameSize } from '../../components/app'
 import type { EntitySurfaceValue } from '../../components/index'
 import {
-  Button,
   ChapterBand,
   cn,
   EntitySurfaceProvider,
@@ -46,6 +45,7 @@ import {
 import { foregroundOn } from '../../design/contrast'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { BandStamp, PatternStamp } from './bandStamps.model'
+import { InsetSheet } from './InsetSheet'
 import {
   BAR_END,
   BAR_HIDDEN,
@@ -63,8 +63,9 @@ import type { SheetRename } from './SheetTitle'
 import { SheetTitle } from './SheetTitle'
 import type { SheetHost, SheetUnitOut } from './SheetWho'
 import { SheetBandStamps, SheetWho } from './SheetWho'
-import { swapHere, useSheetEmbed } from './sheetEmbed.model'
-import type { SheetTab } from './sheetTab.model'
+import { useSheetEmbed } from './sheetEmbed.model'
+import { useSheetInset } from './sheetInset.model'
+import type { LinkedSheetTab, SheetTab } from './sheetTab.model'
 import {
   SHEET_TABS,
   SheetLogContext,
@@ -74,6 +75,7 @@ import {
   useSheetTabFromAddress
 } from './sheetTab.model'
 import type { SheetBand } from './sheetViewProps.model'
+import { UnitSwitch } from './UnitSwitch'
 import { useCompact, useKitSheet } from './useKitSheet'
 import { useRailSlot } from './useRailSlot'
 
@@ -113,6 +115,11 @@ export type LiveSheetSegment = {
   /** The segment matching the sheet being viewed — rust fill, no nav. */
   active: boolean
 }
+
+/** A linked unit's whole sheet, on a tab of its pilot's. */
+export type LinkedSheet = { tab: LinkedSheetTab; label: string; sheet: () => ReactNode }
+
+const NO_LINKED: readonly LinkedSheet[] = []
 
 export type LiveSheetStripItem = {
   /** Stable key (e.g. 'cargo'). */
@@ -209,6 +216,8 @@ type LiveSheetProps = {
   paint?: string
   /** A companion's host, first in what it is. */
   host?: SheetHost
+  /** A pilot's: the tabs that show their mech, crawler and companions, after the Sheet's. */
+  linkedSheets?: readonly LinkedSheet[] | undefined
   /** The Party page, for a unit in a Game: its tab shows only where there is one. */
   party?: ReactNode
 }
@@ -248,6 +257,7 @@ export function LiveSheet({
   pages,
   paint,
   host,
+  linkedSheets = NO_LINKED,
   party
 }: LiveSheetProps) {
   // The shared sheet layout (kithtown's st-sheet): the band, the strip as its
@@ -260,12 +270,17 @@ export function LiveSheet({
   // Its tabs, and Party in a Game; Log only where the viewer may write (`Sheet` gives it).
   const log = useContext(SheetLogContext)
   const { tab: asked, path } = useSheetTabFromAddress()
-  const tabs = SHEET_TABS.filter(
+  const own = SHEET_TABS.filter(
     tab =>
       pages.includes(tab) &&
       (tab !== 'log' || log !== null) &&
       (tab !== 'party' || party !== undefined)
   )
+  const tabs: SheetTab[] = own.flatMap(tab =>
+    tab === 'sheet' ? [tab, ...linkedSheets.map(each => each.tab)] : [tab]
+  )
+  const labels = new Map<SheetTab, string>(linkedSheets.map(each => [each.tab, each.label]))
+  const inset = useSheetInset()
   const printing = usePrinting()
   // Paper is one page, its strip across the top under the name.
   const split = !printing
@@ -282,11 +297,17 @@ export function LiveSheet({
   const want = paged ? asked : picked
   const tab: SheetTab = split && tabs.includes(want) ? want : 'sheet'
   const section = useRef<HTMLDivElement>(null)
-  const tabNav = { tabs, here: tab, path, pick: inPlace ? setPicked : undefined }
-  // The band's switch is Pilot | Mech: a crawler homes a whole crew, and Related units has it.
+  const tabNav = {
+    tabs,
+    linked: labels,
+    here: tab,
+    path,
+    pick: inPlace ? setPicked : undefined
+  }
   const pair = (segments ?? []).filter(segment => segment.key !== 'crawler')
   // Paper is always the Sheet page, whichever page Print was pressed on.
   const shown: SheetTab = printing ? 'sheet' : tab
+  const linkedSheet = linkedSheets.find(each => each.tab === shown)
 
   // A name the player already typed in quotes is not quoted twice.
   const bare = name.replace(/^["“”']+|["“”']+$/g, '')
@@ -297,41 +318,7 @@ export function LiveSheet({
   const Root = embed ? 'div' : 'main'
   const banner = useContext(SheetBannerContext)
 
-  // Pilot | Mech, at the header's far end at every width. The active segment is
-  // the sheet being viewed (an ink plate, never rust: a here-state is ink); the
-  // other is its wired counterpart's sheet.
-  const unitSwitch = pair.length > 1 && (
-    <nav
-      aria-label={buildSheetCopy('assignedSheets')}
-      className="su-sheet-live-segments"
-      data-print="hide"
-    >
-      {pair.map(segment =>
-        segment.active ? (
-          // The sheet you are on: marked, and no link (there is
-          // nowhere to go); an ink plate, as a here-state is ink.
-          <Button
-            key={segment.key}
-            aria-current="page"
-            variant="ink"
-            size="compact"
-            className="su-page-action"
-          >
-            {segment.label}
-          </Button>
-        ) : (
-          <Button
-            key={segment.key}
-            {...(swapHere(embed, segment.key, segment.id) ?? { href: segment.href })}
-            size="compact"
-            className="su-page-action"
-          >
-            {segment.label}
-          </Button>
-        )
-      )}
-    </nav>
-  )
+  const unitSwitch = pair.length > 1 && <UnitSwitch pair={pair} embed={embed} />
   // Who the unit is: at the head of the side half beside its art, or stamped on the band.
   const about = {
     stamp,
@@ -358,6 +345,34 @@ export function LiveSheet({
   } as CSSProperties
   const doorNote = band?.doorNote && <Text variant="note">{band.doorNote}</Text>
 
+  if (inset !== null) {
+    return (
+      <InsetSheet
+        variant={variant}
+        kind={KIND_LABEL[variant]}
+        name={name}
+        title={title}
+        rename={rename}
+        dress={{ ...dress, background: undefined }}
+        actions={actions}
+        page={band?.page}
+        edit={inset.hostEdits ? undefined : band?.edit}
+        who={<SheetWho {...about} inRail={false} />}
+        lead={
+          <>
+            {out && (
+              <p role="status" style={OUT_NOTE}>
+                {out.note}
+              </p>
+            )}
+            {lead}
+          </>
+        }
+        renderBody={renderBody}
+      />
+    )
+  }
+
   return (
     // The page's one `<main>` landmark, on every surface that draws a sheet
     // (the live, public and Starter Set sheets): none of their routes wraps
@@ -377,14 +392,8 @@ export function LiveSheet({
           seamed (rule + drop shadow), with the condensed name + vitals —
           without moving anything under it.
 
-          `layer.sticky`, above the entity cards' control rails (a local z 3):
-          those rails ride their card's top edge and were sliding OVER the
-          sticky bar as they scrolled under it.
-
-          Its ground is the page's own workshop ground, not a tone wash: a 10%
-          mech or pilot tone over paper made a pale blue-grey or pink bar that
-          sat off the closed palette (ruleset §4.1). The entity's tone stays in
-          the hero below. */}
+          `layer.sticky`, over the entity cards' control rails (a local z 3). Its ground is the page's own,
+          never a tone wash (ruleset §4.1). */}
       {split && banner && <div className="su-sheet-lead">{banner}</div>}
       {createElement(
         'st-sheet',
@@ -574,6 +583,9 @@ export function LiveSheet({
                         {stats && renderBody()}
                         {stats && shown === 'log' && log}
                         {stats && shown === 'party' && party}
+                        {stats && linkedSheet && (
+                          <Fragment key={linkedSheet.tab}>{linkedSheet.sheet()}</Fragment>
+                        )}
                       </SheetTabGoContext.Provider>
                     </SheetTabContext.Provider>
                   </StripWho.Provider>

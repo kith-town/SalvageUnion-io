@@ -127,6 +127,8 @@ function rowOf(name: string, die: number): ReturnType<SheetRollView['rowOf']> {
 type SheetRollProps = SheetFloatsProps & {
   /** The unit shown; null on a sheet only read, which rolls nothing here. */
   unit: RollUnit | null
+  /** A linked unit's sheet is on show, with its own Roll and Undo: this one's stand aside. */
+  away?: boolean
   /** Whether a change to it can be written now, or waits on the device to go up. */
   canWrite: boolean
   store: UnitsState
@@ -139,7 +141,9 @@ export function SheetRoll({ unit, ...props }: SheetRollProps) {
   const ownsPage = useContext(SheetOwnsPage)
   const embed = useSheetEmbed()
   // Play's screens roll and undo for themselves; no change can be written, no roll can be paid.
-  if (unit === null || !ownsPage || embed !== null) return props.children
+  // Nor has a sheet only read, on a tab of one that rolls, that one's shortcuts.
+  if (unit === null || !ownsPage || embed !== null)
+    return <SheetRollContext.Provider value={null}>{props.children}</SheetRollContext.Provider>
   return <OwnSheetRoll unit={unit} {...props} />
 }
 
@@ -148,6 +152,7 @@ function OwnSheetRoll({
   canWrite,
   store,
   undo,
+  away = false,
   children,
   rollFor = rollForTable
 }: SheetRollProps & { unit: RollUnit }) {
@@ -485,7 +490,7 @@ function OwnSheetRoll({
 
   // The roll follows its unit: another unit's sheet starts with none.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the unit changes
-  useEffect(close, [id])
+  useEffect(close, [id, away])
   // Left for another page: a roll whose dice still load is dropped, and a Push that lands is said.
   useEffect(() => {
     gone.current = false
@@ -512,14 +517,16 @@ function OwnSheetRoll({
   return (
     <SheetRollContext.Provider value={host}>
       {children}
-      <SheetFloats
-        undo={undo}
-        onRoll={() => {
-          asker.current = document.activeElement
-          open({ at: 'pick' })
-        }}
-      />
-      {step && <RollPanel step={step} view={view} />}
+      {!away && (
+        <SheetFloats
+          undo={undo}
+          onRoll={() => {
+            asker.current = document.activeElement
+            open({ at: 'pick' })
+          }}
+        />
+      )}
+      {step && !away && <RollPanel step={step} view={view} />}
     </SheetRollContext.Provider>
   )
 }

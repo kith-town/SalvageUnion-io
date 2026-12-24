@@ -58,7 +58,7 @@ import { inventoryEmpty } from '../sheet/pilotSheet.model'
 import type { PilotSheetActions } from '../sheet/pilotSheetActions.model'
 import { usePrinting } from '../sheet/printing.model'
 import { ConditionStep, EquipmentDetails, SheetRemoveButton, UsesStep } from '../sheet/rowControls'
-import { useSheetTab } from '../sheet/sheetTab.model'
+import { isLinkedTab, useSheetTab } from '../sheet/sheetTab.model'
 import type { UsedTraitKey } from '../sheet/UsedChip'
 import { UsedChip } from '../sheet/UsedChip'
 import { unmadeChoiceChip } from '../wizard/pickColumns'
@@ -453,7 +453,8 @@ export function PilotDash({
           ) : undefined
         }
       />
-      {tab === 'log' || tab === 'party' ? null : tab === 'related' ? (
+      {/* Log, Party and a linked unit's sheet are drawn under the strip by `LiveSheet`. */}
+      {tab === 'log' || tab === 'party' || isLinkedTab(tab) ? null : tab === 'related' ? (
         linkedUnits
       ) : tab === 'story' ? (
         <DashStory

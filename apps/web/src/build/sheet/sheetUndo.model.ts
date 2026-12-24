@@ -61,7 +61,7 @@ import {
   mountedIsGone,
   partsPutOn
 } from './partsTakenBack.model'
-import { sheetKey, typing } from './sheetKey.model'
+import { useHistoryKeys } from './sheetKey.model'
 import { undoToast } from './undoToast.model'
 
 type SheetUndoInput = {
@@ -73,6 +73,8 @@ type SheetUndoInput = {
   defaults: LogDefaults
   /** No write could land (offline crawler, a read-only rendering): no Undo. */
   blocked: boolean
+  /** Another sheet is on show (a linked unit's, on this one's tab): Ctrl+Z is that one's. */
+  away?: boolean
 }
 
 /** The change this tab's Undo takes back next: the newest it made that still stands. */
@@ -161,7 +163,15 @@ const partsOf = (change: LogChange) => change.id.split(MERGED)
 const priorOf = (back: Record<string, unknown>, now: Record<string, unknown>) =>
   Object.fromEntries(Object.keys(back).map(field => [field, now[field]]))
 
-export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }: SheetUndoInput) {
+export function useSheetUndo({
+  kind,
+  id,
+  gameId,
+  storeState,
+  defaults,
+  blocked,
+  away = false
+}: SheetUndoInput) {
   // Changes this sheet has taken back whose write the log may not show yet:
   // two quick presses step back twice, never the same change twice.
   const taken = useRef(new Set<string>())
@@ -575,26 +585,16 @@ export function useSheetUndo({ kind, id, gameId, storeState, defaults, blocked }
     }
   }
 
-  // Ctrl+Z (Cmd+Z), Ctrl+Shift+Z and Ctrl+Y anywhere on the sheet but in a
-  // text field, which keeps its own.
-  const latest = useRef({ undoLast, redoLast, stepBack })
-  latest.current = { undoLast, redoLast, stepBack }
+  const latest = useRef({ stepBack })
+  latest.current = { stepBack }
   useEffect(() => {
     if (blocked) return undefined
     return holdHistory(id, marks => latest.current.stepBack(marks))
   }, [blocked, id])
-  useEffect(() => {
-    if (blocked) return undefined
-    const onKey = (event: KeyboardEvent) => {
-      const asked = sheetKey(event)
-      if (asked === null || event.defaultPrevented || typing(event.target)) return
-      event.preventDefault()
-      if (asked === 'undo') void latest.current.undoLast()
-      else latest.current.redoLast()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [blocked])
+  useHistoryKeys(!blocked && !away, asked => {
+    if (asked === 'undo') void undoLast()
+    else redoLast()
+  })
 
   return { reverse, undoLast, redoLast, next, redoNext, look, standing: standing && !blocked }
 }

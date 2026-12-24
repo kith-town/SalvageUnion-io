@@ -564,3 +564,64 @@
     padding-inline-start: var(--space-28);
   }
 }
+
+/* ── A linked unit's sheet on a tab of its pilot's (`LiveSheet`, inset): its own
+   colour round its name and its numbers, over the page they are about ── */
+.su-sheet-inset {
+  /* Its heads and tables wear its own colour, not the page's band's. */
+  --su-kind: var(--tone-band);
+  --su-kind-grain: var(--su-grain-ink);
+  --su-on-kind: var(--on-tone-band);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.su-sheet-inset.su-sheet--crawler {
+  --su-kind-grain: var(--su-grain-paper);
+}
+
+.su-sheet-inset__band {
+  background-color: var(--tone-band);
+  background-image: var(--su-grain-ink);
+  background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
+  border-radius: var(--radius-card);
+  color: var(--on-tone-band);
+  padding: var(--space-12) var(--space-16) var(--space-16);
+}
+
+.su-sheet-inset__head {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  justify-content: space-between;
+}
+
+.su-sheet-inset__name {
+  color: inherit;
+  flex: 1 1 12rem;
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1.1;
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.su-sheet-inset__acts {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+@media screen and (width >= 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit's st-sheet sets its halves side by side */
+  /* Across the page its numbers stand side by side, not a row each. */
+  .su-kit-sheet[halves]:not([stacked])
+    .su-sheet-inset
+    .su-strip__vitals.su-strip__vitals.su-strip__vitals {
+    grid-template-columns: repeat(var(--su-cols), minmax(0, 1fr));
+  }
+}

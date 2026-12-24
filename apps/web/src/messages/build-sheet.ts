@@ -121,6 +121,8 @@ export const buildSheetCopy = messages({
   storyTab: 'Story',
   logTab: 'Log',
   sheetPages: 'Sheet pages',
+  ownPage: 'Own page',
+  openOwnPage: 'Open the page of {name}',
   sheetPagesInBar: 'Sheet pages, in the top bar',
   story: 'Story',
   noStoryYet: 'Nothing written yet. Edit the sheet to add it.',

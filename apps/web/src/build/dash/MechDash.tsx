@@ -463,74 +463,61 @@ export function MechDash({
       aside={chassisAbilities.length > 0 ? aside : undefined}
     />
   )
-  // The Log page draws its own list under the strip (`LiveSheet`).
-  if (tab === 'log') return strip
-  if (tab === 'cargo') {
-    return (
-      <>
-        {strip}
-        {hold}
-      </>
-    )
-  }
-  if (tab === 'related') {
-    return (
-      <>
-        {strip}
-        {linkedUnits}
-      </>
-    )
-  }
-  // The Story page: the strip, then the unit's words in full.
-  if (tab === 'story') {
-    return (
-      <>
-        {strip}
-        <DashStory
-          picture={
-            edit ? (
-              <EntityPhoto
-                photo={mech.photo}
-                fallback={chassisArt(mech.chassisRef)}
-                name={mech.name}
-                frame={STRIP_ART}
-                onChange={photo =>
-                  store.getState().update('mech', mech.id, { photo }, LIVE_SHEET_MANUAL)
-                }
-              />
-            ) : (
-              art
-            )
-          }
-          lines={[
-            {
-              key: 'about',
-              label: buildSheetCopy('about'),
-              value: mech.description,
-              onSave: edit ? actions.saveDescription : undefined,
-              placeholder: buildSheetCopy('noDescriptionWrittenYet')
-            },
-            {
-              key: 'appearance',
-              label: buildSheetCopy('appearance'),
-              value: mech.appearance,
-              onSave: edit ? actions.saveAppearance : undefined,
-              placeholder: buildSheetCopy('noAppearanceRecorded')
+  // The unit's words in full. On its pilot's sheet, only where there are any to read or write.
+  const story = (
+    <DashStory
+      picture={
+        edit ? (
+          <EntityPhoto
+            photo={mech.photo}
+            fallback={chassisArt(mech.chassisRef)}
+            name={mech.name}
+            frame={STRIP_ART}
+            onChange={photo =>
+              store.getState().update('mech', mech.id, { photo }, LIVE_SHEET_MANUAL)
             }
-          ]}
-        />
-      </>
-    )
-  }
+          />
+        ) : (
+          art
+        )
+      }
+      lines={[
+        {
+          key: 'about',
+          label: buildSheetCopy('about'),
+          value: mech.description,
+          onSave: edit ? actions.saveDescription : undefined,
+          placeholder: buildSheetCopy('noDescriptionWrittenYet')
+        },
+        {
+          key: 'appearance',
+          label: buildSheetCopy('appearance'),
+          value: mech.appearance,
+          onSave: edit ? actions.saveAppearance : undefined,
+          placeholder: buildSheetCopy('noAppearanceRecorded')
+        }
+      ]}
+    />
+  )
+  const written = [mech.description, mech.appearance].some(words => (words ?? '').trim() !== '')
+  const whole = tab === 'whole'
+  // The Log page draws its own list under the strip (`LiveSheet`).
   return (
     <>
       {strip}
-      <Dash side={printing}>
-        {side}
-        {marks}
-        {build}
-      </Dash>
-      {partners}
+      {(tab === 'sheet' || whole) && (
+        <>
+          <Dash side={printing}>
+            {side}
+            {marks}
+            {build}
+          </Dash>
+          {partners}
+        </>
+      )}
+      {(tab === 'cargo' || whole) && hold}
+      {(tab === 'related' || whole) && linkedUnits}
+      {(tab === 'story' || (whole && (edit || written))) && story}
     </>
   )
 }
