@@ -3,7 +3,14 @@ import { useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { inAppRoute, isLanding, markUnionBar, unionHere, useBarModeStore } from '../../lib/barLinks'
+import {
+  inAppRoute,
+  isBuilder,
+  isLanding,
+  markUnionBar,
+  unionHere,
+  useBarModeStore
+} from '../../lib/barLinks'
 import type { UnionSlot } from '../../shell/unionSlots'
 import { SLOT_HOLD_ATTRIBUTE, slotSelector, UNION_SLOTS } from '../../shell/unionSlots'
 import { UnionDrawer } from '../unionBar/UnionDrawer'
@@ -102,10 +109,11 @@ export function UnionBarSlots({
   const held = useBarModeStore(s => s.mode)
   const mode = held ?? unionHere(pathname)
   const landing = isLanding(pathname) && !frontDoor
+  const builder = isBuilder(pathname)
   useLayoutEffect(() => {
     const bar = document.querySelector('.su-union-bar')
-    if (bar) markUnionBar(bar, mode, landing)
-  }, [mode, landing])
+    if (bar) markUnionBar(bar, mode, landing, builder)
+  }, [mode, landing, builder])
 
   const mobile = (
     <>

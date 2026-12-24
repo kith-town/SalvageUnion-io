@@ -630,11 +630,6 @@
   .su-wiz-pill--saves > st-button > .su-wiz-pill-cta {
     flex: 1 1 0%;
   }
-
-  /* The builder's own bar is all a phone's header needs: Search is a page away. */
-  :root:has(.su-wiz-shell) .su-union-bar__end:has(.su-union-bar__search) {
-    display: none;
-  }
 }
 
 /* A short window keeps the page: the row stands at the step's end. */
