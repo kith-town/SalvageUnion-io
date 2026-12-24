@@ -141,14 +141,11 @@ function read(props: OgCardProps): Seen & { src: string | null } {
   host.innerHTML = renderToStaticMarkup(<OgCard {...props} />)
   const card = host.querySelector('article')
   const band = host.querySelector('.su-chapter-band')
-  // With art, the page's parts stand in a column beside it, over the bar.
-  const art = host.querySelector('[data-og-art]')
-  const parts = art ? art.previousElementSibling : card
-  const body = parts?.children[1]
-  // The page footer's row (kind and cite on the band's colour), then the bar.
-  const cite = parts?.children.length === (art ? 3 : 4) ? parts?.children[2] : undefined
+  // The panel under the name, where there is one, then its kind and cite on the colour.
+  const body = host.querySelector('[data-og-panel]')
+  const cite = host.querySelector('[data-og-foot]')
   const foot = card?.lastElementChild
-  if (!card || !band || !body || !foot) throw new Error('the card lost a part')
+  if (!card || !band || !foot) throw new Error('the card lost a part')
   const text = (el: Element | null | undefined) => el?.textContent ?? ''
   return {
     kind: card.getAttribute('data-og-card') ?? '',
@@ -160,7 +157,7 @@ function read(props: OgCardProps): Seen & { src: string | null } {
       text(cell.querySelector('.su-stat-plate--value'))
     ]),
     lines: [
-      ...[...body.querySelectorAll(':scope > p')].map(text),
+      ...[...(body?.querySelectorAll(':scope > p') ?? [])].map(text),
       ...(cite
         ? [[...cite.querySelectorAll(':scope > span, :scope > p')].map(text).join(' · ')]
         : [])
@@ -179,7 +176,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
       kind: 'thing',
       title: 'Scrapper',
       printed: 'Scrapper',
-      tone: 'var(--color-mech)',
+      tone: color.mech,
       cells: [
         ['TL', '1'],
         ['SV', '6'],
@@ -199,7 +196,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
       kind: 'do',
       title: 'Mass Field Repair',
       printed: 'Mass Field Repair',
-      tone: 'var(--color-pilot)',
+      tone: color.pilot,
       cells: [
         ['Long Action', ''],
         ['RNG', 'Close']
@@ -390,8 +387,6 @@ describe('OgCard', () => {
     expect(made).toContain('data-user-made="true"')
     expect(made).toContain('Homebrew')
     expect(made).toContain('Made by alxjrvs')
-    // The notch's dashes are 4px at the og scale, so they survive Discord's 400px draw.
-    expect(made).toContain('border-top-style:dashed;border-top-width:4px')
   })
 
   test('the private card carries no name, stats or maker', () => {
@@ -481,7 +476,7 @@ describe('OgCard', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToStaticMarkup(<OgCard {...LONG_NPC} />)
     expect(host.querySelector('.su-chapter-band .su-og-chips')).toBeNull()
-    const below = host.querySelector('article > :nth-child(2) .su-og-chips')
+    const below = host.querySelector('[data-og-panel] .su-og-chips')
     expect(below?.firstElementChild?.textContent).toBe('Homebrew')
   })
 
@@ -489,7 +484,7 @@ describe('OgCard', () => {
     const host = document.createElement('div')
     host.innerHTML = renderToStaticMarkup(<OgCard {...THING} />)
     expect(host.querySelector('.su-chapter-band .su-og-chips')).not.toBeNull()
-    expect(host.querySelector('article > :nth-child(2) .su-og-chips')).toBeNull()
+    expect(host.querySelector('[data-og-panel] .su-og-chips')).toBeNull()
   })
 
   test('the notch is sized from the string it prints, quotes included', () => {
@@ -557,10 +552,48 @@ describe('OgCard', () => {
   })
 })
 
+describe('the art on a card', () => {
+  const window = (entity: OgCardProps) => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToStaticMarkup(<OgCard {...entity} />)
+    return host.querySelector('[data-og-art]')?.parentElement
+  }
+  const card = (schemaName: 'classes' | 'npcs', name: string) => {
+    const entity = SalvageUnionReference.findAllIn(schemaName, e => e.name === name)[0]
+    if (!entity) throw new Error(`no ${name}`)
+    return ogCardForEntity({ schemaName, entity, address: '/x' })
+  }
+
+  test('line art is printed onto the colour, with no plate', () => {
+    expect(window(THING)?.getAttribute('style')).toContain('mix-blend-mode:multiply')
+    expect(window(THING)?.parentElement?.getAttribute('style')).toBeNull()
+  })
+
+  test('a class stands cut out, in its own colours', () => {
+    const hacker = window(card('classes', 'Hacker'))
+    expect(hacker?.querySelector('img')?.getAttribute('src')).toContain('/cutouts/classes/hacker')
+    expect(hacker?.getAttribute('style')).not.toContain('mix-blend-mode')
+    expect(hacker?.parentElement?.getAttribute('style')).toBeNull()
+  })
+
+  test('on a colour too deep for black lines the art keeps a plate', () => {
+    const npc = window(card('npcs', 'Wastelander'))
+    expect(npc?.getAttribute('style')).not.toContain('mix-blend-mode')
+    expect(npc?.parentElement?.getAttribute('style')).toContain('background-color')
+  })
+})
+
 describe('ogCardForEntity', () => {
+  test("a card wears its page's section colour, whatever its tech level", () => {
+    const hatch = SalvageUnionReference.Systems.getByName('Escape Hatch')
+    if (!hatch) throw new Error('no Escape Hatch')
+    const card = ogCardForEntity({ schemaName: 'systems', entity: hatch, address: '/x' })
+    expect(ogCardThemeColor(card)).toBe(color.mech)
+  })
+
   test('an entity with art carries its art, the CDN’s rendered width, and the card sets it beside its parts', () => {
     if (THING.kind !== 'thing') throw new Error('Scrapper is a thing')
-    expect(THING.art).toBe('https://assets.salvageunion.io/chassis/scrapper-440q80.webp')
+    expect(THING.art).toBe('https://assets.salvageunion.io/chassis/scrapper-880q80.webp')
     const host = document.createElement('div')
     host.innerHTML = renderToStaticMarkup(<OgCard {...THING} />)
     const art = host.querySelector('[data-og-art]')
@@ -579,7 +612,7 @@ describe('ogCardForEntity', () => {
     if (THING.kind !== 'thing') return
     expect(THING.title).toBe('Scrapper')
     expect(THING.kicker).toBe('Chassis')
-    expect(THING.tone).toBe('var(--color-mech)')
+    expect(THING.tone).toBe(color.mech)
     expect(THING.stats[0]).toEqual({ label: 'TL', value: '1' })
     expect(THING.stats.map(s => s.label)).toContain('MODS')
     expect(THING.cite).toContain('p.')

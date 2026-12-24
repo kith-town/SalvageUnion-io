@@ -21,4 +21,7 @@ paths:
   that never draws fails the build. The Worker draws only players' previews
   (`src/worker/linkPreview.ts`).
 - `og:title` names it and its kind, `og:description` its stats and summary,
-  `theme-color` the band's tone. Art sits inside the card (`OG_ART_WIDTH`).
+  `theme-color` the band's tone. The card wears its page's
+  section colour, the name and art straight on it (`OG_ART_WIDTH`).
+- A change to the card's look bumps `OG_RENDER_VERSION` (`linkPreview.ts`), or
+  players' cached previews keep the old one.

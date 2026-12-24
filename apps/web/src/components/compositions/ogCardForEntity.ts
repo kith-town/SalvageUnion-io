@@ -13,14 +13,17 @@ import {
   firstParagraphText,
   foldedActionOf,
   getAssetUrl,
+  getCutoutUrl,
   getReferenceEntityName,
   isAbility,
   splitStatLine,
   toEntityModel
 } from 'salvageunion-reference'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
+import { chapterForSchema } from '../../lib/chapters'
+import { CHAPTER_BAND_COLOR } from '../atoms/chapterBandColor'
 import { actionTypeStamps } from '../entity'
-import { isDoEntity, resolveDomainTone } from '../referenceEntity/card/entityCardTone'
+import { isDoEntity } from '../referenceEntity/card/entityCardTone'
 import type { OgCardProps, OgCardStat } from './ogCardText'
 import { OG_ART_SOURCE_WIDTH } from './ogCardText'
 
@@ -31,10 +34,10 @@ import { OG_ART_SOURCE_WIDTH } from './ogCardText'
  * Its chips are the entity model's (`toEntityModel`), the facts the Page and
  * every other form read, in E17's order: the action type as printed ("Turn
  * Action"), the facts (`TL | 1` first, `MODS | 2`, `RNG | Close`), the traits,
- * then the cost's pointy box. The tone (`resolveDomainTone`), have vs do by
- * data shape (`isDoEntity`), the tier numeral and the footer's provenance come
- * from the helpers the entity card uses, so the preview says what the page
- * says. Its foot cites every printing on one line (`citeLine`) and names no
+ * then the cost's pointy box. The tone is its page's: its section's colour
+ * (`chapterForSchema`). Have vs do by data shape (`isDoEntity`), the tier
+ * numeral and the footer's provenance come from the helpers the entity card
+ * uses, so the preview says what the page says. Its foot cites every printing on one line (`citeLine`) and names no
  * kind, as the page's does (ruleset Source 2, E9).
  *
  * A chassis PATTERN is its own thing with its own page, so it takes its own
@@ -52,15 +55,16 @@ export function ogCardForEntity(options: {
   const name = getReferenceEntityName(entity) ?? ('name' in entity ? String(entity.name) : '')
   const model = toEntityModel(entity, undefined, pattern ? { pattern } : undefined)
   const cite = citeLine(model.cite.printings)
+  const tone = CHAPTER_BAND_COLOR[chapterForSchema(schemaName).tone]
   const stats = chipsOf(model)
   // Its page's hero, a pattern's its chassis's: the art sits in the card.
-  const master = getAssetUrl(entity)
+  const master = getCutoutUrl(entity) ?? getAssetUrl(entity)
   const art = master ? { art: assetDerivativeUrl(master, OG_ART_SOURCE_WIDTH) } : {}
 
   if (!pattern && isDoEntity(entity)) {
     return {
       kind: 'do',
-      ...(isAbility(entity) ? { tone: toneOf(schemaName, entity) } : {}),
+      ...(isAbility(entity) ? { tone } : {}),
       kicker: model.kind.stamp,
       title: name,
       ...(model.tier ? { tier: model.tier } : {}),
@@ -77,7 +81,7 @@ export function ogCardForEntity(options: {
     kind: 'thing',
     kicker: pattern ? `Pattern · ${name}` : model.kind.stamp,
     title: pattern ? pattern.name : name,
-    tone: toneOf(schemaName, entity),
+    tone,
     stats,
     ...(model.cost ? { cost: model.cost } : {}),
     ...(cite ? { cite } : {}),
@@ -126,10 +130,4 @@ function rulesText(entity: RefMetaEntity, action: ActionShape | undefined): stri
   if (fromEntity) return fromEntity
   const description = 'description' in entity ? entity.description : undefined
   return typeof description === 'string' && description.length > 0 ? description : undefined
-}
-
-/** The entity's tone as a CSS colour: a guide's own, else its domain tone. */
-function toneOf(schemaName: RefEnumSchemaName, entity: RefMetaEntity): string {
-  const { bg, bgColor } = resolveDomainTone(schemaName, entity)
-  return bgColor ?? bg ?? 'var(--color-ink-2)'
 }

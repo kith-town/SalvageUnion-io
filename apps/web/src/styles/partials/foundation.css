@@ -121,6 +121,12 @@ button {
   html {
     scrollbar-gutter: stable;
   }
+
+  /* A link preview is a photograph of its window: that room came out as a
+     cream strip down the picture's right edge. */
+  html:has([data-og-card], [data-brand-card]) {
+    scrollbar-gutter: auto;
+  }
 }
 
 /* The window's scrollbar is the site's too (K21): an ink thumb on the desk,
