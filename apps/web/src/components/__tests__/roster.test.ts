@@ -199,8 +199,7 @@ const ROSTER = {
     'ogReferenceAddressFits',
     'ContentsChapter',
     'CardImage', // an entity's art plate, the home page's hero
-    'PhoneVitals', // a phone sheet's and Play's pinned vitals block
-    'PhoneVitalsGlance', // the same block at a glance row's size: Play's pinned cells
+    'PhoneVitals', // a phone sheet's pinned vitals block
     'FrontPitch', // the home page's pitch
     'EntitySearcher',
     'SearchBox', // the kit's st-search driving a search's own field and list

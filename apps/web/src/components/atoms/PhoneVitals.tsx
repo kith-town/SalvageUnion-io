@@ -1,13 +1,12 @@
 /**
  * PhoneVitals, a phone's vitals block for every
- * Live Sheet and for Play: one quiet card, one 52px row a number. A row is
+ * Live Sheet: one quiet card, one 52px row a number. A row is
  * the short label (SP), a slim segmented meter in the kind's colour
  * (`--tone`, the band colour of the colour map; Heat's redline in `--color-status-bad`), the
  * value over its max in plain tabular numerals, and a joined − | + pair, each
  * half a 44px target. A press steps by one; a hold repeats. The meter is the
  * one `role="slider"` tab stop a row has (arrow keys, Home, End), and a tap on
- * a segment sets the value. With `onValuePress` the value is a button too:
- * the caller asks for an amount (Play's "take 3").
+ * a segment sets the value.
  *
  * A row with no `max` is a counter (Training Points, Upkeep): no meter, its
  * note, or its action, in the meter's place. `foot` is the block's last row: conditions, a
@@ -17,11 +16,7 @@
  * ruling): no ink stamp, no framed numeral, no ink-block steppers. Tokens and
  * the colour map only. Desktop keeps `VitalGauge`.
  *
- * `PhoneVitalsGlance` is the same idiom at a glance row's size: one card of
- * cells, each a label, the value over its max and a slim meter, each a
- * button that opens that number's rows.
- *
- * Geometry and states are `.su-phone-vitals*` and `.su-phone-glance*`
+ * Geometry and states are `.su-phone-vitals*`
  * (`styles/partials/phone-vitals.css`): every property here has a pressed,
  * disabled or per-row variant.
  */
@@ -53,7 +48,6 @@ type PhoneVitalsProps = {
 }
 
 const LABEL_CAPS = cn('su-phone-vitals__label', capsLabel({ size: 'lede', tracking: 'snug' }))
-const GLANCE_CAPS = cn('su-phone-glance__label', capsLabel({ size: 'caption', tracking: 'snug' }))
 
 export function PhoneVitals({ label, vitals, foot, className, style }: PhoneVitalsProps) {
   const steps = vitals.some(vital => vital.onChange)
@@ -126,30 +120,17 @@ function Row({ vital }: { vital: PhoneVital }) {
           {segments}
         </div>
       )}
-      {onChange && vital.onValuePress && max !== undefined ? (
-        <button
-          type="button"
-          className={cn('su-phone-vitals__value', FOCUS_RING)}
-          data-over={control.over ? '' : undefined}
-          aria-label={atomsCopy('changeByAmount', { label: name, value: shown, max })}
-          onClick={vital.onValuePress}
-        >
-          <b>{shown}</b>
-          <i>/{max}</i>
-        </button>
-      ) : (
-        <span className="su-phone-vitals__value" data-over={control.over ? '' : undefined}>
-          {/* A live counter is typed as well as stepped (r6 E18). */}
-          <b>
-            {onChange && max === undefined ? (
-              <NumeralField label={name} value={shown} onSet={onChange} />
-            ) : (
-              shown
-            )}
-          </b>
-          {max !== undefined && <i>/{max}</i>}
-        </span>
-      )}
+      <span className="su-phone-vitals__value" data-over={control.over ? '' : undefined}>
+        {/* A live counter is typed as well as stepped (r6 E18). */}
+        <b>
+          {onChange && max === undefined ? (
+            <NumeralField label={name} value={shown} onSet={onChange} />
+          ) : (
+            shown
+          )}
+        </b>
+        {max !== undefined && <i>/{max}</i>}
+      </span>
       {onChange && (
         <span className="su-phone-vitals__stepper">
           <button
@@ -173,62 +154,5 @@ function Row({ vital }: { vital: PhoneVital }) {
         </span>
       )}
     </div>
-  )
-}
-
-export type PhoneVitalCell = {
-  key: string
-  /** The short label: `SP`, `Heat`. */
-  label: string
-  /** The words in full, for assistive tech: `Mazona Structure Points`. */
-  name: string
-  value: number
-  max: number
-  /** Pins the cell's `--tone`, its unit's colour. */
-  style?: CSSProperties
-  /** Past its redline: the value and the meter read danger. */
-  hot?: boolean
-  /** This cell's rows are open under the card. */
-  open?: boolean
-  /** With it the cell is a button; without, a read-out. */
-  onPress?: () => void
-}
-
-/** One card of cells on one row, each a button that opens its number's rows. */
-export function PhoneVitalsGlance({ cells }: { cells: readonly PhoneVitalCell[] }) {
-  return (
-    <ul className="su-phone-glance">
-      {cells.map(cell => (
-        <li key={cell.key}>
-          <button
-            type="button"
-            className={cn('su-phone-glance__cell', FOCUS_RING)}
-            style={cell.style}
-            aria-expanded={cell.open ?? false}
-            aria-label={atomsCopy('changeValueOfMax', {
-              name: cell.name,
-              value: cell.value,
-              max: cell.max
-            })}
-            disabled={!cell.onPress}
-            data-hot={cell.hot ? '' : undefined}
-            onClick={cell.onPress}
-          >
-            <span className={GLANCE_CAPS}>{cell.label}</span>
-            <span className="su-phone-glance__value">
-              <b>{cell.value}</b>
-              <i>/{cell.max}</i>
-            </span>
-            <span className="su-phone-glance__meter" aria-hidden="true">
-              <span
-                style={{
-                  width: `${cell.max > 0 ? Math.min(100, (cell.value / cell.max) * 100) : 0}%`
-                }}
-              />
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
   )
 }

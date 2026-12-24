@@ -87,8 +87,6 @@ export type RollTableInstrumentProps = {
   tone?: string
   /** The roll's words: "Roll the Die:", or "Roll the Dice:" for two dice. */
   stamp?: string
-  /** Why there is no roll to make here now: the roll is its Button, off, saying so. */
-  off?: string | undefined
   /**
    * Roll the table: makes the roll control a button. Absent where the table
    * only reads (a static page, a damaged host, a surface with no rolls).
@@ -127,7 +125,6 @@ export function RollTableInstrument({
   size,
   tone,
   stamp = compositionsCopy('rollTheDie'),
-  off,
   onRoll,
   title,
   hint,
@@ -164,7 +161,7 @@ export function RollTableInstrument({
       }
     : undefined
   const roll = (
-    <RollControl name={name} onRoll={rollAndReveal} off={off}>
+    <RollControl name={name} onRoll={rollAndReveal}>
       {stamp}
     </RollControl>
   )
@@ -250,31 +247,15 @@ export function RollControl({
   name,
   onRoll,
   children,
-  size = 'compact',
-  off
+  size = 'compact'
 }: {
   name: string
   onRoll?: () => void
-  /** Why nothing rolls now: the Button stands disabled, never a stamp that looks pressable. */
-  off?: string | undefined
   children: string
   /** `mini` inside a Mini's strip (C1a), at the Mini's height. */
   size?: 'compact' | 'mini'
 }) {
   const live = useLive()
-  if (off !== undefined && live) {
-    return (
-      <Button
-        size={size}
-        className={size === 'mini' ? 'su-roll__roll' : 'su-roll__roll su-roll__control'}
-        disabled
-        title={off}
-        aria-label={rollLabel(children, name)}
-      >
-        {children.replace(/:\s*$/, '')}
-      </Button>
-    )
-  }
   if (!onRoll || !live) {
     // A Roll waiting on the script says so (`data-roll-pending`), so a page
     // whose only control it is still ships its island (`cardNeedsHydration`).

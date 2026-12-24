@@ -20,14 +20,6 @@ export const WIDE_QUERY = widthAtLeast('lg')
  * searcher under the head takes what is left and scrolls in it. */
 export const BODY_STYLE = { minHeight: 0 } satisfies CSSProperties
 
-/** In a host's frame, the searcher fills its body as its own frame's would. */
-export const HOSTED_STYLE = {
-  display: 'flex',
-  flexDirection: 'column',
-  height: '100%',
-  minHeight: 0
-} satisfies CSSProperties
-
 /** The subtitle: a line of the paper under the cut-out, as ModalShell's. */
 export const SUBTITLE_STYLE = {
   margin: 0,

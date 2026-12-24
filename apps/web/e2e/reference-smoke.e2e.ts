@@ -94,7 +94,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
   for (const [tab, title, act, href] of [
     ['Reference', 'Know the rules', 'Open the Reference', '/reference/'],
     ['Build', 'Build your crew', 'Open the Training Bay', '/build/'],
-    ['Campaigns', 'Play at the table', 'See Campaigns', '/campaigns/'],
+    ['Campaigns', 'Bring your crew together', 'See Campaigns', '/campaigns/'],
     ['Discord', 'Roll in Discord', /^Add the bot/, /discord\.com/],
     ['The books', 'Get the books', /^Buy the game/, /./]
   ] as const) {

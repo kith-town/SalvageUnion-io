@@ -124,6 +124,46 @@ describe('a spend says itself with Undo', () => {
   })
 })
 
+describe("a companion's activation is written to its host", () => {
+  afterEach(() => toast.dismiss())
+
+  test('it spends its own EP, and Undo writes back what it started from', async () => {
+    const host = {
+      ...pilot,
+      id: 'p-host',
+      partners: (pilot.partners ?? []).map(p => ({ ...p, id: 'pt-spend', currentEP: 2 }))
+    } as Pilot
+    const { store, calls } = stubStore(host)
+    const onPaid = mock(() => {})
+    const companion = {
+      id: 'pt-spend',
+      name: 'Rex',
+      tone: 'pilot',
+      host: { kind: 'pilot', id: 'p-host' }
+    } as const
+    const epOf = (n: number) =>
+      (calls.at(n)?.patch.partners as { currentEP?: number }[] | undefined)?.[0]?.currentEP
+    payActivation(
+      { store, pilot: host, mech: null, crawler: null },
+      action({ companion: companion as PlayAction['companion'] }),
+      'EP',
+      { ...FREE, epCost: 1 },
+      onPaid
+    )
+    await Bun.sleep(0)
+    expect(onPaid).toHaveBeenCalledTimes(1)
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatchObject({ type: 'pilot', id: 'p-host' })
+    expect(epOf(0)).toBe(1)
+    const line = toast.getToasts().find(t => String(t.id).startsWith('pilot:p-host:partners'))
+    const undo = line && 'action' in line ? (line.action as { onClick: (e: never) => void }) : null
+    undo?.onClick({} as never)
+    await Bun.sleep(0)
+    expect(calls).toHaveLength(2)
+    expect(epOf(1)).toBe(2)
+  })
+})
+
 describe("a mech's activation: Undo writes back everything it spent", () => {
   afterEach(() => toast.dismiss())
 

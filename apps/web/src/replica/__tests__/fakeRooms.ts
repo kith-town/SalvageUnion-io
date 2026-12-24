@@ -167,8 +167,7 @@ function list(answer: unknown): Body[] {
 /**
  * Serve a room's records (a Game's, or the account room's for `null`) from what its reads answer, keyed as the server
  * mock's answers are (`'seats.forGame'`); keys that are not a table read are
- * left out. `downtime.state` is the Game's Downtime with `pilotId`'s steps,
- * and `mediator.amMediator` with `mediator.running` the Mediator's record.
+ * left out. `downtime.state` is the Game's Downtime with `pilotId`'s steps.
  */
 export function serveReads(
   gameId: string | null,
@@ -185,33 +184,6 @@ export function serveReads(
     tables.downtime =
       downtime === null ? [] : [{ ...downtime, doneSteps: { [pilotId]: downtime.doneSteps ?? [] } }]
   }
-  if (answers['mediator.amMediator'] === true || answers['mediator.running'] != null) {
-    tables.mediator = [
-      {
-        id: 'mediator',
-        running: answers['mediator.running'] ?? null,
-        initiative: answers['mediator.initiative'] ?? null,
-        ran: answers['mediator.ran'] ?? []
-      }
-    ]
-  }
-  // As the room serves them: its rolls and alerts are events too (`rooms/game/events.ts`).
-  tables.events ??= [
-    ...(tables.rolls ?? []).map(r => ({
-      _id: r._id,
-      ts: r.ts,
-      kind: 'roll',
-      text: r.description,
-      actorId: null,
-      ...(r.private === true ? { private: true } : {})
-    })),
-    ...(tables.alerts ?? []).map(a => ({
-      _id: a._id,
-      ts: a.ts,
-      kind: 'alert',
-      text: `Mediator · ${String(a.message)}`,
-      actorId: null
-    }))
-  ]
+  tables.events ??= []
   serve(gameId, tables)
 }
