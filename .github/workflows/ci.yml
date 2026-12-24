@@ -12,7 +12,7 @@ on:
   pull_request:
   # It runs again on main: that is the first run of the merged tree, and staging
   # deploys only after it is green on main's head (deploy.yml, the shared
-  # Deploy). The path filters compare against the previous commit on main.
+  # Deploy). It runs every job, whatever the last merge touched.
   push:
     branches: [main]
 
@@ -36,12 +36,15 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # On main every area counts as changed. A PR may have passed on an older
+    # main, so this run is the merged tree's first test, and it must not go
+    # green past an earlier merge whose own run failed or was superseded.
     outputs:
-      web: ${{ steps.filter.outputs.web }}
-      workers: ${{ steps.filter.outputs.workers }}
-      code: ${{ steps.filter.outputs.code }}
-      docs: ${{ steps.filter.outputs.docs }}
-      deps: ${{ steps.filter.outputs.deps }}
+      web: ${{ github.event_name == 'push' || steps.filter.outputs.web == 'true' }}
+      workers: ${{ github.event_name == 'push' || steps.filter.outputs.workers == 'true' }}
+      code: ${{ github.event_name == 'push' || steps.filter.outputs.code == 'true' }}
+      docs: ${{ github.event_name == 'push' || steps.filter.outputs.docs == 'true' }}
+      deps: ${{ github.event_name == 'push' || steps.filter.outputs.deps == 'true' }}
     steps:
       # The PR's merge commit (or main's new tip) and its first parent.
       - name: Checkout
