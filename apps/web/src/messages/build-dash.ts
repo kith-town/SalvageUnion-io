@@ -21,6 +21,7 @@ export const buildDashCopy = messages({
   ability: 'Ability',
   chassisAbility: 'Chassis ability',
   reaction: 'reaction',
+  passive: 'passive',
   actionOf: '{type} action',
   usesOf: '{left} of {max} left',
   pay: 'Pay',

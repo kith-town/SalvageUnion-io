@@ -14,7 +14,7 @@ export function BaySide({
   pilot,
   game,
   newMech,
-  canWrite,
+  off,
   backups,
   status
 }: {
@@ -23,7 +23,8 @@ export function BaySide({
   /** The Campaign they are in. */
   game: string | undefined
   newMech: ReactNode
-  canWrite: boolean
+  /** Nothing can be saved now: what makes something new stays, switched off. */
+  off: boolean
   backups: ReactNode
   /** What the last import said. */
   status: string | null
@@ -48,29 +49,52 @@ export function BaySide({
           </Button>
         </section>
       )}
-      {canWrite && (
-        <section className="su-side-box" aria-labelledby="bay-make">
-          <h2 id="bay-make" className="su-side-box__title">
-            {buildShelvesCopy('makeSomethingNew')}
-          </h2>
-          <div className="su-side-box__acts">
-            <Button href="/pilots/new" variant="default" size="full">
-              {buildShelvesCopy('newPilot')}
-            </Button>
-            {newMech}
-            <Button href="/crawlers/new" variant="default" size="full">
-              {buildShelvesCopy('newCrawler')}
-            </Button>
-            <Button href="/starter" variant="default" size="full">
-              {buildShelvesCopy('useTheStarterKit')}
-            </Button>
-          </div>
-        </section>
-      )}
+      <section className="su-side-box" aria-labelledby="bay-make">
+        <h2 id="bay-make" className="su-side-box__title">
+          {buildShelvesCopy('makeSomethingNew')}
+        </h2>
+        <div className="su-side-box__acts">
+          <MakeButton href="/pilots/new" off={off}>
+            {buildShelvesCopy('newPilot')}
+          </MakeButton>
+          {newMech}
+          <MakeButton href="/crawlers/new" off={off}>
+            {buildShelvesCopy('newCrawler')}
+          </MakeButton>
+          <MakeButton href="/starter" off={off}>
+            {buildShelvesCopy('useTheStarterKit')}
+          </MakeButton>
+        </div>
+      </section>
       <div className="su-side-boxes__quiet">{backups}</div>
       <p role="status" aria-live="polite" className="su-shelves-band__status">
         {status}
       </p>
     </div>
+  )
+}
+
+/** A way to make something: a link, or a button switched off where it stands while nothing can be saved. */
+export function MakeButton({
+  href,
+  off,
+  variant = 'default',
+  size = 'full',
+  children
+}: {
+  href: string
+  off: boolean
+  variant?: 'default' | 'primary'
+  size?: 'full' | 'compact'
+  children: ReactNode
+}) {
+  return off ? (
+    <Button variant={variant} size={size} disabled>
+      {children}
+    </Button>
+  ) : (
+    <Button href={href} variant={variant} size={size}>
+      {children}
+    </Button>
   )
 }

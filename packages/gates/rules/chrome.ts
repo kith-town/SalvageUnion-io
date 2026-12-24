@@ -53,7 +53,7 @@
  * - `one-toaster`: exactly one `<Toaster` element in the app's source, the
  *   one `ToasterMount` draws (tests may render their own).
  * - `offline-copy`: the offline wording ("not connected", "read-only until
- *   the connection returns") only in `SyncBadge`.
+ *   the connection returns") only in `SyncLine`.
  * - `roll-tier`: no roll-tier token (`rollFailure`, `--color-roll-*`, …)
  *   anywhere in the app: the tiers are the Discord bot's (`DISCORD_ROLL_ACCENT`).
  *
@@ -337,10 +337,11 @@ function scanOneToaster(root: string): Finding[] {
 }
 
 /** The one offline notice. */
-const OFFLINE_HOME = 'apps/web/src/components/shared/SyncBadge.tsx'
+const OFFLINE_HOME = 'apps/web/src/components/shared/SyncLine.tsx'
 /** …and its words, in the message catalogue (ADR-054). */
 const OFFLINE_WORDS = 'apps/web/src/messages/components-shared.ts'
-const OFFLINE_COPY = /\bnot connected\b|read-only until the connection returns/i
+const OFFLINE_COPY =
+  /\bnot connected\b|read-only until the connection returns|campaigns are read-only/i
 
 function scanOfflineCopy(root: string): Finding[] {
   return scanLines(
@@ -510,8 +511,8 @@ const RULES: ChromeRule[] = [
   {
     id: 'offline-copy',
     mode: 'zero',
-    rule: 'chrome K5 — offline is one notice in one wording, `SyncBadge` in the bar',
-    fix: 'Withdraw the control or say the consequence here ("That change was not saved") and leave the condition to `SyncBadge`, which is in the bar whenever the app is offline.',
+    rule: 'chrome K5 — offline is one notice in one wording, `SyncLine` under the header',
+    fix: 'Withdraw the control or say the consequence here ("That change was not saved") and leave the condition to `SyncLine`, which is under the header whenever the app is offline.',
     scan: scanOfflineCopy
   },
   {

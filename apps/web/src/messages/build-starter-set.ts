@@ -40,9 +40,9 @@ export const buildStarterSetCopy = messages({
   kitWholeCrew: 'The whole crew',
   kitReadFirst: 'Read the sheets first:',
   kitReadTheSheets: 'Sheets',
-  kitNeedsACrew: 'Pick a crew to continue',
-  kitNeedsWho: 'Pick a Pilot or the whole crew to continue',
-  kitOffline: 'Reconnect to the internet to continue',
+  kitNeedsACrew: 'Pick a crew',
+  kitNeedsWho: 'Pick a Pilot or the whole crew',
+  kitOffline: 'Reconnect to the internet',
   kitPilotLands: 'This puts {name} and their Mech {mech} in {label}, as builds of your own.',
   kitOrACampaign:
     'Or start a new Campaign with this crew. Everyone in it arrives unassigned, and you hand them out from its Crew tab.',

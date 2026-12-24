@@ -12,6 +12,7 @@ import { npcFixture } from '../../../components/__tests__/fixtures'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import type { SyncState } from '../../../replica/syncContext'
+import { isOff } from '../../wizard/__tests__/isOff'
 
 // Module scope, before the imports below — see `serverMock.ts`.
 const serverMocks = await installServerMocks()
@@ -93,9 +94,9 @@ describe('the template step', () => {
 
   test('Next waits for a template or a blank start', async () => {
     await renderDesigner()
-    expect(screen.getByRole('button', { name: 'Next: Stats' })).toHaveProperty('disabled', true)
+    expect(isOff(screen.getByRole('button', { name: 'Next: Stats' }))).toBe(true)
     await pick('Start blank')
-    expect(screen.getByRole('button', { name: 'Next: Stats' })).toHaveProperty('disabled', false)
+    expect(isOff(screen.getByRole('button', { name: 'Next: Stats' }))).toBe(false)
   })
 
   test('a reference NPC fills the stats and the actions, on one page', async () => {
@@ -206,6 +207,27 @@ describe('the preview', () => {
 })
 
 describe('saving', () => {
+  test('a locked Save goes to the field it waits for: the Hit Points, then the name', async () => {
+    await renderDesigner()
+    await pick('Start from Veteran')
+    await click('Next: Design')
+    const hp = screen.getByLabelText<HTMLInputElement>('Hit Points')
+    const name = screen.getByLabelText<HTMLInputElement>('Name')
+    await act(async () => {
+      fireEvent.change(hp, { target: { value: '0' } })
+    })
+    await click('Save NPC')
+    expect(document.activeElement).toBe(hp)
+    expect(hp.getAttribute('aria-invalid')).toBe('true')
+    expect(name.getAttribute('aria-invalid')).not.toBe('true')
+    await act(async () => {
+      fireEvent.change(hp, { target: { value: '9' } })
+    })
+    await click('Save NPC')
+    expect(document.activeElement).toBe(name)
+    expect(name.getAttribute('aria-invalid')).toBe('true')
+  })
+
   // MD6-03: a template took four Next presses and a Review to save.
   test('a template is Template, then one page: the name focused, Save NPC there', async () => {
     await renderDesigner()
@@ -217,7 +239,7 @@ describe('saving', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Carry Portable Comms Unit (NPC)' }))
     })
-    expect(screen.getByRole('button', { name: 'Save NPC' })).toHaveProperty('disabled', true)
+    expect(isOff(screen.getByRole('button', { name: 'Save NPC' }))).toBe(true)
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/Name/), { target: { value: 'Sergeant Kessler' } })
     })

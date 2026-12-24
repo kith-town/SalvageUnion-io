@@ -97,7 +97,7 @@ export function npcNameGate(name: string): StepGateResult {
   return name.trim() ? OK : { ok: false, reason: libRulesCopy('giveTheNpcAName') }
 }
 
-function npcHitPointsGate(text: string): StepGateResult {
+export function npcHitPointsGate(text: string): StepGateResult {
   const hp = /^\d+$/.test(text.trim()) ? Number(text.trim()) : 0
   return hp >= 1 ? OK : { ok: false, reason: libRulesCopy('anNpcNeedsAtLeast1Hp') }
 }

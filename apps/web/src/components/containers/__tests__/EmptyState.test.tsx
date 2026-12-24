@@ -10,11 +10,20 @@ describe('EmptyState variant="inline"', () => {
     expect(line.textContent).toBe('No Campaigns yet')
     expect(line.style.borderStyle).toBe('')
   })
+})
 
-  test('prints in the muted ink, or the ground’s with bodyInk="inherit"', () => {
-    render(<EmptyState variant="inline" body="Muted" />)
-    expect(screen.getByText('Muted').style.color).toBe('var(--color-wk-muted)')
-    render(<EmptyState variant="inline" body="Inherited" bodyInk="inherit" />)
-    expect(screen.getByText('Inherited').style.color).toBe('currentcolor')
+describe('EmptyState', () => {
+  test('is a dashed block: what is missing, how to make one, and one act', () => {
+    const { container } = render(
+      <EmptyState
+        headline="No Pilots yet"
+        body="Choose a class."
+        action={<button type="button">Create</button>}
+      />
+    )
+    expect((container.firstElementChild as HTMLElement).style.borderStyle).toBe('dashed')
+    expect(screen.getByText('No Pilots yet')).toBeTruthy()
+    expect(screen.getByText('Choose a class.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Create' })).toBeTruthy()
   })
 })

@@ -115,6 +115,16 @@ describe('the shell’s Union bar, marked for its route', () => {
     })
   })
 
+  test('on a builder: its mark, so a phone’s first paint leaves out the Search row', () => {
+    const bar = (route: string) => markUnionRoute(renderUnionBar(), route)
+    for (const route of ['/pilots/new', '/crawlers/new/', '/starter', '/npcs/n1/design']) {
+      expect(bar(route)).toContain('data-builder=""')
+    }
+    for (const route of ['/', '/pilots/p1', '/starter/pilot/x', '/npcs/n1']) {
+      expect(bar(route)).not.toContain('data-builder')
+    }
+  })
+
   test('says what the bar rendered for that route says, on every kind of route', () => {
     for (const route of [
       '/',

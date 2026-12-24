@@ -49,15 +49,20 @@ describe('RuleBrief', () => {
 describe('RuleBrief, once the wizard has taught (r7 F10)', () => {
   const long = 'Choose a class, then choose your first ability from its trees. '.repeat(3)
 
-  test('a long rule is one "Rules for this step" line that opens in place', () => {
+  test('a long rule is one "About…" link that opens in place', () => {
     render(
       <WizTaughtContext.Provider value>
-        <RuleBrief rule={long} cite={{ source: 'Salvage Union Workshop Manual', page: 18 }} fold />
+        <RuleBrief
+          about="classes"
+          rule={long}
+          cite={{ source: 'Salvage Union Workshop Manual', page: 18 }}
+          fold
+        />
       </WizTaughtContext.Provider>
     )
     expect(screen.queryByText(long.trim())).toBeNull()
     expect(screen.queryByText(/Workshop Manual/)).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Rules for this step' }))
+    fireEvent.click(screen.getByRole('button', { name: 'About classes' }))
     expect(screen.getByText(long.trim())).toBeTruthy()
     expect(screen.getByText('Workshop Manual · p.18')).toBeTruthy()
   })

@@ -13,7 +13,7 @@ import { WizTextField } from '../wizard/WizTextField'
 
 /** The step's lede, in the surrounding text colour. */
 const LEDE = {
-  margin: 0,
+  margin: `0 0 ${tokens.space[12]}`,
   fontFamily: tokens.font.body,
   fontSize: tokens.fontSize.body,
   lineHeight: 'calc(1.25 / 0.875)',
@@ -126,7 +126,6 @@ export function CrawlerCrewStep({ bays, selectedType, crew, onChange }: CrawlerC
       <p style={LEDE}>{crawlerCopy('eachCrewedBayIsRun')}</p>
       <PickList
         title={crawlerCopy('crew')}
-        note={crawlerCopy('optional')}
         rows={sources}
         rowKey={source => source.ref}
         rowName={source => source.entity.name}

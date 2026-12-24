@@ -1,10 +1,10 @@
-import { Field, Input } from '../../components/index'
 import { REQUIRED_PILOT_NAME } from '../../lib/wizard/pilotFormState'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { RollTableButton } from './RollTableButton'
 import type { RollTableDeps } from './rollTableHelpers.model'
 import { PILOT_IDENTITY_ROLLS } from './rollTableHelpers.model'
-import { fieldRowStyle, stepColumnStyle } from './wizardStyles.model'
+import { WizTextField } from './WizTextField'
+import { stepColumnStyle } from './wizardStyles.model'
 
 type CallsignStepProps = {
   name: string
@@ -23,62 +23,38 @@ type CallsignStepProps = {
  */
 export function CallsignStep({ name, callsign, onChange, _rollDeps }: CallsignStepProps) {
   const callsignRequired = REQUIRED_PILOT_NAME === 'callsign'
-  const callsignField = (
-    <Field
-      key="callsign"
-      label={buildWizardCopy('callsign')}
-      required={callsignRequired}
-      htmlFor="pilot-callsign"
-    >
-      <div style={fieldRowStyle}>
-        <Input
-          id="pilot-callsign"
-          type="text"
-          value={callsign}
-          onChange={e => onChange('callsign', e.target.value)}
-          placeholder={
-            (callsignRequired ? '' : name.trim()) || buildWizardCopy('yourPilotCallsign')
-          }
-          required={callsignRequired}
-        />
-        <RollTableButton
-          field={PILOT_IDENTITY_ROLLS.callsign}
-          replaces={callsign}
-          onRoll={value => onChange('callsign', value)}
-          ariaLabel={buildWizardCopy('roll', { lowerCase: 'callsign' })}
-          _deps={_rollDeps}
-        />
-      </div>
-    </Field>
+  const field = (which: 'callsign' | 'name', placeholder: string) => {
+    const required = (which === 'callsign') === callsignRequired
+    const value = which === 'callsign' ? callsign : name
+    return (
+      <WizTextField
+        key={which}
+        label={which === 'callsign' ? buildWizardCopy('callsign') : buildWizardCopy('name')}
+        value={value}
+        onChange={next => onChange(which, next)}
+        placeholder={placeholder}
+        required={required}
+        optional={!required}
+        labelAction={
+          <RollTableButton
+            field={PILOT_IDENTITY_ROLLS[which]}
+            replaces={value}
+            onRoll={next => onChange(which, next)}
+            ariaLabel={buildWizardCopy('roll', { lowerCase: which })}
+            _deps={_rollDeps}
+          />
+        }
+      />
+    )
+  }
+  const callsignField = field(
+    'callsign',
+    (callsignRequired ? '' : name.trim()) || buildWizardCopy('yourPilotCallsign')
   )
-  const nameField = (
-    <Field
-      key="name"
-      label={buildWizardCopy(callsignRequired ? 'nameOptional' : 'name')}
-      required={!callsignRequired}
-      htmlFor="pilot-name"
-    >
-      <div style={fieldRowStyle}>
-        <Input
-          id="pilot-name"
-          type="text"
-          value={name}
-          onChange={e => onChange('name', e.target.value)}
-          // Left blank, it is the Callsign: the placeholder shows it.
-          placeholder={
-            (callsignRequired ? callsign.trim() : '') || buildWizardCopy('yourPilotsRealName')
-          }
-          required={!callsignRequired}
-        />
-        <RollTableButton
-          field={PILOT_IDENTITY_ROLLS.name}
-          replaces={name}
-          onRoll={value => onChange('name', value)}
-          ariaLabel={buildWizardCopy('roll', { lowerCase: 'name' })}
-          _deps={_rollDeps}
-        />
-      </div>
-    </Field>
+  // Left blank, the Name is the Callsign: the placeholder shows it.
+  const nameField = field(
+    'name',
+    (callsignRequired ? callsign.trim() : '') || buildWizardCopy('yourPilotsRealName')
   )
   return (
     <div className="su-wiz-stack su-wiz-stack--20" style={stepColumnStyle}>

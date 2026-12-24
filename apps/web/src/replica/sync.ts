@@ -1,6 +1,6 @@
 /**
  * The sync status: one word for where this tab stands with the server, shown
- * once, in the bar (`SyncBadge`), and read by every surface that offers a
+ * once, under the header (`SyncLine`), and read by every surface that offers a
  * write. It replaces the four connection modes.
  *
  *  - `signedOut`: nobody is signed in. Reference only; building needs an

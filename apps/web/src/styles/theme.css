@@ -203,7 +203,7 @@
   /* Rust and the state red where they are TEXT or a line on the page's ground,
      not a fill: the dark look lightens these two and leaves the fills. */
   --color-rust-ink: rgb(168, 82, 34); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
-  --color-bad-ink: rgb(176, 67, 43);
+  --color-bad-ink: rgb(156, 31, 31);
   /* One red for state: destructive/error surfaces resolve to
      `--color-status-bad` (ruleset §3.3). `--color-adversary` is an ONTOLOGY hue
      (creature/faction/NPC headers) and never does state's job. */

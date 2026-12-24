@@ -18,6 +18,7 @@ import type { PilotWizardFormState } from '../../lib/wizard/pilotFormState'
 import { EMPTY_PILOT_FORM_STATE, pilotFormToCreateInput } from '../../lib/wizard/pilotFormState'
 import { withPreselection } from '../../lib/wizard/preselect'
 import { pilotCopy } from '../../messages/build-pilot'
+import { RULE_TOPIC } from '../../messages/build-wizard'
 import { routesCopy } from '../../messages/routes'
 import { BackgroundStep } from '../wizard/BackgroundStep'
 import { CallsignStep } from '../wizard/CallsignStep'
@@ -338,13 +339,27 @@ export function PilotWizard({
   }
   const brief = (bookStep: BookStep) => {
     const { rule, cite } = ruleFor(bookStep)
-    return <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold />
+    return (
+      <RuleBrief
+        rule={rule}
+        cite={cite}
+        about={RULE_TOPIC[bookStep]}
+        className="su-wiz-rule-brief"
+        fold
+      />
+    )
   }
   /** A part of a step: its field in the brief's frame, over the book's words for it. */
   const part = (bookStep: BookStep, field: ReactNode) => {
     const { rule, cite } = ruleFor(bookStep)
     return (
-      <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold>
+      <RuleBrief
+        rule={rule}
+        cite={cite}
+        about={RULE_TOPIC[bookStep]}
+        className="su-wiz-rule-brief"
+        fold
+      >
         {field}
       </RuleBrief>
     )
@@ -521,6 +536,7 @@ export function PilotWizard({
         <ReviewStep
           form={form}
           submitError={submitError}
+          onEdit={step => shell.onStepClick(STEPS.indexOf(step))}
           _sur={
             _sur
               ? {

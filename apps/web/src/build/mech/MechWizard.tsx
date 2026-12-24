@@ -31,6 +31,7 @@ import {
 } from '../../lib/wizard/mechFormState'
 import { withMechPreselection } from '../../lib/wizard/preselect'
 import { mechCopy } from '../../messages/build-mech'
+import { RULE_TOPIC } from '../../messages/build-wizard'
 import { routesCopy } from '../../messages/routes'
 import { MechFlavorStep } from '../wizard/MechFlavorStep'
 import { pickNames, pickWords } from '../wizard/pickNames.model'
@@ -319,14 +320,28 @@ export function MechWizard({
 
   const brief = (bookStep: MechBookStep) => {
     const { rule, cite } = mechRuleFor(bookStep)
-    return <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold />
+    return (
+      <RuleBrief
+        rule={rule}
+        cite={cite}
+        about={RULE_TOPIC[bookStep]}
+        className="su-wiz-rule-brief"
+        fold
+      />
+    )
   }
 
   /** A part of a step: its field in the brief's frame, over the book's words for it. */
   const part = (bookStep: MechBookStep, field: ReactNode) => {
     const { rule, cite } = mechRuleFor(bookStep)
     return (
-      <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold>
+      <RuleBrief
+        rule={rule}
+        cite={cite}
+        about={RULE_TOPIC[bookStep]}
+        className="su-wiz-rule-brief"
+        fold
+      >
         {field}
       </RuleBrief>
     )
@@ -448,6 +463,7 @@ export function MechWizard({
                 { label: mechCopy('theModulesList'), page: 188 }
               ]
             }}
+            about={RULE_TOPIC.systems}
             className="su-wiz-rule-brief"
             fold
           />
@@ -498,6 +514,7 @@ export function MechWizard({
         <MechReviewStep
           form={form}
           submitError={submitError}
+          onEdit={step => shell.onStepClick(STEPS.indexOf(step))}
           askSignIn={askSignIn}
           leftoverScrap={leftoverScrapSplit(form, budget.remaining)}
           capacity={capacity}
@@ -505,6 +522,7 @@ export function MechWizard({
             'pattern',
             <MechFlavorStep
               field="patternName"
+              required
               label={mechCopy('mechName')}
               value={form.name}
               onChange={setMechName}

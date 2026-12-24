@@ -123,9 +123,11 @@ describe('WizShell', () => {
     expect(steps.textContent).toContain(', Mazona')
   })
 
-  test("a phone's rail says the step in words: its number, the count and its name", () => {
+  test("a phone's head says how far along it is, once: the heading says it to a reader", () => {
     const { container } = renderStep()
-    expect(container.querySelector('.su-wiz-rail-line')?.textContent).toBe('Step 2 of 3 · Chassis')
+    const count = container.querySelector('.su-wiz-count')
+    expect(count?.textContent).toBe('Step 2 of 3')
+    expect(count?.getAttribute('aria-hidden')).toBe('true')
   })
 
   test("the dock's ⋯ holds Cancel and the off-rules way out, a phone's rows (R44)", async () => {
@@ -189,7 +191,7 @@ describe('WizShell', () => {
     expect(screen.getByText(/Backups in the Builder loads it/)).toBeTruthy()
     expect(screen.queryByText('Downloaded salvageunion-mech-diva.json.')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Download' }))
-    expect(screen.getByRole('status').textContent).toBe('Downloaded salvageunion-mech-diva.json.')
+    expect(screen.getByText('Downloaded salvageunion-mech-diva.json.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Print' }))
     expect(kept).toEqual(['file', 'paper'])
     // It stands before the build, where it is seen with Create.
@@ -230,8 +232,8 @@ describe('the action bar’s prompt (r2 H1)', () => {
     expect(screen.queryByRole('button', { name: 'Or start from a Pattern' })).toBeNull()
   })
 
-  test('a locked Next’s reason scrolls to the thing it waits for, where the step names it', () => {
-    let hit = ''
+  test('a locked Next says why beside it, and a press goes to what it waits for', () => {
+    const onNext = mock(() => {})
     const view = render(
       <WizShell
         kind="pilot"
@@ -240,19 +242,26 @@ describe('the action bar’s prompt (r2 H1)', () => {
         active={0}
         title="Class"
         onCancel={() => {}}
-        onNext={() => {}}
+        onNext={onNext}
+        nextDisabled
         submitLabel="Create Pilot"
-        footerNote="Choose your first Ability to continue"
+        footerNote="Choose your first Ability"
         noteTargetId="the-abilities"
       >
-        <div id="the-abilities">Abilities</div>
+        <div id="the-abilities">
+          <input aria-label="Jury Rig" type="radio" />
+        </div>
       </WizShell>
     )
-    for (const el of view.container.querySelectorAll<HTMLElement>('#the-abilities, [role=status]'))
-      el.scrollIntoView = () => {
-        hit = el.id
-      }
-    fireEvent.click(screen.getByRole('button', { name: /^First: Choose your first Ability/ }))
-    expect(hit).toBe('the-abilities')
+    const next = screen.getByRole('button', { name: 'Next: Review' })
+    expect(next.hasAttribute('disabled')).toBe(false)
+    expect(next.getAttribute('aria-disabled')).toBe('true')
+    const note = view.container.querySelector(`#${next.getAttribute('aria-describedby')}`)
+    expect(note?.textContent).toBe('Choose your first Ability')
+    expect(note?.hasAttribute('data-asked')).toBe(false)
+    fireEvent.click(next)
+    expect(onNext).not.toHaveBeenCalled()
+    expect(note?.hasAttribute('data-asked')).toBe(true)
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Jury Rig' }))
   })
 })

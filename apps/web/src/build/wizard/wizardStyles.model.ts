@@ -10,9 +10,6 @@ import { tokens } from '../../components/index'
 /** The prose/form column a form step sits in (a 48rem measure). */
 export const stepColumnStyle = { maxWidth: '48rem' } satisfies CSSProperties
 
-/** An input with its Roll button beside it. */
-export const fieldRowStyle = { display: 'flex', gap: tokens.space[8] } satisfies CSSProperties
-
 /**
  * Small body copy at the `sm` size rung, whose line height (1.25rem) comes
  * with the size.

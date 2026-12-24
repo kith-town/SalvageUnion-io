@@ -20,10 +20,6 @@
   margin-block-end: var(--space-6);
 }
 
-:where(.su-wiz-stack--8 > :not(:last-child)) {
-  margin-block-end: var(--space-8);
-}
-
 :where(.su-wiz-stack--12 > :not(:last-child)) {
   margin-block-end: var(--space-12);
 }
@@ -83,9 +79,16 @@
   margin-block: var(--space-8);
 }
 
-.su-wiz-rail-line {
+/* A phone's count, at the far end of the name's line ("New Pilot … Step 1 of 4"). */
+.su-wiz-count {
   color: var(--on-tone-wall);
-  margin: 0 0 var(--space-8);
+  flex: none;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: normal;
+  line-height: 1.3;
+  text-transform: none;
 }
 
 .su-wiz-rail-nav {
@@ -100,7 +103,6 @@
   display: flex;
   flex: 1 1 0%;
   min-width: 0;
-  padding-block: var(--space-8);
   text-align: start;
 }
 
@@ -113,33 +115,68 @@
   pointer-events: none;
 }
 
-/* A step's number: hollow until reached, inked where it stands and once done. */
+/* A step's number: ruled round until reached, ticked once done, filled where it stands. */
 .su-wiz-rail-tab {
-  background-color: var(--color-wk-bg);
   border-radius: var(--radius-badge);
-  color: var(--color-ink);
   display: grid;
   flex: 1 1 0%;
   font-family: var(--font-cond);
-  font-size: var(--text-chip);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-bold);
-  height: var(--space-20);
+  height: var(--space-24);
   line-height: 1;
   place-items: center;
 }
 
-.su-wiz-rail-step:is([aria-current], [data-done]) .su-wiz-rail-tab {
-  background-color: var(--color-stamp);
-  color: var(--color-paper);
-}
-
 .su-wiz-rail-tab > svg {
-  height: var(--space-14);
+  height: var(--space-16);
 }
 
-/* On a phone the line over the track says the open step; the names are read, not drawn. */
+/* On a phone the step's heading says the open step; the track's names are read, not drawn. */
 @media not (width >= 60rem) {
   /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
+  .su-wiz-shell .su-split__head .su-chapter-band__title.su-chapter-band__title {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-12);
+    justify-content: space-between;
+    padding-block: var(--space-8) 0;
+    width: 100%;
+  }
+
+  .su-wiz-shell .su-split[halves] {
+    --st-side-padding: 0 var(--su-page-gutter-inline);
+  }
+
+  .su-wiz-shell .su-split-page__facts {
+    padding-block: 0;
+  }
+
+  .su-wiz-shell .su-split-page__page {
+    padding-block-start: var(--space-16);
+  }
+
+  /* The notches are 24px and their press 44px, over the air round them. */
+  .su-wiz-rail {
+    margin-block: calc(-1 * var(--space-4)) 0;
+  }
+
+  .su-wiz-rail-step {
+    min-height: var(--size-full);
+  }
+
+  .su-wiz-rail-tab {
+    box-shadow: inset 0 0 0 var(--bw-chrome) currentcolor;
+    color: var(--on-tone-wall);
+  }
+
+  .su-wiz-rail-step[aria-current] .su-wiz-rail-tab {
+    background-color: var(--on-tone-wall);
+    box-shadow: none;
+    color: var(--tone-wall);
+  }
+
   .su-wiz-rail-words {
     border-width: 0;
     clip-path: inset(50%);
@@ -155,7 +192,7 @@
 
 @media (width >= 60rem) {
   /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
-  .su-wiz-rail-line {
+  .su-wiz-count {
     display: none;
   }
 
@@ -197,20 +234,16 @@
 
   .su-wiz-rail-tab {
     align-self: start;
-    background-color: transparent;
     box-shadow: inset 0 0 0 var(--bw-hairline) var(--color-ink-40);
     flex: none;
-    font-size: var(--text-body);
     height: var(--space-28);
     width: var(--space-28);
   }
 
   .su-wiz-rail-step:is([aria-current], [data-done]) .su-wiz-rail-tab {
+    background-color: var(--color-stamp);
     box-shadow: none;
-  }
-
-  .su-wiz-rail-tab > svg {
-    height: var(--space-16);
+    color: var(--color-paper);
   }
 
   .su-wiz-rail-words {
@@ -395,9 +428,9 @@
   scroll-margin-top: var(--space-12);
 }
 
-/* The way on: one line at the step's foot, ruled in the section's colour, pinned
-   to the foot of the screen while the step runs past it. On a phone the step's
-   budgets take a line over it, and Cancel is the ⋯ menu's row. */
+/* The way on: one row at the step's foot, ruled in the section's colour, pinned
+   to the foot of the screen while the step runs past it: Back, the ⋯ menu,
+   what the step still asks for, and Next. */
 .su-wiz-footer {
   background-color: var(--color-wk-bg);
   border-top: var(--bw-chrome) solid var(--tone-band);
@@ -419,9 +452,9 @@
 }
 
 /* A toast stands over the bar, never on its Next (`--su-toast-bottom` reads
-   `--su-foot-clear`, `atoms-leaves.css`): the bar and the line above it. */
+   `--su-foot-clear`, `atoms-leaves.css`): the bar. */
 :root:has(.su-wiz-footer) {
-  --su-foot-clear: 8rem;
+  --su-foot-clear: 5rem;
 }
 
 .su-wiz-footer__strip {
@@ -433,24 +466,111 @@
 .su-wiz-pill {
   align-items: center;
   display: flex;
-  flex-flow: row wrap;
   gap: var(--space-8);
   padding-block: var(--space-8);
 }
 
-.su-wiz-pill-start {
+/* Between the buttons: the budgets where no side half holds them, then what
+   the step still asks for, against the Next it locks. */
+.su-wiz-pill-slot {
+  align-items: center;
   display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
-  gap: var(--space-8);
+  flex: 1 1 0%;
+  gap: var(--space-8) var(--space-12);
+  min-width: 0;
 }
 
-/* A phone's budgets take one line over the buttons, at their own height and
-   in their short labels (`Sys`), so the bar is two lines, never three. */
+.su-wiz-pill-start {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.su-wiz-pill-says {
+  align-items: baseline;
+  display: flex;
+  flex: 1 1 0%;
+  flex-wrap: wrap;
+  font-size: var(--text-body);
+  gap: var(--space-2) var(--space-16);
+  justify-content: flex-end;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.su-wiz-pill-note {
+  align-items: center;
+  display: flex;
+  font-weight: var(--font-weight-semibold);
+  gap: var(--space-6);
+  margin: 0;
+}
+
+.su-wiz-pill-note:empty {
+  display: none;
+}
+
+.su-wiz-pill-note > svg {
+  flex: none;
+}
+
+/* Pressed while locked, it says so in the danger ink, with a mark. */
+.su-wiz-pill-note[data-asked] {
+  color: var(--color-bad-ink);
+}
+
+/* A phone's budgets are words, not cells, and give way to what is asked. */
 @media not (width >= 40rem) {
+  .su-wiz-pill-says {
+    justify-content: flex-start;
+  }
+
   .su-wiz-pill-start {
-    flex-wrap: nowrap;
-    gap: var(--space-4);
+    gap: 0 var(--space-12);
+  }
+
+  .su-wiz-pill-start > * {
+    display: flex;
+  }
+
+  .su-wiz-pill-start .su-stat-cell,
+  .su-wiz-pill-start .su-stat-cell > .su-stat-plate {
+    background: none;
+    border: 0;
+    color: var(--color-ink);
+    height: auto;
+    line-height: var(--space-16);
+    min-height: 0;
+    padding: 0;
+  }
+
+  .su-wiz-pill-start .su-stat-cell {
+    gap: var(--space-6);
+  }
+
+  .su-wiz-pill-start[data-behind] {
+    display: none;
+  }
+
+  .su-wiz-pill-slot:has(.su-wiz-pill-start:not([data-behind])) .su-wiz-pill-says {
+    flex: none;
+  }
+
+  /* A redesign's row holds two ways on: what it says stands over them. */
+  .su-wiz-pill--saves {
+    flex-wrap: wrap;
+  }
+
+  .su-wiz-pill--saves > .su-wiz-pill-slot {
+    flex: 1 0 100%;
+    order: -1;
+  }
+
+  .su-wiz-pill--saves
+    > .su-wiz-pill-slot:not(:has(.su-stat-cell, .su-wiz-pill-prompt)):has(.su-wiz-pill-note:empty) {
+    display: none;
   }
 }
 
@@ -477,18 +597,16 @@
   }
 }
 
-/* A phone's bar is its budgets, then Back, the ⋯ menu (Cancel, the escape)
-   and the Next; "Next:" before the step's name is read at every width
-   (`NextLabel`'s own word, visually hidden) and seen from sm. */
+/* A phone's row is Back's chevron, the ⋯ menu (Cancel, the escape), the words
+   and "Next": what it leaves undrawn (Back's word, the next step's name, a
+   redesign's whole ghost Next but its chevron) is read at every width. */
 .su-wiz-pill-cancel {
   display: none;
 }
 
-/* A redesign's ghost Next (`saveNow`) is on a phone's bar too, as its chevron:
-   the step's name has no room beside Back, the menu and the save, so it is
-   read, not seen, until sm (the visually-hidden pattern, as `.su-sr-only`). */
 @media not (width >= 40rem) {
-  .su-wiz-pill-step-name {
+  .su-wiz-pill-back__word,
+  .su-wiz-pill-place {
     border-width: 0;
     clip-path: inset(50%);
     height: 1px;
@@ -498,6 +616,26 @@
     position: absolute;
     white-space: nowrap;
     width: 1px;
+  }
+
+  .su-wiz-pill :is(.su-wiz-pill-back, .su-wiz-pill-step, .su-header-menu-trigger--overflow) {
+    padding-inline: 0;
+    width: var(--size-full);
+  }
+
+  .su-wiz-pill-cta {
+    min-width: 7rem;
+  }
+
+  .su-wiz-pill--saves > st-button > .su-wiz-pill-cta {
+    flex: 1 1 0%;
+  }
+}
+
+/* A short window keeps the page: the row stands at the step's end. */
+@media (height < 30rem) {
+  .su-wiz-footer {
+    position: static;
   }
 }
 
@@ -513,8 +651,7 @@
 }
 
 .su-wiz-pill-cta {
-  flex: 1 1 0%;
-  min-width: 0;
+  flex: none;
 }
 
 @media (width >= 40rem) {
@@ -522,31 +659,18 @@
     padding-block: var(--space-12);
   }
 
-  .su-wiz-pill-cancel {
-    display: inline-flex;
+  .su-wiz-pill-back__mark {
+    display: none;
   }
 
-  /* The word steps out of hiding (`.su-sr-only`): the same span, now in the line. */
-  .su-wiz-pill-next.su-sr-only {
-    clip-path: none;
-    height: auto;
-    margin: 0;
-    margin-inline-end: var(--space-4);
-    overflow: visible;
-    position: static;
-    white-space: normal;
-    width: auto;
+  .su-wiz-pill-cancel {
+    display: inline-flex;
   }
 
   /* From sm the ⋯ menu shows only when it holds the off-rules escape; its
      place is kept, so Back and Cancel hold still as a step is met. */
   .su-wiz-pill-more:not(.su-wiz-pill-more--escape) {
     visibility: hidden;
-  }
-
-  .su-wiz-pill-cta {
-    flex: none;
-    margin-inline-start: auto;
   }
 }
 
@@ -608,19 +732,18 @@
 .su-wiz-crew .su-ledger__table {
   table-layout: fixed;
 }
-.su-wiz-crew .su-ledger__table [data-kind='figure'] {
-  width: 3rem;
+.su-wiz-crew .su-ledger__table th:first-child {
+  white-space: normal;
+  width: 44%;
 }
 .su-wiz-crew .su-ledger__table [data-kind='text'] {
-  width: 34%;
+  width: 42%;
 }
-@media (width >= 40rem) {
-  .su-wiz-crew .su-ledger__table [data-kind='trailing'] {
-    width: 4.5rem;
-  }
+.su-wiz-crew .su-ledger__table [data-kind='figure'] {
+  width: 14%;
 }
-.su-wiz-crew .su-ledger__table tbody th {
-  white-space: normal;
+.su-wiz-crew .su-ledger__table [data-kind='fill'] {
+  width: 0;
 }
 .su-wiz-crew .su-ledger__table tbody [data-kind='text'] {
   overflow-wrap: anywhere;
@@ -659,11 +782,63 @@
   min-width: 0;
 }
 
-/* The review steps' recap (pilot, mech, crawler): the type of the Box's
-   body, which pads it. */
-.su-wiz-review-panel {
+/* A review's group (`ReviewGroup`): its heading over an ink line with Edit at
+   the end, then label and value rows. */
+.su-wiz-review__head {
+  align-items: baseline;
+  border-bottom: var(--bw-chrome) solid var(--color-ink);
+  display: flex;
+  gap: var(--space-12);
+  justify-content: space-between;
+  padding-bottom: var(--space-4);
+}
+
+.su-wiz-review__title {
+  font-size: var(--text-title);
+  letter-spacing: var(--tracking-caps-tight);
+  line-height: 1.2;
+}
+
+.su-wiz-review__edit {
+  font-family: var(--font-body);
   font-size: var(--text-body);
-  line-height: calc(1.25 / 0.875);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0;
+  position: relative;
+  text-transform: none;
+}
+
+/* A fingertip's target round the word. */
+.su-wiz-review__edit::after {
+  content: '';
+  inset: calc((1lh - var(--size-full)) / 2) calc(var(--space-12) * -1);
+  position: absolute;
+}
+
+.su-wiz-review__row {
+  border-bottom: var(--bw-hairline) solid var(--color-ink-10);
+  column-gap: var(--space-12);
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  padding-block: var(--space-8);
+}
+
+.su-wiz-review__row > dt {
+  color: var(--color-wk-muted);
+  font-size: var(--text-body);
+  line-height: var(--space-24);
+}
+
+.su-wiz-review__row > dd {
+  font-size: var(--text-lede);
+  line-height: var(--space-24);
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+.su-wiz-review__row[data-empty] > dd {
+  color: var(--color-bad-ink);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* ClassPathPicker: the class list, with the consequences beside it from sm. */
@@ -861,4 +1036,18 @@
     min-width: 11rem;
     width: 45%;
   }
+
+  /* A review's list ends in its Edit, so its words give up some room. */
+  .su-wiz-ledgers .su-ledger__table td[data-kind='text'] ~ td[data-kind='line'] {
+    min-width: 7rem;
+  }
+}
+
+/* The way back to a rule once taught ("About callsigns"): small, on its own line. */
+.su-wiz-about {
+  align-self: flex-start;
+  justify-self: start;
+  width: fit-content;
+  font-size: var(--text-body);
+  line-height: 1.5;
 }

@@ -148,9 +148,9 @@
   white-space: normal;
 }
 
-/* The Peek shows the whole name: there it wraps at spaces, keeping its
-   longest word whole. */
-[data-peek-popup] .su-entity-compact__title {
+/* The Peek and a builder's card of the pick show the whole name: there it
+   wraps at spaces, keeping its longest word whole. */
+:is([data-peek-popup], .su-wiz-compare-detail) .su-entity-compact__title {
   min-width: min-content;
   overflow: visible;
   overflow-wrap: break-word;

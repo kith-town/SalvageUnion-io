@@ -108,7 +108,7 @@ export function TradeDialog({
     >
       <div style={BODY}>
         {!gate.present && (
-          <EmptyState variant="quiet" body={buildSheetCopy('thisCrawlerHasNoTrading')} />
+          <EmptyState variant="inline" body={buildSheetCopy('thisCrawlerHasNoTrading')} />
         )}
         {gate.damaged && <FieldError>{buildSheetCopy('theTradingBayIsDamaged')}</FieldError>}
 

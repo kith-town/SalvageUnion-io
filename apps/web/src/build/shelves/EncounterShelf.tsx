@@ -99,11 +99,14 @@ export function EncounterShelf({
         { key: 'tables', label: 'Tables', kind: 'figure' }
       ]}
       action={
-        canWrite ? (
-          <Button variant="default" size="compact" onClick={() => runWrite(newEncounter)}>
-            {buildPrepCopy('addEncounter')}
-          </Button>
-        ) : undefined
+        <Button
+          variant="default"
+          size="compact"
+          disabled={!canWrite}
+          onClick={() => runWrite(newEncounter)}
+        >
+          {buildPrepCopy('addEncounter')}
+        </Button>
       }
       empty={hydrated ? buildPrepCopy('noEncounters') : ''}
       rows={encounters.map(e => ({

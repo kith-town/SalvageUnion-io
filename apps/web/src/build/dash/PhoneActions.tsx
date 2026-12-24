@@ -57,9 +57,11 @@ function noteOf(action: PlayAction, left: number | null, techLevel: number | und
       ? ''
       : actionType === 'Reaction'
         ? buildDashCopy('reaction')
-        : buildDashCopy('actionOf', {
-            type: actionType === 'DownTime' ? 'Downtime' : actionType.toLowerCase()
-          }),
+        : actionType === 'Passive'
+          ? buildDashCopy('passive')
+          : buildDashCopy('actionOf', {
+              type: actionType === 'DownTime' ? 'Downtime' : actionType.toLowerCase()
+            }),
     range === '' ? '' : rangeWords(range),
     left === null ? '' : buildDashCopy('usesOf', { left, max: action.economy.maxUses })
   ])

@@ -10,6 +10,7 @@ import { buildWizardCopy } from '../../messages/build-wizard'
 import { chosenChips, modelOf } from './pickColumns'
 import type { PickColumn } from './pickLedger.model'
 import { ledgerColumns, WIZ_PAINT } from './pickLedger.model'
+import { EditStep } from './ReviewRecap'
 
 type ReviewLedgerProps<T extends RefMetaEntity> = {
   title: string
@@ -23,6 +24,8 @@ type ReviewLedgerProps<T extends RefMetaEntity> = {
   /** The sums line, a cell a column (`''` leaves one bare). */
   total?: (rows: readonly { entity: T; count: number }[]) => readonly ReactNode[]
   cite?: string
+  /** Back to the step it was picked on. */
+  onEdit: () => void
 }
 
 export function ReviewLedger<T extends RefMetaEntity>({
@@ -32,7 +35,8 @@ export function ReviewLedger<T extends RefMetaEntity>({
   choices,
   empty,
   total,
-  cite
+  cite,
+  onEdit
 }: ReviewLedgerProps<T>) {
   const rows: { entity: T; count: number }[] = []
   for (const entity of entities) {
@@ -58,6 +62,7 @@ export function ReviewLedger<T extends RefMetaEntity>({
         under: chosenChips(entity, choices?.[nameToSlug(entity.name)])
       }))}
       {...(copies ? { trailingLabel: buildWizardCopy('qty') } : {})}
+      action={<EditStep what={title} onEdit={onEdit} />}
       empty={empty}
       {...(total ? { total: { label: 'Total', cells: total(rows) } } : {})}
       {...(cite ? { foot: <CiteLine text={cite} /> } : {})}

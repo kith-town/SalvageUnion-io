@@ -1,7 +1,7 @@
-import { Field, Textarea } from '../../components/index'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { RollTableButton } from './RollTableButton'
 import type { RollTableDeps } from './rollTableHelpers.model'
+import { WizTextField } from './WizTextField'
 import { stepColumnStyle, textSmStyle } from './wizardStyles.model'
 
 type BackgroundStepProps = {
@@ -29,33 +29,31 @@ export function BackgroundStep({
   return (
     <div className="su-wiz-stack su-wiz-stack--20" style={stepColumnStyle}>
       <p style={textSmStyle}>{buildWizardCopy('describeYourPilotsBackgroundRoll')}</p>
-      <Field label={buildWizardCopy('background')} htmlFor="background-field">
-        <div className="su-wiz-stack su-wiz-stack--8">
+      <WizTextField
+        label={buildWizardCopy('background')}
+        optional
+        multiline
+        value={background}
+        onChange={onChange}
+        placeholder={buildWizardCopy('whereDidYouComeFrom')}
+        labelAction={
           <RollTableButton
             field="background"
             replaces={background}
             onRoll={onChange}
-            label={buildWizardCopy('rollBackground')}
+            ariaLabel={buildWizardCopy('roll', { lowerCase: 'background' })}
             _deps={_rollDeps}
           />
-          <Textarea
-            id="background-field"
-            value={background}
-            onChange={e => onChange(e.target.value)}
-            placeholder={buildWizardCopy('whereDidYouComeFrom')}
-            rows={5}
-          />
-        </div>
-      </Field>
-      <Field label={buildWizardCopy('bio')} htmlFor="bio-field">
-        <Textarea
-          id="bio-field"
-          value={description}
-          onChange={e => onDescriptionChange(e.target.value)}
-          placeholder={buildWizardCopy('theirStorySoFarHistory')}
-          rows={5}
-        />
-      </Field>
+        }
+      />
+      <WizTextField
+        label={buildWizardCopy('bio')}
+        optional
+        multiline
+        value={description}
+        onChange={onDescriptionChange}
+        placeholder={buildWizardCopy('theirStorySoFarHistory')}
+      />
     </div>
   )
 }

@@ -183,8 +183,8 @@ export function BlankCreateDialog({
         )}
 
         <Field
-          label={kind === 'mech' ? buildWizardCopy('nameOptional') : buildWizardCopy('name')}
-          required={kind !== 'mech'}
+          label={buildWizardCopy('name')}
+          optional={kind === 'mech'}
           htmlFor={`blank-${kind}-name`}
         >
           <Input
@@ -201,7 +201,7 @@ export function BlankCreateDialog({
         </Field>
 
         {kind === 'pilot' && (
-          <Field label={buildWizardCopy('callsign')} htmlFor="blank-pilot-callsign">
+          <Field label={buildWizardCopy('callsign')} optional htmlFor="blank-pilot-callsign">
             <Input
               id="blank-pilot-callsign"
               value={callsign}
@@ -214,7 +214,7 @@ export function BlankCreateDialog({
         )}
 
         {kind === 'pilot' && (
-          <Field label={buildWizardCopy('classOptional')} htmlFor={`blank-${kind}-pick`}>
+          <Field label={buildWizardCopy('class')} optional htmlFor={`blank-${kind}-pick`}>
             <Select
               id={`blank-${kind}-pick`}
               value={refPick}

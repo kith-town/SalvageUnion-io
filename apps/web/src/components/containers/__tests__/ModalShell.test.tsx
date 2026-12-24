@@ -1,5 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen } from '@testing-library/react'
+import { SearchField } from '../../atoms/SearchField'
 import { ModalShell } from '../ModalShell'
 
 describe('ModalShell', () => {
@@ -242,5 +243,24 @@ describe('ModalShell', () => {
     )
     const host = document.querySelector('st-dialog') as HTMLElement & { returnFocus?: Element }
     expect(host.returnFocus).toBe(opener.getByRole('button', { name: 'More actions' }))
+  })
+})
+
+describe('a dialog with something typed in it (`guard`)', () => {
+  const guarded = () =>
+    (screen.getByRole('dialog').closest('st-dialog') as (HTMLElement & { guard?: boolean }) | null)
+      ?.guard ?? screen.getByRole('dialog').closest('st-dialog')?.hasAttribute('guard')
+
+  test('is kept from a stray press or Escape; a search or a choice is nothing to lose', () => {
+    render(
+      <ModalShell open={true} onOpenChange={() => {}} title="Rename">
+        <SearchField aria-label="Find" />
+        <input aria-label="Name" />
+      </ModalShell>
+    )
+    fireEvent.input(screen.getByLabelText('Find'), { target: { value: 'mule' } })
+    expect(guarded()).toBeFalsy()
+    fireEvent.input(screen.getByLabelText('Name'), { target: { value: 'Nettle' } })
+    expect(guarded()).toBeTruthy()
   })
 })

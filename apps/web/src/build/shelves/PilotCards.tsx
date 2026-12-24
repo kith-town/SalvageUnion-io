@@ -68,16 +68,13 @@ function MechHalf({ mech, readings, patterns }: Flown & { patterns: readonly Mec
 
 export function PilotCards({
   cards,
-  patterns,
-  empty
+  patterns
 }: {
   cards: readonly PilotCard[]
   patterns: readonly MechPattern[]
-  empty: string
 }) {
   return (
     <section id="shelf-pilots" aria-label={buildShelvesCopy('pilots')}>
-      {cards.length === 0 && <Text variant="hint">{empty}</Text>}
       <ul className="su-pilot-cards">
         {cards.map(({ pilot, name, readings, flown, labels, game, addMech, menu }) => (
           <li key={pilot.id}>

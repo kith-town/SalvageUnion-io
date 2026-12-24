@@ -62,7 +62,7 @@ const SCROLL = { overflowX: 'auto' } satisfies CSSProperties
 
 function WeeklyTable({ weeks }: { weeks: Metrics['weeks'] }) {
   if (weeks.length === 0) {
-    return <EmptyState variant="quiet" body={buildAccountCopy('nothingTalliedYet')} />
+    return <EmptyState body={buildAccountCopy('nothingTalliedYet')} />
   }
   const keys = [...new Set(weeks.flatMap(week => Object.keys(week.counts)))].sort()
   return (
@@ -103,8 +103,7 @@ function AdminMetrics() {
   const metrics = useAdminMetrics()
 
   if (metrics === undefined) return <Pending label={buildAccountCopy('theMetrics')} />
-  if (metrics === null)
-    return <EmptyState variant="quiet" body={buildAccountCopy('thereIsNothingHereFor')} />
+  if (metrics === null) return <EmptyState body={buildAccountCopy('thereIsNothingHereFor')} />
 
   const { totals, weeks } = metrics
   return (
@@ -126,7 +125,7 @@ function AdminMetrics() {
 function MetricsBody() {
   const { status } = useSync()
   if (status === 'live') return <AdminMetrics />
-  return <EmptyState variant="quiet" body={buildAccountCopy('thereIsNothingHereFor')} />
+  return <EmptyState body={buildAccountCopy('thereIsNothingHereFor')} />
 }
 
 export function MetricsScreen() {

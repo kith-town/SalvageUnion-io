@@ -342,6 +342,11 @@
   .su-union-bar__mobile {
     gap: 0;
   }
+
+  /* A builder's own bar is all a phone's header needs: Search is a page away. */
+  .su-union-bar[data-builder] .su-union-bar__end:has(.su-union-bar__search) {
+    display: none;
+  }
 }
 
 @media (width >= 40rem) {

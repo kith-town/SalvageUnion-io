@@ -16,23 +16,37 @@ import { atomsCopy } from '../../messages/components-atoms'
 export function NextLabel({
   to,
   size = 'compact',
-  wordClassName
+  said = false,
+  wordClassName,
+  placeClassName
 }: {
   /** The place's name. */
   to: ReactNode
   /** The Size of the line the control sits on. */
   size?: keyof typeof iconSize
   /**
-   * A host's class on the word "Next:", for a control that shows it where it
-   * has room (the wizard's, from `sm`). The one word is then seen and read:
-   * never a second "Next:" beside it.
+   * The word "Next" is drawn too ("Next: Equipment"), where the control is a
+   * step on and not a link to a named page. Drawn or not, it is said once.
    */
+  said?: boolean
+  /** A host's class on the word, where it shows it only with room to spare. */
   wordClassName?: string
+  /** A host's class on the place's name, as above. */
+  placeClassName?: string
 }) {
   return (
     <>
-      <span className={cn('su-sr-only', wordClassName)}>{atomsCopy('next')} </span>
-      {to}
+      {said ? (
+        <span>
+          <span className={wordClassName}>{atomsCopy('next')}</span>
+          <span className={cn(wordClassName, placeClassName)}>: {to}</span>
+        </span>
+      ) : (
+        <>
+          <span className="su-sr-only">{atomsCopy('next')}: </span>
+          {to}
+        </>
+      )}
       <ChevronRight size={iconSize[size]} aria-hidden="true" />
     </>
   )

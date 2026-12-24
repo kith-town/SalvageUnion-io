@@ -43,7 +43,7 @@ export function ProposalsList({
   empty?: string
 }) {
   if (proposals === null) return <p style={MUTED}>{mediatorCopy('proposalsAreOnTheirWay')}</p>
-  if (proposals.length === 0) return <EmptyState variant="quiet" body={empty} />
+  if (proposals.length === 0) return <EmptyState variant="inline" body={empty} />
   return (
     <div style={COLUMN}>
       <FeedList label={mediatorCopy('proposals')}>

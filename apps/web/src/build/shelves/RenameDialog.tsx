@@ -4,7 +4,7 @@
  * is never written.
  */
 import type { CSSProperties } from 'react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { DialogActions, FieldError } from '../../components/app'
 import { Button, Field, Input, ModalShell, tokens } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -41,6 +41,7 @@ export function RenameDialog({
 }
 
 function RenameBody({ subject, onClose }: { subject: RenameSubject; onClose: () => void }) {
+  const id = useId()
   const [name, setName] = useState(subject.name)
   const [also, setAlso] = useState(subject.also?.name ?? '')
   const save = useServerAction((next: string, second?: string) => subject.save(next, second), {
@@ -64,6 +65,8 @@ function RenameBody({ subject, onClose }: { subject: RenameSubject; onClose: () 
 
   const first = (
     <Input
+      id={id}
+      // Alone in the dialog, whose title asks for it.
       aria-label={subject.label}
       value={name}
       onChange={e => setName(e.target.value)}
@@ -80,10 +83,12 @@ function RenameBody({ subject, onClose }: { subject: RenameSubject; onClose: () 
     <div style={BODY}>
       {subject.also ? (
         <>
-          <Field label={subject.label}>{first}</Field>
-          <Field label={subject.also.label}>
+          <Field label={subject.label} htmlFor={id}>
+            {first}
+          </Field>
+          <Field label={subject.also.label} htmlFor={`${id}-also`}>
             <Input
-              aria-label={subject.also.label}
+              id={`${id}-also`}
               value={also}
               onChange={e => setAlso(e.target.value)}
               onKeyDown={onEnter}

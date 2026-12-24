@@ -2,7 +2,6 @@ import { describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { themed } from '../../../design/tokens'
-import { EmptyState } from '../../containers/EmptyState'
 import { Badge } from '../Badge'
 import { Button } from '../Button'
 import { Conditions } from '../Conditions'
@@ -31,17 +30,16 @@ function rootEl(container: Element): HTMLElement {
 }
 
 describe('Field / Input', () => {
-  test('renders the one label (the Eyebrow) wired to the input, the required mark inside it', () => {
+  test('renders the one label wired to the input, with no mark for required', () => {
     render(
-      <Field label="Name" required htmlFor="name">
+      <Field label="Name" htmlFor="name">
         <Input id="name" placeholder="Mara Vex" />
       </Field>
     )
-    expect(screen.getByLabelText(/Name/)).toBeTruthy()
-    // One label treatment (hard rule R16): the Eyebrow over the control, in
-    // ink caps, never a stamp straddling its border; the mark is in the label.
-    const label = screen.getByText('*').closest('label')
-    expect(label?.classList.contains('su-eyebrow')).toBe(true)
+    expect(screen.getByLabelText('Name')).toBeTruthy()
+    // One label treatment (hard rule R16): over the control, never a stamp
+    // straddling its border.
+    const label = screen.getByText('Name').closest('label')
     expect(label?.getAttribute('for')).toBe('name')
     expect(document.querySelector('.su-stamp-seam')).toBeNull()
   })
@@ -154,38 +152,6 @@ describe('Badge tone / quiet preset', () => {
   test('the quiet preset renders a borderless keyword chip', () => {
     render(<Badge surface="quiet">Uses</Badge>)
     expect(screen.getByText('Uses')).toBeTruthy()
-  })
-})
-
-describe('EmptyState', () => {
-  test('stamp default renders the dashed frame with a stamp headline', () => {
-    const { container } = render(<EmptyState headline="No pilots yet" />)
-    expect((container.firstElementChild as HTMLElement | null)?.style.borderStyle).toBe('dashed')
-    const stamp = screen.getByText('No pilots yet')
-    expect(stamp.className).toContain('su-badge--stamp-solid')
-  })
-
-  test('quiet variant renders the centered faint dashed placeholder with message and CTA', () => {
-    const { container } = render(
-      <EmptyState
-        variant="quiet"
-        body="No pilots yet"
-        action={<button type="button">Create</button>}
-      />
-    )
-    const root = rootEl(container)
-    expect(root.style.borderStyle).toBe('dashed')
-    expect(root.style.borderColor).toBe(themed.wkFaint)
-    expect(root.style.textAlign).toBe('center')
-    expect(screen.getByText('No pilots yet')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Create' })).toBeTruthy()
-  })
-
-  test('the quiet message is muted, or takes the ground ink with bodyInk="inherit"', () => {
-    render(<EmptyState variant="quiet" body="Muted" />)
-    expect(screen.getByText('Muted').style.color).toBe(themed.wkMuted)
-    render(<EmptyState variant="quiet" body="On the card" bodyInk="inherit" />)
-    expect(screen.getByText('On the card').style.color).toBe('currentcolor')
   })
 })
 

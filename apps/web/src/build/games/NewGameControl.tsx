@@ -26,7 +26,7 @@
 
 import { gamePath } from 'game-domain/entityKinds'
 import type { CSSProperties, RefObject } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { DialogActions, FieldError } from '../../components/app'
 import { Button, Field, Input, ModalShell, Text, tokens } from '../../components/index'
 import { useGo } from '../../components/shared/useGo'
@@ -82,6 +82,7 @@ function ConnectedNewGameDialog({
 
   // A new Campaign is theirs to name; the Starter Kit's crew comes with its own.
   const suggested = template?.name ?? ''
+  const id = useId()
   const [name, setName] = useState(suggested)
   // How the table will call its maker, asked here once and filled in (r7 C1).
   const you = useTableName()
@@ -140,8 +141,9 @@ function ConnectedNewGameDialog({
             ? buildGamesCopy('youMediate')
             : buildGamesCopy('pickedOnKith', { name: picked.name })}
         </Text>
-        <Field label={buildGamesCopy('gameName')}>
+        <Field label={buildGamesCopy('gameName')} htmlFor={id}>
           <Input
+            id={id}
             ref={nameField}
             aria-label={buildGamesCopy('newGameName')}
             placeholder={buildGamesCopy('unionCrawler430')}

@@ -35,7 +35,7 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
   // --- N1: Any NPC, from the Veteran ---
   await openApp(page, '/npcs/new')
   // The band names the page; the wizard's step is its h1 (WizShell).
-  await expect(page.getByText('Design an NPC', { exact: true })).toBeVisible()
+  await expect(page.getByText(/^Design an NPC/)).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: /Template/ })).toBeVisible()
   await page.getByRole('radio', { name: 'Start from Veteran' }).click()
   // A template is one page after Template: the name first, its stats and actions below (r6 B3).

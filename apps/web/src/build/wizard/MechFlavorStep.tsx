@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { tokens } from '../../components/index'
+import { buildWizardCopy } from '../../messages/build-wizard'
 import { RollTableButton } from './RollTableButton'
 import type { MechRollField, RollTableDeps } from './rollTableHelpers.model'
 import { MECH_ROLL_TABLE_NAMES } from './rollTableHelpers.model'
@@ -22,6 +23,8 @@ type MechFlavorStepProps = {
   placeholder?: string
   /** Appearance is a multiline field; the rest a single line. */
   multiline?: boolean
+  /** The field its step waits for (the Mech's name); the rest may be left empty. */
+  required?: boolean
   /** Optional helper line under the field (e.g. the name-IS-pattern note). */
   note?: string
   /** Enter in the field: the step's own act (r8 E8). */
@@ -43,6 +46,7 @@ export function MechFlavorStep({
   onChange,
   placeholder,
   multiline = false,
+  required = false,
   note,
   onEnter,
   _deps
@@ -54,6 +58,8 @@ export function MechFlavorStep({
         value={value}
         onChange={onChange}
         multiline={multiline}
+        required={required}
+        optional={!required}
         placeholder={placeholder}
         onEnter={onEnter}
         labelAction={
@@ -61,6 +67,7 @@ export function MechFlavorStep({
             table={MECH_ROLL_TABLE_NAMES[field]}
             replaces={value}
             onRoll={onChange}
+            ariaLabel={buildWizardCopy('roll', { lowerCase: label.toLowerCase() })}
             _deps={_deps}
           />
         }

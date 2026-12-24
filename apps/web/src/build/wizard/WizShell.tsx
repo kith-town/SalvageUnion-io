@@ -1,9 +1,9 @@
 import type { SheetKind } from 'game-domain/entityKinds'
-import { ChevronDown } from 'lucide-react'
+import { ChevronLeft, CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ConfirmDialog, NextLabel, SplitPage } from '../../components/app'
-import { Button, HeaderMenu, tokens } from '../../components/index'
+import { Button, HeaderMenu, InlineRef, tokens } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { useSplitBeside } from '../../lib/useSplitBeside'
 import { buildWizardCopy } from '../../messages/build-wizard'
@@ -18,14 +18,13 @@ import { WizardGameChip } from './WizardGameChip'
 import { WizFigures } from './WizBuild'
 import { WizStartLines } from './WizStarts'
 import { WizSteps } from './WizSteps'
+import { goToAsked, WizAskedContext } from './wizAsked.model'
 import { promptShows, scrollToAsked, useInView } from './wizPrompt.model'
 import {
   ctaLockedStyle,
   ctaStyle,
   keepRowStyle,
-  promptStyle,
   STEP_BODY,
-  stepNoteStyle,
   stepTitleCaps,
   stepTitleStyle
 } from './wizShellStyles.model'
@@ -78,10 +77,10 @@ type WizShellProps = {
   /** The whole build's budgets, the side half's; unset, the step's own. */
   budget?: ReactNode
   /**
-   * Why Next is locked, in one line under the step's content: the step it
-   * locks says so, and the action bar stays its budgets and its buttons.
+   * Why Next is locked, in a few words beside it. Next then still takes a
+   * press, which goes to what is missing.
    */
-  footerNote?: ReactNode
+  footerNote?: string | undefined
   /**
    * The way out of the guided rules: finish the build off-rules on the
    * Free-Edit Live Sheet (ADR-021). A row of the bar's ⋯ menu at every width,
@@ -117,14 +116,13 @@ type WizShellProps = {
   /** Signed out on the last step: the build kept as a file or on paper (`KeepAsFile`). */
   keepAsFile?: KeepAsFileActs | undefined
   /**
-   * Said on the action bar, above the Next: something the step offers out of
+   * Said on the action bar, beside the Next: something the step offers out of
    * sight (`Or start from a Pattern`), and the element a press scrolls to.
-   * Without it the bar says a locked Next's reason (`footerNote`).
    */
   prompt?: { text: string; targetId: string } | undefined
   /**
-   * Where the thing a locked Next waits for is (the First Ability table), so
-   * the reason's press lands on it, not on the reason at the step's foot.
+   * Where the thing a locked Next waits for is (the First Ability table), when
+   * it is not the step's first field or choice.
    */
   noteTargetId?: string | undefined
   /** A field the step opens on instead of its heading: its one ask (the NPC's name, r6 B3). */
@@ -182,29 +180,40 @@ export function WizShell({
   const headingRef = useStepFocus(active, focusId)
   const beside = useSplitBeside()
   const isLast = active >= steps.length - 1
-  // From sm the Next names its step in words ("Next: Systems & modules").
   // A redesign saves from any step; its Next is a ghost beside Back.
   const savesHere = saveNow !== undefined && !isLast
-  const nextLabel = (
-    <NextLabel to={steps[active + 1]} size="full" wordClassName="su-wiz-pill-next" />
-  )
+  // From sm the Next names its step ("Next: Systems & modules"); a phone draws
+  // "Next" and reads the rest.
   const ctaLabel =
-    isLast || savesHere
-      ? submitLabel
-      : // One "Next:", read at every width and seen from sm (`wizard.css`): a
-        // second, hidden copy beside it was read out twice by a text reader.
-        nextLabel
+    isLast || savesHere ? (
+      submitLabel
+    ) : (
+      <NextLabel to={steps[active + 1]} size="full" said placeClassName="su-wiz-pill-place" />
+    )
+  // One name whatever the width draws of it.
+  const nextName = `${buildWizardCopy('next')}: ${steps[active + 1] ?? ''}`
   const askCancel = () => (confirmCancel ? setConfirmingCancel(true) : onCancel())
-  // The prompt's line: gone once pressed, and while its target is on screen.
-  const promptTargetId = prompt?.targetId ?? noteTargetId ?? STEP_NOTE_ID
-  const promptKey = `${active}:${prompt?.text ?? footerNote ?? ''}`
+  // The prompt: gone once pressed, and while its target is on screen.
+  const promptKey = `${active}:${prompt?.text ?? ''}`
   const [used, setUsed] = useState<string | null>(null)
-  const inView = useInView(prompt || footerNote ? promptTargetId : undefined)
+  const inView = useInView(prompt?.targetId)
+  const offers = prompt !== undefined && promptShows({ key: promptKey, used, inView })
+  // A Next that can say why it is locked keeps its place in the tab order, and
+  // a press goes to what is missing; with nothing to say it is off.
+  const locked = nextDisabled && footerNote !== undefined && !busy
+  const askKey = `${active}:${footerNote}`
+  const [askedFor, setAskedFor] = useState<string | null>(null)
+  const asked = locked && askedFor === askKey
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const goOn = () => {
+    if (!locked) return savesHere ? saveNow() : onNext()
+    setAskedFor(askKey)
+    goToAsked(bodyRef.current, noteTargetId)
+  }
 
   // The way on: ghost Back and Cancel, and the one rust Next at the far end.
   const actionPill = (
-    <div className="su-wiz-pill">
-      {trackers && !beside && <div className="su-wiz-pill-start">{trackers}</div>}
+    <div className={cn('su-wiz-pill', savesHere && 'su-wiz-pill--saves')}>
       {/* Back and Cancel take the CTA's Full Size: one Size per line (§4.7).
           On a phone Cancel is the ⋯ menu's row. */}
       <div className="su-wiz-pill-nav">
@@ -216,7 +225,12 @@ export function WizShell({
             onClick={onBack}
             disabled={busy}
           >
-            {buildWizardCopy('back')}
+            <ChevronLeft
+              className="su-wiz-pill-back__mark"
+              aria-hidden="true"
+              size={tokens.iconSize.full}
+            />
+            <span className="su-wiz-pill-back__word">{buildWizardCopy('back')}</span>
           </Button>
         )}
         {savesHere && (
@@ -224,15 +238,12 @@ export function WizShell({
             variant="ghost"
             size="full"
             className="su-wiz-pill-step"
+            aria-label={nextName}
             onClick={onNext}
             disabled={nextDisabled || busy}
           >
             {/* A phone shows its chevron and reads its name (`wizard.css`). */}
-            <NextLabel
-              to={<span className="su-wiz-pill-step-name">{steps[active + 1]}</span>}
-              size="full"
-              wordClassName="su-wiz-pill-next"
-            />
+            <NextLabel to={steps[active + 1]} size="full" said wordClassName="su-wiz-pill-place" />
           </Button>
         )}
         <Button
@@ -273,15 +284,49 @@ export function WizShell({
           onConfirm={onCancel}
         />
       </div>
-      {/* Locked CTA: hollow, dimmed weight; the reason is on the step. */}
+      {/* What the step still asks for, said once and beside the Next it
+          locks; on a phone it takes the budgets' place. */}
+      <div className="su-wiz-pill-slot">
+        {trackers && !beside && (
+          <div className="su-wiz-pill-start" data-behind={footerNote ? '' : undefined}>
+            {trackers}
+          </div>
+        )}
+        <div className="su-wiz-pill-says">
+          <p
+            id={STEP_NOTE_ID}
+            role="status"
+            className="su-wiz-pill-note"
+            data-asked={asked || undefined}
+          >
+            {asked && <CircleAlert aria-hidden="true" size={tokens.iconSize.compact} />}
+            {footerNote}
+          </p>
+          {offers && (
+            <InlineRef
+              className="su-wiz-pill-prompt"
+              onOpen={() => {
+                const target = document.getElementById(prompt.targetId)
+                if (target) scrollToAsked(target)
+                setUsed(promptKey)
+              }}
+            >
+              {prompt.text}
+            </InlineRef>
+          )}
+        </div>
+      </div>
       <Button
         variant="primary"
         size="full"
         id={WIZ_NEXT_ID}
         className="su-wiz-pill-cta"
+        aria-label={busy || isLast || savesHere ? undefined : nextName}
         style={nextDisabled && !busy ? ctaLockedStyle : ctaStyle}
-        onClick={savesHere ? saveNow : onNext}
-        disabled={nextDisabled || busy}
+        onClick={goOn}
+        disabled={busy || (nextDisabled && !locked)}
+        aria-disabled={locked || undefined}
+        aria-describedby={locked ? STEP_NOTE_ID : undefined}
       >
         {busy ? buildWizardCopy('saving') : ctaLabel}
       </Button>
@@ -295,6 +340,15 @@ export function WizShell({
     <SplitPage
       tone={kind === 'npc' ? 'adversary' : kind}
       name={eyebrow}
+      title={
+        <>
+          {eyebrow}
+          {/* A phone's count, on the name's line; the h1 reads it to a screen reader. */}
+          <span aria-hidden="true" className="su-wiz-count">
+            {buildWizardCopy('stepOf', { value: active + 1, count: steps.length })}
+          </span>
+        </>
+      }
       // The step's title is the page's h1.
       as="p"
       className={`su-wiz-shell su-sheet--${kind}`}
@@ -330,12 +384,12 @@ export function WizShell({
           <article className="su-wiz-step-frame">
             <h1 ref={headingRef} tabIndex={-1} className={stepTitleCaps} style={stepTitleStyle}>
               <span className="su-sr-only">
-                {buildWizardCopy('stepOf', { value: active + 1, count: steps.length })}{' '}
+                {buildWizardCopy('stepOf', { value: active + 1, count: steps.length })} ·{' '}
               </span>
               {title}
             </h1>
             <WizStartLines active={active} tryNote={tryNote} redesign={saveNow !== undefined} />
-            <div className={STEP_BODY}>
+            <div className={STEP_BODY} ref={bodyRef}>
               {/* Before the build, so it is seen with Create and before
                   the sign-in ask (r3 E2). Chrome: paper leaves it out. */}
               {keepAsFile && (
@@ -343,12 +397,11 @@ export function WizShell({
                   <KeepAsFile {...keepAsFile} />
                 </div>
               )}
-              <WizTaughtContext.Provider value={taught}>{children}</WizTaughtContext.Provider>
-              {footerNote && (
-                <p id={STEP_NOTE_ID} role="status" style={stepNoteStyle}>
-                  {footerNote}
-                </p>
-              )}
+              <WizTaughtContext.Provider value={taught}>
+                <WizAskedContext.Provider value={asked ? footerNote : undefined}>
+                  {children}
+                </WizAskedContext.Provider>
+              </WizTaughtContext.Provider>
             </div>
           </article>
           {boxes && <div className="su-wiz-under">{boxes}</div>}
@@ -358,26 +411,6 @@ export function WizShell({
           <footer className="su-wiz-footer" data-print="hide">
             {/* The table's strip stands on this bar, over the step (`TableNotices`). */}
             <div className="su-wiz-footer__strip" ref={setTableStripFoot} />
-            {/* What the step still asks for, or offers further down, said
-                where the Next is: a press scrolls to it. */}
-            {(prompt ?? footerNote) && promptShows({ key: promptKey, used, inView }) && (
-              <Button
-                variant="ghost"
-                size="compact"
-                style={promptStyle}
-                onClick={() => {
-                  const target = document.getElementById(promptTargetId)
-                  if (target) scrollToAsked(target)
-                  setUsed(promptKey)
-                }}
-              >
-                {prompt?.text ??
-                  buildWizardCopy('nextReason', {
-                    reason: String(footerNote).replace(/ to continue$/, '')
-                  })}
-                <ChevronDown aria-hidden="true" size={tokens.iconSize.mini} />
-              </Button>
-            )}
             {signedInBack && isLast && <SignedInBack submitLabel={submitLabel} />}
             {actionPill}
           </footer>

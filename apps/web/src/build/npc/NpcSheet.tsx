@@ -426,7 +426,7 @@ export function NpcSheet({
                   sheetMode !== null &&
                   isRedesignable(npc) && (
                     <EmptyState
-                      variant="quiet"
+                      variant="inline"
                       body={npcCopy('noActionsYet')}
                       action={
                         <Button

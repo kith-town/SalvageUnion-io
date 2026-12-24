@@ -1,17 +1,29 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Field } from '../Field'
+import { Input } from '../inputs'
 
 describe('Field', () => {
-  test('static: the stamp labels a caller-supplied control', () => {
+  test('static: a real label names a caller-supplied control, and says when it is optional', () => {
     render(
-      <Field label="Callsign" htmlFor="callsign" required labelAction={<span>Roll</span>}>
+      <Field label="Callsign" htmlFor="callsign" optional labelAction={<span>Roll</span>}>
         <input id="callsign" />
       </Field>
     )
-    expect(screen.getByLabelText(/Callsign/)).toBeTruthy()
+    expect(screen.getByLabelText('Callsign (optional)')).toBeTruthy()
     expect(screen.getByText('Roll')).toBeTruthy()
-    expect(screen.getByText('*')).toBeTruthy()
+  })
+
+  test('static: an error stands under the control, which says it is wrong', () => {
+    render(
+      <Field label="Callsign" htmlFor="callsign" error="Enter a Callsign">
+        <Input id="callsign" />
+      </Field>
+    )
+    const input = screen.getByLabelText('Callsign')
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    const said = document.getElementById(input.getAttribute('aria-describedby') ?? '')
+    expect(said?.textContent).toBe('Enter a Callsign')
   })
 
   test('typeset: with no handler it prints label over value, and nothing when empty', () => {

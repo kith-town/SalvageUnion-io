@@ -162,7 +162,7 @@ export function EntityPhoto({ photo, fallback, name, onChange, frame }: EntityPh
     <figure style={FIGURE} className="su-entity-photo" data-line-art={line ? '' : undefined}>
       {src === undefined ? (
         <div style={{ ...EMPTY, ...frame }}>
-          <EmptyState variant="inline" body={sharedCopy('noPictureYet')} bodyInk="inherit" />
+          <EmptyState variant="inline" body={sharedCopy('noPictureYet')} />
         </div>
       ) : (
         <div style={{ ...FRAME, ...frame, ...(line ? NO_GROUND : {}) }}>

@@ -159,7 +159,7 @@ export function PickDialog({
         {groups === undefined ? (
           <Pending label={loading} />
         ) : shown.length === 0 ? (
-          <EmptyState variant="quiet" body={empty} />
+          <EmptyState variant="inline" body={empty} />
         ) : (
           <Choices label={title} many={many !== undefined}>
             {shown.map(group => {

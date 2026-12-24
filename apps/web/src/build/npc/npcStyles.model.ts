@@ -23,7 +23,7 @@ export const CAPS = {
 /** The caps label those regions wear (`capsLabel`). */
 export const CAPS_LABEL = capsLabel({ size: 'note' })
 
-/** The pencil look of a field the player writes (ruleset §1, the edit field). */
+/** The pencil look of a sheet's Edit field (ruleset §1); a form's field is solid. */
 export const PENCIL = { borderStyle: 'dashed' } satisfies CSSProperties
 
 export const ROW = {
@@ -64,8 +64,5 @@ export const HINT = {
 /** The name field: the one page a template opens onto focuses it (WizShell's `focusId`, r6 B3). */
 export const NPC_NAME_ID = 'npc-name'
 
-export const FIELD_ROW = {
-  alignItems: 'stretch',
-  display: 'flex',
-  gap: tokens.space[8]
-} satisfies CSSProperties
+/** Its Hit Points, where a locked Next goes while they are under 1. */
+export const NPC_HP_ID = 'npc-hp'

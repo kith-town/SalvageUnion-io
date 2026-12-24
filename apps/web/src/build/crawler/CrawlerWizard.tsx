@@ -32,6 +32,7 @@ import {
 } from '../../lib/wizard/crawlerFormState'
 import { withPreselection } from '../../lib/wizard/preselect'
 import { crawlerCopy } from '../../messages/build-crawler'
+import { RULE_TOPIC } from '../../messages/build-wizard'
 import { routesCopy } from '../../messages/routes'
 import { useGameListing } from '../../replica/gameListing'
 import { CrawlerStatsStep } from '../wizard/CrawlerStatsStep'
@@ -346,13 +347,27 @@ export function CrawlerWizard({
   }
   const brief = (bookStep: BookStep) => {
     const { rule, cite } = ruleFor(bookStep)
-    return <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold />
+    return (
+      <RuleBrief
+        rule={rule}
+        cite={cite}
+        about={RULE_TOPIC[bookStep]}
+        className="su-wiz-rule-brief"
+        fold
+      />
+    )
   }
   /** A part of a step: what it asks in the brief's frame, over its rule. */
   const part = (bookStep: BookStep, ask: ReactNode) => {
     const { rule, cite } = ruleFor(bookStep)
     return (
-      <RuleBrief rule={rule} cite={cite} className="su-wiz-rule-brief" fold>
+      <RuleBrief
+        rule={rule}
+        cite={cite}
+        about={RULE_TOPIC[bookStep]}
+        className="su-wiz-rule-brief"
+        fold
+      >
         {ask}
       </RuleBrief>
     )
@@ -460,6 +475,7 @@ export function CrawlerWizard({
           selectedType={selectedType}
           systems={chosenSystems}
           submitError={submitError}
+          onEdit={step => shell.onStepClick(STEPS.indexOf(step))}
         />
       )}
     </WizShell>

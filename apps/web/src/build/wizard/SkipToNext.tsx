@@ -1,8 +1,8 @@
 /**
  * A picking step's way past its detail card to Next (r5 C6): off screen until
  * the focus reaches it, between the choice and the card, so a keyboard
- * reader steps to Next without passing the card's links. A locked Next takes
- * no focus; the step's own note says why, so it goes there.
+ * reader steps to Next without passing the card's links. A locked Next
+ * takes the focus too and reads its reason; one that is off does not.
  */
 
 import { useState } from 'react'
@@ -27,9 +27,7 @@ export function SkipToNext() {
       onBlur={() => setShown(false)}
       onClick={event => {
         event.preventDefault()
-        const next = document.getElementById(WIZ_NEXT_ID)
-        if (next instanceof HTMLButtonElement && !next.disabled) next.focus()
-        else document.getElementById('wiz-step-note')?.scrollIntoView?.({ block: 'nearest' })
+        document.getElementById(WIZ_NEXT_ID)?.focus()
       }}
     >
       {buildWizardCopy('skipToNext')}

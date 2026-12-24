@@ -26,15 +26,15 @@ describe('a picker row reads the options chosen on the item', () => {
   const rifle = equipment('Custom Sniper Rifle')
 
   test('unchosen, the row says what the item prints', () => {
-    expect(read(launcher)).toMatchObject({ range: 'Medium', damage: '3 SP' })
-    expect(read(launcher, {})).toMatchObject({ range: 'Medium', damage: '3 SP' })
+    expect(read(launcher)).toMatchObject({ range: 'Medium', damage: '3\u00a0SP' })
+    expect(read(launcher, {})).toMatchObject({ range: 'Medium', damage: '3\u00a0SP' })
   })
 
   test('a modification that sets the range changes the range column and nothing else', () => {
     const picks = { [choiceId(launcher, 'Modification')]: ['Rangefinder'] }
     const row = read(launcher, picks)
     expect(row.range).toBe('Long')
-    expect(row.damage).toBe('3 SP')
+    expect(row.damage).toBe('3\u00a0SP')
     expect(row.traits).toBe(read(launcher).traits)
   })
 

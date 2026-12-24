@@ -7,6 +7,7 @@
 
 import { Grid } from '../../components/app'
 import { EmptyState, Field, Input, Select, Textarea } from '../../components/index'
+import { npcHitPointsGate, npcNameGate } from '../../lib/rules/creation'
 import type { NpcFormState } from '../../lib/wizard/npcFormState'
 import {
   addNpcAction,
@@ -15,9 +16,10 @@ import {
   toggleNpcTrait
 } from '../../lib/wizard/npcFormState'
 import { npcCopy } from '../../messages/build-npc'
+import { useAskedGate } from '../wizard/wizAsked.model'
 import { ActionPick, TraitPick } from './NpcPickRows'
 import { ReferenceAdder } from './NpcReferenceAdder'
-import { LIST, NPC_NAME_ID, PENCIL } from './npcStyles.model'
+import { LIST, NPC_HP_ID, NPC_NAME_ID, PENCIL } from './npcStyles.model'
 
 /** The stats: HP, HP-or-SP, bio-salvage value. */
 export function NpcStatsFields({
@@ -30,16 +32,19 @@ export function NpcStatsFields({
   /** A typed number is left: the sheet saves it then, not per key (r6 B12). */
   onLeave?: () => void
 }) {
+  // On a sheet the values are pencil: dashed, as its other Edit fields.
+  const box = onLeave ? PENCIL : undefined
+  const hpError = useAskedGate(npcHitPointsGate(form.hitPoints))
   return (
     <Grid min="9rem" gap={12}>
-      <Field label={npcCopy('hitPoints')} htmlFor="npc-hp" required>
+      <Field label={npcCopy('hitPoints')} htmlFor={NPC_HP_ID} error={hpError}>
         <Input
-          id="npc-hp"
+          id={NPC_HP_ID}
           inputMode="numeric"
           value={form.hitPoints}
           onChange={e => onChange({ hitPoints: e.target.value.replace(/[^0-9]/g, '') })}
           onBlur={onLeave}
-          style={PENCIL}
+          style={box}
         />
       </Field>
       <Field label={npcCopy('damageType')} htmlFor="npc-damage-type">
@@ -47,13 +52,13 @@ export function NpcStatsFields({
           id="npc-damage-type"
           value={form.damageType}
           onChange={e => onChange({ damageType: e.target.value === 'SP' ? 'SP' : 'HP' })}
-          style={PENCIL}
+          style={box}
         >
           <option value="HP">{npcCopy('hp')}</option>
           <option value="SP">{npcCopy('sp')}</option>
         </Select>
       </Field>
-      <Field label={npcCopy('bioSalvageValue')} htmlFor="npc-bio">
+      <Field label={npcCopy('bioSalvageValue')} htmlFor="npc-bio" optional>
         <Input
           id="npc-bio"
           inputMode="numeric"
@@ -61,7 +66,7 @@ export function NpcStatsFields({
           value={form.bioSalvageValue}
           onChange={e => onChange({ bioSalvageValue: e.target.value.replace(/[^0-9]/g, '') })}
           onBlur={onLeave}
-          style={PENCIL}
+          style={box}
         />
       </Field>
     </Grid>
@@ -79,7 +84,7 @@ export function NpcActionsFields({
   return (
     <>
       {form.offeredActions.length === 0 && form.offeredTraits.length === 0 ? (
-        <EmptyState variant="quiet" body={npcCopy('noActionsYetAnNpc')} />
+        <EmptyState variant="inline" body={npcCopy('noActionsYetAnNpc')} />
       ) : (
         <ul style={LIST} aria-label={npcCopy('actionsAndTraits')}>
           {form.offeredActions.map(slug => (
@@ -119,13 +124,14 @@ export function NpcNameField({
   form: NpcFormState
   onChange: (patch: Partial<NpcFormState>) => void
 }) {
+  const error = useAskedGate(npcNameGate(form.name))
   return (
-    <Field label={npcCopy('name')} htmlFor={NPC_NAME_ID} required>
+    <Field label={npcCopy('name')} htmlFor={NPC_NAME_ID} error={error}>
       <Input
         id={NPC_NAME_ID}
+        required
         value={form.name}
         onChange={e => onChange({ name: e.target.value })}
-        style={PENCIL}
       />
     </Field>
   )
@@ -144,39 +150,35 @@ export function NpcIdentityFields({
   return (
     <>
       {withName && <NpcNameField form={form} onChange={onChange} />}
-      <Field label={npcCopy('position')} htmlFor="npc-position">
+      <Field label={npcCopy('position')} htmlFor="npc-position" optional>
         <Input
           id="npc-position"
           placeholder={npcCopy('theirRoleUnionQuartermasterRaider')}
           value={form.position}
           onChange={e => onChange({ position: e.target.value })}
-          style={PENCIL}
         />
       </Field>
-      <Field label={npcCopy('description')} htmlFor="npc-description">
+      <Field label={npcCopy('description')} htmlFor="npc-description" optional>
         <Textarea
           id="npc-description"
           rows={3}
           placeholder={npcCopy('whatTheyLookLikeAnd')}
           value={form.description}
           onChange={e => onChange({ description: e.target.value })}
-          style={PENCIL}
         />
       </Field>
-      <Field label={npcCopy('keepsake')} htmlFor="npc-keepsake">
+      <Field label={npcCopy('keepsake')} htmlFor="npc-keepsake" optional>
         <Input
           id="npc-keepsake"
           value={form.keepsake}
           onChange={e => onChange({ keepsake: e.target.value })}
-          style={PENCIL}
         />
       </Field>
-      <Field label={npcCopy('motto')} htmlFor="npc-motto">
+      <Field label={npcCopy('motto')} htmlFor="npc-motto" optional>
         <Input
           id="npc-motto"
           value={form.motto}
           onChange={e => onChange({ motto: e.target.value })}
-          style={PENCIL}
         />
       </Field>
     </>

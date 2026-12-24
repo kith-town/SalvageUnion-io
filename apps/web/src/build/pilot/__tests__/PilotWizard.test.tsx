@@ -28,6 +28,7 @@ import {
   pickRadio,
   withWizardStore
 } from '../../__tests__/wizardHarness'
+import { isOff } from '../../wizard/__tests__/isOff'
 import { PilotWizard } from '../PilotWizard'
 
 withWizardStore('pilot')
@@ -70,23 +71,23 @@ describe('PilotWizard — happy path (book order, hard enforcement)', () => {
     // The fixed pilot stats lead the step as read-only chips (HP | 10/10, …).
     expect(screen.getByText('HP')).toBeTruthy()
     // Next locked until class + exactly 1 legal ability.
-    expect(getNextButton().disabled).toBe(true)
+    expect(isOff(getNextButton())).toBe(true)
     await pickRadio('Engineer')
-    expect(screen.getByText('Choose your first Ability to continue')).toBeTruthy()
+    expect(screen.getByText('Choose your first Ability')).toBeTruthy()
     await pickRadio('Engineering Expertise')
     expect(screen.getByTestId('ability-count').textContent).toContain('1/1')
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
     await clickNext()
 
     // --- Step 2: Equipment — exactly 2 Tech 1 picks (duplicates allowed) ---
-    expect(getNextButton().disabled).toBe(true)
-    expect(screen.getByText(/Choose 2 more equipment items to continue/i)).toBeTruthy()
+    expect(isOff(getNextButton())).toBe(true)
+    expect(screen.getByText(/Choose 2 more equipment items/i)).toBeTruthy()
     const item = firstTech1Equipment()
     await clickButton(`Increase ${item.name} count`) // copy #1
-    expect(screen.getByText(/Choose 1 more equipment item to continue/i)).toBeTruthy()
+    expect(screen.getByText(/Choose 1 more equipment item/i)).toBeTruthy()
     await clickButton(`Increase ${item.name} count`) // copy #2
     expect(screen.getByTestId('equipment-count').textContent).toContain('2/2')
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
     // At the budget every '+' disables.
     const plusButtons = screen.getAllByRole<HTMLButtonElement>('button', {
       name: /^Increase .* count$/
@@ -97,13 +98,13 @@ describe('PilotWizard — happy path (book order, hard enforcement)', () => {
     await clickNext()
 
     // --- Step 3: Who They Are (only the Callsign is required, r7 F7) ---
-    expect(getNextButton().disabled).toBe(true)
+    expect(isOff(getNextButton())).toBe(true)
     // Skip to Next past its fields, as steps 1 and 2 have (r8 F4).
     expect(screen.getByRole('link', { name: 'Skip to Next' })).toBeTruthy()
     await fillCallsign('Mira Voss', '')
-    expect(getNextButton().disabled).toBe(true) // the Name alone is not enough
+    expect(isOff(getNextButton())).toBe(true) // the Name alone is not enough
     await fillCallsign('', 'Sparks')
-    expect(getNextButton().disabled).toBe(false) // a blank Name is the Callsign
+    expect(isOff(getNextButton())).toBe(false) // a blank Name is the Callsign
     expect(screen.getByPlaceholderText('Sparks')).toBeTruthy()
     await fillCallsign('Mira Voss', 'Sparks')
     await clickNext()
@@ -157,7 +158,7 @@ describe('PilotWizard — hard creation enforcement', () => {
     await pickRadio('Engineering Expertise') // Mechanical Knowledge L1
     await pickRadio('Soldier') // Mechanical Knowledge ∉ Soldier trees
     expect(screen.getByTestId('ability-count').textContent).toContain('0/1')
-    expect(getNextButton().disabled).toBe(true)
+    expect(isOff(getNextButton())).toBe(true)
   })
 
   it('keeps a still-legal ability across a class change (Salvager shares core trees)', async () => {
@@ -354,6 +355,6 @@ describe('PilotWizard — preselected class', () => {
     )
     expect(isPicked('Engineer')).toBe(true)
     // The ability is still the player's pick.
-    expect(screen.getByText('Choose your first Ability to continue')).toBeTruthy()
+    expect(screen.getByText('Choose your first Ability')).toBeTruthy()
   }, 30000)
 })

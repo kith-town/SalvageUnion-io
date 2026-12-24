@@ -38,7 +38,9 @@ test.describe('wizard Review print', () => {
       await expect(name.locator('.su-inline-ref')).toBeVisible()
       expect(((await name.innerText()) ?? '').trim()).not.toBe('')
     }
-    for (const word of await main.locator('.su-inline-ref').all()) await expect(word).toBeVisible()
+    // An Edit (back to a step) is no word of the build.
+    for (const word of await main.locator('.su-inline-ref:not([data-print="hide"])').all())
+      await expect(word).toBeVisible()
     // The wizard's chrome stays off the paper, and the site's footer follows
     // the build: never across it.
     await expect(page.locator('.su-wiz-footer')).toBeHidden()

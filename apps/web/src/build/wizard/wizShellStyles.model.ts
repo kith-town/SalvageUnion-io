@@ -6,7 +6,7 @@ import { capsLabel, tokens } from '../../components/index'
 /** Full width on a phone, its own width from sm (`.su-wiz-pill-cta`). */
 export const ctaStyle = { borderRadius: tokens.radius.card } satisfies CSSProperties
 
-/** Locked: hollow, at full opacity though disabled. */
+/** Locked: hollow, at full opacity. It still takes a press, which goes to what is missing. */
 export const ctaLockedStyle = {
   ...ctaStyle,
   backgroundColor: 'transparent',
@@ -37,17 +37,6 @@ export const stepTitleCaps = capsLabel({ size: 'title', weight: 'inherit' })
  */
 export const STEP_BODY = 'su-wiz-step-body'
 
-/** The gate's reason (`footerNote`) under the step's content, ruled off from it. */
-export const stepNoteStyle = {
-  borderTop: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink15}`,
-  color: tokens.themed.ink,
-  fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.body,
-  fontWeight: tokens.weight.semibold,
-  margin: `${tokens.space[20]} 0 0`,
-  paddingTop: tokens.space[12]
-} satisfies CSSProperties
-
 /** The Review step's keep-as-a-file row, ruled off under the build. */
 export const keepRowStyle = {
   borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink15}`,
@@ -63,18 +52,11 @@ export const tryNoteStyle = {
   margin: `0 0 ${tokens.space[12]}`
 } satisfies CSSProperties
 
-/** Back from sign-in, one line over the bar, centred as the prompt is. */
+/** Back from sign-in, one line over the bar, centred. */
 export const signedInStyle = {
   ...tryNoteStyle,
   alignSelf: 'stretch',
   margin: 0,
   padding: `${tokens.space[8]} ${tokens.space[12]}`,
   textAlign: 'center'
-} satisfies CSSProperties
-
-/** The action bar's prompt: one line over the bar, the footer's width. */
-export const promptStyle = {
-  alignSelf: 'stretch',
-  borderBottom: `${tokens.borderWidth.hairline} solid ${tokens.themed.ink15}`,
-  justifyContent: 'center'
 } satisfies CSSProperties
