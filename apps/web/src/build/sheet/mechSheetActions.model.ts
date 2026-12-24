@@ -40,7 +40,7 @@ import { lotOfInstalled } from '../../lib/cargo/partLots'
 import { reportCargo } from '../../lib/cargo/reportCargo'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import { drawFromPool } from '../../lib/rules/crawlerEconomy'
-import { cycleCondition, resolveModule, resolveSystem } from '../../lib/rules/mechItems'
+import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { mechRuleBreaks, ruleBreaksMade } from '../../lib/rules/ruleBreaks'
 import { landed, runWrite } from '../../lib/runWrite'
 import { loadoutTurn, scrapTurn, writeInTurn } from '../../lib/writeInTurn'
@@ -110,7 +110,7 @@ export type MechSheetActions = {
   addItem: (kind: ItemKind, slug: string) => void
   removeItem: (kind: ItemKind, index: number) => void
   /** One installed copy's, each by its own key (`copyKeys`). */
-  cycleItemCondition: (kind: ItemKind, itemKey: string) => Promise<void>
+  setItemCondition: (kind: ItemKind, itemKey: string, next: ItemCondition) => Promise<void>
   setItemUses: (itemKey: string, next: number) => Promise<void>
   repairItem: (
     kind: ItemKind,
@@ -343,21 +343,21 @@ export function useMechSheetActions({
     return kind === 'system' ? { systemConditions: next } : { moduleConditions: next }
   }
 
-  async function cycleItemCondition(kind: ItemKind, itemKey: string) {
-    let was: ItemCondition = 'intact'
+  async function setItemCondition(kind: ItemKind, itemKey: string, next: ItemCondition) {
+    const was: { condition: ItemCondition } = { condition: 'intact' }
     const marked = await markPart(itemKey, now => {
-      was = conditionsOf(now, kind)[itemKey] ?? 'intact'
-      return conditionMade(now, kind, itemKey, cycleCondition(was))
+      was.condition = conditionsOf(now, kind)[itemKey] ?? 'intact'
+      return conditionMade(now, kind, itemKey, next)
     })
     // Landing on 'destroyed' offers a one-tap Undo (mis-tap mid-combat).
-    if (marked && cycleCondition(was) === 'destroyed') {
+    if (marked && next === 'destroyed' && was.condition !== 'destroyed') {
       const slug = slugOfCopy(itemKey)
       const name = (kind === 'system' ? resolveSystem(slug) : resolveModule(slug))?.name ?? slug
       const seen = freshMech()
       destroyedUndoToast(name, () => {
         const back = (now: Mech) =>
           conditionsOf(now, kind)[itemKey] === 'destroyed'
-            ? conditionMade(now, kind, itemKey, was)
+            ? conditionMade(now, kind, itemKey, was.condition)
             : null
         runWrite(() => markPart(itemKey, back, seen))
       })
@@ -415,7 +415,7 @@ export function useMechSheetActions({
     overrideMechMax,
     addItem,
     removeItem,
-    cycleItemCondition,
+    setItemCondition,
     setItemUses,
     repairItem,
     saveQuirk,

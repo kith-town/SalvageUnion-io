@@ -29,16 +29,8 @@ export type ReferenceEntityControl = {
   }
   /** Renders a read-only status stamp (Badge) — e.g. "Used", "Uses 3/5". */
   badge?: ReactNode
-  /** Renders the entity condition StatusBadge (Intact / Damaged / Destroyed),
-   *  the clickable cycle toggle. */
-  status?: {
-    value: EntityStatus
-    onClick?: () => void
-    /** Entity name for the accessible label ("<subject> status: <Label>"). */
-    subject?: string
-    /** The state activation leads to, for a shorter cycle (a bay: Intact ↔ Damaged). */
-    next?: EntityStatus
-  }
+  /** Renders the entity condition StatusBadge (Intact / Damaged / Destroyed). */
+  status?: { value: EntityStatus }
   /** Renders a navigation link (`Button href`, Mini); uses `label` as its text. */
   href?: string
   // --- Action button (used when no item variant above is set) --------------

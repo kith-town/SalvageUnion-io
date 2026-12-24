@@ -49,8 +49,8 @@ const VARIANT = {
   default: 'su-btn--default',
   primary: 'su-btn--primary',
   ghost: 'su-btn--ghost',
-  // No `danger`: no state colour fills a button (ruleset §3.1).
-  // A destructive act is rust (`primary`) behind `ConfirmDialog`.
+  /** The danger red: `ConfirmDialog`'s yes to what cannot be undone, and nothing else. */
+  danger: 'su-btn--danger',
   /** Filled ink, paper text: a close stamp on a lifted plate. */
   ink: 'su-btn--ink',
   /** Frameless, ink at 60%: an icon control inside a header (a close ×). */

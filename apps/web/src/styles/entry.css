@@ -16,7 +16,8 @@
  *
  * `su-kit` holds the kithtown/ui stylesheets the site wears (`page.css`, the
  * page shell `st-page`, and `prose.css`, for `st-prose`): below the reset, so the site's own rules always win and the
- * kit's fill only what the site leaves unset. `su-kit-forms` holds the kit's
+ * kit's fill only what the site leaves unset (`focus.css`, the ring at no specificity,
+ * stands in `su-base`: the reset's own outline would beat it). `su-kit-forms` holds the kit's
  * sign-in form (`sign-in.css`, for `st-sign-in`): above the reset and
  * `su-base`, whose element rules would otherwise strip its buttons, inputs and
  * heading; the app's unlayered stylesheets still win over it.
@@ -30,6 +31,7 @@
 @import 'kithtown/ui/prose.css' layer(su-kit);
 @import 'kithtown/ui/ghost.css' layer(su-kit);
 @import './reset.css' layer(su-reset);
+@import 'kithtown/ui/focus.css' layer(su-base);
 @import './index.css' layer(su-base);
 @import './fonts.css' layer(su-base);
 @import 'kithtown/kith/ui/sign-in.css' layer(su-kit-forms);

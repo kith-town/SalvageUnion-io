@@ -2,37 +2,71 @@
       Mini's chip group (C8), at the Mini's Mini Size; a
       Mini button there is drawn a chip's height (`entity-forms.css`). ── */
 
-/* The condition is the tri-state `StatusBadge`, drawn at the chip's height;
-   its lane (C6) lines a list's conditions up. */
+/* An item's condition (`ConditionMenu`): a bordered button with a caret, as
+   wide as "Destroyed", so setting it moves nothing beside it. What is broken
+   keeps its badge's solid colour. Where it only reads it is that badge. */
 .su-sheet-item__condition {
   display: inline-flex;
   flex: 0 0 auto;
 }
 
-.su-sheet-item__condition .su-badge {
+.su-condition {
+  align-items: center;
+  background-color: var(--color-surface);
+  border: var(--bw-chrome) solid var(--color-ink);
+  border-radius: var(--radius-card);
   box-sizing: border-box;
-  height: var(--size-mini);
-  justify-content: center;
-  /* As wide as "Destroyed", so a step of the condition moves nothing beside it. */
-  min-inline-size: 4.9rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  gap: var(--space-6);
+  height: var(--size-compact);
+  justify-content: space-between;
+  line-height: 1;
+  min-inline-size: 7rem;
+  padding: 0 var(--space-8);
+  position: relative;
 }
 
-/* A condition that steps is a button drawn exactly its chip's Mini height
-   (R12) in WCAG 2.2's 24px target (2.5.8): the clear border under it is the
-   rest of the target, taken back out of the line so the row keeps its height
-   and the name over it keeps its own target whole. */
-.su-sheet-item__condition > button {
-  --su-target-pad: calc(var(--space-24) - var(--size-mini));
+.su-condition[data-condition='damaged'] {
+  background-color: var(--color-status-warn);
+  border-color: var(--color-status-warn);
+  color: var(--color-tone-ink);
+}
 
-  align-items: center;
-  background: none;
-  background-clip: padding-box;
-  border: 0 solid transparent;
-  border-block-end-width: var(--su-target-pad);
-  box-sizing: content-box;
-  height: var(--size-mini);
-  margin-block-end: calc(-1 * var(--su-target-pad));
-  padding: 0;
+.su-condition[data-condition='destroyed'] {
+  background-color: var(--color-status-bad);
+  border-color: var(--color-status-bad);
+  color: var(--color-paper);
+}
+
+@media (hover: hover) {
+  .su-condition[data-condition='intact']:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--color-ink) 10%,
+      var(--color-surface)
+    ); /* design-tokens-ignore(ink-mix): opaque, over a coloured band too */
+  }
+}
+
+/* On a Mini's line it is as tall as the line's other controls. */
+.su-entity-mini .su-condition {
+  font-size: var(--text-chip);
+  height: var(--space-24);
+  min-inline-size: 6rem;
+}
+
+@media (pointer: coarse) {
+  .su-condition::after {
+    content: '';
+    inset-block: min(0px, calc(50% - var(--size-full) / 2));
+    inset-inline: 0;
+    position: absolute;
+  }
 }
 
 /* Remove: a square ✕. */
@@ -92,24 +126,54 @@
   gap: var(--space-6);
 }
 
-/* A pilot's untaken ability in one of its class's trees (R48): the whole Mini
-   dulled toward grey, as a destroyed entity is, but still readable: no
-   fainter than its lead's words keep 4.5:1 on paper (WCAG 1.4.3). */
-.su-pilot-ability--unlearned {
-  filter: grayscale(1);
-  opacity: 0.75;
+/* A pilot's untaken ability in one of its class's trees (R48): an outlined row,
+   its name in full ink, its words saying it is not learned and what it costs. */
+.su-unlearned {
+  align-items: center;
+  border: var(--bw-hairline) solid var(--color-ink-30);
+  color: var(--color-ink);
+  display: flex;
+  font-size: var(--text-body);
+  gap: var(--space-8);
+  line-height: 1.3;
+  padding: var(--space-6) var(--space-12);
+  position: relative;
+}
+
+.su-unlearned__name {
+  font-weight: var(--font-weight-bold);
+  min-inline-size: 0;
+}
+
+/* The whole row is its name's press. */
+.su-unlearned__name > .su-inline-ref {
+  border-block-end-color: transparent;
+}
+
+.su-unlearned__name > .su-inline-ref::after {
+  content: '';
+  inset: 0;
+  position: absolute;
+}
+
+@media (hover: hover) {
+  .su-unlearned:hover {
+    background-color: var(--color-ink-5);
+  }
+}
+
+.su-unlearned__note {
+  color: var(--color-ink-2);
+  flex: none;
+  margin-inline-start: auto;
 }
 
 /* A stem is the track's colour only between two abilities the pilot has
    both taken; touching an untaken one it is grey. */
-.su-pilot-trees .su-ability-track__tier:has(> .su-pilot-ability--unlearned)::after,
-.su-pilot-trees
-  .su-ability-track__tier:has(+ .su-ability-track__tier > .su-pilot-ability--unlearned)::after,
-.su-pilot-trees
-  .su-ability-track__tier:has(> .su-pilot-ability--unlearned)
-  + .su-ability-track__or::before,
-.su-pilot-trees
-  .su-ability-track__or:has(+ .su-ability-track__tier > .su-pilot-ability--unlearned)::before {
+.su-pilot-trees .su-ability-track__tier:has(> .su-unlearned)::after,
+.su-pilot-trees .su-ability-track__tier:has(+ .su-ability-track__tier > .su-unlearned)::after,
+.su-pilot-trees .su-ability-track__tier:has(> .su-unlearned) + .su-ability-track__or::before,
+.su-pilot-trees .su-ability-track__or:has(+ .su-ability-track__tier > .su-unlearned)::before {
   background: var(--color-ink-40);
 }
 

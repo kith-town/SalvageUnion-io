@@ -46,6 +46,11 @@ body {
   flex: 1 0 auto;
 }
 
+/* Last, after what floats over the page (`afloat.css`), which comes before the page in the document. */
+#root > .su-footer {
+  order: 2;
+}
+
 /* The foot waits with a page that is still coming in (`Together`, a route's
    wait, a sheet's skeleton): under a half-empty page it stood high, then fell
    as the page filled. Its room is kept; a wait past 4s shows it. */

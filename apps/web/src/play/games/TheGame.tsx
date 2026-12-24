@@ -311,7 +311,7 @@ export function TheGame({
       <ConfirmDialog
         open={handing}
         onOpenChange={setHanding}
-        tone="danger"
+        tone="caution"
         title={playGamesCopy('handTheTableOver')}
         body={
           <>

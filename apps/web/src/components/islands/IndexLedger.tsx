@@ -35,7 +35,7 @@ function TermCell({ terms, text }: { terms: readonly IndexTerm[]; text: string }
       {terms.map((term, at) => (
         <Fragment key={term.label}>
           {at > 0 && ', '}
-          <Mention entityRef={term.ref} repeat>
+          <Mention entityRef={term.ref} skipTab>
             {term.label}
           </Mention>
         </Fragment>

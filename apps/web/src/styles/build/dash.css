@@ -244,16 +244,16 @@
 }
 
 @media (hover: hover) {
-  .su-strip__stepper > button:hover:not(:disabled) {
+  .su-strip__stepper > button:hover:not([aria-disabled='true']) {
     background-color: color-mix(in srgb, var(--color-stamp) 75%, transparent);
   }
 }
 
-.su-strip__stepper > button:active:not(:disabled) {
+.su-strip__stepper > button:active:not([aria-disabled='true']) {
   background-color: color-mix(in srgb, var(--color-stamp) 75%, transparent);
 }
 
-.su-strip__stepper > button:disabled {
+.su-strip__stepper > button[aria-disabled='true'] {
   background-color: var(--color-ink-10);
   color: var(--color-ink-40);
   cursor: default;
@@ -320,15 +320,6 @@
   min-block-size: var(--space-24);
   justify-content: center;
   min-inline-size: var(--space-24);
-}
-
-/* A condition alone on a Ledger row's line (an intact bay's) stands the
-   line's 24px (the opener's, the name's), its badge centred in it (§4.7);
-   beside its row's other Mini controls it keeps their chip height. */
-.su-open__controls > .su-sheet-item__condition:only-child > button {
-  border-block-end-width: 0;
-  height: var(--space-24);
-  margin-block-end: 0;
 }
 
 /* In a strip its number stays where Read has it, on a target that takes no room. */

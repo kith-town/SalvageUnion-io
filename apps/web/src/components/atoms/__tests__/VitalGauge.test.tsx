@@ -355,7 +355,7 @@ describe('VitalGauge steppers (the compact rung)', () => {
       <VitalGauge size="compact" label="HP" value={10} max={10} onChange={onChange} steppers />
     )
     const plus = screen.getByRole<HTMLButtonElement>('button', { name: 'Increase HP' })
-    expect(plus.disabled).toBe(true)
+    expect(plus.getAttribute('aria-disabled')).toBe('true')
     expect(plus.classList.contains('su-step-btn')).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: 'Decrease HP' }))
     expect(onChange).toHaveBeenCalledWith(9)
@@ -374,7 +374,7 @@ describe('VitalGauge steppers (the full rung, table mode)', () => {
     const onChange = mock((_: number) => {})
     render(<VitalGauge label="Heat" value={0} max={9} onChange={onChange} steppers />)
     const minus = screen.getByRole<HTMLButtonElement>('button', { name: 'Decrease Heat' })
-    expect(minus.disabled).toBe(true)
+    expect(minus.getAttribute('aria-disabled')).toBe('true')
     expect(minus.style.height).toBe('var(--size-full)')
     fireEvent.click(screen.getByRole('button', { name: 'Increase Heat' }))
     expect(onChange).toHaveBeenCalledWith(1)

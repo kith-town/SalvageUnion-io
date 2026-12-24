@@ -52,7 +52,7 @@ describe('WizShell', () => {
     expect(next.querySelector('[aria-hidden="true"]:not(svg)')).toBeNull()
   })
 
-  test('every step opens at the top with focus on its heading, the first too (PT-20)', () => {
+  test('every step opens at the top with focus on its heading; a builder opened afresh moves none (PT-20)', () => {
     const scrollTo = mock((..._args: unknown[]) => {})
     const original = window.scrollTo
     window.scrollTo = scrollTo as unknown as typeof window.scrollTo
@@ -73,7 +73,7 @@ describe('WizShell', () => {
     try {
       const view = render(step(0, 'Gain Scrap'))
       expect(scrollTo).toHaveBeenCalledTimes(1)
-      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }))
+      expect(document.activeElement === document.body).toBe(true)
       view.rerender(step(1, 'Choose your Chassis'))
       expect(scrollTo).toHaveBeenCalledTimes(2)
       const h1 = screen.getByRole('heading', { level: 1 })

@@ -187,7 +187,7 @@ function ConnectedResetInviteLink({
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
-        tone="danger"
+        tone="caution"
         title={playGamesCopy('resetTheInviteLink')}
         body={playGamesCopy('theCurrentLinkStopsWorking')}
         confirmLabel={playGamesCopy('resetLink')}

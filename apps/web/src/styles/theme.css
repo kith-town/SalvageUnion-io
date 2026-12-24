@@ -300,7 +300,9 @@
   --st-on-brand: var(--color-paper);
   --st-accent: var(--color-rust-ink);
   --st-danger: rgb(156, 31, 31); /* #9c1f1f */
-  --st-danger-ink: var(--color-bad-ink);
+  --st-on-danger: rgb(251, 250, 247);
+  --st-danger-edge: var(--st-danger);
+  --st-danger-ink: var(--st-danger);
   --st-success: var(--color-status-ok);
   --st-warning: var(--color-status-warn);
   --st-focus: var(--color-rust-ink);
@@ -341,6 +343,8 @@
     --color-surface: rgb(37, 31, 25);
     --color-rust-ink: rgb(226, 134, 82);
     --color-bad-ink: rgb(232, 128, 104);
+    --st-danger-edge: rgb(240, 138, 122);
+    --st-danger-ink: rgb(255, 157, 148);
     --color-band-cream: rgb(52, 44, 35);
     --color-wk-bg: rgb(48, 40, 29);
     --color-wk-bg-2: rgb(30, 46, 55);

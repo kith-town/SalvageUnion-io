@@ -22,8 +22,15 @@ export function VitalMax({ label, max, edit }: { label: string; max: number; edi
   const input = useRef<HTMLInputElement>(null)
   // Enter commits and unmounts the field, whose blur must not commit again.
   const committed = useRef(false)
+  // Closed from the keys, the number takes the focus the field had.
+  const button = useRef<HTMLButtonElement>(null)
+  const fromKeys = useRef(false)
   useEffect(() => {
     if (editing) input.current?.focus()
+    else if (fromKeys.current) {
+      fromKeys.current = false
+      button.current?.focus()
+    }
   }, [editing])
 
   const commit = () => {
@@ -34,6 +41,7 @@ export function VitalMax({ label, max, edit }: { label: string; max: number; edi
     if (Number.isFinite(next) && next >= 0) edit.onMaxChange(next)
   }
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === 'Escape') fromKeys.current = true
     if (event.key === 'Enter') {
       event.preventDefault()
       commit()
@@ -61,6 +69,7 @@ export function VitalMax({ label, max, edit }: { label: string; max: number; edi
         />
       ) : (
         <button
+          ref={button}
           type="button"
           className={cn('su-vital-max__button', FOCUS_RING)}
           aria-label={atomsCopy('overrideMaxCurrently', { label, max })}

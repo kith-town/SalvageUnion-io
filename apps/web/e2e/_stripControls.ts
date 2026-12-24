@@ -72,6 +72,8 @@ export type StripControlSelectors = {
   section: string
   /** A crew list's empty place, with the ways to fill it. */
   slot: string
+  /** An ability not learned (`UnlearnedAbility`): the next line of a tree, no control of the one before. */
+  unlearned: string
   /** A prep list row's open card (ruleset §1.5): its entity's card under it, read-only. */
   prepCard: string
   /**
@@ -111,6 +113,7 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
     'section, article, aside, nav, main, header, footer, form, dialog, fieldset, [role="group"], [role="region"], [role="tabpanel"], [role="dialog"]',
   prepCard: '[data-prep-card]',
   slot: '.su-crew-slot',
+  unlearned: '.su-unlearned',
   ledger: '.su-ledger'
 }
 
@@ -213,6 +216,7 @@ export function scanStripControls(a: StripControlSelectors): string[] {
       if (sibling.matches(a.entity) || sibling.querySelector(a.entity) !== null) continue
       // The crew's empty place, a line of its own.
       if (sibling.querySelector(a.slot) !== null) continue
+      if (sibling.matches(a.unlearned) || sibling.querySelector(a.unlearned) !== null) continue
       const controls = [
         ...(sibling.matches(a.control) ? [sibling] : []),
         ...sibling.querySelectorAll(a.control)

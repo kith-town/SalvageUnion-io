@@ -6,6 +6,7 @@
  * owns the state, the dice and every write.
  */
 
+import { say } from 'kithtown/ui/say'
 import type { ReactNode } from 'react'
 import { useEffect, useId, useRef } from 'react'
 import { toEntityModel } from 'salvageunion-reference'
@@ -268,14 +269,16 @@ function HeatStep({
   step: Extract<RollStep, { at: 'heat' }>
   view: SheetRollView
 }) {
+  const cameTo = useId()
+  const words = buildRollCopy(table === null ? 'heatHeld' : 'heatFailed')
+  // One line, once: the die and what it means (WCAG 4.1.3). The kit's "Rolling…" was said before it.
+  useEffect(() => say(`${roll}, ${words}`), [roll, words])
   return (
     <>
-      <div role="status" className="su-steps__result">
+      <div id={cameTo} className="su-steps__result">
         <span className="su-steps__die">{roll}</span>
         <div>
-          <p className={cn('su-steps__band', CAPS)}>
-            {buildRollCopy(table === null ? 'heatHeld' : 'heatFailed')}
-          </p>
+          <p className={cn('su-steps__band', CAPS)}>{words}</p>
           <p className="su-steps__quiet">{buildRollCopy('heatAgainst', { roll, heat })}</p>
         </div>
       </div>
@@ -284,6 +287,7 @@ function HeatStep({
           variant="primary"
           size="full"
           data-roll-lead=""
+          aria-describedby={cameTo}
           onClick={table === null ? view.done : () => view.rollTable(table)}
         >
           {table === null ? buildRollCopy('done') : buildRollCopy('rollOnHit', { table })}
@@ -308,11 +312,13 @@ function SpentLine({ step, view }: { step: Result; view: SheetRollView }) {
 
 /** An action used and paid for, with nothing to roll. */
 function UsedStep({ step, view }: { step: Result; view: SheetRollView }) {
+  const spent = step.spent ? spendLine(step.spent, true) : ''
+  useEffect(() => {
+    if (spent !== '') say(spent)
+  }, [spent])
   return (
     <>
-      <div role="status">
-        <SpentLine step={step} view={view} />
-      </div>
+      <SpentLine step={step} view={view} />
       <div className="su-steps__go">
         <Button variant="primary" size="full" data-roll-lead="" onClick={view.done}>
           {buildRollCopy(view.goesBack ? 'backToRolls' : 'done')}
@@ -348,9 +354,14 @@ function ResultStep({
   // A Scene scales the Heat spent, never the X its damage is.
   const x = action && step.picks && asks(action).heat && !hot ? step.picks.heat : null
   const { push } = view
+  const cameTo = useId()
+  // One line, once: the die and its band (WCAG 4.1.3); a Push or the next target's roll is said again.
+  const line = [roll.roll, said.bandLabel || range].filter(Boolean).join(', ')
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a second roll can fall the same
+  useEffect(() => say(line), [line, step.push?.text, step.more])
   return (
     <>
-      <div role="status" className="su-steps__result">
+      <div id={cameTo} className="su-steps__result">
         <span className="su-steps__die">{roll.roll}</span>
         <div>
           {said.bandLabel && <p className={cn('su-steps__band', CAPS)}>{said.bandLabel}</p>}
@@ -397,7 +408,7 @@ function ResultStep({
           </Button>
         )}
         {view.again && (
-          <Button size="full" data-roll-lead="" onClick={view.again}>
+          <Button size="full" data-roll-lead="" aria-describedby={cameTo} onClick={view.again}>
             {buildRollCopy('rollNext')}
           </Button>
         )}
@@ -410,6 +421,7 @@ function ResultStep({
           variant="primary"
           size="full"
           data-roll-lead={view.again ? undefined : ''}
+          aria-describedby={cameTo}
           onClick={view.done}
         >
           {buildRollCopy(view.goesBack ? 'backToRolls' : 'done')}

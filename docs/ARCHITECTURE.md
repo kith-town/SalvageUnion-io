@@ -59,7 +59,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     A refusal the player reads is a `RoomRefusal` (`src/rooms/refusal.ts`), a `RoomDeclined` in the app; anything else a room throws is a defect, answered without its message.
 18. **Surfaces and enforcement** · ADR-007, ADR-009, ADR-021, ADR-069 · [spec](architecture/surfaces.md) <a id="surfaces"></a>
     Enforcement follows the surface's mode: Guided Creation (Wizard), Free Edit (Live Sheet), Guided Play and Adjudicate (Play, away for now), Frozen (`/p/`). Lifecycle transactions are enforced in guided modes and bypassed in Free Edit; caps are overridable with a callout.
-    The app automates bookkeeping (Heat, EP / AP, uses, SP damage) but never changes a condition or destroys without the player; conditions cycle intact → damaged → destroyed by `StatusBadge`.
+    The app automates bookkeeping (Heat, EP / AP, uses, SP damage) but never changes a condition or destroys without the player; the player sets Intact, Damaged or Destroyed in `ConditionMenu`.
 19. **Live-Sheet transactions** <a id="live-sheet"></a>
     A closed list: crawler Upkeep / Upgrade / Trade / Craft, bay Repair, item repair and uses; advisory, never blocking.
     New ones go in Play, once it is back.

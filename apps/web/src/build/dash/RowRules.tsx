@@ -12,6 +12,7 @@ import type { ComponentProps } from 'react'
 import type { EntityInstance, RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { Content, capsLabel, EntityRollMini } from '../../components/index'
+import { ProseSection } from '../../components/ProseSection'
 import { cn } from '../../lib/cn'
 import { useRollShortcut, useRollsInOnePlace } from '../roll/rollContext.model'
 import { Cost } from './Cost'
@@ -73,56 +74,58 @@ export function RowRules({
         : []
   const marks = marksOf(model)
   return (
-    <div className="su-row-rules">
-      {marks.length > 0 && <p className={cn('su-row-rules__marks', CAPS)}>{marks.join(' · ')}</p>}
-      {ownContent.length > 0 && (
-        <div className="su-row-rules__text">
-          <Content
-            body={ownContent as Body}
-            fontSize="sm"
-            {...(chassisName ? { chassisName } : {})}
-          />
-        </div>
-      )}
-      <EntityRollMini entity={entity} full disabled={inOnePlace(tableNameOf(entity))} />
-      {/* The table an own action rolls on (Escape Hatch) rides in the row too. */}
-      {own.map(action => (
-        <EntityRollMini
-          key={`roll-${action.id ?? action.name}`}
-          entity={action as RefMetaEntity}
-          full
-          disabled={inOnePlace(action.tableName)}
-        />
-      ))}
-      {others.map(action => {
-        const actionModel = toEntityModel(action)
-        const actionMarks = marksOf(actionModel)
-        return (
-          <div key={action.id ?? action.name} className="su-row-rules__action">
-            <p className="su-row-rules__action-head">
-              <b>{action.name}</b>
-              {actionMarks.length > 0 && (
-                <span className={cn('su-row-rules__marks', CAPS)}>{actionMarks.join(' · ')}</span>
-              )}
-              {actionModel.cost && <Cost cost={actionModel.cost} />}
-              {item !== undefined &&
-                shortcut({ slug: item, action: action.name, ...(itemKey ? { itemKey } : {}) })}
-            </p>
-            <div className="su-row-rules__text">
-              <Content
-                body={(action.content ?? []) as Body}
-                fontSize="sm"
-                {...(chassisName ? { chassisName } : {})}
-              />
-            </div>
-            <EntityRollMini
-              entity={action as RefMetaEntity}
-              full
-              disabled={inOnePlace(action.tableName)}
+    <ProseSection own={entity.name}>
+      <div className="su-row-rules">
+        {marks.length > 0 && <p className={cn('su-row-rules__marks', CAPS)}>{marks.join(' · ')}</p>}
+        {ownContent.length > 0 && (
+          <div className="su-row-rules__text">
+            <Content
+              body={ownContent as Body}
+              fontSize="sm"
+              {...(chassisName ? { chassisName } : {})}
             />
           </div>
-        )
-      })}
-    </div>
+        )}
+        <EntityRollMini entity={entity} full disabled={inOnePlace(tableNameOf(entity))} />
+        {/* The table an own action rolls on (Escape Hatch) rides in the row too. */}
+        {own.map(action => (
+          <EntityRollMini
+            key={`roll-${action.id ?? action.name}`}
+            entity={action as RefMetaEntity}
+            full
+            disabled={inOnePlace(action.tableName)}
+          />
+        ))}
+        {others.map(action => {
+          const actionModel = toEntityModel(action)
+          const actionMarks = marksOf(actionModel)
+          return (
+            <div key={action.id ?? action.name} className="su-row-rules__action">
+              <p className="su-row-rules__action-head">
+                <b>{action.name}</b>
+                {actionMarks.length > 0 && (
+                  <span className={cn('su-row-rules__marks', CAPS)}>{actionMarks.join(' · ')}</span>
+                )}
+                {actionModel.cost && <Cost cost={actionModel.cost} />}
+                {item !== undefined &&
+                  shortcut({ slug: item, action: action.name, ...(itemKey ? { itemKey } : {}) })}
+              </p>
+              <div className="su-row-rules__text">
+                <Content
+                  body={(action.content ?? []) as Body}
+                  fontSize="sm"
+                  {...(chassisName ? { chassisName } : {})}
+                />
+              </div>
+              <EntityRollMini
+                entity={action as RefMetaEntity}
+                full
+                disabled={inOnePlace(action.tableName)}
+              />
+            </div>
+          )
+        })}
+      </div>
+    </ProseSection>
   )
 }

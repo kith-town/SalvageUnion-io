@@ -43,15 +43,7 @@ function controlChip(control: ReferenceEntityControl): ReactNode {
     )
   }
   if (control.status) {
-    return (
-      <StatusBadge
-        key={key}
-        status={control.status.value}
-        onClick={control.status.onClick}
-        subject={control.status.subject}
-        next={control.status.next}
-      />
-    )
+    return <StatusBadge key={key} status={control.status.value} />
   }
   // Every control is the Mini Button, drawn a chip's height in the head's
   // chip group: one line carries one Size (ruleset §4.7, C8).

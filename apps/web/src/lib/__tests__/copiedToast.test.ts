@@ -248,14 +248,14 @@ describe('copying an NPC', () => {
 describe('deleting a pilot (r2 G6)', () => {
   test('the confirm says the mech they fly is kept', async () => {
     await ghostAndRig()
-    const body = ROW_ACTION_COPY.deleteBuild('Mara Voss', keptMech('pilot', 'p-ghost')).body
-    expect(body.join(' ')).toContain('Their Mech, Rig, is kept')
+    const { loss } = ROW_ACTION_COPY.deleteBuild('Mara Voss', keptMech('pilot', 'p-ghost'))
+    expect(loss?.kept).toBe('their Mech, Rig, with no Pilot.')
   })
 
   test('a pilot with no mech, or a mech, says nothing of one', async () => {
     await ghostAndRig()
     expect(keptMech('mech', 'm-rig')).toBeUndefined()
     expect(keptMech('pilot', 'nobody')).toBeUndefined()
-    expect(ROW_ACTION_COPY.deleteBuild('Rig').body).toHaveLength(1)
+    expect(ROW_ACTION_COPY.deleteBuild('Rig').loss?.kept).toBeUndefined()
   })
 })

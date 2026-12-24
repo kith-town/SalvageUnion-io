@@ -37,6 +37,27 @@
   color: var(--color-rust-ink); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
 }
 
+/* A term in the rules: a thin quiet line, rust when pointed at or pressed, so
+   a paragraph reads as prose (the link's own rust line is a name's or an act's). */
+.su-inline-ref--term {
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-decoration-thickness: var(--bw-hairline);
+  text-underline-offset: 3px;
+}
+
+.su-inline-ref--term:active {
+  color: var(--color-rust-ink); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) {
+  .su-inline-ref--term:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
 .su-inline-ref--inert {
   border-bottom-color: color-mix(in srgb, currentColor 50%, transparent);
   border-bottom-style: dotted;

@@ -33,10 +33,17 @@ export function NumeralField({
   const input = useRef<HTMLInputElement>(null)
   // Enter commits and unmounts the field, whose blur must not commit again.
   const committed = useRef(false)
+  // Closed from the keys, the numeral takes the focus the field had.
+  const button = useRef<HTMLButtonElement>(null)
+  const fromKeys = useRef(false)
   useEffect(() => {
-    if (!editing) return
-    input.current?.focus()
-    input.current?.select()
+    if (editing) {
+      input.current?.focus()
+      input.current?.select()
+    } else if (fromKeys.current) {
+      fromKeys.current = false
+      button.current?.focus()
+    }
   }, [editing])
 
   const commit = () => {
@@ -49,6 +56,7 @@ export function NumeralField({
     if (next !== value) onSet(next)
   }
   const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === 'Escape') fromKeys.current = true
     if (event.key === 'Enter') {
       event.preventDefault()
       commit()
@@ -78,6 +86,7 @@ export function NumeralField({
     />
   ) : (
     <button
+      ref={button}
       type="button"
       className={cn('su-numeral-field__button', FOCUS_RING)}
       aria-label={atomsCopy('setCountNow', { label, value })}

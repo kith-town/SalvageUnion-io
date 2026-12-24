@@ -69,13 +69,13 @@ export function useParseTraitReferences(text: string | undefined): ReactNode {
     const linked = new Set<string>()
     const again = (ref: EntityRef | undefined) => {
       if (!section || !ref) return false
+      if (ref.name.toLowerCase() === section.own) return true
       const term = `${ref.schemaName}:${ref.id}`
       if (linked.has(term) || !section.claim(term, run)) return true
       linked.add(term)
       return false
     }
-    // Within a paragraph a term's first link is the keyboard's stop; a later
-    // one is still a link, never a second stop.
+    // Within a paragraph a term links once, and is plain words after.
     let stops = new Set<string>()
     return segments.flatMap(segment => {
       const key = `${segment.kind}-${segment.start}`
@@ -96,14 +96,12 @@ export function useParseTraitReferences(text: string | undefined): ReactNode {
       const term = ref ? `${ref.schemaName}:${ref.id}` : ''
       // A page reference to what its paragraph just linked ("the Pilot Bay …
       // on p. 223") is that link's citation: plain words, one link (RR7-16).
-      if (segment.kind === 'page' && term !== '' && stops.has(term))
-        return em(key, segment.start, segment.text)
-      const repeat = term !== '' && stops.has(term)
+      if (term !== '' && stops.has(term)) return em(key, segment.start, segment.text)
       stops.add(term)
       return em(
         key,
         segment.start,
-        <Mention key={key} entityRef={ref} repeat={repeat}>
+        <Mention key={key} entityRef={ref}>
           {segment.text}
         </Mention>
       )

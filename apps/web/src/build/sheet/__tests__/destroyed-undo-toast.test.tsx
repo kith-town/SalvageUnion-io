@@ -3,7 +3,7 @@ import type { UnitsStore } from '../../../replica/units'
 /**
  * Destroyed-undo toast tests.
  *
- * Cycling an item's status badge onto 'destroyed' persists the change (the
+ * Marking an item 'destroyed' persists the change (the
  * player stays in control per ADR-007) AND fires a toast whose Undo action
  * restores the previous condition. The Toaster (the kit's) is mounted alongside
  * the sheet, mirroring the app-wide mount in routes/__root.tsx.
@@ -12,6 +12,7 @@ import type { UnitsStore } from '../../../replica/units'
 import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Mech } from 'game-domain/schemas/mech'
+import { chooseCondition } from '../../../components/__tests__/chooseCondition'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { must } from '../../../components/__tests__/must'
 import { ToasterMount, toast } from '../../../components/index'
@@ -41,7 +42,6 @@ const fakeMech: Mech = {
   modules: [],
   cargoLots: [],
   conditions: [],
-  // One click on the badge cycles damaged → destroyed.
   systemConditions: { [SYSTEM_SLUG]: 'damaged' },
   currentSP: 10,
   currentHeat: 2,
@@ -72,7 +72,7 @@ function makeStore(mech: Mech, captured: CapturedUpdate[]): UnitsStore {
 }
 
 describe('MechSheet — destroyed-undo toast', () => {
-  test('cycling onto destroyed persists, toasts, and Undo restores the previous condition', async () => {
+  test('marking destroyed persists, toasts, and Undo restores the previous condition', async () => {
     const captured: CapturedUpdate[] = []
     render(
       <>
@@ -81,11 +81,9 @@ describe('MechSheet — destroyed-undo toast', () => {
       </>
     )
 
-    // The status badge is the only 'damaged'-styled button on the item card.
+    // The condition menu is the only 'damaged'-styled button on the item card.
     const badge = screen.getByRole('button', { name: /damaged/i })
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Destroyed')
 
     // The destructive write went through immediately (player-driven).
     expect(captured.length).toBe(1)
@@ -115,7 +113,7 @@ describe('MechSheet — destroyed-undo toast', () => {
     expect(must(captured[1]).patch.systemConditions?.[SYSTEM_SLUG]).toBe('damaged')
   })
 
-  test('cycling onto damaged fires no toast', async () => {
+  test('marking damaged fires no toast', async () => {
     const captured: CapturedUpdate[] = []
     const intactMech: Mech = { ...fakeMech, systemConditions: {} }
     render(
@@ -130,9 +128,7 @@ describe('MechSheet — destroyed-undo toast', () => {
     )
 
     const badge = screen.getByRole('button', { name: /intact/i })
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Damaged')
 
     expect(must(captured[0]).patch.systemConditions?.[SYSTEM_SLUG]).toBe('damaged')
     expect(screen.queryByText(/marked Destroyed/i)).toBeNull()

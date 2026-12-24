@@ -80,7 +80,7 @@ const CHIP = [
   '[data-chip-class="menu"] > *',
   // A live sheet item's condition and uses stepper, in the state and uses
   // slots (C8): each one chip.
-  '[data-chip-class="state"] > .su-sheet-item__condition',
+  '[data-chip-class="state"] > .su-condition',
   '[data-chip-class="uses"] > *'
 ].join(',')
 

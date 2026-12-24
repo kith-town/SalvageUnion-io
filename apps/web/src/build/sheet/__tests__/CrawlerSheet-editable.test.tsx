@@ -22,6 +22,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { RefCrawlerBay } from 'salvageunion-reference'
 import { patchModelRows } from '../../../../test/patchModel'
+import { chooseCondition } from '../../../components/__tests__/chooseCondition'
 import { expandCards } from '../../../components/__tests__/expandCards'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
@@ -247,7 +248,7 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
     )
   })
 
-  test('status badge toggles Intact ↔ Damaged (never Destroyed) via the per-bay merge', async () => {
+  test('a bay is marked Damaged, then Intact again, via the per-bay merge', async () => {
     restore = await patchCrawlerBays()
     const updateCrawlerBay = mock(async () => fakeCrawler)
     render(
@@ -259,11 +260,9 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
 
     // Mech Bay (intact, index 1) → Damaged.
     const intactBadge = screen.getByRole('button', {
-      name: 'Mech Bay status: Intact. Activate to mark Damaged'
+      name: 'Mech Bay status: Intact'
     })
-    await act(async () => {
-      fireEvent.click(intactBadge)
-    })
+    await chooseCondition(intactBadge, 'Damaged')
     expect(updateCrawlerBay).toHaveBeenCalledWith(
       fakeCrawler.id,
       'mech-bay',
@@ -274,11 +273,9 @@ describe('CrawlerSheet — bay function/Repair actions', () => {
 
     // Command Bay (damaged, index 0) → back to Intact, not Destroyed.
     const damagedBadge = screen.getByRole('button', {
-      name: 'Command Bay status: Damaged. Activate to mark Intact'
+      name: 'Command Bay status: Damaged'
     })
-    await act(async () => {
-      fireEvent.click(damagedBadge)
-    })
+    await chooseCondition(damagedBadge, 'Intact')
     expect(updateCrawlerBay).toHaveBeenCalledWith(
       fakeCrawler.id,
       'command-bay',
@@ -332,12 +329,10 @@ describe('CrawlerSheet — readOnly suppresses edits', () => {
     )
     // Read is the crew manifest: a bay's line opens to its Mark damaged.
     expandCards()
-    const steppers = screen.getAllByRole('button', { name: 'Mark damaged' })
-    expect(steppers.length).toBeGreaterThan(0)
-    // Only the condition steps: Read still draws no Repair.
+    // Only the condition is set: Read still draws no Repair.
     expect(screen.queryByRole('button', { name: 'Repair' })).toBeNull()
-    fireEvent.click(steppers[0] as HTMLElement)
-    await waitFor(() => expect(updateCrawlerBay).toHaveBeenCalledTimes(1))
+    await chooseCondition('Mech Bay status: Intact', 'Damaged')
+    expect(updateCrawlerBay).toHaveBeenCalledTimes(1)
   })
 })
 

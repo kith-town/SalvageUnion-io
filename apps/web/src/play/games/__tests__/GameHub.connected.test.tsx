@@ -575,18 +575,14 @@ describe('the sections under the roster', () => {
     await openGameMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
     const dialog = screen.getByRole('alertdialog')
-    expect(dialog.textContent).toContain('It cannot be undone')
-    expect(dialog.textContent).toContain('4 pilots and 3 mechs go back to whoever owns them')
     expect(dialog.textContent).toContain(
-      'Hamlet and anything unassigned come to you, in your Builder'
-    )
-    // The Campaign's own writing goes too, said so.
-    expect(dialog.textContent).toContain(
-      'Your Campaign notes, session plans and the session log are deleted for good.'
+      'Deleted for good: the crew list, invite link, your notes, session plans and the log.'
     )
     expect(dialog.textContent).toContain(
-      'The NPCs and encounters prepared for it stay with whoever made them.'
+      'everyone’s Pilots and Mechs go back to their owners’ Builder'
     )
+    expect(dialog.textContent).toContain('Hamlet and anything unassigned come to yours.')
+    expect(dialog.textContent).toContain('NPCs and encounters stay with whoever made them.')
     expect(mutations).toHaveLength(0)
 
     await act(async () => {
@@ -639,11 +635,11 @@ describe('the sections under the roster', () => {
     }) as HTMLInputElement
     expect(also.checked).toBe(false)
     const dialog = within(screen.getByRole('alertdialog'))
-    expect(dialog.getByText('Left unticked, they move to your Builder.')).toBeTruthy()
+    expect(dialog.getByText(/anything unassigned come/)).toBeTruthy()
     // The words beside the box toggle it.
     fireEvent.click(dialog.getByText('Also delete the 13 units it came with?'))
     expect(also.checked).toBe(true)
-    expect(dialog.queryByText('Left unticked, they move to your Builder.')).toBeNull()
+    expect(dialog.queryByText(/anything unassigned come/)).toBeNull()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete Campaign' }))
     })
@@ -707,9 +703,7 @@ describe('the sections under the roster', () => {
     await openGameMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
 
-    expect(screen.getByText(/^Anything unassigned comes to you, in your Builder\.$/)).toBeTruthy()
-    // With no pilots there is no "0 pilots" line to read past.
-    expect(screen.queryByText(/0 pilots/)).toBeNull()
+    expect(screen.getByText(/Anything unassigned comes to yours\./)).toBeTruthy()
   })
 })
 

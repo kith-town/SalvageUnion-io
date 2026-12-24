@@ -234,6 +234,15 @@ figcaption {
   box-shadow: var(--focus-ring-shadow);
 }
 
+/* Everything else that takes the focus wears the kit's own ring
+   (`kithtown/ui/focus.css`, the same two lines), at no specificity. A heading
+   or a region the page puts the focus on for a reader (a new page's title, a
+   step's) is no control, and draws none. */
+:where(h1, h2, h3, main, section, article, div)[tabindex='-1']:focus-visible {
+  box-shadow: none;
+  outline: 0;
+}
+
 /**
  * The search-shell rung: the bordered shell is the thing that should look
  * focused, but the <input> inside is what actually takes focus. Ring-only —

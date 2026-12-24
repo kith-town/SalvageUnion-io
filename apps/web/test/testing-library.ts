@@ -25,6 +25,8 @@ afterEach(async () => {
   // away: one test's toasts (and its live region) must not reach the next.
   toast.dismiss()
   for (const toaster of document.querySelectorAll('st-toaster')) toaster.remove()
+  // So does the kit's one spoken line (`say`), a status of its own.
+  for (const line of document.querySelectorAll('[data-st-say]')) line.remove()
 })
 
 // These two React warnings fail the test that raises them rather than scroll past:

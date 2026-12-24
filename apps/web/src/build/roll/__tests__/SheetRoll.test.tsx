@@ -125,6 +125,12 @@ const mechUnit = (mech: Mech): RollUnit => ({
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const panel = () => screen.getByRole('dialog')
 
+/** What the roll came to, once it shows. */
+async function cameTo(): Promise<string> {
+  await waitFor(() => expect(panel().querySelector('.su-steps__result')).toBeTruthy())
+  return panel().querySelector('.su-steps__result')?.textContent ?? ''
+}
+
 describe('postRoll', () => {
   const mortar: RollMade = { table: 'Core Mechanic', roll: 17, label: 'Mini Mortar' }
   const withFetch = async (answer: () => Promise<Response>, run: () => Promise<void>) => {
@@ -185,7 +191,7 @@ describe('SheetRoll', () => {
     expect(post).not.toHaveBeenCalled()
     expect(calls).toEqual([])
     fireEvent.click(within(panel()).getByRole('button', { name: 'Roll' }))
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('12'))
+    expect(await cameTo()).toContain('12')
     expect(calls).toEqual([
       { type: 'mech', id: 'mech-roll-1', patch: { itemUses: { [MORTAR]: 4 } } }
     ])
@@ -282,7 +288,7 @@ describe('SheetRoll', () => {
   const heatCheck = async (die: number, currentHeat: number) => {
     const { calls } = sheet({ currentHeat }, undefined, { children: <Due />, die })
     press('Roll Heat Check')
-    const said = (await screen.findByRole('status')).textContent
+    const said = await cameTo()
     expect(calls).toEqual([])
     return said
   }
@@ -374,7 +380,7 @@ describe('SheetRoll', () => {
     press('Attack with Mini Mortar')
     act(() => noteMade({ id: 'newer', unitId: 'mech-roll-1', source: 'live-sheet' }))
     press('Back')
-    expect(screen.getByRole('status').textContent).toContain('12')
+    expect(await cameTo()).toContain('12')
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull()
   })
 
@@ -505,11 +511,11 @@ describe('SheetRoll', () => {
     const crawler = crawlerFixture({ id: 'c-roll', systems: [MORTAR, 'blue-beam-laser'] })
     const { calls } = sheet({}, { kind: 'crawler', crawler })
     press('Attack with Mini Mortar')
-    expect((await screen.findByRole('status')).textContent).toContain('12')
+    expect(await cameTo()).toContain('12')
     press('Done')
     press('Roll')
     press(/^Blue Beam Laser/)
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('12'))
+    expect(await cameTo()).toContain('12')
     expect(calls).toEqual([])
   })
 

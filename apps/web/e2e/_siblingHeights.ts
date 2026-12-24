@@ -33,7 +33,8 @@ const CONTROL = [
   // it heads the pips, and is no control on the steppers' line beside them.
   // Nor is a max Edit writes: it is the figure's own words. Nor is an entity's
   // name that opens it (`InlineRef`), as its anchor form is not one here either.
-  'button:not(.su-chip-link):not(.su-vital-gauge__value-button):not(.su-vital-max__button):not(.su-inline-ref)',
+  // Nor is a counter's figure between its steps, nor an act's words (`ActLine`).
+  'button:not(.su-chip-link):not(.su-vital-gauge__value-button):not(.su-vital-max__button):not(.su-inline-ref):not(.su-counter__value *):not(.su-act__words)',
   'a.su-btn',
   // A multiline field's read state is prose as tall as it runs, as its
   // `Textarea` is: neither is a control on a line. Nor are words written where

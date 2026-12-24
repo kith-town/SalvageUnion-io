@@ -416,18 +416,19 @@ describe("PilotSheet — a hybrid's Add Abilities offers its origin's trees", ()
 
 describe("PilotSheet — the class's own trees", () => {
   for (const readOnly of [true, false]) {
-    test(`a Core class shows its Core trees whole, the untaken greyed, never its Advanced tree (${readOnly ? 'Read' : 'Edit'})`, () => {
+    test(`a Core class shows its Core trees whole, the rest Not learned, never its Advanced tree (${readOnly ? 'Read' : 'Edit'})`, () => {
       const pilot = makePilot({ classRef: 'Engineer', abilities: ['talk-shop'] })
       render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} readOnly={readOnly} />)
       const tiers = [...treesOf().querySelectorAll<HTMLElement>('.su-ability-track__tier')]
       const names = tiers.map(
-        tier => tier.querySelector('.su-entity-mini__name')?.textContent ?? ''
+        tier => tier.querySelector('.su-entity-mini__name, .su-unlearned__name')?.textContent ?? ''
       )
-      // Its Core trees whole: Talk Shop's tree-mates are there, greyed.
+      // Its Core trees whole: Talk Shop's tree-mates are there, marked.
       expect(names.some(n => n.includes('Engineering Expertise'))).toBe(true)
       expect(names.some(n => n.includes('Union Engineer'))).toBe(false)
-      const greyed = tiers.filter(tier => tier.querySelector('.su-pilot-ability--unlearned'))
-      expect(greyed.length).toBe(names.length - 1)
+      const rest = tiers.filter(tier => tier.querySelector('.su-unlearned'))
+      expect(rest.length).toBe(names.length - 1)
+      for (const tier of rest) expect(tier.textContent).toContain('Not learned')
       // Each tree its own track, side by side.
       expect(treeSections().length).toBeGreaterThan(1)
     })
@@ -441,12 +442,12 @@ describe('PilotSheet — a taken ability reads its full rules', () => {
       render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} readOnly={readOnly} />)
       const talkShop = abilityLine('Talk Shop')
       expect(talkShop.querySelector('.su-entity-mini[data-contentful]')).toBeTruthy()
-      expect(talkShop.querySelector('.su-pilot-ability--unlearned')).toBeNull()
-      const untaken = [...treesOf().querySelectorAll<HTMLElement>('.su-pilot-ability--unlearned')]
+      expect(talkShop.querySelector('.su-unlearned')).toBeNull()
+      const untaken = [...treesOf().querySelectorAll<HTMLElement>('.su-unlearned')]
       expect(untaken.length).toBeGreaterThan(0)
       for (const line of untaken) {
-        expect(line.querySelector('.su-entity-mini[data-contentful]')).toBeNull()
-        expect(line.querySelector('button[aria-label^="More for"]')).toBeNull()
+        expect(line.querySelector('.su-entity-mini')).toBeNull()
+        expect(line.querySelector('button')).toBeNull()
       }
     })
   }

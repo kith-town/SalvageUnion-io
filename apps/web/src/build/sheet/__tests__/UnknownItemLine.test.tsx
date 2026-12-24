@@ -5,6 +5,7 @@
  */
 import { describe, expect, mock, test } from 'bun:test'
 import { fireEvent, render, screen } from '@testing-library/react'
+import { chooseCondition } from '../../../components/__tests__/chooseCondition'
 import { UnknownItemLine } from '../UnknownItemLine'
 
 describe('an item the reference does not know', () => {
@@ -22,21 +23,21 @@ describe('an item the reference does not know', () => {
     expect(screen.getByText('Damaged')).toBeTruthy()
   })
 
-  test('Edit: the condition steps and the ✕ removes it', () => {
+  test('Edit: its condition is set and the ✕ removes it', async () => {
     const onRemove = mock(() => undefined)
-    const onConditionCycle = mock(() => undefined)
+    const onConditionSet = mock(() => undefined)
     render(
       <UnknownItemLine
         slug="lost-laser"
         schemaName="systems"
         readOnly={false}
         condition="intact"
-        onConditionCycle={onConditionCycle}
+        onConditionSet={onConditionSet}
         onRemove={onRemove}
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: /lost-laser status: Intact/ }))
-    expect(onConditionCycle).toHaveBeenCalledTimes(1)
+    await chooseCondition('lost-laser status: Intact', 'Damaged')
+    expect(onConditionSet).toHaveBeenCalledWith('damaged')
     fireEvent.click(screen.getByRole('button', { name: 'Remove lost-laser' }))
     expect(onRemove).toHaveBeenCalledTimes(1)
   })

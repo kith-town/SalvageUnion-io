@@ -7,7 +7,6 @@
  * results to persistence, MechItemCard renders them.
  */
 
-import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { RefMetaAction, RefModule, RefSystem } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { halfSalvageValue, resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
@@ -95,11 +94,4 @@ export function itemUsesRemaining(maxUses: number, usesRemaining: number | undef
  */
 export function repairScrapCost(salvageValue: number | undefined): number {
   return halfSalvageValue(salvageValue ?? 1)
-}
-
-/** Manual status-badge cycle: Intact → Damaged → Destroyed → Intact. */
-export function cycleCondition(condition: ItemCondition): ItemCondition {
-  if (condition === 'intact') return 'damaged'
-  if (condition === 'damaged') return 'destroyed'
-  return 'intact'
 }

@@ -516,12 +516,14 @@ describe('every verb that changes who has a build asks first', () => {
     expect(useUnits.getState().get('pilot', 'a-mine')?.name).toBe('Roach-Boy')
   })
 
-  test('Deleting the crawler says it is for everyone and permanent, and deletes nothing until confirmed', async () => {
+  test('Deleting the crawler says it is for everyone and for good, and deletes nothing until confirmed', async () => {
     await renderAs({ ...ME, _id: 'u-med' }, listing({ crawlers: [CRAWLER] }))
     const dialog = await press('#430 Tenacity', 'Delete…')
 
     expect(dialog.textContent).toContain('Delete #430 Tenacity?')
-    expect(dialog.textContent).toContain('for everyone in the Campaign and can’t be undone')
+    expect(dialog.textContent).toContain(
+      'Deleted for good: #430 Tenacity, for everyone in the Campaign.'
+    )
     expect(mutations).toHaveLength(0)
 
     await confirmWith('Delete')
@@ -530,11 +532,11 @@ describe('every verb that changes who has a build asks first', () => {
     ])
   })
 
-  test('Delete keeps its cannot-be-undone warning, and deletes nothing until confirmed', async () => {
+  test('Delete says what goes for good, and deletes nothing until confirmed', async () => {
     await renderAs(ME, listing({ pilots: [MY_PILOT] }))
     const dialog = await press('Roach-Boy', 'Delete…')
 
-    expect(dialog.textContent).toContain('This cannot be undone.')
+    expect(dialog.textContent).toContain('Deleted for good: Roach-Boy')
     expect(mutations).toHaveLength(0)
 
     await confirmWith('Delete')

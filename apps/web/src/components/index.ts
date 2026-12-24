@@ -175,6 +175,7 @@ export { useSearchCombobox } from './compositions/useSearchCombobox'
 export { Box } from './containers/Box'
 // Callout — the unlabelled note: the bare Box framed in its accent (ruleset §5.2).
 export { Callout } from './containers/Callout'
+export { ConditionMenu } from './containers/ConditionMenu'
 // useOverlayRoot — the open modal dialog around a part (the page under it is inert)
 export { useOverlayRoot } from './containers/dialogContext'
 // Stack, Cluster and Grid — the layout primitives: a column, a wrapping row,

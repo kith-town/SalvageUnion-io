@@ -48,6 +48,7 @@ import { assignmentFor } from '../../lib/npcs/npcModel'
 import { crawlerTypeArt } from '../../lib/photos/defaultArt'
 import { bayGate, upkeepOwed } from '../../lib/rules/crawlerEconomy'
 import { resolveCrawlerSystem } from '../../lib/rules/crawlerItems'
+import { buildDashCopy } from '../../messages/build-dash'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
@@ -63,7 +64,10 @@ import { BayControls, BayDetail } from './BayRow'
 import { LeadCell } from './bayLead'
 import { leadOf } from './bayLead.model'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
+import { holdsScrap } from './holdsScrap.model'
 import { itemFact } from './itemFact.model'
+import type { PhoneAct } from './PhoneActions'
+import { PhoneActions } from './PhoneActions'
 import { RowRules } from './RowRules'
 import { RuleCards } from './RuleCards'
 import { ScrapBoard } from './ScrapBoard'
@@ -301,6 +305,20 @@ export function CrawlerDash({
           {action.label}
         </Button>
       ))
+  const does = phone && !editing ? vitalActions.filter(({ key }) => key !== 'trade') : []
+  const banked = vitals.find(vital => vital.key === 'upgrade')
+  const acts = does.map(
+    ({ key, label, onClick }): PhoneAct => ({
+      key,
+      name: label,
+      note:
+        key === 'upkeep'
+          ? buildDashCopy('upkeepOf', { scrap: upkeep?.value ?? 0, tl })
+          : buildDashCopy('bankedOf', { value: banked?.value ?? 0, max: banked?.max ?? 0 }),
+      act: key === 'upkeep' ? buildDashCopy('pay') : label,
+      onPress: onClick
+    })
+  )
   const cells = (
     <>
       <StripFigure
@@ -308,7 +326,8 @@ export function CrawlerDash({
         name={buildSheetCopy('techLevel')}
         value={tl}
       />
-      {upkeep && (
+      {/* In one column it is paid from the first of its actions. */}
+      {upkeep && acts.length === 0 && (
         <StripFigure
           label={STAT_LABELS.upkeepCost.short}
           // The row's note carries the working where the type takes some off (r4 A8).
@@ -414,7 +433,11 @@ export function CrawlerDash({
         cells={cells}
         row={
           <StripRow label={buildSheetCopy('scrapPool')} action={press(['trade'])}>
-            <ScrapBoard pool={crawler.scrapPool} />
+            {phone && !holdsScrap(crawler.scrapPool) ? (
+              <span className="su-marks__value">{buildDashCopy('nothingBanked')}</span>
+            ) : (
+              <ScrapBoard pool={crawler.scrapPool} />
+            )}
           </StripRow>
         }
         foot={
@@ -425,6 +448,7 @@ export function CrawlerDash({
             </>
           ) : undefined
         }
+        actions={phone && !editing && <PhoneActions lead={acts} techLevel={tl} />}
         aside={abilities.length > 0 ? aside : undefined}
       />
       {(tab === 'sheet' || whole) && (

@@ -1,0 +1,62 @@
+/*
+ * High contrast (Windows' forced colours): the browser takes every ground
+ * away, so what a ground says is said again in the system's own colours. What
+ * is chosen is Highlight, what is filled is CanvasText in an outline.
+ *
+ * Unlayered, and as heavy as an id (`:not(#\#)`, as print's rules are), so it
+ * stands over each piece's own rules, the app's included.
+ */
+@media (forced-colors: active) {
+  :is(.su-btn, .su-tab, .su-seg__option, .su-sheet-tab, .su-game-tab, .su-page-tab):not(#\#):is(
+    [aria-pressed='true'],
+    [aria-current]:not([aria-current='false']),
+    [data-active]
+  ),
+  .su-ledger__table tbody tr[data-picked]:not(#\#) {
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  /* And what is written on it: a tab's count, a row's name. */
+  :is(.su-tab, .su-sheet-tab, .su-game-tab, .su-page-tab):is(
+      [aria-current]:not([aria-current='false']),
+      [data-active]
+    )
+    *:not(#\#),
+  .su-ledger__table tbody tr[data-picked] *:not(#\#) {
+    color: HighlightText;
+  }
+
+  .su-header-menu-item[data-highlighted]:not([data-disabled], #\#) {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  /* Meters and pips: every place outlined, the filled ones solid. */
+  .su-strip__seg,
+  .su-phone-vitals__seg,
+  .su-sheet-bar__meter {
+    box-sizing: border-box;
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  :is(.su-strip__seg, .su-phone-vitals__seg):is([data-state='on'], [data-state='danger']):not(#\#),
+  .su-sheet-bar__meter:not(#\#)::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  /* A gauge's segments and a slot grid's cells carry their fill inline: the filled ones keep it. */
+  [data-pip='on'] {
+    forced-color-adjust: none;
+  }
+
+  /* − | + stand on a ground of their own, which is gone. */
+  .su-strip__stepper > button {
+    border: var(--bw-hairline) solid ButtonText;
+  }
+}

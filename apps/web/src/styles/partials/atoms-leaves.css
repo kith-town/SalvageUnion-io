@@ -50,6 +50,8 @@
 
 /* 16px on the input itself: iOS Safari zooms on a focused control under 16px. */
 .su-search-field__input {
+  /* The field around it wears the ring (foundation.css). */
+  --st-ring-edge: transparent;
   background-color: transparent;
   color: var(--color-ink);
   font-size: var(--text-lede);

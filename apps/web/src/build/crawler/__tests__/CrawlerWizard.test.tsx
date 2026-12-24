@@ -220,22 +220,22 @@ describe('CrawlerWizard — create mode', () => {
     const [first, second] = weapons
 
     await waitFor(() => {
-      expect(getStep(must(first).name, 'Increase').disabled).toBe(false)
+      expect(getStep(must(first).name, 'Increase').getAttribute('aria-disabled')).toBeNull()
     })
-    expect(getStep(must(second).name, 'Increase').disabled).toBe(false)
+    expect(getStep(must(second).name, 'Increase').getAttribute('aria-disabled')).toBeNull()
 
     // Mount one — the count hits the cap and every other row's + is off.
     await addOne(must(first).name)
     expect(screen.getByTestId('weapon-system-count').textContent).toContain('1/1')
-    expect(getStep(must(second).name, 'Increase').disabled).toBe(true)
+    expect(getStep(must(second).name, 'Increase').getAttribute('aria-disabled')).toBe('true')
     // The mounted row's − stays live so it can be swapped out.
-    expect(getStep(must(first).name, 'Decrease').disabled).toBe(false)
+    expect(getStep(must(first).name, 'Decrease').getAttribute('aria-disabled')).toBeNull()
 
     // Removing it frees the slot — the other weapon can be mounted again.
     await removeOne(must(first).name)
     expect(screen.getByTestId('weapon-system-count').textContent).toContain('0/1')
     await waitFor(() => {
-      expect(getStep(must(second).name, 'Increase').disabled).toBe(false)
+      expect(getStep(must(second).name, 'Increase').getAttribute('aria-disabled')).toBeNull()
     })
   })
 

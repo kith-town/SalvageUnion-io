@@ -4,16 +4,7 @@ import { Button, cn } from '../../components/index'
 import { AppLink } from '../../components/shared/AppLink'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { OwnSheetTab, SheetTab } from './sheetTab.model'
-import { sheetTabHref } from './sheetTab.model'
-
-const TAB_LABEL: Record<OwnSheetTab, string> = {
-  sheet: buildSheetCopy('sheetTab'),
-  cargo: buildSheetCopy('cargo'),
-  related: buildSheetCopy('relatedUnits'),
-  story: buildSheetCopy('storyTab'),
-  log: buildSheetCopy('logTab'),
-  party: buildSheetCopy('party')
-}
+import { sheetTabHref, TAB_LABEL } from './sheetTab.model'
 
 /** A tab changes the section under it, so the page stays where it is scrolled. */
 function TabLink(props: ComponentProps<typeof AppLink>) {

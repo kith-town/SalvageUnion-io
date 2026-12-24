@@ -9,6 +9,14 @@
  * is under them wherever the page stands, so they are always lifted over it; so
  * are a table's notices that stand on one. Notices at the window's foot are
  * under the footer too at the page's end, so there the strip itself stops short.
+ *
+ * In one column (under 60rem, where the window has the height) they stand on
+ * solid ground of their own instead, 3.5rem along the window's foot, so nothing is
+ * read or pressed under them: the kit's stop sign strip, and the same one drawn
+ * here for a sheet's Undo and Roll, over it where both are.
+ *
+ * In the document the strip comes before the page, so the keyboard reaches Stop
+ * and Roll first; `order` draws it after.
  */
 :root {
   --su-afloat-foot: 0px;
@@ -23,6 +31,7 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
 }
 
 .su-afloat {
+  order: 1;
   block-size: 0;
   inset-block-end: var(--su-afloat-foot);
   position: sticky;
@@ -84,6 +93,59 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
 
 :root:has([role='dialog'], [role='alertdialog']) .su-sheet-floats {
   display: none;
+}
+
+/* ── In one column: a strip of solid ground ── */
+
+@media screen and (width < 60rem) and (height >= 30rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit's stop sign draws its strip */
+  :root:has(st-stop-sign) {
+    --su-stop-room: 3.5rem;
+  }
+
+  :root:has(.su-sheet-floats) {
+    --su-floats-room: 3.5rem;
+  }
+
+  .su-afloat st-stop-sign {
+    --st-stop-strip-ground: var(--color-wk-bg);
+    --st-stop-strip-line: var(--color-ink);
+    /* The kit's own, which the page's reset takes off its host. */
+    border-block-start: var(--bw-hairline) solid var(--color-ink);
+    inset-block-end: var(--su-afloat-lift);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-inline: max(var(--space-16), env(safe-area-inset-left, 0px));
+  }
+
+  .su-sheet-floats {
+    align-items: center;
+    background-color: var(--color-wk-bg);
+    block-size: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+    border-block-start: var(--bw-hairline) solid var(--color-ink);
+    box-sizing: border-box;
+    inset-block-end: var(--su-afloat-lift);
+    inset-inline: 0;
+    justify-content: flex-end;
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-inline: max(var(--space-16), env(safe-area-inset-left, 0px))
+      max(var(--space-16), env(safe-area-inset-right, 0px));
+    z-index: 31; /* design-tokens-ignore(raw-z-index): over the kit's stop sign, inside the strip's own layer */
+  }
+
+  .su-afloat:has(st-stop-sign) .su-sheet-floats {
+    background: none;
+    border-color: transparent;
+    pointer-events: none;
+  }
+
+  .su-sheet-floats .su-sheet-float {
+    box-shadow: none;
+    pointer-events: auto;
+  }
+
+  .su-sheet-floats .su-sheet-float:last-child {
+    min-inline-size: 7.5rem;
+  }
 }
 
 /* ── The toasts (`partials/toaster.css`), over what stands in their corner ── */

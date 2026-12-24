@@ -15,6 +15,8 @@ import { attacks } from './sheetRoll.model'
 export type SheetRollHost = {
   /** Every action the sheet rolls. */
   actions: readonly PlayAction[]
+  /** How many Uses an action has left; null for one with none to count. */
+  usesLeft: (action: PlayAction) => number | null
   /** Open the steps for these: the one, or a choice between them. */
   start: (actions: readonly PlayAction[]) => void
   /** Roll a table that costs nothing (a bay's). */

@@ -22,6 +22,7 @@
 
 import type { EntityKind } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
+import type { ConfirmTone, Loss } from '../../components/containers/ConfirmDialog'
 import { libGamesCopy } from '../../messages/lib-games'
 import { copyName } from '../copyEntity'
 import type { ClearedAssignment } from '../links/clearedByMove'
@@ -33,11 +34,14 @@ export type RowActionKind = EntityKind
 export type ConfirmCopy = {
   /** The question, naming the build: "Delete Tenacity?". */
   title: string
+  /** What a deletion takes and leaves, its two lines (`ConfirmDialog`). */
+  loss?: Loss
   /** One paragraph each: what happens, then whether and how it can be undone. */
   body: readonly string[]
   confirmLabel: string
   pendingLabel: string
-  tone: 'danger' | 'default'
+  /** `danger` only for what cannot be undone; `caution` for what can be put back (`ConfirmDialog`). */
+  tone: ConfirmTone
   /**
    * The line shown when the action fails with no message the server chose for
    * the player (a refusal brings its own wording; anything else gets this).
@@ -47,9 +51,9 @@ export type ConfirmCopy = {
   done?: string
 }
 
-/** The line saying a deleted pilot's mech stays, when they fly one. */
-const mechKept = (mech: string | undefined): string[] =>
-  mech ? [libGamesCopy('mechIsKept', { mech })] : []
+/** What a deletion leaves: a pilot's mech, when they fly one. */
+const mechKept = (mech: string | undefined): { kept?: string } =>
+  mech ? { kept: libGamesCopy('mechIsKept', { mech }) } : {}
 
 /** A pilot or an NPC is a person; a mech or a crawler is a thing. */
 function them(kind: RowActionKind): string {
@@ -146,7 +150,7 @@ export const ROW_ACTION_COPY = {
       ],
       confirmLabel: libGamesCopy('unassign'),
       pendingLabel: libGamesCopy('unassigning'),
-      tone: 'danger',
+      tone: 'caution',
       failure: libGamesCopy('unassignFailed', { name })
     }
   },
@@ -179,11 +183,8 @@ export const ROW_ACTION_COPY = {
   deleteFromGame(name: string, mech?: string): ConfirmCopy {
     return {
       title: `Delete ${name}?`,
-      body: [
-        libGamesCopy('deleteFromGameBody', { name }),
-        ...mechKept(mech),
-        libGamesCopy('deleteFromGameInstead')
-      ],
+      loss: { gone: libGamesCopy('deleteFromGameBody', { name }), ...mechKept(mech) },
+      body: [libGamesCopy('deleteFromGameInstead')],
       confirmLabel: 'Delete',
       pendingLabel: 'Deleting…',
       tone: 'danger',
@@ -199,7 +200,8 @@ export const ROW_ACTION_COPY = {
   deleteBuild(name: string, mech?: string): ConfirmCopy {
     return {
       title: `Delete ${name}?`,
-      body: [libGamesCopy('deleteBuildBody', { name }), ...mechKept(mech)],
+      loss: { gone: libGamesCopy('deleteBuildBody', { name }), ...mechKept(mech) },
+      body: [],
       confirmLabel: 'Delete',
       pendingLabel: 'Deleting…',
       tone: 'danger',
@@ -214,8 +216,8 @@ export const ROW_ACTION_COPY = {
    * (one notice, r6 E3).
    */
   deleteMech(name: string): ConfirmCopy {
-    const { done: _done, ...build } = ROW_ACTION_COPY.deleteBuild(name)
-    return { ...build, body: [libGamesCopy('deleteMechBody', { name })] }
+    const { done: _done, loss: _loss, ...build } = ROW_ACTION_COPY.deleteBuild(name)
+    return { ...build, tone: 'caution', body: [libGamesCopy('deleteMechBody', { name })] }
   },
 
   /**
@@ -226,8 +228,8 @@ export const ROW_ACTION_COPY = {
   deleteNpc(name: string, encounters: readonly string[]): ConfirmCopy {
     return {
       title: `Delete ${name}?`,
+      loss: { gone: libGamesCopy('deleteNpcBody', { name }) },
       body: [
-        libGamesCopy('deleteNpcBody', { name }),
         ...(encounters.length === 0
           ? []
           : [
@@ -255,7 +257,11 @@ export const ROW_ACTION_COPY = {
         names.length === 1
           ? libGamesCopy('removeLeftoversOne', { names: listOf(names) })
           : libGamesCopy('removeLeftoversMany', { count: names.length }),
-      body: [libGamesCopy('removeLeftoversBody', { names: listOf(names) })],
+      loss: {
+        gone: libGamesCopy('removeLeftoversBody', { names: listOf(names) }),
+        kept: libGamesCopy('removeLeftoversKept')
+      },
+      body: [],
       confirmLabel: 'Remove',
       pendingLabel: 'Removing…',
       tone: 'danger',
@@ -267,7 +273,8 @@ export const ROW_ACTION_COPY = {
   scrap(name: string): ConfirmCopy {
     return {
       title: `Delete ${name}?`,
-      body: [libGamesCopy('scrapBody', { name })],
+      loss: { gone: libGamesCopy('scrapBody', { name }) },
+      body: [],
       confirmLabel: 'Delete',
       pendingLabel: 'Deleting…',
       tone: 'danger',
@@ -316,7 +323,7 @@ export const ROW_ACTION_COPY = {
             ? libGamesCopy('moveOut')
             : libGamesCopy('moveToYourBay', { bay: homeName(args.kind) }),
         pendingLabel: 'Moving…',
-        tone: 'danger',
+        tone: 'caution',
         failure
       }
     }
@@ -331,7 +338,7 @@ export const ROW_ACTION_COPY = {
       ],
       confirmLabel: 'Move',
       pendingLabel: 'Moving…',
-      tone: 'danger',
+      tone: 'caution',
       failure
     }
   },
@@ -345,7 +352,7 @@ export const ROW_ACTION_COPY = {
    * in loses whatever it was paired with that stays on your shelf. The callers
    * ask only when `assignmentsClearedByMove` is non-empty, and this names each
    * one: the pilot or mech it was paired with, the crawler whose crew it
-   * leaves — or, for a crawler, the crew that leaves it. `danger`, like
+   * leaves — or, for a crawler, the crew that leaves it. `caution`, like
    * `leaveGame`: it is the same loss, in the other direction.
    */
   enterGame(args: {
@@ -369,7 +376,7 @@ export const ROW_ACTION_COPY = {
       ],
       confirmLabel: 'Move',
       pendingLabel: 'Moving…',
-      tone: 'danger',
+      tone: 'caution',
       failure: libGamesCopy('moveFailed', { name: args.name })
     }
   }

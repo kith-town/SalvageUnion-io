@@ -6,6 +6,7 @@
  */
 
 import type { ReactNode } from 'react'
+import { Fragment } from 'react'
 import { Facts } from '../../components/app'
 import {
   Chips,
@@ -46,18 +47,7 @@ type SheetAbout = {
 /** Only the host's stamps: the unit's own chips are its body's. */
 const NO_CHIPS = { durations: [], facts: [], tags: [] }
 
-export function SheetWho({
-  stamp,
-  fromPattern,
-  game,
-  source,
-  out,
-  rank,
-  kindAction,
-  inRail,
-  host,
-  userMade
-}: SheetAbout) {
+export function SheetWho({ host, stamp, fromPattern, game, userMade, ...marks }: SheetAbout) {
   return (
     <>
       <Facts
@@ -91,23 +81,79 @@ export function SheetWho({
           }
         ]}
       />
-      <Chips
-        className="su-split-who__marks"
-        size="compact"
-        chips={NO_CHIPS}
-        marks={
-          <>
-            {(userMade || source === 'homebrew') && <HomebrewStamp size="full" />}
-            {source === 'starter' && <Stat label={buildSheetCopy('starterKit')} />}
-          </>
-        }
-        nodes={{
-          rank: inRail ? undefined : rank,
-          relation: inRail ? undefined : kindAction
-        }}
-        state={out && <Stat label={out.stamp} state="critical" wrap />}
-      />
+      <SheetMarks userMade={userMade} {...marks} />
     </>
+  )
+}
+
+/** Its marks alone: where it came from, its rank, out of play. Nothing to mark, nothing. */
+export function SheetMarks({
+  source,
+  out,
+  rank,
+  kindAction,
+  inRail,
+  userMade
+}: Omit<SheetAbout, 'host' | 'stamp' | 'fromPattern' | 'game'>) {
+  return (
+    <Chips
+      className="su-split-who__marks"
+      size="compact"
+      chips={NO_CHIPS}
+      marks={
+        <>
+          {(userMade || source === 'homebrew') && <HomebrewStamp size="full" />}
+          {source === 'starter' && <Stat label={buildSheetCopy('starterKit')} />}
+        </>
+      }
+      nodes={{
+        rank: inRail ? undefined : rank,
+        relation: inRail ? undefined : kindAction
+      }}
+      state={out && <Stat label={out.stamp} state="critical" wrap />}
+    />
+  )
+}
+
+/** Who it is in one line under its name, where the sheet is one column: "Engineer · The Long Haul". */
+export function SheetLine({
+  aka,
+  host,
+  stamp,
+  fromPattern,
+  game,
+  userMade
+}: Pick<SheetAbout, 'host' | 'stamp' | 'fromPattern' | 'game' | 'userMade'> & {
+  /** What else it goes by: a pilot's real name, a crawler's nickname. */
+  aka?: string | undefined
+}) {
+  const parts = [
+    aka && { key: 'aka', says: aka },
+    host && {
+      key: 'host',
+      says: host.href ? <InlineRef href={host.href}>{host.name}</InlineRef> : host.name
+    },
+    stamp && {
+      key: 'stamp',
+      says: <Mention entityRef={stamp.entityRef}>{stamp.name}</Mention>
+    },
+    fromPattern && { key: 'pattern', says: <PatternName pattern={fromPattern} /> },
+    game && {
+      key: 'game',
+      says: game.href ? <InlineRef href={game.href}>{game.name}</InlineRef> : game.name
+    },
+    userMade && { key: 'made-by', says: userMade.madeBy }
+  ].filter(part => typeof part === 'object')
+  if (parts.length === 0) return null
+  return (
+    <p className="su-sheet-line">
+      {parts.map(({ key, says }, at) => (
+        <Fragment key={key}>
+          {at > 0 && ' · '}
+          {says}
+        </Fragment>
+      ))}
+    </p>
   )
 }
 

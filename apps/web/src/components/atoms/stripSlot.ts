@@ -18,3 +18,10 @@ export const useStripSlot = (): HTMLElement | null => useContext(StripSlot)
  * unit's own body draws the strip). Null everywhere else.
  */
 export const StripWho = createContext<ReactNode>(null)
+
+/**
+ * On a sheet of one column (`usePhone`), what the strip draws: `counters`, its
+ * live numbers alone, in the row that stays under the tabs; `marks`, those and
+ * the rest of it as lines on the page. Null where the strip is drawn whole.
+ */
+export const StripPhone = createContext<'counters' | 'marks' | null>(null)

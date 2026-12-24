@@ -10,6 +10,7 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
+import { chooseCondition } from '../../../components/__tests__/chooseCondition'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { toast } from '../../../components/index'
@@ -91,15 +92,15 @@ describe('PartnerCard — a change waiting behind another', () => {
     systems: ['red-laser', 'escape-hatch'],
     systemConditions: { 'red-laser': 'damaged' as const }
   }
-  const status = (at: number) => {
+  const mark = async (at: number, as: 'Damaged' | 'Destroyed') => {
     const badge = screen.getAllByRole('button', { name: /intact|damaged/i })[at]
     if (!badge) throw new Error('no status')
-    fireEvent.click(badge)
+    await chooseCondition(badge, as)
   }
 
   test('is made on what that one left, and keeps the copies under their new keys', async () => {
     const { land, rex } = waiting(oneOff)
-    status(2)
+    await mark(2, 'Damaged')
     await land()
     expect(rex()?.systemConditions).toEqual({ 'red-laser': 'damaged', 'escape-hatch': 'damaged' })
   })
@@ -117,7 +118,7 @@ describe('PartnerCard — a change waiting behind another', () => {
 
   test('for a copy whose key is another’s by then changes nothing, and says so', async () => {
     const { land, update } = waiting(oneOff)
-    status(1)
+    await mark(1, 'Destroyed')
     await land()
     expect(update).not.toHaveBeenCalled()
     expect(toast.getToasts().length).toBeGreaterThan(0)

@@ -11,6 +11,7 @@ import type { RefAbility } from 'salvageunion-reference'
 import { extractVisibleActions } from 'salvageunion-reference'
 import { AdderBox, AdderField } from '../../components/app'
 import { Button, Content, Entity, HeaderMenu, Input } from '../../components/index'
+import { ProseSection } from '../../components/ProseSection'
 import { resolveAbilityApCost } from '../../lib/abilityCost'
 import { PILOT_SCRAP_SLOTS } from '../../lib/rules/downtimeEconomy'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -35,8 +36,6 @@ type PilotAbilityItemProps = {
   onSpend: (cost: number) => void
   onToggleUsed: (next: boolean) => void
   readOnly: boolean
-  /** Trained: its body reads its full rules, every action's text. Untaken, header-only (R48). */
-  full?: boolean
   /** Its way into the sheet's Roll, at the foot of its rules. */
   act?: ReactNode
 }
@@ -50,7 +49,7 @@ function AbilityRules({ ability, act }: { ability: RefAbility; act: ReactNode })
   const actions = (extractVisibleActions(ability) ?? []).filter(action => action.content?.length)
   if (actions.length === 0) return act ?? null
   return (
-    <>
+    <ProseSection own={ability.name}>
       {actions.map(action => (
         <div key={action.id} className="su-pilot-ability__rules">
           {action.name !== ability.name && <strong>{action.name}</strong>}
@@ -58,12 +57,12 @@ function AbilityRules({ ability, act }: { ability: RefAbility; act: ReactNode })
         </div>
       ))}
       {act}
-    </>
+    </ProseSection>
   )
 }
 
 /**
- * One ability: its CONTENTFUL Mini (N3), its head
+ * One taken ability: its CONTENTFUL Mini (N3), its head
  * and then its text, which Peeks the whole card, its "Used" stamp in its state
  * slot, and in Edit a "⋯" in its chip group with Spend AP and Mark used. AP cost resolves
  * from the ability's actions (resolveAbilityApCost): `null` means no FIXED
@@ -77,7 +76,6 @@ export function PilotAbilityItem({
   onSpend,
   onToggleUsed,
   readOnly,
-  full = false,
   act
 }: PilotAbilityItemProps) {
   return (
@@ -85,14 +83,11 @@ export function PilotAbilityItem({
       token={
         <Entity
           size="mini"
-          // An untaken ability's one line is its name and cost: its action
-          // type is its Peek's, so the name has the line and is never cut
-          // (r4 E8: two abilities of a tree differ in their last word).
-          context={full ? 'play' : 'browse'}
+          context="play"
           entity={ability}
           mode={{ kind: 'link' }}
           wholeName
-          {...(full ? { body: { children: <AbilityRules ability={ability} act={act} /> } } : {})}
+          body={{ children: <AbilityRules ability={ability} act={act} /> }}
         />
       }
       name={ability.name}

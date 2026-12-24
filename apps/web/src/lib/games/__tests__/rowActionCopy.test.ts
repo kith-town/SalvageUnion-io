@@ -152,13 +152,12 @@ describe('rowActionCopy', () => {
     const alone = ROW_ACTION_COPY.deleteNpc('Warlord Vex', [])
     expect(alone.title).toBe('Delete Warlord Vex?')
     expect(alone.tone).toBe('danger')
-    expect(alone.body).toEqual([
-      'This cannot be undone. Warlord Vex will be removed from your NPCs and encounters.'
-    ])
+    expect(alone.loss).toEqual({ gone: 'Warlord Vex, from your NPCs and encounters.' })
+    expect(alone.body).toEqual([])
     const one = ROW_ACTION_COPY.deleteNpc('Warlord Vex', ['The Relay'])
-    expect(one.body[1]).toBe('Warlord Vex is in The Relay, and will be removed from it.')
+    expect(one.body[0]).toBe('Warlord Vex is in The Relay, and will be removed from it.')
     const two = ROW_ACTION_COPY.deleteNpc('Warlord Vex', ['The Relay', 'The Gap', 'Ambush'])
-    expect(two.body[1]).toBe(
+    expect(two.body[0]).toBe(
       'Warlord Vex is in The Relay, The Gap and Ambush, and will be removed from them.'
     )
     for (const copy of [alone, one, two]) {
@@ -166,13 +165,19 @@ describe('rowActionCopy', () => {
     }
   })
 
-  test('only the constructive verbs are not danger-toned', () => {
+  test('danger is for what cannot be undone, caution for what can be put back', () => {
     expect(ROW_ACTION_COPY.copyOnShelf('Vex Arlo').tone).toBe('default')
     for (const copy of [
-      ROW_ACTION_COPY.unassign('Vex Arlo', 'pilot', true),
       ROW_ACTION_COPY.deleteFromGame('Vex Arlo'),
       ROW_ACTION_COPY.deleteBuild('Vex Arlo'),
-      ROW_ACTION_COPY.scrap('#430 Tenacity'),
+      ROW_ACTION_COPY.scrap('#430 Tenacity')
+    ]) {
+      expect(copy.tone).toBe('danger')
+      expect(copy.loss?.gone).toBeTruthy()
+    }
+    for (const copy of [
+      ROW_ACTION_COPY.unassign('Vex Arlo', 'pilot', true),
+      ROW_ACTION_COPY.deleteMech('Iron Mongrel'),
       // It clears assignments: the same loss `leaveGame` names.
       ROW_ACTION_COPY.enterGame({
         name: 'Vex Arlo',
@@ -181,7 +186,8 @@ describe('rowActionCopy', () => {
         cleared: [{ type: 'mech-to-pilot', other: { kind: 'mech', name: 'Thresher' } }]
       })
     ]) {
-      expect(copy.tone).toBe('danger')
+      expect(copy.tone).toBe('caution')
+      expect(copy.loss).toBeUndefined()
     }
   })
 })

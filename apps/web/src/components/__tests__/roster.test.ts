@@ -32,7 +32,9 @@ const ROSTER = {
     'useSlabLook', // §5.7 Slab: its look, read
     'SlabSection', // §6.4 Section
     'RollTableInstrument', // §5.8 RollTable
+    'ActLine', // R16 a line that opens its rules, beside its one act
     'StatusBadge', // §5.9 Condition
+    'ConditionMenu', // §5.9 Condition, as a control
     'SlotGrid', // §5.10 SlotGrid
     'ActivationCost', // §6.1 the cost's pointed box, the one standout
     'ChipButton', // §6.1 Badge: a chip that is its own control (R16)
@@ -242,6 +244,7 @@ const ROSTER = {
     'dieForTable',
     'rollD20',
     'rollForTable',
+    'StripPhone',
     'useDisclosure',
     'useMediaQuery'
   ]

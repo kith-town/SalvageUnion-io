@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import type { HeaderMenuItem } from '../../components/index'
 import { Button, HeaderMenu, tokens } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import { usePhone } from './usePhone'
 
 const ACTIONS = {
   alignItems: 'center',
@@ -22,9 +23,13 @@ export function SheetActs({
   onShare: (() => void) | undefined
   onMenuOpen: () => void
 }) {
+  // Beside a name in one column there is room for the ⋯ alone, so Share is its first line.
+  const phone = usePhone()
+  const share =
+    phone && onShare ? [[{ id: 'share', label: buildSheetCopy('share'), onSelect: onShare }]] : []
   return (
     <div style={ACTIONS}>
-      {onShare && (
+      {onShare && !phone && (
         <Button
           aria-label={buildSheetCopy('shareThis', { kind })}
           onClick={onShare}
@@ -39,7 +44,7 @@ export function SheetActs({
         className="su-page-action"
         trigger={null}
         label={buildSheetCopy('moreActions')}
-        sections={menu}
+        sections={[...share, ...menu]}
         onOpenChange={open => {
           if (open) onMenuOpen()
         }}

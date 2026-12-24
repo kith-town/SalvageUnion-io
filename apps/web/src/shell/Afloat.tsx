@@ -1,7 +1,8 @@
 /**
  * What floats over a page of the app: the Stop Sign at its lower left, Undo and
- * Roll at its lower right. They hang from a strip of no height between the page
- * and its foot (`AfloatStrip`, in the root), which keeps to the window's foot
+ * Roll at its lower right. They hang from a strip of no height drawn between the page
+ * and its foot (`AfloatStrip`, in the root, before the page in the document so the
+ * keyboard reaches them early), which keeps to the window's foot
  * while the page scrolls and comes to rest over the footer, never on it
  * (`styles/afloat.css`).
  */

@@ -205,14 +205,14 @@ describe('useMechSheetActions', () => {
     expect(writes[1]?.fields).toEqual({ modules: [], itemChoices: {} })
   })
 
-  test('a condition cycles from intact, and uses never go below zero', async () => {
+  test('a condition is set, and uses never go below zero', async () => {
     const { result, writes } = actionsFor(MULE)
     await act(async () => {
-      await result.current.cycleItemCondition('system', 'salvaging-drill')
+      await result.current.setItemCondition('system', 'salvaging-drill', 'damaged')
     })
     expect(writes[0]?.fields).toEqual({ systemConditions: { 'salvaging-drill': 'damaged' } })
     await act(async () => {
-      await result.current.cycleItemCondition('module', 'survey-scanner')
+      await result.current.setItemCondition('module', 'survey-scanner', 'damaged')
     })
     expect(writes[1]?.fields).toEqual({ moduleConditions: { 'survey-scanner': 'damaged' } })
     await act(async () => {
@@ -333,7 +333,7 @@ describe('useMechSheetActions', () => {
     let back: (() => void) | null = null
     act(() => {
       void result.current.setItemUses('salvaging-drill', 1)
-      void result.current.cycleItemCondition('module', 'survey-scanner')
+      void result.current.setItemCondition('module', 'survey-scanner', 'damaged')
       swapLoadout(
         result.current.patchMech,
         was => {
@@ -364,7 +364,7 @@ describe('useMechSheetActions', () => {
   test('the Undo of a Destroyed mark leaves a copy that is another by now', async () => {
     const start = { ...MULE, moduleConditions: { 'survey-scanner#2': 'damaged' as const } }
     const { result, now, put, let: go } = slowActionsFor(start)
-    act(() => void result.current.cycleItemCondition('module', 'survey-scanner#2'))
+    act(() => void result.current.setItemCondition('module', 'survey-scanner#2', 'destroyed'))
     await go()
     expect(now().moduleConditions).toEqual({ 'survey-scanner#2': 'destroyed' })
     // Another screen takes the first off: the Destroyed one is the first now.

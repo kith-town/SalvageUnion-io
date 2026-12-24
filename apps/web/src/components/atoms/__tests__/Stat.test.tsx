@@ -20,7 +20,7 @@ describe('Stat', () => {
 })
 
 describe('Stat stepper at its ceiling (r5 C6)', () => {
-  test('the press that reaches the ceiling hands the focus to −', () => {
+  test('the press that reaches the ceiling keeps the focus, and pressing on does nothing', () => {
     function Count() {
       const [value, setValue] = useState(1)
       return (
@@ -39,9 +39,9 @@ describe('Stat stepper at its ceiling (r5 C6)', () => {
     const plus = screen.getByRole('button', { name: 'Increase Salvaging Tools' })
     plus.focus()
     fireEvent.click(plus)
-    expect(plus).toHaveProperty('disabled', true)
-    expect(document.activeElement).toBe(
-      screen.getByRole('button', { name: 'Decrease Salvaging Tools' })
-    )
+    expect(plus.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(plus)
+    fireEvent.click(plus)
+    expect(screen.getByText('2')).toBeTruthy()
   })
 })

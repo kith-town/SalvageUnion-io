@@ -9,30 +9,22 @@
  * rather than inlined there: it is the one statement of where a crew's builds
  * go, and must not drift from what `games.destroy` actually does.
  *
- * ## It says where everything lands, not just that this cannot be undone
+ * ## Two lines: what goes for good, and what stays
  *
- * A generic "this is permanent" would be both frightening and wrong. Deleting a
- * Game destroys the *table* and nothing anybody built: pilots and mechs fall
- * back to their owners' shelves, and the crawler plus anything unassigned comes
- * to the shelves of whoever is doing the deleting. The dialog names those
- * outcomes with the actual counts in front of the reader, because "4 pilots"
- * and "2 mechs" is what makes the sentence checkable against the row they just
- * clicked.
- *
- * What genuinely does not survive is named too — the invite link, the
- * Opposition on the field, the crew's wiring, and the Campaign's notes,
- * session plans and session log. Softening that would be the
- * failure mode of a confirm dialog: it exists to be read once, correctly. The
- * field's units are copies made for a fight and end with the Game
+ * Deleting a Game destroys the *table* and nothing anybody built: pilots and
+ * mechs fall back to their owners' Builder, and the crawler plus anything
+ * unassigned comes to whoever is doing the deleting. What does not survive is
+ * the crew list, the invite link, and the Campaign's notes, session plans and
+ * log. The field's units are copies made for a fight and end with the Game
  * (`roster.disband`); the NPCs and encounters they were drawn from stay with
- * their maker, and the dialog says that too (MD3-03).
+ * their maker (MD3-03).
  *
  * ## A template's untouched units can go with it (MD2-02)
  *
  * A Game made from a template arrives with units nobody built. Where any is
  * still as it came (unassigned, unchanged), the dialog asks "Also delete the
- * 13 units it came with?". It arrives unticked, the safe side (MD4-11), and
- * says that left unticked they move to the Mediator's Builder (MD4-10).
+ * 13 units it came with?". It arrives unticked, the safe side (MD4-11):
+ * left so they come to the Mediator's Builder, as the Kept line says (MD4-10).
  * One somebody was handed or changed is theirs: it is never among those
  * counted, and goes to a Builder as before.
  *
@@ -46,11 +38,9 @@
  */
 
 import { PRODUCT } from 'game-domain/product'
-import type { CSSProperties } from 'react'
 import { useState } from 'react'
 import { ConfirmDialog } from '../../components/app'
-import { Checkbox, Stack, Text, toast } from '../../components/index'
-import { space } from '../../design/tokens'
+import { Checkbox, toast } from '../../components/index'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { handedBack } from '../../lib/games/assignmentNotices'
 import { playGamesCopy } from '../../messages/play-games'
@@ -63,9 +53,6 @@ type DeletableGame = {
   _id: string
   name: string
   crawlerName: string | null
-  pilotCount: number
-  mechCount: number
-  memberCount: number
   /** A template Game's units: how many it came with are here, and how many nobody has touched. */
   templateUnits?: { came: number; untouched: number } | undefined
 }
@@ -83,28 +70,6 @@ type Props = {
    */
   onDeleted?: () => void
 }
-
-const SURVIVOR_LIST = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space[4],
-  listStyleType: 'disc',
-  paddingLeft: space[20]
-} satisfies CSSProperties
-
-/** "4 pilots", "1 pilot", or null when there are none to mention. */
-function countPhrase(n: number, singular: string): string | null {
-  if (n === 0) return null
-  return `${n} ${n === 1 ? singular : `${singular}s`}`
-}
-
-/** "for both of you", "for all 4 of you"; alone, nobody else is counted (MD2-19). */
-const endsFor = (members: number) =>
-  members <= 1
-    ? playGamesCopy('thisEndsYourTable')
-    : playGamesCopy('thisEndsTheTableFor', {
-        who: members === 2 ? 'both of you' : `all ${members} of you`
-      })
 
 const unitCount = (n: number) => `${n} ${n === 1 ? 'unit' : 'units'}`
 
@@ -152,13 +117,6 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
     onDeleted?.()
   }
 
-  // The builds that survive, phrased as the reader will check them against the
-  // row: only the kinds actually present are mentioned.
-  const surviving = [
-    countPhrase(game?.pilotCount ?? 0, 'pilot'),
-    countPhrase(game?.mechCount ?? 0, 'mech')
-  ].filter((part): part is string => part !== null)
-
   return (
     <ConfirmDialog
       open={game !== null}
@@ -177,67 +135,30 @@ export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
       // stays open with the reason on it; closing silently would look like the
       // game had been deleted.
       describeError={err => failureMessage(err, playGamesCopy('gameDeleteFailed'))}
+      loss={{
+        gone: playGamesCopy('whatACampaignTakes'),
+        kept: also
+          ? playGamesCopy('theRestGoesHome', { build: PRODUCT.build })
+          : game?.crawlerName
+            ? playGamesCopy('whatACampaignLeaves', {
+                yours: game.crawlerName,
+                build: PRODUCT.build
+              })
+            : playGamesCopy('whatACampaignLeavesNoCrawler', { build: PRODUCT.build })
+      }}
       body={
-        <>
-          <Text>{endsFor(game?.memberCount ?? 0)}</Text>
-
-          {also ? (
-            // The counts above would promise back what the tick deletes.
-            <Text variant="hint">{playGamesCopy('theRestGoesHome', { build: PRODUCT.build })}</Text>
-          ) : (
-            <Stack gap={8}>
-              <Text variant="hint">{playGamesCopy('nothingAnybodyBuiltIsDestroyed')}</Text>
-              <ul style={SURVIVOR_LIST}>
-                {surviving.length > 0 && (
-                  <li>
-                    <Text variant="hint">
-                      {playGamesCopy('goBackToWhoeverOwnsThem', {
-                        who: surviving.join(' and '),
-                        bay: PRODUCT.build
-                      })}
-                    </Text>
-                  </li>
-                )}
-                <li>
-                  <Text variant="hint">
-                    {game?.crawlerName === null || game?.crawlerName === undefined
-                      ? playGamesCopy('anythingUnassignedComesToYou', { build: PRODUCT.build })
-                      : playGamesCopy('andAnythingUnassignedComeTo', {
-                          crawlerName: game.crawlerName,
-                          build: PRODUCT.build
-                        })}
-                  </Text>
-                </li>
-              </ul>
-            </Stack>
-          )}
-
-          <Text variant="hint">{playGamesCopy('theCrewItsInviteLink')}</Text>
-          {/* The Game's own writing is wiped with its room: said as plainly as the first line. */}
-          <Text>{playGamesCopy('notesPlansAndLogGo')}</Text>
-          {/* What stays (MD3-03): a fielded unit is a copy, and goes; its design does not. */}
-          <Text variant="hint">{playGamesCopy('whatWasPreparedStays')}</Text>
-
-          {untouched > 0 && (
-            <>
-              {/* The words name the tick and toggle it (`Checkbox words`, R16). */}
-              <Checkbox
-                checked={also}
-                onChange={event => setChosen(event.target.checked)}
-                words={
-                  untouched === came
-                    ? playGamesCopy('alsoDeleteTemplateUnits', { count: unitCount(untouched) })
-                    : playGamesCopy('alsoDeleteUntouchedUnits', { count: unitCount(untouched) })
-                }
-              />
-              {!also && (
-                <Text variant="hint">
-                  {playGamesCopy('leftUntickedTheyMove', { build: PRODUCT.build })}
-                </Text>
-              )}
-            </>
-          )}
-        </>
+        untouched > 0 && (
+          // The words name the tick and toggle it (`Checkbox words`, R16).
+          <Checkbox
+            checked={also}
+            onChange={event => setChosen(event.target.checked)}
+            words={
+              untouched === came
+                ? playGamesCopy('alsoDeleteTemplateUnits', { count: unitCount(untouched) })
+                : playGamesCopy('alsoDeleteUntouchedUnits', { count: unitCount(untouched) })
+            }
+          />
+        )
       }
     />
   )

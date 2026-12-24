@@ -13,9 +13,10 @@
  */
 
 import { beforeAll, describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
+import { chooseCondition } from '../../../components/__tests__/chooseCondition'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
@@ -98,8 +99,7 @@ const fakePilotWithConditions: Pilot = {
 // ---------------------------------------------------------------------------
 
 describe('MechSheet — system status badge (#240)', () => {
-  // Item condition now cycles via the card status badge:
-  // aria label is `<subject> status: <Label>. Activate to mark <Next>`.
+  // The condition is a menu on the item's card, named `<subject> status: <Label>`.
   test('clicking a system status badge calls store.update with systemConditions patch', async () => {
     const updateSpy = mock(async () => fakeMech)
     const mech: Mech = { ...fakeMech, modules: [] } // one badge only
@@ -108,9 +108,7 @@ describe('MechSheet — system status badge (#240)', () => {
     )
 
     const badge = screen.getByRole('button', { name: /status: intact/i })
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Damaged')
 
     expect(updateSpy).toHaveBeenCalledWith(
       'mech',
@@ -165,9 +163,7 @@ describe('MechSheet — module status badge (#240)', () => {
     )
 
     const badge = screen.getByRole('button', { name: /status: intact/i })
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Damaged')
 
     expect(updateSpy).toHaveBeenCalledWith(
       'mech',
@@ -185,16 +181,13 @@ describe('MechSheet — module status badge (#240)', () => {
 // ---------------------------------------------------------------------------
 
 describe('PilotSheet — equipment condition toggle (#240)', () => {
-  // Equipment condition now cycles via the card status badge:
-  // aria label is `<subject> status: <Label>. Activate to mark <Next>`.
+  // The condition is a menu on the item's card, named `<subject> status: <Label>`.
   test('clicking an equipment status badge calls store.update with equipmentConditions patch', async () => {
     const updateSpy = mock(async () => fakePilot)
     render(<PilotSheet pilot={fakePilot} store={makePilotStubStore(fakePilot, updateSpy)} />)
 
     const toggle = screen.getByRole('button', { name: /status: intact/i })
-    await act(async () => {
-      fireEvent.click(toggle)
-    })
+    await chooseCondition(toggle, 'Damaged')
 
     expect(updateSpy).toHaveBeenCalledWith(
       'pilot',
@@ -258,9 +251,7 @@ describe('MechSheet — condition merge reads live store, not stale prop (#240 r
         name: /status: intact/i
       })[0]
     )
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Damaged')
 
     // The patch must include BOTH the prior store condition and the new one —
     // proving the merge base came from store.get, not the empty prop map.

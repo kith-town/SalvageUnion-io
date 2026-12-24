@@ -18,22 +18,15 @@ export const playGamesCopy = messages({
   delete: 'Delete {value}?',
   deleteGame: 'Delete Campaign',
   deleting: 'Deleting…',
-  thisEndsTheTableFor: 'This ends the table for {who}. It cannot be undone.',
-  thisEndsYourTable: 'This ends the table. It cannot be undone.',
-  nothingAnybodyBuiltIsDestroyed: 'Nothing anybody built is destroyed:',
-  anythingUnassignedComesToYou: 'Anything unassigned comes to you, in your {build}.',
-  andAnythingUnassignedComeTo:
-    '{crawlerName} and anything unassigned come to you, in your {build}.',
-  theCrewItsInviteLink:
-    'The crew, its invite link and the assignments between everyone’s builds go with the Campaign.',
-  notesPlansAndLogGo:
-    'Your Campaign notes, session plans and the session log are deleted for good.',
-  whatWasPreparedStays: 'The NPCs and encounters prepared for it stay with whoever made them.',
+  whatACampaignTakes: 'the crew list, invite link, your notes, session plans and the log.',
+  whatACampaignLeaves:
+    'everyone’s Pilots and Mechs go back to their owners’ {build}. {yours} and anything unassigned come to yours. NPCs and encounters stay with whoever made them.',
+  whatACampaignLeavesNoCrawler:
+    'everyone’s Pilots and Mechs go back to their owners’ {build}. Anything unassigned comes to yours. NPCs and encounters stay with whoever made them.',
   theRestGoesHome:
-    'Anything somebody built, was handed or changed is kept: it goes back to whoever holds it, in their {build}.',
+    'anything somebody built, was handed or changed goes back to their {build}. NPCs and encounters stay with whoever made them.',
   alsoDeleteTemplateUnits: 'Also delete the {count} it came with?',
   alsoDeleteUntouchedUnits: 'Also delete the {count} it came with that nobody has changed?',
-  leftUntickedTheyMove: 'Left unticked, they move to your {build}.',
   gameDeletedMoved: '{game} is deleted. {count} moved to your {build}.',
   you: 'You',
   nameYou: '{name} (you)',
@@ -274,7 +267,6 @@ export const playGamesCopy = messages({
   copyInviteLink: 'Copy link',
   shareInviteLink: 'Share invite link',
   gameDeleteFailed: 'That Campaign could not be deleted. Try again.',
-  goBackToWhoeverOwnsThem: '{who} go back to whoever owns them, in their {bay}.',
   howInvitesWork:
     'A Campaign is joined from the invite link its Mediator sends you. Open the link and sign in to join; there is no code to type.',
   inviteLinkDoesNotWork: 'That invite link has expired.',
