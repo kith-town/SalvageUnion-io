@@ -222,10 +222,11 @@ jobs:
         include:
           - part: rest-1
             shard: 1/2
-            # The one build with everything a deploy's has, for the two checks below.
-            whole-build: true
           - part: rest-2
             shard: 2/2
+            # The one build with everything a deploy's has, for the two checks below: on
+            # the part with the shortest specs, since it takes a minute longer.
+            whole-build: true
           - part: corpus-walk
             only: corpus-walk
           - part: long-walks
