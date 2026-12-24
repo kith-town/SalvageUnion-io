@@ -1,7 +1,7 @@
 {
   // The repo's compiler options, and the type-check of `tools/` and every
-  // `packages/*` (Node + Bun). `bun run typecheck` is one `tsc -b` over this
-  // project and the three apps it references; each app extends these options
+  // `packages/*` (Node + Bun). `bun run typecheck` is one `bun check -b` over this
+  // project and the three apps, listed in tsconfig.check.json; each app extends these options
   // and adds its own runtime: the DOM and JSX (`apps/web`) or the workerd
   // globals (the two Workers, one project each). An app checks the package sources it imports under its own runtime.
   // The JRVS.works baseline (jrvs-works-ci: strict, noUncheckedIndexedAccess,

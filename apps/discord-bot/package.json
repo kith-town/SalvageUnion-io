@@ -9,7 +9,7 @@
     "deploy-commands:global": "DEPLOY_GLOBAL=true bun run src/deploy-commands.ts",
     "gen:command-list": "bun run src/gen-command-list.ts",
     "gen:sample-replies": "bun run src/gen-sample-replies.ts",
-    "typecheck": "tsc -b",
+    "typecheck": "bun check --no-script",
     "test": "bun test --parallel=4 --no-isolate",
     "build": "cf build --mode production",
     "deploy": "cf deploy --prebuilt",
