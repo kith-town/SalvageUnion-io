@@ -1,6 +1,6 @@
 /**
  * EncounterTables — an encounter's "Tables to hand" (ADR-059): the roll tables
- * it pins in Play, found with "Pin a table…", each opening to read and try
+ * it pins, found with "Pin a table…", each opening to read and try
  * (`PlayRollTable`), Unpin beside it.
  */
 

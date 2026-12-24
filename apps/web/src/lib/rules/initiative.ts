@@ -1,14 +1,14 @@
 /**
- * Group Initiative (Core Book p.235–236), as Mediate tracks it (r6 B4): play
+ * Group Initiative (Core Book p.235–236), as a Game's room tracks it (r6 B4): play
  * alternates between the groups of an action scene, one of each taking a turn
  * at a time; someone who has acted waits for the next round; when everyone
  * has, a new round starts and the Group Initiative Table says who acts first.
  *
  * A tracker, never a turn system (ARCHITECTURE.md#combat): nothing here
  * refuses a turn or ends a round. A pilot's mark fills when their turn ends
- * (`scenes.endTurn`) or the turn is given to someone else; Mediate marks an
- * NPC whose action is rolled and passes a side all acted (r7 C3,
- * `play/mediator/initiative.model.ts`), each with Undo. New round is the
+ * (`scenes.endTurn`) or the turn is given to someone else; an NPC's
+ * fills when its action is rolled, and a side all acted is passed (r7 C3), each
+ * with Undo. New round is the
  * Mediator's.
  *
  * `INITIATIVE_MODE` is the one switch: `rounds` (the sides, the round and who
@@ -16,8 +16,6 @@
  */
 
 import { z } from 'salvageunion-reference/zod'
-
-export const INITIATIVE_MODE: 'rounds' | 'acted' = 'rounds'
 
 /** The Pilots' side: the player group is always one group (p.236). */
 export const PILOTS_SIDE = 'pilots'

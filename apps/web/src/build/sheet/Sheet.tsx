@@ -19,7 +19,7 @@ import type { UnitsStore } from '../../replica/units'
  */
 
 import type { SheetKind } from 'game-domain/entityKinds'
-import { cockpitPath, sheetPath } from 'game-domain/entityKinds'
+import { sheetPath } from 'game-domain/entityKinds'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { EntityRef } from 'game-domain/schemas/entity'
 import type { Mech } from 'game-domain/schemas/mech'
@@ -40,7 +40,6 @@ import { useOpenedOnce } from '../../lib/useOpenedOnce'
 import { loadoutTurn, writeInTurn } from '../../lib/writeInTurn'
 import { buildExportCopy } from '../../messages/build-export'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { askToBoard } from '../../play/boardIntent.model'
 import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
@@ -405,28 +404,6 @@ export function Sheet({
       )
     ]
   ]
-  // The sheet's Play mode (ADR-066): a pilot's own Play, in its Game or solo;
-  // a mech's goes through the pilot assigned to it, when this session holds
-  // that pilot (Play runs a pilot, the mech optional). Signed out there is no
-  // Play.
-  const playPilot =
-    resolved.kind === 'pilot'
-      ? resolved.entity
-      : resolved.kind === 'mech' && composition.pilot && holds('pilot', composition.pilot.id)
-        ? composition.pilot
-        : null
-  const play =
-    playPilot && status !== 'signedOut'
-      ? {
-          name: unitDisplayName(playPilot),
-          gameId: playPilot.gameId ?? null,
-          onPlay: () => {
-            // From a Mech's sheet, Play opens boarded in it (r6 A10).
-            if (resolved.kind === 'mech') askToBoard(playPilot.id, resolved.entity.id)
-            go(cockpitPath(playPilot.id))
-          }
-        }
-      : undefined
   // Gated on the PROP, not the resolved `readOnly`: Print, Export and the Change
   // Log are reads, and a disconnected player has more reason to want a local
   // export, not less. Only Share goes — switching the public sheet on or off is
@@ -463,19 +440,14 @@ export function Sheet({
     runWrite(() => (inTurn ? writeInTurn(loadoutTurn(id), write) : write()))
   }
 
-  // The band: the type stamps' provenance, and Edit and the door into Play. Edit
+  // The band: the type stamps' provenance, and Edit. Edit
   // only where the viewer may write: a read-only sheet (`readOnlyProp`: the
   // Starter Set's, a crewmate's, a public one) has nothing to switch to — a
-  // disabled Edit was a control that could only say no. Play wherever there is
-  // a pilot of yours to play.
+  // disabled Edit was a control that could only say no.
   const editable = sheetMode !== null && !readOnlyProp && !writesBlocked
-  const modeToggle =
-    editable || (play && !readOnlyProp) ? (
-      <SheetModeToggle mode={editable ? sheetMode : null} play={readOnlyProp ? undefined : play} />
-    ) : null
+  const modeToggle = editable ? <SheetModeToggle mode={sheetMode} /> : null
   const band: SheetBand = {
     game,
-    // The Play tab is the door; no line under it repeats it (r6 C4).
     actions:
       modeToggle === null && bandActions === undefined ? undefined : (
         <>

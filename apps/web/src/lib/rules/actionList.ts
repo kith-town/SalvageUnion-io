@@ -134,8 +134,7 @@ function onlyDescribes(action: RefMetaAction): boolean {
 /**
  * The boarded mech's activatable actions, flat — every action of the chassis,
  * each installed System, and each installed Module surfaces as its own
- * `PlayAction`. Filtering is a UI concern (Play's Actions list,
- * `playActions.model.ts`), kept out of this pure builder.
+ * `PlayAction`. Filtering is a UI concern, kept out of this pure builder.
  */
 export function buildMechActions(mech: Mech): PlayAction[] {
   const out: PlayAction[] = []

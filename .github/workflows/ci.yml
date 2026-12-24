@@ -196,7 +196,7 @@ jobs:
   # it, served by this PR's own Worker under `astro preview`, its rooms and
   # shared database local to the runner: a PR gate makes no production calls.
   #
-  # The build carries the test sign-in seam (`test-auth`), so Play's signed-in
+  # The build carries the test sign-in seam (`test-auth`), so the signed-in
   # flows gate merges (#1632). That ships nothing: deploy.yml builds its
   # own from the merged commit (tools/workers-builds.ts, ADR-033 §4), never
   # this build, and the seam's server half is only this
@@ -279,8 +279,7 @@ jobs:
       # job's time; nightly, every gate. `corpus-walk.e2e.ts` is the layout gates
       # over the signed-out reference corpus.
       # The build carries the seam, so the signed-in tests in these specs run
-      # signed in (`play-*`, `design-walk.e2e.ts`, the Play lines of
-      # `sibling-heights.e2e.ts`, `nesting-depth.e2e.ts`'s wizards and sheet), and
+      # signed in (`play-join.e2e.ts`, `design-walk.e2e.ts`, `nesting-depth.e2e.ts`'s wizards and sheet), and
       # E2E_EXPECT_AUTH_SEAM makes a lost seam fail the run rather than
       # skip them (`e2e/fixtures.ts`).
       - name: Run the PR-tier e2e specs

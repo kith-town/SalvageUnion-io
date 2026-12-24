@@ -1,8 +1,7 @@
 /**
  * An edit to a unit in a Game whose socket is open goes to that room as an
  * `ops` batch, and the room's `declined` is the refusal; a unit whose room is
- * not open goes nowhere and fails as offline. A Downtime step is taken by
- * the call whose step op the room's `ack` names as applied.
+ * not open goes nowhere and fails as offline.
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
@@ -11,7 +10,6 @@ import { pilotFixture } from '../../components/__tests__/fixtures'
 import { PING } from '../../rooms/presence'
 
 const { openRoom, RoomDeclined } = await import('../roomSocket')
-const { sendStep } = await import('../outbox')
 const { gameScope } = await import('../replica')
 const { resetSync, setSyncStatus, WritesBlockedOffline } = await import('../sync')
 const { useUnits } = await import('../units')
@@ -187,16 +185,5 @@ describe('fed by the rooms', () => {
     ).rejects.toBeInstanceOf(WritesBlockedOffline)
     expect(socket.sent).toEqual([])
     expect(useUnits.getState().get('pilot', 'sp')?.name).toBe('Before')
-  })
-
-  test('a Downtime step is this call’s only when the room says it applied the step op', async () => {
-    const step = { id: 'step-1', unitId: 'gp', baseSeq: null, at: 1, ...TXN, patch: {} }
-    const first = sendStep('g1', step)
-    await answer({ type: 'ack', fresh: ['step-1'] })
-    expect(await first).toBe(true)
-
-    const again = sendStep('g1', step)
-    await answer({ type: 'ack', fresh: [] })
-    expect(await again).toBe(false)
   })
 })

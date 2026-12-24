@@ -122,8 +122,6 @@ const FRAMES: Record<string, string> = {
   'apps/web/src/components/atoms/ChapterBand.tsx': 'a page band (ink when it prints paper)',
   'apps/web/src/components/containers/SplitFrame.tsx':
     "a page's colored header and side half (ink when it prints paper)",
-  'apps/web/src/play/PlayBar.tsx':
-    "the Play bar, the Cockpit's page band (the Cantina's, which prints paper)",
   'apps/web/src/components/entity/parts/Head.tsx': "an entity form's head band (the ink banner)",
   'apps/web/src/components/entity/forms/Mini.tsx': "a Mini's pill",
   'apps/web/src/build/wizard/WizShell.tsx': "a wizard's ink action pill",

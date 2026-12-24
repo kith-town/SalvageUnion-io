@@ -10,12 +10,11 @@ const GROUP_CAPS = capsLabel({ size: 'caption', weight: 'bold', tracking: 'snug'
 
 /**
  * One chapter of the Contents: the manual's chapter opened by a band
- * in its colour, then its name, then its rows, each a plain link. The SRD home page's index draws these, and the
- * Mediator's Reference draws the same chapters inside Play (`SrdExplorer`),
- * and the Union bar's phone drawer its index (`NavDrawer`).
+ * in its colour, then its name, then its rows, each a plain link. The SRD home page's index draws these, and
+ * the Union bar's phone drawer its index (`NavDrawer`).
  *
  * Every row is a real link to its page. A row with `onOpen` opens in place
- * instead on a plain click (a host that must not leave its screen, Play),
+ * instead on a plain click (a host that must not leave its screen),
  * while a middle- or modified click still follows the link.
  *
  * Compacts are 36px for a fine pointer and 44px under `(pointer: coarse)` or on a

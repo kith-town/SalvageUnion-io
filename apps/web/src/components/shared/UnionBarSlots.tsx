@@ -47,8 +47,6 @@ type UnionBarSlotsProps = {
   drawerSearch?: ReactNode
   /** Controls at the top of the mobile drawer, handed `close` to dismiss it. */
   drawerExtra?: (close: () => void) => ReactNode
-  /** The route draws no bar (`hidesUnionBar`): no slot is filled. */
-  barHidden?: boolean
 }
 
 /** The slot elements in the document, found once the app has mounted. */
@@ -76,8 +74,7 @@ export function UnionBarSlots({
   actions,
   mobileActions,
   drawerSearch,
-  drawerExtra,
-  barHidden = false
+  drawerExtra
 }: UnionBarSlotsProps) {
   // No router in a component test: the bar's links then stay plain anchors.
   const router = useRouter({ warn: false })
@@ -118,7 +115,6 @@ export function UnionBarSlots({
     </>
   )
 
-  if (barHidden) return null
   const fill: Record<UnionSlot, ReactNode> = { search, actions, mobile }
   return (
     <>

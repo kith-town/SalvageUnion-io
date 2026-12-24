@@ -20,8 +20,8 @@ kept in IndexedDB, read through hooks. Accounts, Games, invites and crew are
 the Worker's Games calls (`useGamesQuery`, `src/replica/roomCalls.ts`;
 **loading is `undefined`**).
 
-One **sync status**, `useSync()` (`syncContext.ts`): `signedOut` (read-only,
-no Play), `syncing`, `live`, `offline`, plus `outdated`. Writes go
+One **sync status**, `useSync()` (`syncContext.ts`): `signedOut`
+(read-only), `syncing`, `live`, `offline`, plus `outdated`. Writes go
 `live` (own sheets queue offline); offer edits on `canWrite`, not
 `navigator.onLine` or an auth flag.
 

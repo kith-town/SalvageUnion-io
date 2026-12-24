@@ -139,8 +139,6 @@ export const buildSheetCopy = messages({
   thePoolIsScrapShort:
     'The pool is {shortfall} scrap short, so it cannot pay. If your crew has more, press Adjust Scrap and add it. Otherwise trade Scrap between Tech Levels at the Trading Bay, or roll Deterioration.',
   chooseABayAndMark: 'Choose a Bay and mark it Damaged using its status badge on the sheet.',
-  upkeepInPlay:
-    'A Downtime is running: pay its Upkeep in Play, where it is paid once for the whole crew.',
   done: 'Done',
   chosen: 'Chosen',
   cancel: 'Cancel',

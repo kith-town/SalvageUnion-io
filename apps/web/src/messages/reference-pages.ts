@@ -90,7 +90,7 @@ export const pagesCopy = messages({
   salvageUnionBotPrivacyPolicy: 'SalvageUnion.io bot: Privacy Policy',
   lastUpdated: 'Last updated: {lastUpdated}',
   shortVersionRollingAndLooking:
-    'Short version: rolling and looking things up store nothing about you; we count how often each command is used, and in how many servers. If you sign in to SalvageUnion.io with Discord, the Bot can show your account, Campaigns and sheets, and post Play’s rolls to a channel you bind. We store only what those features need, and you can export or delete it from Your account.',
+    'Short version: rolling and looking things up store nothing about you; we count how often each command is used, and in how many servers. If you sign in to SalvageUnion.io with Discord, the Bot can show your account, Campaigns and sheets, and post a Campaign’s news to a channel you bind. We store only what those features need, and you can export or delete it from Your account.',
   whatWeCollect: 'What we collect',
   rollsAndLookups: 'Rolls and lookups',
   suRoll: '/su roll',
@@ -109,7 +109,7 @@ export const pagesCopy = messages({
   boundChannels: 'Bound channels',
   suBind: '/su bind',
   suUnbind: '/su unbind',
-  rollsFromPlay: 'Rolls from Play:',
+  campaignNews: 'Campaign news:',
   errorDiagnostics: 'Error diagnostics',
   toKeepTheBotReliable:
     'To keep the Bot and SalvageUnion.io reliable, unexpected errors are logged by our hosting provider (Cloudflare). These logs can include technical details about the error and the interaction that triggered it. They are used only to diagnose and fix bugs and are retained per that provider’s standard retention.',
@@ -167,7 +167,7 @@ export const pagesCopy = messages({
   theSalvageunionIoBotBrings:
     'The SalvageUnion.io bot brings this reference to your table’s Discord server: roll on every Salvage Union table and look up any game entity — chassis, Systems, Modules, equipment, keywords, and more — without leaving the conversation. Results link back to the full entry on this site.',
   itAsksForNoServer:
-    'In a server it asks to see channels and send messages, so it can post your table’s rolls to the channel you bind. Add it to a server, or to your own apps to use it in any server or DM. Free and with no configuration; rolling and lookups need no account.',
+    'In a server it asks to see channels and send messages, so it can post your Campaign’s news and its Stop Sign to the channel you bind. Add it to a server, or to your own apps to use it in any server or DM. Free and with no configuration; rolling and lookups need no account.',
   commands: 'Commands',
   withYourAccount: 'With your account',
   signIn: 'Sign in',
@@ -175,7 +175,7 @@ export const pagesCopy = messages({
   theBotServesTheSame:
     'The bot serves the same dataset as this site, including expansion content. It updates automatically when the reference does.',
   itNeverReadsMessagesIts:
-    'It never reads your messages. It answers slash commands, and where a Mediator binds a channel to a Campaign it posts there: the table’s rolls, its news and its Stop Sign.',
+    'It never reads your messages. It answers slash commands, and where a Mediator binds a channel to a Campaign it posts there: its news and its Stop Sign.',
   runningACampaign: 'Running a campaign?',
   randsum: 'RANDSUM',
   theCoreMechanic: 'The Core Mechanic',
@@ -286,8 +286,8 @@ export const pagesCopy = messages({
     '): the channel’s ID and name, the Campaign it posts for (or none, for solo play), who bound it and when.',
   deletesItRunByWhoever:
     'deletes it, run by the Campaign’s Mediator (for solo play, whoever bound it) or anyone with Manage Channels in that channel.',
-  aRollMadeOnSalvageunion:
-    'a roll made on SalvageUnion.io is posted to the bound channel as a card naming the roller. Its buttons carry the roller’s Discord ID so that only they can use them.',
+  whatHappensInACampaign:
+    'what happens in a Campaign, such as damage, repairs, and who joined or left, is posted to its bound channel, naming who did it.',
   theBotDoes: 'The Bot does',
   readMessageContentExcept:
     'read message content, except the one message you choose with “Look up in Salvage Union”, which it reads to answer you and never stores. It never stores your messages.',
@@ -305,7 +305,7 @@ export const pagesCopy = messages({
   theBotProvidesDiceRolling:
     'The Bot provides dice-rolling and reference lookups for the Salvage Union tabletop roleplaying game via Discord slash commands (',
   withASalvageunionIoAccount:
-    '). With a SalvageUnion.io account signed in with Discord, it also shows your account, Campaigns and sheets, and posts Play’s rolls to a channel you bind. It is provided free of charge, “as is,” without warranty of any kind. We may change, suspend, or discontinue the Bot at any time.',
+    '). With a SalvageUnion.io account signed in with Discord, it also shows your account, Campaigns and sheets, and posts a Campaign’s news to a channel you bind. It is provided free of charge, “as is,” without warranty of any kind. We may change, suspend, or discontinue the Bot at any time.',
   salvageUnionIsCopyrightedBy: 'Salvage Union is copyrighted by',
   theBotIsAnUnofficial:
     '. The Bot is an unofficial, community reference tool and is not affiliated with or endorsed by Leyline Press. Campaign data is drawn from the community reference at',

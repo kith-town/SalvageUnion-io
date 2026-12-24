@@ -154,8 +154,8 @@ describe('rows carry ownership as a state, never a blank', () => {
       members: ALL,
       localIds: new Set(['bonesaw'])
     })
-    // `LaunchPlay` lists only rows with a local copy, so without this a
-    // Starter Set table could never open Play.
+    // A row opens its sheet by its local copy, so without this a Starter Set
+    // table's could not.
     expect(row?.localId).toBe('bonesaw')
   })
 

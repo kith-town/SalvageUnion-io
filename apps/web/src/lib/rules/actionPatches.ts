@@ -1,8 +1,8 @@
 /**
- * actionPatches — the thin, PURE driver over the rules engine that Play and
- * the pilot sheet share (docs/architecture/play.md §14). Nothing here touches React or the store: every function takes the
+ * actionPatches — the thin, PURE driver over the rules engine that the
+ * sheets share. Nothing here touches React or the store: every function takes the
  * live numbers (+ an injectable `Roll`) and returns the `Partial<Mech>` /
- * `Partial<Pilot>` write-through patch the caller (`useActionsDeck`, `PlayReactorRow`)
+ * `Partial<Pilot>` write-through patch the caller
  * hands to `storeState.update(...)`. This keeps the button/action handlers trivially testable
  * (assert the patch) and keeps the ADR-006 pure-math boundary intact — the math
  * lives in `lib/rules/*`, this only assembles patches and readouts.
@@ -33,7 +33,6 @@ import {
   canActivateAction,
   canPush,
   clampHeat,
-  describeOverloadOutcome,
   describePushOutcome,
   overloadTableName,
   overloadTableOf,
@@ -42,14 +41,13 @@ import {
   resolveGauge,
   resolvePoolStart
 } from 'salvageunion-reference/rules'
-import { libRulesCopy } from '../../messages/lib-rules'
 import type { PlayAction, PlayActionCurrency } from './actionList'
 import { itemWorks } from './actionList'
 import type { MechItemEconomy } from './mechItems'
 import { actionEconomy } from './mechItems'
 
 // ---------------------------------------------------------------------------
-// Reactor — Push / Heat Check / Vent / Shutdown (play.md §14.1)
+// Reactor — Push / Heat Check / Vent / Shutdown (play.md §8)
 // ---------------------------------------------------------------------------
 
 /**
@@ -103,8 +101,7 @@ export function pushPatch(args: {
 /**
  * A Push on `mech` as it stands (the caller reads it fresh from the store): the
  * patch, what it came to and whether it melted down, or null where +2 Heat
- * would pass the Heat Cap (Core Book p.234). The resolve's Push
- * (`useActionsDeck`) and `PlayReactorRow`'s both run it. Under a Scene's
+ * would pass the Heat Cap (Core Book p.234). Under a Scene's
  * conditions the Push's Heat is scaled (`heatScale`: 4 in a Radiation Storm,
  * 1 Freezing; `pushHeatAt`). The pilot's abilities raise the maxima the
  * mech starts from (Beefcake, `mechMaxima`).
@@ -193,10 +190,10 @@ export function heatCheckOncePatch(args: {
 }
 
 /**
- * Emergency Vent: dump Heat to 0 and become Vulnerable (play.md §14.1 — Vent and
- * Shutdown are distinct controls on `PlayReactorRow`: Vent sets Heat→0 + Vulnerable,
+ * Emergency Vent: dump Heat to 0 and become Vulnerable (Vent and
+ * Shutdown are distinct controls: Vent sets Heat→0 + Vulnerable,
  * Shutdown toggles its condition). NB the tabletop rule folds a full shutdown into
- * venting; Play keeps them separate — hit Shutdown too for
+ * venting; these keep them separate — hit Shutdown too for
  * the strict-SRD sequence.
  */
 export function ventPatch(conditions: readonly string[]): Partial<Mech> {
@@ -212,21 +209,6 @@ export function shutdownTogglePatch(conditions: readonly string[]): Partial<Mech
   return {
     conditions: withCondition(withCondition(conditions, 'Shutdown', shut), 'Vulnerable', shut)
   }
-}
-
-/**
- * One-line readout for a resolved Heat Check. The outcome sentence ladder is
- * `describeOverloadOutcome` in the rules package (shared with the Push readout,
- * which prefixes the same tail with its `+2 Heat → N.` head) — only the head is
- * Play's own.
- */
-export function describeHeatCheck(
-  effect: HeatCheckEffect,
-  table: OverloadTable = 'reactor'
-): string {
-  const r = effect.result
-  const head = libRulesCopy('heatCheckVsHeat', { roll: r.heatCheckRoll, heat: r.heatAtCheck })
-  return `${head} — ${describeOverloadOutcome(r, table)}`
 }
 
 // ---------------------------------------------------------------------------
@@ -262,7 +244,7 @@ export function actionReachable(
 }
 
 // ---------------------------------------------------------------------------
-// Resolve flow — cost choice, variable Hot, Apply outcome (play.md §14.2)
+// Resolve flow — cost choice, variable Hot, Apply outcome (play.md §8)
 // ---------------------------------------------------------------------------
 
 /**
@@ -327,7 +309,7 @@ export function activationHeatGate(args: {
 /**
  * Classify a rolled outcome for the Apply step (ADR-007). A Cascade Failure is
  * the destructive band — its severe consequence must NEVER be auto-written; the
- * resolve hands it to the player in its Mini's Callout (`PlayResolveSteps`), who
+ * resolve hands it to the player in a Callout, who
  * takes the damage on the unit's gauge. Every other band is non-destructive and
  * auto-commits.
  */
@@ -358,9 +340,9 @@ export function pilotActivationPatch(args: { apCost: number; currentAP: number }
 
 /**
  * The write-through patch for one activation — spend EP, add Hot Heat (clamped
- * to cap), tick the Uses counter down. Applied by `useActionsDeck`; the Uses
+ * to cap), tick the Uses counter down. The Uses
  * map is the `itemUses` shape the sheet's hand edit (`setItemUses` in
- * `mechSheetActions.model.ts`) writes, so Play and the sheet can't drift.
+ * `mechSheetActions.model.ts`) writes, so the two can't drift.
  */
 export function activationPatch(args: {
   /** The item's key in the Uses map (`copyKeys`). */

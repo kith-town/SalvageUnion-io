@@ -1,5 +1,5 @@
 /**
- * "Last time at the table" on a Game's page (play.md §16), pure: the newest
+ * "Last time at the table" on a Game's page (play.md §3), pure: the newest
  * stretch of play in the table's events (`rooms/game/events.ts`), so play
  * leaves a record outside Play.
  *

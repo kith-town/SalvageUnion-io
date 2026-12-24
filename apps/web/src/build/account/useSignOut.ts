@@ -36,7 +36,7 @@ export function useSignOut({
   accountGone?: boolean
   back?: string
 } = {}): () => Promise<boolean> {
-  // Probed, as `LaunchPlay` does: a component test may have no router.
+  // Probed: a component test may have no router.
   const router = useRouter({ warn: false })
   return useCallback(async () => {
     let ended = accountGone

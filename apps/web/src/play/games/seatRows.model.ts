@@ -1,6 +1,6 @@
 /**
  * A Game's seats, which its page's Pilots rows carry
- * (docs/architecture/play.md §16), from `useGameListing`
+ * (docs/architecture/play.md §3), from `useGameListing`
  * and `games.members`. Pure, so the order and the open seats are testable.
  */
 
@@ -11,7 +11,6 @@ import { playGamesCopy } from '../../messages/play-games'
 import type { GameListing } from '../../replica/gameListing'
 import type { ReadAnswer } from '../../replica/useTable'
 import type { CrewVitals } from '../../rooms/vitals'
-import { pilotMechs } from './crewMechs.model'
 
 type Listing = GameListing
 type Members = ReadAnswer<'games.members'>
@@ -26,10 +25,10 @@ export type SeatRow = {
   unit: string
   /**
    * The seat's pilot, as its Compact reads it: the callsign and the sheet the Compact
-   * opens, and the mech assigned to them with its sheet (null on foot). Null
+   * opens, and the mech assigned to them with its link id (null for none). Null
    * for a member with no pilot.
    */
-  pilot: { name: string; href: string; mech: string | null; mechHref: string | null } | null
+  pilot: { name: string; href: string; mech: string | null; mechId: string | null } | null
   /** The pilot's `current/max` HP, from `crew.vitals`; null while it loads or with no pilot. */
   hp: string | null
 }
@@ -55,41 +54,35 @@ const text = (body: unknown, key: string): string | null => {
 const linkId = (row: { appId: string | null; body: unknown }): string | null =>
   row.appId ?? text(row.body, 'id')
 
+/** What says which Mech is whose: a Game's Pilots, Mechs and the links between them. */
+export type CrewLinks = Pick<Listing, 'pilots' | 'mechs' | 'softLinks'>
+
 /**
- * Each Pilot's listed Mech by its link id, null for none (`pilotMechs`, r8
- * C5): aboard, the one it boarded (`crew.vitals`); on foot, its assigned one
- * while it is still theirs.
+ * Each Pilot's listed Mech by its link id, null for none (r8 C5, LG8-09), the
+ * one rule the Game page's Crew and the Campaigns card read: the one assigned
+ * to it (`mech-to-pilot`), as their sheets say, while both are held alike. So a
+ * pregen's spare taken by another player leaves its old Pilot's line. A seat
+ * left aboard a Mech when Play went away says nothing here.
  */
-export function pilotMechIds(listing: Listing, vitals?: Vitals): Map<string, string | null> {
+export function pilotMechIds({ pilots, mechs, softLinks }: CrewLinks): Map<string, string | null> {
   const linked = new Map<string, string>()
-  for (const link of listing.softLinks) {
+  for (const link of softLinks) {
     if (link.type === 'mech-to-pilot') linked.set(link.to.id, link.from.id)
   }
-  const aboard = new Map<string, string>()
-  for (const p of vitals?.pilots ?? []) {
-    if (p.boarded && p.mechId !== null) aboard.set(p._id, p.mechId)
-  }
   const holder = new Map<string, string | null>()
-  for (const m of listing.mechs) {
+  for (const m of mechs) {
     const id = linkId(m)
     if (id !== null) holder.set(id, m.ownerId)
   }
-  return pilotMechs(
-    listing.pilots.flatMap(p => {
-      const id = linkId(p)
-      if (id === null) return []
-      const boarded = aboard.get(p._id)
-      return [
-        {
-          id,
-          ownerId: p.ownerId,
-          boarded: boarded !== undefined,
-          mechId: boarded ?? linked.get(id) ?? null
-        }
-      ]
-    }),
-    id => holder.get(id)
-  )
+  const out = new Map<string, string | null>()
+  for (const p of pilots) {
+    const id = linkId(p)
+    if (id === null) continue
+    const mechId = linked.get(id) ?? null
+    const owner = mechId === null ? undefined : holder.get(mechId)
+    out.set(id, owner === undefined || owner === p.ownerId ? mechId : null)
+  }
+  return out
 }
 
 /**
@@ -103,7 +96,7 @@ export function seatRows(
   vitals?: Vitals
 ): { rows: SeatRow[]; claimed: number; total: number } {
   const hp = hpById(vitals)
-  const mechOfPilot = pilotMechIds(listing, vitals)
+  const mechOfPilot = pilotMechIds(listing)
   const mechName = new Map<string, string>()
   for (const m of listing.mechs) {
     const id = linkId(m)
@@ -119,7 +112,7 @@ export function seatRows(
       // The sheet route resolves an app id, a pre-gen's body id or a row id alike.
       href: sheetPath('pilot', id ?? pilot._id),
       mech,
-      mechHref: mech === null || mechId === undefined ? null : sheetPath('mech', mechId)
+      mechId: mech === null ? null : (mechId ?? null)
     }
   }
   const unitOf = (pilot: Listing['pilots'][number]): string => {

@@ -29,8 +29,7 @@ import {
   REFUSALS_BEFORE_ASKING,
   RoomDeclined,
   roomOf,
-  roomReady,
-  sitAt
+  roomReady
 } from '../roomSocket'
 import { WritesBlockedOffline } from '../sync'
 import { resetStores } from './resetStores'
@@ -421,25 +420,6 @@ describe('openRoom', () => {
     }
   })
 
-  test('a first word that is long in coming is waited for: the whole table may be on its way', () => {
-    jest.useFakeTimers()
-    const stand = sitAt('g1')
-    const close = openRoom('/__rooms/games/g1/socket', G1, 'g1')
-    try {
-      const socket = FakeSocket.all[0] as FakeSocket
-      socket.opens()
-      expect(socket.sent).toHaveLength(1)
-      jest.advanceTimersByTime(FIRST_WORD_MS - 1)
-      expect(roomOf('g1')).not.toBeNull()
-      jest.advanceTimersByTime(1)
-      expect(roomOf('g1')).toBeNull()
-    } finally {
-      close()
-      stand()
-      jest.useRealTimers()
-    }
-  })
-
   test('an act the room is slow over keeps its line, while the line answers', async () => {
     jest.useFakeTimers()
     const close = openRoom('/__rooms/account/socket', 'account')
@@ -549,33 +529,29 @@ describe('openRoom', () => {
     }
   })
 
-  test('a quiet line is asked whether it is there while its table is on screen, and any word is an answer', () => {
+  test('a quiet Campaign line is asked whether it is there, and any word is an answer; the account’s is not asked', () => {
     jest.useFakeTimers()
+    const closeAccount = openRoom('/__rooms/account/socket', 'account')
     const close = openRoom('/__rooms/games/g1/socket', G1, 'g1')
-    const socket = FakeSocket.all[0] as FakeSocket
-    socket.opens()
-    socket.says({ type: 'presence', here: [] })
-    let stand = () => {}
+    const [account, socket] = FakeSocket.all as [FakeSocket, FakeSocket]
     try {
-      jest.advanceTimersByTime(IDLE_MS * 2)
-      expect(socket.sent).toEqual([])
-      stand = sitAt('g1')
-      const { id } = socket.sent[0] as { id: string }
-      socket.says({ type: 'answered', id, value: null })
-      socket.sent = []
+      for (const each of [account, socket]) {
+        each.opens()
+        each.says({ type: 'presence', here: [] })
+      }
       jest.advanceTimersByTime(IDLE_MS)
+      expect(account.sent).toEqual([])
       expect(socket.sent).toEqual([PING])
       // A room from before it answered these says it cannot read one: a word all the same.
       socket.says({ type: 'declined', opIds: [], reason: '' })
       jest.advanceTimersByTime(ANSWER_MS)
-      expect(FakeSocket.all).toHaveLength(1)
-      // Back on the tab: asked at once.
-      socket.sent = []
-      window.dispatchEvent(new Event('online'))
-      expect(socket.sent).toHaveLength(1)
+      expect(FakeSocket.all).toHaveLength(2)
+      // Asked again and silent, it is dead: another is opened, which brings what was missed.
+      jest.advanceTimersByTime(IDLE_MS + DOUBTED_MS)
+      expect(roomOf('g1')).toBeNull()
     } finally {
       close()
-      stand()
+      closeAccount()
       jest.useRealTimers()
     }
   })

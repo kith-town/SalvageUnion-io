@@ -34,9 +34,7 @@
  *   that command runs (it is never started here: a signed-out boot has no
  *   backend). A `:key` target is a seeded page, from `.dev-backend/seed.json`:
  *   every key the seed makes (`SEED_KEYS`, `gates/lib/seedAccount.ts`:
- *   `:pilot`, `:mech`, `:crawler`, `:npc`, `:game`, `:invite`, `:playPlayer`,
- *   `:playSolo`, `:playMediator`), and `:play` and `:mediate` for the Play
- *   player's and Mediator's screens.
+ *   `:pilot`, `:mech`, `:crawler`, `:npc`, `:game`, `:invite`).
  * - PNGs go to the gitignored `.shots/` (or `--out`); each path is printed for
  *   the agent to Read.
  * - The browser is `launchBrowser`'s (`packages/gates/lib/chromium.ts`): the
@@ -102,21 +100,15 @@ const DEV: Server = {
 const USAGE =
   'usage: bun run shot </route|app:/route|:seeded> [--width phone|column|page] [--out <dir>] [--signed-in] [--dark]'
 
-/** Short names for two seeded Play screens. */
-const ALIASES: Readonly<Record<string, SeedKey>> = {
-  play: 'playPlayer',
-  mediate: 'playMediator'
-}
-
 /** The seed key a `:name` target names, or undefined when it names none. */
 function seedKeyOf(target: string): SeedKey | undefined {
   if (!target.startsWith(':')) return undefined
   const name = target.slice(1)
-  return ALIASES[name] ?? SEED_KEYS.find(key => key === name)
+  return SEED_KEYS.find(key => key === name)
 }
 
 /** Every `:name` target, for the usage line. */
-const SEEDED = [...SEED_KEYS, ...Object.keys(ALIASES)].map(key => `:${key}`)
+const SEEDED = SEED_KEYS.map(key => `:${key}`)
 
 const isWidth = (value: string): value is Width => Object.hasOwn(WIDTHS, value)
 

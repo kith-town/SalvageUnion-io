@@ -1,21 +1,18 @@
 /**
  * The Training Bay's side half, the same on every tab and over them on a
- * phone: the pilot changed last, with their door back into play, the ways to
+ * phone: the pilot changed last, with their sheet, the ways to
  * make something new, and Backups.
  */
 
-import { cockpitPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
 import { Button, InlineRef } from '../../components/index'
 import { buildShelvesCopy } from '../../messages/build-shelves'
-import { PlayDoor } from './ShelfLedger'
 
 export function BaySide({
   pilot,
   game,
-  plays,
   newMech,
   canWrite,
   backups,
@@ -25,8 +22,6 @@ export function BaySide({
   pilot: Pilot | undefined
   /** The Campaign they are in. */
   game: string | undefined
-  /** There is a way into Play. */
-  plays: boolean
   newMech: ReactNode
   canWrite: boolean
   backups: ReactNode
@@ -36,19 +31,21 @@ export function BaySide({
   const name = pilot && pilotLabel(pilot)
   return (
     <div className="su-side-boxes">
-      {pilot && name && plays && (
+      {pilot && name && (
         <section className="su-side-box" aria-label={buildShelvesCopy('pickUp')}>
           <p className="su-side-box__over">{buildShelvesCopy('pickUp')}</p>
           <p className="su-side-box__name">
             <InlineRef href={`/pilots/${pilot.id}`}>{name}</InlineRef>
           </p>
           {game && <p className="su-side-box__line">{game}</p>}
-          <PlayDoor
-            href={cockpitPath(pilot.id)}
-            name={name}
-            gameId={pilot.gameId ?? null}
+          <Button
+            href={`/pilots/${pilot.id}`}
+            variant="default"
             size="full"
-          />
+            aria-label={buildShelvesCopy('sheetOf', { name })}
+          >
+            {buildShelvesCopy('sheet')}
+          </Button>
         </section>
       )}
       {canWrite && (

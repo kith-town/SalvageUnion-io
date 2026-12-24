@@ -215,9 +215,9 @@ describe('a navigation gets the shell', () => {
   }
 })
 
-/** A Play screen and the link-preview surface draw no Union bar, from the first paint. */
+/** The link-preview surface draws no Union bar, from the first paint. */
 describe('a route that draws no Union bar', () => {
-  for (const path of ['/pilots/abc/play', '/campaigns/g1/mediate', '/og/pilot/abc']) {
+  for (const path of ['/og/pilot/abc']) {
     it(`gets a shell marked to hide it for ${path}`, async () => {
       const res = await worker.fetch(
         navigateTo(`https://salvageunion.io${appPath(path)}`),
@@ -271,16 +271,16 @@ describe('the shell’s Union bar is marked for the route', () => {
     expect(await served('/')).toEqual({ mode: 'build', current: ['Build'], hidden: false })
   })
 
-  it('marks, and hides, a Cockpit’s', async () => {
+  it('marks the retired Play addresses for the page they open', async () => {
     expect(await served('/campaigns/g1/mediate')).toEqual({
       mode: 'play',
       current: ['Campaigns'],
-      hidden: true
+      hidden: false
     })
     expect(await served('/pilots/p1/play')).toEqual({
       mode: 'build',
       current: ['Build'],
-      hidden: true
+      hidden: false
     })
   })
 })

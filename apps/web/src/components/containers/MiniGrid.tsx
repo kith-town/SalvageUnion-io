@@ -14,8 +14,6 @@
  *   and it reads down each column in order.
  * - **Edit** (`edit`) makes it a sheet's item list (`.su-sheet-items`), each
  *   line's controls in its Mini's chip group.
- * - **Play** (`play`) marks it one of Play's lists (`data-play-list`, play.md
- *   §12): its Minis' chips stay Mini on Play's phone.
  *
  * Each child is one `li`; it may hold what belongs on the Mini's line under
  * it (an action's roll table), never a second Mini.
@@ -31,28 +29,17 @@ type MiniGridProps = {
   children: ReactNode
   /** A live sheet's Edit list: each line carries its controls. */
   edit?: boolean
-  /** One of Play's lists (`data-play-list`). */
-  play?: boolean
   /** The list's id, for a control that points at it (`aria-controls`). */
   id?: string
   className?: string
   style?: CSSProperties
 }
 
-export function MiniGrid({
-  label,
-  children,
-  edit = false,
-  play = false,
-  id,
-  className,
-  style
-}: MiniGridProps) {
+export function MiniGrid({ label, children, edit = false, id, className, style }: MiniGridProps) {
   return (
     <ul
       id={id}
       aria-label={label}
-      data-play-list={play ? '' : undefined}
       className={cn('su-mini-grid', edit && 'su-sheet-items', className)}
       style={style}
     >

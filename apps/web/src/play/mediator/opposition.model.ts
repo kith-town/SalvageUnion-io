@@ -1,12 +1,12 @@
 /**
- * The Opposition's view-model (docs/architecture/play.md §15):
+ * The Opposition's view-model (docs/architecture/games.md §4):
  * what an NPC row reads as, and how a reference entity becomes an instance. The rules it reads — what an NPC tracks, when it is down, the
  * Morale roll — live in `src/lib/rules/opposition.ts`.
  *
  * Pure apart from the reference lookups.
  */
 
-import { instanceName, numberFirst } from 'game-domain/games/encounters'
+import { instanceName } from 'game-domain/games/encounters'
 import type { EncounterNpc } from 'game-domain/schemas/encounterNpc'
 import { ENCOUNTER_REF_SCHEMAS } from 'game-domain/schemas/encounterNpc'
 import type { Npc, NpcTemplateKind } from 'game-domain/schemas/npc'
@@ -97,12 +97,6 @@ function readSalvageRoll(value: unknown): number | null {
   const roll = (value as { roll?: unknown } | null)?.roll
   return typeof roll === 'number' && Number.isInteger(roll) && roll >= 1 && roll <= 20 ? roll : null
 }
-
-/** What keeps a wreck's dice with it: a Mech Salvage roll, or a Meld's Nanite Salvage dice. */
-export const wreckRollPatch = (rolled: number | readonly number[]) =>
-  typeof rolled === 'number'
-    ? { salvageRoll: { roll: rolled, rolledAt: new Date().toISOString() } }
-    : { naniteRolls: rolled }
 
 /** Read a `mediator.npcs` row without trusting its body's shape. */
 export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
@@ -232,46 +226,6 @@ function readGroup(value: unknown): TrayNpc['group'] {
   return typeof id === 'string' && typeof name === 'string' && name !== '' ? { id, name } : null
 }
 
-/** One entry in the tray's list: an NPC alone, or a group with its members. */
-export type TrayEntry =
-  | { kind: 'alone'; npc: TrayNpc }
-  | { kind: 'group'; id: string; name: string; members: TrayNpc[] }
-
-/**
- * The tray as its list draws it: each group where its first member stands,
- * holding its members in tray order; everyone else alone.
- */
-export function trayEntries(npcs: readonly TrayNpc[]): TrayEntry[] {
-  const entries: TrayEntry[] = []
-  const groups = new Map<string, Extract<TrayEntry, { kind: 'group' }>>()
-  for (const npc of npcs) {
-    if (npc.group === null) {
-      entries.push({ kind: 'alone', npc })
-      continue
-    }
-    const known = groups.get(npc.group.id)
-    if (known) {
-      known.members.push(npc)
-      continue
-    }
-    const entry = { kind: 'group' as const, ...npc.group, members: [npc] }
-    groups.set(npc.group.id, entry)
-    entries.push(entry)
-  }
-  return entries
-}
-
-/** A group's last roll: the newest of its members', as a group roll writes each one's. */
-export function groupRoll(members: readonly TrayNpc[]): MoraleRoll | null {
-  return members.reduce<MoraleRoll | null>(
-    (newest, m) =>
-      m.lastRoll !== null && (newest === null || m.lastRoll.rolledAt > newest.rolledAt)
-        ? m.lastRoll
-        : newest,
-    null
-  )
-}
-
 /** A saved mech pattern the Mediator may field: theirs, or shared with the Game. */
 export type SavedPattern = {
   id: string
@@ -282,18 +236,6 @@ export type SavedPattern = {
   modules: readonly string[]
   /** "You", or the crewmate who shared it. */
   madeBy: string
-}
-
-/** Read a `mediator.patterns` row without trusting its body's shape. */
-export function readSavedPattern(row: {
-  appId: string
-  body: unknown
-  madeBy: string
-}): SavedPattern | null {
-  const body = (row.body ?? {}) as Record<string, unknown>
-  const loadout = readUserPattern(body)
-  if (loadout === null || typeof body.chassisRef !== 'string') return null
-  return { id: row.appId, chassisRef: body.chassisRef, madeBy: row.madeBy, ...loadout }
 }
 
 const strings = (value: unknown): string[] | null =>
@@ -420,20 +362,4 @@ export function newBuiltTrayNpc(
     createdAt: now,
     updatedAt: now
   }
-}
-
-/**
- * The unit on the field a new one numbers (r4 D5): with "Raider 2" added, the
- * one still called "Raider" is to read "Raider 1". Null when there is none.
- */
-export function firstToNumber<T extends { id: string; name: string }>(
-  tray: readonly T[],
-  added: string
-): { npc: T; name: string } | null {
-  const numbered = numberFirst(tray, added)
-  for (const [i, npc] of tray.entries()) {
-    const name = numbered[i]?.name
-    if (name !== undefined && name !== npc.name) return { npc, name }
-  }
-  return null
 }

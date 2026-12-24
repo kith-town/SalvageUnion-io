@@ -122,7 +122,7 @@ export function namedNow(stored: Stored, actorId: string | null, now: NamesNow):
   return text === stored.text ? stored : { ...stored, text }
 }
 
-/** How a Mediator's screen signs the rolls it logs (`PlayMediatorCockpit`'s `rollerName`). */
+/** How a Mediator's screen signs the rolls it logs. */
 const MEDIATOR_SIGNED = 'Mediator · '
 
 /**

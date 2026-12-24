@@ -1,20 +1,8 @@
 /*
- * play.css — Play's one stylesheet bundle (docs/architecture/play.md §2): the
- * frame's `.su-play-root` scope and its instruments first, then one part per
- * pane, then the narrow width's touch sizes.
- *
- * The app's own stylesheet: imported by `play/PlayFrame.tsx` (both Play
- * screens), `PlayLanding.tsx` and `GamePage.tsx`, never by a library
- * component. The frame's rules are scoped to `PlayFrame`'s classes, so the
- * hub pages, which draw no frame, take none of them.
+ * play.css — the Games' stylesheet bundle (docs/architecture/play.md): the hub
+ * and a Game's page, and the Crafting Bay's panel. Imported by the screens
+ * that draw them (`PlayLanding.tsx`, `GamePage.tsx`, `CraftingBay.tsx`), never
+ * by a library component.
  */
-@import './frame.css';
-@import './sheet.css';
-@import './instruments.css';
-@import './bar.css';
-@import './units.css';
-@import './actions.css';
-@import './side.css';
-@import './mediator.css';
-@import './touch.css';
+@import './crafting.css';
 @import './games.css';

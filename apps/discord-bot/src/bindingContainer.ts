@@ -3,7 +3,7 @@
  *
  * Neither is an entity, so they author their own blocks: a headline saying
  * what is now true of the channel, and a line saying what that means for
- * rolls. Pure: a server result in, container data out.
+ * its posts. Pure: a server result in, container data out.
  */
 
 import { DISCORD_NEUTRAL_ACCENT } from 'salvageunion-reference'
@@ -15,18 +15,14 @@ function channelMention(channelId: string): string {
   return `<#${channelId}>`
 }
 
-/** What a binding posts: one Game's rolls, or one person's solo rolls. */
+/** Whose a binding is: a Game's, or one person's from when solo play posted its rolls. */
 function whose(binding: ChannelBindingSummary): string {
   return binding.gameId === null ? 'your solo play' : `**${binding.gameName ?? 'your Campaign'}**`
 }
 
 export function boundContainer(result: BindChannelResult): ContainerData {
   const { binding, previousChannelId } = result
-  const lines = [
-    binding.gameId === null
-      ? 'Rolls you make in Play outside a Campaign post here.'
-      : 'Rolls made in Play in this Campaign post here, unless the roller keeps one private.'
-  ]
+  const lines = ['Its news posts here: damage, repairs, who joined or left, and the Stop Sign.']
   if (previousChannelId !== null && previousChannelId !== binding.channelId) {
     lines.push(`-# Moved from ${channelMention(previousChannelId)}, which no longer receives them.`)
   }
@@ -49,7 +45,7 @@ export function unboundContainer(result: UnbindChannelResult, channelId: string)
       accent: DISCORD_NEUTRAL_ACCENT,
       blocks: [
         { kind: 'text', content: `## ${channelMention(channelId)} was not bound` },
-        { kind: 'text', content: 'No rolls post here. `/su bind` binds it.' }
+        { kind: 'text', content: 'No Campaign posts here. `/su bind` binds it.' }
       ]
     }
   }
@@ -60,7 +56,7 @@ export function unboundContainer(result: UnbindChannelResult, channelId: string)
         kind: 'text',
         content: `## ${channelMention(channelId)} is no longer bound to ${whose(result.unbound)}`
       },
-      { kind: 'text', content: 'Rolls stop posting here.' }
+      { kind: 'text', content: 'Nothing more posts here.' }
     ]
   }
 }

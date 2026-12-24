@@ -79,11 +79,8 @@ export type SheetPage = SheetTab | 'whole'
 /** The page a sheet's body draws (`LiveSheet` provides it). */
 export const SheetTabContext = createContext<SheetPage>('sheet')
 
-/** How the body goes to another tab: its address, or the host's swap in place (`LiveSheet`). */
-export const SheetTabGoContext = createContext<{
-  path: string
-  pick: ((tab: SheetTab) => void) | undefined
-} | null>(null)
+/** The path the body's tabs are on, to go to another (`LiveSheet`); null where it has none. */
+export const SheetTabGoContext = createContext<{ path: string } | null>(null)
 
 export const useSheetTab = (): SheetPage => useContext(SheetTabContext)
 
@@ -92,10 +89,3 @@ export const useSheetTab = (): SheetPage => useContext(SheetTabContext)
  * Log tab shows only where there is one.
  */
 export const SheetLogContext = createContext<ReactNode>(null)
-
-/**
- * Whether a sheet owns the page it is on, so its pages may show and read
- * `?tab=`. False where it is opened inside another page (Play's crewmate
- * sheet): there it is the Sheet page alone, and the host's address is not its.
- */
-export const SheetOwnsPage = createContext(true)

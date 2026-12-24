@@ -1,6 +1,7 @@
-import { heatDangerFrom } from '../../components/app'
+import type { CSSProperties } from 'react'
+import { heatDangerFrom, VitalGauge } from '../../components/app'
+import type { CSSVarStyle } from '../../components/index'
 import type { UnitReading } from '../../lib/units/unitModel'
-import { PlayVital } from '../PlayVital'
 
 /** The pools a table watches, each in its unit's tone, in the one stat order. */
 const VITALS = [
@@ -10,6 +11,14 @@ const VITALS = [
   ['EP', 'mech'],
   ['Heat', 'mech']
 ] as const
+
+/** The gauge's `--tone` pair per unit, in its ontology hue. */
+const TONES: Record<(typeof VITALS)[number][1], CSSVarStyle> = {
+  pilot: { '--tone': 'var(--color-pilot)', '--tone-deep': 'var(--color-sheet-pilot-deep)' },
+  mech: { '--tone': 'var(--color-mech)', '--tone-deep': 'var(--color-sheet-mech-deep)' }
+}
+
+const GAUGE = { minWidth: 0 } satisfies CSSProperties
 
 type Vital = (typeof VITALS)[number][0]
 
@@ -37,13 +46,16 @@ export function UnitVitals({
         const pool = without.includes(label) ? null : poolOf(readings, label)
         return (
           pool !== null && (
-            <PlayVital
-              key={label}
-              label={label}
-              {...pool}
-              tone={tone}
-              {...(label === 'Heat' ? { danger: heatDangerFrom(pool.max) } : {})}
-            />
+            <div key={label} style={GAUGE}>
+              <VitalGauge
+                size="compact"
+                label={label}
+                {...pool}
+                danger={label === 'Heat' ? heatDangerFrom(pool.max) : undefined}
+                readOnly
+                style={TONES[tone]}
+              />
+            </div>
           )
         )
       })}

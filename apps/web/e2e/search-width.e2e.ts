@@ -5,8 +5,7 @@ import { expect, test } from './fixtures'
 
 /**
  * The header's search is full width on a phone (`_searchWidth.ts`), a row of
- * its own under the bar. An SRD listing's rail is `corpus-walk.e2e.ts`'s; Play's
- * tabs on a phone are held to it in `play-turn.e2e.ts`.
+ * its own under the bar. An SRD listing's rail is `corpus-walk.e2e.ts`'s.
  */
 
 test.use({ account: 'anonymous' })

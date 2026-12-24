@@ -123,12 +123,6 @@ describe('UnionBarSlots', () => {
     expect(landing()).toBeNull()
   })
 
-  test('fills nothing while the route draws no bar', () => {
-    render(<UnionBarSlots pathname="/play/x" barHidden search={button('Search')} />)
-    expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Open menu' })).toBeNull()
-  })
-
   /** The drawer's nav links, by name, once opened. */
   const drawerLinks = () => {
     fireEvent.click(screen.getByRole('button', { name: 'Open menu' }))
@@ -178,16 +172,11 @@ describe('UnionBarSlots', () => {
 })
 
 describe('the bar’s rules', () => {
-  test('a Play screen and the link-preview surface draw no bar', () => {
-    expect(hidesUnionBar('/pilots/abc/play')).toBe(true)
-    expect(hidesUnionBar('/campaigns/g1/mediate')).toBe(true)
+  test('only the link-preview surface draws no bar', () => {
     expect(hidesUnionBar('/og/pilot/abc')).toBe(true)
     expect(hidesUnionBar('/pilots/abc')).toBe(false)
-  })
-
-  test('Your Campaigns keeps the bar: its Campaigns tab is how you got there', () => {
     expect(hidesUnionBar('/campaigns/')).toBe(false)
-    expect(hidesUnionBar('/play')).toBe(false)
+    expect(hidesUnionBar('/campaigns/g1')).toBe(false)
   })
 
   test('which tab a route is under: the Campaigns for /campaigns and below, the Training Bay for the rest', () => {
@@ -195,25 +184,17 @@ describe('the bar’s rules', () => {
     expect(unionHere('/patterns/')).toBe('build')
     expect(unionHere('/starter/pilot/x')).toBe('build')
     expect(unionHere('/account')).toBe('build')
-    // A pilot's Play mode is the pilot's own page (and draws no bar, ADR-066).
-    expect(unionHere('/pilots/p1/play')).toBe('build')
+    expect(unionHere('/pilots/p1')).toBe('build')
     expect(unionHere('/campaigns')).toBe('play')
     expect(unionHere('/campaigns/')).toBe('play')
-    expect(unionHere('/campaigns/g1/mediate')).toBe('play')
+    expect(unionHere('/campaigns/g1')).toBe('play')
     expect(unionHere('/campaigns/invite/abc')).toBe('play')
     expect(unionHere('/gamesroom')).toBe('build')
-    // The Mediator's Kit's sheets are Play's, where the Kit lists them (MD-02).
+    // The Mediator's Kit's sheets are the Campaigns', where the Kit lists them (MD-02).
     expect(unionHere('/npcs/n1')).toBe('play')
     expect(unionHere('/npcs/new')).toBe('play')
     expect(unionHere('/encounters/e1')).toBe('play')
     expect(unionHere('/campaigns/g1/prep')).toBe('play')
-  })
-
-  test('a Campaign’s page keeps the bar: it is a Manage page, not a Cockpit', () => {
-    expect(hidesUnionBar('/campaigns/g1')).toBe(false)
-    expect(unionHere('/campaigns/g1')).toBe('play')
-    // The Mediator's Cockpit for the same Game still draws its own bar.
-    expect(hidesUnionBar('/campaigns/g1/mediate')).toBe(true)
   })
 
   test('routes a plain click on a link under the base in place, and nothing else', () => {

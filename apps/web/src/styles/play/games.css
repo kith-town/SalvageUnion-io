@@ -87,3 +87,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* The Kit's two shelves (NPCs, Encounters) are peers: equal halves of the
+   row, not the Training Bay's wide-first split. */
+.su-mediator-kit > .su-shelf-ledgers__col,
+.su-mediator-kit > .su-shelf-ledgers__col:first-child {
+  flex: 1 1 24rem;
+}

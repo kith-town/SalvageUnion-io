@@ -25,15 +25,12 @@ function TabLink(props: ComponentProps<typeof AppLink>) {
  * layout's split view; under the strip on a phone), the open one joined to the
  * page below it. Each is a link that names its tab. The condensed bar draws
  * them again (`inBar`), where `onPick` brings the section's start into view.
- * Inside another page (Play's crewmate sheet and sheet pane) the host owns the
- * address, so `pick` swaps the page in place: buttons, the shown one pressed.
  */
 export function SheetPages({
   tabs,
   linked,
   here,
   path,
-  pick,
   inBar = false,
   onPick
 }: {
@@ -42,7 +39,6 @@ export function SheetPages({
   linked: ReadonlyMap<SheetTab, string>
   here: SheetTab
   path: string
-  pick?: ((tab: SheetTab) => void) | undefined
   inBar?: boolean
   onPick?: () => void
 }) {
@@ -67,17 +63,10 @@ export function SheetPages({
       {tabs.map(tab => (
         <Button
           key={tab}
-          {...(pick
-            ? {
-                type: 'button',
-                onClick: () => {
-                  pick(tab)
-                  onPick?.()
-                }
-              }
-            : { href: sheetTabHref(path, tab), linkAs: TabLink, onClick: onPick })}
-          // A link's here-state is its page; a button's, the shown one of the set.
-          aria-current={tab === here ? (pick ? true : 'page') : undefined}
+          href={sheetTabHref(path, tab)}
+          linkAs={TabLink}
+          onClick={onPick}
+          aria-current={tab === here ? 'page' : undefined}
           variant={inBar && tab === here ? 'ink' : undefined}
           size="compact"
           className={inBar ? 'su-page-action' : 'su-sheet-tab'}

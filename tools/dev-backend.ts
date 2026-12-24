@@ -27,7 +27,7 @@
  *   once.
  *
  * `bun run shot <target> --signed-in` (`tools/shot.ts`) signs in as the seeded
- * account on that dev server; a `:key` (`:pilot`, `:game`, `:playMediator`, …)
+ * account on that dev server; a `:key` (`:pilot`, `:game`, `:invite`, …)
  * names a seeded page.
  */
 

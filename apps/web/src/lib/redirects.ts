@@ -270,8 +270,8 @@ export function retiredDocPage(path: string): string | null {
  *     view; the live read-only sheet takes the same row id)
  *   - `/join/:code`                          → `/campaigns/invite/:code` (an invite's
  *     token is its old join code, so the invite page joins or explains)
- *   - `/dashboard/:pilotId`                  → `/pilots/:pilotId/play` (`PlayGate`
- *     resolves an old mech-keyed id to its pilot)
+ *   - `/dashboard/:pilotId`                  → `/pilots/:pilotId/play` (the app
+ *     opens the sheet from there while Play is away)
  *   - `/mediator/:gameId`                    → `/campaigns/:gameId/mediate`
  *
  * Each lands where it lives now in one hop. A trailing slash names the same

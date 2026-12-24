@@ -33,7 +33,3 @@ export function twinOf(injuries: readonly Injury[], index: number): number {
   const self = injuries[index]
   return self === undefined ? 0 : injuries.slice(0, index).filter(each => same(each, self)).length
 }
-
-/** How many of them read as `injury` does. */
-export const countInjury = (injuries: readonly Injury[], injury: Injury): number =>
-  injuries.filter(each => same(each, injury)).length

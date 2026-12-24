@@ -1,9 +1,8 @@
 /**
- * "Last time at the table" on a Game's page (play.md §16): nothing until the
+ * "Last time at the table" on a Game's page (play.md §3): nothing until the
  * Game has been played; the newest play's span, counts and lines, newest
- * first, with or without a group session; "This session" while one runs; the
- * Mediator's word that an encounter is still running; and a long one folded
- * behind "Show all".
+ * first, with or without a group session; "This session" while one runs; and a
+ * long one folded behind "Show all".
  */
 
 import { afterEach, describe, expect, test } from 'bun:test'
@@ -64,33 +63,11 @@ describe('Last time at the table', () => {
     expect(screen.getByText(`${start} to ${end}. Rolls: 1. Vitals changes: 1.`)).toBeTruthy()
   })
 
-  test('its Mediator is told an encounter is still running; nobody else is', () => {
-    serve('g1', {
-      events: [event(1, 'Roach rolled 14', { kind: 'roll' })] as never,
-      mediator: { running: { name: 'Toll Gate' } }
-    })
-    const mediators = render(<Both />)
-    expect(
-      screen.getByText('An encounter is still running: Toll Gate. Mediate opens it.')
-    ).toBeTruthy()
-    mediators.unmount()
-    closeRooms()
-    renderWith([event(1, 'Roach rolled 14', { kind: 'roll' })])
-    expect(screen.queryByText(/still running/)).toBeNull()
-  })
-
   test('a roll line reads its trait by its word, never as markup (r8 B2)', () => {
     renderWith([event(1, 'Scylla gains the [[Vulnerable]] Trait', { kind: 'roll' })])
     openFullLog()
     expect(screen.queryByText(/\[\[/)).toBeNull()
     expect(screen.getByText('Vulnerable')).toBeTruthy()
-  })
-
-  test('an encounter running before anything is played is said on its own', () => {
-    serve('g1', { events: [] as never, mediator: { running: { name: 'Toll Gate' } } })
-    render(<Both />)
-    expect(screen.getByRole('heading', { level: 2, name: 'Last time at the table' })).toBeTruthy()
-    expect(screen.getByText(/still running: Toll Gate/)).toBeTruthy()
   })
 
   test('an ended session reads its span, its counts and its lines, newest first', () => {

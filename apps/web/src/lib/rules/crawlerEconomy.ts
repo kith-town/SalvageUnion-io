@@ -334,7 +334,7 @@ export function deteriorate(crawler: Crawler, roll: Roll): DeteriorationResult {
 }
 
 /** The bays with the one at `index` Damaged. */
-export function withBayDamaged<T extends { condition?: 'intact' | 'damaged' | undefined }>(
+function withBayDamaged<T extends { condition?: 'intact' | 'damaged' | undefined }>(
   bays: readonly T[],
   index: number
 ): T[] {

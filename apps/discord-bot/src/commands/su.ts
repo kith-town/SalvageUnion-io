@@ -39,7 +39,7 @@ export const suCommand = {
     .addSubcommand(sub => meCommand.subcommand(sub))
     .addSubcommand(sub => gamesCommand.subcommand(sub))
     .addSubcommand(sub => sheetCommand.subcommand(sub))
-    // Which channel Play's rolls post to: a Game's, or one person's solo play.
+    // Which channel a Game's news posts to.
     .addSubcommand(sub => bindCommand.subcommand(sub))
     .addSubcommand(sub => unbindCommand.subcommand(sub))
     // The Stop Sign, from Discord.

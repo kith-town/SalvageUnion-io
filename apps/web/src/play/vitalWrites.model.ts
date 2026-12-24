@@ -17,22 +17,6 @@ export function vitalNow(key: string, shown: number): number {
   return heading.get(key)?.value ?? shown
 }
 
-/**
- * The value to write for a press that asked for `next` while `shown` was on
- * screen: the same step taken from where the vital is heading, kept in
- * 0…`max`. Each call is one write out; pair it with `vitalSettled`.
- */
-export function headedVital(key: string, shown: number, next: number, max: number): number {
-  const value = steppedVital(key, shown, next, max)
-  headTo(key, value)
-  return value
-}
-
-/** `headedVital`'s step alone, for a write that says where it heads itself (`headTo`). */
-export function steppedVital(key: string, shown: number, next: number, max: number): number {
-  return Math.min(Math.max(0, max), Math.max(0, vitalNow(key, shown) + (next - shown)))
-}
-
 /** One write out that sets `key` to `value`; pair it with `vitalSettled`. */
 export function headTo(key: string, value: number): void {
   heading.set(key, { value, writes: (heading.get(key)?.writes ?? 0) + 1 })

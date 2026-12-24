@@ -26,8 +26,6 @@ export const atomsCopy = messages({
   increase2: 'Increase {label}',
   valueOfMax: '{name} {value} of {max}',
   valueOf: '{name} {value}',
-  changeValueOfMax: '{name} {value} of {max}. Change',
-  changeByAmount: 'Change {label} by an amount, now {value} of {max}',
   setMax: 'Set {label} max',
   setCount: 'Set {label}',
   setCountNow: 'Set {label} (now {value})',

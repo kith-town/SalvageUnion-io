@@ -77,21 +77,14 @@ describe('planShot', () => {
     expect(() => planShot({ target: ':mech' }, seeded)).toThrow('the seed made no mech')
   })
 
-  test('every key the seed makes is a target, and :play and :mediate name its Play screens', () => {
+  test('every key the seed makes is a target, and one it did not make says so', () => {
     const seeded = {
       email: 'a@b',
       password: 'p',
-      npc: '/build/sheet/npc/n',
-      playPlayer: '/pilots/x/play',
-      playMediator: '/campaigns/g/mediate'
+      npc: '/build/sheet/npc/n'
     }
     expect(planShot({ target: ':npc' }, seeded).path).toBe('/build/sheet/npc/n')
-    expect(planShot({ target: ':play' }, seeded).path).toBe('/pilots/x/play')
-    expect(planShot({ target: ':playPlayer' }, seeded).path).toBe('/pilots/x/play')
-    expect(planShot({ target: ':mediate' }, seeded).path).toBe('/campaigns/g/mediate')
-    expect(() => planShot({ target: ':mediate' }, { email: 'a@b', password: 'p' })).toThrow(
-      'the seed made no playMediator'
-    )
+    expect(() => planShot({ target: ':game' }, seeded)).toThrow('the seed made no game')
   })
 
   test("a /route goes to this checkout's dev server as is", () => {

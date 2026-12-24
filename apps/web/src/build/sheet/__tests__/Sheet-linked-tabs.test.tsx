@@ -17,7 +17,6 @@ const serverMocks = await installServerMocks()
 afterAll(() => serverMocks.restore())
 
 const { Sheet } = await import('../Sheet')
-const { SheetOwnsPage } = await import('../sheetTab.model')
 
 beforeAll(hydrateStores)
 afterEach(() => atTab(''))
@@ -54,11 +53,9 @@ function show(
   tab: SheetTab | '',
   {
     linked = true,
-    ownsPage = true,
     hrefFor
   }: {
     linked?: boolean
-    ownsPage?: boolean
     hrefFor?: (kind: string, id: string) => string | undefined
   } = {}
 ) {
@@ -71,9 +68,7 @@ function show(
     softLinks: (linked ? softLinks : []) as never
   })
   return render(
-    <SheetOwnsPage.Provider value={ownsPage}>
-      <Sheet kind="pilot" id={pilot.id} store={store} readOnly {...(hrefFor ? { hrefFor } : {})} />
-    </SheetOwnsPage.Provider>
+    <Sheet kind="pilot" id={pilot.id} store={store} readOnly {...(hrefFor ? { hrefFor } : {})} />
   )
 }
 
@@ -100,11 +95,6 @@ describe('a pilot’s linked sheets', () => {
   test('one the viewer may not open has no tab, nor have its companions', () => {
     show('', { hrefFor: kind => (kind === 'mech' ? undefined : `/p/${kind}`) })
     expect(tabs()).toEqual(['Sheet', 'Crawler', 'Related units', 'Story'])
-  })
-
-  test('inside another page a sheet has only its own pages', () => {
-    show('', { ownsPage: false })
-    expect(tabs()).toEqual(['Sheet', 'Related units', 'Story'])
   })
 
   test('the Mech tab is the mech’s whole sheet, under the pilot’s name and numbers', () => {

@@ -133,14 +133,14 @@ export function pageOverflow(page: Page): Promise<{ down: number; across: number
 }
 
 /** `text` as a literal in a `RegExp`. */
-export function escapeRegExp(text: string): string {
+function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
 /**
  * A unit's line by its name: a pilot reads its callsign wherever one is
  * listed (`pilotLabel`, glossary §14, r8 F1), any other unit its name. `lead`
- * is what the accessible name says first ("More for ", "Play ").
+ * is what the accessible name says first ("More for ").
  */
 export function unitNamed(name: string, lead = ''): RegExp {
   return new RegExp(`^${escapeRegExp(lead)}${escapeRegExp(name)}$`)

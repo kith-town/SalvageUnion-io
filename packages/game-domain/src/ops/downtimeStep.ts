@@ -12,14 +12,6 @@ export function downtimeStepOpId(run: string, pilotId: string, stepIndex: number
 }
 
 /**
- * Restore's healing run again for a pilot who took the step before their
- * crawler had a Med Bay (r5 A12): its own op, once per run, pilot and step.
- */
-export function downtimeHealOpId(run: string, pilotId: string, stepIndex: number): string {
-  return `${downtimeStepOpId(run, pilotId, stepIndex)}:heal`
-}
-
-/**
  * Tally Salvage's move of a pilot's carried Scrap to the crawler (r6 D1): the
  * crawler's op, once per run and pilot; the pilot's and mech's halves carry
  * this id with `:pilot` and `:mech`.

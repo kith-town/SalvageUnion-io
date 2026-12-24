@@ -1,13 +1,13 @@
 /**
- * "+ New Game" — the way to start a Game (ADR-030): a button on the Play hub
+ * "+ New Game" — the way to start a Game (ADR-030): a button on the Games hub
  * (ADR-052 §4), never in Build.
  *
  * One dialog that starts a table by name, empty or, from the Starter Kit
  * (`StarterKit`), with the Starter Set's crew in it (`template`).
  * Joining somebody else's Game is not here: a Game is joined from an invite
- * link, never a typed code, so this dialog has no code door. The link opens `/play/invite/$token`, which does the joining.
+ * link, never a typed code, so this dialog has no code door. The link opens `/campaigns/invite/$token`, which does the joining.
  *
- * A new Game opens on its own page in Play (`/play/games/$gameId`) as the
+ * A new Game opens on its own page (`/campaigns/$gameId`) as the
  * dialog closes, so the next thing on screen is the new table.
  *
  * ## Kith.town first

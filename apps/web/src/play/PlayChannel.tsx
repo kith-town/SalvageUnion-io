@@ -1,17 +1,8 @@
 /**
- * Play's Discord channel dialog (play.md §9), which the Play bar's channel
- * button and its ⋯ row open (`usePlayChannelControls`).
- *
- * Only someone who can bind is offered the way to: with nothing bound, the
- * ⋯'s "Discord channel" row, for a Game's Mediator (or anyone,
- * solo) and nobody else, so a player is never shown a control that can only
- * say no. A bound channel is the bar's button for everyone, by its name.
- *
- * A Game's Mediator picks the channel here (`GameChannelPicker`), or runs
- * `/su bind` in it (`mayBindChannel`); with no Game, `/su bind` binds the
- * caller's own solo play. The dialog says what is bound now. The button names the
- * channel as it was when bound (`#salvage-run`), or by whose it is where the
- * binding kept no name (`channelButtonLabel`).
+ * A Game's Discord channel dialog (play.md §7), opened from the ⋯ menu of The
+ * Game: what is bound now, and the way to bind one, which only its Mediator is
+ * offered (`mayBindChannel`): the picker here (`GameChannelPicker`), or
+ * `/su bind` run in the channel.
  */
 
 import { Copy } from 'lucide-react'
@@ -23,7 +14,7 @@ import { DISCORD_INSTALL_URL } from '../lib/constants'
 import { inlineCode } from '../lib/docPageStyles'
 import { formatDateTime } from '../lib/formatDate'
 import { playCopy } from '../messages/play'
-import type { ChannelOwner, PlayBinding } from './channels.model'
+import type { PlayBinding } from './channels.model'
 import { GameChannelPicker } from './games/GameChannelPicker'
 
 const BODY = {
@@ -51,7 +42,8 @@ const CODE = { ...inlineCode(), whiteSpace: 'nowrap' } satisfies CSSProperties
 type PlayChannelDialogProps = {
   open: boolean
   onClose: () => void
-  owner: ChannelOwner
+  gameId: string
+  gameName: string
   /** The bound channel, or null when none is. */
   binding: PlayBinding | null
   /** The viewer may bind: offered the bot's install link and the command to copy. */
@@ -61,13 +53,12 @@ type PlayChannelDialogProps = {
 export function PlayChannelDialog({
   open,
   onClose,
-  owner,
+  gameId,
+  gameName,
   binding,
   mayBind
 }: PlayChannelDialogProps) {
   const { copied, flash } = useCopied()
-  const whose =
-    owner.kind === 'solo' ? playCopy('yourSoloPlay') : (owner.gameName ?? playCopy('thisGame'))
   return (
     <ModalShell
       open={open}
@@ -79,27 +70,19 @@ export function PlayChannelDialog({
     >
       <div style={BODY}>
         {binding === null ? (
-          <p style={P}>{playCopy('noDiscordChannelIsBound', { whose })}</p>
-        ) : binding.own === true && owner.kind === 'game' ? (
+          <p style={P}>{playCopy('noDiscordChannelIsBound', { whose: gameName })}</p>
+        ) : (
           <p style={P}>
-            {playCopy('yourRollsPostToYourOwn', {
-              whose,
+            {playCopy('newsPostsToIts', {
+              whose: gameName,
               dateTime: formatDateTime(binding.boundAt)
             })}
           </p>
-        ) : (
-          <p style={P}>
-            {playCopy('rollsFromPostToIts', { whose, dateTime: formatDateTime(binding.boundAt) })}
-          </p>
         )}
         <p style={P}>
-          {binding === null || binding.own === true
-            ? playCopy('toConnectOneRun')
-            : playCopy('toMoveItRun')}
+          {binding === null ? playCopy('toConnectOneRun') : playCopy('toMoveItRun')}
           <code style={CODE}>{playCopy('suBind')}</code>
-          {owner.kind === 'solo'
-            ? playCopy('inTheDiscordChannelYou')
-            : playCopy('inTheDiscordChannelYou2')}{' '}
+          {playCopy('inTheDiscordChannelYou')}{' '}
           {binding !== null && (
             <>
               <code style={CODE}>{playCopy('suUnbind')}</code>
@@ -136,8 +119,8 @@ export function PlayChannelDialog({
           </div>
         )}
         {mayBind && binding === null && <p style={NOTE}>{playCopy('addTheBotFirst')}</p>}
-        {mayBind && open && owner.kind === 'game' && <GameChannelPicker gameId={owner.gameId} />}
-        {owner.kind === 'game' && <Callout>{playCopy('onlyTheGamesMediator')}</Callout>}
+        {mayBind && open && <GameChannelPicker gameId={gameId} />}
+        <Callout>{playCopy('onlyTheGamesMediator')}</Callout>
       </div>
     </ModalShell>
   )

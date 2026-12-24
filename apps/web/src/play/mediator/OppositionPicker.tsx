@@ -1,8 +1,7 @@
 /**
- * OppositionPicker — how the Mediator fields the Opposition and handles one
- * NPC (play.md §10), opened from `PlayMediatorOpposition`'s + Add and an
- * NPC's box. Hidden from players: the Opposition is the one thing ADR-030 §5
- * keeps from the crew, and `mediator.npcs` serves it to the Mediator alone.
+ * OppositionPicker — how the Mediator adds an encounter's Opposition and
+ * handles one NPC, opened from its + Add (`build/prep`). Hidden from players:
+ * the Opposition is the one thing ADR-030 §5 keeps from the crew.
  *
  * The picker searches the Opposition's kinds (tabs above one search that
  * carries across them) and the Mediator's own designed NPCs under Yours; a
@@ -13,7 +12,7 @@
  * offers them beside its Add: one step. Delete asks first and is never done for you
  * (ADR-007); Rename gives an NPC a name of the Mediator's own.
  *
- * Presentational: `usePlayMediator` reads the Opposition and makes the writes.
+ * Presentational: its host holds the Opposition and makes the writes.
  */
 
 import type { RosterLine } from 'game-domain/rules/encounterRoster'

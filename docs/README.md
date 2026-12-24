@@ -7,8 +7,8 @@ Intent → doc. Area links and "ADR-N" resolve in [ARCHITECTURE.md](ARCHITECTURE
 3. **Styling** — ADR-046; the working rules: [`.claude/rules/styling.md`](../.claude/rules/styling.md).
 4. **Data flow or persistence** — [data flow](ARCHITECTURE.md#data-flow) to [the replica](ARCHITECTURE.md#stores); [rooms.md](architecture/rooms.md).
 5. **Where a rule is enforced, combat** — [surfaces](ARCHITECTURE.md#surfaces) to [combat](ARCHITECTURE.md#combat); ADR-021, ADR-007.
-6. **Play mode** — [table.md](architecture/table.md) (the rules), [play.md](architecture/play.md) (as built; rules driver §14).
-7. **A Game's page** — the Games': [games.md](architecture/games.md) §15, [play.md](architecture/play.md) §16; prep: [prep.md](architecture/prep.md).
+6. **Play mode** — away for now: [play.md](architecture/play.md) §1; its rules, [table.md](architecture/table.md).
+7. **A Game's page** — the Games': [games.md](architecture/games.md) §15, [play.md](architecture/play.md) §3; prep: [prep.md](architecture/prep.md).
 8. **NPCs** — [npc-builder.md](architecture/npc-builder.md).
 9. **Sharing, Homebrew** — [sharing.md](architecture/sharing.md).
 10. **Accounts, Games, the rooms** — [games.md](architecture/games.md), [rooms.md](architecture/rooms.md); [room backups](ops/room-backups.md); [deployments](ARCHITECTURE.md#deployments) to [conventions](ARCHITECTURE.md#room-conventions); procedures: [site operations](agents/site-ops.md).

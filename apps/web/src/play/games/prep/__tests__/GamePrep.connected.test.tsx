@@ -46,6 +46,7 @@ const serverMocks = await installServerMocks({
 })
 afterAll(() => {
   serverMocks.restore()
+  resetStores()
   forgetPlans()
   localStorage.removeItem('su:plans-forgotten')
 })
@@ -204,12 +205,9 @@ describe('who may open a Campaign’s Prep', () => {
     )
   })
 
-  test('its Mediator gets the page, named for the Campaign, with the door to Mediate', async () => {
+  test('its Mediator gets the page, named for the Campaign', async () => {
     await renderPrep()
     expect(screen.getByRole('heading', { level: 1, name: 'Rust Road · Prep' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Mediate' }).getAttribute('href')).toBe(
-      '/campaigns/g1/mediate'
-    )
     expect(document.querySelector('st-campaign')?.getAttribute('rail-label')).toBe('The plan')
   })
 })
@@ -365,16 +363,11 @@ describe('the plan', () => {
     )
   })
 
-  // MD4-03, LG4-17: the list is hand-kept, and says a group session never adds to it.
-  test('the list is Session plans, and says a group session does not add one', async () => {
+  test('the list is Session plans, and says what they are for', async () => {
     setQueryAnswers({ 'games.get': GAME, 'plan.get': null })
     await renderPrep()
     expect(screen.getByRole('heading', { name: /Session plans/ })).toBeTruthy()
-    expect(
-      screen.getByText(
-        'Notes for each time the table meets. Starting a group session does not add one.'
-      )
-    ).toBeTruthy()
+    expect(screen.getByText('Notes for each time the table meets.')).toBeTruthy()
   })
 
   // MD4-01: a note typed and not clicked out of was lost to a refresh.

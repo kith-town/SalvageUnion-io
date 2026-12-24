@@ -25,7 +25,7 @@ export const playGamesCopy = messages({
   andAnythingUnassignedComeTo:
     '{crawlerName} and anything unassigned come to you, in your {build}.',
   theCrewItsInviteLink:
-    'The crew, its invite link, the Opposition on the field and the assignments between everyone’s builds go with the Campaign.',
+    'The crew, its invite link and the assignments between everyone’s builds go with the Campaign.',
   notesPlansAndLogGo:
     'Your Campaign notes, session plans and the session log are deleted for good.',
   whatWasPreparedStays:
@@ -39,11 +39,10 @@ export const playGamesCopy = messages({
   you: 'You',
   nameYou: '{name} (you)',
   nobodyToHandOverTo: 'Hand over needs another member: invite a crewmate first.',
-  mediate: 'Mediate',
   notYourCampaign: 'Not your Campaign',
   youAreNotInThis:
     'You are not in this Campaign. Ask its Mediator for the invite link, then open it to join.',
-  // The way back names the place the header names (glossary 9): Games, never "Play".
+  // The way back names the place the header names (glossary 9).
   play: 'Campaigns',
   inviteLink: 'Invite link',
   thisGame: 'this Campaign',
@@ -113,14 +112,10 @@ export const playGamesCopy = messages({
   signInToJoin: 'Sign in to join',
   youAreOfflineSoThis: 'You are offline, so this invite cannot be checked right now.',
   joinAGame: 'Join a Campaign',
-  chooseThePilotToPlay: 'Choose the Pilot to play.',
-  noneOfThisGamesPilots:
-    'No Pilot in this Campaign is assigned to you. Add one of yours, or use Assign to me on a free one in the Crew list, then play.',
   assignToMeNamed: 'Assign to me: {name}',
   awaitingYourAnswer: 'Awaiting your answer',
   proposedBy: 'From {name}',
   lastSession: 'Last time at the table',
-  encounterStillRunning: 'An encounter is still running: {name}. Mediate opens it.',
   thisSession: 'This session',
   sessionSince: 'Started {start}.',
   sessionFromTo: '{start} to {end}.',
@@ -144,7 +139,7 @@ export const playGamesCopy = messages({
   decline: 'Decline',
   decline2: 'Decline {what}',
   proposalsYouSent: 'Proposals you sent',
-  nothingSentYetProposeA: 'Nothing sent yet. Propose a change from Mediate.',
+  nothingSentYetProposeA: 'Nothing sent.',
   member: 'Member',
   theGame: 'The Campaign',
   handOver: 'Hand over',
@@ -152,13 +147,6 @@ export const playGamesCopy = messages({
   deleteThisGame: 'Delete this Campaign…',
   gameSettingsMenu: 'Campaign settings…',
   gameSettings: 'Campaign settings',
-  // Under the band's Mediate (r6 C3).
-  sessionStartsWithPlay:
-    'Running an encounter, Group Initiative or telling the table starts the session',
-  groupSession: 'Group session',
-  sessionIsLive: 'Live now',
-  sessionNotStarted: 'Not started',
-  scene: 'Scene',
   nobodyYet: 'Nobody yet',
   // The band's title, renamed in place (r6 C9).
   rename: 'Rename',
@@ -205,7 +193,7 @@ export const playGamesCopy = messages({
   handTheTableOver: 'Hand the table over?',
   whoeverMediatesNowStandsDown: ' Whoever mediates now stands down.',
   handOverGoes:
-    'Goes across: the table, the opposition on its field, the private rolls on the Feed, and the session plans with their days and titles.',
+    'Goes across: the Campaign and its crew, and the session plans with their days and titles.',
   handOverStays:
     'Stays with you: your Campaign notes and private session notes, which you can still read on the Campaign’s page, and the encounters and NPCs in your Mediator’s Kit. The new Mediator starts with empty notes.',
   formerNotes: 'Your notes from when you ran it',
@@ -258,10 +246,9 @@ export const playGamesCopy = messages({
   planUsedNewer: 'Now showing the newer plan',
   planMovedAway:
     'Your plan was changed on another screen, so your last change is not saved. Open Prep to choose which to keep.',
-  // Prep's hand-kept list is 'Session plans' (glossary 10): a 'session' alone is the group session.
+  // Prep's hand-kept list is 'Session plans'.
   sessions: 'Session plans',
-  sessionPlansNote:
-    'Notes for each time the table meets. Starting a group session does not add one.',
+  sessionPlansNote: 'Notes for each time the table meets.',
   nextSession: 'Next session',
   sessionNumber: 'Session {n}',
   sessionDay: 'Day',
@@ -299,31 +286,23 @@ export const playGamesCopy = messages({
   inviteNotUsed: 'That invite could not be used. Try again.',
   answerDidNotLand: 'Your answer did not land. Try again.',
   theMediatorRunsTheTable:
-    'The Mediator runs the table: the opposition, Downtime, the crawler, and proposals to the crew.',
+    'The Mediator runs the Campaign: its settings, its invites, the crawler and the plans.',
   tableHandOverFailed: 'The table could not be handed over. Try again.',
   onFootUnit: 'on foot',
-  aboardMech: 'aboard {mech}',
-  mechParked: 'on foot · {mech} parked',
   runsTheTable: 'Runs the table',
   noPilotYet: 'No Pilot yet',
   mediatorAddsTheCrawler: 'No Union Crawler yet: your Mediator adds it.',
   waitingForAPlayer: 'Waiting for a player',
-  removedFromGame: 'You are no longer in {game}',
-  removedFromGameBody:
-    'You left it on Kith.town, or its Mediator removed you. What you brought to it is back in your Training Bay. A Pilot the Campaign came with stays with it; if you were removed, it is yours again if you rejoin while it is free.',
   kitOffline: 'The Mediator’s Kit opens once the connection returns.',
   kitIsTheMediators:
     'NPCs and encounters for a table you run. Design an NPC now and it is kept here; start a Campaign as its Mediator to prepare encounters.',
-  sessionEnded: 'The group session has ended.',
-  readTheRecap: 'Read the recap',
   gameTabs: 'This Campaign',
   tabOverview: 'Overview',
   tabCrew: 'Crew',
   tabTable: 'Table',
   tabSafety: 'Safety',
-  tableForPlayers:
-    'What the Mediator asks of the crew lands here. Downtime and play happen in Play.',
+  tableForPlayers: 'Changes your Mediator has asked you to make are listed here.',
   noProposalsWaiting: 'No proposals waiting.',
   discordChannelMenu: 'Discord channel…',
-  channelIsOptional: 'Optional: also posts rolls there'
+  channelIsOptional: 'Optional: posts Campaign news there'
 })

@@ -5,7 +5,6 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import { resolveChassisRef } from 'salvageunion-reference/rules'
 import type { GameStore, UnitRow } from './game/store'
 import { unitName } from './game/units'
-import { seatOf } from './seats'
 
 /**
  * The reference data the rooms' rules read: the crew's derivation, and the
@@ -16,13 +15,18 @@ export function loadCrewReference(): Promise<void> {
   return SalvageUnionReference.preload(['abilities', 'chassis', 'guides', 'modules', 'systems'])
 }
 
-/** The derivation over the room's pilots, crawlers, links and seats (a Game's, or a Shelf's solo ones). */
+/**
+ * The derivation over the room's pilots, crawlers and links (a Game's, or a
+ * Shelf's). No seat is read while Play is away (play.md §1): nobody can leave
+ * one, and an old one would give a mech another pilot's maxima, or leave a
+ * pilot ejected for good.
+ */
 function deriverOf(store: GameStore) {
   return crewDeriver({
     pilots: store.units('pilot').map(crewUnit),
     crawlers: store.units('crawler').map(crewUnit),
     links: store.links(),
-    seats: store.rows('select * from seats').map(seatOf)
+    seats: []
   })
 }
 
@@ -113,7 +117,7 @@ export type CrewVitals = {
  * uses. The reference data must be loaded (`loadCrewReference`).
  */
 export function crewVitals(store: GameStore): CrewVitals {
-  const { seatOf: seats, mechOfPilot, derivePilot, deriveMech } = deriverOf(store)
+  const { mechOfPilot, derivePilot, deriveMech } = deriverOf(store)
   const row = (unit: UnitRow, fallback: string): CrewRow => ({
     _id: unit.id,
     appId: unit.id,
@@ -123,19 +127,16 @@ export function crewVitals(store: GameStore): CrewVitals {
     name: unitName(unit) ?? fallback
   })
   return {
-    pilots: store.units('pilot').map(p => {
-      const seat = seats.get(p.id)
-      const boarded = seat?.mount.kind === 'boarded' ? seat.mount.mechId : null
-      return {
-        ...row(p, 'Pilot'),
-        currentHP: num(p.body.currentHP),
-        currentAP: num(p.body.currentAP),
-        boarded: boarded !== null,
-        conditions: words(p.body.conditions),
-        mechId: boarded ?? mechOfPilot.get(p.id) ?? null,
-        ...derivePilot(crewUnit(p))
-      }
-    }),
+    pilots: store.units('pilot').map(p => ({
+      ...row(p, 'Pilot'),
+      currentHP: num(p.body.currentHP),
+      currentAP: num(p.body.currentAP),
+      // No seat is read while Play is away (`deriverOf`).
+      boarded: false,
+      conditions: words(p.body.conditions),
+      mechId: mechOfPilot.get(p.id) ?? null,
+      ...derivePilot(crewUnit(p))
+    })),
     mechs: store.units('mech').map(m => ({
       ...row(m, 'Mech'),
       currentSP: num(m.body.currentSP),

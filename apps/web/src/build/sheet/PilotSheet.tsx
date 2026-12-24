@@ -20,7 +20,6 @@ import type { Pilot } from 'game-domain/schemas/pilot'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { Button, MiniGrid, SlabSection, tokens } from '../../components/index'
-import { useRisenForgets } from '../../lib/criticalRolls'
 import { useMissingPartners } from '../../lib/useMissingPartners'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
@@ -82,7 +81,6 @@ export function PilotSheet({
   live = false
 }: PilotSheetProps) {
   const storeState = store()
-  useRisenForgets(pilot.id, pilot.currentHP)
   // Which collection's picker is open (Manage; Free Edit, not rule-gated, ADR-021).
   const [picker, setPicker] = useState<PilotPicker | null>(null)
   // Opened from Training Points it spends them, as Play's Spend TP does; Manage stays free.

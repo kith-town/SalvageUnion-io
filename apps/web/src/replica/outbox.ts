@@ -560,26 +560,3 @@ export async function sendTransfer(writes: readonly TransferWrite[]): Promise<vo
   const ops = writes.map(w => w.op).filter(op => !isEmptyOp(op))
   await sentOnline(room, ops)
 }
-
-/**
- * Send a Downtime step (ADR-063 §6) to its room, and fail if it does not
- * land: the pilot's step op and the mech's share in one batch, each with a
- * stable id (`downtimeStepOpId`), so a step sent twice (a reload, a second
- * tab, a slow read) applies nothing the second time. The step op goes even
- * when it changes nothing (Skip still takes the step); the mech's only with a
- * change. Never queued: Downtime is the table's, so its caller refuses it
- * off `live` (`useGuardedWrite`), and with no room open it fails as offline.
- * One whose line dies stays out and goes again: its answer is still true then.
- * True when this call took the step: the room's `ack` names the step op
- * among those it applied, not among those that had landed before.
- */
-export async function sendStep(
-  gameId: string | null,
-  step: OpInput,
-  also: readonly OpInput[] = []
-): Promise<boolean> {
-  const room = await roomFor(gameId)
-  const ops = [step, ...also.filter(op => !isEmptyOp(op))]
-  const fresh = await room.submit(ops)
-  return fresh.includes(step.id)
-}

@@ -5,12 +5,11 @@
  */
 
 import { afterAll, describe, expect, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 
 const serverMocks = await installServerMocks()
 const { CrewParty } = await import('../CrewParty')
-const { SheetEmbedContext } = await import('../sheetEmbed.model')
 
 afterAll(() => {
   serverMocks.restore()
@@ -74,25 +73,5 @@ describe('CrewParty', () => {
     setQueryAnswers({ 'games.listing': LISTING([row('p1', 'u1', { name: 'Mine' })]) })
     render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
     expect(screen.getByText('Nobody else in this Campaign has a Pilot yet.')).toBeTruthy()
-  })
-
-  test('inside Play a pilot Play can show opens there', () => {
-    const shown: string[] = []
-    setQueryAnswers({
-      'games.listing': {
-        ...LISTING([row('p2', 'u2', { name: 'Ada', callsign: 'Bonesaw' })]),
-        mechs: [row('m2', 'u2', { name: 'Scrapper' })]
-      }
-    })
-    render(
-      <SheetEmbedContext.Provider
-        value={{ show: (kind, id) => () => void shown.push(`${kind}:${id}`) }}
-      >
-        <CrewParty gameId="g1" pilotId="p1" hrefFor={href} />
-      </SheetEmbedContext.Provider>
-    )
-    fireEvent.click(screen.getByRole('button', { name: /Bonesaw/ }))
-    expect(shown).toEqual(['pilot:p2'])
-    expect(screen.queryByRole('link')).toBeNull()
   })
 })

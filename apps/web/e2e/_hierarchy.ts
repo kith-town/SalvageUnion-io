@@ -119,7 +119,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
       srOnly(h) ||
       h.closest('[data-slab]') ||
       h.matches(
-        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-play-bar__notch, .su-rule-card__name, .su-side-box__title, .su-listing-key__title'
+        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-rule-card__name, .su-side-box__title, .su-listing-key__title'
       )
     if (!known && drawn(h)) out.push(`stray-head: ${name(h)}`)
   }
@@ -155,9 +155,9 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
   // A band whose cut-out is a hole paints nothing itself: its cut-out draws
   // its paint (`--su-strip`) round the hole (`partials/cutout.css`).
   const HOLE_HOST =
-    '.su-chapter-band[data-band-grain], .su-entity-compact__head[data-notch]:not([data-row]), .su-play-bar, .su-entity-index__band[data-notch], .su-entity-mini__pill[data-notch]'
+    '.su-chapter-band[data-band-grain], .su-entity-compact__head[data-notch]:not([data-row]), .su-entity-index__band[data-notch], .su-entity-mini__pill[data-notch]'
   const CUT =
-    '.su-entity-compact__notch, .su-chapter-band__plate, .su-chapter-band__title:not(.su-chapter-band__plate > *), .su-play-bar__notch, .su-entity-index__notch, .su-entity-mini__notch'
+    '.su-entity-compact__notch, .su-chapter-band__plate, .su-chapter-band__title:not(.su-chapter-band__plate > *), .su-entity-index__notch, .su-entity-mini__notch'
   const paintOf = (el: Element, c: Element) => {
     const bg = getComputedStyle(el).backgroundColor
     // A contentful Mini's pill is the paper under its hole: its paint is still its strip.
@@ -300,7 +300,7 @@ type Look = { act: string; variant: string }
  * pressed plate and the page you are on (`aria-current`, a sheet's Sheet ·
  * Story · Log) are state, not emphasis, and a role's door (`data-role-door`,
  * §1.9) is rust by the viewer's role. A band's act (`.su-page-action`: Edit,
- * Open table, Share) is drawn as the band's words, whatever its variant. A sheet
+ * Share) is drawn as the band's words, whatever its variant. A sheet
  * row's Attack or Use (`.su-steps-act`) opens the sheet's Roll: outlined (§3.13).
  */
 function readActsIn(): Look[] {

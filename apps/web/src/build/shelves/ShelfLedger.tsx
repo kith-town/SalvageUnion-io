@@ -11,8 +11,6 @@ import type { ReactNode } from 'react'
 import type { HeaderMenuItem, LedgerColumn, LedgerRow, LedgerSort } from '../../components/index'
 import { Button, HeaderMenu, HomebrewStamp, InlineRef, Ledger, Text } from '../../components/index'
 import { buildShelvesCopy } from '../../messages/build-shelves'
-import { sessionDoor, sessionDoorAs } from '../../play/sessionDoor.model'
-import { useSessionLive } from '../../play/useSessionLive'
 import type { ShelfSelect } from './ShelfSelect'
 import { withCopy } from './shelfMenu.model'
 
@@ -36,12 +34,6 @@ type ShelfLedgerRow = {
   act?: { label: string; onSelect: () => void } | undefined
   /** Its Make a copy, in the ⋯ menu; without it, none. */
   copy?: (() => void) | undefined
-  /** Its Play door (a pilot's Cockpit), before the ⋯ menu. */
-  play?: string
-  /** The pilot's Game, or null solo: its door reads Join session while that Game's session is live (r3 H3). */
-  playGameId?: string | null
-  /** Its door gives way while that Game's session is live: the Game's own Join is the one on the page (r6 C4). */
-  playYieldsWhileLive?: boolean
 }
 
 type ShelfLedgerProps = {
@@ -80,40 +72,11 @@ export function ShelfLink({ href, children }: { href: string | undefined; childr
   return <InlineRef href={href}>{children}</InlineRef>
 }
 
-/** A pilot's door into Play, under the door's one name (glossary §9, r3 H3): Join session while its Game's is live, else Open table; Play solo in no Game. */
-export function PlayDoor({
-  href,
-  name,
-  gameId,
-  yields = false,
-  size = 'compact'
-}: {
-  href: string
-  name: string
-  gameId: string | null | undefined
-  yields?: boolean
-  size?: 'compact' | 'full'
-}) {
-  const live = useSessionLive(gameId)
-  const solo = gameId == null
-  if (yields && live) return null
-  return (
-    <Button
-      href={href}
-      variant="primary"
-      size={size}
-      aria-label={sessionDoorAs(live, name, null, solo)}
-    >
-      {sessionDoor(live, solo)}
-    </Button>
-  )
-}
-
-/** A line's end: its act or its Play door, then its ⋯ menu; none draws nothing. */
+/** A line's end: its act, then its ⋯ menu; none draws nothing. */
 function trailingOf(row: ShelfLedgerRow): ReactNode {
   const menu = withCopy(row.menu, row.copy)
   const some = menu.some(section => section.length > 0)
-  if (!row.play && !row.act && !some) return undefined
+  if (!row.act && !some) return undefined
   return (
     <span className="su-ledger__trailing-line">
       {row.act && (
@@ -125,14 +88,6 @@ function trailingOf(row: ShelfLedgerRow): ReactNode {
         >
           {row.act.label}
         </Button>
-      )}
-      {row.play && (
-        <PlayDoor
-          href={row.play}
-          name={row.name}
-          gameId={row.playGameId}
-          yields={row.playYieldsWhileLive === true}
-        />
       )}
       {some && (
         <HeaderMenu

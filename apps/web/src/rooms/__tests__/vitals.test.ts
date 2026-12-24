@@ -11,21 +11,27 @@ import { ACCOUNT_ROOM } from '../schemas'
 import { crewVitals, loadCrewReference, unitVitals } from '../vitals'
 import { bunSql } from './bunSql'
 
-/** A Shelf holding pilot p1, ejected and boarded in mech m1 which they fly, and crawler c1. */
-function shelf() {
+/**
+ * A Shelf holding pilot p1, mech m1 which they fly, and crawler c1, with a seat
+ * from before Play went away: `aboard` ejected, and boarded in m1. p2 has Beefcake.
+ */
+function shelf(aboard = 'p1') {
   const sql = bunSql()
   migrate(sql, ACCOUNT_ROOM)
   const room = new AccountRoomLogic(sql, { applyOp: stubApplyOp, newId: () => 'id' })
   const unit = (kind: 'pilot' | 'mech' | 'crawler', id: string) => ({
     kind,
     id,
-    body: bodies[kind](id) as Record<string, unknown>
+    body: {
+      ...bodies[kind](id),
+      ...(id === 'p2' ? { abilities: ['beefcake'] } : {})
+    } as Record<string, unknown>
   })
   seedShelf(
     room,
     {
       owner: PLAYER,
-      units: [unit('pilot', 'p1'), unit('mech', 'm1'), unit('crawler', 'c1')],
+      units: [unit('pilot', 'p1'), unit('pilot', 'p2'), unit('mech', 'm1'), unit('crawler', 'c1')],
       links: [
         {
           type: 'mech-to-pilot',
@@ -34,7 +40,7 @@ function shelf() {
         }
       ],
       seats: [
-        { pilotId: 'p1', mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far', ejected: true }
+        { pilotId: aboard, mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far', ejected: true }
       ]
     },
     AT
@@ -43,14 +49,14 @@ function shelf() {
 }
 
 describe('unitVitals', () => {
-  test('derives a pilot’s maxima, with their seat’s ejection', async () => {
+  test('derives a pilot’s maxima; an old seat’s ejection is not read', async () => {
     const { maxHP, maxAP } = pilotMaxima(PilotSchema.parse(bodies.pilot('p1')), null)
     expect(await unitVitals(shelf(), 'p1')).toMatchObject({
       kind: 'pilot',
       maxHP,
       maxAP,
-      status: { ejected: true },
-      attention: true
+      status: { ejected: false },
+      attention: false
     })
   })
 
@@ -59,6 +65,17 @@ describe('unitVitals', () => {
     const pilot = PilotSchema.parse(bodies.pilot('p1'))
     const { maxSP, maxEP, maxHeat } = mechMaxima(mech, pilot.abilities, [])
     expect(await unitVitals(shelf(), 'm1')).toMatchObject({ kind: 'mech', maxSP, maxEP, maxHeat })
+  })
+
+  test('a mech’s maxima are its assigned pilot’s, whoever an old seat left aboard', async () => {
+    const store = shelf('p2')
+    const pilot = PilotSchema.parse(bodies.pilot('p1'))
+    const { maxSP, maxEP, maxHeat } = mechMaxima(
+      MechSchema.parse(bodies.mech('m1')),
+      pilot.abilities,
+      []
+    )
+    expect(await unitVitals(store, 'm1')).toMatchObject({ maxSP, maxEP, maxHeat })
   })
 
   test('answers null for a crawler and for a unit the room does not hold', async () => {

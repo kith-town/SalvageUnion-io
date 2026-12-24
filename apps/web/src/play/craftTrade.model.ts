@@ -28,11 +28,10 @@ import { copyNow } from '../lib/cargo/mountsBack'
 import { copiesOf, partNamed, unmountPart } from '../lib/cargo/partLots'
 import type { PoolDraw } from '../lib/rules/crawlerEconomy'
 import { drawFromPool, poolShortfall, refundDraws } from '../lib/rules/crawlerEconomy'
-import type { TradingAvailability } from '../lib/rules/tradingBay'
-import { researchCraftTl, tradePrice } from '../lib/rules/tradingBay'
+import { researchCraftTl } from '../lib/rules/tradingBay'
 
 /** What a bay makes or sells. */
-export type WareKind = 'system' | 'module' | 'chassis'
+type WareKind = 'system' | 'module' | 'chassis'
 
 /** One thing to craft or buy: its slug, name, Tech Level, Salvage Value and price. */
 export type Ware = {
@@ -98,16 +97,8 @@ export function findCraftables(
     .slice(0, limit)
 }
 
-/** Every ware of a kind at exactly `tl`, at this type's price, A–Z: what Choose instead lists. */
-export function waresAt(kind: WareKind, tl: number, typeRef?: string): Ware[] {
-  return waresOf(kind)
-    .filter(w => w.tl === tl)
-    .map(w => ({ ...w, price: tradePrice(w.salvageValue, typeRef) }))
-    .sort(byTlThenName)
-}
-
 /** A ware's price paid in Scrap of its Tech Level or higher (pp.222-223). */
-export type Spend =
+type Spend =
   | { ok: true; pool: ScrapPool; draws: PoolDraw[] }
   | { ok: false; short: number; tl: number }
 
@@ -125,47 +116,6 @@ export function spendFor(pool: ScrapPool, ware: Pick<Ware, 'tl' | 'price'>): Spe
  */
 export function shortOf(pool: ScrapPool, ware: Pick<Ware, 'tl' | 'price'>): number {
   return poolShortfall(pool, ware.tl, ware.price)
-}
-
-/** The kinds a trading table's band offers (p.217, p.223), in the order it names them. */
-function offeredKinds(availability: TradingAvailability): WareKind[] {
-  switch (availability) {
-    case 'chassis-system-and-module':
-      return ['chassis', 'system', 'module']
-    case 'chassis-and-system':
-      return ['chassis', 'system']
-    case 'chassis-and-module':
-      return ['chassis', 'module']
-    case 'chassis':
-      return ['chassis']
-    case 'system-and-module':
-      return ['system', 'module']
-    case 'system':
-      return ['system']
-    case 'module':
-      return ['module']
-    case 'nothing':
-      return []
-  }
-}
-
-/**
- * The wares for sale this Downtime: one of each kind the band offers, picked
- * at random at `tl` (`pick(n)` answers 1..n, the injected die). A kind with
- * nothing at that Tech Level offers nothing.
- */
-export function tradeOffers(
-  availability: TradingAvailability,
-  tl: number,
-  pick: (n: number) => number,
-  typeRef?: string
-): Ware[] {
-  return offeredKinds(availability).flatMap(kind => {
-    const all = waresAt(kind, tl, typeRef)
-    if (all.length === 0) return []
-    const chosen = all[Math.min(all.length, Math.max(1, pick(all.length))) - 1]
-    return chosen ? [chosen] : []
-  })
 }
 
 /** A ware in the Storage Bay: a lot in the crawler's hold, its Salvage Value in Slots. */

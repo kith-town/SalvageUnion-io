@@ -68,7 +68,7 @@ export { FOCUS_RING } from './atoms/interaction'
 // KofiButton — the Ko-fi support widget, with a plain link until its script loads
 export { KofiButton } from './atoms/KofiButton'
 // A phone's vitals block, for the sheets and Play.
-export type { PhoneVital, PhoneVitalCell } from './atoms/PhoneVitals'
+export type { PhoneVital } from './atoms/PhoneVitals'
 export { PlateCite } from './atoms/PlateCite'
 export { ScrapSplit } from './atoms/ScrapSplit'
 export { SearchField } from './atoms/SearchField'
@@ -224,7 +224,7 @@ export { TitledBox } from './containers/TitledBox'
 // ToasterMount — the document's one Toaster (K5); `toast` raises an act's notice
 export { ToasterMount } from './containers/Toaster'
 export { ACTION_TOAST_MS, MOST_ACTION_TOASTS, toast } from './containers/toast'
-export { holdPlayToasts, holdToastsOnTop } from './containers/toastPlacement'
+export { holdToastsOnTop } from './containers/toastPlacement'
 export type { AnnouncedRoll } from './containers/toastRoll'
 export { toastRoll } from './containers/toastRoll'
 // THE ENTITY MODULE'S FACE (`entity/index.ts`, R7): the forms' shared parts,

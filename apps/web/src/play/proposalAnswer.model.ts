@@ -1,6 +1,6 @@
 /**
  * A proposal as the player it awaits reads and answers it, wherever that is
- * (the pinned notice, Play's Feed, the Game page's inbox).
+ * (the Game page's inbox).
  *
  *  - `proposalChange`: "HP 7 → 0", from what the sheet holds now (the room
  *    says, `ops.pending`'s `current`) to what the proposal asks, so a player
@@ -23,8 +23,8 @@ type Asked = Pick<ProposalRead, 'field' | 'after' | 'current'>
 
 /**
  * A vital accepted down to 0, or back up, says what is due (`zeroVital.model`).
- * Fetched when a proposal is answered: the root's notices read this file, and
- * every page would otherwise carry Play's Feed and tables.
+ * Fetched when a proposal is answered: every page that lists
+ * one would otherwise carry the tables.
  */
 function noticeZero(kind: 'pilot' | 'mech', id: string, field: string, from: number, to: number) {
   void import('./zeroVital.model').then(m =>
@@ -51,7 +51,7 @@ export function acceptedUndo(
   if (kind !== 'pilot' && kind !== 'mech') return
   if (typeof after !== 'number' || typeof current !== 'number') return
   changeUndoToast({
-    // The vital's own line (`PlayCockpit`'s key): a step after it replaces this one.
+    // The vital's own line: a step after it replaces this one.
     id: `${kind}:${id}:${field}`,
     label: fieldLabel(field),
     from: current,

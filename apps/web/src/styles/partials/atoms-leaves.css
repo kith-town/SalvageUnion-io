@@ -85,16 +85,11 @@
 /* The toasts themselves are `partials/toaster.css`. */
 /* A phone's toast stands 16px over the screen's foot, clear of the home
  * indicator and of a tab row there: a surface that has one says how tall in
- * `--su-foot-clear` (Play's frame, `styles/play/frame.css`). */
+ * `--su-foot-clear` (a wizard's bar, `styles/build/wizard.css`). */
 :root {
   --su-toast-bottom: calc(var(--su-foot-clear, 0px) + env(safe-area-inset-bottom, 0px) + 1rem);
-  /* Held at the top (a phone's Play screen, `toastPlacement.ts`): under the
-     status bar, and under Play's bar and pinned row, whose foot the frame
-     publishes (`--su-toast-head`, `PlayFrame`; r3 H2). */
-  --su-toast-top: calc(
-    max(env(safe-area-inset-top, 0px), var(--su-toast-head, 0px)) +
-    var(--space-8)
-  );
+  /* Held at the top (`toastPlacement.ts`): under the status bar. */
+  --su-toast-top: calc(env(safe-area-inset-top, 0px) + var(--space-8));
 }
 
 /* ── StatProvenance, Tooltip, Text ── */

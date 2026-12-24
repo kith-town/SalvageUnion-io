@@ -10,7 +10,6 @@
  * in the Game's room. It is the table runner's page: anyone else is sent back.
  */
 
-import { mediatePath } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { CSSProperties } from 'react'
@@ -68,17 +67,10 @@ export function GamePrep({ gameId }: { gameId: string }) {
       sideLabel={playGamesCopy('thePlan')}
       side={runs && <PrepPlan gameId={gameId} />}
       acts={
-        <>
-          {/* Back to the Game's Table tab, where Prep's door and the proposals sent are. */}
-          <Button href={gameTabPath(gameId, 'table')} back variant="ink" size="compact">
-            {playGamesCopy('game')}
-          </Button>
-          {game?.mediator && (
-            <Button href={mediatePath(gameId)} variant="primary" size="compact">
-              {playGamesCopy('mediate')}
-            </Button>
-          )}
-        </>
+        // Back to the Game's Table tab, where Prep's door is.
+        <Button href={gameTabPath(gameId, 'table')} back variant="ink" size="compact">
+          {playGamesCopy('game')}
+        </Button>
       }
     >
       {game === undefined ? (

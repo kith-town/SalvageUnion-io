@@ -25,7 +25,6 @@ export {
   CORE_ROLL_BANDS,
   coreRollBand,
   coreRollBandLabel,
-  describeOverloadOutcome,
   describePushOutcome,
   performCoreRoll
 } from './coreMechanic'
@@ -104,16 +103,13 @@ export {
 export { statesMechanicalChange } from './rulesBearing'
 export type {
   AreaSalvageResult,
-  MechSalvageBand,
-  MechSalvageResult
+  MechSalvageBand
 } from './salvage'
 export {
   AREA_SALVAGE_TABLE,
   areaSalvageResult,
   halfSalvageValue,
-  MECH_SALVAGE_TABLE,
-  mechSalvageAllows,
-  mechSalvageResult
+  mechSalvageAllows
 } from './salvage'
 export {
   crawlerTypeDowntimeUpgradeBonus,

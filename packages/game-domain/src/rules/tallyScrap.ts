@@ -41,7 +41,7 @@ export function pilotScrap(pilot: PilotInventory | null | undefined): ScrapByTl 
 }
 
 /** The Scrap in a mech's Cargo, by Tech Level. */
-export function mechScrap(mech: MechCargo | null | undefined): ScrapByTl {
+function mechScrap(mech: MechCargo | null | undefined): ScrapByTl {
   const by: Partial<Record<number, number>> = {}
   for (const lot of mech?.cargoLots ?? []) {
     if (lot.cat === 'SCRAP' && isTl(lot.tl)) add(by, lot.tl, lot.qty ?? lot.units)
@@ -50,7 +50,7 @@ export function mechScrap(mech: MechCargo | null | undefined): ScrapByTl {
 }
 
 /** Two tallies as one. */
-export function sumScrap(...tallies: readonly ScrapByTl[]): ScrapByTl {
+function sumScrap(...tallies: readonly ScrapByTl[]): ScrapByTl {
   const by: Partial<Record<number, number>> = {}
   for (const tally of tallies)
     for (const [tl, count] of Object.entries(tally)) add(by, Number(tl), count ?? 0)

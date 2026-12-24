@@ -1,8 +1,8 @@
 /**
  * Your Games — /campaigns/ (ADR-066)
  *
- * Where the header's Games tab lands: your Games (Play or Mediate) and the Discord channels play posts to, each one
- * tap from its Play screen (`PlayLanding`). The store and the Game list are
+ * Where the header's Games tab lands: your Games and your
+ * pilots, each one tap from its page or sheet (`PlayLanding`). The store and the Game list are
  * read in the component, never here (`.claude/rules/tanstack-router.md`).
  */
 

@@ -1,11 +1,11 @@
 /**
- * The Opposition's picker and its two questions on their own (play.md §10):
+ * The Opposition's picker and its two questions on their own:
  * the picker that adds from any of the Opposition's schemas (a mech as one of
  * its patterns), Rename, Delete behind its confirmation, and a refused add
  * handed to the caller.
  *
  * Presentational: they take the NPCs and the writes as props, so this records
- * what they ask for. The harness opens them as `PlayMediatorOpposition` does.
+ * what they ask for.
  */
 
 import { beforeEach, describe, expect, test } from 'bun:test'

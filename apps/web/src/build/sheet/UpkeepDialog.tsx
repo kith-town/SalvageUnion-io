@@ -22,7 +22,6 @@ import { runWrite } from '../../lib/runWrite'
 import { useScrapTurn } from '../../lib/useScrapTurn'
 import { useStanding } from '../../lib/useStanding'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { useTableRead } from '../../replica/useTable'
 import { ScrapSteppers } from '../dash/ScrapSteppers'
 import {
   describeDeterioration,
@@ -45,12 +44,6 @@ export function UpkeepDialog({
   const { saving, press } = useScrapTurn(crawler.id)
   const [{ result, choosePrompt, done }, dispatch] = useReducer(upkeepReducer, INITIAL_UPKEEP_STATE)
   const [adjusting, setAdjusting] = useState(false)
-  // A running Downtime pays its Upkeep, or rolls for it, once (`downtime.claim`), in Play.
-  const downtime = useTableRead(
-    'downtime.state',
-    crawler.gameId ? { gameId: crawler.gameId } : 'skip'
-  )
-  const inDowntime = downtime?.stepIndex != null
 
   const tl = crawler.techLevel
   const pool = crawler.scrapPool ?? {}
@@ -59,7 +52,7 @@ export function UpkeepDialog({
   const upkeepCost = crawlerUpkeepCost(tl, crawler.type)
   const quote = crawlerUpgradeQuote(tl, crawler.upgradePool ?? 0)
 
-  const standing = useStanding({ owed: !done && !inDowntime })
+  const standing = useStanding({ owed: !done })
 
   /** Pay the Upkeep in full and credit it to the Upgrade Pool; a short pool pays nothing (p.219). */
   function handlePay() {
@@ -89,7 +82,7 @@ export function UpkeepDialog({
       const roll = await keptRoll(sheetDeterioration(crawler.id), () =>
         rollFor('Crawler Deterioration')
       )
-      // Closed, settled or a Downtime's to settle meanwhile: never thrown.
+      // Closed or settled meanwhile: never thrown.
       if (standing.current?.owed) press(() => deteriorateNow(roll))
     })
   }
@@ -140,7 +133,7 @@ export function UpkeepDialog({
           <FieldError>{buildSheetCopy('thePoolIsScrapShort', { shortfall })}</FieldError>
         )}
         {/* The table's Scrap is often counted after the fact: add it here (UX audit 47). */}
-        {!done && !inDowntime && (shortfall > 0 || adjusting) && (
+        {!done && (shortfall > 0 || adjusting) && (
           <>
             <Cluster gap={8}>
               <Button size="compact" onClick={() => setAdjusting(value => !value)}>
@@ -157,7 +150,6 @@ export function UpkeepDialog({
           </p>
         )}
         {choosePrompt && <FieldError>{buildSheetCopy('chooseABayAndMark')}</FieldError>}
-        {!done && inDowntime && <FieldError>{buildSheetCopy('upkeepInPlay')}</FieldError>}
 
         <DialogActions>
           <Button variant="ghost" size="compact" onClick={onClose}>
@@ -168,7 +160,7 @@ export function UpkeepDialog({
               variant={shortfall > 0 ? 'ghost' : 'primary'}
               size="compact"
               onClick={handlePay}
-              disabled={saving || inDowntime || shortfall > 0}
+              disabled={saving || shortfall > 0}
             >
               {buildSheetCopy('payUpkeep')}
             </Button>
@@ -178,7 +170,7 @@ export function UpkeepDialog({
               variant="primary"
               size="compact"
               onClick={handleDeterioration}
-              disabled={saving || inDowntime}
+              disabled={saving}
             >
               {buildSheetCopy('rollDeteriorationD20')}
             </Button>

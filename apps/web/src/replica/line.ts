@@ -7,7 +7,7 @@
  *  - `watchLine`: one socket's watch. What is sent is answered at once by a
  *    room, so silence after a send means the line is dead, and the socket is
  *    given up for a new one. A line nobody uses is asked something now and
- *    then while its table is on screen, and when the tab is looked at again.
+ *    then while the tab is on screen, and when it is looked at again.
  *  - `useCutOff`: no room has been open for a while. `SyncProvider` then reads
  *    as offline, so every surface says so and the player's own edits wait in
  *    the outbox, while the rooms go on trying (`ReplicaSync`).

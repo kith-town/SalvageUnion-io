@@ -76,7 +76,6 @@ import { RowAdd, RowFacts } from './EntitySearcherRow'
 import { EntitySearcherSection } from './EntitySearcherSection'
 import {
   BODY_STYLE,
-  HOSTED_STYLE,
   LIST_SCROLL_STYLE,
   ROW_TAG_STYLE,
   SUBTITLE_CAPS,
@@ -123,8 +122,7 @@ export function EntitySearcher({
   onQueryChange,
   focusExtra,
   railEntities,
-  userMade,
-  frame
+  userMade
 }: EntitySearcherProps) {
   // Actions/choices are never pickable inside a picker, so they are hidden
   // unless the caller asks for them (`hide.actions: false`: a denizen's
@@ -504,24 +502,6 @@ export function EntitySearcher({
       {!browse && <SelectionStatus message={`${selected.length} ${chosen}`} />}
     </>
   )
-
-  // The host's frame: the toolbar on its band (the panel class carries the
-  // controls' one height there too), the rest filling its body.
-  if (frame) {
-    return frame({
-      toolbar: !takeover && (
-        <div className="su-searcher-panel su-searcher__on-band">
-          {lead}
-          {toolbar}
-        </div>
-      ),
-      body: (
-        <section aria-label={title} className="su-searcher-panel" style={HOSTED_STYLE}>
-          {searcher}
-        </section>
-      )
-    })
-  }
 
   // The cut-out head every titled container wears (`TitledBox`, as ModalShell
   // draws it): the band in the pilot tone, the title on a square paper tab

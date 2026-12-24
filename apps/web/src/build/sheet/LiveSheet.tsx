@@ -63,13 +63,11 @@ import type { SheetRename } from './SheetTitle'
 import { SheetTitle } from './SheetTitle'
 import type { SheetHost, SheetUnitOut } from './SheetWho'
 import { SheetBandStamps, SheetWho } from './SheetWho'
-import { useSheetEmbed } from './sheetEmbed.model'
 import { useSheetInset } from './sheetInset.model'
 import type { LinkedSheetTab, SheetTab } from './sheetTab.model'
 import {
   SHEET_TABS,
   SheetLogContext,
-  SheetOwnsPage,
   SheetTabContext,
   SheetTabGoContext,
   useSheetTabFromAddress
@@ -284,25 +282,17 @@ export function LiveSheet({
   const printing = usePrinting()
   // Paper is one page, its strip across the top under the name.
   const split = !printing
-  const embed = useSheetEmbed()
-  const ownsPage = useContext(SheetOwnsPage)
-  // Its pages: on a unit's own page each is an address; inside Play's (the
-  // crewmate sheet, the sheet pane) Play owns the address, so they swap in place.
-  const paged = split && ownsPage && !embed
-  const inPlace = split && !paged
   const tabbed = split && tabs.length > 1
   // With a rail, Edit's own chips stand there, so pressing Edit moves nothing on the band.
   const editInRail = useRailSlot() !== null
-  const [picked, setPicked] = useState<SheetTab>('sheet')
-  const want = paged ? asked : picked
-  const tab: SheetTab = split && tabs.includes(want) ? want : 'sheet'
+  // Each of its pages is an address.
+  const tab: SheetTab = split && tabs.includes(asked) ? asked : 'sheet'
   const section = useRef<HTMLDivElement>(null)
   const tabNav = {
     tabs,
     linked: labels,
     here: tab,
-    path,
-    pick: inPlace ? setPicked : undefined
+    path
   }
   const pair = (segments ?? []).filter(segment => segment.key !== 'crawler')
   // Paper is always the Sheet page, whichever page Print was pressed on.
@@ -314,11 +304,9 @@ export function LiveSheet({
   const title = quoted ? `“${bare === '' ? name : bare}”` : name
   const nameSize = split ? sideNameSize(title) : undefined
   const game = band?.game
-  // Inside another screen (Play's sheet pane): no `<main>`, and the phone switch swaps there.
-  const Root = embed ? 'div' : 'main'
   const banner = useContext(SheetBannerContext)
 
-  const unitSwitch = pair.length > 1 && <UnitSwitch pair={pair} embed={embed} />
+  const unitSwitch = pair.length > 1 && <UnitSwitch pair={pair} />
   // Who the unit is: at the head of the side half beside its art, or stamped on the band.
   const about = {
     stamp,
@@ -378,7 +366,7 @@ export function LiveSheet({
     // (the live, public and Starter Set sheets): none of their routes wraps
     // one, and `Sheet`'s not-found state is itself a `<main>`, so the landmark
     // belongs here rather than around `Sheet`.
-    <Root
+    <main
       className={cn(`su-sheet--${variant}`, 'su-page-gutters')}
       style={dress}
       data-variant={variant}
@@ -595,6 +583,6 @@ export function LiveSheet({
           </div>
         </div>
       )}
-    </Root>
+    </main>
   )
 }

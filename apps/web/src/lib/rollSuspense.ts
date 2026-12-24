@@ -56,22 +56,6 @@ if (typeof window !== 'undefined') {
     )
 }
 
-/** The runs whose dice have landed and are being read. */
-let landed = 0
-
-/**
- * Runs what a press rolls once its dice have landed: nothing it rolls waits
- * again, whatever else is pressed while it saves between them.
- */
-export async function onceLanded<T>(run: () => Promise<T>): Promise<T> {
-  landed += 1
-  try {
-    return await run()
-  } finally {
-    landed -= 1
-  }
-}
-
 /** The longest the page waits for the dice to be fetched, the first time. */
 const FETCHED_WITHIN_MS = 1000
 const late = () =>
@@ -82,7 +66,7 @@ const late = () =>
 /** Shows the dice rolling, once `loaded` is, and resolves when they land. */
 export function diceInTheAir(loaded?: Promise<unknown>): Promise<void> {
   if (wait.ms === 0 || typeof window === 'undefined') return Promise.resolve()
-  if (!pressed || landed > 0) return Promise.resolve()
+  if (!pressed) return Promise.resolve()
   const on = control
   const over = on?.isConnected ? { over: on } : {}
   // Rolls made together share the kit's one wait.

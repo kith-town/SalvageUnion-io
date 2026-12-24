@@ -1,10 +1,10 @@
 /**
  * The Stop Sign's post: what a Game's bound channel reads when someone at the
- * table shows the Stop Sign in Play (`src/worker/relay.ts#handlePostStop`).
+ * table shows the Stop Sign on the site (`src/worker/relay.ts#handlePostStop`).
  *
  * The family's stop-sign words (`kithtown/bot/stop-sign`), the same as Kith
  * posts for a table it runs, set in this bot's container: who showed it is
- * never said, as Play does not say it either, and no reason is asked for
+ * never said, as the site does not say it either, and no reason is asked for
  * (Core Book p.13). Then `/su stop-sign`'s own answers, which only whoever
  * showed it reads. Pure.
  */

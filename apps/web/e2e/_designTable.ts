@@ -9,14 +9,7 @@ import { at } from './_base'
  */
 
 /** The contexts of ruleset §1, the Listing and the Peek apart from the Page. */
-export type DesignContext =
-  | 'reference'
-  | 'listing'
-  | 'peek'
-  | 'sheet'
-  | 'wizard'
-  | 'manage'
-  | 'play'
+export type DesignContext = 'reference' | 'listing' | 'peek' | 'sheet' | 'wizard' | 'manage'
 
 /**
  * Every route family a layout gate must see, with its context. A family is one
@@ -43,10 +36,7 @@ export const DESIGN_FAMILIES = {
   'play-hub': 'manage',
   'game-page': 'manage',
   invite: 'manage',
-  'starter-set': 'manage',
-  'play-player': 'play',
-  'play-solo': 'play',
-  'play-mediator': 'play'
+  'starter-set': 'manage'
 } as const satisfies Record<string, DesignContext>
 
 export type DesignFamily = keyof typeof DESIGN_FAMILIES
@@ -82,7 +72,7 @@ const BOTH: readonly DesignWidth[] = ['page', 'phone']
 /**
  * The one route list the layout gates run over (hard rule R0,
  * `design-walk.e2e.ts`): Reference, Listing, Peek, each Live Sheet in Read
- * and Edit, the three wizards, Manage and Play, at phone and page widths,
+ * and Edit, the three wizards and Manage, at phone and page widths,
  * signed in. The account is the one seed (`gates/lib/seedAccount.ts`), as
  * `tools/gallery.ts --signed-in` and `bun run dev:backend` seed it.
  */
@@ -115,16 +105,12 @@ export const designRoutes: readonly DesignRoute[] = [
   { family: 'wizard-mech', path: at('/mechs/new?mode=guided'), widths: BOTH },
   { family: 'wizard-crawler', path: at('/crawlers/new'), widths: BOTH },
   { family: 'wizard-crawler', path: at('/crawlers/new?mode=guided'), widths: BOTH },
-  // Manage: the Training Bay, the Play hub, a Game's page, the invite screen.
+  // Manage: the Training Bay, the Games hub, a Game's page, the invite screen.
   { family: 'training-bay', path: at('/'), widths: BOTH },
   { family: 'play-hub', path: at('/campaigns/'), widths: BOTH },
   { family: 'game-page', path: ':game', widths: BOTH },
   { family: 'invite', path: ':invite', widths: BOTH },
-  { family: 'starter-set', path: at('/starter'), widths: BOTH },
-  // Play: a player in a Game, solo, the Mediator; on a phone, every tab.
-  { family: 'play-player', path: ':playPlayer', widths: BOTH },
-  { family: 'play-solo', path: ':playSolo', widths: BOTH },
-  { family: 'play-mediator', path: ':playMediator', widths: BOTH }
+  { family: 'starter-set', path: at('/starter'), widths: BOTH }
 ]
 
 /**
@@ -217,7 +203,7 @@ const index = (path: string, ...traits: CorpusTrait[]): CorpusPage => ({
  * rule R0's one route list, signed out): the outliers among the SRD's Pages
  * and indexes (long names, many chips, deep nesting, every kind of entity
  * once), the guides and roll tables, and the app's signed-out screens: the
- * Training Bay, the Starter Set and every one of its sheets, the Play hub.
+ * Training Bay, the Starter Set and every one of its sheets, the Games hub.
  * A gate walks it whole, or the pages with the trait it reads
  * (`corpusRoutes`), at the widths it names.
  */

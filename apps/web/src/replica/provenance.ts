@@ -59,9 +59,6 @@ export function playTxn(did: string): ChangeMeta {
   return { kind: 'transaction', source: `${PLAY_TXN.source}:${did}` }
 }
 
-/** A Downtime step or claim: Guided Play's, said apart in the Change Log (r3 B4). */
-export const DOWNTIME_TXN: ChangeMeta = { kind: 'transaction', source: 'downtime' }
-
 /** Guided Creation — an enforced creation-time transaction. */
 export const WIZARD_TXN: ChangeMeta = { kind: 'transaction', source: 'wizard' }
 

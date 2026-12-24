@@ -14,7 +14,7 @@
  */
 
 import { beforeAll, describe, expect, test } from 'bun:test'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
@@ -22,7 +22,6 @@ import {
 } from '../../../components/__tests__/mockEntityStore'
 import { buttonVariants } from '../../../components/index'
 import { Sheet } from '../Sheet'
-import { SheetEmbedContext } from '../sheetEmbed.model'
 import { fakeCrawler, fakeMech, fakePilot, mechToPilot, pilotToCrawler } from './sheetFixtures'
 
 beforeAll(hydrateStores)
@@ -174,32 +173,6 @@ describe('Sheet — mobile segment switch', () => {
       />
     )
     expect(screen.queryByRole('navigation', { name: /assigned sheets/i })).toBeNull()
-  })
-
-  test('inside another screen the switch swaps the sheet there, and no second main stands (r3 I3)', () => {
-    const shown: string[] = []
-    const { container } = render(
-      <SheetEmbedContext.Provider
-        value={{
-          show: (kind, id) => (kind === 'mech' ? () => shown.push(`${kind}:${id}`) : undefined)
-        }}
-      >
-        <Sheet
-          kind="pilot"
-          id="pilot-1"
-          readOnly
-          entityStore={makeEntityLookupMock([fakePilot, fakeMech, fakeCrawler])}
-          softLinkStore={makeSoftLinkStoreMock([mechToPilot, pilotToCrawler])}
-        />
-      </SheetEmbedContext.Provider>
-    )
-    expect(container.querySelector('main')).toBeNull()
-    const nav = screen.getByRole('navigation', { name: /assigned sheets/i })
-    const mech = Array.from(nav.querySelectorAll('button')).find(b => b.textContent === 'Mech')
-    expect(mech).toBeTruthy()
-    expect(nav.querySelector('a[href*="mech-1"]')).toBeNull()
-    fireEvent.click(mech as HTMLElement)
-    expect(shown).toEqual(['mech:mech-1'])
   })
 
   test('on its own page the sheet is the page’s main', () => {

@@ -51,7 +51,7 @@ export function NewUnitRoute({
   book?: { chassis?: string | undefined; pattern?: string | undefined }
 }) {
   const navigate = useNavigate()
-  const { mode, pilot: pilotId, mech: mechId, back } = search
+  const { mode, pilot: pilotId, mech: mechId } = search
   // Signing in from the gate comes back to this same URL, deep-link param and all.
   const returnTo = useLocation({ select: location => location.href })
   // A mech built for a pilot (`?pilot=`) lands in that pilot's Game.
@@ -67,13 +67,7 @@ export function NewUnitRoute({
   const game = search.game ?? (typeof paired?.gameId === 'string' ? paired.gameId : undefined)
   // Cancelling goes back to the page the build was started from: the Game's
   // page (`?game=`), or the Training Bay.
-  const toGame = useWizardReturn(search.game)
-  // A crawler made from a pilot's solo Downtime goes back to it (r5 A13).
-  const toPlay = kind === 'crawler' && back === 'play' && pilot !== undefined ? pilot.id : undefined
-  const goBack = () =>
-    toPlay === undefined
-      ? toGame()
-      : void navigate({ to: '/pilots/$id/play', params: { id: toPlay } })
+  const goBack = useWizardReturn(search.game)
   // A mech built in a Game by a member with one mech-less pilot there is that
   // pilot's: assigned at once, with the way back in the notice. Two such
   // pilots and nobody can say whose, so the Crew's own "Assign" asks.
@@ -136,13 +130,11 @@ export function NewUnitRoute({
       }
       crewNewCrawler(id, origin).then(
         () =>
-          toPlay === undefined
-            ? void navigate({
-                to: SHEET_PATH[origin.type],
-                params: { id: origin.id },
-                search: { tab: 'related' }
-              })
-            : goBack(),
+          void navigate({
+            to: SHEET_PATH[origin.type],
+            params: { id: origin.id },
+            search: { tab: 'related' }
+          }),
         (err: unknown) => {
           toast.error(failureMessage(err, buildWizardCopy('crawlerNotCrewed')))
           void navigate({ to: '/crawlers/$id', params: { id }, search: { tab: 'related' } })
@@ -167,13 +159,7 @@ export function NewUnitRoute({
       return void navigate({ to: SHEET_PATH[kind], params: { id } })
     }
     assignLink({ type: 'mech', id }, { type: 'pilot', id: pilot.id }).then(
-      // From Play, back to the table: the pilot's Play screen, their new Mech assigned (r5 B17).
-      () =>
-        void navigate(
-          back === 'play'
-            ? { to: '/pilots/$id/play', params: { id: pilot.id } }
-            : { to: '/pilots/$id', params: { id: pilot.id } }
-        ),
+      () => void navigate({ to: '/pilots/$id', params: { id: pilot.id } }),
       (err: unknown) => {
         toast.error(
           failureMessage(err, buildWizardCopy('mechNotGivenTo', { name: pilotLabel(pilot) }))
@@ -209,7 +195,7 @@ export function NewUnitRoute({
           onResume={() =>
             void navigate({
               to: NEW_PATH[kind],
-              search: { mode: 'guided', game: search.game, pilot: pilotId, mech: mechId, back },
+              search: { mode: 'guided', game: search.game, pilot: pilotId, mech: mechId },
               replace: true
             })
           }
@@ -222,7 +208,7 @@ export function NewUnitRoute({
             onOffRules={() =>
               void navigate({
                 to: NEW_PATH[kind],
-                search: { mode: 'blank', game: search.game, pilot: pilotId, mech: mechId, back }
+                search: { mode: 'blank', game: search.game, pilot: pilotId, mech: mechId }
               })
             }
           />

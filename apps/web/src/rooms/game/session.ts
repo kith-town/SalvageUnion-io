@@ -2,7 +2,7 @@ import type { GameStore } from './store'
 import { fromJson } from './store'
 
 /**
- * The Game's group session (play.md §10): the table runner, the Mediator,
+ * The Game's group session (table.md §16): the table runner, the Mediator,
  * starts it when the table sits down and
  * ends it when they get up. Every member reads whether one is running, so the
  * Play hub and the Game's page can say "Session live" and offer Join.
@@ -25,7 +25,7 @@ export type PlayedSession = { startedAt: number; lastPlayed: number }
  * so; `'manual'` — sessions start only from Start group session. The one
  * place the ruling is kept.
  */
-export const PLAY_STARTS_SESSION: 'auto' | 'manual' = 'auto'
+const PLAY_STARTS_SESSION: 'auto' | 'manual' = 'auto'
 
 /**
  * The owner's ruling on a forgotten session (r8 B12, MD8-24): a group

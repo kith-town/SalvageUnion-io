@@ -10,15 +10,7 @@ import { mechFixture } from '../../components/__tests__/fixtures'
 import { toast } from '../../components/containers/toast'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { loadoutTurn, writeInTurn } from '../../lib/writeInTurn'
-import {
-  actionUsesLeft,
-  activationShort,
-  chargedCurrency,
-  companionNow,
-  healsHp,
-  payActivation
-} from '../deckActivation.model'
-import { clearPlayRolls, onPlayRoll } from '../playRolls.model'
+import { actionUsesLeft, companionNow, payActivation } from '../deckActivation.model'
 import { headTo, vitalSettled } from '../vitalWrites.model'
 import { stubStore } from './stubStore'
 
@@ -129,6 +121,46 @@ describe('a spend says itself with Undo', () => {
     undo?.({} as never)
     await Bun.sleep(0)
     expect(calls.at(-1)).toEqual({ type: 'pilot', id: 'p-undo', patch: { currentAP: 3 } })
+  })
+})
+
+describe("a companion's activation is written to its host", () => {
+  afterEach(() => toast.dismiss())
+
+  test('it spends its own EP, and Undo writes back what it started from', async () => {
+    const host = {
+      ...pilot,
+      id: 'p-host',
+      partners: (pilot.partners ?? []).map(p => ({ ...p, id: 'pt-spend', currentEP: 2 }))
+    } as Pilot
+    const { store, calls } = stubStore(host)
+    const onPaid = mock(() => {})
+    const companion = {
+      id: 'pt-spend',
+      name: 'Rex',
+      tone: 'pilot',
+      host: { kind: 'pilot', id: 'p-host' }
+    } as const
+    const epOf = (n: number) =>
+      (calls.at(n)?.patch.partners as { currentEP?: number }[] | undefined)?.[0]?.currentEP
+    payActivation(
+      { store, pilot: host, mech: null, crawler: null },
+      action({ companion: companion as PlayAction['companion'] }),
+      'EP',
+      { ...FREE, epCost: 1 },
+      onPaid
+    )
+    await Bun.sleep(0)
+    expect(onPaid).toHaveBeenCalledTimes(1)
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatchObject({ type: 'pilot', id: 'p-host' })
+    expect(epOf(0)).toBe(1)
+    const line = toast.getToasts().find(t => String(t.id).startsWith('pilot:p-host:partners'))
+    const undo = line && 'action' in line ? (line.action as { onClick: (e: never) => void }) : null
+    undo?.onClick({} as never)
+    await Bun.sleep(0)
+    expect(calls).toHaveLength(2)
+    expect(epOf(1)).toBe(2)
   })
 })
 
@@ -253,17 +285,6 @@ describe("a mech's activation: Undo writes back everything it spent", () => {
 
 // r3 L1 (SB3-05): a First Aid Kit pressed in Play spent no Use, said nothing and logged nothing.
 describe("a pilot's gear with Uses is counted", () => {
-  afterEach(() => {
-    toast.dismiss()
-    clearPlayRolls()
-  })
-
-  const undoOf = (id: string) => {
-    const line = toast.getToasts().find(t => t.id === id)
-    const action = line && 'action' in line ? line.action : undefined
-    return action && typeof action === 'object' && 'onClick' in action ? action.onClick : undefined
-  }
-
   const kit = action({
     name: 'First Aid Kit',
     slug: 'first-aid-kit',
@@ -271,33 +292,6 @@ describe("a pilot's gear with Uses is counted", () => {
     ownerName: 'First Aid Kit'
   })
   const USES = { epCost: 0, heat: 0, maxUses: 3 }
-
-  test('using it spends one Use on the sheet’s own count, says so with Undo, and writes a Feed line', async () => {
-    const medic = { ...pilot, id: 'p-kit', currentHP: 7, equipment: ['first-aid-kit'] } as Pilot
-    const { store, calls, metas } = stubStore(medic)
-    const onPaid = mock(() => {})
-    const fed: string[] = []
-    const unhear = onPlayRoll(roll => fed.push(roll.label ?? ''))
-    payActivation({ store, pilot: medic, mech: null, crawler: null }, kit, 'AP', USES, onPaid)
-    // The sheet's key and shape (`equipmentUses`: uses remaining), and nothing else:
-    // healing stays the player's own HP change.
-    expect(calls).toEqual([
-      { type: 'pilot', id: 'p-kit', patch: { equipmentUses: { 'first-aid-kit': 2 } } }
-    ])
-    await Bun.sleep(0)
-    expect(onPaid).toHaveBeenCalledTimes(1)
-    expect(fed).toEqual(['Used First Aid Kit · Uses 3→2'])
-    undoOf('pilot:p-kit:activation')?.({} as never)
-    await Bun.sleep(0)
-    expect(calls.at(-1)).toEqual({
-      type: 'pilot',
-      id: 'p-kit',
-      patch: { equipmentUses: { 'first-aid-kit': 3 } }
-    })
-    expect(metas.at(-1)?.source).toBe('play-undo')
-    expect(fed.at(-1)).toBe('Undo · First Aid Kit · Uses 2→3')
-    unhear()
-  })
 
   test('it counts down from what is left, keeps the other items’ counts, and stops at none', () => {
     const medic = {
@@ -371,79 +365,5 @@ describe('the Uses an action has left', () => {
     const units = { store, pilot: medic, mech: null, crawler: null }
     expect(actionUsesLeft(units, kit)).toEqual({ left: 1, max: 3 })
     expect(actionUsesLeft(units, action({ currency: 'AP', economy: FREE }))).toBeNull()
-  })
-})
-
-describe('an activation that cannot be paid for', () => {
-  const units = (over: Partial<Pilot>) => {
-    const p = { ...pilot, ...over } as Pilot
-    return { store: stubStore(p).store, pilot: p, mech: null, crawler: null }
-  }
-
-  test('says what it needs and what there is; at the cost exactly it can', () => {
-    const economy = { epCost: 2, heat: 0, maxUses: 0 }
-    const costed = action({ economy, currency: 'AP' })
-    expect(activationShort(units({ currentAP: 1 }), costed)).toBe('Needs 2 AP, you have 1')
-    expect(activationShort(units({ currentAP: 2 }), costed)).toBeNull()
-  })
-
-  test('an item with no Uses left says so', () => {
-    const kit = action({
-      kind: 'equipment',
-      slug: 'first-aid-kit',
-      currency: 'AP',
-      economy: { epCost: 0, heat: 0, maxUses: 3 }
-    })
-    expect(activationShort(units({ equipmentUses: { 'first-aid-kit': 0 } }), kit)).toBe(
-      'No Uses left'
-    )
-    expect(activationShort(units({ equipmentUses: { 'first-aid-kit': 1 } }), kit)).toBeNull()
-  })
-})
-
-test('Area Salvage is charged to the Mech aboard, everything else as it says', () => {
-  const salvage = action({ currency: 'AP', action: { tableName: 'Area Salvage' } as never })
-  const other = action({ currency: 'AP', action: {} as never })
-  expect(chargedCurrency(salvage, true)).toBe('EP')
-  expect(chargedCurrency(salvage, false)).toBe('AP')
-  expect(chargedCurrency(other, true)).toBe('AP')
-})
-
-test('what an action heals is read off its own text', () => {
-  const says = (value: string) =>
-    healsHp(action({ action: { content: [{ type: 'paragraph', value }] } as never }))
-  expect(says('A target creature of your choice in Range regains 3 Hit Points.')).toBe(3)
-  expect(says('It heals a creature within Range up to 10 HP. Then more.')).toBe(10)
-  expect(says('Deals 3 HP damage.')).toBeNull()
-})
-
-describe('another surface spends by the same rules, in its own name', () => {
-  afterEach(() => {
-    toast.dismiss()
-    clearPlayRolls()
-  })
-
-  test("the pilot's AP: its tag on the write, no toast and nothing in Play's Feed", async () => {
-    const spender = { ...pilot, id: 'p-sheet', currentAP: 3 } as Pilot
-    const { store, calls, metas } = stubStore(spender)
-    const said = mock(() => {})
-    const stop = onPlayRoll(said)
-    const as = (did: string) => ({ kind: 'manual', source: `live-sheet:${did}` }) as const
-    const paid = mock(() => {})
-    payActivation(
-      { store, pilot: spender, mech: null, crawler: null, as },
-      action(),
-      'AP',
-      { epCost: 2, heat: 0, maxUses: 0 },
-      paid
-    )
-    await Promise.resolve()
-    await Promise.resolve()
-    stop()
-    expect(paid).toHaveBeenCalledTimes(1)
-    expect(calls.map(call => call.patch)).toEqual([{ currentAP: 1 }])
-    expect(metas).toEqual([as('Hold Fast')])
-    expect(toast.getToasts()).toEqual([])
-    expect(said).not.toHaveBeenCalled()
   })
 })

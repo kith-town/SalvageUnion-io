@@ -1,19 +1,16 @@
 /**
- * Play's writes to a companion (play.md §4): its numbers are an entry of its
+ * Play's writes to a companion (play.md §8): its numbers are an entry of its
  * host's `partners`, one field of the record, so a write made from an array
  * read before the last one landed would put the last one back. Each waits for
  * the host's earlier companion write and reads the host again.
  */
 
 import type { PartnerInstance } from 'game-domain/schemas/partner'
-import { changeUndoToast } from '../lib/changeUndoToast'
 import { replacePartner } from '../lib/partnerLookup'
 import { inPartnerTurn } from '../lib/partnerTurn'
-import { runWrite } from '../lib/runWrite'
 import type { ChangeMeta } from '../replica/provenance'
-import { PLAY_TXN, PLAY_UNDO } from '../replica/provenance'
 import type { PlayStore } from './play.model'
-import { headTo, steppedVital, vitalNow, vitalSettled } from './vitalWrites.model'
+import { headTo, vitalNow, vitalSettled } from './vitalWrites.model'
 
 /** A companion, and the unit whose record holds it. */
 export type CompanionAt = { id: string; host: { kind: 'pilot' | 'mech'; id: string } }
@@ -58,30 +55,4 @@ export function writeCompanion(
   const done = () => heads.forEach(vitalSettled)
   run.then(done, done)
   return run
-}
-
-/**
- * A companion's vital as its gauge writes it, one press one write, saying
- * itself with Undo as a unit box's does (`PlayUnits`).
- */
-export function companionVital(
-  store: () => PlayStore,
-  at: CompanionAt,
-  field: CompanionVital,
-  { shown, max, label }: { shown: number; max: number; label: string }
-): (next: number, note?: string) => void {
-  return (next, note) => {
-    const from = companionVitalNow(at.id, field, shown)
-    const to = steppedVital(`${at.id}:${field}`, shown, next, max)
-    runWrite(() => writeCompanion(store, at, { [field]: to }, PLAY_TXN))
-    changeUndoToast({
-      // Its host's row holds it, in `partners`: a refused write takes the line down.
-      id: `${at.host.kind}:${at.host.id}:partners:${at.id}:${field}`,
-      label,
-      from,
-      to,
-      ...(note === undefined ? {} : { did: note }),
-      undo: value => runWrite(() => writeCompanion(store, at, { [field]: value }, PLAY_UNDO))
-    })
-  }
 }

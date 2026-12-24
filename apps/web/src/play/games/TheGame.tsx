@@ -1,6 +1,6 @@
 /**
  * TheGame — "The Game", the sidebar of a Game's own page
- * (docs/architecture/play.md §16): its people, each a small social card (R50):
+ * (docs/architecture/play.md §3): its people, each a small social card (R50):
  * a header-only Mini in Discord's colour, their name and chips for their
  * roles. What they hold rides the Crew list. And, for the Mediator, the
  * Game's GM, **Hand over** and **Delete this Game**: a chip and the ⋯ menu on
@@ -48,7 +48,7 @@ import { CREWMATE, useTableRead } from '../../replica/useTable'
 import { postsToLabel } from '../channels.model'
 import { PlayChannelDialog } from '../PlayChannel'
 import { standingDownOnPurpose } from '../tableNotices.model'
-import { usePlayChannelBinding } from '../usePlayChannel'
+import { useChannelBinding } from '../useChannelBinding'
 import { GameSettingsDialog, LeaveGameDialog } from './GameSettings'
 import { HUB_BODY } from './hubStyles.model'
 import { heldByMember } from './leaving.model'
@@ -124,8 +124,8 @@ export function TheGame({
   const [handing, setHanding] = useState(false)
   const [chosen, setChosen] = useState<string>('')
   const [settings, setSettings] = useState(false)
-  // Where its rolls post (MD-20); undefined while unknown, when it is not offered.
-  const channel = usePlayChannelBinding({ gameId })
+  // Where its news posts (MD-20); undefined while unknown, when it is not offered.
+  const channel = useChannelBinding(gameId)
   const [channelOpen, setChannelOpen] = useState(false)
   // A dropped connection shuts its dialog for good: it never comes back over something else.
   if (channel === undefined && channelOpen) setChannelOpen(false)
@@ -193,7 +193,7 @@ export function TheGame({
                           hint:
                             channel === null
                               ? playGamesCopy('channelIsOptional')
-                              : postsToLabel(false, channel),
+                              : postsToLabel(channel),
                           onSelect: () => setChannelOpen(true)
                         }
                       ])
@@ -283,7 +283,8 @@ export function TheGame({
         <PlayChannelDialog
           open={channelOpen}
           onClose={() => setChannelOpen(false)}
-          owner={{ kind: 'game', gameId, gameName: game.name }}
+          gameId={gameId}
+          gameName={game.name}
           binding={channel}
           mayBind={mayBindChannel({ mediator: mediates })}
         />

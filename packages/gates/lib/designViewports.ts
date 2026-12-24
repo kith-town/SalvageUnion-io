@@ -2,8 +2,7 @@
  * The two widths every layout gate holds a page at (hard rule R0), shared by
  * the gates (`apps/web/e2e/_designTable.ts`) and `bun run shot`'s `phone` and
  * `page`, so a screenshot shows what the gate measured. `page` is a desktop
- * window, and for Play its three columns (`_play.ts`'s `WIDE`). `phone` is a
- * phone, and for Play its tabs, every one of them.
+ * window, `phone` a phone.
  */
 
 export type DesignWidth = 'phone' | 'page'

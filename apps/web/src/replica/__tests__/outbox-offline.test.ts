@@ -6,7 +6,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { acceptingRooms, roomActs, roomAnswer, roomOps } from '../../../test/roomsStub'
+import { acceptingRooms, roomAnswer, roomOps } from '../../../test/roomsStub'
 import { crawlerFixture, pilotFixture } from '../../components/__tests__/fixtures'
 
 /** Each op the rooms took. */
@@ -15,10 +15,8 @@ const sent = () => roomOps.flatMap(({ ops }) => ops)
 const { RoomDeclined } = await import('../roomSocket')
 const { holdGames } = await import('../myGames')
 const { flushOutbox, forgetOutbox, sendTransfer, waitingUnits } = await import('../outbox')
-const { LONG_LIST, sendChangeLog } = await import('../sendRolls')
 const { hold, serve } = await import('../replica')
 const { SHEET_AUTO } = await import('../provenance')
-const { serveTableState } = await import('../tableState')
 const { resetSync, setSyncStatus, WritesBlockedOffline } = await import('../sync')
 const { useUnits } = await import('../units')
 const { resetStores } = await import('./resetStores')
@@ -432,85 +430,5 @@ describe('a line that dies with an edit in flight', () => {
     setSyncStatus('live')
     await flushOutbox()
     expect(sent().map(op => op.baseSeq)).toEqual([5, 5])
-  })
-})
-
-describe('a roll sent and never answered', () => {
-  const roll = {
-    gameId: 'g1',
-    entityType: 'game' as const,
-    entityId: 'g1',
-    ts: 77,
-    kind: 'manual' as const,
-    field: 'roll',
-    before: null,
-    after: { description: 'A roll' },
-    source: 'play'
-  }
-  const appended = () => roomActs.filter(a => a.name === 'changeLog.appendChangeLog').length
-  const unanswered = async () => {
-    setSyncStatus('live')
-    roomAnswer.act = async () => {
-      throw new WritesBlockedOffline('unanswered')
-    }
-    expect(await sendChangeLog([roll])).toBe(false)
-    acceptingRooms()
-  }
-  const rolls = (rows: object[]) =>
-    serveTableState('game:g1', {
-      rolls: rows.map((body, i) => ({
-        appId: `r${i}`,
-        body: body as Record<string, unknown>,
-        updatedAt: 1
-      }))
-    })
-
-  test('is not written twice when it had landed', async () => {
-    await unanswered()
-    rolls([{ _id: 'r1', ts: 77, source: 'play', description: 'A roll', actorName: null }])
-    expect(await sendChangeLog([roll])).toBe(true)
-    expect(appended()).toBe(0)
-  })
-
-  test('one the room refused is not taken for landed', async () => {
-    setSyncStatus('live')
-    roomAnswer.act = async () => {
-      throw new RoomDeclined('Saving is paused')
-    }
-    const refused = { ...roll, ts: 78 }
-    expect(await sendChangeLog([refused])).toBe(false)
-    acceptingRooms()
-    rolls([{ _id: 'r1', ts: 78, source: 'play', description: 'A roll', actorName: null }])
-    expect(await sendChangeLog([refused])).toBe(true)
-    expect(appended()).toBe(1)
-  })
-
-  test('leaves another roll of the same moment to be sent', async () => {
-    await unanswered()
-    rolls([{ _id: 'r1', ts: 77, source: 'play', description: 'A roll', actorName: null }])
-    expect(await sendChangeLog([roll, { ...roll, after: { description: 'Another' } }])).toBe(true)
-    expect(appended()).toBe(1)
-  })
-
-  test('is not sent again once a long list of newer rolls hides whether it landed', async () => {
-    await unanswered()
-    rolls(
-      Array.from({ length: LONG_LIST }, (_, i) => ({
-        _id: `n${i}`,
-        ts: 100 + i,
-        source: 'play',
-        description: 'Newer',
-        actorName: null
-      }))
-    )
-    expect(await sendChangeLog([roll])).toBe(true)
-    expect(appended()).toBe(0)
-  })
-
-  test('is sent again when it had not', async () => {
-    await unanswered()
-    rolls([])
-    expect(await sendChangeLog([roll])).toBe(true)
-    expect(appended()).toBe(1)
   })
 })

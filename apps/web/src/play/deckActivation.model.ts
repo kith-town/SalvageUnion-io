@@ -1,11 +1,11 @@
 /**
  * deckActivation — paying for one activation, the single non-destructive
- * bookkeeping write of a resolve (ADR-007; `useActionsDeck` drives it). What
+ * bookkeeping write of a resolve (ADR-007). What
  * is spent follows whose action it is:
  *
  *  - on the pilot's AP: the AP spend (`pilotActivationPatch`), and, for a
  *    carried item with Uses (a First Aid Kit), one Use off the sheet's own
- *    count (`equipmentUses`, r3 L1), said on the Feed too. What the item then
+ *    count (`equipmentUses`, r3 L1). What the item then
  *    does (how much it heals) is the player's own change: nothing is worked out;
  *  - a companion's: its own EP, Heat and Uses, on its host's record ("uses
  *    the same rules as Mechs": `companionNow`, `replacePartner`);
@@ -38,7 +38,6 @@ import { toast } from '../components/index'
 import type { UndoChange } from '../lib/changeUndoToast'
 import { changesUndoToast } from '../lib/changeUndoToast'
 import type { PlayAction, PlayActionCompanion, PlayActionCurrency } from '../lib/rules/actionList'
-import { isAreaSalvage } from '../lib/rules/actionList'
 import { activationPatch, pilotActivationPatch } from '../lib/rules/actionPatches'
 import type { MechItemEconomy } from '../lib/rules/mechItems'
 import { itemUsesRemaining } from '../lib/rules/mechItems'
@@ -47,12 +46,10 @@ import { equipmentMaxUses, resolveEquipment } from '../lib/rules/pilotInventory'
 import { runWrite } from '../lib/runWrite'
 import { loadoutTurn, writeInTurn } from '../lib/writeInTurn'
 import { playCopy } from '../messages/play'
-import { playActionsCopy } from '../messages/play-actions'
 import type { ChangeMeta } from '../replica/provenance'
 import { PLAY_TXN, PLAY_UNDO, playTxn } from '../replica/provenance'
 import { companionVitalNow, writeCompanion } from './companionWrites.model'
 import type { PlayStore } from './play.model'
-import { recordPlayChange } from './playRolls.model'
 
 /** Whose numbers an activation reads and writes. */
 export type ActivationUnits = {
@@ -147,66 +144,6 @@ export function actionUsesLeft(
   return { left: itemUsesRemaining(max, fresh.itemUses?.[usesKey(action)]), max }
 }
 
-/**
- * What an activation is paid in before the player picks: its own currency, but
- * Area Salvage costs "1 AP for a Pilot or 1 EP in a Mech" (p.248). `aboard` is
- * in a mech that can act.
- */
-export function chargedCurrency(action: PlayAction, aboard: boolean): PlayActionCurrency {
-  return aboard && isAreaSalvage(action.action) ? 'EP' : action.currency
-}
-
-/** What `currency`'s pool holds now for `action`: the pilot's AP, or the mech's or companion's EP; null with no unit to pay. */
-function poolLeft(
-  units: ActivationUnits,
-  action: PlayAction,
-  currency: PlayActionCurrency
-): number | null {
-  const { store, pilot, crawler } = units
-  if (currency === 'AP') {
-    if (!pilot) return null
-    const fresh = store.get('pilot', pilot.id) ?? pilot
-    return resolvePoolStart(
-      fresh.currentAP,
-      pilotMaxAP({ ...fresh, crawlerTechLevel: resolveEffectiveCrawlerLevel(fresh, crawler) })
-    )
-  }
-  if (action.companion) {
-    const now = companionNow(units, action.companion)
-    return now && resolvePoolStart(now.partner.currentEP, now.maxEP)
-  }
-  if (!units.mech) return null
-  const fresh = store.get('mech', units.mech.id) ?? units.mech
-  return resolvePoolStart(fresh.currentEP, mechMaxEP(fresh, resolveChassisRef(fresh.chassisRef)))
-}
-
-/**
- * Why an activation cannot be paid for: more AP or EP than its pool holds, or
- * no Uses left ("blocking an action whose resources are short", surfaces.md
- * §3). Null while it can.
- */
-export function activationShort(
-  units: ActivationUnits,
-  action: PlayAction,
-  currency: PlayActionCurrency = action.currency,
-  cost: number = action.economy.epCost
-): string | null {
-  const left = cost > 0 ? poolLeft(units, action, currency) : null
-  if (left !== null && left < cost)
-    return playActionsCopy('needsMore', { cost, pool: currency, left })
-  return actionUsesLeft(units, action, currency)?.left === 0 ? playActionsCopy('noUsesLeft') : null
-}
-
-/** The HP an action's text gives back ("regains 3 Hit Points", "heals … up to 10 HP"); null where it heals nothing. */
-export function healsHp(action: PlayAction): number | null {
-  for (const block of action.action.content ?? []) {
-    if (typeof block.value !== 'string') continue
-    const healed = /\b(?:regains|heals\b[^.]*?\bup to) (\d+) (?:HP|Hit Points)\b/.exec(block.value)
-    if (healed) return Number(healed[1])
-  }
-  return null
-}
-
 function payPilot(
   { store, pilot, crawler, as }: ActivationUnits,
   action: PlayAction,
@@ -248,9 +185,6 @@ function payPilot(
       from: usesBefore,
       to: usesBefore - 1
     })
-    recordPlayChange(
-      `${playCopy('usedAction', { name: action.name })} · ${playCopy('uses')} ${usesBefore}→${usesBefore - 1}`
-    )
   }
   if (changes.length === 0) return
   changesUndoToast({
@@ -265,9 +199,6 @@ function payPilot(
       if (start.currentAP !== undefined) fields.currentAP = start.currentAP
       if (start.equipmentUses !== undefined) {
         fields.equipmentUses = { ...now.equipmentUses, [action.slug]: start.equipmentUses }
-        recordPlayChange(
-          `${playCopy('undoOf', { name: action.name })} · ${playCopy('uses')} ${usesBefore - 1}→${start.equipmentUses}`
-        )
       }
       runWrite(() => store.update('pilot', pilot.id, fields, PLAY_UNDO))
     }

@@ -40,7 +40,6 @@ const OWN_MAIN: Readonly<Record<string, string>> = {
   'build/mech/Pattern/PublicPattern.tsx': 'around a `SplitFrame`',
   'components/shared/RouteFallbacks.tsx': 'the shell of a wait and of an error',
   'components/shared/RouteErrors.tsx': 'an error, which may be the frame’s own',
-  'play/PlayFrame.tsx': 'Play fills the window with its own panes',
   'build/account/AccountHandoff.tsx': 'a wait between two sites'
 }
 
@@ -68,7 +67,7 @@ const PAGES: Readonly<Record<string, readonly string[] | string>> = {
   'routes/campaigns/index.tsx': ['play/PlayLanding.tsx'],
   'routes/campaigns/$gameId.tsx': ['play/games/GameHub.tsx', 'play/PlayRefusal.tsx'],
   'routes/campaigns/$gameId_/prep.tsx': ['play/games/prep/GamePrep.tsx'],
-  'routes/campaigns/$gameId_/mediate.tsx': 'Play fills the window with its own panes',
+  'routes/campaigns/$gameId_/mediate.tsx': 'opens the Campaign’s page while Play is away',
   'routes/campaigns/invite/$token.tsx': ['play/games/InviteScreen.tsx'],
   'routes/crawlers/$id.tsx': SHEETS,
   'routes/crawlers/new.tsx': WIZARD,
@@ -91,7 +90,7 @@ const PAGES: Readonly<Record<string, readonly string[] | string>> = {
   'routes/patterns/index.tsx': ['routes/patterns/index.tsx'],
   'routes/pilots/$id.tsx': SHEETS,
   'routes/pilots/$id_/companions.$partnerId.tsx': COMPANION,
-  'routes/pilots/$id_/play.tsx': 'Play fills the window with its own panes',
+  'routes/pilots/$id_/play.tsx': 'opens the pilot’s sheet while Play is away',
   'routes/pilots/new.tsx': WIZARD,
   'routes/s/$id.tsx': ['components/shared/RouteFallbacks.tsx'],
   'routes/settings.tsx': 'only a redirect',

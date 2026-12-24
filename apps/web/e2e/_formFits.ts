@@ -19,17 +19,11 @@ import { NESTING_SELECTORS } from './_nestingDepth'
  * - **E11** a lead (`Lead`, `.su-entity-lead`) off an SRD index.
  * - **E19** a chassis ability drawn anywhere but on its chassis or pattern
  *   Page at level 1, or the mech sheet's hero, unless as a contentful Mini.
- * - **E3** Play's lists are Minis (ruleset §1.3, ADR-051 §6): a line of one
- *   of Play's lists (`[data-play-list]`: the Actions, the Crew and the
- *   Mediator's seats, the Tables) that is no Mini, or holds a Compact or a
- *   TitledBox (`.su-entity-compact`), a listing Compact where a Mini goes. On a Play
- *   route a page that marks no list fails too, so the gate never passes by
- *   finding nothing to read.
  *
  * A Mention is prose, not a list's entity, so it is not read.
  */
 type FormFinding = {
-  rule: 'E2' | 'E3' | 'E11' | 'E19'
+  rule: 'E2' | 'E11' | 'E19'
   /** What breaks it, `a Card (Hover Drone (Action)) in a list item`. */
   detail: string
 }
@@ -63,12 +57,8 @@ type FormSelectors = {
   peek: string
   /** The mech sheet's hero, where a chassis ability is a level-1 Compact (E19). */
   mechHero: string
-  /** One of Play's lists, each line a Mini (E3). */
-  playList: string
   /** A pilot's card, a Campaign's crew, or a box on a split page's side half: its links are its own. */
   ownBox: string
-  /** A Compact or a TitledBox, which shares its class: never a line of a Play list. */
-  anyRow: string
 }
 
 const FORM_SELECTORS: FormSelectors = {
@@ -92,9 +82,7 @@ const FORM_SELECTORS: FormSelectors = {
   lead: '.su-entity-lead',
   ruleCard: '.su-rule-card',
   peek: '[data-peek-popup]',
-  mechHero: '.su-sheet-mech-hero-chassis',
-  playList: '[data-play-list]',
-  anyRow: '.su-entity-compact'
+  mechHero: '.su-sheet-mech-hero-chassis'
 }
 
 /** Every chassis ability's name, from the reference data. */
@@ -107,11 +95,8 @@ export function chassisAbilityNames(): string[] {
   return [...new Set(chassis.flatMap(c => c.chassisAbilities ?? []))].sort()
 }
 
-/**
- * Where a scan runs: may it draw a lead, and a chassis ability at level 1?
- * Is it a Play screen, whose lists are Minis (E3)?
- */
-export type FormPlace = { index: boolean; chassisPage: boolean; play: boolean }
+/** Where a scan runs: may it draw a lead, and a chassis ability at level 1? */
+export type FormPlace = { index: boolean; chassisPage: boolean }
 
 /**
  * Runs in the page and returns plain data, so it closes over nothing: every
@@ -167,27 +152,6 @@ function scanForms({
       rule: 'E2',
       detail: `a sheet list item (${nameOf(item)}) that is no Mini, Compact or rule card`
     })
-  }
-
-  // E3: Play's lists are Minis, one a line; never a Compact (or a TitledBox).
-  const playLists = document.querySelectorAll(a.playList)
-  if (place.play && playLists.length === 0)
-    found.push({ rule: 'E3', detail: 'no Play list marked (data-play-list) on a Play screen' })
-  for (const list of playLists) {
-    if (!visible(list)) continue
-    const label = list.getAttribute('aria-label') ?? 'a Play list'
-    for (const line of list.querySelectorAll(':scope > li')) {
-      if (!visible(line)) continue
-      for (const row of line.querySelectorAll(a.anyRow)) {
-        if (!visible(row)) continue
-        found.push({ rule: 'E3', detail: `a Compact (${nameOf(row)}) in Play's ${label} list` })
-      }
-      if (![...line.querySelectorAll(a.token)].some(visible))
-        found.push({
-          rule: 'E3',
-          detail: `a line (${nameOf(line)}) of Play's ${label} list that is no Mini`
-        })
-    }
   }
 
   // E11: a lead only on an SRD index (never on a Peek's plate over one).

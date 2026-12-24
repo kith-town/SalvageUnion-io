@@ -123,7 +123,7 @@ describe('a public sheet’s assignments', () => {
     render(<PublicSheet appId="p1" answer={answer()} />)
     const steps = await screen.findByRole('navigation', { name: 'Your next step' })
     expect(within(steps).getByRole('link', { name: 'Build your own Pilot' })).toBeTruthy()
-    expect(within(steps).getByRole('link', { name: 'Try a round in Play' })).toBeTruthy()
+    expect(within(steps).queryByRole('link', { name: /Play/ })).toBeNull()
   })
 
   test('is read-only', () => {

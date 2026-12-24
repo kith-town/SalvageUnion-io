@@ -1,10 +1,8 @@
 /**
  * A Game's page — /campaigns/:gameId (ADR-052 §5)
  *
- * The Game's management page in Play: its roster, crew and seats, proposals,
- * the invite link, the Mediator and the Game's settings (`GamePage`). Separate
- * from the Mediator's live Cockpit (`/campaigns/:gameId/mediate`); both Cockpits link
- * here from their ⋯. Who may see it is `games.get`'s question, asked live in
+ * The Game's page: its roster, crew and seats, proposals,
+ * the invite link, the Mediator and the Game's settings (`GamePage`). Who may see it is `games.get`'s question, asked live in
  * the component: a Game you are not in reads as an explanation.
  */
 

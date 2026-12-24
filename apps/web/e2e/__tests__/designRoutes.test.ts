@@ -43,15 +43,7 @@ describe('designRoutes', () => {
   })
 
   test('every context of ruleset §1 has a family', () => {
-    const contexts: DesignContext[] = [
-      'reference',
-      'listing',
-      'peek',
-      'sheet',
-      'wizard',
-      'manage',
-      'play'
-    ]
+    const contexts: DesignContext[] = ['reference', 'listing', 'peek', 'sheet', 'wizard', 'manage']
     const seen = new Set(Object.values(DESIGN_FAMILIES))
     for (const context of contexts) expect(seen.has(context)).toBe(true)
   })

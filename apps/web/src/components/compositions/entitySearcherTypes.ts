@@ -180,13 +180,4 @@ export type EntitySearcherProps = {
   railEntities?: readonly PoolEntity[]
   /** The entities are the player's own (`entities`): the Page credits no book. */
   userMade?: boolean
-  /**
-   * The host draws the frame (the SRD Explorer's dialog head): the searcher
-   * hands it its toolbar, for the host's band, and its body, for under it,
-   * and draws no cut-out box of its own, so there is never a titled box in a
-   * titled box. `title`, `subtitle` and the close badge are then the host's
-   * to show. Without it the searcher is its own frame, as every picker in a
-   * `bare` ModalShell needs.
-   */
-  frame?: (parts: { toolbar: ReactNode; body: ReactNode }) => ReactNode
 }

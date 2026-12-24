@@ -39,7 +39,7 @@ const PAGES = [
   ['/build/pilots/a1', 'pilot-true-split'],
   ['/build/pilots/new', 'pilot-false-split'],
   ['/build/pilots/a1/companions/b2', null],
-  ['/build/pilots/a1/play', null],
+  ['/build/pilots/a1/play', 'pilot-true-split'],
   ['/build/mechs/a1/', 'mech-true-split'],
   ['/build/patterns', 'mech-false-split'],
   ['/build/p/pilot/a1', 'pilot-false-split'],
@@ -59,7 +59,7 @@ const PAGES = [
   ['/campaigns/', 'play-false-split'],
   ['/campaigns/a1', 'play-false-split'],
   ['/campaigns/invite/t0', 'play-false-split'],
-  ['/campaigns/a1/mediate', null],
+  ['/campaigns/a1/mediate', 'play-false-split'],
   ['/campaigns-elsewhere', null],
   ['/build/settings', null],
   ['/account/', null]
@@ -80,7 +80,7 @@ describe('the band a loading page wears', () => {
 
   test('a page with no band says it is busy, and a signed-out view does not', () => {
     const busy = (root: HTMLElement) => root.querySelector('#main-content[aria-busy="true"]')
-    expect(busy(shellAt('/build/pilots/a1/play'))).not.toBeNull()
+    expect(busy(shellAt('/build/npcs/new'))).not.toBeNull()
     expect(busy(shellAt('/build/', true))).toBeNull()
   })
 

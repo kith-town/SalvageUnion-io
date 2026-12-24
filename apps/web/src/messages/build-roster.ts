@@ -9,8 +9,8 @@ export const rosterCopy = messages({
   buildPitchNote: 'Free with an account. Your sheets save to your account and open on any device.',
   continueDraft: 'Continue {label}',
   useTheStarterKit: 'Use the Starter Kit',
-  playPitchValue: 'Run your crew at the table, on every screen at once.',
+  playPitchValue: 'Keep your crew together between sessions.',
   playPitchLede:
-    'Play runs your Pilots and Mechs, solo or in a shared Campaign: rolls, damage, Heat and the crew’s log, live for everyone at the table.',
+    'A Campaign links everyone’s Pilots and Mechs, the Union Crawler and the Mediator’s plans, and says when the table next meets.',
   playPitchNote: 'Free with an account. No Pilot yet? Build one first.'
 })

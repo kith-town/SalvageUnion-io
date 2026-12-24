@@ -5,7 +5,7 @@
  * over the footer. A toast stands over them, at the window's foot wherever the
  * page is: it is the body's own, so that a dialog can take it. `app.css` imports it.
  *
- * A bar in the page's own foot (a wizard's, Play's tab row: `--su-foot-clear`)
+ * A bar in the page's own foot (a wizard's: `--su-foot-clear`)
  * is under them wherever the page stands, so they are always lifted over it; so
  * are a table's notices that stand on one. Notices at the window's foot are
  * under the footer too at the page's end, so there the strip itself stops short.

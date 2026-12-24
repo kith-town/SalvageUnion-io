@@ -135,8 +135,7 @@ function GuideAside({ text, flavor, label }: { text: string; flavor: boolean; la
  * book measure and leading, and a run-in head's stamp the full rung.
  *
  * Read-only by design: this is the SRD's transcription of the procedure.
- * Walking a guide step by step is Play's job (`PlayDowntimeColumn`),
- * and belongs to the surfaces that own player state (ADR-021).
+ * Walking a guide step by step belongs to the surfaces that own player state (ADR-021).
  */
 export function GuideSteps({
   steps,

@@ -7,7 +7,7 @@
 import { describe, expect, test } from 'bun:test'
 import { EncounterNpcSchema } from 'game-domain/schemas/encounterNpc'
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
-import { npcActions, npcKind } from '../npcActions.model'
+import { npcKind } from '../npcActions.model'
 import { newBuiltTrayNpc, readTrayNpc } from '../opposition.model'
 import { wreckOf } from '../wreck.model'
 
@@ -37,14 +37,6 @@ describe('a designed NPC on the field', () => {
 
   test('a typed name wins', () => {
     expect(newBuiltTrayNpc(KESSLER, [], NOW, ' Red Leader ').name).toBe('Red Leader')
-  })
-
-  test('reads back with its own actions and its design as its source', () => {
-    const npc = readTrayNpc({ _id: 't1', body: newBuiltTrayNpc(KESSLER, [], NOW) })
-    expect(npc.builtFrom).toBe('npc-1')
-    expect(npc.maxHp).toBe(9)
-    expect(npc.entity && 'name' in npc.entity ? npc.entity.name : null).toBe('Sergeant Kessler')
-    expect(npcActions(npc).map(a => a.name)).toEqual(['Rifle'])
   })
 
   test('a row with no snapshot is not one', () => {

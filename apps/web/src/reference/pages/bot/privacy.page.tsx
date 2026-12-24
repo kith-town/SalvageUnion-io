@@ -59,7 +59,7 @@ function page(): PageResult {
                 {pagesCopy('deletesItRunByWhoever')}
               </li>
               <li>
-                <strong>{pagesCopy('rollsFromPlay')}</strong> {pagesCopy('aRollMadeOnSalvageunion')}
+                <strong>{pagesCopy('campaignNews')}</strong> {pagesCopy('whatHappensInACampaign')}
               </li>
             </ul>
             <p style={AFTER_LIST}>

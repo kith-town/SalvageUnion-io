@@ -2,27 +2,17 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, jest, tes
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 /**
- * `GameHub` — a Game's own page in Play, `/campaigns/$gameId` (ADR-052 §5):
- * the band, the roster, then two columns of sections. What this
- * file defends:
+ * `GameHub` — a Game's own page, `/campaigns/$gameId` (ADR-052 §5): the
+ * band, the roster, then two columns of sections. What this file defends:
  *
- *  - it is a Manage page under Play's band, with none of Build's controls
- *    (Import, Export, the Games select) and no container of its own
- *
- *  - every member gets their answer queue and The
- *    Game; only the Mediator gets the admin (the invite link, Hand over,
- *    ending the game) — the server refuses the rest
- *  - only the Mediator's Mediate opens Play's Mediator screen, and only they
- *    get Proposals you sent; the instruments themselves live in Play
+ *  - it has none of Build's controls (Import, Export, the Games select) and no
+ *    container of its own
+ *  - every member gets their answer queue and The Game; only the Mediator gets
+ *    the admin (the invite link, Hand over, ending the game) — the server
+ *    refuses the rest
+ *  - only the Mediator gets Proposals you sent
  *  - `games.get` answering `null` reads as an explanation with a way back to
  *    Shelves, and still loading is not the same as not a member
- *
- * And a player's way into Play: Play in the band, always there, with or
- * without a Mediator (ADR-051 §4), asking only which pilot — yours
- * pre-selected when you have one — and offering only pilots this browser
- * holds, since those are all the gate can open. That last is checked end to
- * end: each offered pilot is handed to the real `PlayGate`, with the Cockpit
- * itself stubbed.
  *
  * The Games reads are answered **by name** — see
  * `serverMock.ts`; the Game room serves the rest (`fakeRooms.ts`).
@@ -30,7 +20,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 
 import type { ReactNode } from 'react'
 import { createElement } from 'react'
-import { pilotFixture } from '../../../components/__tests__/fixtures'
 import type { QueryAnswers } from '../../../components/__tests__/serverMock'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { answerActs, closeRooms, openRooms, serveReads } from '../../../replica/__tests__/fakeRooms'
@@ -88,22 +77,13 @@ const serverMocks = await installServerMocks({
           navigations.push(opts)
         }
       })
-    }),
-    // Relative to `serverMock.ts`, not this file. Whether the gate opens it,
-    // and for which pilot, is all the launch tests need of the Cockpit.
-    '../../play/PlayCockpit': () => ({
-      PlayCockpit: ({ target }: { target: { pilotId: string } }) =>
-        createElement('p', null, `Play for ${target.pilotId}`)
     })
   }
 })
 
 const { GameHub } = await import('../GameHub')
-const { PlayGate } = await import('../../../play/PlayGate')
 const { SyncContext } = await import('../../../replica/syncContext')
 const { hydrateStores } = await import('../../../components/__tests__/hydrateStores')
-const { useUnits } = await import('../../../replica/units')
-const { resetSync } = await import('../../../replica/sync')
 const { CHAPTER_BAND_COLOR, ToasterMount } = await import('../../../components/index')
 const { resetOwnActsForTests } = await import('../../tableNotices.model')
 
@@ -504,21 +484,6 @@ describe('the sections under the roster', () => {
     expect(screen.getByText(/Hand over needs another member/)).toBeTruthy()
   })
 
-  test('the Mediator’s band has one Mediate, the session’s state under it, and no Start (r6 C3)', async () => {
-    await renderHub({
-      'games.get': { ...GAME, mediator: true, tableRunner: true },
-      'session.state': { live: false, startedAt: null }
-    })
-    const mediate = screen.getByRole('link', { name: 'Mediate' })
-    expect(mediate.getAttribute('href')).toBe('/campaigns/g1/mediate')
-    expect(
-      screen.getByText(
-        'Running an encounter, Group Initiative or telling the table starts the session'
-      )
-    ).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Start session' })).toBeNull()
-  })
-
   test('the Mediator renames the Campaign in place, on its band (r6 C9)', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true }
@@ -615,9 +580,6 @@ describe('the sections under the roster', () => {
     expect(dialog.textContent).toContain(
       'Hamlet and anything unassigned come to you, in your Training Bay'
     )
-    // MD3-03: what goes is the field, said so; what was prepared stays, said so.
-    expect(dialog.textContent).toContain('the Opposition on the field')
-    expect(dialog.textContent).not.toContain('tray')
     // The Campaign's own writing goes too, said so.
     expect(dialog.textContent).toContain(
       'Your Campaign notes, session plans and the session log are deleted for good.'
@@ -773,7 +735,6 @@ describe('the seats, on the Pilots rows', () => {
           { type: 'mech-to-pilot', from: { id: 'a-m1' }, to: { id: 'a-p1' }, gameId: 'g1' }
         ]
       },
-      'seats.forGame': [{ pilotId: 'p1', mount: { kind: 'foot' } }],
       // The server's derived maxima; an absent current HP is full.
       'crew.vitals': {
         viewerId: 'u1',
@@ -787,10 +748,10 @@ describe('the seats, on the Pilots rows', () => {
 
     const crew = screen.getByRole('region', { name: 'Crew' })
     const plate = (name: string) => within(crew).getByRole('region', { name })
-    // A pilot's plate: the mech they are in, its Tech Level, their HP.
+    // A pilot's plate: their mech, its Tech Level, their HP.
     const pickle = plate('Pickle')
-    // r7 C9 (MD7-07): where the Pilot is, as Mediate reads the seat: not boarded, on foot.
-    expect(pickle.textContent).toContain('on foot · Spectrum parked')
+    expect(pickle.textContent).toContain('Spectrum')
+    expect(pickle.textContent).not.toContain('on foot')
     expect(pickle.querySelector('.su-crew-plate__line')?.textContent).toMatch(/2$/)
     expect(within(pickle).getByRole('img', { name: 'HP 4 of 10' })).toBeTruthy()
     // A piloted mech rides its pilot's line only, never a line of its own.
@@ -824,12 +785,19 @@ describe('a free pair, as a template’s arrive', () => {
     expect(within(crew).queryByText('Mechs with no Pilot')).toBeNull()
   })
 
-  test('boarded, the Pilot reads aboard their Mech (r7 C9)', async () => {
+  // A seat left aboard when Play went away is no word on where they are now.
+  test('a seat left aboard another Mech changes nothing', async () => {
     await renderHub({
       'games.listing': pair(null),
-      'seats.forGame': [{ pilotId: 'p2', mount: { kind: 'boarded', mechId: 'a-m2' } }]
+      'crew.vitals': {
+        viewerId: 'u1',
+        mechs: [],
+        pilots: [{ _id: 'p2', currentHP: null, maxHP: 8, boarded: true, mechId: 'a-m9' }]
+      }
     })
-    expect(drawnText(screen.getByRole('region', { name: 'Crew' }))).toContain('aboard Mule')
+    const crew = drawnText(screen.getByRole('region', { name: 'Crew' }))
+    expect(crew).toContain('Mule')
+    expect(crew).not.toContain('aboard')
   })
 
   // r8 C5 (LG8-09): taken by another player, it leaves its old Pilot's line.
@@ -894,7 +862,7 @@ describe('the Discord channel on the Campaign page', () => {
     expect(shown()).toBe(0)
   })
 
-  test('once one is bound the menu says where rolls post', async () => {
+  test('once one is bound the menu names the channel', async () => {
     await renderLive({
       'games.get': { ...GAME, mediator: true },
       'channelBindings.current': { channelName: 'salvage-run', boundAt: 1, own: false }
@@ -928,7 +896,7 @@ describe('the Mediator on the Campaign page', () => {
     )
   })
 
-  test('the Mediator gets the band’s door to Play and the proposals they sent', async () => {
+  test('the Mediator reads the proposals they sent, and has no door to a live screen', async () => {
     await renderHub(
       {
         'games.get': { ...GAME, mediator: true },
@@ -951,15 +919,10 @@ describe('the Mediator on the Campaign page', () => {
       'table'
     )
 
-    // The Mediate door alone says who mediates: no stamp beside it.
-    expect(screen.queryByText('You mediate')).toBeNull()
-    expect(screen.getByRole('link', { name: 'Mediate' }).getAttribute('href')).toBe(
-      '/campaigns/g1/mediate'
-    )
     expect(heading('Proposals you sent')).toBeTruthy()
     expect(screen.getByText('Judge · HP → 4 · “Ejection burn”')).toBeTruthy()
     expect(screen.getByText('Pending')).toBeTruthy()
-    // The instruments live in Play, not on this page.
+    // It answers and lists proposals; making one is not offered.
     expect(screen.queryByRole('button', { name: 'Propose' })).toBeNull()
   })
 })
@@ -997,7 +960,6 @@ describe('who plays whom', () => {
 describe('the Mediator before they have proposed anything', () => {
   test('has no empty Proposals you sent, only a line that none waits', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true }, 'ops.sent': [] }, 'table')
-    expect(screen.getByRole('link', { name: 'Mediate' })).toBeTruthy()
     expect(heading('Proposals you sent')).toBeNull()
     expect(screen.getAllByText('No proposals waiting.')).toHaveLength(1)
   })
@@ -1067,125 +1029,7 @@ describe('a game the viewer is not in', () => {
   })
 })
 
-describe('Play from the Campaign page', () => {
-  /** A Game whose Mediator is Beefcake; the viewer, Ash, plays. */
-  const MEDIATED = [
-    { userId: 'u1', displayName: 'Ash', mediator: false },
-    { userId: 'u2', displayName: 'Beefcake', mediator: true }
-  ]
-  /** The same table with Ash in the Mediator's chair instead. */
-  const ASH_MEDIATES = [
-    { userId: 'u1', displayName: 'Ash', mediator: true },
-    { userId: 'u2', displayName: 'Beefcake', mediator: false }
-  ]
-  /** Beefcake's: listed, but never in Ash's browser. */
-  const THEIRS = {
-    _id: 'p-theirs',
-    appId: 'a-theirs',
-    ownerId: 'u2',
-    body: { id: 'a-theirs', name: 'Roach-Boy' }
-  }
-  /** Unassigned, and held here: the browser that made it keeps its copy. */
-  const PREGEN = {
-    _id: 'p-pregen',
-    appId: 'hub-pregen',
-    ownerId: null,
-    body: { id: 'hub-pregen', name: 'Pre-gen' }
-  }
-  // Listed crewmate-first, so "yours first" is the picker's doing.
-  const PILOTS = [
-    THEIRS,
-    { _id: 'p-mine', appId: 'hub-mine', ownerId: 'u1', body: { id: 'hub-mine', name: 'Vex Arlo' } },
-    {
-      _id: 'p-mine-2',
-      appId: 'hub-mine-2',
-      ownerId: 'u1',
-      body: { id: 'hub-mine-2', name: 'Mira' }
-    }
-  ]
-  /** The Game's pilots this browser holds. */
-  const HELD = [
-    ['hub-mine', 'Vex Arlo'],
-    ['hub-mine-2', 'Mira'],
-    ['hub-pregen', 'Pre-gen']
-  ] as const
-  const listing = (pilots: unknown[]) => ({ pilots, mechs: [], crawlers: [], softLinks: [] })
-
-  beforeAll(async () => {
-    // Filling the cache only: `adopt` is not a user write, so it needs no account.
-    resetSync()
-    const store = useUnits.getState()
-    for (const [id, name] of HELD) {
-      await store.adopt('pilot', pilotFixture({ id, name, gameId: 'g1' }))
-    }
-  })
-
-  afterAll(async () => {
-    // Leave the shared store as this file found it.
-    const store = useUnits.getState()
-    for (const [id] of HELD) await store.forget('pilot', id)
-  })
-
-  const launcher = () => screen.queryByRole('button', { name: 'Open table' })
-
-  async function openPicker(): Promise<HTMLElement> {
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Open table' }))
-    })
-    return screen.getByRole('dialog')
-  }
-
-  /** The pilots on offer, as their Compacts read: name, kind, then whose. */
-  const offered = (dialog: HTMLElement) => within(dialog).queryAllByRole('radio').map(drawnText)
-
-  /** The body of `/play/<id>`, signed in and connected. */
-  async function openGate(id: string): Promise<void> {
-    const connected = {
-      status: 'live' as const,
-      canWrite: true,
-      outdated: false
-    }
-    await act(async () => {
-      render(
-        <SyncContext.Provider value={connected}>
-          <PlayGate id={id} />
-        </SyncContext.Provider>
-      )
-    })
-  }
-
-  test('a player gets it in the band, above the roster', async () => {
-    await renderHub({ 'games.members': MEDIATED })
-
-    const button = launcher()
-    expect(button).toBeTruthy()
-    const pilots = screen.getByRole('heading', { level: 2, name: 'Crew' })
-    expect(
-      (button as HTMLElement).compareDocumentPosition(pilots) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
-  })
-
-  test('the Mediator’s is one Mediate link instead, opening Play’s Mediator screen', async () => {
-    await renderHub({
-      'games.get': { ...GAME, mediator: true },
-      'games.members': ASH_MEDIATES,
-      'mediator.amMediator': true
-    })
-    expect(launcher()).toBeNull()
-    const links = screen.getAllByRole('link', { name: 'Mediate' })
-    expect(links.map(a => a.getAttribute('href'))).toEqual(['/campaigns/g1/mediate'])
-  })
-
-  test('a Campaign with no Mediator plays too', async () => {
-    await renderHub({ 'games.listing': listing(PILOTS) })
-    const dialog = await openPicker()
-    expect(offered(dialog)).toEqual(['Vex Arlo (Pilot)MineSelected', 'Mira (Pilot)Mine'])
-    await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Open table as Vex Arlo' }))
-    })
-    expect(navigations).toEqual([{ to: '/pilots/$id/play', params: { id: 'hub-mine' } }])
-  })
-
+describe('before the Campaign answers', () => {
   test('until the Game answers, its name and tabs are the Games list’s, else this browser’s', async () => {
     const band = () => screen.getByRole('heading', { level: 1 }).textContent
     setQueryAnswers({ ...answers(), 'games.get': undefined, 'games.listMine': [GAME] })
@@ -1208,148 +1052,6 @@ describe('Play from the Campaign page', () => {
       localStorage.removeItem('su:session')
       localStorage.removeItem('su:last-game')
     }
-  })
-
-  test('nothing shows while the crew is still loading', async () => {
-    // The Games reads answered, but the Game's room has served nothing yet.
-    setQueryAnswers(answers())
-    await act(async () => {
-      render(<GameHub gameId="g1" />)
-    })
-    expect(launcher()).toBeNull()
-  })
-
-  test('asks only for the pilot, yours first, with your first one chosen; Play opens it', async () => {
-    await renderHub({ 'games.members': MEDIATED, 'games.listing': listing(PILOTS) })
-    const dialog = await openPicker()
-
-    // The pilot is the only choice on offer, and a crewmate's is not one.
-    const radios = within(dialog).getAllByRole('radio')
-    expect(within(dialog).queryAllByRole('combobox')).toHaveLength(0)
-    // The chosen Compact wears the "Selected" seal.
-    expect(offered(dialog)).toEqual(['Vex Arlo (Pilot)MineSelected', 'Mira (Pilot)Mine'])
-    expect(radios.map(r => r.getAttribute('aria-checked') === 'true')).toEqual([true, false])
-
-    await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Open table as Vex Arlo' }))
-    })
-    expect(navigations).toEqual([{ to: '/pilots/$id/play', params: { id: 'hub-mine' } }])
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
-  test('opened before the pilots answer, it says so, then chooses yours when they arrive', async () => {
-    answer(answers({ 'games.members': MEDIATED, 'games.listing': undefined }))
-    let view: ReturnType<typeof render> | undefined
-    await act(async () => {
-      view = render(<GameHub gameId="g1" />)
-    })
-    const dialog = await openPicker()
-    expect(within(dialog).getByText('Loading pilots…')).toBeTruthy()
-    expect(within(dialog).queryByText(/saved in this browser/)).toBeNull()
-
-    answer(answers({ 'games.members': MEDIATED, 'games.listing': listing(PILOTS) }))
-    await act(async () => {
-      view?.rerender(<GameHub gameId="g1" />)
-    })
-    const radios = within(screen.getByRole('dialog')).getAllByRole('radio')
-    expect(radios.map(r => r.getAttribute('aria-checked') === 'true')).toEqual([true, false])
-  })
-
-  // The band's door pressed before the pilots answered opened a dialog that
-  // then needed a second press: with one pilot of yours it goes in once they do.
-  test('pressed before the pilots answer, one pilot of yours opens once they arrive', async () => {
-    answer(answers({ 'games.members': MEDIATED, 'games.listing': undefined }))
-    let view: ReturnType<typeof render> | undefined
-    await act(async () => {
-      view = render(<GameHub gameId="g1" />)
-    })
-    const dialog = await openPicker()
-    expect(within(dialog).getByText('Loading pilots…')).toBeTruthy()
-    expect(navigations).toEqual([])
-
-    answer(
-      answers({ 'games.members': MEDIATED, 'games.listing': listing([THEIRS, PILOTS[1], PREGEN]) })
-    )
-    await act(async () => {
-      view?.rerender(<GameHub gameId="g1" />)
-    })
-    expect(navigations).toEqual([{ to: '/pilots/$id/play', params: { id: 'hub-mine' } }])
-    expect(screen.queryByRole('dialog')).toBeNull()
-  })
-
-  // LG-24: one pilot of yours is no choice, so the button opens Play for it.
-  test('with one pilot of yours it goes straight in, asking nothing', async () => {
-    await renderHub({
-      'games.members': MEDIATED,
-      'games.listing': listing([THEIRS, PILOTS[1], PREGEN])
-    })
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Open table' }))
-    })
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(navigations).toEqual([{ to: '/pilots/$id/play', params: { id: 'hub-mine' } }])
-  })
-
-  // LG-01, LG-24: a crewmate's pilot and an unassigned one are not yours to
-  // play, held in this browser or not.
-  test('a viewer with no pilot of their own is told so, and offered the ways to have one', async () => {
-    await renderHub({
-      'games.members': MEDIATED,
-      'games.listing': listing([THEIRS, PREGEN])
-    })
-    const dialog = await openPicker()
-
-    expect(offered(dialog)).toEqual([])
-    expect(within(dialog).getByText(/No Pilot in this Campaign is assigned to you/)).toBeTruthy()
-    expect(
-      within(dialog).getByRole('link', { name: '+ New Pilot' }).getAttribute('href')
-    ).toContain('game=g1')
-    expect(within(dialog).queryByRole('button', { name: /^Make a copy of/ })).toBeNull()
-    expect(
-      within(dialog).getByRole('button', { name: 'Open table' }).hasAttribute('disabled')
-    ).toBe(true)
-  })
-
-  test('every pilot it offers opens Play at the gate, not "Pilot not found"', async () => {
-    await renderHub({
-      'games.members': MEDIATED,
-      'games.listing': listing([...PILOTS, PREGEN])
-    })
-    let dialog = await openPicker()
-    const count = within(dialog).getAllByRole('radio').length
-    const ids: string[] = []
-    for (let i = 0; i < count; i++) {
-      fireEvent.click(within(dialog).getAllByRole('radio')[i] as HTMLElement)
-      navigations.length = 0
-      await act(async () => {
-        fireEvent.click(within(dialog).getByRole('button', { name: /^Open table as / }))
-      })
-      ids.push((navigations[0] as { params: { id: string } }).params.id)
-      dialog = await openPicker()
-    }
-    // Yours only: the unassigned pre-gen is on the Crew list, to assign first.
-    expect(ids).toEqual(['hub-mine', 'hub-mine-2'])
-
-    for (const id of ids) {
-      await openGate(id)
-      expect(screen.getByText(`Play for ${id}`)).toBeTruthy()
-    }
-    expect(screen.queryByRole('heading', { name: 'Pilot not found' })).toBeNull()
-
-    await openGate('a-theirs')
-    expect(screen.getByRole('heading', { name: 'Pilot not found' })).toBeTruthy()
-  })
-
-  test('the dialog takes focus, and Escape closes it without launching', async () => {
-    await renderHub({ 'games.members': MEDIATED, 'games.listing': listing(PILOTS) })
-    const dialog = await openPicker()
-
-    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
-    await act(async () => {
-      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' })
-    })
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    expect(navigations).toHaveLength(0)
   })
 })
 
@@ -1681,7 +1383,9 @@ describe('the tabs in the header (the Kith Framework family’s campaign layout)
 
   test('a player’s Table says what lands there, with no Prep and no proposals sent', async () => {
     await renderHub({}, 'table')
-    expect(screen.getByText(/What the Mediator asks of the crew lands here/)).toBeTruthy()
+    expect(
+      screen.getByText(/Changes your Mediator has asked you to make are listed here/)
+    ).toBeTruthy()
     expect(screen.getByText('No proposals waiting.')).toBeTruthy()
     expect(heading('Prep')).toBeNull()
     expect(heading('Proposals you sent')).toBeNull()
@@ -1696,7 +1400,7 @@ describe('the tabs in the header (the Kith Framework family’s campaign layout)
     }
   })
 
-  test('who runs the Campaign and how its session stands are said under its name', async () => {
+  test('who runs the Campaign is said under its name; a session left running is not', async () => {
     answer(
       answers({
         'games.members': [
@@ -1715,6 +1419,6 @@ describe('the tabs in the header (the Kith Framework family’s campaign layout)
     })
     const facts = theRail().querySelector('dl')?.textContent
     expect(facts).toContain('MediatorBeefcake')
-    expect(facts).toContain('Group sessionLive now')
+    expect(facts).not.toContain('session')
   })
 })

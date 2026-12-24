@@ -21,7 +21,6 @@ import { buildShelvesCopy } from '../../messages/build-shelves'
 import { CrewSlot } from '../../play/games/CrewPlate'
 import { UnitVitals } from '../../play/games/UnitVitals'
 import { mechPatternStamp } from '../sheet/bandStamps.model'
-import { PlayDoor } from './ShelfLedger'
 
 type Flown = { mech: Mech; readings: readonly UnitReading[] }
 
@@ -35,8 +34,6 @@ export type PilotCard = {
   /** Their own labels (`Shared by link`). */
   labels: string | undefined
   game: { value: string; href: string } | undefined
-  /** Their Play door's address; none signed out. */
-  play: string | undefined
   /** The way to give them a Mech, where a write could land. */
   addMech: ReactNode
   menu: HeaderMenuItem[][]
@@ -82,7 +79,7 @@ export function PilotCards({
     <section id="shelf-pilots" aria-label={buildShelvesCopy('pilots')}>
       {cards.length === 0 && <Text variant="hint">{empty}</Text>}
       <ul className="su-pilot-cards">
-        {cards.map(({ pilot, name, readings, flown, labels, game, play, addMech, menu }) => (
+        {cards.map(({ pilot, name, readings, flown, labels, game, addMech, menu }) => (
           <li key={pilot.id}>
             <TitledBox
               title={name}
@@ -119,10 +116,9 @@ export function PilotCards({
                     </Text>
                   )}
                   <div className="su-pilot-card__doors">
-                    {play && <PlayDoor href={play} name={name} gameId={pilot.gameId ?? null} />}
                     <Button
                       href={`/pilots/${pilot.id}`}
-                      variant="ghost"
+                      variant="default"
                       size="compact"
                       aria-label={buildShelvesCopy('sheetOf', { name })}
                     >
