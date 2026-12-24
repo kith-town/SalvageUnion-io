@@ -1,3 +1,4 @@
+import { withoutRetired } from 'game-domain/schemas/retired'
 import type { ClientMessage, RoomOp, RoomUnit, ServerMessage } from '../protocol'
 import { ClientMessageSchema } from '../protocol'
 import { DEFECT_REFUSAL } from '../refusal'
@@ -142,6 +143,12 @@ export function roomLinks(store: GameStore) {
   }))
 }
 
+/**
+ * A unit as the protocol carries it, its retired fields already folded
+ * (`withoutRetired`): a stored mech's `patternName` resolves against its
+ * chassis, which a room has loaded (`loadCrewReference`) and the page hearing
+ * it, a reference page say, may not have.
+ */
 export function roomUnit(unit: UnitRow, gameId: string | null): RoomUnit {
   return {
     kind: unit.kind as RoomUnit['kind'],
@@ -149,7 +156,7 @@ export function roomUnit(unit: UnitRow, gameId: string | null): RoomUnit {
     gameId,
     owner: unit.ownerId,
     publicRead: unit.publicRead,
-    body: unit.body,
+    body: withoutRetired(unit.kind, unit.body) as RoomUnit['body'],
     headSeq: unit.headSeq,
     fieldSeqs: unit.fieldSeqs,
     updatedAt: unit.updatedAt
