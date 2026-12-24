@@ -263,7 +263,7 @@ export function LedgerOpen({
               data-phone={column.phone ? '' : undefined}
               title={column.title}
             >
-              {/* A paper cut-out on the strip's foot, as the title's tab (L2). */}
+              {/* A flat label, straight on the strip's colour (L2). */}
               <span className="su-open__col-tab">
                 {column.key === 'cost' && <CostMark />}
                 {/* Its stamp opens what it means, where the sheet says how (r5 C8). */}

@@ -21,6 +21,7 @@ import { ChapterBand } from '../atoms/ChapterBand'
 import type { ChapterTone } from '../atoms/chapterBandColor'
 import { CHAPTER_BAND_COLOR, kindPaint } from '../atoms/chapterBandColor'
 import { USER_MADE_HATCH } from '../atoms/userMadeHatch'
+import { pagePaint } from '../atoms/wallPaint'
 import { sideNameSize } from './sideNameSize'
 
 type SplitFrameProps = {
@@ -33,8 +34,6 @@ type SplitFrameProps = {
   name: string
   /** The name as it is drawn, when more than its words stand there. */
   title?: ReactNode
-  /** Left of the name: an ability's level. */
-  lead?: ReactNode
   /** Under the name: where the book prints it. */
   cite?: ReactNode
   /** The page is a player's own making, and says so (ruleset §3.9). */
@@ -61,7 +60,6 @@ export function SplitFrame({
   fill,
   name,
   title,
-  lead,
   cite,
   userMade = false,
   facts,
@@ -77,8 +75,7 @@ export function SplitFrame({
   const size = sideNameSize(name)
   const ground = foregroundOn(band, 'ink') === 'paper' ? 'ink' : 'paper'
   const paint = {
-    '--tone-band': band,
-    '--on-tone-band': ground === 'ink' ? 'var(--color-paper)' : 'var(--color-tone-ink)',
+    ...pagePaint(band),
     ...(userMade ? { '--su-split-hatch': USER_MADE_HATCH } : {})
   } as CSSProperties
   return (
@@ -95,7 +92,6 @@ export function SplitFrame({
           onBand
           userMade={userMade}
           cite={cite}
-          lead={lead}
           {...(size ? { titleSize: size } : {})}
         >
           {title ?? name}

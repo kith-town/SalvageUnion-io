@@ -19,7 +19,6 @@ export const referenceCopy = messages({
   forTheMediator: 'For the Mediator',
   addToAnEncounter: 'Add to an encounter',
   designFromThis: 'Design an NPC from this',
-  level: 'Level',
   signInWithDiscord: 'Sign in',
   shareThisPage: 'Share this page',
   share: 'Share',

@@ -31,10 +31,15 @@ export const BAND_KEY_ATTRIBUTE = 'data-band'
  * what shares its parent, so a Peek over a pilot's sheet keeps its own colour
  * and does not repaint the sheet.
  */
-export function kindMatchCss(key: string, band: string, foreground: Foreground): string {
-  // The area rail stands on the band itself and writes in its foreground
-  // (`--su-on-kind`): one colour from the header's foot to the band's.
-  const vars = `{--su-kind:${band};--su-on-kind:${BAND_FOREGROUND[foreground]};--su-kind-grain:var(--su-grain-${foreground})}`
+export function kindMatchCss(
+  key: string,
+  band: string,
+  foreground: Foreground,
+  onWall: string
+): string {
+  // The area rail stands on the page's wall itself and writes in its ink
+  // (`--su-on-wall`): one colour from the header's foot to the band's.
+  const vars = `{--su-kind:${band};--su-on-kind:${BAND_FOREGROUND[foreground]};--su-on-wall:${onWall};--su-kind-grain:var(--su-grain-${foreground})}`
   return (
     `:root:has(${LEADING_BAND}[${BAND_KEY_ATTRIBUTE}='${key}'])${vars}` +
     `:has(> ${BAND}[${BAND_KEY_ATTRIBUTE}='${key}'])${vars}`

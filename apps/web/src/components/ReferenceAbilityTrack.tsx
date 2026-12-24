@@ -58,6 +58,7 @@ export function ReferenceAbilityTrack({
             mode={{ kind: 'link', href: abilityHref(ability) }}
             omit={OMIT_KIND}
             body={ABILITY_TEXT}
+            factLine
             wholeName
           />
         ) : (
@@ -68,6 +69,7 @@ export function ReferenceAbilityTrack({
               mode={{ kind: 'link', href: abilityHref(ability) }}
               omit={OMIT_KIND}
               lead
+              factLine
               peek
               titleAs={titleAs}
               wholeName

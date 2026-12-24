@@ -58,7 +58,7 @@ st-toaster[native] [part='toast'] {
   box-shadow: var(--shadow-lift);
   color: var(--color-paper);
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   overflow-wrap: anywhere;
   pointer-events: auto;
   position: relative;

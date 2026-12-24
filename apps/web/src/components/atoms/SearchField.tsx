@@ -41,7 +41,7 @@ const KEY_CAP = {
   borderWidth: borderWidth.hairline,
   color: themed.wkMuted,
   fontFamily: font.body,
-  fontSize: fontSize.badge,
+  fontSize: fontSize.chip,
   lineHeight: 1,
   paddingBlock: space[2],
   paddingInline: space[6]

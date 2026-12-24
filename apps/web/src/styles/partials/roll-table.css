@@ -74,7 +74,7 @@
   background-color: var(--color-stamp);
   color: var(--color-paper);
   flex: none;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   line-height: 1.1;
   padding: var(--space-2) var(--space-6);
   text-decoration: underline;

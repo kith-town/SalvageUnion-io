@@ -20,6 +20,8 @@ import { ProseOwnerContext } from '../nameRefs'
 import { Chips } from '../parts/Chips'
 import { watchTokenOverflow } from '../parts/chipFit'
 import { chipCount } from '../parts/chipSet'
+import { FactLine } from '../parts/FactLine'
+import { factParts } from '../parts/factParts'
 import { KindLabel } from '../parts/KindLabel'
 import { bandFrame, holeBand, paintFor } from '../parts/paint'
 import type { TagItem } from '../parts/tagItems'
@@ -173,6 +175,7 @@ export function Mini({
   omit = [],
   slots = {},
   body,
+  factLine = false,
   dim = false,
   chosen = false
 }: {
@@ -186,6 +189,8 @@ export function Mini({
   slots?: MiniSlots
   /** N3: the text and the host's content under the head; without it the Mini is its head alone. */
   body?: MiniBody
+  /** Contentful: what it does as one quiet line (`FactLine`), its cost alone on the head (E17). */
+  factLine?: boolean
   /** Its host's one dim (`SELECT_DIM`): unchosen beside a chosen toggle, not on hand. */
   dim?: boolean
   /** Read-only, a choice's picked option: select's ring on its pill (R15), never a seal. */
@@ -223,7 +228,12 @@ export function Mini({
   // to their entries, as a Compact's does (E27): its traits keep their refs.
   const chipsLink =
     !!body && !insidePeek && !toggle && !target.href && !target.onOpen && !slots.uses && !slots.menu
-  const ownSet = chipsLink ? { ...own.set, tags: traitTags(model.traits) } : own.set
+  const quiet = factLine && !!body
+  const ownSet = quiet
+    ? { ...own.set, durations: [], facts: [], tags: [] }
+    : chipsLink
+      ? { ...own.set, tags: traitTags(model.traits) }
+      : own.set
   const related = slots.relations?.length ? { ...ownSet, relations: slots.relations } : ownSet
   const set = slots.shortType ? { ...related, shortDurations: true } : related
   const state = [
@@ -365,6 +375,7 @@ export function Mini({
         {/* What of the head's chips does not fit beside the name: the body's
             first row (C2b, `chipFit.ts`). */}
         {hasChips && <ChipOverflowRow />}
+        {quiet && <FactLine parts={factParts(model)} linkable={!insidePeek} tier={!!model.tier} />}
         {body.text !== false && (
           <ProseOwnerContext.Provider value={model.ref?.id}>
             <MiniText model={model} chassisName={body.chassisName} />

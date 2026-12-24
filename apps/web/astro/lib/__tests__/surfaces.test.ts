@@ -549,7 +549,7 @@ describe('every page ends on one footer', () => {
       // printing's bold `//` breaks it, and each printing links its book's
       // page (Source 2).
       expect(html).toMatch(
-        /<p class="su-footer__citation"><st-citation printings="\d+" separator="\/\/">(?:[^<]|<span style="font-weight:[^"]+">\/\/<\/span>|<a [^>]*href="\/sources\/[^"]+"[^>]*slot="printing-\d+"[^>]*>[^<]*<\/a>|<span slot="printing-\d+"[^>]*>[^<]*<\/span>)+<\/st-citation><\/p>/
+        /<p class="su-footer__citation su-footer__citation--paper"><st-citation printings="\d+" separator="\/\/">(?:[^<]|<span style="font-weight:[^"]+">\/\/<\/span>|<a [^>]*href="\/sources\/[^"]+"[^>]*slot="printing-\d+"[^>]*>[^<]*<\/a>|<span slot="printing-\d+"[^>]*>[^<]*<\/span>)+<\/st-citation><\/p>/
       )
       expect(html).not.toContain('Also in')
       expect(html).not.toContain('su-footer__kind')

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
+import { pagePaint } from '../../components/app'
 import { USER_MADE_HATCH } from '../../components/index'
-import { foregroundOn } from '../../design/contrast'
 
 /** As tall as its content; `#root`'s column keeps the foot on the window's edge. */
 const ROOT = { background: 'var(--color-wk-bg)' } satisfies CSSProperties
@@ -11,9 +11,8 @@ export function sheetDress(paint: string | undefined, userMade: boolean): CSSPro
     ...ROOT,
     ...(paint
       ? {
-          '--sheet-tone': paint,
-          '--on-tone-band':
-            foregroundOn(paint, 'ink') === 'paper' ? 'var(--color-paper)' : 'var(--color-tone-ink)'
+          ...pagePaint(paint),
+          '--sheet-tone': paint
         }
       : {}),
     ...(userMade ? { '--su-split-hatch': USER_MADE_HATCH } : {})

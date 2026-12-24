@@ -101,7 +101,7 @@ export function splitRows(rows: RollTableRow[]): boolean {
  *   wider measure, the bands and the panel narrower.
  * - `dense`: bands that run long even in two columns (Mechapult, Background):
  *   each band's label runs in ahead of its text, set at the caption size
- *   (13px, above the 11px type floor), and the ranges narrower still.
+ *   (14px, above the 12px type floor), and the ranges narrower still.
  *
  * A phone sets every table alike: one list, scrolled.
  */

@@ -34,7 +34,7 @@ describe('CrawlerSheet, read', () => {
     )
     const { rerender } = render(onTab('sheet', body))
 
-    expect(ruleCard('120mm Cannon').textContent).toContain('Damage')
+    expect(ruleCard('120mm Cannon').textContent).toMatch(/ damage\b/)
     expect(ruleCard('Old Brann')).toBeTruthy()
     expect(screen.queryByText('Sealed Crate')).toBeNull()
 

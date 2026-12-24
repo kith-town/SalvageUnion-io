@@ -9,8 +9,8 @@ import { fromFaults } from './_findings'
  * hole (cutout.css): what shows through it is what the band stands on. It reads each strip that wears
  * cut-outs and the cut-outs on it:
  *
- * - a Ledger's head: its title tab and each column's label;
- * - a sheet table's painted head: its title tab and each column's label;
+ * - a Ledger's head: its title tab (its columns' labels are flat words, L2);
+ * - a sheet table's painted head: its title tab;
  * - a section's band (`.su-rule-head`): its label, where the label is a
  *   hole in the band (a guide's phase is a plain ruled label, no cut-out);
  * - a sheet's rule card (`RuleCards`): the name on its band.
@@ -24,7 +24,7 @@ import { fromFaults } from './_findings'
  */
 
 export type CutoutRead = {
-  /** What the cut-out is: `ledger tab`, `ledger col`, `table tab`, `table col`, `rule card`, `band`. */
+  /** What the cut-out is: `ledger tab`, `table tab`, `rule card`, `band`. */
   what: string
   /** Its words, as drawn (cut short). */
   label: string
@@ -103,15 +103,10 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
     for (const head of document.querySelectorAll('.su-ledger__head')) {
       for (const tab of head.querySelectorAll(':scope > th:first-child .su-entity-compact__notch'))
         foot(head, tab, 'ledger tab')
-      for (const col of head.querySelectorAll(
-        ':scope > th:not(:first-child) .su-badge--stamp-solid'
-      ))
-        foot(head, col, 'ledger col')
     }
     for (const row of document.querySelectorAll('table.su-open:not(.su-open--sub) > thead > tr')) {
       for (const tab of row.querySelectorAll('.su-open__title > .su-rule-head__label'))
         foot(row, tab, 'table tab')
-      for (const col of row.querySelectorAll('.su-open__col-tab')) foot(row, col, 'table col')
     }
     for (const head of document.querySelectorAll('.su-rule-card__head')) {
       const name = head.querySelector(':scope > .su-rule-card__name')

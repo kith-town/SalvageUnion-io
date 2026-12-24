@@ -55,18 +55,18 @@ describe('the type ladder and the titles (§4.8, E24)', () => {
   test('a band title takes the page rung, a phone its own', async () => {
     const band = (size: number) =>
       `<h1 class="su-chapter-band__title" style="font-size: ${size}px">Mule</h1>`
-    expect(await faults(band(64))).toEqual([])
-    expect(await faults(band(38), { phone: true })).toEqual([])
-    expect(await faults(band(38))).toEqual([
-      'title-size: 38px, not 64px, h1.su-chapter-band__title "Mule"'
+    expect(await faults(band(44))).toEqual([])
+    expect(await faults(band(32), { phone: true })).toEqual([])
+    expect(await faults(band(32))).toEqual([
+      'title-size: 32px, not 44px, h1.su-chapter-band__title "Mule"'
     ])
   })
 
   test('a Mini name off chip size is named', async () => {
     const found = await faults(
-      '<h3 class="su-entity-mini__name" style="font-size: 14px">Bonesaw</h3>'
+      '<h3 class="su-entity-mini__name" style="font-size: 16px">Bonesaw</h3>'
     )
-    expect(found).toContain('title-size: 14px, not 13px, h3.su-entity-mini__name "Bonesaw"')
+    expect(found).toContain('title-size: 16px, not 14px, h3.su-entity-mini__name "Bonesaw"')
   })
 })
 
@@ -98,7 +98,7 @@ describe('Slabs (§4.9)', () => {
 describe('headings (E25, R53)', () => {
   test('a skipped level is named', async () => {
     const found = await faults(
-      '<h1>Page</h1><h3 class="su-entity-mini__name" style="font-size: 13px">Deep</h3>'
+      '<h1>Page</h1><h3 class="su-entity-mini__name" style="font-size: 14px">Deep</h3>'
     )
     expect(found).toEqual(['heading-skip: h1 then h3 h3.su-entity-mini__name "Deep"'])
   })
@@ -113,7 +113,7 @@ describe('headings (E25, R53)', () => {
       <h1>Page</h1>
       <section class="su-slab-section">
         <div data-slab><h2><span class="su-poster-stamp">Gear</span></h2></div>
-        <div data-slab-body><h2 class="su-entity-compact__title" style="font-size: 22px">Kit</h2></div>
+        <div data-slab-body><h2 class="su-entity-compact__title" style="font-size: 18px">Kit</h2></div>
       </section>`)
     expect(found).toEqual(['heading-depth: h2 in an h2 section h2.su-entity-compact__title "Kit"'])
   })
@@ -178,14 +178,14 @@ describe('the band title on the page', () => {
   test("a Reference title's words left of the measure are named", async () => {
     // happy-dom's window is 0px wide: the measure starts at its left edge.
     const band =
-      '<header class="su-chapter-band"><h1 class="su-chapter-band__title" style="font-size: 64px">Mule</h1></header>'
+      '<header class="su-chapter-band"><h1 class="su-chapter-band__title" style="font-size: 44px">Mule</h1></header>'
     expect(await faults(band, { context: 'reference' })).toEqual([])
   })
 
   test('on a phone, content under the first screen is named; content on it passes', async () => {
     const page = (top: number) => `
       <header class="su-chapter-band" data-box="0,0,390,100">
-        <h1 class="su-chapter-band__title" style="font-size: 38px">Mule</h1>
+        <h1 class="su-chapter-band__title" style="font-size: 32px">Mule</h1>
       </header>
       <main><p data-box="0,${top},390,20">The first words</p></main>`
     expect(await faults(page(200), { phone: true })).toEqual([])

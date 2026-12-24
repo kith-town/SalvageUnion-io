@@ -3,7 +3,8 @@
  */
 
 /* ── The pitch (`FrontPitch`) ──────────────────────────────────────────────
- * The value line in the title's condensed face, a sentence, the page's one
+ * The value line at a section head's size, under the page's one headline (its
+ * name), a sentence, the page's one
  * rust action beside one outline, a caption. Blocks 12px apart, as a card's.
  */
 .su-front-pitch {
@@ -17,8 +18,8 @@
   color: var(--color-ink);
   font-family: var(--font-cond);
   font-size: var(--text-title);
-  font-weight: var(--font-weight-extrabold);
-  line-height: 1.08;
+  font-weight: var(--font-weight-bold);
+  line-height: 1.17;
   margin: 0;
   text-wrap: balance;
 }
@@ -49,21 +50,9 @@
 
 .su-front-pitch__note {
   color: var(--color-ink-2);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   line-height: 1.4;
   margin: 0;
-}
-
-@media (width >= 40rem) {
-  .su-front-pitch__value {
-    font-size: var(--text-display-lg);
-  }
-}
-
-@media (width >= 64rem) {
-  .su-front-pitch__value {
-    font-size: var(--text-hero);
-  }
 }
 
 /* A door's art place: shorter than a catalog tile's 3:4, so three doors and

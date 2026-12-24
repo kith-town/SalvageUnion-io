@@ -10,6 +10,7 @@ import type { Mech } from 'game-domain/schemas/mech'
 import { CONDITION_LABELS, STAT_LABELS, toEntityModel } from 'salvageunion-reference'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
 import { ChipButton, Stat, TechLevel } from '../../components/index'
+import { rangeWords } from '../../lib/factWords'
 import { occurrenceKeys } from '../../lib/occurrenceKeys'
 import {
   itemEconomy,
@@ -116,7 +117,7 @@ export function itemRows(
       meta:
         action !== '' ? (
           <span className="su-open__phone-only">
-            {[action, range && `RNG ${range}`, damage].filter(Boolean).join(' · ')}
+            {[action, range && rangeWords(range), damage].filter(Boolean).join(', ')}
           </span>
         ) : undefined,
       stamp:

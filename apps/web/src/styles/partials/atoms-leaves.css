@@ -41,7 +41,7 @@
   color: var(--color-wk-muted);
   display: flex;
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   gap: var(--space-8);
   min-height: var(--size-compact);
   padding-block: 0;
@@ -145,7 +145,7 @@
 .su-text.su-text--note {
   color: var(--color-wk-muted);
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-normal);
 }
 

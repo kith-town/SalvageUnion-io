@@ -359,33 +359,6 @@ const handCapsCss = (decls: CssDecl[], _blocks: CssBlock[], rel: string) =>
 const handCapsScript = (text: string) =>
   matchesIn(text, /\btextTransform\s*:\s*['"`]uppercase['"`]/g)
 
-/** A badge-size font (11px, the floor) in a stylesheet value or a style object. */
-const BADGE_SIZE_CSS = /var\(--text-badge\)/
-const SNUG_CSS = /^(?:var\(--tracking-caps-snug\)|normal|0)$/
-
-const badgeSnugCss = (decls: CssDecl[]) =>
-  decls
-    .filter(d => d.prop === 'letter-spacing' && !SNUG_CSS.test(d.value))
-    .filter(d => d.siblings.some(s => s.prop === 'font-size' && BADGE_SIZE_CSS.test(s.value)))
-    .map(d => ({ line: d.line, detail: `${d.context.at(-1)} { ${d.prop}: ${d.value} }` }))
-
-const badgeSnugScript = (text: string) => [
-  // A style object at the floor that letterspaces off the snug rung.
-  ...matchesIn(text, /\bletterSpacing\s*:\s*([^,}\n]+)/g, m => {
-    if (/^(?:(?:tokens\.)?tracking\.capsSnug|['"`](?:normal|0)['"`]|0)$/.test((m[1] ?? '').trim()))
-      return false
-    const object = enclosingObject(text, m.index ?? 0)
-    return /\bfontSize\s*:\s*(?:fontSize\.badge\b|tokens\.fontSize\.badge\b|['"`]var\(--text-badge\)['"`])/.test(
-      object
-    )
-  }),
-  // The recipe at the floor names no other rung (its default there is snug).
-  ...matchesIn(text, /\bcapsLabel\(\{[^})]*\bsize\s*:\s*['"]badge['"][^})]*\}\)/g, m => {
-    const tracking = m[0].match(/\btracking\s*:\s*['"](\w+)['"]/)
-    return tracking !== null && tracking[1] !== 'snug'
-  })
-]
-
 // ── Muted notes (R52) ─────────────────────────────────────────────────────────
 
 /** The primitives that set their own muted lines inside (a Radio's description, a dialog's lede). */
@@ -465,14 +438,6 @@ const CHROME_RULES: ChromeRule[] = [
     fix: 'Drop the hand-set `uppercase`. A label in caps takes `className={capsLabel({ size, weight, tracking })}` (components/atoms/capsLabel.ts), which sets the condensed face and the transform, and leaves its own rule only what the recipe does not; a stamp is `Badge shape="stamp"`, an action `Button`. Sentence copy is set in sentence case, never forced to caps. The two places that set the transform are CAPS_RULES (packages/gates/rules/chromeTokens.ts).',
     css: handCapsCss,
     script: handCapsScript
-  },
-  {
-    id: 'badge-caps-snug',
-    mode: 'zero',
-    rule: 'ruleset §4.2 — 11px caps are snug: `fontSize.badge` letterspaces at `capsSnug` (§3.12)',
-    fix: 'At the floor (`fontSize.badge`, `var(--text-badge)`, `capsLabel({ size: "badge" })`) the tracking is `tracking.capsSnug` / `var(--tracking-caps-snug)` / `tracking: "snug"` (the recipe’s default at that size): drop the other rung.',
-    css: badgeSnugCss,
-    script: badgeSnugScript
   },
   {
     id: 'muted-note',

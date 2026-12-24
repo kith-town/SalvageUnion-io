@@ -16,13 +16,7 @@
  * island — the drawer reads the frozen copy instead.
  */
 
-import type { RefEntity } from 'salvageunion-reference'
-import {
-  entityTone,
-  getSchemaCatalog,
-  isSchemaName,
-  SalvageUnionReference
-} from 'salvageunion-reference'
+import { getSchemaCatalog, SalvageUnionReference } from 'salvageunion-reference'
 import type { ChapterTone } from '../components/index'
 import { libCopy } from '../messages/lib'
 import { schemaHref } from './entityHref'
@@ -200,54 +194,4 @@ export function sectionHrefFor(pathname: string, sections: readonly string[]): s
   if (sections.includes(own)) return own
   const chapter = chapterForSchema(first)
   return chapter === CONTENTS || !sections.includes(chapter.href) ? undefined : chapter.href
-}
-
-/**
- * An ability's tier tone (`entityTone`) as its page's band: the colour its Compact
- * wears on the abilities index, so the two cannot disagree. Legendary pink is
- * the deeper crawler band, as the Compact paints it (it carries paper); Core is
- * the chapter's own orange (`undefined`).
- */
-function abilityBandFill(entity: RefEntity): string | undefined {
-  const tone = entityTone('abilities', entity)
-  if (tone === 'pilot') return undefined
-  return tone === 'crawler' ? 'var(--color-crawler-band)' : `var(--color-${tone})`
-}
-
-/**
- * The listings that wear TL1's blue: systems and modules, the one place the
- * book sets TL blue as a ground (ruleset §3.8, book pp. 162, 188), and drones,
- * whose cards' heads are tech-level blue (R44). Pilot equipment wears its
- * chapter's orange, as its cards do.
- */
-const TECH_LEVEL_LISTING_SCHEMAS: ReadonlySet<string> = new Set(['systems', 'modules', 'drones'])
-
-/**
- * A listing's band when not its chapter's: TL1's blue on the tech-level
- * listings. Every other listing wears its
- * chapter's band (`undefined`).
- */
-export function listingBandFillFor(schemaId: string): string | undefined {
-  return TECH_LEVEL_LISTING_SCHEMAS.has(schemaId) ? 'var(--color-tl-1)' : undefined
-}
-
-/**
- * The bands a show page wears when not its chapter's: the entity's own tone
- * (`entityTone`), the colour its card's header and Compact wear, head and foot
- * (R44: a Page's band wears its entity). Gear
- * (systems, modules, drones, vehicles) wears its tech level's
- * colour; a Hybrid Class the tier rust; an ability its tier's colour (E12);
- * a creation guide its entity's colour, Heat its red (`guideTone`).
- * Every other page wears its chapter's band from the colour map
- * (`undefined`); a listing's is `listingBandFillFor`.
- */
-export function bandFillFor(schemaId: string, entity: RefEntity): string | undefined {
-  if (schemaId === 'abilities') return abilityBandFill(entity)
-  if (!isSchemaName(schemaId)) return undefined
-  const tone = entityTone(schemaId, entity)
-  const own = tone.startsWith('tl-') || tone === 'tier-hybrid'
-  // A guide that is not rules blue: a creation guide's entity, Heat's red.
-  const guide = schemaId === 'guides' && tone !== 'wk-line'
-  if (own || guide) return `var(--color-${tone})`
-  return undefined
 }

@@ -364,6 +364,8 @@
     background-color: transparent;
     border: 0;
     flex: 1 1 auto;
+    font-size: var(--su-head-size, var(--text-title));
+    line-height: calc(28 / 24);
     margin: 0;
     padding: 0;
   }

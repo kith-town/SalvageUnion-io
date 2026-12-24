@@ -7,7 +7,7 @@ import type { CutoutRead } from '../_cutouts'
 import { CUTOUT_FIX, findCutoutFaults, findCutouts } from '../_cutouts'
 import { documentPage } from './_page'
 
-const read = (off: number): CutoutRead => ({ what: 'ledger col', label: 'Slots', off })
+const read = (off: number): CutoutRead => ({ what: 'table tab', label: 'Slots', off })
 
 describe('the cut-out law at render', () => {
   test('a cut-out on its foot passes, sub-pixel rounding with it', () => {
@@ -16,7 +16,7 @@ describe('the cut-out law at render', () => {
 
   test('a cut-out floated off its foot fails, naming it and printing the fix', () => {
     expect(findCutoutFaults([read(3)])).toEqual([
-      `foot: ledger col "Slots" 3.0px off its strip's foot (${CUTOUT_FIX})`
+      `foot: table tab "Slots" 3.0px off its strip's foot (${CUTOUT_FIX})`
     ])
   })
 
@@ -34,17 +34,14 @@ describe('the cut-out reader', () => {
   test('a Ledger and a sheet table: flush cut-outs pass, a floated one is named', async () => {
     document.body.innerHTML = `
       <table><thead><tr class="su-ledger__head" data-box="0,0,600,40">
-        <th><span class="su-entity-compact__notch" data-box="0,16,80,24">Systems</span></th>
-        <th><span class="su-badge--stamp-solid" data-box="100,20,40,20">Slots</span></th>
-        <th><span class="su-badge--stamp-solid" data-box="160,17,40,20">SV</span></th>
+        <th><span class="su-entity-compact__notch" data-box="0,13,80,24">Systems</span></th>
       </tr></thead></table>
       <table class="su-open"><thead><tr data-box="0,100,600,40">
-        <th><span class="su-open__title"><span class="su-rule-head__label" data-box="0,116,80,24">Inventory</span></span></th>
-        <th><span class="su-open__col-tab" data-box="100,117,40,20">TL</span></th>
+        <th><span class="su-open__title"><span class="su-rule-head__label" data-box="0,113,80,24">Inventory</span></span></th>
       </tr></thead></table>`
     expect(await details()).toEqual([
-      `foot: ledger col "SV" 3.0px off its strip's foot`,
-      `foot: table col "TL" 3.0px off its strip's foot`
+      `foot: ledger tab "Systems" 3.0px off its strip's foot`,
+      `foot: table tab "Inventory" 3.0px off its strip's foot`
     ])
   })
 

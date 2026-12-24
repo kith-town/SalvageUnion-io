@@ -47,6 +47,7 @@ import {
 import { resolveClass } from '../classRef'
 import { SITE_URL } from '../constants'
 import { itemHref } from '../entityHref'
+import { rangeWords } from '../factWords'
 import { loadoutSlots } from '../patterns/patterns'
 import { equipmentSlotCost } from '../rules/pilotInventory'
 import { fileStem } from './downloadJson'
@@ -171,13 +172,13 @@ export function contentHtml(content: readonly RefObjectContentBlock[] | undefine
   return out.join('\n')
 }
 
-/** An action's line of facts, as a card prints it: "Turn Action · Range Close · 2 SP". */
+/** An action's line of facts, as a card prints it: "Turn · Close Range · 2 SP". */
 function actionFacts(action: Action, currency: 'AP' | 'EP'): string {
   const parts: string[] = []
   if (action.actionType)
     parts.push(action.actionType === 'DownTime' ? 'Downtime' : action.actionType)
   if (action.activationCost != null) parts.push(`${action.activationCost} ${currency}`)
-  if (action.range) parts.push(`Range ${action.range.join('/')}`)
+  if (action.range) parts.push(rangeWords(action.range))
   if (action.damage) parts.push(`${action.damage.amount} ${action.damage.damageType}`)
   if (action.traits?.length) parts.push(action.traits.map(traitLabel).join(', '))
   return parts.join(' · ')

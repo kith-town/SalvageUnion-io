@@ -16,8 +16,6 @@ export type ListingBand = {
   /** The schema's plural name, the page's name. */
   title: string
   tone: ChapterTone
-  /** The colour when the listing wears its own rather than its chapter's (`listingBandFillFor`). */
-  fill?: string
   /** The page's breadcrumbs, root-relative, the page itself last. */
   trail: BreadcrumbItem[]
   /** The chapter's listings, this one among them: the page's tabs. */
@@ -73,7 +71,6 @@ export function ListingFrame({
         className="su-listing-page"
         name={band.title}
         tone={band.tone}
-        fill={band.fill}
         acts={view}
         tabs={
           band.tabs &&

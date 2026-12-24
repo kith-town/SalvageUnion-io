@@ -52,4 +52,4 @@ export const ROW_TAG_STYLE = {
   pointerEvents: 'none',
   whiteSpace: 'nowrap'
 } satisfies CSSProperties
-export const SUMMARY_CAPS = capsLabel({ size: 'badge' })
+export const SUMMARY_CAPS = capsLabel({ size: 'note' })

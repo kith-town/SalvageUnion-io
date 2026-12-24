@@ -1,8 +1,9 @@
 import type { EntityRef } from 'salvageunion-reference'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
-import { Chips, relation, Tag } from '../../entity'
+import { Chips, FactLine, relation, Tag } from '../../entity'
 import { relationChips } from './abilityTreeRelations'
 import type { EntityPageMeta } from './entityPage'
+import { RANGE } from './entityPage'
 import { labelChips } from './labelChips'
 
 /**
@@ -13,13 +14,13 @@ import { labelChips } from './labelChips'
  * dashed HOMEBREW stamp (a mark), then every chip
  * the entity carries (E17; the page body holds none): its stats under their
  * full names (Tech Level first; a
- * chassis's lead its page body instead), its action type and facets
- * (`RNG | Close`), its traits, linking to their entries, what it is built on
+ * chassis's lead its page body instead) and its other facts, what it is built on
  * (a pattern's `CHASSIS | Mazona`, a relation) and what it is linked to (an
  * ability's `TREE | Leadership`), and last its cost in the
  * pointy box, every chip the same gap apart (the SRD page's "Build With This"
- * is the band's `action`, after them). An ability's level is the band's
- * `lead`, left of the title. Never the kind (E9: the title says it to screen
+ * is the band's `action`, after them). An ability's level, the action type,
+ * the range and the traits are words on a page, its quiet line (`FactLine`);
+ * the app's dialog keeps them as chips. Never the kind (E9: the title says it to screen
  * readers). Every chip is at Full, the Page's own size (its action cards
  * keep their Compact strips), and what overflows to the
  * page's first row keeps its size. The same facts the card's own chips
@@ -32,6 +33,12 @@ import { labelChips } from './labelChips'
 
 type EntityPageStampsProps = {
   meta: EntityPageMeta
+  /**
+   * The Page's side says the action type, the range and the traits as one
+   * quiet line over the chips (`EntityPageMeta.line`); the app's dialog, whose
+   * strip fills its band, keeps them chips.
+   */
+  line?: boolean
   /** A pattern the book sanctions as a starting build: its stamp, the band's mark. */
   legalStartingPattern?: boolean
   /** What the entity is built on (a pattern's chassis): its relation chip, `CHASSIS | Mazona`. */
@@ -47,6 +54,7 @@ type EntityPageStampsProps = {
 
 export function EntityPageStamps({
   meta,
+  line = false,
   legalStartingPattern = false,
   parent,
   homebrew = false,
@@ -58,50 +66,56 @@ export function EntityPageStamps({
       : meta.cost.value
     : undefined
   return (
-    // Its fill, gap and alignment are `.su-entity-stamps`'.
-    <Chips
-      className="su-entity-stamps"
-      size="compact"
-      linkable
-      chips={{
-        durations: meta.actionTypes,
-        facts: [...meta.stats, ...meta.facts],
-        tags: meta.tags,
-        ...(cost ? { cost } : {})
-      }}
-      nodes={{
-        relation: [
-          parent && (
-            <Tag
-              key="parent"
-              tag={relation('parent', parent.label, parent.ref.name, {
-                ref: parent.ref,
-                href: parent.href
-              })}
-              linkable
-              size="compact"
-              wrap
-            />
-          ),
-          madeBy && (
-            <Tag
-              key="made-by"
-              tag={relation('made-by', referenceEntityCopy('madeByLabel'), madeBy)}
-              size="compact"
-              wrap
-            />
-          ),
-          ...relationChips(meta.relations, 'compact')
-        ]
-      }}
-      marks={
-        legalStartingPattern || homebrew
-          ? labelChips(
-              { seal: undefined, axisMarkers: [], legalStartingPattern, userMade: homebrew },
-              'compact'
-            )
-          : undefined
-      }
-    />
+    <>
+      {line && <FactLine parts={meta.line} linkable />}
+      {/* Its fill, gap and alignment are `.su-entity-stamps`'. */}
+      <Chips
+        className="su-entity-stamps"
+        size="compact"
+        linkable
+        chips={{
+          durations: line ? [] : meta.actionTypes,
+          facts: [
+            ...meta.stats,
+            ...(line ? meta.facts.filter(fact => fact.key !== RANGE) : meta.facts)
+          ],
+          tags: line ? [] : meta.tags,
+          ...(cost ? { cost } : {})
+        }}
+        nodes={{
+          relation: [
+            parent && (
+              <Tag
+                key="parent"
+                tag={relation('parent', parent.label, parent.ref.name, {
+                  ref: parent.ref,
+                  href: parent.href
+                })}
+                linkable
+                size="compact"
+                wrap
+              />
+            ),
+            madeBy && (
+              <Tag
+                key="made-by"
+                tag={relation('made-by', referenceEntityCopy('madeByLabel'), madeBy)}
+                size="compact"
+                wrap
+              />
+            ),
+            ...relationChips(meta.relations, 'compact')
+          ]
+        }}
+        marks={
+          legalStartingPattern || homebrew
+            ? labelChips(
+                { seal: undefined, axisMarkers: [], legalStartingPattern, userMade: homebrew },
+                'compact'
+              )
+            : undefined
+        }
+      />
+    </>
   )
 }

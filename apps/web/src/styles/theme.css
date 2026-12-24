@@ -42,19 +42,18 @@
   /* The type ladder (ruleset §4.8): every font size is one of these rungs
      (`fontSize` in design/tokens.ts says what each is for), in rem, so a
      reader's own text size scales the whole ladder; the px beside each is its
-     size at the browser default (16px). Nothing renders under 11px (ruleset
+     size at the browser default (16px). Nothing renders under 12px (ruleset
      §4.6, R12). */
-  --text-badge: 0.6875rem; /* 11px */
   --text-chip: 0.75rem; /* 12px */
-  --text-caption: 0.8125rem; /* 13px */
   --text-body: 0.875rem; /* 14px */
   --text-lede: 1rem; /* 16px */
-  --text-readout: 1.0625rem; /* 17px */
-  --text-title: 1.375rem; /* 22px */
-  --text-display-lg: 1.9375rem; /* 31px */
-  --text-hero: 2.375rem; /* 38px */
-  /* The ChapterBand's notched page title, at sm and up; a phone sets it at hero. */
-  --text-chapter: 4rem; /* 64px */
+  --text-readout: 1.125rem; /* 18px */
+  --text-title: 1.5rem; /* 24px */
+  --text-display-lg: 2rem; /* 32px */
+  /* A page's title from 40rem; a phone sets it at display-lg. */
+  --text-chapter: 2.75rem; /* 44px */
+  /* A sheet's vital, the one number read across a table. */
+  --text-vital: 4rem; /* 64px */
 
   /* Font weights in use. */
   --font-weight-normal: 400;
@@ -121,6 +120,15 @@
      tone palette. Discord's #5865f2 carries paper at 4.4:1, under AA; this
      carries it at 6:1 (design/__tests__/contrast.test.ts). */
   --color-discord: rgb(71, 82, 196); /* #4752c4 */
+
+  /* A page's coloured side (`wallPaint`): its section's colour in the light
+     look, a deep one in the dark, under words in `--color-wall-ink`. */
+  --color-wall-rules: rgb(143, 195, 216);
+  --color-wall-pilot: rgb(239, 137, 79);
+  --color-wall-mech: rgb(122, 151, 138);
+  --color-wall-crawler: rgb(184, 74, 134);
+  --color-wall-adversary: rgb(140, 75, 56);
+  --color-wall-ink: rgb(40, 32, 25);
 
   /* Status (Intact / Damaged / Destroyed) — the warm state ramp. The Discord
      bot's roll tiers share three of these values (`DISCORD_ROLL_ACCENT`, in
@@ -209,7 +217,7 @@
   /* The muted secondary-text tone. It must pass WCAG 2.1 AA (4.5:1) on every
      ground it lands on — paper, `--color-wk-bg` (both apps' page ground) and
      `--color-wk-bg-2` — because most of its call sites are small text
-     (`text-sm` / `text-caption` / `text-badge`), where the 3:1 large-text floor
+     (`text-body` / `text-chip`), where the 3:1 large-text floor
      does not apply. The value is chosen against the DARKEST ground it can sit
      on (wk-bg-2), not against paper, because the same token is used on all three:
        #6b6257 → paper 5.73:1 · wk-bg 5.07:1 · wk-bg-2 4.68:1
@@ -314,9 +322,9 @@
 
 /*
  * The dark look (`<html data-theme="dark">`, which the header's button and the
- * head script set): only the grounds and what is printed straight on them
- * change. The bands, tones and stamps keep their colours and carry the same
- * print. `darkColor` in tokens.ts mirrors this block. Screen only: paper is
+ * head script set): the grounds, a page's coloured side (`--color-wall-*`) and
+ * what is printed straight on them change. The tones and stamps keep their
+ * colours and carry the same print. `darkColor` in tokens.ts mirrors this block. Screen only: paper is
  * always light.
  */
 @media screen {
@@ -356,11 +364,17 @@
     --color-sheet-mech-deep: rgb(163, 195, 178);
     --color-sheet-crawler-deep: rgb(226, 140, 190);
     --color-adversary-ink: rgb(222, 152, 130);
+    --color-wall-rules: rgb(44, 74, 87); /* #2c4a57 */
+    --color-wall-pilot: rgb(122, 61, 28); /* #7a3d1c */
+    --color-wall-mech: rgb(54, 72, 63); /* #36483f */
+    --color-wall-crawler: rgb(107, 44, 80); /* #6b2c50 */
+    --color-wall-adversary: rgb(90, 48, 36); /* #5a3024 */
+    --color-wall-ink: rgb(238, 232, 222);
     --su-sub-head-share: 40%;
     --su-tone-print: 50%;
   }
 
-  /* Each sheet's tinted ground, and the navy as text or a frame. */
+  /* Each sheet's tinted ground. */
   :root[data-theme='dark']
     :is(
       .su-sheet--pilot,
@@ -371,10 +385,6 @@
       .su-sheet--encounter
     ) {
     --ground: oklch(from var(--tone) 0.22 0.02 h);
-  }
-
-  :root[data-theme='dark'] .su-sheet--encounter {
-    --tone-deep: oklch(from var(--tone) 0.78 c h);
   }
 }
 
@@ -529,6 +539,8 @@
   --ground: oklch(from var(--tone) 0.955 0.03 h);
   --tone-band: var(--tone);
   --on-tone-band: var(--color-tone-ink);
+  --tone-wall: var(--color-wall-pilot);
+  --on-tone-wall: var(--color-wall-ink);
 }
 
 .su-sheet--mech {
@@ -537,6 +549,8 @@
   --ground: oklch(from var(--tone) 0.955 0.022 h);
   --tone-band: var(--tone);
   --on-tone-band: var(--color-tone-ink);
+  --tone-wall: var(--color-wall-mech);
+  --on-tone-wall: var(--color-wall-ink);
 }
 
 /* A companion wears its own colour (`LiveSheet`'s `paint`). */
@@ -546,6 +560,8 @@
   --ground: oklch(from var(--tone) 0.955 0.022 h);
   --tone-band: var(--tone);
   --on-tone-band: var(--color-tone-ink);
+  --tone-wall: var(--color-wall-mech);
+  --on-tone-wall: var(--color-wall-ink);
 }
 
 /* AA on a tinted band: quiet text on a banded row (the muted ink and the
@@ -564,6 +580,8 @@
   --ground: oklch(from var(--tone) 0.955 0.03 h);
   --tone-band: var(--color-crawler-band);
   --on-tone-band: var(--color-paper);
+  --tone-wall: var(--color-wall-crawler);
+  --on-tone-wall: var(--color-paper);
 }
 
 /* A number at its end (0 HP, full Heat): the red of what cannot wait, its words
@@ -579,8 +597,8 @@
 }
 
 /* The NPC designer's wizard (WizShell, hard rule R16) and a built NPC's
-   sheet (`LiveSheet`, R11): the Adversary brown its Reference page wears. An
-   encounter's is the Denizens navy. Each its own rule, as `contrast.test.ts`
+   sheet (`LiveSheet`, R11), and an encounter: the Adversary brown their
+   Reference pages wear. Each its own rule, as `contrast.test.ts`
    reads them. */
 .su-sheet--npc {
   --tone-default: var(--color-adversary);
@@ -588,14 +606,18 @@
   --ground: oklch(from var(--tone) 0.955 0.02 h);
   --tone-band: var(--tone);
   --on-tone-band: var(--color-paper);
+  --tone-wall: var(--color-wall-adversary);
+  --on-tone-wall: var(--color-paper);
 }
 
 .su-sheet--encounter {
-  --tone-default: var(--color-denizen-band);
-  --tone-deep: var(--color-denizen-band);
+  --tone-default: var(--color-adversary);
+  --tone-deep: var(--color-adversary-ink);
   --ground: oklch(from var(--tone) 0.955 0.02 h);
   --tone-band: var(--tone);
   --on-tone-band: var(--color-paper);
+  --tone-wall: var(--color-wall-adversary);
+  --on-tone-wall: var(--color-paper);
 }
 
 /* Paper drops the chrome no page prints (`base.css` names the vocabulary):
@@ -648,7 +670,7 @@
 
   .su-footer__address:not(#\#) {
     display: block;
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
     margin: 0;
   }
 }

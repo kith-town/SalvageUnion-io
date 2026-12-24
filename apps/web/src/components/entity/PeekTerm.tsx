@@ -8,7 +8,7 @@ import { InsidePeekContext } from './peekContext'
 const TEXT = { margin: 0 } satisfies CSSProperties
 
 const CITE = {
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   margin: `${space[8]} 0 0`,
   textAlign: 'right'
 } satisfies CSSProperties

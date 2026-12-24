@@ -126,9 +126,9 @@
   border-bottom: var(--bw-pill) solid transparent;
   color: var(--su-bar-fg-70);
   display: inline-flex;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   height: var(--su-union-bar-control);
-  letter-spacing: var(--tracking-caps-wide);
+  letter-spacing: var(--tracking-caps-tight);
   padding-inline: var(--space-8);
   text-decoration: none;
   transition:
@@ -239,10 +239,10 @@
   border-color: transparent;
   color: var(--su-bar-fg-70);
   flex-shrink: 0;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   gap: var(--space-4);
   height: var(--su-union-bar-control);
-  letter-spacing: var(--tracking-caps-wide);
+  letter-spacing: var(--tracking-caps-tight);
   min-height: var(--space-24);
   padding-inline: var(--space-8);
 }
@@ -270,9 +270,27 @@
    later). */
 .su-union-bar__end .su-union-bar__search-input {
   display: block;
-  flex: 0 1 auto;
   min-width: 0;
-  width: 14rem;
+  width: 100%;
+}
+
+/* The search is what gives way in a row with no room to spare, never a word of it. */
+@media (width >= 64rem) {
+  .su-union-bar__end > .su-union-bar__search {
+    display: block;
+    flex: 0 1 19rem;
+    min-width: 10rem;
+  }
+
+  .su-union-bar__brand,
+  .su-union-bar__switch {
+    flex: none;
+  }
+
+  .su-union-bar__end {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
 }
 
 /* As wide for "⌘K", as served, as for the "Ctrl K" a script makes it, so the bar holds still. */
@@ -283,12 +301,12 @@
 }
 
 /* Below `sm` the switcher's three tabs (Reference | Builder | Games) set at the
-   11px type floor (ruleset §4.6), tight-tracked and closer-padded: at the
-   desktop's 13px wide caps the third tab cost the row about 58px, past a
+   12px type floor (ruleset §4.6), tight-tracked and closer-padded: at the
+   desktop's 14px wide caps the third tab cost the row about 58px, past a
    400px phone. Their height stays the bar's one control height. */
 @media not (width >= 40rem) {
   .su-union-bar__tab {
-    font-size: var(--text-badge);
+    font-size: var(--text-chip);
     letter-spacing: var(--tracking-caps-snug);
     padding-inline: var(--space-6);
   }
@@ -304,7 +322,7 @@
 /* Sign in beside the menu is set as the tabs are there. */
 @media not (width >= 40rem) {
   .su-union-bar .su-union-bar__mobile .su-union-bar__action {
-    font-size: var(--text-badge);
+    font-size: var(--text-chip);
     letter-spacing: var(--tracking-caps-snug);
     padding-inline: var(--space-6);
   }
@@ -401,7 +419,6 @@
 /* The right-hand cluster's search and account controls are boxes of their
    own only so that a phone can keep one and drop the other; on desktop they
    lay out as the cluster's own children. */
-.su-union-bar__search,
 .su-union-bar__actions {
   display: contents;
 }
@@ -469,9 +486,16 @@
 /* ── The area rail: what the open area holds, a row under the Union bar ─── */
 :root {
   --su-rail-h: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+  /* What stands over a page's name: the rail, or, on a page with none, its room,
+     so every page's name and tabs stand at one height. */
+  --su-over-name: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+  /* Every page's title row beside its side half: the tabs and the page start at its foot. */
+  --su-title-row: 7rem; /* design-tokens-ignore(raw-spacing): the title, its citation and their room */
 }
 
-/* An area's landing page has tabs of its own for what the rail would list. */
+/* An area's landing page has tabs of its own for what the rail would list; a
+   page in no area (How to use, Privacy) has no rail. */
+:root:has(.su-union-bar):not(:has(.su-union-bar__rail)),
 :root:has(.su-union-bar[data-landing='true']),
 :root[data-su-session]:has(.su-union-bar[data-landing='served']) {
   --su-rail-h: 0rem; /* a length: margins sum it */
@@ -532,18 +556,19 @@
 
   /* The rail wears the page's band (it floats over it), so ink header, rail
      and band read as one: its words at full strength in the band's own
-     foreground (`--su-on-kind`), never a wash over the band. Where a page
+     foreground (`--su-on-wall`), never a wash over the band. Where a page
      has no band the rail is a paper strip with ink words. */
   .su-union-bar[data-mode] .su-union-bar__rail[data-area] {
-    --su-bar-fg: var(--su-on-kind, var(--color-tone-ink));
-    --su-bar-fg-70: var(--su-on-kind, var(--color-tone-ink));
-    --su-bar-fg-85: var(--su-on-kind, var(--color-tone-ink));
-    --su-bar-fg-60: var(--su-on-kind, var(--color-tone-ink));
+    --su-bar-fg: var(--su-on-wall, var(--color-tone-ink));
+    --su-bar-fg-70: var(--su-on-wall, var(--color-tone-ink));
+    --su-bar-fg-85: var(--su-on-wall, var(--color-tone-ink));
+    --su-bar-fg-60: var(--su-on-wall, var(--color-tone-ink));
     background-color: var(--color-paper-85);
     border-bottom: 0;
     border-top: 0;
     min-height: var(--size-full);
-    padding-inline: var(--su-shell-edge);
+    /* Its first word, not its first link's box, stands on the margin. */
+    padding-inline: calc(var(--su-shell-edge) - var(--space-12)) var(--su-shell-edge);
   }
 
   .su-union-bar .su-union-bar__rail-link {
@@ -583,6 +608,7 @@
   /* A raised Stop Sign's band parts the header from the page (`StopBand`), so
      the rail has no page band to float over: it is the header's ink. */
   :root:has(.su-stop-band) {
+    --su-over-name: 0rem;
     --su-rail-h: 0rem; /* a length: margins sum it */
   }
 

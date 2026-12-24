@@ -243,7 +243,7 @@
 
   .su-roll[data-density='dense'] .su-roll__bands[data-split] .su-roll__body {
     display: block;
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
     line-height: 1.25;
     padding: var(--space-4) var(--space-8);
   }
@@ -300,7 +300,7 @@
    paper edge so its ink plate shows on the ink pill. */
 .su-roll-token .su-roll__stamp {
   box-shadow: inset 0 0 0 var(--bw-hairline) var(--color-paper);
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   padding: var(--space-2) var(--space-4);
 }
 
@@ -318,6 +318,6 @@
 .su-roll-inline__name {
   color: var(--color-ink-2);
   cursor: pointer;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   text-decoration: underline dotted;
 }

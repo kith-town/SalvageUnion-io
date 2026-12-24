@@ -15,7 +15,7 @@ const { font, fontSize, themed } = tokens
 const BODY = {
   margin: 0,
   fontFamily: font.body,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   lineHeight: 1.45,
   color: themed.ink
 } satisfies CSSProperties

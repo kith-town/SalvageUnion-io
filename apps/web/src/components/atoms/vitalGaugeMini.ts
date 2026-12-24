@@ -14,7 +14,7 @@ export const M_SHELL = {
 } satisfies CSSProperties
 export const M_LABEL = C_LABEL
 /** The value under the cells, a rung smaller than the compact read-out's. */
-export const M_VALUE = { ...C_VALUE, fontSize: fontSize.badge } satisfies CSSProperties
+export const M_VALUE = { ...C_VALUE, fontSize: fontSize.chip } satisfies CSSProperties
 export const M_GRID = {
   display: 'grid',
   gap: space[2],

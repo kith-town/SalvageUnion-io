@@ -18,8 +18,8 @@ import type { EntityModel, RefMetaEntity, RefObjectAnyPattern } from 'salvageuni
 import { isChassis, toEntityModel } from 'salvageunion-reference'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import type { StatItem } from '../../containers/statsBarTypes'
-import type { TagItem } from '../../entity'
-import { actionTypeStamps, costCell, factCells, traitTags } from '../../entity'
+import type { FactPart, TagItem } from '../../entity'
+import { actionTypeStamps, costCell, factCells, factParts, traitTags } from '../../entity'
 import type { BookStat } from '../referenceEntityStatsConfig'
 import type { EntityRelation } from './abilityTreeRelations'
 import { abilityTreeRelations } from './abilityTreeRelations'
@@ -49,6 +49,12 @@ export type EntityPageMeta = {
    * damage, a datavalue (`RNG | Close`).
    */
   facts: StatItem[]
+  /**
+   * The Page's quiet line under its title: an ability's level, the action
+   * type, the range and the traits, in words ("Level 1, Turn action, Close
+   * Range"). Its figures stay chips.
+   */
+  line: FactPart[]
   /** The traits (`[Hot | 2]`), linking to their entries. */
   tags: TagItem[]
   /** What it is linked to: an ability's tree and its neighbours (`TREE | Leadership`). */
@@ -132,6 +138,9 @@ function edition(entity: RefMetaEntity): StatItem[] {
     : []
 }
 
+/** The one fact beyond the stats the quiet line says in words. */
+export const RANGE = 'range'
+
 /** What an entity's page says around its body, read off its entity model. */
 export function resolveEntityPageMeta(
   entity: RefMetaEntity,
@@ -154,6 +163,12 @@ export function resolveEntityPageMeta(
         [],
         'full'
       )
+    ],
+    line: [
+      ...(model.tier
+        ? [{ key: 'level', text: referenceEntityCopy('levelNamed', { level: model.tier }) }]
+        : []),
+      ...factParts({ ...model, facts: model.facts.filter(fact => fact.key === RANGE) })
     ],
     tags: traitTags(model.traits),
     relations: pattern ? [] : abilityTreeRelations(entity),

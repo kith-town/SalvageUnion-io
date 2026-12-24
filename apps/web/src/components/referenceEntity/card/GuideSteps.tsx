@@ -13,7 +13,9 @@ import { InlineRef } from '../../atoms/InlineRef'
 import { Slab } from '../../atoms/Slab'
 import { Callout } from '../../containers/Callout'
 import { SlabSection } from '../../containers/SlabSection'
+import { pageBandPaint } from '../../entity'
 import { Entity } from '../../entity/Entity'
+import { useEntitySurface } from '../../entity/entitySurfaceContext'
 import type { LedgerColumn, LedgerRow } from '../../entity/Ledger'
 import { Ledger } from '../../entity/Ledger'
 import { InsidePeekContext } from '../../entity/peekContext'
@@ -168,6 +170,7 @@ export function GuideSteps({
 }) {
   // Terminal in a tooltip popup (ruleset §1): the step table carries controls.
   const insidePeek = useContext(InsidePeekContext)
+  const surface = useEntitySurface()
   const groups = groupBySection(steps)
   // With sections, a step heads one level below its section's slab.
   const hasSections = groups.some(group => group.section !== undefined)
@@ -200,7 +203,7 @@ export function GuideSteps({
         <Ledger
           label={label}
           nameLabel={schemaPluralLabel(craft)}
-          tone={tone}
+          paint={pageBandPaint(tone, { texture: surface.texture })}
           count={entities.length}
           columns={CRAFT_COLUMNS}
           rows={entities.map(craftRow)}

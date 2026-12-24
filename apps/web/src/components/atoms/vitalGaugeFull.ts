@@ -28,7 +28,7 @@ export const HEAD_LEFT = {
 } satisfies CSSProperties
 export const STAMP = {
   padding: `${space[2]} ${space[6]}`,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   lineHeight: 1.5
 } satisfies CSSProperties
 // The caption wraps between words, never ends in "…" (R11: full words).
@@ -74,7 +74,7 @@ export const MAX_BUTTON = {
 export const MAX_TEXT = { fontSize: fontSize.readout, color: themed.ink75 } satisfies CSSProperties
 export const OVERRIDE_SUP = {
   marginLeft: space[2],
-  fontSize: fontSize.badge,
+  fontSize: fontSize.chip,
   fontWeight: weight.bold,
   color: 'var(--tone-deep)'
 } satisfies CSSProperties
@@ -82,7 +82,7 @@ export const REVERT = {
   marginLeft: space[4],
   cursor: 'pointer',
   verticalAlign: 'middle',
-  fontSize: fontSize.caption
+  fontSize: fontSize.body
 } satisfies CSSProperties
 /**
  * The Full rung's − / + (Play's table mode): under the track, the pair

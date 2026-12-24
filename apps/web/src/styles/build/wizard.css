@@ -53,7 +53,7 @@
 
 .su-wiz-choice__title {
   border-block-end: var(--bw-chrome) solid var(--tone-band);
-  font-size: var(--text-title);
+  font-size: var(--text-readout);
   line-height: 1.1;
   margin: 0;
   padding-block-end: var(--space-6);
@@ -67,7 +67,7 @@
 
 .su-wiz-choice__cite {
   color: var(--color-ink-2);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
 }
 
 .su-wiz-choice__acts {
@@ -84,7 +84,7 @@
 }
 
 .su-wiz-rail-line {
-  color: var(--on-tone-band);
+  color: var(--on-tone-wall);
   margin: 0 0 var(--space-8);
 }
 
@@ -161,7 +161,7 @@
 
   .su-wiz-rail-nav {
     background-color: var(--color-wk-bg);
-    border-radius: var(--space-8);
+    border-radius: var(--radius-card);
     flex-direction: column;
     gap: 0;
     isolation: isolate;
@@ -234,7 +234,7 @@
   }
 
   .su-wiz-rail-pick {
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
     line-height: 1.35;
     overflow-wrap: break-word;
   }
@@ -263,15 +263,15 @@
 }
 
 .su-wiz-build__name {
-  color: var(--on-tone-band);
-  font-size: var(--text-title);
+  color: var(--on-tone-wall);
+  font-size: var(--text-readout);
   font-weight: var(--font-weight-extrabold);
   line-height: 1.1;
   margin: 0;
 }
 
 .su-wiz-build__note {
-  color: var(--on-tone-band);
+  color: var(--on-tone-wall);
   font-size: var(--text-body);
   line-height: 1.4;
   margin: 0;
@@ -295,7 +295,7 @@
   align-items: center;
   background-color: var(--color-wk-bg);
   border: 0;
-  border-radius: var(--space-8);
+  border-radius: var(--radius-card);
   color: var(--color-ink);
   display: flex;
   flex: 1 1 4rem;
@@ -345,10 +345,12 @@
   gap: var(--space-8);
 }
 
-/* No paper to print on there in the dark look: multiplied on to its ground it would be black. */
-[data-theme='dark'] .su-wiz-under .su-wiz-build__art {
-  background-color: var(--tone-band);
-  border-radius: var(--space-8);
+/* The dark look has no ground light enough for black lines: they keep a cream plate. */
+[data-theme='dark'] .su-wiz-build__art {
+  background-color: var(
+    --color-paper
+  ); /* design-tokens-ignore(one-look-ground): line art printed on white, in both looks */
+  border-radius: var(--radius-card);
   mix-blend-mode: normal;
 }
 
@@ -455,7 +457,7 @@
 /* A picker row's phone-only line (`PickList`'s `phoneUnder`): what a column
    the phone drops says, under the name, in body copy (r7 F6). */
 .su-wiz-phone-under {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-normal);
   line-height: 1.4;
   white-space: normal;

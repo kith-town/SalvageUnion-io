@@ -20,4 +20,4 @@ export const INDEX_NAME = {
   minWidth: 0,
   overflowWrap: 'break-word'
 } satisfies CSSProperties
-export const INDEX_NAME_CAPS = capsLabel({ size: 'title', weight: 'inherit' })
+export const INDEX_NAME_CAPS = capsLabel({ size: 'readout', weight: 'inherit' })

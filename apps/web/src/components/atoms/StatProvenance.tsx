@@ -56,7 +56,7 @@ const POPUP = {
 const TITLE = { marginBottom: space[6], opacity: 0.6 } satisfies CSSProperties
 
 const LEDGER = {
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   fontVariantNumeric: 'tabular-nums',
   listStyle: 'none',
   margin: 0,
@@ -142,7 +142,7 @@ export function StatProvenance({
       align="center"
       panelStyle={POPUP}
     >
-      <div className={capsLabel({ size: 'badge', weight: 'inherit' })} style={TITLE}>
+      <div className={capsLabel({ size: 'note', weight: 'inherit' })} style={TITLE}>
         {title}
       </div>
       <ul style={LEDGER}>

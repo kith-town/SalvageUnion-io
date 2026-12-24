@@ -27,7 +27,7 @@
 
 .su-no-art__label {
   border-block: var(--bw-hairline) solid var(--color-ink-20);
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   line-height: 1.1;
   padding: var(--space-4) var(--space-6);
 }

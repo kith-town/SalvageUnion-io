@@ -1,8 +1,13 @@
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { ChapterBand } from '../atoms/ChapterBand'
+import { CHAPTER_BAND_COLOR, kindPaint } from '../atoms/chapterBandColor'
 import { Ghost } from '../atoms/Ghost'
+import { pagePaint } from '../atoms/wallPaint'
 import { SideGhosts, SkeletonFrame } from '../containers/Skeleton'
 import type { LoadingBandShape } from './loadingBand.model'
+
+/** The page's own wall (`SplitPage`), so nothing changes colour when it arrives. */
+const wall = (tone: LoadingBandShape['tone']) => pagePaint(kindPaint(CHAPTER_BAND_COLOR[tone]))
 
 /**
  * The page's band while its name is still on the way: its colour, its speckle
@@ -12,13 +17,15 @@ import type { LoadingBandShape } from './loadingBand.model'
  */
 export function LoadingBand({ tone, acts, split }: LoadingBandShape) {
   return (
-    <ChapterBand tone={tone} as="div" measure={PAGE_MEASURE}>
-      <span
-        className="su-loading-band__name"
-        data-acts={acts ? '' : undefined}
-        data-split={split ? '' : undefined}
-      />
-    </ChapterBand>
+    <div className="su-loading-band" style={wall(tone)}>
+      <ChapterBand tone={tone} as="div" measure={PAGE_MEASURE}>
+        <span
+          className="su-loading-band__name"
+          data-acts={acts ? '' : undefined}
+          data-split={split ? '' : undefined}
+        />
+      </ChapterBand>
+    </div>
   )
 }
 
@@ -53,6 +60,7 @@ export function LoadingSplit({
       aria-busy="true"
       className="su-sheet-skeleton__split"
       data-sheet={band.sheet ? '' : undefined}
+      style={wall(band.tone)}
     >
       <div className="su-sheet-skeleton__band">
         <LoadingBand {...band} />

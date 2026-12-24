@@ -282,8 +282,10 @@ describe('toEntityModel parity, every entity', () => {
     for (const row of ENTITIES) {
       const model = toEntityModel(row.entity)
       const resolved = resolveEntityPageMeta(row.entity)
-      // A book's edition is on its page alone, never on the model.
-      const meta = { ...resolved, facts: resolved.facts.filter(fact => fact.key !== 'edition') }
+      // A book's edition is on its page alone, never on the model, and the
+      // quiet line is made from the model (`EntityPageFrame.test.tsx`).
+      const { line: _line, ...rest } = resolved
+      const meta = { ...rest, facts: resolved.facts.filter(fact => fact.key !== 'edition') }
       agree(label(row), pageMetaOf(model, abilityTreeRelations(row.entity)), meta)
     }
   })
@@ -371,7 +373,9 @@ describe('toEntityModel parity, every chassis pattern', () => {
       const model = toEntityModel(chassis, undefined, { pattern })
       agree(id, [model.parent?.label, model.parent?.ref.id], ['Pattern of', chassis.id])
       agree(id, model.title, pattern.name)
-      agree(id, pageMetaOf(model, [], { pattern: true }), resolveEntityPageMeta(chassis, pattern))
+      const { line, ...meta } = resolveEntityPageMeta(chassis, pattern)
+      agree(id, line, [])
+      agree(id, pageMetaOf(model, [], { pattern: true }), meta)
       agree(
         id,
         model.children.map(g => [g.label, g.items.map(i => i.name)]),

@@ -60,7 +60,7 @@
 
 .su-changelog__pr {
   color: var(--color-ink-2);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
   margin-inline-start: var(--space-6);
 }
@@ -134,7 +134,7 @@
 }
 
 .su-row-section__body {
-  font-size: var(--text-readout);
+  font-size: var(--text-lede);
   line-height: 1.6;
   min-width: 0;
 }
@@ -222,7 +222,7 @@
 
   .su-tech-level__ladder > .su-rule-head > .su-rule-head__label {
     border-color: currentcolor;
-    color: var(--on-tone-band);
+    color: var(--on-tone-wall);
   }
 }
 
@@ -365,7 +365,7 @@
 .su-sparse-rail__count,
 .su-sparse-rail__kind {
   color: var(--color-ink-2);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
 }
 
 .su-sparse-rail__kind {

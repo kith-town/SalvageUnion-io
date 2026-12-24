@@ -6,7 +6,7 @@ import { compositionsCopy } from '../../messages/components-compositions'
 import { capsLabel } from '../atoms/capsLabel'
 import type { TreeTrack } from './treeTrack'
 
-/** The pick-one "or": 11px caps, snug (§4.2); its extrabold weight is the rule's. */
+/** The pick-one "or": 12px caps; its extrabold weight is the rule's. */
 const OR_STAMP = cn(
   'su-ability-track__or-stamp',
   capsLabel({ weight: 'inherit', tracking: 'snug' })

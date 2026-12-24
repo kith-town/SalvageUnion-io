@@ -120,7 +120,7 @@ const optionCellStyle = { paddingTop: space[12] } satisfies CSSProperties
 /** An editable option's name off a Page, over its text in the plain box. */
 const optionNameStyle = {
   color: themed.ink,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   lineHeight: 1.15
 } satisfies CSSProperties
 
@@ -383,7 +383,7 @@ function ChoiceOptionGroup({
           style={{
             color: themed.wkMuted, // design-tokens-ignore(muted-note): the choice counter
             fontFamily: font.body,
-            fontSize: fontSize.badge,
+            fontSize: fontSize.chip,
             marginBottom: space[4]
           }}
         >

@@ -73,7 +73,7 @@ type TokenRule = Rule & {
   skip?: string[]
   /**
    * Keep a match only when this holds — for a law a pattern alone cannot
-   * decide: "under 11px" needs arithmetic, and "on a forbidden surface" needs
+   * decide: "under 12px" needs arithmetic, and "on a forbidden surface" needs
    * the file's path and the rest of the line.
    */
   keep?: (match: string, line: string, file: string) => boolean
@@ -97,8 +97,8 @@ export function fontSizePx(match: string): number | undefined {
   return m[2] === 'rem' ? n * 16 : n
 }
 
-/** The type floor (ruleset §4.6): nothing renders under 11px. */
-const TYPE_FLOOR_PX = 11
+/** The type floor (ruleset §4.6): nothing renders under 12px. */
+const TYPE_FLOOR_PX = 12
 
 /**
  * Where the light speckle may never sit (ruleset §3.5 "Texture"): buttons,
@@ -227,15 +227,15 @@ const TOKEN_RULES: TokenRule[] = [
   {
     id: 'type-floor',
     mode: 'zero',
-    rule: 'ruleset §4.6 — the 11px type floor, no exceptions',
-    // The floor (R12): the four rungs under 11px carried most of
+    rule: 'ruleset §4.6 — the 12px type floor, no exceptions',
+    // The floor (R12): the four rungs under 12px carried most of
     // the stamps and stat labels — exactly the words a player squints at
     // mid-combat. They were retired into `badge`, and this keeps them retired:
     // a retired rung's NAME is a finding (in any spelling — utility, custom
     // property, token key, caps-recipe class), and so is any LITERAL size
-    // under 11px (an arbitrary utility, a CSS declaration, a style-object or
+    // under 12px (an arbitrary utility, a CSS declaration, a style-object or
     // SVG `fontSize`).
-    fix: 'Use `fontSize.badge` / `var(--text-badge)` / `text-badge` (11px) — the floor. A caps label at the floor reads at `tracking.capsSnug` (0.06em). Nothing renders smaller, seam and roll-table stamps included.',
+    fix: 'Use `fontSize.chip` / `var(--text-chip)` (12px) — the floor. Nothing renders smaller, seam and roll-table stamps included.',
     pattern:
       /(?<![\w-])text-(?:nano|micro|label(?:-lg)?)(?![\w-])|--text-(?:nano|micro|label(?:-lg)?)(?![\w-])|\bfontSize\.(?:nano|micro|label|labelLg)\b|\bsu-caps--(?:nano|micro|label(?:-lg)?)\b|text-\[\d*\.?\d+(?:px|rem)\]|font-size\s*:\s*\d*\.?\d+(?:px|rem)?(?![\w.])|\bfont[sS]ize\s*[=:]\s*\{?\s*['"`]?\d*\.?\d+(?:px|rem)?(?![\w.])/g,
     keep: match => {
@@ -298,7 +298,7 @@ const TOKEN_RULES: TokenRule[] = [
     rule: 'ruleset §4.2 — the tracking ladder is tokens only (§4.4)',
     // Letter-spacing is a five-rung ladder; a literal `0.1em` is a sixth rung
     // nobody chose. `0`, `normal` and the CSS-wide keywords are not tracking.
-    fix: 'Use a rung of the ladder: `tracking.<rung>` in a style object, `var(--tracking-<rung>)` in a stylesheet — `capsTight` (0.04em) the label default, `capsSnug` (0.06em) at the 11px floor, `caps` (0.08em) chips, `capsWide` (0.12em) header stamps, `eyebrow` (0.22em) the brand caption. Body text takes no tracking (`normal`).',
+    fix: 'Use a rung of the ladder: `tracking.<rung>` in a style object, `var(--tracking-<rung>)` in a stylesheet — `capsTight` (0.04em) the label default, `capsSnug` (0.06em) at the 12px floor, `caps` (0.08em) chips, `capsWide` (0.12em) header stamps, `eyebrow` (0.22em) the brand caption. Body text takes no tracking (`normal`).',
     pattern: declaration('letter-spacing', 'letterSpacing'),
     keep: keepLengthLiteral
   },

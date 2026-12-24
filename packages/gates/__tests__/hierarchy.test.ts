@@ -34,7 +34,7 @@ describe('hierarchy/font-size-rung', () => {
       "const B = { fontSize: fontSize['2xl'] }",
       "const C = { fontSize: '17px' }",
       "const D = { fontSize: 'var(--text-xs)' }",
-      'const E = { fontSize: fontSize.caption }',
+      'const E = { fontSize: fontSize.body }',
       "const F = { fontSize: 'var(--text-title)' }",
       '// fontSize.sm in a comment',
       // A style object's last property, which the format gives no comma.

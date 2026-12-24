@@ -7,7 +7,7 @@
 .su-halves {
   --su-side: 20rem;
   --su-side-gap: var(--space-28);
-  background-color: var(--tone-band);
+  background-color: var(--tone-wall);
   background-image: var(--su-split-hatch, none), var(--su-grain-ink);
   /* A player's page wears its hatch as a strip over the name, clear of every word. */
   background-position:
@@ -28,7 +28,7 @@
 }
 
 .su-halves__head {
-  color: var(--on-tone-band);
+  color: var(--on-tone-wall);
   min-width: 0;
   padding: var(--space-16) var(--su-page-gutter-inline) var(--space-8);
 }
@@ -177,7 +177,7 @@
 
 .su-page-tab {
   align-items: center;
-  background-color: color-mix(in srgb, var(--color-wk-bg) 82%, var(--tone-band));
+  background-color: color-mix(in srgb, var(--color-wk-bg) 82%, var(--tone-wall));
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   color: var(--color-ink);
   display: inline-flex;
@@ -200,13 +200,13 @@
 
 @media (hover: hover) {
   .su-page-tab:not([aria-current]):hover {
-    background-color: color-mix(in srgb, var(--color-wk-bg) 92%, var(--tone-band));
+    background-color: color-mix(in srgb, var(--color-wk-bg) 92%, var(--tone-wall));
   }
 }
 
 .su-page-tab__count {
   color: var(--color-ink-2);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
 }
 
@@ -226,13 +226,13 @@
 .su-halves__side > * > .su-rule-head.su-rule-head > .su-rule-head__label,
 .su-halves__side > * > section > .su-rule-head.su-rule-head > .su-rule-head__label {
   border-color: currentcolor;
-  color: var(--on-tone-band);
+  color: var(--on-tone-wall);
 }
 
 /* A list in the side half, a cream box: a page's sections, the rules a table reaches for. */
 .su-halves__side > :is(.su-page-sections, .su-contents__chapter) {
   background-color: var(--color-wk-bg);
-  border-radius: var(--space-8);
+  border-radius: var(--radius-card);
   padding: var(--space-12) var(--space-16);
 }
 
@@ -292,12 +292,12 @@
     > .su-rule-head.su-rule-head
     > .su-rule-head__label {
     border-color: currentcolor;
-    color: var(--on-tone-band);
+    color: var(--on-tone-wall);
   }
 
   .su-halves--spans .su-guide__rail-contents {
     background-color: var(--color-wk-bg);
-    border-radius: var(--space-8);
+    border-radius: var(--radius-card);
     padding: var(--space-12) var(--space-16);
   }
 }
@@ -308,14 +308,17 @@
     grid-template-columns: /* design-tokens-ignore(item-grid): the two halves, a layout */
       calc(var(--su-page-gutter-inline) + var(--su-side) + var(--su-side-gap))
       minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    /* One line for every page: the tabs and the page start where it ends, and a
+       longer head runs on down the side half. */
+    grid-template-rows: var(--su-title-row) auto 1fr;
     /* The colour runs up behind the area rail. */
-    --su-split-hatch-top: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-    margin-block-start: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-    padding-block-start: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+    --su-split-hatch-top: var(--su-rail-h);
+    margin-block-start: calc(-1 * var(--su-rail-h));
+    padding-block-start: var(--su-over-name);
   }
 
   .su-halves__head {
+    grid-area: 1 / 1 / 3 / 2;
     padding: var(--space-20) var(--su-side-gap) var(--space-12) var(--su-page-gutter-inline);
   }
 
@@ -357,12 +360,12 @@
   }
 
   .su-halves__side {
-    grid-area: 2 / 1;
+    grid-area: 3 / 1;
     padding: var(--space-4) var(--su-side-gap) var(--space-32) var(--su-page-gutter-inline);
   }
 
   .su-halves__page {
-    grid-area: 2 / 2 / auto / -1;
+    grid-area: 2 / 2 / 4 / -1;
     padding: var(--space-24) var(--su-page-gutter-inline) var(--su-page-foot) var(--su-side-gap);
   }
 
@@ -381,100 +384,75 @@
     position: absolute;
   }
 
-  /* With nothing over it, no tab and no act, the page opens at the top, beside the name. */
-  .su-halves:not(.su-halves--spans, :has(> :is(.su-halves__tabs, .su-halves__acts)))
-    > .su-halves__page {
-    grid-row: 1 / 3;
+  /* An entity's page runs under both halves, its paper painted by the frame. Its
+     blocks stand on the frame's own rows, so the side's start under wherever the
+     head ends: the head's overflow, the first side box where there are two, the
+     main track's own (nothing else sizes it, so it takes what the words need),
+     what follows them, and a last row that stretches. */
+  .su-halves--spans {
+    grid-template-rows: var(--su-title-row) repeat(11, auto) 1fr;
   }
 
-  /* An entity's page runs under both halves, its paper painted by the frame. */
   .su-halves--spans::before {
     background-color: var(--color-wk-bg);
     content: '';
-    grid-area: 2 / 2 / auto / -1;
+    grid-area: 2 / 2 / -1 / -1;
   }
 
   .su-halves--spans > .su-halves__page {
-    --su-half: calc(var(--su-side) + 2 * var(--su-side-gap));
     background: none;
-    grid-area: 2 / 1 / auto / -1;
-    padding-inline-start: calc(var(--su-page-gutter-inline) + var(--su-half));
-    position: relative;
-  }
-
-  /* The page is one grid on the two halves: its side boxes stack down the
-     colour, and the last of them runs on beside whatever follows the main
-     track, so a tall picture never opens a gap under a short text. What it
-     has to spare goes to the last row, the one that stretches. */
-  .su-halves--spans > .su-halves__page:has(.su-manual):not(:has(> .su-entity__railed)) {
-    align-content: start;
     column-gap: calc(2 * var(--su-side-gap));
     display: grid;
+    grid-area: 2 / 1 / -1 / -1;
     grid-template-columns: /* design-tokens-ignore(item-grid): the two halves, a layout */
       var(--su-side)
       minmax(0, 1fr);
-    grid-template-rows: repeat(8, auto) 1fr;
+    grid-template-rows: subgrid;
     padding-inline-start: var(--su-page-gutter-inline);
+    position: relative;
   }
 
-  .su-halves--spans > .su-halves__page:not(:has(> .su-entity__railed)) :has(.su-manual),
-  .su-halves--spans > .su-halves__page:not(:has(> .su-entity__railed)) .su-manual {
-    display: contents;
-  }
-
-  .su-halves--spans > .su-halves__page:has(.su-manual) > *,
+  .su-halves--spans > .su-halves__page > *,
   .su-halves--spans .su-manual > .su-manual__main {
     grid-column: 2;
   }
 
+  .su-halves--spans > .su-halves__page > :first-child,
   .su-halves--spans .su-manual > .su-manual__main {
-    grid-row: 1;
+    grid-row: 1 / span 3;
   }
 
-  .su-halves--spans .su-manual:has(> .su-manual__side ~ .su-manual__side) > .su-manual__main {
-    grid-row: 1 / span 2;
+  /* What wraps a card is no box of its own, so its blocks stand on the rows. */
+  .su-halves--spans > .su-halves__page:not(:has(> .su-entity__railed)) :has(.su-manual),
+  .su-halves--spans > .su-halves__page:not(:has(> .su-entity__railed)) .su-manual {
+    display: contents;
   }
 
   .su-halves--spans .su-manual > .su-manual__side.su-manual__side {
     align-self: start;
     contain: none; /* the art multiplies on to the colour behind it */
     grid-column: 1;
-    grid-row: 1 / -1;
-    margin-block-start: calc(-1 * var(--space-20));
-  }
-
-  .su-halves--spans .su-manual > .su-manual__side:has(~ .su-manual__side) {
-    grid-row: 1;
-  }
-
-  /* Only the first box rises to the colour's top: the art and what follows
-     stand clear of the figures over them. */
-  .su-halves--spans .su-manual > .su-manual__side ~ .su-manual__side.su-manual__side {
     grid-row: 2 / -1;
+  }
+
+  .su-halves--spans .su-manual > .su-manual__side:has(~ .su-manual__side).su-manual__side {
+    grid-row: 2;
+  }
+
+  /* The last of them runs on beside whatever follows the main track, so a tall
+     picture never opens a gap under a short text. */
+  .su-halves--spans .su-manual > .su-manual__side ~ .su-manual__side.su-manual__side {
+    grid-row: 3 / -1;
     margin-block-start: var(--space-12);
   }
 
   /* A chassis's Homebrew stands where its patterns stood, right under the words:
-     the flexible fourth row takes what the side boxes have over them. */
-  .su-halves--spans
-    > .su-halves__page:has(> .su-homebrew):is(
-      .su-halves[data-part='homebrew'] > *,
-      :has(> .su-homebrew:target)
-    ) {
-    align-self: start;
-    grid-template-rows: repeat(3, auto) 1fr repeat(5, auto);
-
-    .su-manual.su-manual > .su-manual__main {
-      grid-row: 1;
-    }
-
-    .su-manual.su-manual > .su-manual__side:has(~ .su-manual__side) {
-      grid-row: 1 / span 4;
-    }
-
-    .su-manual > .su-manual__side ~ .su-manual__side.su-manual__side {
-      grid-row: 5 / -1;
-    }
+     the row after it takes what the side boxes have over them. */
+  .su-halves--spans:has(> .su-halves__page > .su-homebrew):is(
+    [data-part='homebrew'],
+    :has(> .su-halves__page > .su-homebrew:target)
+  ) {
+    grid-template-rows: var(--su-title-row) repeat(4, auto) 1fr repeat(7, auto);
   }
 
   /* The line art prints straight on the colour, which never turns with the look. A
@@ -485,14 +463,18 @@
 
   .su-halves--spans .su-manual__side .su-entity-hero > .su-entity-hero__plate {
     border: 0;
-    border-radius: var(--space-8);
+    border-radius: var(--radius-card);
   }
 
-  .su-halves--spans:not([data-grain-on='ink']) .su-manual__side .su-entity-hero {
+  :root:not([data-theme='dark'])
+    .su-halves--spans:not([data-grain-on='ink'])
+    .su-manual__side
+    .su-entity-hero {
     --su-hero-inset: 0px; /* a length: the width sums it */
   }
 
-  .su-halves--spans:not([data-grain-on='ink'])
+  :root:not([data-theme='dark'])
+    .su-halves--spans:not([data-grain-on='ink'])
     .su-manual__side
     .su-entity-hero
     > .su-entity-hero__plate {
@@ -523,7 +505,7 @@
     align-items: center;
     background: var(--color-wk-bg);
     border: 0;
-    border-radius: var(--space-8);
+    border-radius: var(--radius-card);
     box-shadow: none;
     flex-direction: column-reverse;
     justify-content: flex-end;
@@ -553,12 +535,32 @@
     padding: var(--space-4) 0 0;
   }
 
-  /* A guide's contents. */
-  .su-halves--spans .su-entity-page--guide {
+  /* What wraps a guide is no box of its own either: it lays its halves here. */
+  .su-halves--spans > .su-halves__page :has(.su-entity-page--guide) {
+    display: contents;
+  }
+
+  /* A guide, its contents on the colour; and an entry with what uses it and the
+     rules that explain it there. Each lays its own two halves on the page's. */
+  .su-halves--spans .su-halves__page :is(.su-entity__railed, .su-entity-page--guide) {
     column-gap: calc(2 * var(--su-side-gap));
+    grid-column: 1 / -1;
+    grid-template-columns: var(--su-side) minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+
+  .su-halves--spans .su-halves__page .su-entity-page--guide {
+    grid-row: 1 / span 5;
     grid-template-columns: var(--su-side) minmax(0, 52rem);
     justify-content: start;
-    margin-inline-start: calc(-1 * var(--su-half));
+  }
+
+  .su-halves--spans .su-entity-page--guide > .su-entity-page__main {
+    grid-row: 1 / span 3;
+  }
+
+  .su-halves--spans .su-entity-page--guide .su-guide__flow {
+    grid-row: 4 / -1;
   }
 
   .su-halves--spans .su-entity-page--guide > *,
@@ -568,38 +570,26 @@
 
   .su-halves--spans .su-guide--page .su-guide__rail {
     grid-column: 1;
-    margin-block-start: calc(-1 * var(--space-20));
-  }
-
-  /* What uses the entry, and the rules that explain it. */
-  .su-halves--spans > .su-halves__page > .su-entity__railed {
-    column-gap: calc(2 * var(--su-side-gap));
-    grid-template-columns: var(--su-side) minmax(0, 1fr);
-    margin-inline-start: calc(-1 * var(--su-half));
+    grid-row: 2 / -1;
   }
 
   .su-halves--spans .su-entity__railed > .su-entity__railed-main {
     grid-column: 2;
-    grid-row: 1;
+    grid-row: 1 / -1;
   }
 
   .su-halves--spans .su-entity__railed > .su-sparse-rail {
     grid-column: 1;
-    grid-row: 1;
-    margin-block-start: calc(-1 * var(--space-20));
+    grid-row: 2 / -1;
   }
 
   .su-halves--spans .su-entity__railed-main .su-manual {
     grid-template-columns: minmax(0, 1fr);
-    margin-inline-start: 0;
   }
 
   .su-halves--spans .su-entity__railed-main .su-manual > :is(.su-manual__main, .su-manual__side) {
     grid-column: 1;
+    grid-row: auto;
     margin-block-start: 0;
-  }
-
-  .su-halves--spans .su-entity__railed-main .su-manual:has(> .su-manual__side) > .su-manual__main {
-    grid-row: 2;
   }
 }

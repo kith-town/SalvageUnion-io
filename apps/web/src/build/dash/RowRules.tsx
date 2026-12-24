@@ -11,30 +11,18 @@
 import type { ComponentProps } from 'react'
 import type { EntityInstance, RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
-import { Content, capsLabel, EntityRollMini } from '../../components/index'
+import { Content, EntityRollMini, factParts } from '../../components/index'
 import { ProseSection } from '../../components/ProseSection'
-import { cn } from '../../lib/cn'
 import { useRollShortcut, useRollsInOnePlace } from '../roll/rollContext.model'
 import { Cost } from './Cost'
 
-/** A caps label: the condensed face in capitals (ruleset §3.12). */
-const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
-
 type Body = ComponentProps<typeof Content>['body']
 
-/** A model's facts as one quiet line: `TURN · RNG M · DMG 5 SP · EXPLOSIVE 1`. */
-function marksOf(model: ReturnType<typeof toEntityModel>, skip: readonly string[] = []): string[] {
-  return [
-    ...(model.actionType
-      ? [`${model.actionType === 'DownTime' ? 'Downtime' : model.actionType} action`]
-      : []),
-    ...model.facts
-      .filter(fact => fact.group === 'action' || fact.key === 'range' || fact.key === 'damage')
-      .filter(fact => !skip.includes(fact.key))
-      .map(fact => `${fact.label} ${fact.value}`),
-    ...model.traits.map(trait => (trait.param ? `${trait.name} ${trait.param}` : trait.name))
-  ]
-}
+/** A model's facts as one quiet line: `Turn action, Medium Range, 5 SP damage, Explosive 1`. */
+const marksOf = (model: ReturnType<typeof toEntityModel>): string =>
+  factParts(model)
+    .map(part => part.text)
+    .join(', ')
 
 /** The table an entity names as its own. */
 const tableNameOf = (entity: RefMetaEntity): string | undefined =>
@@ -76,7 +64,7 @@ export function RowRules({
   return (
     <ProseSection own={entity.name}>
       <div className="su-row-rules">
-        {marks.length > 0 && <p className={cn('su-row-rules__marks', CAPS)}>{marks.join(' · ')}</p>}
+        {marks !== '' && <p className="su-row-rules__marks">{marks}</p>}
         {ownContent.length > 0 && (
           <div className="su-row-rules__text">
             <Content
@@ -103,9 +91,7 @@ export function RowRules({
             <div key={action.id ?? action.name} className="su-row-rules__action">
               <p className="su-row-rules__action-head">
                 <b>{action.name}</b>
-                {actionMarks.length > 0 && (
-                  <span className={cn('su-row-rules__marks', CAPS)}>{actionMarks.join(' · ')}</span>
-                )}
+                {actionMarks !== '' && <span className="su-row-rules__marks">{actionMarks}</span>}
                 {actionModel.cost && <Cost cost={actionModel.cost} />}
                 {item !== undefined &&
                   shortcut({ slug: item, action: action.name, ...(itemKey ? { itemKey } : {}) })}

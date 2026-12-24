@@ -251,7 +251,7 @@
   background: var(--su-track-color);
   color: var(--su-track-on);
   display: flex;
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   font-weight: var(--font-weight-extrabold);
   height: 1.4rem;
   justify-content: center;

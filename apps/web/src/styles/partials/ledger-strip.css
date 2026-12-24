@@ -1,8 +1,8 @@
 /*
  * The package stylesheet: the Ledger unframed (ledger.md L1) and its head
  * strip. Its head strip stays in its kind's colour, the frame and the foot
- * band go (L-4: tables have no borders), the rows band deeper, every label on
- * the strip is a cut-out on its foot, and "+ New…" rides the strip.
+ * band go (L-4: tables have no borders), the rows band deeper, the title
+ * alone is a cut-out on the strip's foot, and "+ New…" rides the strip.
  * `../index.css` imports the parts in cascade order.
  */
 
@@ -59,55 +59,76 @@
   border: 0;
 }
 
-/* A Reference or Bay list's strip. */
+/* A Reference or Bay list's strip: one flat 36px line (L2). The title alone is a
+   cut-out, on its foot; every other label stands straight on the colour, over
+   its own figures. */
 .su-ledger__table .su-ledger__head > th {
+  height: 2.25rem; /* design-tokens-ignore(size-literal): the strip */
   padding-block: 0;
-  vertical-align: baseline;
+  vertical-align: middle;
 }
 
 .su-ledger__table .su-ledger__head > th:first-child {
-  padding-top: var(--space-8);
-  vertical-align: baseline;
+  padding-top: var(--space-6);
+  vertical-align: bottom;
 }
 
 .su-ledger__table .su-ledger__head > th:has(.su-btn) {
   padding-block: var(--space-6);
-  vertical-align: middle;
-}
-
-/* Every label in the strip is a paper cut-out on its foot, notched into the
-   first row as the title's tab is (L2), each on one line: the tab, then a
-   cut-out over each column. A button in the strip stays centred on it. */
-.su-ledger__table .su-ledger__head > th:not(:has(.su-btn)) {
-  vertical-align: bottom;
-}
-
-.su-ledger__table .su-ledger__head > th:not(:first-child, :has(.su-btn)) {
-  padding-bottom: 0;
-}
-
-/* Bottom-aligned on its line, and at the foot of a phone's taller sort
-   button: no room stands under the cut-out. */
-.su-ledger__head > th:not(:first-child) > * {
-  vertical-align: bottom;
-}
-
-.su-ledger__head :is(th:not(:first-child), .su-ledger__rank) .su-ledger__sort {
-  align-items: flex-end;
 }
 
 .su-ledger__head :is(th:not(:first-child), .su-ledger__rank) .su-badge--stamp-solid {
   align-items: center;
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+  background: none;
+  border: 0;
+  color: inherit;
   display: inline-flex;
-  gap: var(--space-2);
-  padding: var(--space-4) var(--space-6) var(--space-2);
+  font-size: var(--text-chip);
+  font-weight: var(--font-weight-bold);
+  height: auto;
+  min-height: 0;
+  padding: 0;
   white-space: nowrap;
+}
+
+.su-ledger__head .su-ledger__sort {
+  color: inherit;
+  position: relative;
+}
+
+/* The sorted column's arrow stands clear of its label, which keeps to its
+   figures; any other's shows only under the pointer or the keyboard. */
+.su-ledger__head :is(th:not(:first-child), .su-ledger__rank) .su-ledger__arrow {
+  inset-block-start: 50%;
+  inset-inline-start: 100%;
+  margin-inline-start: var(--space-2);
+  position: absolute;
+  translate: 0 -50%;
+}
+
+.su-ledger__head .su-ledger__arrow[data-idle] {
+  color: inherit;
+  opacity: 0;
+}
+
+.su-ledger__head .su-ledger__sort:focus-visible .su-ledger__arrow[data-idle] {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .su-ledger__head .su-ledger__sort:hover .su-ledger__arrow[data-idle] {
+    opacity: 1;
+  }
 }
 
 .su-ledger__head .su-ledger__title-line {
   align-items: flex-end;
+}
+
+.su-ledger__head .su-ledger__rank {
+  align-self: center;
+  /* Level with the other labels: the tab beside it stands on the strip's foot. */
+  margin-bottom: var(--space-8);
 }
 
 /* A mark beside the tab (HOMEBREW) stands on the foot's line with it, never
@@ -115,9 +136,4 @@
 .su-ledger__head .su-ledger__mark {
   align-self: flex-end;
   margin-bottom: var(--space-2);
-}
-
-/* The rank's stamp stands as tall as the name it sorts beside (§4.7). */
-.su-ledger__title-line .su-ledger__rank .su-badge--stamp-solid {
-  min-height: calc(1.05 * var(--text-title));
 }

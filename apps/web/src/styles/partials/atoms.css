@@ -25,7 +25,7 @@
 }
 
 .su-rung-label--mini {
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
 }
 
 .su-rung-body--full {
@@ -33,7 +33,7 @@
 }
 
 .su-rung-body--compact {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
 }
 
 .su-rung-body--mini {
@@ -250,7 +250,7 @@
 .su-stat-provenance__trigger.su-vital-gauge__prov-mark {
   border-bottom-width: 0;
   color: var(--tone-deep);
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   font-weight: var(--font-weight-bold);
   margin-left: var(--space-2);
   vertical-align: super;
@@ -270,7 +270,7 @@
 .su-stat-provenance__trigger.su-vital-gauge__prov-info {
   border-bottom-width: 0;
   color: var(--color-wk-muted);
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   line-height: 1;
   margin-left: var(--space-4);
   vertical-align: middle;

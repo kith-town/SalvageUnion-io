@@ -15,7 +15,9 @@ import { actionTypeStamps } from '../parts/actionStamps'
 import { Chips } from '../parts/Chips'
 import type { ChipSet } from '../parts/chipSet'
 import { chipCount } from '../parts/chipSet'
+import { FactLine } from '../parts/FactLine'
 import { factCells } from '../parts/factCells'
+import { factParts } from '../parts/factParts'
 import { Head } from '../parts/Head'
 import { Lead } from '../parts/Lead'
 import { paintFor } from '../parts/paint'
@@ -86,6 +88,8 @@ export type RowProps = {
   omit?: readonly EntityOmit[]
   /** Hover, focus or a long press Peeks the Compact (a pattern's loadout). Off in listings. */
   peek?: boolean
+  /** What it does as one quiet line under its name (`FactLine`), its cost alone on the head (E17). */
+  factLine?: boolean
   slots?: RowSlots
 }
 
@@ -120,6 +124,7 @@ export function Compact({
   lead = false,
   omit = [],
   peek = false,
+  factLine = false,
   slots = {}
 }: RowProps) {
   const surface = useEntitySurface()
@@ -137,14 +142,16 @@ export function Compact({
   const selected = mode.kind === 'select' && mode.selected
 
   const chips: ChipSet = {
-    durations: actionTypeStamps(model.actionType, model.mechActionType),
+    durations: factLine ? [] : actionTypeStamps(model.actionType, model.mechActionType),
     ...(model.cost ? { cost: model.cost } : {}),
-    facts: factCells(budgetFacts(model.facts, context ?? naturalContext(model.kind)), omit),
-    tags: slots.tags ?? traitTags(model.traits),
+    facts: factLine
+      ? []
+      : factCells(budgetFacts(model.facts, context ?? naturalContext(model.kind)), omit),
+    tags: factLine ? [] : (slots.tags ?? traitTags(model.traits)),
     ...(slots.relations ? { relations: slots.relations } : {})
   }
   const leadText = lead ? model.lead : undefined
-  const hasBody = !!slots.leading || !!leadText || !!slots.linked
+  const hasBody = !!slots.leading || !!leadText || !!slots.linked || factLine
   const affordance =
     mode.kind === 'select' && mode.role === 'toggle' ? (
       // A toggle's control is a real checkbox; the seal still marks the pick.
@@ -247,6 +254,13 @@ export function Compact({
       />
       {hasBody && (
         <CompactBody style={down ? { opacity: 0.6 } : undefined}>
+          {factLine && (
+            <FactLine
+              parts={factParts(model)}
+              linkable={mode.kind === 'read'}
+              tier={!!model.tier}
+            />
+          )}
           {slots.linked}
           {slots.leading}
           {leadText && <Lead text={leadText} peeks={peeks} />}

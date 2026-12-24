@@ -118,34 +118,30 @@ export { widthAtLeast } from './breakpoint'
  * by role and shared by every surface; `bun run check styling`
  * (`hierarchy/font-size-rung`) rejects any other size, by name or by literal.
  *
- *   badge     11px   THE FLOOR — caps labels, stamps, badges, pills, unit
- *                    suffixes, compact caps values
- *   chip      12px   chip values, a Mini Slab's stamp, small rail copy
- *   caption   13px   hints, empty states, notes, a Mini's name
- *   body      14px   running copy, a Slab's stamp
- *   lede      16px   a lead paragraph, emphasized inline values
- *   readout   17px   …then the display end:
- *   title     22px   a Compact's or Full's title
- *   displayLg 31px   a Page's own block title, a vital's readout
- *   hero      38px   a phone's chapter title
- *   chapter   64px   the ChapterBand's notched page title (≥ sm)
+ *   chip      12px   THE FLOOR: the label under a figure, stamps, badges
+ *   body      14px   dense rows, facts, controls, hints, notes
+ *   lede      16px   reading text
+ *   readout   18px   an item's or a box's name, a row's figure
+ *   title     24px   a section's head
+ *   displayLg 32px   a big figure; a phone's page title
+ *   chapter   44px   a page's title (from 40rem)
+ *   vital     64px   a sheet's vital, read across the table
  *
  * Each rung is written in rem (the px above is its size at the browser's
  * default 16px), so a reader who sets a larger text size gets a larger
- * ladder (§4.8). Nothing sits under 11px (ruleset §4.6, `tokens/type-floor`).
+ * ladder (§4.8). Nothing sits under 12px (ruleset §4.6, `tokens/type-floor`).
  */
 export const fontSize = {
-  badge: '0.6875rem',
   chip: '0.75rem',
-  caption: '0.8125rem',
   body: '0.875rem',
   lede: '1rem',
-  readout: '1.0625rem',
-  title: '1.375rem',
-  displayLg: '1.9375rem',
-  hero: '2.375rem',
-  /** The ChapterBand's notched title at desktop width (phones take `hero`). */
-  chapter: '4rem'
+  readout: '1.125rem',
+  title: '1.5rem',
+  displayLg: '2rem',
+  /** A page's title from 40rem (phones take `displayLg`). */
+  chapter: '2.75rem',
+  /** A sheet's vital, the one number read across a table. */
+  vital: '4rem'
 } as const
 
 /** Font weights in use. Barlow ships the whole range; these are the rungs used. */
@@ -246,6 +242,15 @@ const base = {
    *  meld, squads — and the Denizens chapter's band. NOT the action rust,
    *  despite the tone. */
   adversary: 'rgb(140, 75, 56)',
+  /** A page's coloured side, by section (`components/atoms/wallPaint.ts`): the
+   *  band's colour in the light look, a deep one in the dark; `wallInk` prints on
+   *  the three that take ink. */
+  wallRules: 'rgb(143, 195, 216)',
+  wallPilot: 'rgb(239, 137, 79)',
+  wallMech: 'rgb(122, 151, 138)',
+  wallCrawler: 'rgb(184, 74, 134)',
+  wallAdversary: 'rgb(140, 75, 56)',
+  wallInk: 'rgb(40, 32, 25)',
   /** The adversary brown as text or a frame. */
   adversaryInk: 'rgb(140, 75, 56)',
 
@@ -433,7 +438,13 @@ export const darkColor = {
   sheetPilotDeep: 'rgb(248, 168, 122)',
   sheetMechDeep: 'rgb(163, 195, 178)',
   sheetCrawlerDeep: 'rgb(226, 140, 190)',
-  adversaryInk: 'rgb(222, 152, 130)'
+  adversaryInk: 'rgb(222, 152, 130)',
+  wallRules: 'rgb(44, 74, 87)',
+  wallPilot: 'rgb(122, 61, 28)',
+  wallMech: 'rgb(54, 72, 63)',
+  wallCrawler: 'rgb(107, 44, 80)',
+  wallAdversary: 'rgb(90, 48, 36)',
+  wallInk: 'rgb(238, 232, 222)'
 } as const satisfies Partial<Record<keyof typeof color, string>>
 
 const property = (key: string) =>

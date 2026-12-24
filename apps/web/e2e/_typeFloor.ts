@@ -3,7 +3,7 @@ import type { Finding } from './_findings'
 import { fromFaults } from './_findings'
 
 /**
- * The type floor at render (ruleset §4.6, hard rule R12): no text under 11px
+ * The type floor at render (ruleset §4.6, hard rule R12): no text under 12px
  * as the reader sees it. The `tokens/type-floor` rule checks the source; this
  * reads the page: every visible element that holds text, its computed
  * `font-size` times every scale above it (a `transform`, a `zoom`), so a
@@ -14,7 +14,7 @@ import { fromFaults } from './_findings'
  */
 
 /** The floor, in CSS px at a scale of 1. */
-const FLOOR = 11
+const FLOOR = 12
 
 /** Rounding slack: a computed size is a float, and a scale multiplies it. */
 const SLACK = 0.005
@@ -59,7 +59,7 @@ function scan({ floor, slack }: { floor: number; slack: number }): string[] {
   return out
 }
 
-/** Every text on the page drawn under the 11px floor, one line each. */
+/** Every text on the page drawn under the 12px floor, one line each. */
 export async function findTypeFloor(page: Page): Promise<Finding[]> {
   return fromFaults(await page.evaluate(scan, { floor: FLOOR, slack: SLACK }), 'type-floor')
 }

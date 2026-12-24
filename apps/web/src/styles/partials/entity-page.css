@@ -92,7 +92,7 @@
 
   /* Four a row, the longest stamp (STRUCTURE POINTS) runs its cell's width:
      at 14px a stamp takes the label tracking (§4.2), which leaves it a margin
-     its neighbours' have. The compact cells' 11px caps stay snug (§3.12). */
+     its neighbours' have. The compact cells' caps stay snug. */
   .su-stat-column:not(.su-stat-column--compact) .su-stat-column__stat > .su-stat-plate--label {
     letter-spacing: var(--tracking-caps-tight);
   }
@@ -117,7 +117,7 @@
 
 .su-stat-column--compact .su-stat-column__stat > .su-stat-plate--label {
   flex: 1 1 auto;
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   padding: 0 var(--space-8);
 }
 
@@ -130,14 +130,14 @@
 }
 
 .su-chapter-band[data-aside='notch'] .su-stat-column__stat > .su-stat-plate--value {
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   min-width: 28px;
   padding-inline: var(--space-6);
   width: auto;
 }
 
 .su-chapter-band[data-aside='notch'] .su-stat-column__stat > .su-stat-plate--label {
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   padding: 0 var(--space-8);
 }
 
@@ -178,7 +178,7 @@
 .su-entity-page__opening {
   display: flex;
   flex-direction: column;
-  font-size: var(--text-readout);
+  font-size: var(--text-lede);
   gap: var(--space-12);
   line-height: 1.6;
   background-color: var(--color-surface);
@@ -194,7 +194,7 @@
 .su-entity-page__prose {
   display: flex;
   flex-direction: column;
-  font-size: var(--text-readout);
+  font-size: var(--text-lede);
   gap: var(--space-12);
   line-height: 1.6;
 }
@@ -211,11 +211,11 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* A phone reads at 17px (SrdMobile). */
+/* A phone reads at 16px (SrdMobile). */
 @media not (width >= 40rem) {
   .su-entity-page__opening,
   .su-entity-page__prose {
-    font-size: var(--text-readout);
+    font-size: var(--text-lede);
   }
 }
 
@@ -425,7 +425,7 @@
   border: 0;
   color: var(--color-ink);
   flex: 1 1 auto;
-  font-size: var(--text-hero);
+  font-size: var(--text-display-lg);
   justify-content: flex-start;
   line-height: 1;
   min-height: 0;

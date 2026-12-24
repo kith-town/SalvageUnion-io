@@ -5,7 +5,7 @@
  * elements lay it out (`st-sheet`, `st-campaign`, with `halves`); this is SU's
  * paint and the room it keeps. A unit's sheet (`LiveSheet`) adds its own in
  * `sheet/split.css`; every other page is a `SplitPage`, whose own rules close
- * this file. The colour is the page's `--tone-band`. `app.css` imports it.
+ * this file. The colour is the page's `--tone-wall`. `app.css` imports it.
  */
 
 @media screen {
@@ -81,9 +81,15 @@
   /* What a fact means, in small words under it. */
   .su-split-who__hint {
     display: block;
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
     font-weight: var(--font-weight-normal);
     line-height: 1.35;
+  }
+
+  /* Where the unit came from ("Starter Set"), quieter than what it is. */
+  .su-split-who__source {
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-normal);
   }
 
   .su-split-who__fact .su-inline-ref.su-inline-ref {
@@ -103,7 +109,7 @@
   }
 
   .su-split[halves] :is(.su-sheet-tab, .su-game-tab) {
-    background-color: color-mix(in srgb, var(--color-wk-bg) 82%, var(--tone-band));
+    background-color: color-mix(in srgb, var(--color-wk-bg) 82%, var(--tone-wall));
     border: 0;
     flex: 0 0 auto;
     white-space: nowrap;
@@ -115,7 +121,7 @@
 
   @media (hover: hover) {
     .su-split[halves] :is(.su-sheet-tab, .su-game-tab):not([aria-current]):hover {
-      background-color: color-mix(in srgb, var(--color-wk-bg) 92%, var(--tone-band));
+      background-color: color-mix(in srgb, var(--color-wk-bg) 92%, var(--tone-wall));
     }
   }
 
@@ -129,6 +135,28 @@
     /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
     .su-split[halves]:not([stacked]) {
       --st-side-padding: var(--space-8) var(--space-28) var(--space-32) var(--su-page-gutter-inline);
+    }
+
+    /* One line for every page: the tabs and the page start where it ends, and a
+       longer head runs on down the side half. */
+    .su-split[halves]:not([stacked])::part(sheet),
+    .su-split[halves]:not([stacked])::part(page) {
+      grid-template-rows: var(--su-title-row) auto 1fr;
+    }
+
+    .su-split[halves]:not([stacked])::part(head) {
+      align-self: start;
+      grid-row: 1 / 3;
+    }
+
+    .su-split[halves]:not([stacked])::part(side),
+    .su-split[halves]:not([stacked])::part(rail) {
+      grid-row: 3;
+    }
+
+    .su-split[halves]:not([stacked])::part(light),
+    .su-split[halves]:not([stacked])::part(body) {
+      grid-row: 2 / 4;
     }
 
     .su-split[halves]:not([stacked]) :is(.su-sheet-tabs, .su-game-tabs) {
@@ -157,7 +185,7 @@
 }
 
 .su-split-page__frame {
-  background-color: var(--tone-band);
+  background-color: var(--tone-wall);
   background-image: var(--su-split-hatch, none), var(--su-grain-ink);
   /* A player's page wears its hatch as a strip over the name, clear of every word. */
   background-position:
@@ -224,7 +252,7 @@
 }
 
 .su-split-page__facts {
-  color: var(--on-tone-band);
+  color: var(--on-tone-wall);
   padding-block: var(--space-4) var(--space-8);
 }
 
@@ -344,7 +372,7 @@
 
 .su-side-box {
   background-color: var(--color-wk-bg);
-  border-radius: var(--space-8);
+  border-radius: var(--radius-card);
   color: var(--color-ink);
   display: flex;
   flex-direction: column;
@@ -354,7 +382,7 @@
 
 .su-side-box__over,
 .su-side-box__line {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   line-height: 1.35;
   margin: 0;
 }
@@ -362,7 +390,7 @@
 .su-side-box__name,
 .su-side-box__title {
   font-family: var(--font-cond);
-  font-size: var(--text-title, var(--text-lede));
+  font-size: var(--text-readout);
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
   margin: 0;
@@ -424,7 +452,7 @@
   align-items: center;
   border-block-start: var(--bw-hairline) solid var(--color-ink-20);
   display: flex;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   gap: var(--space-8);
   justify-content: space-between;
   line-height: 1.4;
@@ -457,7 +485,7 @@
 .su-split-page__side .su-slab-section {
   background-color: var(--color-wk-bg);
   border: 0;
-  border-radius: var(--space-8);
+  border-radius: var(--radius-card);
   padding: var(--space-12);
 }
 
@@ -515,7 +543,7 @@
 
   .su-split-page__foot > .su-tagline.su-tagline {
     align-items: flex-start;
-    color: var(--on-tone-band);
+    color: var(--on-tone-wall);
     text-align: start;
   }
 
@@ -534,6 +562,7 @@
       var(--st-side)
       minmax(0, 1fr)
       fit-content(40%);
+    grid-template-rows: var(--su-title-row) auto 1fr;
   }
 
   .su-split-page__frame:not(:defined) > [slot] {
@@ -550,11 +579,16 @@
 
   .su-split-page__frame:not(:defined) > [slot='rail'] {
     align-self: start;
-    grid-area: 2 / 1;
+    grid-area: 3 / 1;
+  }
+
+  .su-split-page__frame:not(:defined) > [slot='head'] {
+    align-self: start;
+    grid-area: 1 / 1 / 3 / 2;
   }
 
   .su-split-page__frame:not(:defined) > .su-split-page__page {
-    grid-area: 2 / 2 / auto / -1;
+    grid-area: 2 / 2 / 4 / -1;
   }
 }
 
@@ -581,6 +615,6 @@
   .su-split-page__frame {
     --su-split-hatch-top: var(--su-rail-h);
     margin-block-start: calc(-1 * var(--su-rail-h));
-    padding-block-start: var(--su-rail-h);
+    padding-block-start: var(--su-over-name);
   }
 }

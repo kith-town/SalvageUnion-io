@@ -91,8 +91,6 @@ type EntityPageFrameProps = {
   /** The page title: the entity's name, or a pattern's quoted name. */
   title: string
   tone: ChapterTone
-  /** The band colour when the page wears its own rather than its chapter's (`bandFillFor`). */
-  fill?: string
   meta: EntityPageMeta
   /** What the entity is built on, linked beside the title: a pattern's chassis. */
   parent?: EntityParent
@@ -123,7 +121,6 @@ type EntityPageFrameProps = {
 export function EntityPageFrame({
   title,
   tone,
-  fill,
   meta,
   parent,
   legalStartingPattern,
@@ -145,7 +142,6 @@ export function EntityPageFrame({
         as="article"
         spans
         tone={tone}
-        fill={fill}
         name={title}
         title={
           <>
@@ -155,18 +151,10 @@ export function EntityPageFrame({
         }
         // A book is not cited to itself.
         cite={meta.printings[0]?.source !== title && <PlateCite printings={meta.printings} />}
-        lead={
-          // An ability's level, left of its title as its Compact sets it: just the number.
-          meta.numeral && (
-            <>
-              <span className="su-sr-only">{referenceCopy('level')} </span>
-              {meta.numeral}
-            </>
-          )
-        }
         facts={
           <EntityPageStamps
             meta={meta}
+            line
             legalStartingPattern={legalStartingPattern}
             parent={parent && { label: parent.label, ref: parent.entityRef, href: parent.href }}
           />

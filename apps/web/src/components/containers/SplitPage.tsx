@@ -16,13 +16,13 @@ import type { CSSProperties, ReactNode } from 'react'
 import { createElement, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
-import { foregroundOn } from '../../design/contrast'
 import { cn } from '../../lib/cn'
 import { useSplitBeside } from '../../lib/useSplitBeside'
 import { ChapterBand } from '../atoms/ChapterBand'
 import type { ChapterTone } from '../atoms/chapterBandColor'
 import { CHAPTER_BAND_COLOR, kindPaint } from '../atoms/chapterBandColor'
 import { USER_MADE_HATCH } from '../atoms/userMadeHatch'
+import { pagePaint } from '../atoms/wallPaint'
 import { assetSrcSetFor } from '../compositions/assetSrcSet'
 import { sideNameSize } from './sideNameSize'
 
@@ -121,9 +121,7 @@ export function SplitPage({
   const size = sideNameSize(name)
   const band = kindPaint(CHAPTER_BAND_COLOR[tone])
   const paint = {
-    '--tone-band': band,
-    '--on-tone-band':
-      foregroundOn(band, 'ink') === 'paper' ? 'var(--color-paper)' : 'var(--color-tone-ink)',
+    ...pagePaint(band),
     ...(userMade ? { '--su-split-hatch': USER_MADE_HATCH } : {})
   } as CSSProperties
   return (

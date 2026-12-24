@@ -11,7 +11,7 @@ import { capsLabel, tokens } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { buildWizardCopy } from '../../messages/build-wizard'
 
-const LINE = capsLabel({ size: 'caption', tracking: 'snug' })
+const LINE = capsLabel({ size: 'body', tracking: 'snug' })
 
 export type WizStepsProps = {
   /** The steps' names, in order. */

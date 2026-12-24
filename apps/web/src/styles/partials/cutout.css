@@ -32,16 +32,14 @@
 }
 
 /* ── A Ledger's strip (`LedgerOpen`) ───────────────────────────────────────
-   The strip is its head cells' paint; a cell that holds a tab (the title's or
-   a column's) stops painting and its tab paints it instead. The Ledger is a
+   The strip is its head cells' paint; the cell that holds the title's tab
+   stops painting and the tab paints it instead. The Ledger is a
    paper panel (its rows are paper), so the holes show that paper. */
 .su-open:not(.su-open--sub) {
   background-color: var(--color-surface);
 }
 
-.su-open:not(.su-open--sub)
-  thead
-  th:has(.su-open__col-tab, .su-open__title > .su-rule-head__label) {
+.su-open:not(.su-open--sub) thead th:has(.su-open__title > .su-rule-head__label) {
   --su-strip: var(--su-kind, var(--color-stamp));
   --su-strip-grain: var(--su-kind-grain);
   background-color: transparent;
@@ -49,7 +47,7 @@
   overflow: clip;
 }
 
-.su-open:not(.su-open--sub) thead :is(.su-open__col-tab, .su-open__title > .su-rule-head__label) {
+.su-open:not(.su-open--sub) thead .su-open__title > .su-rule-head__label {
   background-color: transparent;
   position: relative;
 }
@@ -101,9 +99,7 @@
    name (`RuleCards`): one box 100vmax
    larger above and to each side, its shape cut out round the tab. */
 .su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::before,
-.su-open:not(.su-open--sub)
-  thead
-  :is(.su-open__col-tab, .su-open__title > .su-rule-head__label)::before,
+.su-open:not(.su-open--sub) thead .su-open__title > .su-rule-head__label::before,
 .su-rule-card__name::before {
   background-color: var(--su-strip);
   background-image: var(--su-strip-grain);

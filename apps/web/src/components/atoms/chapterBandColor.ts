@@ -5,8 +5,8 @@ import { color } from '../../design/tokens'
  * band wears. `rules` is the rules-blue band of Contents, Core Rules,
  * Salvaging, Guides and Keywords; `pilot`, `mech`, `crawler` and `adversary`
  * are the four chapters: the Denizens chapter and an NPC's sheet wear the
- * adversary brown their cards wear. `denizen` is the navy of an encounter and
- * of Play's Mediator Scene. `ink` is no chapter of the book: it is the dark band
+ * adversary brown their cards wear, as an encounter does. `denizen` is the navy
+ * of the brand card's foot, and no page's. `ink` is no chapter of the book: it is the dark band
  * of a page that is the player's own rather than the book's — Build's Shelves
  * — and it carries paper flecks and paper text (ruleset §3.5).
  * `build` and `play` are no chapters either: they are the app's two areas'

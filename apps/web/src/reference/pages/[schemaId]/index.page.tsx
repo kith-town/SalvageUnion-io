@@ -22,7 +22,7 @@ import type { EnhancedSchemaMetadata, RefEntity, RefMetaEntity } from 'salvageun
 import { listingColumnKeys } from '../../../components/islands/indexColumns.model'
 import type { ListingBand } from '../../../components/islands/ListingFrame'
 import { SchemaViewerListing } from '../../../components/islands/SchemaViewerIsland'
-import { chapterForSchema, chapterListings, listingBandFillFor } from '../../../lib/chapters'
+import { chapterForSchema, chapterListings } from '../../../lib/chapters'
 import { PUBLISHER, SITE_URL, SRD_CRUMB, WEBSITE } from '../../../lib/constants'
 import { schemaHref } from '../../../lib/entityHref'
 import { getUniqueSources, getUniqueTechLevels, getUniqueTrees } from '../../../lib/gameData'
@@ -78,7 +78,6 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const band: ListingBand = {
     title: pluralName,
     tone: chapter.tone,
-    fill: listingBandFillFor(schemaId),
     trail: [
       { name: SRD_CRUMB.name, url: '/reference/' },
       { name: pluralName, url: schemaHref(schemaId) }

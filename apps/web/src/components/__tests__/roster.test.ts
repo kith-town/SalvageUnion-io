@@ -40,6 +40,8 @@ const ROSTER = {
     'ChipButton', // §6.1 Badge: a chip that is its own control (R16)
     'Ledger', // §5.12 Ledger: a compared or picked list's table (L9)
     'TechLevel', // L4 a row's one rank stamp, the Tech Level swatch
+    'pagePaint', // K13 a page's wall and what is written on it
+    'factParts', // E17 what an action does, as the quiet line's words
     'Facts', // §3.7 a list of labelled values
     'Prose', // §3.7's words at length: a sheet's long text, folded
     'Strip', // §1.2 a Live Sheet's masthead

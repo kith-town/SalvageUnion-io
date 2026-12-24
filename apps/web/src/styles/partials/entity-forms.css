@@ -127,8 +127,8 @@
 .su-entity-compact__title {
   display: block;
   flex: 0 100 auto;
-  font-size: var(--su-compact-title-size, var(--text-title));
-  font-weight: var(--font-weight-extrabold);
+  font-size: var(--su-compact-title-size, var(--text-readout));
+  font-weight: var(--font-weight-bold);
   line-height: 1.05;
   margin: 0;
   min-width: 0;
@@ -172,8 +172,8 @@
 .su-entity-compact__tier {
   display: inline;
   flex: none;
-  font-size: var(--su-compact-title-size, var(--text-title));
-  font-weight: var(--font-weight-extrabold);
+  font-size: var(--su-compact-title-size, var(--text-readout));
+  font-weight: var(--font-weight-bold);
   line-height: 1.05;
   margin: 0;
   min-width: 0;
@@ -696,6 +696,69 @@
   padding: var(--space-4) var(--space-12) var(--space-6);
 }
 
+/* THE QUIET LINE (`parts/FactLine.tsx`, chips-and-actions.md E17): what an
+   ability does, in words under its name; its line starts where the name does. */
+.su-fact-line {
+  color: var(--color-ink-2);
+  display: block;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: 20px; /* design-tokens-ignore(raw-spacing): the quiet line's leading, text not spacing */
+}
+
+.su-entity-compact__body > .su-fact-line {
+  flex: 1 0 100%;
+}
+
+.su-fact-line[data-tier] {
+  padding-inline-start: 1.25rem; /* design-tokens-ignore(raw-spacing): the numeral and its gap, a component fit */
+}
+
+/* On a Page's side it wears the wall's words. */
+.su-halves__facts > .su-fact-line {
+  color: inherit;
+}
+
+/* A word in a sentence, not a chip: it takes the line's height. */
+.su-fact-line .su-chip-link {
+  display: inline;
+  min-block-size: 0;
+}
+
+.su-fact-line :is(a, button).su-chip-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: currentcolor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Over the quiet line the cost and the numeral keep the name's first line,
+   however many the name takes. Under `wrap-reverse` the flow's end is its top. */
+.su-entity-compact__main:has(> .su-entity-compact__body > .su-fact-line) {
+  --su-first-line: 22px;
+}
+
+.su-entity-compact__main:has(> .su-entity-compact__body > .su-fact-line)
+  :is(.su-entity-compact__title, .su-entity-compact__line > .su-entity-compact__tier) {
+  line-height: var(--su-first-line);
+}
+
+.su-entity-compact__main:has(> .su-entity-compact__body > .su-fact-line)
+  .su-entity-compact__head[data-notch]
+  .su-entity-compact__line
+  > .su-entity-compact__tier {
+  align-self: flex-start;
+  margin-top: var(--space-4);
+}
+
+.su-entity-compact__main:has(> .su-entity-compact__body > .su-fact-line)
+  .su-entity-compact__heading
+  :is([data-fill-item], .su-cost-edge > .su-cost) {
+  align-self: flex-end;
+  margin-block-start: var(--space-4);
+}
+
 /* THE ART'S CUT-OUT (`Head`'s `art`, E10): the image on its own paper panel at
    the band's left, notched into the band's foot as the name's cut-out is,
    the two on one foot, the band above and left of it (never a window banded
@@ -904,7 +967,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
    does not fit is the lead's first row, or +MORE (C2b). */
 .su-entity-index__band {
   border-top: var(--bw-chrome) solid var(--color-ink-40);
-  min-height: calc(2.1 * var(--text-title) + var(--space-12));
+  min-height: calc(2.1 * var(--text-readout) + var(--space-12));
   padding: var(--space-8) var(--space-8) 0;
 }
 
@@ -1041,7 +1104,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   flex: 1 1 auto;
   flex-wrap: nowrap;
   min-width: 0;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   gap: var(--space-4) var(--space-6);
   line-height: 1.2;
   max-width: 100%;
@@ -1057,7 +1120,7 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 .su-roll-token[data-size='compact'] > .su-entity-mini__pill {
   align-items: flex-end;
   box-sizing: border-box;
-  font-size: var(--text-title);
+  font-size: var(--text-readout);
   height: var(--size-compact);
   line-height: 1;
 }
@@ -1342,10 +1405,10 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   flex: none;
 }
 
-/* Two title lines (22px at 1.05) on the head's title line, so every head in
+/* Two title lines (18px at 1.05) on the head's title line, so every head in
    the grid is one height and the name centres in its line. */
 [data-entity-grid] .su-entity-compact__line {
-  min-height: calc(2.1 * var(--text-title));
+  min-height: calc(2.1 * var(--text-readout));
 }
 
 /* Every lead in the grid reserves its three lines (`Lead`'s clamp at 1.4), so
