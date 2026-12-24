@@ -123,8 +123,9 @@ export default defineConfig({
       game: { ...GAME, site: SITE_URL },
       info: { name: SITE_NAME, api: { version: API_VERSION, path: API_V1_PATH } },
       sitemap: SITEMAP,
-      // Every reference page's link-preview card, photographed at build (`astro/build/ogCards.ts`).
-      previews: ogCardPreviews,
+      // Every reference page's link-preview card, photographed at build (`astro/build/ogCards.ts`):
+      // over half the build's time, so a CI build that only serves browser specs leaves them out.
+      ...(process.env.SKIP_LINK_PREVIEWS === 'true' ? {} : { previews: ogCardPreviews }),
       // The Kith.town baseline headers, in front of public/_headers.
       headers: true,
       // A strict CSP: every inline script the pages run (Astro's island runtime and directives,

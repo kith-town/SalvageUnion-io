@@ -130,27 +130,28 @@ export const designRoutes: readonly DesignRoute[] = [
 /**
  * What a reference corpus page is picked for, by the gate that must find it
  * there: a gate that reads one thing walks the pages that draw it, and fails
- * on a page that draws none, so it never passes by reading nothing.
+ * on a page that draws none, so it never passes by reading nothing. The gates
+ * are `corpus-walk.e2e.ts`'s unless a spec is named.
  *
  * - `contentful-mini`: a contentful Mini (N3) of each kind a sheet or a Page
  *   draws: a crawler's crew, the units a mech is related to, a pilot's
- *   equipment, a class's ability track, a bio-titan's parts, an NPC's actions (`token-cutout.e2e.ts`).
+ *   equipment, a class's ability track, a bio-titan's parts, an NPC's actions (`token-cutout`).
  *   A chassis's patterns and a pattern's loadout are Ledger rows, no Mini.
  * - `header-mini`: a header-only Mini: a pattern's loadout where it draws them
- *   (Drontek's) (`token-cutout.e2e.ts`).
+ *   (Drontek's) (`token-cutout`).
  * - `search`: a search field on its own line: an SRD listing's rail
- *   (`search-width.e2e.ts`).
+ *   (`search-width`).
  * - `rhythm`: a Page of each length and layout: short and long SRD Pages, a
- *   class page (`ClassAbilityTree`), a guide (`GuideSteps`) (`page-rhythm.e2e.ts`).
+ *   class page (`ClassAbilityTree`), a guide (`GuideSteps`) (`page-rhythm`).
  * - `seam`: a border-riding stamp: a guide step's "Note" (`GuideSteps`), the one
  *   outside `designRoutes` since a field's label is the Eyebrow over its
  *   control (R16) (`design-walk.e2e.ts`'s value cells).
  * - `ability-trees`: ability trees on their tracks: a Core class's page, a
- *   Hybrid Class's and the abilities index's Tree (`ability-trees.e2e.ts`). A
+ *   Hybrid Class's and the abilities index's Tree (`ability-trees`). A
  *   Starter pilot's sheet reads as its dashboard, its trees as ledgers, no
  *   track (`PilotDash`): those are `dash-trees`.
  * - `dash-trees`: every Starter pilot's dashboard, its class's trees as ledgers
- *   (`ability-trees.e2e.ts`).
+ *   (`dash-trees`).
  * - `linked-head`: a contentful card met inside another, whose name links to
  *   its Page: a drone's and a vehicle's systems (`link-heads.e2e.ts`).
  */
@@ -287,6 +288,43 @@ export function corpusRoutes(trait?: CorpusTrait): DesignRoute[] {
     path: p.path,
     widths: trait && p.traitWidths ? p.traitWidths : BOTH
   }))
+}
+
+/** A width a corpus gate reads: R0's two, or a window this many px wide (900 tall). */
+type CorpusWidth = DesignWidth | number
+
+/** Which corpus views a gate reads. */
+export type CorpusHold = {
+  /** The pages with this trait; every page when absent. */
+  trait?: CorpusTrait
+  /** In place of `page` and `phone`; a page its trait holds off the phone stays off it. */
+  widths?: readonly CorpusWidth[]
+}
+
+/** A corpus page and, for each width some gate reads it at, those gates. */
+export type CorpusVisit<G> = {
+  route: DesignRoute
+  views: ReadonlyMap<CorpusWidth, readonly G[]>
+}
+
+/**
+ * The corpus as one walk for many gates (`corpus-walk.e2e.ts`): each page once
+ * at each width any of `gates` reads it at, with the gates that read it there.
+ */
+export function corpusVisits<G extends CorpusHold>(gates: readonly G[]): CorpusVisit<G>[] {
+  const visits = corpusRoutes().map(route => {
+    const views = new Map<CorpusWidth, G[]>()
+    for (const gate of gates) {
+      const held = corpusRoutes(gate.trait).find(r => r.path === route.path)?.widths
+      if (!held) continue
+      for (const width of gate.widths ?? held) {
+        if (width === 'phone' && !held.includes('phone')) continue
+        views.set(width, [...(views.get(width) ?? []), gate])
+      }
+    }
+    return { route, views }
+  })
+  return visits.filter(v => v.views.size > 0)
 }
 
 /**

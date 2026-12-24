@@ -19,6 +19,10 @@ inputs:
     description: "'true' to open the Worker's test sign-in and build the app with its seam"
     required: false
     default: 'false'
+  link-previews:
+    description: "'false' to leave out the link-preview cards, over half the build's time"
+    required: false
+    default: 'true'
 runs:
   using: composite
   steps:
@@ -52,5 +56,6 @@ runs:
       working-directory: apps/web
       env:
         VITE_TEST_AUTH: ${{ inputs.test-auth }}
+        SKIP_LINK_PREVIEWS: ${{ inputs.link-previews == 'false' }}
         MODE: ${{ inputs.test-auth == 'true' && 'development' || 'production' }}
       run: bun run build --mode "$MODE"

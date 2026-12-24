@@ -62,6 +62,8 @@ export default defineConfig(
     phone: /smoke\.e2e\.ts$/,
     overrides: {
       retries: ci ? 2 : 0,
+      // A runner has four cores, and a spec mostly waits for its page to come to rest.
+      workers: ci ? 3 : undefined,
       reporter: ci
         ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report' }]]
         : 'list',

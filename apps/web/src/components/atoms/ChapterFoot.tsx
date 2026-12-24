@@ -39,7 +39,7 @@ export function ChapterFoot({ cite, start, end, measure }: ChapterFootProps) {
   return (
     <div
       className="su-chapter-foot"
-      // A foot band is text, never chips (C10): `chip-strips.e2e.ts` reads it.
+      // A foot band is text, never chips (C10): `corpus-walk.e2e.ts` reads it.
       data-foot-band=""
       // The measure its rows keep (`.su-chapter-foot__row` in `shell.css`).
       style={measure ? ({ ...ROOT, '--su-foot-measure': measure } as CSSProperties) : ROOT}

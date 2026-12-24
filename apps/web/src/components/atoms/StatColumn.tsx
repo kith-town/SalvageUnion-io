@@ -14,7 +14,7 @@ import { Stat } from './Stat'
  * each part of the stat order (provenance, vitals, capacity) pairs off its own
  * cells from the top, so a mech reads Structure | Energy, System | Module
  * Slots, Heat | Cargo. A cell left without a partner, its group's last or a
- * missing stat's neighbour, takes the row (`fill-grid.e2e.ts`). The cells
+ * missing stat's neighbour, takes the row (`corpus-walk.e2e.ts`). The cells
  * keep the stat order: build them from the entity model's `bookStats`.
  *
  * A layout of `Stat`s (ruleset §3.7, §6.2: every labelled value is a Stat,

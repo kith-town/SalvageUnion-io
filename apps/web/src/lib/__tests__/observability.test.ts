@@ -35,9 +35,13 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return new Response(null, { status: 204 })
 }) as typeof fetch
 
-const { captureException, initBrowserObservability, reactRootErrorHandlers } = await import(
-  '../observability'
-)
+const {
+  captureException,
+  initBrowserObservability,
+  installChunkRecovery,
+  isChunkError,
+  reactRootErrorHandlers
+} = await import('../observability')
 
 /** Stops the module's reporting, so it does not outlive this file. */
 let teardown = () => {}
@@ -170,5 +174,41 @@ describe('observability', () => {
     })
 
     expect(posts[0]?.body).toMatchObject({ tags: { boundary: 'uncaught' } })
+  })
+})
+
+describe('installChunkRecovery', () => {
+  test('offline, the import rejects, the page stays up and the one reload is kept', () => {
+    const real = Object.getOwnPropertyDescriptor(navigator, 'onLine')
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false })
+    sessionStorage.clear()
+    const uninstall = installChunkRecovery()
+    try {
+      // Vite rethrows the failure, so the import rejects, unless the event is prevented.
+      const event = new Event('vite:preloadError', { cancelable: true })
+      expect(window.dispatchEvent(event)).toBe(true)
+      // The kit writes when it last reloaded.
+      expect(sessionStorage.length).toBe(0)
+    } finally {
+      uninstall()
+      if (real) Object.defineProperty(navigator, 'onLine', real)
+      else Reflect.deleteProperty(navigator, 'onLine')
+    }
+  })
+})
+
+describe('isChunkError', () => {
+  test.each([
+    'Failed to fetch dynamically imported module: https://salvageunion.io/assets/a.js',
+    'error loading dynamically imported module: https://salvageunion.io/assets/a.js',
+    'Importing a module script failed.',
+    'Unable to preload CSS for /assets/a.css'
+  ])('%s', message => {
+    expect(isChunkError(new TypeError(message))).toBe(true)
+  })
+
+  test('any other crash is not one', () => {
+    expect(isChunkError(new Error('x is undefined'))).toBe(false)
+    expect(isChunkError(undefined)).toBe(false)
   })
 })

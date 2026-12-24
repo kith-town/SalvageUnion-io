@@ -50,8 +50,35 @@ export const captureException = observability.captureException
  * Reloads once when a chunk is gone from the server: a page open across a
  * deploy, or one served from an older `pages` cache. Installed by each entry
  * before anything lazy loads.
+ *
+ * A chunk also fails because the network dropped while it was on its way, and
+ * a reload would then swap an open sheet for the browser's own error page. So
+ * offline the kit's handler never hears of it: the import rejects as any other
+ * does, the page stays up, and the one reload is kept for a real stale chunk.
  */
-export const installChunkRecovery = observability.installChunkRecovery
+export function installChunkRecovery(): () => void {
+  const stayUpOffline = (event: Event) => {
+    if (!navigator.onLine) event.stopImmediatePropagation()
+  }
+  // Ahead of the kit's listener on the same target, so it hears the event first.
+  window.addEventListener('vite:preloadError', stayUpOffline)
+  const uninstall = observability.installChunkRecovery()
+  return () => {
+    window.removeEventListener('vite:preloadError', stayUpOffline)
+    uninstall()
+  }
+}
+
+/**
+ * Whether `error` is a script that failed to load, in any browser's words.
+ * `React.lazy` keeps that failure for the life of the page, so only a reload
+ * brings the script back.
+ */
+export function isChunkError(error: unknown): boolean {
+  return error instanceof Error && CHUNK_FAILURE.test(error.message)
+}
+
+const CHUNK_FAILURE = /dynamically imported module|importing a module script|unable to preload css/i
 
 /** What React hands an error hook alongside the error. */
 type ReactErrorInfo = { componentStack?: string | null }

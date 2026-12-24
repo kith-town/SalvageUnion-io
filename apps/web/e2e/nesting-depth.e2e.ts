@@ -1,11 +1,8 @@
 import type { Page } from '@playwright/test'
 import { DESIGN_VIEWPORTS } from 'gates/lib/designViewports'
-import { expectCorpusClean } from './_designRoutes'
-import { findFrames } from './_entityFrames'
 import { place } from './_findings'
 import { editSheet, openPeek, openSheetFor, runWizard, waitForReady } from './_helpers'
 import { findNesting } from './_nestingDepth'
-import { findPageWhole } from './_pageWhole'
 import { expect, test } from './fixtures'
 
 /**
@@ -15,25 +12,14 @@ import { expect, test } from './fixtures'
  * wizard step's entities. A failure names the page, the chain of headed frames
  * (`Shield Drone (Drone) > Refractive Shield Projector (System)`) and the rule.
  *
- * There is no allowlist: every finding fails, bar a pending rule's
- * (`_pendingRules.ts`), which the report shows. Every entity frame's colour
- * (`_entityFrames.ts`, R38, R42) is read on the same pages, and each page is
- * read whole (`_pageWhole.ts`, R43, R44): no fold in its content, no sideways
- * scroll.
+ * There is no allowlist: every finding fails.
  *
- * Signed out: the reference corpus (`REFERENCE_CORPUS`, `_designTable.ts`:
- * every Starter Set sheet among it) at page and phone widths, and a Peek of a
- * chassis, a Bio-Titan and an equipment item. Signed in (`fixtures.ts`; the PR
- * tier's build carries the seam): every step of the three wizards, and a built
- * crawler's sheet in Read and Edit. Every signed-in context (`designRoutes`) is
- * `design-walk.e2e.ts`'s.
+ * Signed out: a Peek of a chassis, a Bio-Titan and an equipment item. Signed in
+ * (`fixtures.ts`; the PR tier's build carries the seam): every step of the
+ * three wizards, and a built crawler's sheet in Read and Edit. The signed-out
+ * reference corpus is `corpus-walk.e2e.ts`'s, every other signed-in context
+ * (`designRoutes`) `design-walk.e2e.ts`'s.
  */
-
-/**
- * An entity's, a pattern's or a guide's Page, where an entity one level deep
- * is a Compact drawn open (N8): not an index, a table, the Training Bay or a sheet.
- */
-const ONE_DEEP = /^\/(?!build\/|roll-tables\/)[a-z-]+\/[a-z0-9-]+\/(?:pattern\/[a-z0-9-]+\/)?$/
 
 /**
  * Each Peek opens from the bar search's result Mini: its schema and a name
@@ -54,20 +40,6 @@ async function scan(page: Page, where: string): Promise<string[]> {
 
 test.describe('signed out', { tag: '@pr' }, () => {
   test.use({ account: 'anonymous' })
-
-  test('every page nests three levels deep at most', async ({ page }) => {
-    test.setTimeout(15 * 60_000)
-    await expectCorpusClean(
-      page,
-      'nesting-depth',
-      async ({ path }) => [
-        ...(await findNesting(page, { oneDeep: ONE_DEEP.test(path) })),
-        ...(await findFrames(page)),
-        ...(await findPageWhole(page))
-      ],
-      { message: 'entities nested past the three levels' }
-    )
-  })
 
   test('a Peek holds only Minis', async ({ page }) => {
     test.setTimeout(5 * 60_000)
