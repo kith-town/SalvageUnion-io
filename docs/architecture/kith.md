@@ -31,12 +31,13 @@ wears a dot. Every Game's tab says "Powered by Kith.town", linked or not. Hidden
 the Mediator, players have no such tab, and the Mediator's offers to show it again.
 
 3. **The channel.** When the Mediator links a Kith table they run and Kith
-names its Discord channel, that channel becomes the Game's
-(`kithChannel.ts`), the binding `/su bind` writes, so the
-Stop Sign posts there with no second step. One picked or changed on Kith later
+names its Discord channel, that channel becomes the Game's for news
+(`kithChannel.ts`, `channel_bindings.from_kith`), so the
+Stop Sign posts there with no second step. Dice rolls never do: they go to the
+channel the Mediator binds by hand, which the Game holds beside it (Jrvs, Dec 24). One picked or changed on Kith later
 follows as the Mediator opens the Game's page. Each is given once
-(`kith_channels`), so an unbind here holds until Kith's channel changes. Never over a
-channel picked by hand (unless it is Kith's own), never taking one
+(`kith_channels`), so an unbind here holds until Kith's channel changes. One bound by
+hand stays, whatever Kith names; bound to Kith's own channel, it takes both. Never taking one
 (or its category) another Game or somebody's solo play holds, and only one the bot says the
 Mediator can see (`bindablePlaces`, as the picker asks). Relinking or unlinking
 leaves the channel as it is (as Duality Town's does): `/su unbind` or the

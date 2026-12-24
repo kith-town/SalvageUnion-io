@@ -5,12 +5,13 @@ import type { CommandAutocompleteInteraction, CommandExecuteInteraction } from '
 import { respondWithSite, site } from './siteReply'
 
 /**
- * `/su bind` and `/su unbind`: which channel a Campaign's news posts to.
+ * `/su bind` and `/su unbind`: which channel a Campaign's dice rolls post to.
  *
  * `/su bind game:<Game>` binds the channel it runs in (its id, and its name
  * so the site can show `#salvage-run`), and the category it sits in, to one of
- * your Games (its Mediator only, ADR-068 §6): its news posts to this channel.
- * A Game posts to one channel, so binding again moves it. `/su unbind`
+ * your Games (its Mediator only, ADR-068 §6): dice rolled on its sheets post to this channel, and its news
+ * where Kith.town gave it no channel of its own.
+ * A Game has one such channel, so binding again moves it. `/su unbind`
  * releases it for the Game's Mediator, or anyone with Manage Channels there; a
  * channel bound to one person before then, for its own binder too.
  * The site decides who may do what (`worker/shared/channelBindings.ts`) from
@@ -23,10 +24,10 @@ import { respondWithSite, site } from './siteReply'
  */
 
 /** Said when Discord sent no channel to bind, which a slash command in a channel always has. */
-const NO_CHANNEL = 'Run this in the channel you want the Campaign’s news posted to.'
+const NO_CHANNEL = 'Run this in the channel you want the Campaign’s dice rolls posted to.'
 
 /** Said where no Campaign was named, which Discord asks for before it sends the command. */
-export const NO_GAME = 'Choose the Campaign whose news posts here.'
+export const NO_GAME = 'Choose the Campaign whose dice rolls post here.'
 
 /** Said where only the caller installed the app: the bot could never post there. */
 export const NO_BOT_HERE =
@@ -40,7 +41,7 @@ export const bindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
     return sub
       .setName('bind')
-      .setDescription('Post a Campaign’s news to this channel')
+      .setDescription('Post a Campaign’s dice rolls to this channel')
       .addStringOption(option =>
         option
           .setName('game')
@@ -106,7 +107,9 @@ export const bindCommand = {
 
 export const unbindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
-    return sub.setName('unbind').setDescription('Stop posting a Campaign’s news to this channel')
+    return sub
+      .setName('unbind')
+      .setDescription('Stop posting a Campaign’s dice rolls to this channel')
   },
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {

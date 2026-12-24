@@ -1,6 +1,6 @@
 /**
  * A Kith table's Discord channel, as the Game linked to it has it (kith.md §3):
- * the binding `/su bind` writes, followed as Kith.town's channel changes.
+ * beside the one its Mediator binds for rolls, followed as Kith.town's changes.
  */
 
 import type { ManagedTable } from 'kithtown/client'
@@ -24,13 +24,10 @@ type Given = { channel_id: string | null; tried_id: string | null; tried_at: num
  * Bind the Kith table's Discord channel to the Game, as its Mediator links it or
  * opens its page. Each channel Kith gives is bound once (`kith_channels`), so an
  * unbind afterwards holds until Kith's channel changes; the change then takes
- * the place of the channel Kith gave before. Never
- * over another channel the Mediator picked by hand (one that is Kith's own follows Kith's,
- * whoever bound it),
- * never taking a channel (or its category) another Game or somebody's solo
- * play holds, and only
- * a channel the bot says, now, the Mediator can see (`bindablePlaces`, as the
- * picker asks). Best effort: a Game plays on whether or not it is bound.
+ * the place of the channel Kith gave before. The channel the Mediator bound by
+ * hand stays as it is, the same one as Kith's too. Never a channel (or its
+ * category) another Game or somebody's solo play holds, and only one the bot
+ * says, now, the Mediator can see (`bindablePlaces`, as the picker asks). Best effort: a Game plays on whether or not it is bound.
  */
 export async function bindKithChannel(
   deps: Pick<KithDeps, 'db' | 'bot'>,
@@ -50,10 +47,18 @@ export async function bindKithChannel(
       .bind(gameId, campaignId)
       .first<Given>()
     if (given?.channel_id === channelId) return
-    const has = await bindingBy(deps.db, 'game', gameId)
-    // Its own already, or one picked by hand, which stays.
-    if (has !== null && has.channel_id !== given?.channel_id)
+    // Its own already: bound by hand, it takes the news too, in place of the one given before.
+    if ((await bindingBy(deps.db, 'channel', channelId))?.game_id === gameId) {
+      await deps.db
+        .prepare(
+          `delete from channel_bindings where game_id = ?1 and from_kith = 1 and channel_id != ?3
+           and ${STILL_LINKED}`
+        )
+        .bind(gameId, campaignId, channelId)
+        .run()
       return await gave(deps, gameId, campaignId, channelId)
+    }
+    const has = await bindingBy(deps.db, 'kith', gameId)
     if (given?.tried_id === channelId && now - (given.tried_at ?? 0) < TRY_AGAIN_MS) return
     if (await bound(deps, who, gameId, campaignId, channelId, has?.channel_id))
       return await gave(deps, gameId, campaignId, channelId)
@@ -73,7 +78,7 @@ export async function bindKithChannel(
   }
 }
 
-/** Kith's channel is the Game's, or was passed over for one picked by hand: not given again. */
+/** Kith's channel is the Game's: not given again. */
 async function gave(
   deps: Pick<KithDeps, 'db'>,
   gameId: string,
@@ -115,17 +120,18 @@ async function bound(
         .first<{ yes: number }>()
       if (held !== null) return false
     }
-    // The bot may take seconds: one picked by hand meanwhile stays, here or for another Game,
+    // The bot may take seconds: one bound meanwhile stays, here or for another Game,
     // and an unlink binds nothing.
     if ((await bindingBy(deps.db, 'channel', channelId)) !== null) return false
-    if ((await bindingBy(deps.db, 'game', gameId))?.channel_id !== was) return false
+    if ((await bindingBy(deps.db, 'kith', gameId))?.channel_id !== was) return false
     if ((await kithLinkOf(deps.db, gameId)) !== campaignId) return false
     const { ok } = await bindChannel(deps.db, who.person, {
       channelId,
       gameId,
       channelName: channel.name,
       categoryId: channel.categoryId,
-      guildId: server.guildId
+      guildId: server.guildId,
+      fromKith: true
     })
     return ok
   }

@@ -15,6 +15,8 @@ import type { rollForTable } from '../../../components/index'
 import { stubStore } from '../../../play/__tests__/stubStore'
 import { noteMade, stoodBack, unmadeUnless } from '../../../replica/madeHere'
 import { RowRules } from '../../dash/RowRules'
+import type { RollMade } from '../postRoll.model'
+import { postRoll } from '../postRoll.model'
 import { useRollShortcut } from '../rollContext.model'
 import { SheetRoll } from '../SheetRoll'
 import type { RollUnit } from '../sheetRoll.model'
@@ -65,6 +67,7 @@ function sheet(
     ...over
   })
   const { store, calls, metas } = stubStore(mech)
+  const post = mock(async (_: RollUnit, __: RollMade) => {})
   // As the real store does, each write is an op this tab made; Undo takes back the newest.
   const ops: string[] = []
   const update = store.update
@@ -93,11 +96,12 @@ function sheet(
       store={logged as never}
       undo={live ? { standing: false, next: undefined, undoLast } : null}
       rollFor={dice(12)}
+      post={post}
     >
       {children}
     </SheetRoll>
   )
-  return { store: logged, calls, metas, undoLast }
+  return { store: logged, calls, metas, undoLast, post }
 }
 
 const mechUnit = (mech: Mech): RollUnit => ({
@@ -111,11 +115,64 @@ const mechUnit = (mech: Mech): RollUnit => ({
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const panel = () => screen.getByRole('dialog')
 
+describe('postRoll', () => {
+  const mortar: RollMade = { table: 'Core Mechanic', roll: 17, label: 'Mini Mortar' }
+  const withFetch = async (answer: () => Promise<Response>, run: () => Promise<void>) => {
+    const real = globalThis.fetch
+    const sent: unknown[] = []
+    globalThis.fetch = (async (_: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)))
+      return answer()
+    }) as never
+    try {
+      await run()
+    } finally {
+      globalThis.fetch = real
+    }
+    return sent
+  }
+  const unbound = async () => Response.json({ ok: true, value: { kind: 'unbound' } })
+
+  test('sends a roll of a unit in a Campaign, as its pilot, and nothing for one in none', async () => {
+    const pilot = pilotFixture({ id: 'p1' })
+    const inGame = { ...mechUnit(mechFixture({ id: 'm1', gameId: 'g1' })), pilot } as RollUnit
+    const sent = await withFetch(unbound, async () => {
+      await postRoll(mechUnit(mechFixture({ id: 'm1' })), mortar)
+      await postRoll(inGame, mortar)
+    })
+    expect(sent).toEqual([
+      {
+        name: 'channelBindings.postRoll',
+        args: {
+          gameId: 'g1',
+          pilotId: 'p1',
+          roll: { tableName: 'Core Mechanic', rolls: [17], label: 'Mini Mortar' }
+        }
+      }
+    ])
+  })
+
+  test('one that fails holds up none after it', async () => {
+    const inGame = mechUnit(mechFixture({ id: 'm1', gameId: 'g1' }))
+    let down = true
+    const answer = async () => {
+      if (!down) return unbound()
+      down = false
+      throw new TypeError('Failed to fetch')
+    }
+    const sent = await withFetch(answer, async () => {
+      await Promise.all([postRoll(inGame, mortar), postRoll(inGame, { table: 'Rumour', roll: 2 })])
+    })
+    expect(sent).toHaveLength(2)
+  })
+})
+
 describe('SheetRoll', () => {
   test('Attack opens the check and spends nothing; Roll spends the use, then says the die', async () => {
-    const { calls, metas, undoLast } = sheet()
+    const { calls, metas, undoLast, post } = sheet()
     press('Attack with Mini Mortar')
     expect(panel().textContent).toContain('Spends 1 use, leaves 4')
+    expect(post).not.toHaveBeenCalled()
     expect(calls).toEqual([])
     fireEvent.click(within(panel()).getByRole('button', { name: 'Roll' }))
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('12'))
@@ -124,6 +181,9 @@ describe('SheetRoll', () => {
     ])
     expect(metas).toEqual([{ kind: 'manual', source: 'live-sheet:Mini Mortar' }])
     expect(panel().textContent).toContain('1 use spent, 4 left.')
+    expect(post.mock.calls.map(([, sent]) => sent)).toEqual([
+      { table: 'Core Mechanic', roll: 12, label: 'Mini Mortar' }
+    ])
     // One that fails leaves the result; one that lands, wherever it was pressed, takes it.
     undoLast.mockResolvedValueOnce(false)
     press('Undo')

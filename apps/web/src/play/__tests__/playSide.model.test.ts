@@ -16,11 +16,11 @@ describe('the Tables (table.md §12)', () => {
 })
 
 describe('Discord channels (play.md §7)', () => {
-  test('a Campaign’s settings say where its news posts: the channel by name, else its own', () => {
+  test('a Campaign’s settings say where its dice rolls post: the channel by name, else its own', () => {
     const named = { channelId: 'c1', channelName: 'salvage-run', boundAt: 1 }
-    expect(postsToLabel(named)).toBe('News posts to #salvage-run')
+    expect(postsToLabel(named)).toBe('Dice rolls post to #salvage-run')
     expect(postsToLabel({ ...named, channelName: null })).toBe(
-      'News posts to the Campaign’s channel'
+      'Dice rolls post to the Campaign’s channel'
     )
   })
 })

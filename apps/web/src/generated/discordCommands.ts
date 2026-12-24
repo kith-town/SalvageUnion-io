@@ -62,7 +62,7 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   },
   {
     "name": "bind",
-    "description": "Post a Campaign’s news to this channel",
+    "description": "Post a Campaign’s dice rolls to this channel",
     "options": [
       {
         "name": "game",
@@ -73,7 +73,7 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   },
   {
     "name": "unbind",
-    "description": "Stop posting a Campaign’s news to this channel",
+    "description": "Stop posting a Campaign’s dice rolls to this channel",
     "options": [],
     "needsAccount": true
   },

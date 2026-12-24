@@ -1,9 +1,12 @@
 /**
- * Discord channel bindings in the shared database: which channel Play's
- * rolls post to (`/su bind`). A binding names a Game, or no Game for one
- * account's solo play; the table's keys hold the three invariants (a channel
- * holds one binding, a Game is bound to one channel, an account's solo play
- * to one).
+ * Discord channel bindings in the shared database. A Game may have two
+ * channels: the one its Mediator binds (`/su bind`, or its page), where the
+ * dice rolled on its sheets post and nowhere else, and the one Kith.town gives
+ * it (`from_kith`, `./kithChannel.ts`), for schedules and news. Its news posts
+ * to Kith.town's, else to the Mediator's (`./stopSign.ts`). A binding may also
+ * name no Game, one account's solo play from when that had one. The table's
+ * keys hold the invariants: a channel holds one binding, a Game has one of
+ * each, an account's solo play one.
  *
  * A Game's channel is its Mediator's to bind (`mayBindChannel`), and theirs
  * alone: Discord's Manage Channels is neither needed for it nor a way to bind
@@ -15,7 +18,7 @@
  * server (ADR-068 §6). A category holds one Game: another Game's binding in it
  * is taken only by that Game's Mediator.
  *
- * Binding again moves the binding: the Game's (or the account's) old channel
+ * Binding again moves the binding: the Game's (or the account's) old channel of that kind
  * is released. A channel another Game holds is taken only by that Game's
  * Mediator (ADR-068 §6); one somebody's solo play holds, by whoever bound it
  * or anyone with Manage Channels there. Unbinding asks the same, and also
@@ -52,14 +55,19 @@ type BindingColumns = {
   channel_name: string | null
   bound_at: number
   game_name: string | null
+  from_kith: number
 }
 
 const BINDING = `select b.channel_id, b.game_id, b.bound_by, b.channel_name, b.bound_at,
-  g.name as game_name from channel_bindings b left join games g on g.game_id = b.game_id`
+  b.from_kith, g.name as game_name from channel_bindings b left join games g on g.game_id = b.game_id`
 
-/** How a binding is found: by its Game, by the account whose solo play it is, its channel, or a Game's category. */
+/**
+ * How a binding is found: by its Game (its Mediator's, or Kith.town's), by the
+ * account whose solo play it is, its channel, or a Game's category.
+ */
 const BINDING_BY = {
-  game: 'b.game_id = ?1',
+  game: 'b.game_id = ?1 and b.from_kith = 0',
+  kith: 'b.game_id = ?1 and b.from_kith = 1',
   solo: 'b.game_id is null and b.bound_by = ?1',
   channel: 'b.channel_id = ?1',
   category: 'b.category_id = ?1 and b.game_id is not null'
@@ -89,7 +97,7 @@ export function bindingBy(
   return db.prepare(`${BINDING} where ${BINDING_BY[by]}`).bind(value).first<BindingColumns>()
 }
 
-/** The channel a Game is bound to, for Play's rolls and the Game's page; null when none. */
+/** The channel a Game's Mediator bound, for its rolls and its page; null when none. */
 export async function bindingForGame(
   db: SharedDb,
   gameId: string
@@ -131,8 +139,9 @@ async function mayUnbind(
 
 /**
  * Bind `channelId` to Game `gameId` or, with null, to the account's solo
- * play, keeping the channel's name so Play can show it. Binding a channel to
- * what it already holds changes nothing but its name.
+ * play, keeping the channel's name so its page can show it. Binding a channel to
+ * what it already holds changes nothing but its name. Kith.town's own channel bound
+ * by hand becomes the Mediator's, and takes both rolls and news.
  */
 export async function bindChannel(
   db: SharedDb,
@@ -146,6 +155,8 @@ export async function bindChannel(
     categoryId?: string | null
     /** The server the channel is in; null in a DM. */
     guildId?: string | null
+    /** Kith.town gives it to the Game, beside the one its Mediator binds. */
+    fromKith?: boolean
   },
   now = Date.now()
 ): Promise<BotFailure | BotSuccess<BindChannelResult>> {
@@ -153,6 +164,7 @@ export async function bindChannel(
   // Only a Game's binding covers a category: solo play is one channel.
   const categoryId = gameId === null ? null : (args.categoryId ?? null)
   const guildId = args.guildId ?? null
+  const fromKith = args.fromKith === true ? 1 : 0
   const channelName = channelNameOf(args.channelName)
   if (gameId === null && manageChannels === false) {
     return { ok: false, reason: 'forbidden', message: BIND_NEEDS_MANAGE_CHANNELS }
@@ -174,7 +186,7 @@ export async function bindChannel(
     held !== null &&
     (gameId === null
       ? held.game_id === null && held.bound_by === discordId
-      : held.game_id === gameId)
+      : held.game_id === gameId && held.from_kith === fromKith)
   const categoryHeld = await categoryHolders(db, categoryId, gameId)
   // Manage Channels was read in THIS channel, never in the other Game's:
   // taking the category from it needs a standing in that Game's binding.
@@ -213,15 +225,33 @@ export async function bindChannel(
   }
 
   const previous =
-    gameId === null ? await soloBinding(db, discordId) : await bindingForGame(db, gameId)
+    gameId === null
+      ? await bindingBy(db, 'solo', discordId)
+      : await bindingBy(db, fromKith ? 'kith' : 'game', gameId)
   const releasePrevious =
     gameId === null
       ? db
           .prepare('delete from channel_bindings where game_id is null and bound_by = ?1')
           .bind(discordId)
-      : db.prepare('delete from channel_bindings where game_id = ?1').bind(gameId)
+      : db
+          .prepare('delete from channel_bindings where game_id = ?1 and from_kith = ?2')
+          .bind(gameId, fromKith)
   await db.batch([
     db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId),
+    // One held by hand that is also Kith.town's goes back to being Kith.town's, for news.
+    ...(gameId === null || fromKith
+      ? []
+      : [
+          db
+            .prepare(
+              `update channel_bindings set from_kith = 1 where game_id = ?1 and from_kith = 0
+               and channel_id = (select k.channel_id from kith_channels k join kith_links l
+                 on l.game_id = k.game_id and l.kith_campaign_id = k.kith_campaign_id
+                 where k.game_id = ?1)
+               and not exists (select 1 from channel_bindings where game_id = ?1 and from_kith = 1)`
+            )
+            .bind(gameId)
+        ]),
     releasePrevious,
     ...categoryHeld.map(other =>
       db.prepare('delete from channel_bindings where channel_id = ?1').bind(other.channel_id)
@@ -229,10 +259,10 @@ export async function bindChannel(
     db
       .prepare(
         `insert into channel_bindings
-         (channel_id, game_id, bound_by, channel_name, bound_at, category_id, guild_id)
-         values (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
+         (channel_id, game_id, bound_by, channel_name, bound_at, category_id, guild_id, from_kith)
+         values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
       )
-      .bind(channelId, gameId, discordId, channelName, now, categoryId, guildId)
+      .bind(channelId, gameId, discordId, channelName, now, categoryId, guildId, fromKith)
   ])
   const bound = await bindingBy(db, 'channel', channelId)
   if (bound === null) throw new Error('channel binding vanished on insert')
@@ -240,7 +270,7 @@ export async function bindChannel(
     ok: true,
     binding: summaryOf(bound),
     previousChannelId:
-      previous !== null && previous.channelId !== channelId ? previous.channelId : null
+      previous !== null && previous.channel_id !== channelId ? previous.channel_id : null
   }
 }
 
@@ -289,8 +319,6 @@ type BindingView = {
   channelId: string
   channelName: string | null
   boundAt: number
-  /** The roller's own channel, standing in for a Game that has none bound (`rollChannel`). */
-  own?: true
 }
 
 /** A Game's binding, or the player's solo play's, as these calls answer it. */
@@ -308,20 +336,3 @@ async function bindingView(
 export const gameBindingView = (db: SharedDb, gameId: string) => bindingView(db, 'game', gameId)
 export const soloBindingView = (db: SharedDb, discordId: string) =>
   bindingView(db, 'solo', discordId)
-
-/**
- * Where this caller's rolls post: solo, their own channel; in a Game, the
- * Game's, or their own where the Game has none bound, so a channel someone
- * bound always gets their rolls until it is unbound.
- */
-export async function rollChannel(
-  db: SharedDb,
-  discordId: string,
-  gameId: string | null
-): Promise<BindingView | null> {
-  if (gameId === null) return soloBindingView(db, discordId)
-  const game = await gameBindingView(db, gameId)
-  if (game !== null) return game
-  const own = await soloBindingView(db, discordId)
-  return own === null ? null : { ...own, own: true }
-}

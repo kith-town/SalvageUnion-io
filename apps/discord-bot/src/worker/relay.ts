@@ -4,7 +4,7 @@
  * the posts every game's bot shares, set in this bot's containers: a Stop Sign
  * (`stopSignContainer`), the Mediator's alert to the table
  * (`tableAlertContainer`) and the table's events (`tableEventsContainer`).
- * This game adds a Play roll (`channelBindings.postRoll`, wire shapes in
+ * This game adds a sheet's roll (`channelBindings.postRoll`, wire shapes in
  * `game-domain/botWire`) and one read with the token: the places a person may
  * bind.
  *
@@ -17,8 +17,8 @@
  * Reached only over the site's service binding (`Relay`, its `BOT`), never
  * from the internet, so it presents no secret.
  *
- * Every failure answers with a sentence fit for the roller, because Play shows
- * it in the Feed: posting is never allowed to fail silently.
+ * Every failure answers with a sentence fit for the roller, because their sheet
+ * shows it: posting is never allowed to fail silently.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers'

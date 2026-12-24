@@ -124,7 +124,7 @@ export function TheGame({
   const [handing, setHanding] = useState(false)
   const [chosen, setChosen] = useState<string>('')
   const [settings, setSettings] = useState(false)
-  // Where its news posts (MD-20); undefined while unknown, when it is not offered.
+  // Where its dice rolls post (MD-20); undefined while unknown, when it is not offered.
   const channel = useChannelBinding(gameId)
   const [channelOpen, setChannelOpen] = useState(false)
   // A dropped connection shuts its dialog for good: it never comes back over something else.

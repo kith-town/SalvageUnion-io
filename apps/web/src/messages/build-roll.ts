@@ -69,5 +69,8 @@ export const buildRollCopy = messages({
   markPilotHarm: 'This sheet cannot save that to the Pilot: mark it on their own sheet.',
   meltdown: 'The reactor melts down. Mark the Mech Destroyed?',
   markDestroyed: 'Mark Destroyed',
-  rollFailed: 'The dice did not load. Check your connection, then roll again.'
+  rollFailed: 'The dice did not load. Check your connection, then roll again.',
+  pushed: '{name}, Pushed',
+  notInDiscord: 'This roll did not post to Discord. {why}',
+  noAnswer: 'Something went wrong on our side.'
 })
