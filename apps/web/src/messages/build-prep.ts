@@ -9,6 +9,8 @@ export const buildPrepCopy = messages({
   backToTheTrainingBay: 'NPCs & Encounters',
   mediatorsKit: 'NPCs & Encounters',
   gamePrep: 'Campaign Prep',
+  allToFull: 'All to full',
+  allBackToFull: 'Everyone is back to full.',
   removedOpponent: 'Removed {name}.',
   forGame: 'For',
   anyGame: 'Any Campaign',

@@ -3,6 +3,7 @@
 Encounters, designed NPCs and a Game's plan ([prep](../ARCHITECTURE.md#prep)). Running them was the Mediator's desk, away for now ([play.md](play.md) §1); the record of a designed NPC is [npc-builder.md](npc-builder.md). A code comment's `ADR-059 §5` is the entry below that names it.
 
 1. **§1 An encounter is its maker's** (ADR-059) — A name, an opposition (up to 40), up to 12 roll tables by name, and private notes, at `/build/encounters/:id`. It is never shared: no player, Game or other Mediator reads it. The export takes it and account deletion deletes it. Its page is a sheet like a built NPC's (R11); a new one opens in Edit.
+   - Its Mediator counts each opponent's HP or SP down on its row, in Read too (`currentHp`, absent at full); at 0 it says Down, and All to full starts it over. A copy starts full, and so does one run into a Game.
    - It may belong to a Game and hold a place in its order (`gameId`, `order`): the owner's label on their own record, not a grant.
    - Offline it is read-only.
 2. **§2 Groups, waves and a briefing** (ADR-059 §5), behind the `encounterSheet` flag:
@@ -13,7 +14,7 @@ Encounters, designed NPCs and a Game's plan ([prep](../ARCHITECTURE.md#prep)). R
    - **Briefing** — up to 1,000 characters of what the Pilots see. It reaches them only by Tell the table.
    - **Threat read** — the inputs p.255 eyeballs a fight by, against a crew size and Tech Level the Mediator steps. No difficulty score: the book says fights are not balanced.
    - **Spoils** — what the reference data says could be salvaged. Read-only; nothing pays out from it.
-3. **§3 Running one** (ADR-059 §4) — No screen offers it for now; the room still holds it (`runEncounter`). From Run an encounter, this Game's first and the first not yet run there leading. It is copied onto the tray at full HP or SP, named apart, after a choice to add to the tray or clear it. The saved encounter never changes. One runs at a time; End leaves the Opposition where it is. The running row, its notes and its tables are the Mediator's alone.
+3. **§3 Running one** (ADR-059 §4) — No screen offers it for now; the room still holds it (`runEncounter`). From Run an encounter, this Game's first and the first not yet run there leading. It is copied onto the tray at full HP or SP, named apart, after a choice to add to the tray or clear it. Running it never changes the saved encounter. One runs at a time; End leaves the Opposition where it is. The running row, its notes and its tables are the Mediator's alone.
 4. **§4 Designed NPCs** (ADR-067 §1, ADR-067 §2) — The Opposition picker's Yours tab lists the NPCs the Mediator designed. Any denizen is a template, from its reference page too (`/npcs/new?from=<schema>:<slug>`, `/encounters/add?from=…`).
    - Fielding one stores a snapshot (`built`, with its kind), a copy as a book draw is.
    - A redesign (`/npcs/:id/design`, every step reached) rewrites the snapshot in every encounter of its maker's, and the name where the opponent still wore the design's. Deleting one names those encounters and takes it out of them. A fight already on the field keeps its copy.

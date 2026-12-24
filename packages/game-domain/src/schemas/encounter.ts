@@ -30,9 +30,10 @@ export const ENCOUNTER_MAX_GROUP_NAME = 40
 export const ENCOUNTER_MAX_WAVE = 3
 
 /**
- * One opponent as the encounter keeps it: the tray NPC it becomes, without
- * the live state (HP, conditions, rolls) a fight gives it. Running the
- * encounter starts each one at its `maxHp`.
+ * One opponent as the encounter keeps it: the tray NPC it becomes, with the
+ * HP or SP its Mediator counts down on the encounter's own page, and none of
+ * the live state (conditions, rolls) a run fight gives it. Running the
+ * encounter starts each one at its `maxHp`, whatever was counted here.
  */
 const EncounterOpponentSchema = EncounterNpcSchema.pick({
   refSchema: true,
@@ -49,7 +50,9 @@ const EncounterOpponentSchema = EncounterNpcSchema.pick({
     /** The opponent's own id inside the encounter, so a row can be renamed or removed. */
     id: z.string(),
     /** The group it fights in, one of the encounter's `groups`; absent, it fights alone. */
-    groupId: z.string().optional()
+    groupId: z.string().optional(),
+    /** What it has left, once its Mediator has counted any off; absent, it is at its `maxHp`. */
+    currentHp: z.number().int().min(0).optional()
   })
   .strict()
 
