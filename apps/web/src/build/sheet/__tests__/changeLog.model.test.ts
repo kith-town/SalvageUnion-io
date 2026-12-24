@@ -197,8 +197,8 @@ describe('a line as the Log says it', () => {
   })
 
   test('a list of the player’s things says what went in, came out or changed', () => {
-    const rope = { id: 'a', name: 'Rope' }
-    const scrap = { id: 'b', name: 'Scrap', quantity: 2 }
+    const rope = { id: 'a', name: 'Rope', slotCost: 1 }
+    const scrap = { id: 'b', name: 'Scrap', slotCost: 3, qty: 2 }
     expect(said({ field: 'genericInventory', before: [rope], after: [rope, scrap] })).toEqual([
       'Added Scrap ×2 to inventory'
     ])
@@ -206,7 +206,7 @@ describe('a line as the Log says it', () => {
       'Removed Rope from cargo'
     ])
     expect(
-      said({ field: 'cargoLots', before: [scrap], after: [{ ...scrap, quantity: 3 }] })
+      said({ field: 'genericInventory', before: [scrap], after: [{ ...scrap, qty: 3 }] })
     ).toEqual(['Scrap changed from 2 to 3'])
   })
 })
@@ -302,6 +302,21 @@ describe('reversing one change (r3 B1)', () => {
       { systems: ['red-laser', 'cargo-pod'] }
     )
     expect(reversal(added)).toEqual({ done: 'Removed Armour Plating.' })
+  })
+
+  test('a thing of the player’s own is named by its Undo too', () => {
+    const rope = { id: 'a', name: 'Rope', slotCost: 1 }
+    const scrap = { id: 'b', name: 'Scrap', slotCost: 3, qty: 2 }
+    const field = 'genericInventory'
+    const removed = one({ _id: `o:${field}`, field, before: [rope, scrap], after: [scrap] })
+    expect(changeWhat(removed)).toBe('remove Rope')
+    expect(reversal(removed)).toEqual({ done: 'Put back Rope.' })
+    const added = one({ _id: `o:${field}`, field, before: [rope], after: [rope, scrap] })
+    expect(changeWhat(added)).toBe('add Scrap ×2')
+    expect(reversal(added)).toEqual({ done: 'Removed Scrap ×2.' })
+    const more = one({ _id: `o:${field}`, field, before: [scrap], after: [{ ...scrap, qty: 3 }] })
+    expect(changeWhat(more)).toBe('Scrap: 2 to 3')
+    expect(reversal(more)).toEqual({ done: 'Scrap set back to 2.' })
   })
 
   test('an addition already taken off again changes nothing', () => {

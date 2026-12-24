@@ -32,12 +32,12 @@ export function gearLines(
   action: string,
   slots: number
 ): ReactNode {
-  const given = entity
-    ? (SalvageUnionReference.resolveActions(entity) ?? []).filter(
-        each => !each.hidden && each.name !== entity.name
-      )
+  const actions = entity
+    ? (SalvageUnionReference.resolveActions(entity) ?? []).filter(each => !each.hidden)
     : []
-  if (!entity || given.length === 0) return gearLine(action, slots)
+  if (!entity || !actions.some(each => each.name !== entity.name)) return gearLine(action, slots)
+  // The action named after the item is what it says of itself, unless it is an attack (a Rebar Lance).
+  const given = actions.filter(each => each.name !== entity.name || each.damage)
   return (
     <>
       {given.map(each => {

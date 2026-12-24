@@ -19,7 +19,7 @@ import type { EntityLogRow } from '../../rooms/ops'
 import { origin } from './changeOrigin.model'
 import { MERGED } from './changeStory.model'
 import type { LogDefaults, LogLine } from './logLines.model'
-import { LISTS, lineText, missing, REFS, rowLines, slugs } from './logLines.model'
+import { lineText, namesMoved, REFS, rowLines } from './logLines.model'
 import { recordLines } from './logRecords.model'
 import { idOf, list, same } from './logValues.model'
 import { heldByLater, isPartField, partsTakenBack } from './partsTakenBack.model'
@@ -318,19 +318,14 @@ export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversa
   const sentences = change.lines.filter(line => 'text' in line)
   const values = change.lines.filter(line => !('text' in line))
   const only = change.fields.length === 1 ? change.fields[0] : undefined
-  const nameOf = only ? LISTS[only.field] : undefined
-  const before = only ? slugs(only.before) : null
-  const after = only ? slugs(only.after) : null
-  if (only && nameOf && before && after && values.length === 0 && sentences.length === 1) {
-    const names = (items: string[]) => items.map(slug => nameOf(slug) ?? slug).join(', ')
-    const removed = missing(before, after)
+  const moved = only ? namesMoved(only) : null
+  if (moved && values.length === 0 && sentences.length === 1) {
+    const { removed, added } = moved
     if (removed.length > 0) {
-      return {
-        done: buildSheetCopy('logPutBackDone', { names: names(removed) })
-      }
+      return { done: buildSheetCopy('logPutBackDone', { names: removed.join(', ') }) }
     }
-    return {
-      done: buildSheetCopy('logTakeOffDone', { names: names(missing(after, before)) })
+    if (added.length > 0) {
+      return { done: buildSheetCopy('logTakeOffDone', { names: added.join(', ') }) }
     }
   }
   const value = values[0]
@@ -360,18 +355,11 @@ export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversa
  */
 export function changeWhat(change: Pick<LogChange, 'fields' | 'lines'>): string | undefined {
   const only = change.fields.length === 1 ? change.fields[0] : undefined
-  const nameOf = only ? LISTS[only.field] : undefined
-  const before = only ? slugs(only.before) : null
-  const after = only ? slugs(only.after) : null
-  if (only && nameOf && before && after) {
-    const names = (items: string[]) => items.map(slug => nameOf(slug) ?? slug).join(', ')
-    const removed = missing(before, after)
-    const added = missing(after, before)
-    if (removed.length > 0 && added.length === 0)
-      return buildSheetCopy('undoWhatRemoved', { names: names(removed) })
-    if (added.length > 0 && removed.length === 0)
-      return buildSheetCopy('undoWhatAdded', { names: names(added) })
-  }
+  const { removed, added } = (only && namesMoved(only)) ?? { removed: [], added: [] }
+  if (removed.length > 0 && added.length === 0)
+    return buildSheetCopy('undoWhatRemoved', { names: removed.join(', ') })
+  if (added.length > 0 && removed.length === 0)
+    return buildSheetCopy('undoWhatAdded', { names: added.join(', ') })
   const [line] = change.lines
   return change.lines.length === 1 && line && 'label' in line ? lineText(line) : undefined
 }

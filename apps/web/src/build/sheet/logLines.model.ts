@@ -38,7 +38,7 @@ export type LogDefaults = Readonly<Record<string, number>>
 type NameOf = (slug: string) => string | undefined
 
 /** Fields that hold a list of the book's things, and how each is named. */
-export const LISTS: Record<string, NameOf> = {
+const LISTS: Record<string, NameOf> = {
   systems: slug => resolveSystem(slug)?.name,
   modules: slug => resolveModule(slug)?.name,
   abilities: slug => SalvageUnionReference.Abilities.getBySlug(slug)?.name,
@@ -141,7 +141,8 @@ function valueText(value: unknown): string | null {
   return null
 }
 
-type Named = { name: string; units?: unknown; quantity?: unknown }
+/** A cargo lot counts in `units` or `quantity`, an inventory line in `qty`. */
+type Named = { name: string; units?: unknown; quantity?: unknown; qty?: unknown }
 
 const named = (value: unknown): value is Named =>
   typeof value === 'object' &&
@@ -149,12 +150,12 @@ const named = (value: unknown): value is Named =>
   typeof (value as { name?: unknown }).name === 'string'
 
 const countOf = (item: Named): number =>
-  [item.units, item.quantity].find((n): n is number => typeof n === 'number') ?? 1
+  [item.units, item.quantity, item.qty].find((n): n is number => typeof n === 'number') ?? 1
 
 const nameAndCount = (item: Named): string =>
   countOf(item) > 1 ? `${item.name} ×${countOf(item)}` : item.name
 
-export const slugs = (value: unknown): string[] | null =>
+const slugs = (value: unknown): string[] | null =>
   value === null || value === undefined
     ? []
     : Array.isArray(value) && value.every(v => typeof v === 'string')
@@ -162,7 +163,7 @@ export const slugs = (value: unknown): string[] | null =>
       : null
 
 /** What `from` holds that `to` does not, counting repeats. */
-export function missing(from: readonly string[], to: readonly string[]): string[] {
+function missing(from: readonly string[], to: readonly string[]): string[] {
   const left = [...to]
   return from.filter(slug => {
     const at = left.indexOf(slug)
@@ -170,6 +171,33 @@ export function missing(from: readonly string[], to: readonly string[]): string[
     left.splice(at, 1)
     return false
   })
+}
+
+/** The things `items` holds that `others` does not: by id where they have one, else by value. */
+const gone = (items: readonly Named[], others: readonly unknown[]): Named[] =>
+  items.filter(
+    item => !others.some(other => (idOf(item) ? idOf(other) === idOf(item) : same(other, item)))
+  )
+
+/** What one write took out of a list and put into it, by name; null for a field that is no such list. */
+export function namesMoved({
+  field,
+  before,
+  after
+}: {
+  field: string
+  before?: unknown
+  after?: unknown
+}): { removed: string[]; added: string[] } | null {
+  const nameOf = LISTS[field]
+  const [had, has] = [slugs(before), slugs(after)]
+  if (nameOf && had && has) {
+    const names = (items: string[]) => items.map(slug => nameOf(slug) ?? slug)
+    return { removed: names(missing(had, has)), added: names(missing(has, had)) }
+  }
+  const [were, are] = [list(before), list(after)]
+  if (!PLACES[field] || !were?.every(named) || !are?.every(named)) return null
+  return { removed: gone(were, are).map(nameAndCount), added: gone(are, were).map(nameAndCount) }
 }
 
 /**
@@ -190,33 +218,20 @@ function placedLines(row: EntityLogRow): LogLine[] | null {
         place
       })
     })
-  const lacks = (items: readonly unknown[], item: unknown) =>
-    !items.some(other => (idOf(item) ? idOf(other) === idOf(item) : same(other, item)))
-  say(
-    'removed',
-    before.filter(item => lacks(after, item))
-  )
-  say(
-    'added',
-    after.filter(item => lacks(before, item))
-  )
+  say('removed', gone(before, after))
+  say('added', gone(after, before))
   for (const item of after) {
     const was = before.find(other => idOf(item) !== undefined && idOf(other) === idOf(item))
     if (!was || same(was, item)) continue
     // Its count moved, or its name; anything else about it only says it changed.
     const renamed = was.name !== item.name
     const [from, to] = [renamed ? was.name : countOf(was), renamed ? item.name : countOf(item)]
-    lines.push({
-      key: `${row._id}:${idOf(item)}`,
-      text:
-        from === to
-          ? buildLogCopy('changed', { label: item.name })
-          : buildSheetCopy('logValueChanged', {
-              label: was.name,
-              before: String(from),
-              after: String(to)
-            })
-    })
+    const key = `${row._id}:${idOf(item)}`
+    lines.push(
+      from === to
+        ? { key, text: buildLogCopy('changed', { label: item.name }) }
+        : { key, label: was.name, before: String(from), after: String(to) }
+    )
   }
   return lines.length > 0 ? lines : null
 }

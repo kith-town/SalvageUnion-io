@@ -137,7 +137,11 @@ describe('Print markup — PilotSheet', () => {
         kind="pilot"
         id="print-pilot-1"
         entityStore={makeEntityLookupMock([
-          { ...fakePilot, abilities: ['jury-rig'], equipment: ['handheld-riveting-gun'] }
+          {
+            ...fakePilot,
+            abilities: ['jury-rig'],
+            equipment: ['handheld-riveting-gun', 'rebar-lance']
+          }
         ])}
         softLinkStore={makeSoftLinkStoreMock()}
         readOnly
@@ -151,7 +155,9 @@ describe('Print markup — PilotSheet', () => {
     expect([...container.querySelectorAll('.su-gear-line')].map(line => line.textContent)).toEqual([
       'Patch · Turn action · Close Range · 2 AP',
       'System Repair · Short action · Close Range · 2 AP',
-      'Chassis Repair · Long action · Close Range · 4 AP'
+      'Chassis Repair · Long action · Close Range · 4 AP',
+      'Rebar Lance · Turn action · Close Range · 2 SP damage · Melee',
+      'Lance Charge · Turn action · Medium Range'
     ])
     act(() => {
       window.dispatchEvent(new Event('afterprint'))
