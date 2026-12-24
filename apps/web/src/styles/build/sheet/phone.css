@@ -207,8 +207,17 @@
   line-height: 1.2;
 }
 
+/* The label and the number each stay a line tall on a 24px target (WCAG 2.5.8)
+   that takes no room: the label's grows up, the number's down, so neither
+   covers the other. */
 .su-counter__label .su-chip-link {
+  --su-counter-spare: calc(var(--space-24) - 1lh);
+
+  justify-content: center;
+  margin-block-start: calc(var(--su-counter-spare) * -1);
   min-block-size: 0;
+  min-inline-size: var(--space-24);
+  padding-block-start: var(--su-counter-spare);
 }
 
 .su-counter__value {
@@ -225,7 +234,11 @@
 }
 
 .su-counter__value :is(.su-numeral-field__button, .su-vital-max__button) {
+  --su-counter-spare: calc(var(--space-24) - 1lh);
+
+  margin-block-end: calc(var(--su-counter-spare) * -1);
   min-block-size: 0;
+  padding-block-end: var(--su-counter-spare);
 }
 
 /* At its end (0 HP, full Heat): the danger red, and under the row what is due. */
