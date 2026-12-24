@@ -18,8 +18,9 @@ import type { ChapterTone } from '../atoms/chapterBandColor'
  * take a row in it where there is no area rail to carry them (`RailActs`).
  * `split` is a sheet or a Campaign's page, whose name stands on the colour with no cut-out
  * and whose colour runs on down beside the page (`LiveSheet`, `SplitPage`).
+ * `under`: its side boxes stand under the page where the halves stack.
  */
-type Band = { tone: ChapterTone; acts: boolean; split?: true }
+type Band = { tone: ChapterTone; acts: boolean; split?: true; under?: true }
 
 export const LOADING_BANDS = [
   // A companion's band is its own colour; the NPC designer's follows its query.
@@ -45,6 +46,7 @@ export const LOADING_BANDS = [
   ['^/encounters/add/?$', { tone: 'adversary', acts: false, split: true }],
   ['^/encounters/', { tone: 'denizen', acts: true, split: true }],
   // The hub's New and Join stand in its side; a Campaign's own acts are for its Mediator alone.
+  ['^/campaigns/[^/]+', { tone: 'play', acts: false, split: true, under: true }],
   ['^/campaigns(?:/|$)', { tone: 'play', acts: false, split: true }],
   // The Builder's stand in its side too, and the Starter Kit is a builder.
   ['^/$', { tone: 'build', acts: false, split: true }],
