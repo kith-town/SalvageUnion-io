@@ -1,21 +1,15 @@
 /**
- * `/` — the landing page: the site's front door, then the manual's Contents.
- *
- * The band is the front doors' own (Build's `FrontDoor`, Play's
- * `PlayFrontDoor`): the site's name notched in under its kicker, the legacy
- * tagline (`Tagline`) beside it. Under it, `HomeFront`'s parts: the pitch with
- * the page's one rust action beside the art plate, the three ways in
- * (Reference, Build, Play), the Contents (the book's chapters, each opened by
- * its band, then the rules a table reaches for under an ink band), Buy the
- * game, and the Discord bot. Search is the Union bar's, as on every other
- * page. Server-rendered and static: every row is a plain link.
+ * `/` — the site's front door (`HomeFront`): what the site is and its two first
+ * steps on the dark half, and the parts of the site as tabs over the book's
+ * paintings. Search is the Union bar's, as on every other page.
+ * Server-rendered and static: every tab and action is a plain link.
  */
 
 import { DEFAULT_DESCRIPTION, SITE_URL, WEBSITE } from '../../lib/constants'
 import { pageTitle } from '../../lib/pageTitle'
 import { RESULTS_PAGE, SEARCH_PARAM } from '../../lib/searchHref'
 import { pagesCopy } from '../../messages/reference-pages'
-import { HomeHero } from '../HomeFront'
+import { HomeFront } from '../HomeFront'
 import type { PageModule, PageResult } from '../types'
 import '../../lib/gameData'
 
@@ -44,12 +38,7 @@ function page(): PageResult {
         }
       }
     },
-    children: (
-      // The home is its slideshow, between the header and the footer.
-      <div className="su-front su-front--show">
-        <HomeHero />
-      </div>
-    )
+    children: <HomeFront />
   }
 }
 

@@ -13,9 +13,7 @@ import { fromFaults } from './_findings'
  * - a sheet table's painted head: its title tab and each column's label;
  * - a section's band (`.su-rule-head`): its label, where the label is a
  *   hole in the band (a guide's phase is a plain ruled label, no cut-out);
- * - a sheet's rule card (`RuleCards`): the name on its band;
- * - the home's slideshow: the site's name hangs from its top edge, a slide's
- *   plate stands on its foot.
+ * - a sheet's rule card (`RuleCards`): the name on its band.
  *
  * Each fault is `foot: <what> "<label>" <n>px off its strip's foot`. A
  * section band's hole also shows the ground of the body it heads (R45):
@@ -26,7 +24,7 @@ import { fromFaults } from './_findings'
  */
 
 export type CutoutRead = {
-  /** What the cut-out is: `ledger tab`, `ledger col`, `table tab`, `table col`, `rule card`, `band`, `home`. */
+  /** What the cut-out is: `ledger tab`, `ledger col`, `table tab`, `table col`, `rule card`, `band`. */
   what: string
   /** Its words, as drawn (cut short). */
   label: string
@@ -152,27 +150,6 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
             off: 0,
             ground: { cut: paper, body: ground }
           })
-      }
-    }
-    const show = document.querySelector('.su-front__show')
-    if (show) {
-      const edge = show.getBoundingClientRect()
-      const name = document.querySelector('.su-front__show-name')
-      if (name && shown(name))
-        out.push({
-          what: 'home',
-          label: words(name),
-          off: name.getBoundingClientRect().top - edge.top
-        })
-      for (const plate of document.querySelectorAll('.su-front__show-copy')) {
-        // Only the slide in view: the others are faded out.
-        const slide = plate.closest('.su-front__show-slide')
-        if (!slide || getComputedStyle(slide).visibility === 'hidden' || !shown(plate)) continue
-        out.push({
-          what: 'home',
-          label: words(plate),
-          off: edge.bottom - plate.getBoundingClientRect().bottom
-        })
       }
     }
     return out

@@ -10,7 +10,7 @@
 
 /*
  * A Contents page: the Starter Set landing (`starter.page.tsx`), and the
- * home's own index (`index.page.tsx`; the rest of the home is `front.css`).
+ * home's own index (`index.page.tsx`; the rest of the home is `home-front.css`).
  * In the split view: "Start here" in the side half, the index in columns
  * beside it; on a phone, the title, the lede, "Start here", then the index.
  */

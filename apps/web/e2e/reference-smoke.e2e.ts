@@ -82,30 +82,27 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
   tag: '@pr'
 }, async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'SalvageUnion.io' })).toBeVisible()
-  const show = page.getByRole('region', { name: 'SalvageUnion.io' })
-  for (const [name, href] of [
-    ['Know the rules', '/reference/'],
-    ['Build your crew', '/build/'],
-    ['Play at the table', '/campaigns/']
-  ] as const) {
-    await expect(show.getByRole('link', { name, includeHidden: true })).toHaveAttribute(
-      'href',
-      href
-    )
-  }
-  await expect(show.getByRole('link', { name: 'Get the books', includeHidden: true })).toHaveCount(
-    1
-  )
   await expect(
-    show.getByRole('link', { name: 'Roll in Discord', includeHidden: true })
-  ).toHaveCount(1)
-  // The show holds still (r6 G14): the two ways forward stand in view on
-  // load, outside the slides; Next turns it by hand to the first action.
-  await expect(show.getByRole('link', { name: 'Start building' })).toBeVisible()
-  await expect(show.getByRole('link', { name: /^Look (something|it) up$/ })).toBeVisible()
-  await show.getByRole('button', { name: 'Next slide' }).click()
-  await expect(show.getByRole('link', { name: 'Know the rules' })).toBeVisible()
+    page.getByRole('heading', { level: 1, name: /^Everything you need to play/ })
+  ).toBeVisible()
+  // The two ways forward stand in view on load, whichever tab is open (r6 G14).
+  const main = page.getByRole('main')
+  await expect(main.getByRole('link', { name: 'Start building' })).toBeVisible()
+  await expect(main.getByRole('link', { name: /^Look (something|it) up$/ })).toBeVisible()
+  // Each tab opens its part, and the others leave the page.
+  const tabs = page.getByRole('navigation', { name: 'Parts of the site' })
+  for (const [tab, title, act, href] of [
+    ['Reference', 'Know the rules', 'Open the Reference', '/reference/'],
+    ['Build', 'Build your crew', 'Open the Training Bay', '/build/'],
+    ['Campaigns', 'Play at the table', 'See Campaigns', '/campaigns/'],
+    ['Discord', 'Roll in Discord', /^Add the bot/, /discord\.com/],
+    ['The books', 'Get the books', /^Buy the game/, /./]
+  ] as const) {
+    await tabs.getByRole('link', { name: tab }).click()
+    const part = main.getByRole('region', { name: title })
+    await expect(part.getByRole('link', { name: act })).toHaveAttribute('href', href)
+    await expect(main.locator('.su-home-part:visible')).toHaveCount(1)
+  }
   expect((await pageOverflow(page)).across).toBeLessThanOrEqual(0)
 
   await page.goto('/reference/')

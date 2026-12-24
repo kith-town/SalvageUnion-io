@@ -29,14 +29,17 @@ const ldCrumbs = (html: string) =>
 const islands = (html: string, name: string) =>
   html.match(new RegExp(`data-island="${name}"`, 'g'))?.length ?? 0
 
-describe('home: the front door, its slideshow alone', () => {
+describe('home: the front door, the parts of the site as tabs', () => {
   const html = page('/')
-  const show = html.slice(html.indexOf('su-front__show'), html.indexOf('<footer'))
+  const front = html.slice(html.indexOf('su-home'), html.indexOf('<footer'))
+  const side = front.slice(front.indexOf('su-halves__side'), front.indexOf('su-halves__tabs'))
+  const parts = front.split(/<section id="home-/).slice(1)
 
-  it('is titled with the site’s name, on the slideshow’s cut-out', () => {
-    expect(h1s(html)).toEqual(['SalvageUnion.io'])
-    expect(html).toContain('su-front__show-name')
-    expect(html).not.toContain('su-chapter-band')
+  it('is titled with what the site is, in the split view', () => {
+    expect(h1s(html)).toEqual([
+      'Everything you need to play the world’s best post-apocalyptic mech TTRPG.'
+    ])
+    expect(front).toContain('su-halves')
   })
 
   it('searches from the Union bar, as every page does: one search island, no hero', () => {
@@ -47,89 +50,53 @@ describe('home: the front door, its slideshow alone', () => {
     expect(html).not.toContain('su-hero-search')
   })
 
-  it('serves the welcome-back strip its link to the last Campaign, hidden until the script names one', () => {
-    const head = html.slice(html.indexOf('class="su-front__show-head"'), html.indexOf('<footer'))
-    expect(head).toMatch(
-      /<a[^>]*data-last-game[^>]*hidden[^>]*>|<a[^>]*hidden[^>]*data-last-game[^>]*>/
-    )
-  })
-
   it('carries no area rail: the chapters are the Reference’s', () => {
     expect(html).not.toContain('su-union-bar__rail"')
   })
 
-  it('says the tagline in its hand as a slide of its own, not in the head', () => {
-    const head = html.slice(html.indexOf('class="su-front__show-head"'), html.indexOf('<footer'))
-    expect(head).not.toContain('su-tagline')
-    expect(show).toMatch(/su-front__show-plate--quote[^"]*"><figure class="su-tagline"/)
-  })
-
-  // The show holds still (r6 G14, `HERO_TURNS_ITSELF` in HomeFront.tsx): the
-  // two ways forward stand under the name, outside the slides, on every slide.
-  it('names the site in the head, its two ways forward under it; the first slide says the pitch (SB-08, r6 G14)', () => {
-    const head = html.slice(html.indexOf('class="su-front__show-head"'), html.indexOf('<footer'))
-    expect(head).toContain('su-front__show-name')
-    expect(head).not.toContain('su-front__show-pitch')
-    const first = show.slice(0, show.indexOf('</li>'))
-    expect(first).toContain('su-front__show-copy')
-    expect(first).toContain('su-front__show-pitch')
-    expect(first).not.toContain('su-front__show-act')
-    const fixed = head.slice(head.indexOf('su-front__show-fixed'))
-    expect(fixed).toMatch(/href="\/build\/"[^>]*>(?:<[^>]+>)*Start building</)
-    // Opens the Reference, as its link says, never only the search field below (r5 E12).
-    const lookUp = fixed.match(/<a[^>]*href="\/reference\/"[^>]*>(?:<[^>]+>)*Look something up</)
+  it('offers its two ways forward in the side half, whichever tab is open (SB-08, r6 G14)', () => {
+    expect(side).toMatch(/href="\/build\/"[^>]*>(?:<[^>]+>)*Start building</)
+    // Opens the Reference, as its link says, never only the search field above (r5 E12).
+    const lookUp = side.match(/<a[^>]*href="\/reference\/"[^>]*>(?:<[^>]+>)*Look something up</)
     expect(lookUp?.[0]).toBeDefined()
     expect(lookUp?.[0]).not.toContain('data-search-open')
-  })
-
-  it('gives every slide a way forward: its own, or the two that stand under the name', () => {
-    const slides = show.split('class="su-front__show-slide"').slice(1)
-    expect(slides).toHaveLength(7)
-    expect(show.slice(show.indexOf('su-front__show-fixed'))).toContain('su-front__show-act')
-    const own = slides.filter(slide => slide.includes('su-front__show-act'))
-    expect(own.length).toBeGreaterThanOrEqual(5)
+    expect(side).toContain('<figure class="su-tagline"')
   })
 
   it('serves a signed-in reader the doors to their Training Bay and Campaigns, out of the page until then (MD-28)', () => {
-    const yours = show.slice(show.indexOf('su-front__show-yours'))
+    const yours = side.slice(side.indexOf('su-home-yours'))
     expect(yours).toMatch(/href="\/build\/"[^>]*>(?:<[^>]+>)*Training Bay</)
     expect(yours).toMatch(/href="\/campaigns\/"[^>]*>(?:<[^>]+>)*Campaigns</)
+    // The last Campaign's link stays hidden until the script names one.
+    expect(yours).toMatch(
+      /<a[^>]*data-last-game[^>]*hidden[^>]*>|<a[^>]*hidden[^>]*data-last-game[^>]*>/
+    )
   })
 
-  it('words each action slide by its line alone, no heading over it', () => {
-    expect(show).not.toContain('su-front__show-heading')
-  })
-
-  it('shows the pitch, five action slides each one action to one part of the site, then the tagline', () => {
-    expect(show.match(/class="su-front__show-slide"/g)).toHaveLength(7)
-    // The five; "Start building" stands under the name, outside the slides (r6 G14).
-    // Counted in the slides alone: the strip and the search under them have their own.
-    const slides = show.slice(0, show.indexOf('class="su-front__show-head"'))
-    expect(slides.match(/su-btn--primary/g)).toHaveLength(5)
-    for (const href of ['/reference/', '/build/', '/campaigns/']) {
-      expect(show).toContain(`href="${href}"`)
+  it('has a tab for each part of the site, each with a heading and one way in', () => {
+    const tabs = [...front.matchAll(/<a href="#(home-[a-z]+)"[^>]*su-page-tab/g)].map(m => m[1])
+    expect(tabs).toEqual([
+      'home-reference',
+      'home-build',
+      'home-campaigns',
+      'home-discord',
+      'home-books'
+    ])
+    expect(parts).toHaveLength(tabs.length)
+    for (const part of parts) {
+      expect(part.match(/<h2/g)).toHaveLength(1)
+      expect(part.match(/su-btn--ink/g)).toHaveLength(1)
     }
-    expect(show).toContain('href="https://discord.com/oauth2/authorize?client_id=')
+    for (const href of ['/reference/', '/build/', '/campaigns/'])
+      expect(parts.some(part => part.includes(`href="${href}"`))).toBe(true)
+    expect(parts[3]).toContain('href="https://discord.com/oauth2/authorize?client_id=')
   })
 
-  it('names each slide on its button, with no heading of its own: the outline is the one h1', () => {
-    expect(show).not.toMatch(/<h[2-6]/)
-    for (const title of [
-      'Know the rules',
-      'Build your crew',
-      'Play at the table',
-      'Get the books',
-      'Roll in Discord'
-    ]) {
-      expect(show).toMatch(new RegExp(`su-btn--primary[^>]*>(?:<[^>]+>)*${title}<`))
-    }
-  })
-
-  it('draws each slide’s art as a decorative image (empty alt, so art not yet uploaded draws nothing), the first one first', () => {
-    const arts = show.match(/<img[^>]*su-front__show-art[^>]*>/g) ?? []
-    // Seven slides, seven paintings, none twice.
-    expect(arts).toHaveLength(7)
-    expect(new Set(arts.map(art => art.match(/src="([^"]+)"/)?.[1])).size).toBe(7)
+  it('draws each part’s art as a decorative image (empty alt, so art not yet uploaded draws nothing), the first one first', () => {
+    const arts = front.match(/<img[^>]*su-home-part__art[^>]*>/g) ?? []
+    // Five parts, five paintings, none twice.
+    expect(arts).toHaveLength(5)
+    expect(new Set(arts.map(art => art.match(/src="([^"]+)"/)?.[1])).size).toBe(5)
     for (const art of arts) {
       expect(art).toContain('alt=""')
       expect(art).toMatch(/src="https:\/\/assets\.salvageunion\.io\//)
@@ -138,7 +105,7 @@ describe('home: the front door, its slideshow alone', () => {
     }
     expect(arts[0]).toMatch(/fetchpriority="high"/i)
     expect(arts.slice(1).every(art => /fetchpriority="low"/i.test(art))).toBe(true)
-    // The rest wait for layout, so they never share the first one's bandwidth.
+    // The rest wait for their tab, so they never share the first one's bandwidth.
     expect(arts.slice(1).every(art => /loading="lazy"/.test(art))).toBe(true)
     expect(arts[0]).not.toMatch(/loading="lazy"/)
   })

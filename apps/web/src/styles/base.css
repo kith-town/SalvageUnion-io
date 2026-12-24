@@ -17,6 +17,7 @@
 @import './shared.css';
 /* A static page in the split view. */
 @import './split-frame.css';
+@import './home-front.css';
 
 /*
  * Cross-document view transitions. Every link between two reference pages,
