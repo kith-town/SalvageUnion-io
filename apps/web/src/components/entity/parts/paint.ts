@@ -25,6 +25,20 @@ export type Paint = {
 }
 
 /**
+ * A list on a Reference page: its head and stripes wear the page's own colour
+ * (R44, `wallPaint.ts`), so a Systems list is green though each System's level
+ * is blue; on a page with no colour, its rows'.
+ */
+export function pageBandPaint(tone: string, surface: { texture: boolean }): Paint {
+  const own = paintFor(tone, surface)
+  return {
+    ...own,
+    background: `var(--tone-band, ${own.background})`,
+    color: `var(--on-tone-band, ${own.color})`
+  }
+}
+
+/**
  * The frame's colour, the band's (R38): `--su-band` on the frame, read by its
  * border after `--su-compact-frame` (a tree's tier, a pattern's colour). With
  * no band (`initial`), the frame keeps the subtle ink-40 and never inherits an

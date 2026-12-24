@@ -3,7 +3,7 @@ import { C_MAX_LIVE, C_VALUE, C_VALUE_LIVE } from './vitalGaugeCompact'
 
 /**
  * A compact `VitalGauge`'s value, "7/10". A live gauge's is `large`: the
- * number at 22px, its max small beside it.
+ * number at 24px, its max small beside it.
  */
 export function VitalGaugeValue({
   shown,

@@ -20,7 +20,6 @@ export const buildRollCopy = messages({
   anotherTableNote: '{first}, {second} and more',
   range: 'Range',
   damage: 'Damage',
-  rangeNamed: '{range} Range',
   ownTable: 'Rolls on its own table',
   coreMechanic: 'Rolls on the Core Mechanic',
   of: '{name}, {note}',

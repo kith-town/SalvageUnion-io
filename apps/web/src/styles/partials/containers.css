@@ -89,7 +89,7 @@
   color: var(--color-ink);
   flex: 1 1 12rem;
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   line-height: 1.45;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -262,7 +262,7 @@
 
 .su-side-ghosts__box {
   background-color: var(--color-wk-bg);
-  border-radius: var(--space-8);
+  border-radius: var(--radius-card);
   color: var(--color-ink);
   min-height: 7.5rem;
   padding: var(--space-12);

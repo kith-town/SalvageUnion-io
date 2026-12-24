@@ -40,8 +40,9 @@
 }
 
 .su-chapter-band__title {
+  --su-page-name: var(--text-display-lg);
   margin: 0;
-  font-size: var(--text-hero);
+  font-size: var(--su-page-name);
   padding: var(--space-8) var(--space-12) 0;
 }
 
@@ -53,7 +54,7 @@
   font-size: clamp(
     var(--text-title),
     calc((100vw - 7rem) / var(--su-title-word)),
-    var(--text-hero)
+    var(--text-display-lg)
   );
 }
 
@@ -85,7 +86,7 @@
 }
 
 .su-chapter-band__lead {
-  font-size: var(--text-hero);
+  font-size: var(--text-display-lg);
 }
 
 /* The eyebrow (a breadcrumb) takes the band's top padding, so the title row
@@ -118,14 +119,14 @@
   }
 
   .su-chapter-band__title {
-    font-size: var(--text-chapter);
+    --su-page-name: var(--text-chapter);
     padding: var(--space-12) var(--space-20) 0;
   }
 
   /* Beside the page's acts too. */
   .su-chapter-band__title[data-long-word] {
     font-size: clamp(
-      var(--text-hero),
+      var(--text-display-lg),
       calc((100vw - 21rem) / var(--su-title-word)),
       var(--text-chapter)
     );
@@ -198,7 +199,7 @@
 }
 
 .su-chapter-band__corner .su-page-action {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   height: var(--su-band-corner-control);
   letter-spacing: var(--tracking-caps-snug);
   padding-inline: var(--space-14);
@@ -231,8 +232,8 @@
    that): the title's line is centred on it (`data-fill-line`). */
 .su-chapter-band__row[data-chip-fill] {
   --su-band-room: var(--space-32);
-  --su-band-title: calc(var(--space-8) + var(--text-hero) * 0.92);
-  --su-band-mid: calc(var(--text-hero) * 0.428);
+  --su-band-title: calc(var(--space-8) + var(--text-display-lg) * 0.92);
+  --su-band-mid: calc(var(--text-display-lg) * 0.428);
   /* Under `wrap-reverse` the cross axis runs up: `flex-start` is the foot.
      The fill's own flow, over the row's column (phone) and row (`sm`). */
   align-content: flex-start;
@@ -349,7 +350,7 @@
    quote follows on the page ground. */
 @media not (width >= 40rem) {
   .su-chapter-band[data-art] {
-    --su-band-name: calc(var(--space-8) + var(--text-hero) * 0.92);
+    --su-band-name: calc(var(--space-8) + var(--text-display-lg) * 0.92);
     background-color: transparent;
   }
 

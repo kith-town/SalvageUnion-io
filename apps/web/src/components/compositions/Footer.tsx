@@ -20,12 +20,13 @@ import { FOCUS_RING } from '../atoms/interaction'
  *   after a `//` (`Workshop Manual · p.65 // … (CR) · p.37`, `citeLine`), in
  *   the same words a card's foot cites it, text, never chips, and no kind
  *   (ruleset Source 2, E9). It has no ink rule: the band's colour runs edge
- *   to edge. A player-made page (a saved pattern) puts its `credit` there
+ *   to edge. On screen the title carries it (`PlateCite`), so it prints on
+ *   paper alone. A player-made page (a saved pattern) puts its `credit` there
  *   instead: "Homebrew // Made by alxjrvs".
  * - **Every page** carries, as duality.town's footer does, the licence's
  *   required legal text at a reading width at the row's start and, at its
- *   end, the site's own pages (`links`, through `LinkComponent`) in short
- *   columns over the family's stamps (`Marks`) and the "Powered by Salvage"
+ *   end, the site's own pages (`links`, through `LinkComponent`) in one
+ *   row over the family's stamps (`Marks`) and the "Powered by Salvage"
  *   mark, reversed to paper on a ground that prints paper. A phone stacks
  *   them in reading order: the licence, the links, the stamps (`footer.css`).
  */
@@ -84,7 +85,7 @@ function Legal() {
 }
 
 /**
- * The site's own pages, in short columns beside the licence, or one wrapping
+ * The site's own pages, in one row beside the licence, or one wrapping
  * row under it on a phone (Jrvs: the foot must not eat the screen). The Union
  * bar's areas are not mapped here: the bar names each, its rail lists an
  * area's pages on every page in it, and a phone reads the same map in its
@@ -251,7 +252,17 @@ export function Footer({ links, poweredBySalvageUrl, foot, LinkComponent = 'a' }
         cite={
           citation || address ? (
             <>
-              {citation ? <p className="su-footer__citation">{citation}</p> : null}
+              {citation ? (
+                // A book page's is under its title already: the foot's is paper's.
+                <p
+                  className={cn(
+                    'su-footer__citation',
+                    !foot?.credit && 'su-footer__citation--paper'
+                  )}
+                >
+                  {citation}
+                </p>
+              ) : null}
               {address}
             </>
           ) : undefined

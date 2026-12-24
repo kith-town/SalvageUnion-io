@@ -5,7 +5,7 @@ import { atomsCopy } from '../../messages/components-atoms'
 import { capsLabel } from './capsLabel'
 import { FOCUS_RING } from './interaction'
 
-/** On a band the trail is 11px caps, snug (§4.2). */
+/** On a band the trail is 12px caps. */
 const BAND_CAPS = capsLabel({ tracking: 'snug' })
 
 /**

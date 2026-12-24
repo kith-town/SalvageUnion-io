@@ -5,7 +5,7 @@ import { Fragment, useMemo, useState } from 'react'
 import type { EntityRef, RefEntity, RefMetaEntity } from 'salvageunion-reference'
 import { toEntityModel } from 'salvageunion-reference'
 import { islandsCopy } from '../../messages/components-islands'
-import { paintFor } from '../entity'
+import { pageBandPaint } from '../entity'
 import { useEntitySurface } from '../entity/entitySurfaceContext'
 import { Mention } from '../entity/forms/Mention'
 import type { LedgerRow, LedgerSort } from '../entity/Ledger'
@@ -167,6 +167,7 @@ export function IndexLedger({
   // MOCK (best, revision 8): no count on the tab and no books on a foot cut-out.
   const first = built[0]
   if (!first) return null
+  const paint = pageBandPaint(first.tone, { texture: surface.texture })
   const hasTechLevels = built.some(row => row.techLevel) || hidden.some(row => row.techLevel)
   // Words sort by spelling, measures by size.
   const measures = (key: string | undefined) =>
@@ -225,7 +226,7 @@ export function IndexLedger({
         <Ledger
           reading
           label={noun}
-          paint={paintFor(first.tone, { texture: surface.texture })}
+          paint={paint}
           nameLabel={plain ? islandsCopy('name') : noun}
           columns={columns}
           rows={rows.map(ledgerRow)}

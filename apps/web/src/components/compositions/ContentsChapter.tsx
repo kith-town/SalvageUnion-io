@@ -6,7 +6,7 @@ import { CHAPTER_BAND_COLOR } from '../atoms/chapterBandColor'
 import { ToneStrip } from '../atoms/ToneStrip'
 
 /** A sub-head's small caps (ruleset §3.12). */
-const GROUP_CAPS = capsLabel({ size: 'caption', weight: 'bold', tracking: 'snug' })
+const GROUP_CAPS = capsLabel({ size: 'body', weight: 'bold', tracking: 'snug' })
 
 /**
  * One chapter of the Contents: the manual's chapter opened by a band

@@ -157,7 +157,7 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
 
 /* The foot is not drawn under a page that is still only its band: it would
    jump as the page under it takes its height. */
-:root:has(main > .su-chapter-band .su-loading-band__name, .su-sheet-skeleton__band) footer {
+:root:has(main .su-loading-band, .su-sheet-skeleton__band) footer {
   visibility: hidden;
 }
 
@@ -170,7 +170,7 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
 
 /* With no notch to paint round, the split sheet's band paints itself. */
 .su-chapter-band:has(.su-loading-band__name[data-split]) {
-  background-color: var(--su-strip);
+  background-color: var(--tone-wall);
   background-image: var(--su-strip-grain);
 }
 

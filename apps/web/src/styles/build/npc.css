@@ -15,7 +15,7 @@
 
 .su-split-page__side .su-npc-preview {
   background-color: var(--color-wk-bg);
-  border-radius: var(--space-8);
+  border-radius: var(--radius-card);
   padding: var(--space-12);
 }
 

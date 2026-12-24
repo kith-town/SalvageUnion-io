@@ -11,7 +11,7 @@ import type { EnhancedSchemaMetadata, RefEntity, RefObjectAnyPattern } from 'sal
 import { toEntityModel } from 'salvageunion-reference'
 import { isLegalStartingPatternOf, resolveEntityPageMeta } from '../../../../../components/index'
 import { patternBuildLinkFor } from '../../../../../lib/buildLink'
-import { bandFillFor, chapterForSchema } from '../../../../../lib/chapters'
+import { chapterForSchema } from '../../../../../lib/chapters'
 import { componentEmbedFor } from '../../../../../lib/componentEmbed'
 import { entityTitle, SITE_URL } from '../../../../../lib/constants'
 import { itemHref, patternHref, schemaHref } from '../../../../../lib/entityHref'
@@ -97,7 +97,6 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         title={`“${patternName}”`}
         tone={chapter.tone}
         // A bio-chassis's pattern wears its chassis's green band.
-        fill={bandFillFor(schemaId, host)}
         meta={pageMeta}
         parent={{
           label: pagesCopy('patternOf'),

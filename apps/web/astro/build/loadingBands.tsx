@@ -13,7 +13,7 @@
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { SIGNED_OUT_VIEW_ATTRIBUTE } from '../../src/build/account/signedOutView.model'
-import { LoadingBand, LoadingSplit } from '../../src/components/shared/LoadingBand'
+import { LoadingSplit } from '../../src/components/shared/LoadingBand'
 import type { LoadingBandShape } from '../../src/components/shared/loadingBand.model'
 import { LOADING_BANDS } from '../../src/components/shared/loadingBand.model'
 import { APP_BASE, RETIRED_ROOTS, SITE_ROOTS } from '../../src/lib/appBase'
@@ -33,13 +33,7 @@ export function loadingBandsMarkup(): string {
     <>
       {BANDS.map(([name, band]) => (
         <template key={name} data-loading-band={name}>
-          {'split' in band ? (
-            <LoadingSplit band={band} />
-          ) : (
-            <main aria-busy="true">
-              <LoadingBand {...band} />
-            </main>
-          )}
+          <LoadingSplit band={band} />
         </template>
       ))}
     </>,

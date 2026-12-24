@@ -26,7 +26,7 @@ export const C_VALUE = {
   flexShrink: 0,
   whiteSpace: 'nowrap',
   fontFamily: font.cond,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   fontWeight: weight.bold,
   lineHeight: 1
 } satisfies CSSProperties
@@ -38,7 +38,7 @@ export const C_VALUE_LIVE = {
 } satisfies CSSProperties
 export const C_MAX_LIVE = {
   color: themed.ink75,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   fontWeight: weight.bold
 } satisfies CSSProperties
 export const C_ROWS = {

@@ -9,7 +9,7 @@ import { stepColumnStyle } from './wizardStyles.model'
 const noteStyle = {
   color: 'currentcolor',
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.body,
   margin: 0
 } satisfies CSSProperties
 

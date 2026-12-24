@@ -40,7 +40,7 @@ const SEVERITY_PILL: Record<BannerSeverity, CSSProperties> = {
 
 const ROOT = {
   fontFamily: font.body,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   color: themed.ink
 } satisfies CSSProperties
 

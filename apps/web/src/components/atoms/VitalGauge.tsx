@@ -326,7 +326,7 @@ export function VitalGauge({
         className={className}
         style={{ ...M_SHELL, ...style }}
       >
-        <span className={capsLabel({ size: 'badge' })} style={{ ...M_LABEL, color: themed.ink }}>
+        <span className={capsLabel({ size: 'note' })} style={{ ...M_LABEL, color: themed.ink }}>
           {label}
         </span>
         {editable ? slider(gridStyle, cells) : <div style={gridStyle}>{cells}</div>}
@@ -355,7 +355,7 @@ export function VitalGauge({
       <div style={stepper ? C_READOUT_LIVE : C_READOUT}>
         {/* The label and the value share one row, the pips sit below. */}
         <div style={C_HEAD}>
-          <span className={capsLabel({ size: 'badge' })} style={{ ...C_LABEL, color: themed.ink }}>
+          <span className={capsLabel({ size: 'note' })} style={{ ...C_LABEL, color: themed.ink }}>
             {label}
           </span>
           <VitalGaugeValue shown={shown} max={max} large={stepper !== null} />
@@ -425,7 +425,7 @@ export function VitalGauge({
             {label}
           </span>
           {subLabel && (
-            <span className={capsLabel({ size: 'badge', weight: 'inherit' })} style={SUB_LABEL}>
+            <span className={capsLabel({ size: 'note', weight: 'inherit' })} style={SUB_LABEL}>
               {subLabel}
             </span>
           )}
@@ -450,9 +450,9 @@ export function VitalGauge({
             {shown}
           </b>
           {/* The `current / max` cluster all sits on ONE ink rung. `ink-75`
-              (6.87:1) is the nearest rung that clears AA at 17px (`ink/55` is
+              (6.87:1) is the nearest rung that clears AA at 18px (`ink/55` is
               3.64:1); the max sits on the same rung rather than a step above,
-              because the hierarchy this gauge is built on is the 31px bold
+              because the hierarchy this gauge is built on is the 32px bold
               numeral against this whole cluster, not the 1-rung step inside it. */}
           <i style={SLASH}>/</i>
           {editingMax ? (
@@ -545,7 +545,7 @@ export function VitalGauge({
           current / max, and Edit looks like Read. An
           override note still says where the max came from. */}
       {isOverridden && (
-        <div className={capsLabel({ size: 'badge', weight: 'semibold' })} style={CAPTION}>
+        <div className={capsLabel({ size: 'note', weight: 'semibold' })} style={CAPTION}>
           <span style={CAPTION_OVERRIDE}>{atomsCopy('overriddenFrom2', { overriddenFrom })}</span>
         </div>
       )}

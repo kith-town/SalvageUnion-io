@@ -14,6 +14,7 @@ import { ACCOUNT_HINT_SCRIPT } from '../../../src/lib/accountHintScript'
 import { APP_BASE } from '../../../src/lib/appBase'
 import { listingEntries } from '../../../src/lib/listingEntries'
 import { listingPendingScript } from '../../../src/lib/listingPending'
+import { SCROLLBAR_SCRIPT } from '../../../src/lib/scrollbarScript'
 import { THEME_SCRIPT } from '../../../src/lib/themeScript'
 import { inSitemap } from '../../build/sitemap'
 import { shells } from './pages'
@@ -62,7 +63,9 @@ describe('the page shells', () => {
     const own = executableInlineScripts(html).filter(body => !body.startsWith('{"prerender"'))
     expect(own).toEqual([
       // The preview card's shell has no bar.
-      ...(pattern === '/og-card' ? [] : [`${THEME_SCRIPT}${ACCOUNT_HINT_SCRIPT}`]),
+      ...(pattern === '/og-card'
+        ? []
+        : [`${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT}`]),
       ...(pattern === '/[schemaId]' ? [listingPendingScript()] : [])
     ])
   })

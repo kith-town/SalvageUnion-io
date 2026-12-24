@@ -29,8 +29,8 @@ type EyebrowProps = {
   style?: CSSProperties
 }
 
-/** The class string an eyebrow wears: the badge rung, bold, snug (11px caps, §4.2). */
-const EYEBROW = cn('su-eyebrow', capsLabel({ size: 'badge' }))
+/** The class string an eyebrow wears: the chip rung, bold. */
+const EYEBROW = cn('su-eyebrow', capsLabel({ size: 'note' }))
 
 /**
  * The small condensed-caps label over or beside a value, a field or a list:

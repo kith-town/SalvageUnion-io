@@ -94,14 +94,14 @@ const KIND_LABEL: Record<SheetVariant, string> = {
   encounter: buildSheetCopy('kindEncounterLabel')
 }
 
-/** The chapter band each sheet wears: its own tone, and Denizens navy for an NPC and an encounter. */
+/** The chapter band each sheet wears: its own tone, the adversary brown for an NPC and an encounter. */
 const BAND_TONE = {
   pilot: 'pilot',
   mech: 'mech',
   crawler: 'crawler',
   companion: 'mech',
   npc: 'adversary',
-  encounter: 'denizen'
+  encounter: 'adversary'
 } as const satisfies Record<SheetVariant, string>
 
 export type LiveSheetSegment = {

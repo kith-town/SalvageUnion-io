@@ -6,10 +6,10 @@
 /* ══ The Footer ════════════════════════════════════════════════════════════ */
 /*
  * The Footer (`compositions/Footer.tsx`): both tools' page foot band, laid
- * out as duality.town's is. On a wide screen the licence sits at a reading
- * width at the row's start; at its end the site's own pages stand in short
- * columns of two, level with its first line, and the stamps sit under them
- * in the height the licence leaves, so they add none. A phone stacks them in
+ * out as duality.town's is. On a wide screen the licence stands at the row's
+ * start; at its end the site's own pages are one row, level with its first
+ * line, and the stamps sit under them in the height the licence leaves. A
+ * tablet has the licence over the links and the stamps. A phone stacks them in
  * reading order: the licence, the links on one wrapping row under a paper
  * hairline, then the stamps.
  */
@@ -22,7 +22,7 @@
   display: flex;
   flex-direction: column;
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-normal);
   gap: var(--space-4);
   line-height: 1.5;
@@ -73,41 +73,47 @@
 
 @media (width >= 48rem) {
   .su-footer .su-chapter-foot__row {
-    column-gap: var(--space-48);
-    grid-template-areas: 'legal links' 'legal marks';
-    grid-template-columns: minmax(0, 52rem) auto;
-    grid-template-rows: auto 1fr;
-    justify-content: space-between;
+    align-items: center;
+    column-gap: var(--space-24);
+    grid-template-areas: 'legal legal' 'links marks';
+    grid-template-columns: minmax(0, 1fr) auto;
     padding-block: var(--space-16);
   }
 
   .su-footer__site {
     border-top: 0;
-    justify-self: end;
     padding-block-start: 0;
   }
 
-  /* Short columns of two, level with the licence's first line: however many
-     pages there are (six with Install app), they take two lines, so under a
-     fine pointer the stamps beneath stay within the licence's height (Jrvs);
-     a coarse pointer's 44px targets make the end a little taller. */
   .su-footer__links {
-    column-gap: var(--space-32);
-    display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    row-gap: var(--space-4);
+    column-gap: var(--space-24);
+  }
+
+  /* The iOS install line wraps rather than widening the links' row. */
+  .su-footer__install-how p {
+    max-inline-size: 16rem;
+    white-space: normal;
+  }
+}
+
+/* Room for both: the links' one row level with the licence's first line, the
+   stamps under it in the height the licence leaves, so they add none. */
+@media (width >= 80rem) {
+  .su-footer .su-chapter-foot__row {
+    align-items: start;
+    column-gap: var(--space-48);
+    grid-template-areas: 'legal links' 'legal marks';
+    grid-template-rows: auto 1fr;
+  }
+
+  .su-footer__links {
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
 
   .su-footer__marks {
     align-self: end;
     justify-self: end;
-  }
-
-  /* Beside the licence the links' column is as wide as its widest link:
-     opened, the iOS install line wraps rather than widening it past this. */
-  .su-footer__install-how p {
-    max-inline-size: 16rem;
   }
 }
 
@@ -117,7 +123,7 @@
   color: inherit;
   display: flex;
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   min-height: var(--size-compact);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -157,7 +163,7 @@
   border-width: 0;
   color: inherit;
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-normal);
   letter-spacing: normal;
   padding: 0;
@@ -211,6 +217,14 @@
   margin: 0;
 }
 
+/* A book page is cited under its title; the foot says it again on paper alone,
+   where the page it was printed from is long gone. */
+@media screen {
+  .su-footer__citation--paper {
+    display: none;
+  }
+}
+
 /* A show page's citation, on one line before the licence, in the card
  * foot's type (`EntityCardIdentityFooter`): caption-size body text,
  * `Workshop Manual · p.65 // … (CR) · p.37`. Text, never chips. */
@@ -221,7 +235,7 @@
   background-color: var(--color-wk-bg);
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-normal);
   line-height: 1.5;
   margin: 0;

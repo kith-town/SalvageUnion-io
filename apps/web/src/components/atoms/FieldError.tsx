@@ -26,7 +26,7 @@ type FieldErrorProps = {
 const LINE = {
   display: 'block',
   fontFamily: font.body,
-  fontSize: fontSize.caption
+  fontSize: fontSize.body
 } satisfies CSSProperties
 
 /**
@@ -34,7 +34,7 @@ const LINE = {
  *
  * Never a hand-rolled `<p role="alert">`. Its colour is `danger`, not rust:
  * rust is the ACTION colour (buttons, AP costs, primary CTAs), and spending it on
- * errors overloads it. Its size is `caption` (13px), the house token for
+ * errors overloads it. Its size is `body` (14px), the house token for
  * secondary explanatory copy — the same one `EmptyState` uses for its body — so
  * an error reads at one size everywhere. The ink is a class
  * (`.su-message--bad`) because the ground recolours it: `statusBad` clears AA

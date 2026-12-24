@@ -21,7 +21,7 @@ export const CAPS = {
   margin: 0
 } satisfies CSSProperties
 /** The caps label those regions wear (`capsLabel`). */
-export const CAPS_LABEL = capsLabel({ size: 'badge' })
+export const CAPS_LABEL = capsLabel({ size: 'note' })
 
 /** The pencil look of a field the player writes (ruleset §1, the edit field). */
 export const PENCIL = { borderStyle: 'dashed' } satisfies CSSProperties
@@ -49,7 +49,7 @@ export const NOTE = {
   borderWidth: tokens.borderWidth.chrome,
   color: tokens.themed.ink,
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.body,
   margin: 0,
   padding: tokens.space[12]
 } satisfies CSSProperties
@@ -57,7 +57,7 @@ export const NOTE = {
 export const HINT = {
   color: tokens.themed.ink2,
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.body,
   margin: 0
 } satisfies CSSProperties
 

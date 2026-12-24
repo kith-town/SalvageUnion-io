@@ -121,16 +121,11 @@
   }
 }
 
+/* L-1: one margin for the header, the area rail, the page and the footer. It
+   grows to the measure, so a page's band still bleeds. */
 @media (width >= 64rem) {
   .su-page-gutters {
-    --su-page-gutter-inline: var(--space-48);
-  }
-}
-
-/* L-1: a page's gutters grow to the measure, so its band still bleeds. */
-@media (width >= 80rem) {
-  .su-page-gutters {
-    --su-page-gutter-inline: max(var(--space-48), var(--su-shell-edge));
+    --su-page-gutter-inline: var(--su-shell-edge);
   }
 }
 
@@ -165,6 +160,15 @@
     var(--space-16),
     calc((100vw - var(--su-scrollbar, 0px) - var(--page-measure)) / 2)
   );
+}
+
+@media (width >= 64rem) {
+  :root {
+    --su-shell-edge: max(
+      var(--space-48),
+      calc((100vw - var(--su-scrollbar, 0px) - var(--page-measure)) / 2)
+    );
+  }
 }
 
 /* Painted on whatever lays the ground (the body; an SRD page's <main>): the

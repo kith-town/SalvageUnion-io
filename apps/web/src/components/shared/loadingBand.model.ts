@@ -37,7 +37,7 @@ export const LOADING_BANDS = [
   ['^/(?:pilots|starter/pilot)/', { tone: 'pilot', acts: true, split: true, sheet: true }],
   ['^/p/pilot/', { tone: 'pilot', acts: false, split: true, sheet: true }],
   ['^/(?:mechs|starter/mech)/', { tone: 'mech', acts: true, split: true, sheet: true }],
-  ['^/starter/pattern/', { tone: 'mech', acts: true }],
+  ['^/starter/pattern/', { tone: 'mech', acts: true, split: true }],
   ['^/p/mech/', { tone: 'mech', acts: false, split: true, sheet: true }],
   ['^/p/pattern/', { tone: 'mech', acts: false, split: true }],
   ['^/(?:crawlers|starter/crawler)/', { tone: 'crawler', acts: true, split: true, sheet: true }],
@@ -45,7 +45,7 @@ export const LOADING_BANDS = [
   ['^/npcs/', { tone: 'adversary', acts: true, split: true, sheet: true }],
   ['^/p/npc/', { tone: 'adversary', acts: false, split: true, sheet: true }],
   ['^/encounters/add/?$', { tone: 'adversary', acts: false, split: true }],
-  ['^/encounters/', { tone: 'denizen', acts: true, split: true }],
+  ['^/encounters/', { tone: 'adversary', acts: true, split: true }],
   // The hub's New and Join stand in its side; a Campaign's own acts are for its Mediator alone.
   ['^/campaigns/[^/]+', { tone: 'play', acts: false, split: true, under: true }],
   ['^/campaigns(?:/|$)', { tone: 'play', acts: false, split: true }],

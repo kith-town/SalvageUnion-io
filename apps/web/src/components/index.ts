@@ -246,6 +246,7 @@ export type { Paint, TagItem } from './entity'
 export {
   Art,
   Chips,
+  factParts,
   Head,
   KindLabel,
   mentionRef,

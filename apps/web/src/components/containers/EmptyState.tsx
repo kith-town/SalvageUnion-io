@@ -97,7 +97,7 @@ const GLYPH = {
 
 const BODY = {
   fontFamily: font.body,
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   color: themed.wkMuted
 } satisfies CSSProperties
 

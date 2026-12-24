@@ -21,7 +21,7 @@ import { npcAsReferenceEntity, npcIdentityLine, npcKicker } from '../../lib/npcs
 const IDENTITY_LINE = {
   color: tokens.themed.ink2,
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.body,
   fontStyle: 'italic',
   margin: 0,
   padding: `${tokens.space[6]} ${tokens.space[14]} 0`

@@ -224,7 +224,7 @@ function designGates(page: Page): Gate[] {
       /**
        * Hard rule R12 on the whole page:
        * - `sibling`: no line whose controls differ in height (§4.7).
-       * - `type-floor`: no text drawn under 11px (§4.6, `_typeFloor.ts`), its
+       * - `type-floor`: no text drawn under 12px (§4.6, `_typeFloor.ts`), its
        *   computed size times every scale above it.
        * - `tab-size`: a Button beside Tabs is the Tabs' Size (§4.7).
        * Then, under a coarse pointer (a touch phone), every menu item the

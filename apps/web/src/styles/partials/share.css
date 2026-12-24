@@ -17,7 +17,7 @@
   margin-block-end: var(--space-8);
   color: var(--color-ink);
   font-family: var(--font-cond);
-  font-size: var(--text-badge);
+  font-size: var(--text-chip);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--tracking-caps-snug);
   text-transform: uppercase; /* design-tokens-ignore(hand-caps): a part in the kit element's shadow root takes no capsLabel class; this is capsLabel's recipe */

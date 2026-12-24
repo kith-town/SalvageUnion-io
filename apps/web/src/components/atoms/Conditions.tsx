@@ -165,7 +165,7 @@ export function Conditions({
           type="button"
           aria-label={addLabel ?? atomsCopy('addCondition')}
           onClick={onAdd}
-          className={cn(capsLabel({ size: 'badge', weight: 'semibold' }), 'su-conditions__add')}
+          className={cn(capsLabel({ size: 'note', weight: 'semibold' }), 'su-conditions__add')}
           style={ADD_BUTTON}
         >
           {atomsCopy('add')}

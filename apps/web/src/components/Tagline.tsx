@@ -5,12 +5,12 @@ import { SCRIPT_FONT } from '../lib/scriptFont'
 import { capsLabel } from './atoms/capsLabel'
 
 /** The credit: brand caps, the eyebrow's tracking. */
-const CREDIT_CAPS = capsLabel({ size: 'caption', tracking: 'eyebrow' })
+const CREDIT_CAPS = capsLabel({ size: 'body', tracking: 'eyebrow' })
 
 /** The line, quoted in a hand. */
 const QUOTE = {
   fontFamily: SCRIPT_FONT,
-  fontSize: tokens.fontSize.hero,
+  fontSize: tokens.fontSize.displayLg,
   fontWeight: tokens.weight.bold,
   lineHeight: 1,
   margin: 0

@@ -152,7 +152,7 @@ export function EntityCardIdentityFooter({
         display: 'flex',
         // Reversed, the first line (the meta) is the lower one.
         flexWrap: wrap ? 'wrap-reverse' : undefined,
-        fontSize: fontSize.caption,
+        fontSize: fontSize.body,
         gap: space[8],
         justifyContent: 'flex-end',
         marginTop: 'auto',

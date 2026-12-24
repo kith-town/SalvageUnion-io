@@ -24,6 +24,7 @@ import { metaTags, SITE_ICONS, THEME_COLOR } from '../../lib/documentHead'
 import { escapeJsonForScript } from '../../lib/escapeJsonForScript'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
+import { SCROLLBAR_SCRIPT } from '../../lib/scrollbarScript'
 import { THEME_SCRIPT } from '../../lib/themeScript'
 import { SITE_MANIFEST } from '../../pwa'
 import { Island } from '../../runtime/Island'
@@ -135,7 +136,9 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
             who is signed in. One script, since the CSP names each by its hash. */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: the build's own constant scripts
-          dangerouslySetInnerHTML={{ __html: `${THEME_SCRIPT}${ACCOUNT_HINT_SCRIPT}` }}
+          dangerouslySetInnerHTML={{
+            __html: `${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT}`
+          }}
         />
         <style>{VIEW_TRANSITION_OPT_IN}</style>
         <title>{title}</title>

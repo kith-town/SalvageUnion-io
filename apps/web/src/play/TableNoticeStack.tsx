@@ -94,7 +94,7 @@ function NoticeStrip({
           </div>
           <span className="su-table-notice__actions">
             {offline !== undefined && (
-              <span className={cn('su-table-notice__offline', capsLabel({ size: 'badge' }))}>
+              <span className={cn('su-table-notice__offline', capsLabel({ size: 'note' }))}>
                 {offline}
               </span>
             )}

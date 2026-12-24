@@ -9,6 +9,7 @@ import { useContext, useId } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { ActLine } from '../../components/app'
 import { capsLabel, cn } from '../../components/index'
+import { rangeWords } from '../../lib/factWords'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { actionRow } from '../../lib/rules/actionRow'
 import { buildDashCopy } from '../../messages/build-dash'
@@ -59,7 +60,7 @@ function noteOf(action: PlayAction, left: number | null, techLevel: number | und
         : buildDashCopy('actionOf', {
             type: actionType === 'DownTime' ? 'Downtime' : actionType.toLowerCase()
           }),
-    range === '' ? '' : buildRollCopy('rangeNamed', { range }).toLowerCase(),
+    range === '' ? '' : rangeWords(range),
     left === null ? '' : buildDashCopy('usesOf', { left, max: action.economy.maxUses })
   ])
 }

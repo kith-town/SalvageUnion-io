@@ -49,7 +49,7 @@
 }
 
 .su-home-yours__label {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   margin: 0;
 }
 
@@ -180,6 +180,27 @@ html[data-srd-signed-in] .su-home .su-halves__facts {
 
   .su-home-part__art {
     min-block-size: var(--space-40);
+    object-position: 78% 40%;
+  }
+
+  /* The small print steps down a size here, so the painting keeps its room. */
+  body:has(.su-home) .su-footer__legal {
+    font-size: var(--text-chip);
+    line-height: 1.25;
+  }
+
+  body:has(.su-home) .su-footer .su-chapter-foot__row {
+    gap: var(--space-8);
+  }
+
+  body:has(.su-home) .su-footer__links {
+    column-gap: var(--space-14);
+  }
+
+  /* Its links are 32px here, not a phone's 44 (Jrvs, the approved phone home):
+     the painting takes what they give, and a word keeps the full width. */
+  body:has(.su-home) .su-footer__link {
+    min-height: var(--size-compact);
   }
 
   .su-home-part__say {
@@ -241,7 +262,7 @@ html[data-srd-signed-in] .su-home .su-halves__facts {
   }
 
   .su-home-name {
-    font-size: var(--text-hero);
+    font-size: var(--text-display-lg);
     line-height: 1.05;
     padding-block-end: var(--space-8);
   }

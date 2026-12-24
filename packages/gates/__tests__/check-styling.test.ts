@@ -182,7 +182,7 @@ describe('tokens rule set', () => {
     }
   })
 
-  test('type-floor: a retired rung by any name, or a literal under 11px, fails', () => {
+  test('type-floor: a retired rung by any name, or a literal under 12px, fails', () => {
     const found = scan(
       'apps/web/src/routes/x.tsx',
       [
@@ -216,9 +216,9 @@ describe('tokens rule set', () => {
     const found = scan(
       'apps/web/src/routes/x.tsx',
       [
-        'text-badge text-note text-labels text-label-ish',
-        'font-size: 11px; font-size: 0.75rem; font-size: 9pt;',
-        "style={{ fontSize: 13 }} fontSize: '0.8125rem' fontSize: fontSize.badge",
+        'text-chip text-note text-labels text-label-ish',
+        'font-size: 12px; font-size: 0.75rem; font-size: 9pt;',
+        "style={{ fontSize: 13 }} fontSize: '0.8125rem' fontSize: fontSize.chip",
         'text-[12px] text-[clamp(26px,4vw,40px)]'
       ].join('\n')
     )

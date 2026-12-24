@@ -5,7 +5,7 @@
 
 .su-play-act__need {
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
 }
 
 /* A panel opened in place, and its note. */
@@ -18,7 +18,7 @@
 .su-play-resolve__note {
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   margin: 0;
 }
 

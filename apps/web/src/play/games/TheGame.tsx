@@ -65,7 +65,7 @@ const { space } = tokens
 const REASON = {
   color: tokens.themed.ink2,
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.body,
   margin: 0
 } satisfies CSSProperties
 

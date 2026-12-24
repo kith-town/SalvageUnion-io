@@ -381,34 +381,6 @@ describe('chrome-tokens/hand-caps', () => {
   })
 })
 
-describe('chrome-tokens/badge-caps-snug', () => {
-  test('11px letterspaces only at caps-snug, in a stylesheet, a style object and the recipe', () => {
-    const css = scan(
-      'apps/web/src/styles/partials/x.css',
-      [
-        '.su-a { font-size: var(--text-badge); letter-spacing: var(--tracking-caps); }',
-        '.su-b { font-size: var(--text-badge); letter-spacing: var(--tracking-caps-snug); }',
-        '.su-c { font-size: var(--text-sm); letter-spacing: var(--tracking-caps); }',
-        '.su-d { font-size: var(--text-badge); letter-spacing: normal; }'
-      ].join('\n')
-    )
-    expect(lines(css, 'badge-caps-snug')).toEqual([1])
-    const tsx = scan(
-      'apps/web/src/X.tsx',
-      [
-        'const A = { fontSize: fontSize.badge, letterSpacing: tracking.caps }',
-        'const B = { fontSize: tokens.fontSize.badge, letterSpacing: tokens.tracking.capsSnug }',
-        'const C = { fontSize: fontSize.sm, letterSpacing: tracking.caps }',
-        "const D = capsLabel({ size: 'badge', tracking: 'caps' })",
-        "const E = capsLabel({ size: 'badge', weight: 'semibold' })",
-        "const F = capsLabel({ size: 'badge', tracking: 'snug' })",
-        "const G = capsLabel({ size: 'caption', tracking: 'caps' })"
-      ].join('\n')
-    )
-    expect(lines(tsx, 'badge-caps-snug')).toEqual([1, 4])
-  })
-})
-
 describe('chrome-tokens/muted-note', () => {
   test('a muted ink with a font size fails outside the atoms and containers; either alone passes', () => {
     const body = [

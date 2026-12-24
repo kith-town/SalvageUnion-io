@@ -137,7 +137,7 @@ type BadgeChipProps = {
 type BadgeStampProps = {
   children: ReactNode
   shape: 'stamp'
-  /** Text scale on the FULL / COMPACT / MINI ladder, or the 13px `caption`. `compact` is the default. */
+  /** Text scale on the FULL / COMPACT / MINI ladder, or the 14px `body`. `compact` is the default. */
   size?: StampSize
   /**
    * The stamp's plate:
@@ -195,7 +195,7 @@ export function Badge(props: BadgeProps) {
         className={cn(
           // Size comes from `STAMP_SIZE[size]`, so the recipe supplies only the
           // caps role (font-cond / uppercase / bold / caps-tight); a Mini stamp
-          // is 11px, so its caps are snug (ruleset §4.2).
+          // is 12px, the floor, so its caps are snug.
           capsLabel({ tracking: size === 'mini' ? 'snug' : undefined }),
           // No line-height of its own: the `leading-none` this once carried
           // sat before the rung's `text-*` size, which the old class merge let
@@ -231,8 +231,8 @@ export function Badge(props: BadgeProps) {
       ref={ref}
       {...(Tag === 'button' ? { type: 'button' } : {})}
       className={cn(
-        // 11px caps are snug (ruleset §4.2), on every surface.
-        capsLabel({ size: 'badge', weight: 'semibold' }),
+        // Caps at the 12px floor are snug, on every surface.
+        capsLabel({ size: 'note', weight: 'semibold' }),
         'su-badge',
         swatch != null && 'su-badge--swatch',
         interactive && cn('su-badge--interactive', FOCUS_RING),

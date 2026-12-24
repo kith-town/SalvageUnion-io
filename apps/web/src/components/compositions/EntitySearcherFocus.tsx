@@ -107,7 +107,7 @@ export function FocusPane({
             entity={entity}
             title={entity.name}
             titleAs="h2"
-            titleSize={fontSize.hero}
+            titleSize={fontSize.displayLg}
             // The player's own: credited to them, with no page to cite or link (MD2-09).
             credit={userMade ? compositionsCopy('yourDesign') : undefined}
           >
@@ -195,6 +195,6 @@ const UNMET_STYLE = {
   margin: 0,
   padding: 0,
   listStyle: 'none',
-  fontSize: fontSize.caption,
+  fontSize: fontSize.body,
   color: themed.ink
 } satisfies CSSProperties

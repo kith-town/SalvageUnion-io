@@ -81,7 +81,7 @@
 }
 
 /* Ok and warn are light enough to carry ink, not paper (paper measures 3.72:1
- * and 3.32:1 there, and the badge sets 11px text). Ink clears warn (4.63:1)
+ * and 3.32:1 there, and the badge sets 12px text). Ink clears warn (4.63:1)
  * but not ok (4.13:1), so ok prints in the deeper ink (4.59:1).
  * `contrast.test.ts` measures every tone this file paints. */
 .su-badge--tone-ok {

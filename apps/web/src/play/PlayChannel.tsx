@@ -22,7 +22,7 @@ const BODY = {
   display: 'flex',
   flexDirection: 'column',
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.caption,
+  fontSize: tokens.fontSize.body,
   gap: tokens.space[8]
 } satisfies CSSProperties
 

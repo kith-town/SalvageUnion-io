@@ -35,10 +35,7 @@ import { cn } from '../../lib/cn'
  * ruleset's stated default for a label: "reach up the ladder only
  * deliberately"), not a constant.
  *
- * The `size` axis carries only rungs of the **semantic** type ladder. Sites
- * currently on the inherited rem scale (`text-xs`, `text-sm`, `text-lg`) are deliberately NOT expressible here — moving `text-sm` (14px) to
- * `text-caption` (13px) is a per-site design call, not a rename, so those sites
- * keep their own size class until someone rules on each one. `size` has no
+ * The `size` axis carries only rungs of the type ladder (ruleset §4.8). `size` has no
  * default for the same reason a `Badge` chip supplies its own: omit it and the
  * recipe emits no size at all.
  */
@@ -47,9 +44,8 @@ import { cn } from '../../lib/cn'
  * the size — a `Badge` surface, a `Button` size, or a container-driven step.
  */
 const SIZE = {
-  badge: 'su-caps--badge',
   note: 'su-caps--note',
-  caption: 'su-caps--caption',
+  body: 'su-caps--body',
   lede: 'su-caps--lede',
   readout: 'su-caps--readout',
   title: 'su-caps--title',
@@ -72,8 +68,7 @@ const WEIGHT = {
 
 /**
  * The ratified multi-rung caps ladder (ruleset §4.2). `tight` is the
- * default, and `snug` at the 11px floor (`size: 'badge'` defaults to it);
- * the others exist because they are in deliberate use. `none` is the normal
+ * default; the others exist because they are in deliberate use. `none` is the normal
  * letter-spacing. `inherit` emits nothing, for labels whose tracking is
  * supplied by the rule around them.
  */
@@ -93,15 +88,11 @@ export type CapsLabelProps = {
   tracking?: keyof typeof TRACKING | null
 }
 
-/**
- * 11px caps are snug (ruleset §4.2): at `size: 'badge'` the default rung is
- * `snug`, and the `tokens/badge-caps-snug` gate fails any other one named there.
- */
 export function capsLabel({ size, weight, tracking }: CapsLabelProps = {}): string {
   return cn(
     'su-caps',
     size == null ? undefined : SIZE[size],
     WEIGHT[weight ?? 'bold'],
-    TRACKING[tracking ?? (size === 'badge' ? 'snug' : 'tight')]
+    TRACKING[tracking ?? 'tight']
   )
 }

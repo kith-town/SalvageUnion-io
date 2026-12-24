@@ -115,7 +115,7 @@ const CARVED = cn('su-carved-text', capsLabel({ weight: 'inherit', tracking: 'sn
 const INSPIRATION = { ...CARVED_LINE, lineHeight: 1.625 } satisfies CSSProperties
 
 const INSPIRATION_NAME = {
-  fontSize: fontSize.readout,
+  fontSize: fontSize.lede,
   fontWeight: weight.bold,
   lineHeight: 'calc(1.75 / 1.125)'
 } satisfies CSSProperties
@@ -132,14 +132,14 @@ const PILOTS = {
 const PILOT_GAP = { fontSize: fontSize.lede, lineHeight: 1.5 } satisfies CSSProperties
 
 const PILOT = {
-  fontSize: fontSize.readout,
+  fontSize: fontSize.lede,
   lineHeight: 'calc(1.75 / 1.25)'
 } satisfies CSSProperties
 const PILOT_CAPS = capsLabel()
 
 const FRIENDS = {
   ...CARVED_LINE,
-  fontSize: fontSize.readout,
+  fontSize: fontSize.lede,
   fontWeight: weight.bold,
   lineHeight: 'calc(1.75 / 1.125)'
 } satisfies CSSProperties

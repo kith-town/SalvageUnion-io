@@ -38,6 +38,6 @@ what you saw, or `file:line`), and for a fail the law it breaks and the
 smallest fix. List fails first. The laws most often broken: C2b chips
 beside the name, overflow to the body or +MORE; C6 no gaps in a strip;
 R12 one Size per line; R38 the subtle ink-40 frame; R35 the form fits
-the place; §3.1 rust only on actions; §4.6 the 11px and 44px floors; §7.1
+the place; §3.1 rust only on actions; §4.6 the 12px and 44px floors; §7.1
 framed value cells. Do not edit files; say
 what you could not verify and why.

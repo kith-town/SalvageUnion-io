@@ -149,7 +149,7 @@ const ratio = (band: Band) => contrastRatio(band.ground ?? PAPER, FOREGROUND[ban
  *
  * Every tone can render at every size and depth, so each band owes what the
  * SMALLEST title it can carry owes: a small card's 17px title (and every
- * nested title below it, down to the 11px floor) is under 18.66px, so every
+ * nested title below it, down to the 12px floor) is under 18.66px, so every
  * band owes 4.5:1. There is no per-band exemption, for a tone whose titles
  * are large at most sizes (TL3, Nanite) or any other.
  */
@@ -224,7 +224,7 @@ describe('card band contrast', () => {
   })
 
   test('header text clears what the smallest title owes on every band', () => {
-    const owed = owedByTitle(fontSize.badge)
+    const owed = owedByTitle(fontSize.chip)
     const short = header
       .filter(b => ratio(b) < owed)
       .map(b => `${b.name}: ${ratio(b).toFixed(2)} < ${owed}`)
@@ -464,7 +464,7 @@ describe('muted text, composited over the known grounds', () => {
  * Badge tone contrast.
  *
  * Each `.su-badge--tone-*` rule in `styles/index.css` sets the fill and the
- * text a tone chip prints. The text is `--text-badge` (11px), far under
+ * text a tone chip prints. The text is `--text-chip` (12px), far under
  * WCAG's large-text sizes, so every tone owes 4.5:1. The rules are read off
  * the stylesheet, not restated here, so a re-tone or a new tone is measured
  * the day it lands. Ok and warn printed paper at 3.72:1 and 3.31:1 — on the
@@ -487,7 +487,7 @@ describe('badge tone contrast', () => {
   })
 
   test('badge text is under the large-text threshold, so owes 4.5:1', () => {
-    expect(px(fontSize.badge)).toBeLessThan(LARGE_BOLD_TEXT_PX)
+    expect(px(fontSize.chip)).toBeLessThan(LARGE_BOLD_TEXT_PX)
   })
 
   for (const tone of ['bad', 'crawler', 'game', 'mech', 'ok', 'pilot', 'warn']) {

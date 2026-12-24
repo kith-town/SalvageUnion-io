@@ -62,7 +62,7 @@ export function SheetWho({ host, stamp, fromPattern, game, userMade, ...marks }:
           stamp && {
             key: 'stamp',
             label: stamp.label,
-            value: <Mention entityRef={stamp.entityRef}>{stamp.name}</Mention>
+            value: <BuiltAs stamp={stamp} source={marks.source} />
           },
           fromPattern && {
             key: 'pattern',
@@ -86,7 +86,19 @@ export function SheetWho({ host, stamp, fromPattern, game, userMade, ...marks }:
   )
 }
 
-/** Its marks alone: where it came from, its rank, out of play. Nothing to mark, nothing. */
+/** Its class or chassis, and the Starter Set where it came from there. */
+function BuiltAs({ stamp, source }: { stamp: BandStamp; source: SheetAbout['source'] }) {
+  return (
+    <>
+      <Mention entityRef={stamp.entityRef}>{stamp.name}</Mention>
+      {source === 'starter' && (
+        <span className="su-split-who__source">, {buildSheetCopy('starterKit')}</span>
+      )}
+    </>
+  )
+}
+
+/** Its marks alone: a player's own making, its rank, out of play. Nothing to mark, nothing. */
 export function SheetMarks({
   source,
   out,
@@ -100,12 +112,7 @@ export function SheetMarks({
       className="su-split-who__marks"
       size="compact"
       chips={NO_CHIPS}
-      marks={
-        <>
-          {(userMade || source === 'homebrew') && <HomebrewStamp size="full" />}
-          {source === 'starter' && <Stat label={buildSheetCopy('starterKit')} />}
-        </>
-      }
+      marks={userMade || source === 'homebrew' ? <HomebrewStamp size="full" /> : undefined}
       nodes={{
         rank: inRail ? undefined : rank,
         relation: inRail ? undefined : kindAction
@@ -122,8 +129,9 @@ export function SheetLine({
   stamp,
   fromPattern,
   game,
+  source,
   userMade
-}: Pick<SheetAbout, 'host' | 'stamp' | 'fromPattern' | 'game' | 'userMade'> & {
+}: Pick<SheetAbout, 'host' | 'stamp' | 'fromPattern' | 'game' | 'source' | 'userMade'> & {
   /** What else it goes by: a pilot's real name, a crawler's nickname. */
   aka?: string | undefined
 }) {
@@ -135,7 +143,7 @@ export function SheetLine({
     },
     stamp && {
       key: 'stamp',
-      says: <Mention entityRef={stamp.entityRef}>{stamp.name}</Mention>
+      says: <BuiltAs stamp={stamp} source={source} />
     },
     fromPattern && { key: 'pattern', says: <PatternName pattern={fromPattern} /> },
     game && {

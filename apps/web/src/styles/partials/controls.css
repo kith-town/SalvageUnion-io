@@ -79,18 +79,12 @@
   text-transform: uppercase;
 }
 
-/* Semantic type-ladder rungs only. A site on an inherited rem rung
-   (`text-sm`, `text-lg`, …) is deliberately NOT expressible here — moving
-   `text-sm` (14px) to `text-caption` (13px) is a per-site design call, not a
-   rename, so those keep their own size until someone rules on each one. */
-.su-caps--badge {
-  font-size: var(--text-badge);
-}
+/* Rungs of the type ladder (ruleset §4.8). */
 .su-caps--note {
   font-size: var(--text-chip);
 }
-.su-caps--caption {
-  font-size: var(--text-caption);
+.su-caps--body {
+  font-size: var(--text-body);
 }
 .su-caps--lede {
   font-size: var(--text-lede);
@@ -117,7 +111,7 @@
 }
 
 /* The ratified multi-rung caps ladder (ruleset §4.2) — `tight` is the default,
-   `snug` at the 11px floor, and the wider rungs exist because they are in
+   the wider rungs exist because they are in
    deliberate use. `none` is the normal letter-spacing. */
 .su-caps--t-none {
   letter-spacing: normal;
@@ -428,7 +422,7 @@
   display: flex;
   flex: 1 0 100%;
   flex-wrap: wrap;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   gap: var(--space-2) var(--space-12);
   padding: 0 var(--space-6) var(--space-2);
 }
@@ -573,7 +567,7 @@
   color: var(--color-ink);
   cursor: pointer;
   flex: none;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   min-height: var(--su-seg-height);
   padding: 0 var(--space-12);
   white-space: nowrap;

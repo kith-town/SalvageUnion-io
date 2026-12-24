@@ -112,6 +112,12 @@ export type EntityProps = EntitySource &
      * the host's content (`MiniBody`); without it the Mini is its head alone.
      */
     body?: MiniBody
+    /**
+     * Compact and contentful Mini: what it does as one quiet line under its name
+     * (`FactLine`: "Long action, Close Range"), its cost alone on the head. An
+     * ability's on its tree; a list or a picker keeps its chips (E17).
+     */
+    factLine?: boolean
     /** Mini only: its host's one dim (`SELECT_DIM`), an unchosen toggle or a Play action not on hand. */
     dim?: boolean
     /** Mini only: read-only, a choice's picked option, ringed (R15). */
@@ -155,6 +161,7 @@ function EntityForm(props: EntityProps) {
     trailing,
     uses,
     body: ownBody,
+    factLine,
     dim,
     chosen
   } = props
@@ -203,6 +210,7 @@ function EntityForm(props: EntityProps) {
           lead={lead}
           omit={omit}
           peek={peek}
+          {...(factLine ? { factLine } : {})}
           slots={
             titleAs ||
             wholeName ||
@@ -258,6 +266,7 @@ function EntityForm(props: EntityProps) {
               : undefined
           }
           body={body}
+          {...(factLine ? { factLine } : {})}
           dim={dim}
           chosen={chosen}
         />

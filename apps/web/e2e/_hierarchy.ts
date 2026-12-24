@@ -34,7 +34,7 @@ type Context = { context: DesignContext; phone: boolean }
 type Rungs = { ladder: number[]; sheetName: number }
 
 /** The ladder (`--text-*`, ruleset §4.8), in px. */
-const LADDER = [11, 12, 13, 14, 16, 17, 22, 31, 38, 64]
+const LADDER = [12, 14, 16, 18, 24, 32, 44, 64]
 
 /** A Live Sheet's name in one column (`--su-phone-name`), off the ladder there alone. */
 const SHEET_NAME = 24
@@ -73,12 +73,12 @@ function scan({ ladder, sheetName, context, phone }: Context & Rungs): string[] 
 
   // title-size: each form's title on its rung (E24).
   const titles: [string, number[]][] = [
-    ['.su-chapter-band__title:not([data-on-band] *)', phone ? [38] : [64]],
-    // A split sheet's name is sized to its side half (`sideNameSize`).
-    ['[data-on-band] .su-chapter-band__title', phone ? [sheetName, 31, 38] : [31, 38, 64]],
-    ['.su-entity-compact__title', [22, 31]],
-    ['.su-entity-index__name', [22]],
-    ['.su-entity-mini__name', [13]]
+    ['.su-chapter-band__title:not([data-on-band] *)', phone ? [32] : [44]],
+    // A word too long for the side half takes a lower rung (`sideNameSize`).
+    ['[data-on-band] .su-chapter-band__title', phone ? [sheetName, 32] : [24, 32, 44]],
+    ['.su-entity-compact__title', [18, 24]],
+    ['.su-entity-index__name', [18]],
+    ['.su-entity-mini__name', [14]]
   ]
   for (const [sel, rungs] of titles) {
     for (const el of document.querySelectorAll(sel)) {

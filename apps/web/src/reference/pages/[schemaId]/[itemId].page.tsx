@@ -25,7 +25,7 @@ import {
 } from '../../../components/index'
 import { HomebrewIsland } from '../../../components/islands/HomebrewIsland'
 import { buildLinkFor, guideExitsFor, mediatorLinksFor } from '../../../lib/buildLink'
-import { bandFillFor, chapterForSchema } from '../../../lib/chapters'
+import { chapterForSchema } from '../../../lib/chapters'
 import { componentEmbedFor } from '../../../lib/componentEmbed'
 import { entityTitle, SITE_URL, titleName } from '../../../lib/constants'
 import { itemHref, schemaHref } from '../../../lib/entityHref'
@@ -75,7 +75,6 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const chapter = chapterForSchema(schemaId)
   const homebrew = schemaId === 'chassis'
   const bookPatterns = 'patterns' in item ? (item.patterns?.length ?? 0) : 0
-  const fill = bandFillFor(schemaId, item)
   // A crawler tech level's facts are its body's block of text, the book's
   // (`CrawlerTechLevelPage`): its band keeps its Tech Level and Structure
   // Points (R47).
@@ -93,7 +92,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   // bands in the page's own tone: its band's colour.
   const rollTable = rollTablePageData(item)
   const columnsTable = rollTable ? null : columnsTablePageData(item)
-  const pageTone = fill ?? CHAPTER_BAND_COLOR[chapter.tone]
+  const pageTone = CHAPTER_BAND_COLOR[chapter.tone]
   const rollPage = rollTable ? (
     <RollTablePage data={rollTable} tone={pageTone} />
   ) : columnsTable ? (
@@ -199,7 +198,6 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
       <EntityPageFrame
         title={itemName}
         tone={chapter.tone}
-        fill={fill}
         meta={pageMeta}
         build={buildLinkFor(schemaId, item)}
         contents={classContentsFor(item)}

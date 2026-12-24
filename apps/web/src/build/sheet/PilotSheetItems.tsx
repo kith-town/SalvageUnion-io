@@ -87,6 +87,7 @@ export function PilotAbilityItem({
           entity={ability}
           mode={{ kind: 'link' }}
           wholeName
+          factLine
           body={{ children: <AbilityRules ability={ability} act={act} /> }}
         />
       }

@@ -22,8 +22,20 @@ import { assertScanFloor } from '../lib/scanFloor'
 
 const SRC = 'apps/web/src'
 
-/** Retired rungs: the inherited rem aliases, the 11.5px note and the 26px display. */
-const RETIRED = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', 'note', 'display']
+/** Retired rungs: the inherited rem aliases, the 11.5px note, the 26px display, and the 11, 13 and 38px rungs. */
+const RETIRED = [
+  'xs',
+  'sm',
+  'base',
+  'lg',
+  'xl',
+  '2xl',
+  'note',
+  'display',
+  'badge',
+  'caption',
+  'hero'
+]
 
 const RETIRED_SCRIPT = new RegExp(
   `fontSize\\.(?:${RETIRED.filter(r => /^\w+$/.test(r)).join('|')})\\b|fontSize\\[['"]2xl['"]\\]`
@@ -114,7 +126,7 @@ const RULES: readonly Rule[] = [
     id: 'font-size-rung',
     mode: 'zero',
     rule: 'ruleset §4.8 — every font size is a rung of the type ladder (`--text-*`)',
-    fix: 'Use a rung: badge 11, chip 12, caption 13, body 14, lede 16, readout 17, title 22, display 31, hero 38, chapter 64 (`fontSize.*`, `var(--text-*)`). The rem aliases, `note` and the 26px `display` are retired; no literal size.'
+    fix: 'Use a rung: chip 12, body 14, lede 16, readout 18, title 24, display 32, chapter 44, vital 64 (`fontSize.*`, `var(--text-*)`). The rem aliases, `note`, `display`, `badge`, `caption` and `hero` are retired; no literal size.'
   },
   {
     id: 'bare-applink',

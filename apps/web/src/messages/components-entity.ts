@@ -33,3 +33,9 @@ export const entityCopy = messages({
   termTrainingPointsIs:
     'What a Pilot spends to train an Ability, in the Pilot Bay during Downtime: 1 for a Core Ability, 2 for an Advanced or Hybrid Class Ability, 3 for a Legendary Ability.'
 })
+
+export const factCopy = messages({
+  rangeNamed: '{range} Range',
+  rangeOr: '{first} or {last}',
+  damageNamed: '{damage} damage'
+})

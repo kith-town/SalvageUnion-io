@@ -215,7 +215,7 @@
 .su-open__row > td {
   color: var(--color-ink);
   font-family: var(--font-cond);
-  font-size: var(--text-readout);
+  font-size: var(--text-lede);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-extrabold);
   line-height: 1.2;

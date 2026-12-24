@@ -96,18 +96,13 @@
 
 .su-ledger__count {
   color: var(--color-wk-muted);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
 }
 
 .su-ledger__arrow {
   flex: none;
   margin-left: var(--space-4);
-}
-
-/* An unsorted column's caret is muted: it says the column sorts. */
-.su-ledger__arrow[data-idle] {
-  color: var(--color-ink-40);
 }
 
 .su-ledger__table tbody tr[data-band] {
@@ -212,7 +207,7 @@
 /* Body copy that takes the room left and wraps (a pattern's loadout, a
    class's trees). */
 .su-ledger__table tbody [data-kind='line'] {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   line-height: 1.35;
 }
@@ -228,7 +223,7 @@
 /* A quiet line of words: one line, muted, taking the room left. */
 .su-ledger__table tbody [data-kind='quiet'] {
   color: var(--color-wk-muted);
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -700,7 +695,7 @@
   /* A column of words (a bay's crew lead, an ability's tree) is caption
      size, and wraps where the list would run wider than its frame. */
   .su-ledger__table tbody [data-kind='text'] {
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
     white-space: normal;
   }
 }
@@ -816,12 +811,6 @@
     flex-wrap: wrap;
     justify-content: flex-end;
   }
-
-  /* A column's stamp keeps its caret only while the shelf sorts by it: the
-     shelf's own name still says it sorts, and the make stays whole. */
-  .su-shelf-ledger .su-ledger__head > th:not(:first-child) .su-ledger__arrow[data-idle] {
-    display: none;
-  }
 }
 
 /* A shelf in a page's side half is as narrow as a phone's. */
@@ -928,18 +917,6 @@
 
   .su-shelf-ledger .su-ledger__trailing-line .su-btn--primary {
     padding-inline: var(--space-8);
-  }
-}
-
-/* Below 64rem its stamps keep a caret only while it sorts by them, as on a
-   phone, so the Pattern column (r5 D4) leaves the make whole. */
-@container not (width >= 64rem) {
-  .su-shelf-ledger
-    .su-ledger__table:has([data-spare])
-    .su-ledger__head
-    > th:not(:first-child)
-    .su-ledger__arrow[data-idle] {
-    display: none;
   }
 }
 

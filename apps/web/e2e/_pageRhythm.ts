@@ -12,7 +12,8 @@ import { NESTING_SELECTORS } from './_nestingDepth'
  *   page starts under the band, short or long, never centred in spare height.
  * - **gap** a block whose nearest block above it (the one with the lowest foot
  *   above its top, across its width) is not `gap` px away: level-1 blocks sit
- *   one 12px gap apart, a Slab and the block it heads included.
+ *   one 12px gap apart, a Slab and the block it heads included (a block level with the
+ *   side's first box, one gap under the page's head, may stand lower).
  * - **stat-frame** a stat column value cell whose frame is not 1px (§7.1), but
  *   in a coloured side half, where a cream box with no line holds it.
  * - **stat-label** a stat column label not set at 14px, a short label at 12px
@@ -201,6 +202,9 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
     kept.sort((x, y) => x.rect.top - y.rect.top || x.rect.left - y.rect.left)
 
     const bandFoot = band?.getBoundingClientRect().bottom ?? body.getBoundingClientRect().top
+    const headFoot =
+      document.querySelector('.su-halves--spans > .su-halves__head')?.getBoundingClientRect()
+        .bottom ?? Number.NaN
     const first = kept[0]
     if (first && first.rect.top - bandFoot > a.start + a.tolerance)
       found.push({
@@ -217,14 +221,17 @@ function scanRhythm(a: RhythmSelectors): RhythmFinding[] {
       if (above.length === 0) continue
       const nearest = above.reduce((x, y) => (y.rect.bottom > x.rect.bottom ? y : x))
       const gap = b.rect.top - nearest.rect.bottom
-      if (Math.abs(gap - a.gap) > a.tolerance)
+      // Under words shorter than what stands beneath the page's name, the next
+      // block starts where the side's boxes do, one gap under that head.
+      const underHead = Math.abs(b.rect.top - headFoot - a.gap) <= a.tolerance
+      if (Math.abs(gap - a.gap) > a.tolerance && !underHead)
         found.push({ rule: 'gap', detail: `${b.name} ${round(gap)}px under ${nearest.name}` })
     }
 
     for (const v of body.querySelectorAll(a.statValue)) {
       if (!visible(v)) continue
       const { borderTopWidth: w, borderTopLeftRadius: corner } = getComputedStyle(v)
-      const boxed = w === '0px' && corner === '8px' && !!v.closest('.su-manual__side')
+      const boxed = w === '0px' && corner === '3px' && !!v.closest('.su-manual__side')
       if (w !== '1px' && !boxed)
         found.push({ rule: 'stat-frame', detail: `a stat value framed at ${w}` })
     }

@@ -11,7 +11,7 @@
 @media screen {
   /* One paint: the header and the side half under it, up behind the area rail. */
   .su-kit-sheet[halves]::part(sheet) {
-    background-color: var(--tone-band);
+    background-color: var(--tone-wall);
     background-image: var(--su-split-hatch, none), var(--su-grain-ink);
     /* A player's own wears its hatch as a strip over the name, clear of every word. */
     background-position:
@@ -119,6 +119,11 @@
     padding-block: var(--space-8);
   }
 
+  /* A Mech is its sheet's picture (never under 160px); a Pilot's is a portrait. */
+  .su-kit-sheet[halves] .su-mast__art:has(> [data-line-art]) {
+    inline-size: 10rem;
+  }
+
   .su-kit-sheet[halves] .su-mast__art:empty {
     display: none;
   }
@@ -127,7 +132,7 @@
   .su-kit-sheet[halves] .su-mast__who {
     --su-ref-line: currentcolor;
     align-content: center;
-    color: var(--on-tone-band);
+    color: var(--on-tone-wall);
     display: grid;
     gap: var(--space-8);
     grid-column: 2;
@@ -206,10 +211,10 @@
     }
   }
 
-  /* On the colour, so its words never turn with the paper and a set pip shows. */
+  /* On the colour, so its words are the wall's, not the paper's, and a set pip shows. */
   .su-kit-sheet[halves] .su-mast .su-strip__acts .su-btn[aria-pressed] {
-    --tone: var(--color-tone-ink);
-    color: var(--color-tone-ink);
+    --tone: var(--on-tone-wall);
+    color: var(--on-tone-wall);
   }
 
   /* The box under the tab. */
@@ -294,7 +299,7 @@
     }
 
     .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__num > b {
-      font-size: var(--text-chapter);
+      font-size: var(--text-vital);
     }
 
     .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__num > i {
@@ -336,9 +341,9 @@
 
   @media (width >= 64rem) {
     .su-kit-sheet[halves]::part(sheet) {
-      --su-split-hatch-top: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-      margin-block-start: -2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-      padding-block-start: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
+      --su-split-hatch-top: var(--su-rail-h);
+      margin-block-start: calc(-1 * var(--su-rail-h));
+      padding-block-start: var(--su-over-name);
     }
 
     /* Play's pane has no rail over it; nor has a sheet under a banner. */
@@ -352,16 +357,18 @@
 }
 
 /* ── A section of what it has, each a card with its rules (`RuleCards`) ── */
-/* Its cards wear the colour, so its head is plain words over them. */
+/* A section's head as everywhere: its name over a line of the sheet's colour. */
 .su-rule-cards > .su-rule-head.su-slab-section__head {
   --su-head-on: var(--color-ink);
   --su-strip: transparent;
   align-items: baseline;
   background: none;
+  border-block-end: var(--bw-pill) solid var(--su-kind, var(--color-ink));
   clip-path: none;
   flex-wrap: wrap;
+  margin-block-end: var(--space-14);
   overflow: visible;
-  padding-inline: 0;
+  padding: 0 0 var(--space-6);
   row-gap: var(--space-4);
 }
 
@@ -430,8 +437,8 @@
   /* Under `wrap-reverse` the cross axis runs up: `flex-start` is the foot. */
   align-self: flex-start;
   color: var(--color-ink);
-  font-size: var(--text-title);
-  font-weight: var(--font-weight-extrabold);
+  font-size: var(--text-readout);
+  font-weight: var(--font-weight-bold);
   line-height: 1.1;
   margin: 0;
   min-width: 0;
@@ -446,7 +453,7 @@
 }
 
 .su-rule-card__meta {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
 }
 
 /* The rules' own line says it on a card. */
@@ -473,7 +480,7 @@
   align-self: stretch;
   display: inline-flex;
   font-family: var(--font-cond);
-  font-size: var(--text-title);
+  font-size: var(--text-readout);
   font-weight: var(--font-weight-extrabold);
   line-height: 1;
 }
@@ -492,7 +499,7 @@
   color: var(--color-ink-75);
   display: flex;
   flex-wrap: wrap;
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   gap: var(--space-6) var(--space-14);
 }
 
@@ -531,13 +538,13 @@
 }
 
 .su-sheet-skeleton__split .su-chapter-band[data-band-grain] {
-  background-color: var(--su-strip);
+  background-color: var(--tone-wall);
   background-image: var(--su-strip-grain);
   background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
 }
 
 .su-sheet-skeleton__side {
-  background-color: var(--su-kind, var(--color-stamp));
+  background-color: var(--tone-wall);
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
@@ -593,11 +600,11 @@
 }
 
 .su-sheet-inset__band {
-  background-color: var(--tone-band);
+  background-color: var(--tone-wall);
   background-image: var(--su-grain-ink);
   background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
   border-radius: var(--radius-card);
-  color: var(--on-tone-band);
+  color: var(--on-tone-wall);
   padding: var(--space-12) var(--space-16) var(--space-16);
 }
 

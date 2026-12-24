@@ -163,7 +163,7 @@ function scan({
     }
   }
   // `--text-title`, in the page's own px.
-  const titleSize = 1.375 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+  const titleSize = 1.5 * Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
   // A section head (`Slab`): its name stamp and every control in its row,
   // its count and actions, are one line.
   for (const row of document.querySelectorAll('[data-slab]')) {

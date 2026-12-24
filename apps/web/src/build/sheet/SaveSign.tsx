@@ -17,7 +17,7 @@ const SLOW_SAVE_MS = 700
 /** How long "Saved" stays after a slow save lands. */
 const SAVED_SIGN_MS = 2000
 
-const CAPS = capsLabel({ size: 'badge' })
+const CAPS = capsLabel({ size: 'note' })
 
 export function SaveSign() {
   const state = useLatestWrite()

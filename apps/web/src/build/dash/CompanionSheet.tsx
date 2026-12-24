@@ -28,11 +28,11 @@ import { getAssetUrl, STAT_LABELS, toEntityModel } from 'salvageunion-reference'
 import { installedSlots, resolveGauge, resolvePool } from 'salvageunion-reference/rules'
 import { Prose, STRIP_ART, Strip, StripFigure, StripNote } from '../../components/app'
 import type { LedgerColumn, LedgerRow, PhoneVital } from '../../components/index'
-import { capsLabel, Ledger, Mention, TechLevel } from '../../components/index'
+import { CHAPTER_BAND_COLOR, capsLabel, Ledger, Mention, TechLevel } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { space } from '../../design/tokens'
-import { bandFillFor } from '../../lib/chapters'
+import { chapterForSchema } from '../../lib/chapters'
 import { cn } from '../../lib/cn'
 import { replacePartner } from '../../lib/partnerLookup'
 import { inPartnerTurn } from '../../lib/partnerTurn'
@@ -276,7 +276,7 @@ export function CompanionSheet({
     <LiveSheet
       variant="companion"
       pages={COMPANION_PAGES}
-      paint={bandFillFor(partner.hostSchema, block) ?? 'var(--color-tl-1)'}
+      paint={CHAPTER_BAND_COLOR[chapterForSchema(partner.hostSchema).tone]}
       name={name}
       // On a tab of its pilot's sheet: whose it is, and the way to its own page where it has one.
       host={{ name: hostName, href: inset ? undefined : hostHref }}

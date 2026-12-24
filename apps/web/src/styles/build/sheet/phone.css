@@ -11,7 +11,7 @@
   @media screen {
     .su-kit-sheet[halves] {
       --su-phone-name: 1.5rem; /* 24px: the name in one column */
-      --st-pages-ground: var(--tone-band);
+      --st-pages-ground: var(--tone-wall);
     }
 
     .su-kit-sheet[halves] > .su-sheet-head {
@@ -123,7 +123,7 @@
 
 .su-sheet-line {
   --su-ref-line: currentcolor;
-  color: var(--on-tone-band);
+  color: var(--on-tone-wall);
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: 1.3;
@@ -296,7 +296,7 @@
 }
 
 .su-marks .su-strip__label {
-  font-size: var(--text-caption);
+  font-size: var(--text-body);
   letter-spacing: var(--tracking-caps-snug);
   margin: 0;
 }

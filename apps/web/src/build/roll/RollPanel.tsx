@@ -14,6 +14,7 @@ import type { CoreRollResult } from 'salvageunion-reference/rules'
 import { Facts, FieldError, ListPick } from '../../components/app'
 import { Button, capsLabel, InlineRef, Stat, TraitProse } from '../../components/index'
 import { cn } from '../../lib/cn'
+import { rangeWords } from '../../lib/factWords'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { onAHitTable, ownRollTable } from '../../lib/rules/actionList'
 import { actionRow } from '../../lib/rules/actionRow'
@@ -94,7 +95,7 @@ function PickStep({
   const only = step.only
   const row = (action: PlayAction) => {
     const facts = factsOf(action, techLevel).map(fact =>
-      fact.key === 'range' ? buildRollCopy('rangeNamed', { range: fact.value }) : fact.value
+      fact.key === 'range' ? rangeWords(String(fact.value)) : fact.value
     )
     // An action that is not named as its item says whose it is.
     const whose = action.companion?.name ?? action.ownerName

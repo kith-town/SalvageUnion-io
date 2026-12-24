@@ -7,6 +7,7 @@ export const referenceEntityCopy = messages({
   artCredit: '{name}. Art © Leyline Press',
   artCreditArtists: 'See the artists',
   level: 'Level',
+  levelNamed: 'Level {level}',
   perTechLevel: 'Per Tech Level',
   actions: 'Actions',
   pattern: '{normalizePatternName} — {name} pattern',

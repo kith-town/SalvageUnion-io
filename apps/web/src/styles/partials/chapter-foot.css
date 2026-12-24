@@ -102,10 +102,10 @@
   }
 }
 
-@media (width >= 80rem) {
+/* The page's own margin (`--su-shell-edge`), so the foot starts under the page. */
+@media (width >= 64rem) {
   .su-chapter-foot :is(.su-chapter-foot__row, .su-chapter-foot__cite) {
-    margin-inline: auto;
-    max-width: var(--page-measure);
-    padding-inline: 0;
+    max-width: none;
+    padding-inline: var(--su-shell-edge);
   }
 }

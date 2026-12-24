@@ -15,11 +15,12 @@
 
 import type { Photo } from 'game-domain/schemas/photo'
 import { photoUrl } from 'game-domain/schemas/photo'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { PhotoRefused, shrinkPhoto, uploadPhoto } from '../../lib/photos/uploadPhoto'
 import { sharedCopy } from '../../messages/components-shared'
+import { heroArtCrop } from '../compositions/heroArtCrop'
 import { assetSrcSetFor, Button, EmptyState, tokens } from '../index'
 
 /** Default art from the artwork CDN, which serves `-440q80`/`-880q80`/`-1760q80` derivatives. */
@@ -76,11 +77,53 @@ const CONTROLS = {
 
 const CONTROL = { flex: '1 1 0%', minWidth: 0 } satisfies CSSProperties
 
+/** Line art's ground is the stylesheet's: the colour it prints on, a cream plate in the dark look. */
+const NO_GROUND = { backgroundColor: undefined } satisfies CSSProperties
+
 /** A photo the player can fix says why; see `PhotoRefused`. */
 const PHOTO_PLAYER_ERRORS = [PhotoRefused]
 
+/** A chassis's art is the book's black line art, printed on its canvas with a wide margin. */
+const LINE_ART = /\/chassis\//
+
+/** A frame's width over its height, out of its `aspect-ratio` ("4 / 3"). */
+function frameAspect(frame: CSSProperties | undefined): number {
+  const [across = 3, down = 4] = String(frame?.aspectRatio ?? FRAME.aspectRatio)
+    .split('/')
+    .map(Number)
+  return across / down
+}
+
+/**
+ * Line art cut to its ink (`heroArtCrop`), as large as its frame takes: drawn
+ * on the book's canvas a Mech was half its picture's width.
+ */
+function lineArtWindow(
+  url: string,
+  frame: CSSProperties | undefined
+): { window: CSSProperties; image: CSSProperties } | null {
+  const crop = heroArtCrop(url)
+  if (!crop) return null
+  const aspect = Number(crop.frame['--su-art-aspect'])
+  return {
+    window: {
+      aspectRatio: aspect,
+      overflow: 'hidden',
+      position: 'relative',
+      // A picture narrower than its frame is as tall as it, a wider one as wide.
+      ...(aspect < frameAspect(frame) ? { height: '100%' } : { width: '100%' })
+    },
+    image: { ...crop.image, maxWidth: 'none', objectFit: 'fill', position: 'absolute' }
+  }
+}
+
 /** The frame is at most this wide; `sizes` tells the browser so. */
 const SIZES = `${tokens.widthAtLeast('sm')} 16rem, 100vw`
+
+/** The cut line art's window, or the picture straight in its frame. */
+function Window({ cut, children }: { cut: CSSProperties | undefined; children: ReactNode }) {
+  return cut ? <div style={cut}>{children}</div> : children
+}
 
 export function EntityPhoto({ photo, fallback, name, onChange, frame }: EntityPhotoProps) {
   // A photo whose file is gone (deleted alongside its last holder while a copy
@@ -111,26 +154,30 @@ export function EntityPhoto({ photo, fallback, name, onChange, frame }: EntityPh
   const src = ownShown ? own : fallback?.url
   // The CDN serves derivatives; an uploaded file is already sheet-sized.
   const cdn = !ownShown || photo?.kind === 'asset'
+  const line = !ownShown && src !== undefined && LINE_ART.test(src)
+  const cut = line ? lineArtWindow(src, frame) : null
   if (src === undefined && onChange === undefined) return null
 
   return (
-    <figure style={FIGURE} className="su-entity-photo">
+    <figure style={FIGURE} className="su-entity-photo" data-line-art={line ? '' : undefined}>
       {src === undefined ? (
         <div style={{ ...EMPTY, ...frame }}>
           <EmptyState variant="inline" body={sharedCopy('noPictureYet')} bodyInk="inherit" />
         </div>
       ) : (
-        <div style={{ ...FRAME, ...frame }}>
-          <img
-            src={src}
-            srcSet={cdn ? assetSrcSetFor(src) : undefined}
-            sizes={cdn ? SIZES : undefined}
-            alt={ownShown ? name : fallback?.alt}
-            style={IMG}
-            onError={() => {
-              if (ownShown) setFailed(own)
-            }}
-          />
+        <div style={{ ...FRAME, ...frame, ...(line ? NO_GROUND : {}) }}>
+          <Window cut={cut?.window}>
+            <img
+              src={src}
+              srcSet={cdn ? assetSrcSetFor(src) : undefined}
+              sizes={cdn ? SIZES : undefined}
+              alt={ownShown ? name : fallback?.alt}
+              style={cut?.image ?? IMG}
+              onError={() => {
+                if (ownShown) setFailed(own)
+              }}
+            />
+          </Window>
         </div>
       )}
       {onChange && (

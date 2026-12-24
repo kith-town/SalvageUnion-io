@@ -5,7 +5,7 @@
  */
 
 .su-rail-acts {
-  --su-acts-fg: var(--su-bar-fg, var(--su-on-kind, var(--color-tone-ink)));
+  --su-acts-fg: var(--su-bar-fg, var(--su-on-wall, var(--color-tone-ink)));
   align-items: center;
   display: flex;
   flex-wrap: wrap;
@@ -104,7 +104,7 @@
    their own: the band's colour and speckle run through them, and their words
    are the band's foreground, so the same text passes AA on every kind. */
 .su-chapter-band .su-chapter-band__corner:has(> .su-rail-acts) {
-  --su-bar-fg: var(--su-on-kind, var(--color-tone-ink));
+  --su-bar-fg: var(--su-on-wall, var(--color-tone-ink));
   background-color: transparent;
   padding-block: 0;
 }

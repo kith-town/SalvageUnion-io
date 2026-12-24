@@ -15,6 +15,7 @@ import { Speckle } from './Speckle'
 import { BAND_KEY_ATTRIBUTE, kindMatchCss } from './unionBarMatch'
 import { useChipFill } from './useChipFill'
 import { USER_MADE_HATCH } from './userMadeHatch'
+import { onWall } from './wallPaint'
 
 /**
  * ChapterBand — the page title as the Workshop Manual sets it (ruleset, "The
@@ -73,7 +74,7 @@ import { USER_MADE_HATCH } from './userMadeHatch'
  * `tone` is the book's colour map (ruleset, "The source"): `rules` is the
  * rules-blue band of Contents, Core Rules, Salvaging, Guides and Keywords;
  * `pilot`, `mech`, `crawler` and `adversary` (Denizens' brown) are the four
- * chapters; `denizen` is the navy of Play's Scene and an encounter. `ink` is the
+ * chapters; `denizen` is the navy of the brand card's foot. `ink` is the
  * dark band of a page that is the player's own (Build's Shelves): it
  * wears paper flecks instead of ink speckle (ruleset §3.5). `build` and `play`
  * are the app's two areas' own bands: the Builder's pilot orange and the
@@ -331,9 +332,7 @@ export function ChapterBand({
     // Over a painting there is no paint to draw round a hole.
     ...(bleed && !art ? {} : scale === 'og' ? OG_CUT : PAGE_CUT),
     ...(dashes && !trail ? dashes : {}),
-    ...(onBand
-      ? { color: color[foregroundOn(kindPaint(fill ?? CHAPTER_BAND_COLOR[tone]), 'ink')] }
-      : {})
+    ...(onBand ? { color: onWall(kindPaint(fill ?? CHAPTER_BAND_COLOR[tone])) } : {})
   }
   // The book's crawler pink carries neither ink nor paper at 4.5:1: a band on
   // it wears the deeper crawler band, so rail, band and tables are one paint.
@@ -425,9 +424,7 @@ export function ChapterBand({
         ...(measure ? ({ '--su-band-measure': measure } as CSSProperties) : {})
       }}
     >
-      {bleed && (
-        <style>{kindMatchCss(key, kindPaint(band), foregroundOn(kindPaint(band), 'ink'))}</style>
-      )}
+      {bleed && <style>{kindMatchCss(key, band, foregroundOn(band, 'ink'), onWall(band))}</style>}
       {!bleed && <Speckle grain={speckle} />}
       {art && (
         <img
@@ -465,7 +462,7 @@ export function ChapterBand({
               className="su-chapter-band__lead"
               style={{
                 ...LEAD,
-                color: foregroundOn(band, 'ink') === 'ink' ? color.ink : color.paper
+                color: onBand ? onWall(band) : color[foregroundOn(band, 'ink')]
               }}
             >
               {lead}
