@@ -297,7 +297,6 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
             play={
               <LaunchPlay
                 gameId={gameId}
-                gameName={shown.name}
                 onlyWithPilots={shown.mediator === true}
                 live={session?.live === true}
                 // A player's door is Play; the Mediator's is Mediate.

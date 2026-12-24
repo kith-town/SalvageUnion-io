@@ -18,14 +18,14 @@ import { routeInApp } from '../../lib/appBase'
 import { storedSessionAccount } from '../../lib/auth/storedSession'
 import type { SchemaList } from '../../lib/useGameData'
 import type { SyncStatus } from '../../replica/sync'
-import { FRONT_DOOR_SCHEMAS } from '../roster/frontDoor.model'
 
 /**
- * Each route with a signed-out view, and the schemas that view reads: the
- * front door its proven few (`frontDoor.model.ts`), the sign-in panel none.
+ * Each route with a signed-out view, and the schemas that view reads. The front door
+ * itself reads none (`frontDoorData.test.ts`), but the line for a draft kept in
+ * this browser names its class, chassis or crawler type.
  */
 export const SIGNED_OUT_VIEWS = {
-  '/': FRONT_DOOR_SCHEMAS,
+  '/': ['chassis', 'classes', 'crawlers'],
   '/npcs/new': []
 } as const satisfies Record<string, readonly string[]>
 

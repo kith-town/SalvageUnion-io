@@ -11,14 +11,13 @@
  * behind is cleared, so the dialog asks first, naming each.
  *
  * With nothing to bring it says which nothing (none built yet, or all of it in
- * a Game already) and offers the ways to have one: build it here, or copy one
- * of the Starter Set's Pilots into this Game, in place (`StarterHere`, r5 B18).
+ * a Game already) and offers to build one here.
  */
 
 import type { Container } from 'game-domain/container'
 import { moveTo } from 'game-domain/container'
 import { pilotLabel } from 'game-domain/pilotLabel'
-import { lazy, Suspense, useState } from 'react'
+import { useState } from 'react'
 import { PickDialog } from '../../components/app'
 import { Button, toast } from '../../components/index'
 import type { Confirm } from '../../components/shared/useConfirm'
@@ -36,9 +35,6 @@ import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import type { BringChoice } from './addFromTrainingBay.model'
 import { bringChoices, bringPlan } from './addFromTrainingBay.model'
-
-// Only an empty dialog needs the Starter Set's templates.
-const StarterHere = lazy(() => import('./StarterHere').then(m => ({ default: m.StarterHere })))
 
 export function AddFromTrainingBay({
   gameId,
@@ -189,7 +185,7 @@ export function AddFromTrainingBay({
             ? playGamesCopy('nothingBuiltYet')
             : playGamesCopy('nothingInYourTrainingBay')
         }
-        // Nothing to bring: the ways to have one, here or from the Starter Set.
+        // Nothing to bring: the ways to have one.
         doors={
           all.length > 0 ? undefined : (
             <>
@@ -199,22 +195,6 @@ export function AddFromTrainingBay({
               <Button href={newInGameHref('/mechs/new', gameId)} variant="default" size="compact">
                 {playGamesCopy('newMech')}
               </Button>
-              <Suspense
-                fallback={
-                  <Button href="/starter" variant="default" size="compact">
-                    {playGamesCopy('starterSet')}
-                  </Button>
-                }
-              >
-                <StarterHere
-                  gameId={gameId}
-                  gameName={gameName}
-                  onCopied={() => {
-                    setOpen(false)
-                    return false
-                  }}
-                />
-              </Suspense>
             </>
           )
         }
@@ -223,7 +203,6 @@ export function AddFromTrainingBay({
         onSelect={id =>
           setSelected(now => (now.includes(id) ? now.filter(x => x !== id) : [...now, id]))
         }
-        // Said of the units that move, so never under the Starter Set's copies (r6 C10).
         note={all.length > 0 ? playGamesCopy('bringNote') : undefined}
         confirmLabel={playGamesCopy('moveIn')}
         confirm={picked.length === 0 ? undefined : () => bring(picked)}

@@ -98,7 +98,7 @@ const PAGES: Readonly<Record<string, readonly string[] | string>> = {
   'routes/sign-in.tsx': 'a wait between two sites',
   'routes/sign-out.tsx': 'a wait between two sites',
   'routes/starter/$kind/$id.tsx': SHEETS,
-  'routes/starter/index.tsx': ['build/starterSet/StarterSetRoster.tsx'],
+  'routes/starter/index.tsx': ['build/wizard/WizShell.tsx'],
   'reference/pages/404.page.tsx': ['components/NotFound.tsx'],
   'reference/pages/[schemaId]/[itemId].page.tsx': ['reference/EntityPageFrame.tsx'],
   'reference/pages/[schemaId]/[itemId]/pattern/[patternId].page.tsx': [

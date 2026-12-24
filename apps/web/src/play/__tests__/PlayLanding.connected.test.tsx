@@ -149,18 +149,13 @@ describe('the Play landing', () => {
     )
   })
 
-  test('signed out, it is Play’s front door: the pitch with its sign-in, the Starter Set crew as one Ledger, and nothing asked of the server', async () => {
+  test('signed out, it is Play’s front door: the pitch with its sign-in, no premade crew, and nothing asked of the server', async () => {
     answerReads({})
     await renderAs('signedOut')
     expect(screen.getByText('Run your crew at the table, on every screen at once.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
-    // What happens at the table, then the crew: one framed list, a line a build.
     expect(screen.getByRole('heading', { name: 'At the table' })).toBeTruthy()
-    const crew = within(screen.getByRole('table', { name: 'Pilots & their Mechs' }))
-    // A line a Pilot, their Mech on it.
-    expect(crew.getAllByRole('row').length).toBeGreaterThan(6)
-    const sheets = crew.getAllByRole('link').map(link => link.getAttribute('href') ?? '')
-    expect(sheets.filter(href => href.startsWith('/starter/pilot/')).length).toBe(6)
+    expect(screen.queryByText('Bonesaw')).toBeNull()
     expect(queryCalls()).toHaveLength(0)
   })
 
@@ -414,14 +409,10 @@ describe('the Play landing', () => {
       const pilots = section('Your Pilots')
       expect(
         pilots.getByText(
-          'No Pilots yet. Play works solo: build a Pilot, or copy a ready-made one, and play it from here with no Campaign.',
+          'No Pilots yet. Play works solo: build a Pilot and play it from here with no Campaign.',
           { exact: false }
         )
       ).toBeTruthy()
-      // An app path, as New Pilot's: the router puts the base on it.
-      expect(pilots.getByRole('link', { name: 'Open the Starter Set' }).getAttribute('href')).toBe(
-        '/starter'
-      )
       expect(pilots.getByRole('link', { name: '+ New Pilot' }).getAttribute('href')).toBe(
         '/pilots/new'
       )
@@ -441,7 +432,7 @@ describe('the Play landing', () => {
   })
 
   test('the head offers + New Campaign and Join; Join opens the invite screen from a link or its token', async () => {
-    answerReads({ 'games.listMine': [], 'templates.list': [], ...QUIET })
+    answerReads({ 'games.listMine': [], ...QUIET })
     const assigned: string[] = []
     const assign = spyOn(window.location, 'assign').mockImplementation((to: string | URL) => {
       assigned.push(String(to))
@@ -637,8 +628,7 @@ describe('the Play landing', () => {
     answerReads({
       'games.memberships': [],
       'games.listMine': [],
-      'channelBindings.mine': { games: [] },
-      'templates.list': []
+      'channelBindings.mine': { games: [] }
     })
     const { to } = await renderAs('live')
     await act(async () => {

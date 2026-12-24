@@ -35,7 +35,7 @@ const PAGES = [
   ['/', null],
   ['/build', 'build-false-split'],
   ['/build/', 'build-false-split'],
-  ['/build/starter', 'build-true-split'],
+  ['/build/starter', 'pilot-false-split'],
   ['/build/pilots/a1', 'pilot-true-split'],
   ['/build/pilots/new', 'pilot-false-split'],
   ['/build/pilots/a1/companions/b2', null],

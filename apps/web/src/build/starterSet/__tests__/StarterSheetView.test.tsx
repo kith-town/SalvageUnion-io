@@ -62,9 +62,9 @@ describe('a Starter Set sheet', () => {
 
   test('anything not in the Starter Set says so', () => {
     render(<StarterSheetView kind="pilot" id="starter-pilot-nobody" />)
-    expect(screen.getByRole('heading', { name: /isn.t in the Starter Set/ })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /isn.t in the Starter Kit/ })).toBeTruthy()
 
     render(<StarterSheetView kind="softLink" id="starter-pilot-bonesaw" />)
-    expect(screen.getAllByRole('heading', { name: /isn.t in the Starter Set/ })).toHaveLength(2)
+    expect(screen.getAllByRole('heading', { name: /isn.t in the Starter Kit/ })).toHaveLength(2)
   })
 })

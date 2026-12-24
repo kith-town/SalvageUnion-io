@@ -68,13 +68,9 @@ async function assignToMe(page: Page, name: string): Promise<void> {
  * mediates, with no stamp beside it.
  */
 export async function setUpTable(page: Page): Promise<{ gameId: string; gameName: string }> {
-  await openApp(page, '/campaigns/')
+  await openApp(page, '/starter?crew=starter-set&who=crew&step=3')
   await page.getByRole('button', { name: '+ New Campaign' }).click()
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Start this Campaign' })
-    .first()
-    .click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Create', exact: true }).click()
   await page.waitForURL(/\/campaigns\/[^/]+$/, { timeout: 20_000 })
   // The creator is the Mediator, the Game's GM.
   await expect(page.getByRole('link', { name: 'Mediate' })).toBeVisible({ timeout: 20_000 })

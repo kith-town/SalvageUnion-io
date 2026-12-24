@@ -129,9 +129,9 @@ describe('a Starter Set build’s pre-rendered shell', () => {
 })
 
 describe('the Starter Set’s pre-rendered shell, and the front door', () => {
-  it('gives the Starter Set its own title and canonical', () => {
+  it('gives the Starter Kit its own title and canonical', () => {
     const html = shellFor('/starter')
-    expect(title(html)).toBe('Starter Set · Training Bay · SalvageUnion.io')
+    expect(title(html)).toBe('Starter Kit · Training Bay · SalvageUnion.io')
     expect(meta(html, 'description')).toContain('Reclamation of the Wastes')
     expect(canonical(html)).toEqual([`${PROD}${BASE}/starter`])
   })

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 
 /**
- * The front door renders the same with only `FRONT_DOOR_SCHEMAS` loaded as
+ * The front door renders the same with no reference data loaded as
  * with the whole dataset, and reads nothing it does not hold for (a reader
  * that falls back on a missing schema degrades silently, `readReference`).
  *
@@ -10,13 +10,12 @@ import { describe, expect, test } from 'bun:test'
  * the subset could not be told from everything. A bare `bun -e` child has no
  * preload, the way the app's first paint has only what it asked for.
  */
-function renderFrontDoor(schemas: 'subset' | 'all'): { markup: string; stderr: string } {
+function renderFrontDoor(data: 'none' | 'all'): { markup: string; stderr: string } {
   const script = `
     const { renderToStaticMarkup } = await import('react-dom/server')
     const { createElement } = await import('react')
     const { SalvageUnionReference } = await import('salvageunion-reference')
-    const { FRONT_DOOR_SCHEMAS } = await import('${import.meta.dir}/../frontDoor.model.ts')
-    await SalvageUnionReference.preload(${schemas === 'all' ? "'all'" : 'FRONT_DOOR_SCHEMAS'})
+    await SalvageUnionReference.preload(${data === 'all' ? "'all'" : '[]'})
     const { BuildFrontDoor } = await import('${import.meta.dir}/../FrontDoor.tsx')
     process.stdout.write(renderToStaticMarkup(createElement(BuildFrontDoor)))
   `
@@ -29,13 +28,11 @@ function renderFrontDoor(schemas: 'subset' | 'all'): { markup: string; stderr: s
   return { markup: proc.stdout.toString(), stderr: proc.stderr.toString() }
 }
 
-describe('FRONT_DOOR_SCHEMAS', () => {
-  test('are all the front door reads', () => {
-    const subset = renderFrontDoor('subset')
-    const all = renderFrontDoor('all')
-    expect(subset.stderr).toBe('')
-    // The full render reads the reference: each Pilot's class names its line.
-    expect(all.markup).toMatch(/su-open__meta[^>]*>Engineer</)
-    expect(subset.markup).toBe(all.markup)
+describe('Build’s front door', () => {
+  test('reads none of the reference data where no draft is kept', () => {
+    const none = renderFrontDoor('none')
+    expect(none.stderr).toBe('')
+    expect(none.markup).toContain('Start here')
+    expect(none.markup).toBe(renderFrontDoor('all').markup)
   })
 })

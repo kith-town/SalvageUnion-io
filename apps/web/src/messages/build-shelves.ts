@@ -22,9 +22,6 @@ export const buildShelvesCopy = messages({
   mechNotAssigned: '{mech} could not be assigned. Try again.',
   noUnassignedMechs: 'Every Mech of yours has its Pilot.',
   youMediate: 'You mediate',
-  starterCrews: 'Starter crews',
-  starterCrewsLead:
-    'New to the game? Try the Quickstart crew of the {book} first; the Starter Set crew plays {adventure}. Both by {publisher}: open any sheet to read it, then make a copy to play it.',
   game: 'Campaign',
   pilot: 'Pilot',
   pattern: 'Pattern',
@@ -97,7 +94,7 @@ export const buildShelvesCopy = messages({
   noNpcsYet: 'No NPCs yet. Design one and it is kept here.',
   pilots: 'Pilots',
   yourTrainingBay: 'Your Training Bay',
-  starterSet: 'Starter Set',
+  useTheStarterKit: 'Use the Starter Kit',
   pickUp: 'Pick up where you left off',
   makeSomethingNew: 'Make something new',
   inCampaign: 'In',

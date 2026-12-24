@@ -37,25 +37,6 @@
   gap: var(--space-16);
 }
 
-.su-starter-shelf > .su-slab-section__body {
-  background-color: transparent;
-  padding-inline: 0;
-}
-
-/* In the side column it keeps the columns a phone keeps (the name, HP, AP
-   and Mech; a crawler's Type and SP), so it fits there at every width; a
-   window that stacks the columns gives it the page's width and all of them. */
-.su-starter-shelf > .su-slab-section__body {
-  container-type: inline-size;
-}
-
-@container not (width >= 40rem) {
-  .su-starter-shelf .su-open thead th[data-col]:not([data-phone]),
-  .su-starter-shelf .su-open__row > td:not([data-phone]) {
-    display: none;
-  }
-}
-
 /* ── The Training Bay's pilots, a card each (`PilotCards`) ── */
 .su-pilot-cards {
   display: flex;

@@ -188,9 +188,8 @@
   --color-paper-30: rgb(251 250 247 / 0.3);
   --color-paper-15: rgb(251 250 247 / 0.15);
   --color-rust: rgb(168, 82, 34); /* #a85222 — THE single action color */
-  /* The one sanctioned cream. The rendering matrix (ruleset §2) specifies the
-     RollTable as "banded d20, peach/cream", so cream survives for exactly that
-     banding — and nowhere else. */
+  /* The book's cream (ruleset §2, "banded d20, peach/cream"): a roll table's
+     banding here, and the page's own ground (`--color-wk-bg`). */
   --color-band-cream: rgb(243, 237, 226); /* #f3ede2 */
   --color-rust-hi: rgb(138, 64, 25); /* #8a4019 primary hover */
   /* Rust and the state red where they are TEXT or a line on the page's ground,
@@ -205,7 +204,7 @@
      panel. The page ground is the book's own paper (ruleset §4.1):
      the cover blue stopped being every page's ground and went back to being a
      chapter band (`--color-wk-line`). */
-  --color-wk-bg: rgb(239, 236, 230); /* #efece6 */
+  --color-wk-bg: rgb(243, 237, 226); /* #f3ede2 */
   --color-wk-bg-2: rgb(215, 230, 238); /* #d7e6ee */
   /* The muted secondary-text tone. It must pass WCAG 2.1 AA (4.5:1) on every
      ground it lands on — paper, `--color-wk-bg` (both apps' page ground) and
@@ -228,7 +227,7 @@
   --color-wk-faint: rgb(167, 180, 189); /* #a7b4bd */
   /* The desk: the margin beside the page column from `lg`, warm ink over the
      workshop ground, the same material in shadow (grounds by role). */
-  --color-desk: rgb(207, 203, 197); /* #cfcbc5, the page ground a sixth toward ink */
+  --color-desk: rgb(209, 203, 193); /* #d1cbc1, the page ground a sixth toward ink */
   --color-wk-line: rgb(143, 195, 216); /* #8fc3d8 — advisory/info rule */
   --color-wk-accent: rgb(125, 206, 235); /* #7dceeb — game-state accent */
 
@@ -342,7 +341,7 @@
     --color-rust-ink: rgb(226, 134, 82);
     --color-bad-ink: rgb(232, 128, 104);
     --color-band-cream: rgb(52, 44, 35);
-    --color-wk-bg: rgb(24, 20, 16);
+    --color-wk-bg: rgb(48, 40, 29);
     --color-wk-bg-2: rgb(30, 46, 55);
     --color-wk-muted: rgb(190, 180, 166);
     --color-band-muted: rgb(238 232 222 / 0.78);
@@ -637,8 +636,8 @@
   }
 }
 
-/* A box on a page's colored side half is cream in the light look, so it stands
-   apart from the white page beside it (`split-frame.css`). */
+/* A box on a page's colored side half wears the page's cream, not the card
+   paper, so the half and the page beside it are one ground (`split-frame.css`). */
 @media (width >= 64rem) {
   .su-halves__side,
   .su-halves--spans

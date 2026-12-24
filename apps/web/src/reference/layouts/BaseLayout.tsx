@@ -65,7 +65,7 @@ const VIEW_TRANSITION_OPT_IN =
  * box. An inline `display` here would beat it.
  */
 const PAGE = {
-  backgroundColor: themed.surface,
+  backgroundColor: themed.wkBg,
   position: 'relative'
 } satisfies CSSProperties
 

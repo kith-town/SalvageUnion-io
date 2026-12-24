@@ -190,16 +190,14 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
         </div>
       }
       sideLabel={playCopy('yourPilots')}
+      foot={<Tagline />}
       // What the header's Play can always play: your pilots, solo or in a Game.
       side={
-        <>
-          <Together>
-            {/* A pilot's line names its Campaign, so it waits for the list too. */}
-            {connected && <CampaignsAwaited />}
-            <YourPilots games={games} besideCampaigns={open === 'play-games'} />
-          </Together>
-          <Tagline />
-        </>
+        <Together>
+          {/* A pilot's line names its Campaign, so it waits for the list too. */}
+          {connected && <CampaignsAwaited />}
+          <YourPilots games={games} besideCampaigns={open === 'play-games'} />
+        </Together>
       }
       tabs={
         <PartTabs

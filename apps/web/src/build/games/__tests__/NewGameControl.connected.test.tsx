@@ -6,7 +6,7 @@ import { RoomDeclined } from '../../../replica/roomSocket'
  * "+ New Game" — starting a Game, from the Play hub.
  *
  * What these pin: there is no game UI for somebody who is not signed in; a game
- * started by name or from a template opens on its page in Play
+ * started by name, or from the Starter Kit's crew, opens on its page in Play
  * (`/campaigns/$gameId`) and the dialog gets out of the way; a refusal is shown in the words the server chose; and there
  * is no code to type — a Game is joined from an invite link.
  *
@@ -52,15 +52,8 @@ const { SyncProvider } = await import('../../../replica/SyncProvider')
 const { resetSync } = await import('../../../replica/sync')
 const { SyncContext } = await import('../../../replica/syncContext')
 
-const TEMPLATES = [
-  {
-    id: 'starter-set',
-    name: "Reclamation of the Wastes — Union Crawler #430 'Tenacity'",
-    shortName: 'Reclamation of the Wastes',
-    crawler: "Union Crawler #430 'Tenacity'",
-    description: 'Six pre-gens.'
-  }
-]
+/** The Starter Kit's crew (`StarterKit`), as it hands it over. */
+const CREW = { id: 'starter-set', name: 'Reclamation of the Wastes' } as const
 
 /** No router is mounted, so `useGo` falls back to `location.assign`, observed here. */
 let assigned: string[] = []
@@ -79,7 +72,7 @@ beforeEach(() => {
     'games.create': 'g-new',
     'templates.createGame': 'g-template'
   }
-  setQueryAnswers({ 'templates.list': TEMPLATES })
+  setQueryAnswers({})
 })
 
 afterEach(() => {
@@ -93,11 +86,11 @@ afterAll(() => {
   serverMocks.restore()
 })
 
-async function renderOpen(): Promise<void> {
+async function renderOpen(template?: typeof CREW): Promise<void> {
   await act(async () => {
     render(
       <SyncProvider>
-        <NewGameControl />
+        <NewGameControl {...(template && { template })} />
       </SyncProvider>
     )
   })
@@ -139,11 +132,10 @@ describe('who gets it', () => {
     expect(container?.textContent).toBe('')
   })
 
-  test('"+ New Campaign" opens the two ways to start one, and no code to type', async () => {
+  test('"+ New Campaign" opens the one form, with no premade crew in it and no code to type', async () => {
     await renderOpen()
     expect(screen.getByRole('heading', { name: 'Start a Campaign' })).toBeTruthy()
-    expect(screen.getByRole('heading', { name: 'From a template' })).toBeTruthy()
-    expect(screen.getByText('Reclamation of the Wastes')).toBeTruthy()
+    expect(screen.queryByText(/Reclamation of the Wastes/)).toBeNull()
     expect(screen.queryByLabelText('Invite code')).toBeNull()
     // Joining is an invite link's job, and the dialog says where to look.
     expect(screen.queryByRole('button', { name: 'Join game' })).toBeNull()
@@ -219,45 +211,22 @@ describe('starting a game', () => {
     expect(assigned).toEqual(['/campaigns/g-new'])
   })
 
-  test('from a template, the new game is shown too', async () => {
-    await renderOpen()
-    await press('Start this Campaign')
-
+  test('from the Starter Kit, the crew comes too, under its campaign’s name or one typed', async () => {
+    await renderOpen(CREW)
+    const field = screen.getByLabelText('New Campaign name') as HTMLInputElement
+    expect(field.value).toBe('Reclamation of the Wastes')
+    fireEvent.change(field, { target: { value: 'Rust Coast' } })
+    await press('Create')
     expect(mutations).toEqual([
-      {
-        name: 'templates.createGame',
-        args: { templateId: 'starter-set', name: 'Reclamation of the Wastes' }
-      }
+      { name: 'templates.createGame', args: { templateId: 'starter-set', name: 'Rust Coast' } }
     ])
     expect(assigned).toEqual(['/campaigns/g-template'])
-  })
-
-  // r6 C9 (MD6-13), r8 C1 (LG8-16): one Game name field names either way to start.
-  test('a template takes the one Campaign name, else the campaign’s short name', async () => {
-    await renderOpen()
-    expect(screen.queryByLabelText(/^Name of the Campaign from /)).toBeNull()
-    expect(screen.getAllByRole('textbox', { name: /Campaign name/ })).toHaveLength(1)
-    expect(
-      screen.getByText('Named Reclamation of the Wastes unless you name it above.')
-    ).toBeTruthy()
-    expect(screen.getByText("Your crawler: Union Crawler #430 'Tenacity'")).toBeTruthy()
-    fireEvent.change(screen.getByLabelText('New Campaign name'), {
-      target: { value: 'Rust Coast' }
-    })
-    expect(screen.queryByText(/unless you name it above/)).toBeNull()
-    await press('Start this Campaign')
-    expect(mutations).toEqual([
-      {
-        name: 'templates.createGame',
-        args: { templateId: 'starter-set', name: 'Rust Coast' }
-      }
-    ])
   })
 
   test('a refusal is shown in the server’s own words, and goes nowhere', async () => {
     await renderOpen()
     mutationError = new RoomDeclined('You have too many games')
-    await press('Start this Campaign')
+    await press('Create')
 
     expect(screen.getByRole('alert').textContent).toBe('You have too many games')
     expect(assigned).toEqual([])
@@ -358,7 +327,7 @@ describe('Kith.town first (kith.md §12)', () => {
 
   test('a campaign they run there is picked, and names the new one', async () => {
     kithSays = () => ({ ...LINKED, tables: [{ campaignId: 'salt', name: 'The Salt Road' }] })
-    await renderOpen()
+    await renderOpen(CREW)
     expect(linkDialog()).toMatchObject({ open: true, linked: true })
     await say('st-link', { campaignId: 'salt' })
     // Linked already: nothing more to keep.
@@ -366,7 +335,7 @@ describe('Kith.town first (kith.md §12)', () => {
     const name = screen.getByLabelText('New Campaign name') as HTMLInputElement
     expect(name.value).toBe('The Salt Road')
     expect(name.readOnly).toBe(true)
-    await press('Start this Campaign')
+    await press('Create')
     expect(mutations).toEqual([
       {
         name: 'templates.createGame',

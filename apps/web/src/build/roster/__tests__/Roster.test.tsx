@@ -166,8 +166,7 @@ afterEach(async () => {
 describe('Roster — signed out, it is the front door', () => {
   // Outside any provider the connection is Solo: a signed-out visitor. Every
   // build lives in an account (ADR-034 as amended), so there is nothing of
-  // theirs to list, create or import — but the Starter Set is reference, and
-  // reading it needs no account.
+  // theirs to list, create or import.
   test('the chapter band, and no intro, create, import or game UI', async () => {
     await act(async () => {
       render(<Roster />)
@@ -208,25 +207,14 @@ describe('Roster — signed out, it is the front door', () => {
     ])
   })
 
-  test('the Starter Set crew is one Ledger, a line a build that opens its sheet, credited once', async () => {
+  test('no premade crew is listed: one button opens the Starter Kit', async () => {
     await act(async () => {
       render(<Roster />)
     })
-
-    const starter = screen.getByRole('region', { name: 'Starter Set' })
-    const crew = within(starter).getByRole('table', { name: 'Pilots & their Mechs' })
-    expect(within(crew).getByRole('link', { name: 'Bonesaw' }).getAttribute('href')).toBe(
-      '/starter/pilot/starter-pilot-bonesaw'
+    expect(screen.getByRole('link', { name: 'Use the Starter Kit' }).getAttribute('href')).toBe(
+      '/starter'
     )
-    // Each Pilot's line names their Mech, which opens its own sheet; the
-    // Crawler is its own Ledger under them.
-    const bonesaw = within(crew).getByRole('link', { name: 'Bonesaw' }).closest('tr')
-    const mech = bonesaw?.querySelector<HTMLAnchorElement>('td a')
-    expect(mech?.getAttribute('href')).toMatch(/^\/starter\/mech\//)
-    expect(within(starter).getByRole('table', { name: 'Union Crawler' })).toBeTruthy()
-    // Whose crew it is, said once over the list (the Ledger's foot cites the book).
-    expect(within(starter).getAllByText(/Leyline Press/, { selector: 'p' })).toHaveLength(1)
-    expect(within(starter).getByText(/sign in to copy one/)).toBeTruthy()
+    expect(screen.queryByText('Bonesaw')).toBeNull()
   })
 })
 
@@ -259,11 +247,11 @@ describe('Training Bay — the band', () => {
 })
 
 describe('Training Bay — one shelf per kind', () => {
-  test('Pilots, Mechs, Crawlers, Patterns and the Starter Set are its tabs, one open at a time', async () => {
+  test('Pilots, Mechs, Crawlers and Patterns are its tabs, one open at a time', async () => {
     await renderShelves()
     const tabs = within(screen.getByRole('navigation', { name: 'Your Training Bay' }))
     expect(tabs.getAllByRole('link').map(tab => tab.getAttribute('href'))).toEqual(
-      ['pilots', 'mechs', 'crawlers', 'patterns', 'starter'].map(part => `/#shelf-${part}`)
+      ['pilots', 'mechs', 'crawlers', 'patterns'].map(part => `/#shelf-${part}`)
     )
     for (const [part, name] of [
       ['mechs', 'Mechs'],
@@ -289,6 +277,7 @@ describe('Training Bay — one shelf per kind', () => {
     expect(hrefOf('+ New Pilot')).toBe('/pilots/new')
     expect(hrefOf('+ New Mech')).toBe('/mechs/new')
     expect(hrefOf('+ New Crawler')).toBe('/crawlers/new')
+    expect(hrefOf('Use the Starter Kit')).toBe('/starter')
     await openTab('patterns')
     expect(screen.getByRole('button', { name: '+ From a Mech' })).toBeTruthy()
   })
@@ -346,22 +335,6 @@ describe('Training Bay — one shelf per kind', () => {
         .slice(0, 3)
     ).toEqual(['Doc', 'Only me', '6/6'])
     expect(within(npcs).getByRole('button', { name: 'More for Doc Marrow' })).toBeTruthy()
-  })
-
-  test('the Starter Set’s tab holds the front door’s Ledgers (r6 E12)', async () => {
-    await renderShelves()
-    expect(screen.queryByRole('region', { name: 'Quickstart crew' })).toBeNull()
-    await openTab('starter')
-    const shelf = screen.getByRole('region', { name: 'Starter crews' })
-    // One line says which to try first.
-    expect(within(shelf).getByText(/Try the Quickstart crew/)).toBeTruthy()
-    expect(within(shelf).getByRole('region', { name: 'Quickstart crew' })).toBeTruthy()
-    const starter = within(shelf).getByRole('region', { name: 'Starter Set' })
-    const crew = within(starter).getByRole('table', { name: 'Pilots & their Mechs' })
-    expect(within(crew).getByRole('link', { name: 'Bonesaw' }).getAttribute('href')).toBe(
-      '/starter/pilot/starter-pilot-bonesaw'
-    )
-    expect(within(shelf).getAllByText(/Leyline Press/, { selector: 'p' })).toHaveLength(1)
   })
 })
 

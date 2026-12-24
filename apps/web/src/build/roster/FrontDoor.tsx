@@ -9,11 +9,9 @@
  *    plate (under it on a phone);
  *  - **the pitch** (`FrontPitch`): what the area is, the page's one rust
  *    action (sign in, back to this area) and outlines beside it: a round of
- *    Play signed out on a Starter pilot, and on Build's door the Starter crew;
+ *    Play signed out on a book pilot, and on Build's door the Starter Kit;
  *  - **the area's own steps** (`StartHere`, passed in): Build's onboarding
- *    path, Play's "At the table";
- *  - **the Starter Set** (`StarterSetCrew`): the pre-generated crew as one
- *    Ledger, each line opening its read-only sheet.
+ *    path, Play's "At the table".
  *
  * Its words are one set (`rosterCopy`), each area's pitch by its name.
  */
@@ -31,10 +29,9 @@ import { wizardDrafts } from '../../lib/wizard/draftSummary'
 import { rosterCopy } from '../../messages/build-roster'
 import { playTrialCopy } from '../../messages/play-trial'
 import { SignInControl } from '../account/SignInControl'
-import { StarterSetCrew } from '../starterSet/StarterSetCrew'
 import { WizardDrafts } from '../wizard/WizardDrafts'
 
-/** Each area's front door: its band, its pitch's words, where sign-in returns and the Starter section's id. */
+/** Each area's front door: its band, its pitch's words and where sign-in returns. */
 const AREAS = {
   build: {
     name: PRODUCT.build,
@@ -45,10 +42,8 @@ const AREAS = {
       note: rosterCopy('buildPitchNote')
     },
     signInTo: '/',
-    starterId: 'front-door-starter',
-    starterNote: rosterCopy('starterNote'),
-    meetCrew: true,
-    // The trial is offered here too, beside the crew (r7 F4).
+    starterKit: true,
+    // The trial is offered here too (r7 F4).
     trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null
   },
   play: {
@@ -60,9 +55,7 @@ const AREAS = {
       note: rosterCopy('playPitchNote')
     },
     signInTo: '/campaigns/',
-    starterId: 'play-starter',
-    starterNote: undefined,
-    meetCrew: false,
+    starterKit: false,
     // The outline is a round of Play signed out, on the first book pilot (r6 F1).
     trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null
   }
@@ -73,7 +66,7 @@ type FrontDoorProps = {
   area: keyof typeof AREAS
   /** Above the pitch: what the visitor already has here (Build's kept drafts). */
   lead?: ReactNode
-  /** The area's own steps, between the pitch and the Starter crew (a `StartHere`). */
+  /** The area's own steps, under the pitch (a `StartHere`). */
   steps: ReactNode
 }
 
@@ -85,36 +78,33 @@ export function FrontDoor({ area, steps, lead }: FrontDoorProps) {
       name={door.name}
       art={assetUrl(door.art)}
       sideLabel={door.name}
+      foot={<Tagline />}
       facts={
-        <>
-          <FrontPitch
-            value={door.pitch.value}
-            actions={
-              <>
-                <SignInControl size="full" redirectTo={door.signInTo} />
-                {door.trial !== null && (
-                  <Button href={cockpitPath(door.trial)} variant="default" size="full">
-                    {playTrialCopy('tryARound')}
-                  </Button>
-                )}
-                {door.meetCrew && (
-                  <Button href={`#${door.starterId}`} variant="default" size="full">
-                    {rosterCopy('meetTheStarterCrew')}
-                  </Button>
-                )}
-              </>
-            }
-            note={door.pitch.note}
-          >
-            {door.pitch.lede}
-          </FrontPitch>
-          <Tagline />
-        </>
+        <FrontPitch
+          value={door.pitch.value}
+          actions={
+            <>
+              <SignInControl size="full" redirectTo={door.signInTo} />
+              {door.trial !== null && (
+                <Button href={cockpitPath(door.trial)} variant="default" size="full">
+                  {playTrialCopy('tryARound')}
+                </Button>
+              )}
+              {door.starterKit && (
+                <Button href="/starter" variant="default" size="full">
+                  {rosterCopy('useTheStarterKit')}
+                </Button>
+              )}
+            </>
+          }
+          note={door.pitch.note}
+        >
+          {door.pitch.lede}
+        </FrontPitch>
       }
     >
       {lead}
       {steps}
-      <StarterSetCrew id={door.starterId} note={door.starterNote} />
     </SplitPage>
   )
 }
@@ -172,7 +162,7 @@ export function ShelfLead({ empty }: { empty: boolean }) {
   )
 }
 
-/** Build's front door: its pitch, its steps, the Starter crew. */
+/** Build's front door: its pitch, its steps. */
 export function BuildFrontDoor() {
   return (
     <FrontDoor

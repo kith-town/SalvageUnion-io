@@ -55,7 +55,6 @@ The following schema IDs can be used in the endpoint patterns above:
 Full API documentation: {siteUrl}/api/`,
   llmsCharacterManagerHeading: 'Character Manager',
   llmsCharacterManager: `The app builds Pilot, Mech and Crawler sheets from the same game data: {siteUrl}/build/
-The Starter Set’s pre-generated crew, free to read: {siteUrl}/build/starter
 Shared sheets are public pages at {siteUrl}/build/p/{kind}/{id}`,
   llmsOtherPagesHeading: 'Other Pages',
   llmsOtherPages: `- About: {siteUrl}/about/

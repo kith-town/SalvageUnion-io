@@ -60,7 +60,7 @@
   }
 
   .su-kit-sheet[halves]::part(light) {
-    background-color: var(--color-surface);
+    background-color: var(--color-wk-bg);
     padding-inline: 0;
   }
 
@@ -542,7 +542,7 @@
 
 .su-sheet-skeleton__split .su-sheet-skeleton__body {
   align-content: flex-start;
-  background-color: var(--color-surface);
+  background-color: var(--color-wk-bg);
 }
 
 /* The kit's st-sheet sets its halves side by side here. */

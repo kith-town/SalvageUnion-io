@@ -1304,9 +1304,7 @@ describe('Play from the Campaign page', () => {
     expect(
       within(dialog).getByRole('link', { name: '+ New Pilot' }).getAttribute('href')
     ).toContain('game=g1')
-    expect(
-      (await within(dialog).findAllByRole('button', { name: /^Make a copy of/ })).length
-    ).toBeGreaterThan(1)
+    expect(within(dialog).queryByRole('button', { name: /^Make a copy of/ })).toBeNull()
     expect(
       within(dialog).getByRole('button', { name: 'Open table' }).hasAttribute('disabled')
     ).toBe(true)

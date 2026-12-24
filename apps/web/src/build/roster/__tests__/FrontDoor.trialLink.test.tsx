@@ -65,7 +65,7 @@ describe('Try a round in Play', () => {
     expect(href?.split(APP_BASE).length).toBe(2)
   })
 
-  test('Build’s front door offers the trial too, beside the Starter crew (r7 F4)', async () => {
+  test('Build’s front door offers the trial too (r7 F4)', async () => {
     render(underAppRouter(<FrontDoor area="build" steps={null} />))
     expect(await trialHref()).toBe(appPath(cockpitPath(pilot)))
   })

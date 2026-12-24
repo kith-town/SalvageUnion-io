@@ -33,7 +33,7 @@
 
 /* The two actions on a wrapping line. On a phone each takes a line of its
    own, the column's width: a label is never squeezed ("Sign in with Discord"
-   beside "Meet the Starter crew"). */
+   beside "Use the Starter Kit"). */
 .su-front-pitch__actions {
   display: flex;
   flex-wrap: wrap;

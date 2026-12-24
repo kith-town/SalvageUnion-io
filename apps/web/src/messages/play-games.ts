@@ -76,15 +76,8 @@ export const playGamesCopy = messages({
   bringMechs: 'Mechs',
   bringCrawlers: 'Crawlers',
   nothingInYourTrainingBay:
-    'Nothing in your Training Bay to bring in: every Pilot and Mech of yours is already in a Campaign. Build another here, or copy one from the Starter Set.',
-  nothingBuiltYet:
-    'You have no Pilots or Mechs yet. Build one for this Campaign, or copy one from the Starter Set.',
-  starterSet: 'Starter Set',
-  starterHere: 'Or make a copy of a Starter Set Pilot, their Mech assigned, right here:',
-  starterHereCopy: 'Make a copy of {name} in this Campaign',
-  // Each button says what it does (r6 C10); the glossary's one copy label.
-  starterHereButton: 'Make a copy of {name}',
-  starterHereWho: '{who}, drives a {chassis}',
+    'Nothing in your Training Bay to bring in: every Pilot and Mech of yours is already in a Campaign. Build another here.',
+  nothingBuiltYet: 'You have no Pilots or Mechs yet. Build one for this Campaign.',
   bringNote:
     'The same unit moves into this Campaign; nothing is copied. A Pilot brings their Mech, still assigned. You can move them back later.',
   moveIn: 'Move in',

@@ -2,7 +2,8 @@
  * "+ New Game" — the way to start a Game (ADR-030): a button on the Play hub
  * (ADR-052 §4), never in Build.
  *
- * One dialog with two ways to start a table: by name, or from a template.
+ * One dialog that starts a table by name, empty or, from the Starter Kit
+ * (`StarterKit`), with the Starter Set's crew in it (`template`).
  * Joining somebody else's Game is not here: a Game is joined from an invite
  * link, never a typed code, so this dialog has no code door. The link opens `/play/invite/$token`, which does the joining.
  *
@@ -27,23 +28,14 @@ import { gamePath } from 'game-domain/entityKinds'
 import type { CSSProperties, RefObject } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { FieldError } from '../../components/app'
-import {
-  Button,
-  Field,
-  Input,
-  ModalShell,
-  Pending,
-  SlabSection,
-  Text,
-  tokens
-} from '../../components/index'
+import { Button, Field, Input, ModalShell, SlabSection, Text, tokens } from '../../components/index'
 import { useGo } from '../../components/shared/useGo'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { buildGamesCopy } from '../../messages/build-games'
 import { TableNameField } from '../../play/games/TableNameField'
 import { useTableName } from '../../play/games/useTableName'
-import type { GameCallArgs, GameCallResult } from '../../replica/roomCalls'
-import { useGamesCall, useGamesQuery } from '../../replica/roomCalls'
+import type { GameCallArgs } from '../../replica/roomCalls'
+import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { LinkToKith } from './LinkToKith'
 import type { KithTable } from './useLinkToKith'
@@ -62,13 +54,6 @@ const BODY = {
   padding: tokens.space[20]
 } satisfies CSSProperties
 
-/** A section's body: what it holds, one gap apart. */
-const STACK = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: tokens.space[12]
-} satisfies CSSProperties
-
 /** A field and its button on one line, wrapping on a phone. */
 const ROW = {
   alignItems: 'flex-end',
@@ -79,48 +64,8 @@ const ROW = {
 
 const GROW = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
 
-/** Started by name, or from a template under a name. */
-type NewGame = { name: string } | { templateId: TemplateId; name: string }
-
-type Template = NonNullable<GameCallResult<'templates.list'>>[number]
-
-/**
- * One template, started under the dialog's one Game name (r8 C1, LG8-16): a
- * name typed there is the Game's whichever button starts it. Left as
- * suggested, the Game takes the campaign's short name (r6 C9), which the
- * section says, its crawler named on its own line.
- */
-function TemplateStart({
-  template,
-  busy,
-  named,
-  onStart
-}: {
-  template: Template
-  busy: boolean
-  /** A name was typed in the Game name field, so it is this Game's too. */
-  named: boolean
-  onStart: () => void
-}) {
-  return (
-    <SlabSection as="h4" title={template.shortName} bodyStyle={STACK}>
-      <Text variant="hint">{template.description}</Text>
-      <div style={ROW}>
-        <Button variant="default" size="full" disabled={busy} onClick={onStart}>
-          {buildGamesCopy('startThisGame')}
-        </Button>
-      </div>
-      <Text variant="hint">
-        {buildGamesCopy('comesWithCrawler', { crawler: template.crawler })}
-      </Text>
-      {!named && (
-        <Text variant="hint">
-          {buildGamesCopy('templateNamedAs', { name: template.shortName })}
-        </Text>
-      )}
-    </SlabSection>
-  )
-}
+/** The crew a Game starts with, and the name it is given unless its starter types another. */
+export type NewGameTemplate = { id: TemplateId; name: string }
 
 type NewGameDialogProps = {
   open: boolean
@@ -129,6 +74,8 @@ type NewGameDialogProps = {
   stay?: boolean
   /** The Kith.town campaign they picked for it, whose name it takes; null for a new one. */
   picked: KithTable | null
+  /** The premade crew it starts with, from the Starter Kit; none for an empty table. */
+  template?: NewGameTemplate | undefined
   /** What opened it: focus goes back there, not to the Kith.town dialog closed on the way. */
   opener: RefObject<HTMLButtonElement | null>
 }
@@ -138,29 +85,27 @@ function ConnectedNewGameDialog({
   onOpenChange,
   stay = false,
   picked,
+  template,
   opener
 }: NewGameDialogProps) {
-  // Read only while the dialog is open: the list is for choosing from, and a
-  // subscription held for every visit to the hub would serve nobody.
-  const templates = useGamesQuery('templates.list', open ? {} : 'skip')
   const create = useGamesCall('games.create')
   const createFromTemplate = useGamesCall('templates.createGame')
   const go = useGo()
 
   // The suggested name is a real value, so Create works from the start (r7 C15, LG7-04).
-  const suggested = buildGamesCopy('unionCrawler430')
+  const suggested = template?.name ?? buildGamesCopy('unionCrawler430')
   const [name, setName] = useState(suggested)
-  // One Game name for both ways to start (r8 C1): typed, it names a template's Game too.
-  const named = picked !== null || (name.trim() !== '' && name !== suggested)
   // How the table will call its maker, asked here once and filled in (r7 C1).
   const you = useTableName()
   // Typing starts in the name, never on Close (MD2-04).
   const nameField = useRef<HTMLInputElement | null>(null)
   const start = useServerAction(
     // The creator is the Game's Mediator, its GM, until they hand it over.
-    async (from: NewGame & { campaignId?: string }) => {
+    async (from: { name: string; campaignId?: string }) => {
       await you.keep()
-      return 'templateId' in from ? createFromTemplate(from) : create(from)
+      return template === undefined
+        ? create(from)
+        : createFromTemplate({ templateId: template.id, ...from })
     },
     { failure: buildGamesCopy('gameNotCreated') }
   )
@@ -183,10 +128,11 @@ function ConnectedNewGameDialog({
     onOpenChange(false)
   }
 
-  async function startGame(from: NewGame) {
-    const result = await start.run(
-      picked === null ? from : { ...from, campaignId: picked.campaignId }
-    )
+  async function startGame() {
+    const result = await start.run({
+      name: called,
+      ...(picked === null ? {} : { campaignId: picked.campaignId })
+    })
     if (result.ok) enter(result.value)
   }
 
@@ -222,7 +168,7 @@ function ConnectedNewGameDialog({
                   // The cursor starts here, so Enter is Create (LG3-10).
                   onKeyDown={e => {
                     if (e.key === 'Enter' && !busy && called.trim().length > 0) {
-                      void startGame({ name: called })
+                      void startGame()
                     }
                   }}
                 />
@@ -232,32 +178,11 @@ function ConnectedNewGameDialog({
               variant="primary"
               size="full"
               disabled={busy || called.trim().length === 0}
-              onClick={() => void startGame({ name: called })}
+              onClick={() => void startGame()}
             >
               {buildGamesCopy('create')}
             </Button>
           </div>
-        </SlabSection>
-
-        <SlabSection
-          as="h3"
-          id="new-game-template"
-          title={buildGamesCopy('fromATemplate')}
-          bodyStyle={STACK}
-        >
-          {templates === undefined && <Pending label="templates" />}
-          {templates?.map(t => (
-            <TemplateStart
-              key={t.id}
-              template={t}
-              busy={busy}
-              // `t.id`, not a hardcoded template id — see `templates.list`.
-              named={named}
-              onStart={() =>
-                void startGame({ templateId: t.id, name: named ? called.trim() : t.shortName })
-              }
-            />
-          ))}
         </SlabSection>
 
         <Text variant="hint">{buildGamesCopy('joiningAFriendsGameOpen')}</Text>
@@ -276,9 +201,11 @@ function ConnectedNewGameDialog({
  */
 export function NewGameControl({
   stay = false,
-  size = 'compact'
+  size = 'compact',
+  template
 }: {
   stay?: boolean
+  template?: NewGameTemplate
   size?: 'compact' | 'full'
 }) {
   const { status } = useSync()
@@ -308,6 +235,7 @@ export function NewGameControl({
         onOpenChange={setOpen}
         stay={stay}
         picked={picked}
+        template={template}
         opener={opener}
       />
     </>

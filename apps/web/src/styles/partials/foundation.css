@@ -138,7 +138,7 @@ html {
 }
 
 body {
-  background-color: var(--color-surface);
+  background-color: var(--color-wk-bg);
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-lede);

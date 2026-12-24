@@ -23,6 +23,7 @@ export function SaveSignInDialog({
   open,
   onClose,
   pick,
+  words = buildWizardCopy('signInToBuildThis'),
   keep
 }: {
   open: boolean
@@ -32,6 +33,8 @@ export function SaveSignInDialog({
    * it (`/mechs/new?chassis=…&pattern=…`), where signing in returns.
    */
   pick?: string | undefined
+  /** Why that choice needs an account, where it is not a pattern's build. */
+  words?: string
   /** A finished build can be kept without an account: as a file, on paper. */
   keep?: KeepAsFileActs | undefined
 }) {
@@ -50,7 +53,7 @@ export function SaveSignInDialog({
             ? buildWizardCopy(
                 DRAFT_SCOPE === 'tab' ? 'yourBuildIsKeptAsADraft' : 'yourBuildIsKeptInThisBrowser'
               )
-            : buildWizardCopy('signInToBuildThis')}
+            : words}
         </Text>
         {keep && <KeepAsFile {...keep} />}
         <DialogActions>

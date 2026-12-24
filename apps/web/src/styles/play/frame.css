@@ -68,7 +68,7 @@ html:has(.su-play-root) {
 .su-play-frame::part(main),
 .su-play-frame::part(side),
 .su-play-frame::part(focus) {
-  background: var(--color-surface);
+  background: var(--color-wk-bg);
 }
 
 .su-play-frame__main,
@@ -81,7 +81,7 @@ html:has(.su-play-root) {
 
 /* A pane: what it lists, as a column lists it, level-1 boxes on an even gap. */
 .su-play-pane {
-  background: var(--color-surface);
+  background: var(--color-wk-bg);
   display: flex;
   flex-direction: column;
   flex: 1 1 0;

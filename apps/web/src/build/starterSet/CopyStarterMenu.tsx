@@ -1,6 +1,5 @@
 /**
- * "Make a copy" of one Starter Set build, wherever it is offered: the sheet's
- * band action (`MakeACopy`) and each line of the Starter Set page. One name
+ * "Make a copy" of one book build, on its sheet's band (`MakeACopy`). One name
  * for one act, and it copies at once (r5 B18): nothing is lost by copying, so
  * its notice carries an Undo rather than a confirm asking first.
  *
@@ -22,39 +21,24 @@
 
 import { SHELF } from 'game-domain/container'
 import type { SheetKind } from 'game-domain/entityKinds'
-import { sheetPath } from 'game-domain/entityKinds'
 import { useState } from 'react'
-import { Button, HeaderMenu, toast } from '../../components/index'
+import { Button, HeaderMenu } from '../../components/index'
 import { useGo } from '../../components/shared/useGo'
-import { failureMessage } from '../../lib/connection/useServerAction'
 import { moveDestinations } from '../../lib/games/gameRoster'
-import {
-  copyStarter,
-  copyStarterPilot,
-  starterMechOf,
-  undoCopies
-} from '../../lib/starterSet/copyStarter'
-import {
-  rosterOf,
-  STARTER_SET_PUBLISHER,
-  starterRoster
-} from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { serializeContainer } from '../entityContainer/containerKey.model'
-import { useSheetModeStore } from '../sheet/sheetMode.model'
+import type { StarterDestination } from './copyStarterTo.model'
+import { copyStarterTo } from './copyStarterTo.model'
 
 type CopyStarterMenuProps = {
   kind: SheetKind
   templateId: string
   name: string
-  /** The sheet's one action is `full`; a line of the Starter Set page keeps `mini`. */
   size?: 'mini' | 'full'
   className?: string
 }
-
-type Destination = ReturnType<typeof moveDestinations>[number]
 
 function ConnectedCopyStarterMenu({
   kind,
@@ -67,50 +51,11 @@ function ConnectedCopyStarterMenu({
   const go = useGo()
   const [copying, setCopying] = useState(false)
   const destinations = moveDestinations({ kind, current: SHELF, games: games ?? [] })
-  // A pilot's copy is the pair the page lists: the pilot and their mech.
-  const mech = kind === 'pilot' ? starterMechOf(templateId) : null
-  const what = mech === null ? name : buildStarterSetCopy('pilotAndMech', { name, mech: mech.name })
 
-  async function copyTo(target: Destination) {
-    const to = target.container
-    // "your Training Bay" in a sentence (glossary §2); a Game by its name.
-    const where = to.kind === 'shelf' ? buildStarterSetCopy('yourTrainingBay') : target.label
+  async function copyTo(target: StarterDestination) {
     setCopying(true)
-    try {
-      const copy =
-        kind === 'pilot'
-          ? await copyStarterPilot(templateId, to)
-          : { ...(await copyStarter(kind, templateId, to)), mech: null }
-      const made = [
-        { kind, id: copy.id },
-        ...(copy.mech === null ? [] : [{ kind: 'mech' as const, id: copy.mech.id }])
-      ]
-      toast.success(buildStarterSetCopy('copiedTo', { name: what, label: where }), {
-        description: buildStarterSetCopy('staysAsPublished', {
-          roster: (rosterOf(templateId) ?? starterRoster('starter-set')).name,
-          name,
-          publisher: STARTER_SET_PUBLISHER
-        }),
-        action: {
-          label: buildStarterSetCopy('undo'),
-          onClick: () => void undoCopy(made, copy.id)
-        }
-      })
-      // Land on the copy, in Sheet mode: it is the build they came for.
-      useSheetModeStore.getState().setEditing(false)
-      go(sheetPath(kind, copy.id))
-    } catch (err) {
-      toast.error(failureMessage(err, buildStarterSetCopy('notCopied', { name })))
-    } finally {
-      setCopying(false)
-    }
-  }
-
-  /** Take the copy away again, and step back off its sheet where the copy opened it. */
-  async function undoCopy(made: { kind: SheetKind; id: string }[], id: string) {
-    await undoCopies(made)
-    toast.success(buildStarterSetCopy('copyUndone', { name: what }))
-    if (window.location.pathname.endsWith(`/${id}`)) window.history.back()
+    await copyStarterTo({ kind, templateId, name }, target, go)
+    setCopying(false)
   }
 
   const label = buildStarterSetCopy('makeACopy')
