@@ -32,7 +32,7 @@ account and membership ([bot as a Game client](../../docs/ARCHITECTURE.md#bot-ga
   while `/su roll` and `/su lookup` work unchanged.
   `src/__tests__/degradedMode.test.ts` guards it.
 - **It reads sheets, never writes them** (no `/su damage`, ADR-030 §4). It
-  writes only `channelBindings` (`src/commands/bind.ts`); Play's rolls post via
+  writes only `channelBindings` (`src/commands/bind.ts`); a Game's news posts via
   `src/worker/relay.ts`.
 - Crew maxima and status are the server's (`SheetResult.vitals`).
 - Sheets wear `SHEET_ACCENT`, reference cards their entry's tone, rust only

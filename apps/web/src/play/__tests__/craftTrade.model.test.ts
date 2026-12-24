@@ -9,9 +9,7 @@ import {
   shortOf,
   spendFor,
   storePatch,
-  tradeOffers,
-  uncraftUpdates,
-  waresAt
+  uncraftUpdates
 } from '../craftTrade.model'
 
 /** Solo Downtime's Crafting and Trading Bays (Core Book pp.222-223, r6 D5, D6). */
@@ -106,22 +104,5 @@ describe('a craft is one change', () => {
     expect(craftUpdates({ ...crawler, scrapPool: {} }, mech, ware, true)).toMatchObject({
       ok: false
     })
-  })
-})
-
-describe('the Trading Bay’s wares', () => {
-  test('one ware of each kind the band offers, at random at the rolled Tech Level', () => {
-    const offers = tradeOffers('system-and-module', 3, () => 1)
-    expect(offers.map(w => w.kind)).toEqual(['system', 'module'])
-    expect(offers.every(w => w.tl === 3)).toBe(true)
-    expect(offers[0]?.slug).toBe(waresAt('system', 3)[0]?.slug)
-    const last = waresAt('module', 3).length
-    expect(tradeOffers('module', 3, n => n)[0]?.slug).toBe(waresAt('module', 3)[last - 1]?.slug)
-    expect(tradeOffers('nothing', 3, () => 1)).toEqual([])
-    const caravan = tradeOffers('chassis-system-and-module', 3, () => 1, 'trade-caravan')
-    expect(caravan.map(w => w.kind)).toEqual(['chassis', 'system', 'module'])
-    // The Savvy Trader's price, while it stores at its full size (p.217).
-    for (const w of caravan) expect(w.price).toBe(Math.max(1, w.salvageValue - 1))
-    expect(tradeOffers('chassis', 2, () => 1)[0]?.kind).toBe('chassis')
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { ToasterMount, toast } from '../Toaster'
-import { holdPlayToasts, holdToastsOnTop } from '../toastPlacement'
+import { holdToastsOnTop } from '../toastPlacement'
 
 const regions = () => document.body.querySelectorAll('st-toaster')
 const list = () => document.body.querySelector('st-toaster')
@@ -60,26 +60,6 @@ describe('ToasterMount (chrome K5)', () => {
     await act(async () => {
       release()
       // Letting go twice lets go once.
-      release()
-    })
-    expect(at()).toBe('bottom-right')
-  })
-
-  test('a Play screen holds them bottom left, one at a time (r6 A3)', async () => {
-    render(<ToasterMount />)
-    let release = () => {}
-    await act(async () => {
-      release = holdPlayToasts()
-    })
-    await act(async () => {
-      toast('First')
-      toast('Second')
-    })
-    await screen.findByText('Second')
-    await waitFor(() => expect(at()).toBe('bottom-left'))
-    // The newer replaces the older: one shows.
-    expect(document.body.querySelectorAll('[part="toast"]')).toHaveLength(1)
-    await act(async () => {
       release()
     })
     expect(at()).toBe('bottom-right')

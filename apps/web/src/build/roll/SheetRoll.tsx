@@ -8,17 +8,17 @@
  *           something, so no press on a row spends by accident;
  *   result  the die, what it means, a Push for a mech, Undo for the spend.
  *
- * The rules are Play's (`payActivation`, `actionDie`, `pushMech`); the writes
+ * The rules are shared (`payActivation`, `actionDie`, `pushMech`); the writes
  * are this sheet's, named for the action in the Change Log. What a result
  * does is the table's to play (ADR-007): only the cost and a Push are written.
  * A roll stays on this screen.
  *
- * On the unit's own page, for whoever may write it: Play has its own dice.
+ * On the unit's own page, for whoever may write it.
  */
 
-import { pushHeatAt, sceneHeatScale } from 'game-domain/rules/sceneConditions'
+import { pushHeatAt } from 'game-domain/rules/sceneConditions'
 import type { ReactNode } from 'react'
-import { useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import {
   canPush,
@@ -44,7 +44,6 @@ import { actionDie } from '../../play/deckRoll.model'
 import type { Pushed } from '../../play/reactorWrites.model'
 import { confirmMeltdown, pushMech } from '../../play/reactorWrites.model'
 import { CORE_MECHANIC_TABLE } from '../../play/tables.model'
-import { useScene } from '../../play/useScene'
 import { mechCanAct } from '../../play/zeroVital.model'
 import { loggedAs } from '../../replica/madeHere'
 import { liveSheetFor } from '../../replica/provenance'
@@ -52,8 +51,6 @@ import type { UnitsState } from '../../replica/units'
 import { unitsSettled } from '../../replica/unitTurns'
 import type { SheetFloatsProps } from '../sheet/SheetFloats'
 import { SheetFloats } from '../sheet/SheetFloats'
-import { useSheetEmbed } from '../sheet/sheetEmbed.model'
-import { SheetOwnsPage } from '../sheet/sheetTab.model'
 import { RollPanel } from './RollPanel'
 import { SheetRollContext } from './rollContext.model'
 import type { Result, RollStep } from './rollSteps.model'
@@ -138,11 +135,9 @@ type SheetRollProps = SheetFloatsProps & {
 }
 
 export function SheetRoll({ unit, ...props }: SheetRollProps) {
-  const ownsPage = useContext(SheetOwnsPage)
-  const embed = useSheetEmbed()
-  // Play's screens roll and undo for themselves; no change can be written, no roll can be paid.
-  // Nor has a sheet only read, on a tab of one that rolls, that one's shortcuts.
-  if (unit === null || !ownsPage || embed !== null)
+  // Where no change can be written, no roll can be paid. Nor has a sheet only
+  // read, on a tab of one that rolls, that one's shortcuts.
+  if (unit === null)
     return <SheetRollContext.Provider value={null}>{props.children}</SheetRollContext.Provider>
   return <OwnSheetRoll unit={unit} {...props} />
 }
@@ -163,14 +158,15 @@ function OwnSheetRoll({
   const turn = useRef(0)
   const gone = useRef(false)
 
-  const { id, gameId } =
+  const { id } =
     unit.kind === 'crawler' ? unit.crawler : unit.kind === 'mech' ? unit.mech : unit.pilot
   // As it stands, whatever Undo and Redo have done since.
   const { sheetOps, making } = useSheetOps(id)
   const [kept, setStep] = useState<RollStep | null>(null)
   const step = standing(kept, sheetOps)
-  // A Scene scales the Heat a mech makes at its table, here as in Play.
-  const heatScale = sceneHeatScale(useScene(gameId ?? null).conditions)
+
+  // Scenes were set on the Mediator's desk, which is away: one left on scales nothing.
+  const heatScale = 1
 
   const mech = unit.kind === 'mech' ? unit.mech : null
   const choices = rollChoices(unit)

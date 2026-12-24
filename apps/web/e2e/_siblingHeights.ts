@@ -15,9 +15,7 @@ import { fromFaults } from './_findings'
  *   holding another control beside it: overlapping vertically by at least half
  *   the shorter one's height, and no more than `MAX_GAP` from its neighbour, so
  *   two columns of a form that happen to line up are not one line. A line
- *   never crosses a labelled section's edge: Play's columns (`PlayFrame`)
- *   stand a gutter apart, so an action Mini is never one line with the
- *   Units column's steppers or the Tables column's Minis.
+ *   never crosses a labelled section's edge.
  * - A section head (`Slab`) is a line of its own: its name stamp, its count
  *   and its actions share one height. A page section's name is title type on a
  *   cut-out, as a Ledger's is (§4.9), and no stamp: there its count and

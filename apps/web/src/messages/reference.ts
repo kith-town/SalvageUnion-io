@@ -70,9 +70,8 @@ export const referenceCopy = messages({
     'Every Chassis, System, Module, Ability and rule in the book, searchable and cited to its page.',
   showBuild: 'Build your crew',
   showBuildBody: 'Make a Pilot, a Mech and a Union Crawler step by step.',
-  showPlay: 'Play at the table',
-  showPlayBody:
-    'Roll, spend and take damage on live sheets, solo or with your whole crew in one shared Campaign.',
+  showPlay: 'Bring your crew together',
+  showPlayBody: 'Start a Campaign, invite your crew, and open everyone’s sheets from one page.',
   showBuy: 'Get the books',
   showBuyBody: 'Get the Source Books direct from Leyline Press, available in Print and Digital.',
   showDiscord: 'Roll in Discord',

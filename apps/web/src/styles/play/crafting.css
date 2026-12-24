@@ -1,0 +1,58 @@
+/*
+ * play/crafting.css — the Crafting Bay's panel (`play/CraftingBay.tsx`) and
+ * the note under a sheet's inline control. A part of `styles/play/play.css`.
+ */
+
+.su-play-act__need {
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+}
+
+/* A panel opened in place, and its note. */
+.su-play-resolve {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.su-play-resolve__note {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  margin: 0;
+}
+
+/* What can be crafted, a line each: a hairline between them. */
+.su-play-dt-lines {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-play-dt-line {
+  align-items: center;
+  border-top: var(--bw-hairline) solid var(--color-ink-20);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding-block: var(--space-6);
+}
+
+.su-play-dt-line:first-child {
+  border-top: none;
+}
+
+.su-play-dt-line__label {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--text-chip);
+  gap: var(--space-8);
+}
+
+.su-play-dt-line__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}

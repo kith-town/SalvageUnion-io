@@ -5,7 +5,7 @@
  * It is the red button every Kith.town site floats at the foot of a page
  * (`kithtown/ui/stop-sign`), which asks once before it sends anything. The
  * root's `TableNotices` draws the one there is, on every page of a Campaign:
- * its own, Mediate, Play, and the sheet of a unit in it. The strip
+ * its own, its Prep, and the sheet of a unit in it. The strip
  * (`GameNotices`) says it is up on every screen of the app; only the Mediator
  * may ask who showed it. Whoever did, or the table runner, may lift it.
  * Solo play has no table, so it has none.

@@ -1,5 +1,5 @@
 import { Copy } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { RefObjectTable } from 'salvageunion-reference'
 import { NO_EFFECT, rollOnTable } from 'salvageunion-reference'
 import { CopiedIcon, CopiedStatus, useCopied } from '../components/app'
@@ -16,7 +16,6 @@ import {
 import { dieForTable } from '../lib/dice'
 import { useStanding } from '../lib/useStanding'
 import { playCopy } from '../messages/play'
-import { useFoldRolledTables, usePrivateRolls } from './privateRolls.model'
 
 /** Where a roll landed, and the words it reads as (the log, Copy). */
 type Landed =
@@ -25,9 +24,9 @@ type Landed =
   | { kind: 'none'; roll: number; text: string }
 
 /**
- * Play's roll table (the Tables column): the shared
+ * An encounter's pinned roll table (Prep): the shared
  * `RollTableInstrument` (hard rule R8), as every card and SRD page draws it, banded
- * in the surface's `tone`. This file is only the host: the dice, the Game log hand-off
+ * in the surface's `tone`. This file is only the host: the dice
  * and the Copy of the last result.
  *
  * - The instrument's Roll the Die button is the one roll control; pressing it
@@ -44,12 +43,9 @@ export function PlayRollTable({
   name,
   size = 'full',
   tone,
-  onRollResult,
-  rollNow = false
+  onRollResult
 }: {
   table: RollTableType
-  /** Roll once as it opens: a press made elsewhere for it (the zero toast's, r5 A1). */
-  rollNow?: boolean
   /** The table's name: the bar's title and its die. */
   name: string
   /** `full` reads a table on its own; `mini` is the Tables column's. */
@@ -63,10 +59,6 @@ export function PlayRollTable({
   onRollResult?: (text: string, key: string, dice: number[]) => void
 }) {
   const [landed, setLanded] = useState<Landed | null>(null)
-  const privately = usePrivateRolls()
-  // The Mediator's: rolled, the table folds to the row it landed on (r6 B6).
-  const fold = useFoldRolledTables()
-  const [whole, setWhole] = useState(false)
   const isColumns = table.type === 'columns'
   const rows = isColumns ? [] : digestRollTable(table)
 
@@ -82,7 +74,6 @@ export function PlayRollTable({
     // One throw at a time, whichever control pressed it.
     if (inTheAir.current) return
     inTheAir.current = true
-    setWhole(false)
     dieForTable(name)
       .then(d20 => {
         // Another table is open by now: this one's dice were never thrown.
@@ -118,14 +109,6 @@ export function PlayRollTable({
       })
   }
 
-  // A press made elsewhere for this table rolls it once, as it opens.
-  const rolled = useRef(false)
-  useEffect(() => {
-    if (!rollNow || rolled.current) return
-    rolled.current = true
-    roll()
-  })
-
   // Copied is the control's own Check swap and a polite status, never a toast
   // (chrome K5); a refused clipboard (an insecure page, an iframe) says so.
   const { copied, flash } = useCopied()
@@ -133,37 +116,17 @@ export function PlayRollTable({
     navigator.clipboard.writeText(text).then(flash, () => toast(playCopy('copyFailed')))
   }
 
-  const landedKey = landed?.kind === 'bands' ? landed.key : null
-  const folded = fold && !whole && landedKey !== null
-  const bands = folded ? rows.filter(row => row.key === landedKey) : rows
-
   return (
     <RollTableInstrument
       name={name}
       title={name}
       size={size}
       tone={tone}
-      stamp={
-        privately
-          ? playCopy('rollPrivatelyStamp')
-          : isColumns
-            ? playCopy('rollTheDiceStamp')
-            : undefined
-      }
+      stamp={isColumns ? playCopy('rollTheDiceStamp') : undefined}
       onRoll={roll}
       actions={
         landed ? (
           <>
-            {fold && landed.kind === 'bands' && (
-              <Button
-                size="compact"
-                className="su-roll__control"
-                aria-expanded={!folded}
-                onClick={() => setWhole(folded)}
-              >
-                {folded ? playCopy('wholeTable') : playCopy('foldTable')}
-              </Button>
-            )}
             <Button
               size="compact"
               className="su-roll__control"
@@ -193,7 +156,7 @@ export function PlayRollTable({
             }
           : {
               kind: 'bands',
-              rows: bands.map(row => ({ ...row, value: <TraitProse text={row.value} /> })),
+              rows: rows.map(row => ({ ...row, value: <TraitProse text={row.value} /> })),
               mark: landed?.kind === 'bands' ? { key: landed.key, roll: landed.roll } : undefined
             }
       }

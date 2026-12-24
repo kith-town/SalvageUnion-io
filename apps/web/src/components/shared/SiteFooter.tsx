@@ -12,9 +12,7 @@ import { Footer } from '../app'
  * It ends every page that draws the Union bar, signed in or out, at every
  * width. It sits in normal flow after the route, so nothing pinned can cover
  * it: the bars that stay in view (the sheet's control bar, the wizard's
- * next/back) are `sticky` inside their own screen and release before it. A
- * Play screen draws neither the bar nor this foot (`hidesUnionBar`): it fills
- * the viewport, and the page never scrolls.
+ * next/back) are `sticky` inside their own screen and release before it.
  */
 
 /** The reference site's `public/` file, at the site's root. */

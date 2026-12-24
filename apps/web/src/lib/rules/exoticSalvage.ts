@@ -109,7 +109,7 @@ export type NaniteProcessing = {
  * The Active Meld Nanites among these dice: the 20s, of piles processed or of
  * a Meld's Nanite Salvage as it is found (Core Book p.288).
  */
-export function activeAmong(rolls: readonly number[]): number {
+function activeAmong(rolls: readonly number[]): number {
   return rolls.filter(roll => roll >= ACTIVE_ON).length
 }
 

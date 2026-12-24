@@ -83,27 +83,10 @@ export const EXEMPTIONS: readonly StringExemption[] = [
       'The plain-text 404 body a missing chunk or a failed 404 page answers with (server status text, messages.md §3) and a `cache-control` header value.'
   },
   {
-    file: 'apps/web/src/play/PlayFrame.tsx',
-    strings: ['solid var(--color-ink)'],
-    reason: 'The tail of a CSS `border-top` value in a style object.'
-  },
-  {
     file: 'apps/web/src/play/tables.model.ts',
-    strings: [
-      'Core Mechanic',
-      'Critical Damage',
-      'Reactor Overload',
-      'Critical Injury',
-      'Group Initiative'
-    ],
+    strings: ['Core Mechanic', 'Critical Injury'],
     reason:
       "Roll tables by their names in the reference data (`RollTables.getByName`): the dataset's keys, which a translated word would not find. What is drawn is the table's own name from the data."
-  },
-  {
-    file: 'apps/web/src/play/mediator/PlayNpcActions.tsx',
-    strings: ['NPC Action'],
-    reason:
-      "The NPC Action roll table by its name in the reference data (`RollTables.getByName`): the dataset's key."
   },
   {
     file: 'apps/web/src/build/crawler/CrawlerWizard.tsx',
@@ -133,11 +116,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     strings: ['Trading Bay', 'Improved Trading Bay', 'Research Engineer'],
     reason:
       "Roll-table names passed to rollFor, and a crew lead's position compared with the dataset's: lookup keys, never drawn."
-  },
-  {
-    file: 'apps/web/src/play/playUpkeep.model.ts',
-    strings: ['Crawler Deterioration'],
-    reason: 'Roll-table name passed to rollFor: a lookup key into the dataset, never drawn.'
   },
   {
     file: 'apps/web/src/build/dash/CrawlerAtZero.tsx',

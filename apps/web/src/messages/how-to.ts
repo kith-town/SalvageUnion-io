@@ -13,7 +13,7 @@ import { DOC_PAGES } from '../lib/docPages'
 
 export const HOW_TO_TITLE = 'How to use SalvageUnion.io'
 export const HOW_TO_DESCRIPTION =
-  'Short pages on using SalvageUnion.io: looking something up, building a Pilot and Mech, joining a Campaign and mediating one.'
+  'Short pages on using SalvageUnion.io: looking something up, building a Pilot and Mech, joining a Campaign and running one.'
 
 const BUILD = appPath('/')
 const CAMPAIGNS = appPath('/campaigns/')
@@ -68,7 +68,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Open the sheet.',
-          text: 'Edit changes the build at any time. The button beside it opens the sheet for play.'
+          text: 'Roll and count damage there as you play. Edit changes the build at any time.'
         }
       ],
       notes: [
@@ -94,8 +94,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Your sheet stays yours.** Your crew can read it, but not change it. Your Mediator can propose a change, and you apply or decline it.',
-        '**If you’re away,** your Mediator can stand in and play your Pilot. You can take back what they did from your Change Log.',
+        '**Your sheet stays yours.** Your crew and your Mediator can read it, but not change it.',
         '**If you leave,** what you brought goes back to your Training Bay.'
       ],
       action: { label: 'Open your Campaigns', href: CAMPAIGNS }
@@ -103,28 +102,24 @@ export const HOW_TO: HowTo = {
     {
       slug: 'play-from-your-sheet',
       title: 'Play from your sheet',
-      summary: 'Roll, take damage and track Heat from one screen.',
+      summary: 'Roll, take damage and track Heat.',
       group: 'playing',
-      lede: 'Press “Open table” on your Pilot’s sheet, or “Join session” while one is on. Your actions, your vitals and the dice are on one screen.',
+      lede: 'Open your Pilot from Build, or from your Campaign’s page. Their Mech and Crawler have tabs on the same sheet.',
       steps: [
         {
-          title: 'Say where you are.',
-          text: 'Switch between On foot and Boarded. Your actions change with it.'
+          title: 'Press Roll.',
+          text: 'Choose an action or a table. It shows what it costs before you roll, and takes the AP, EP, Heat or uses for you.'
         },
         {
-          title: 'Press Use on an action.',
-          text: 'It takes you through the cost, the roll and what happens next.'
-        },
-        {
-          title: 'Press − and + for the rest.',
-          text: 'Damage, repairs and Heat are all counted there. The rest of your crew sees the numbers change.'
+          title: 'Change your numbers as they change.',
+          text: 'Damage, repairs and Heat are all counted on the sheet, and your crew can open it to see where you stand.'
         }
       ],
       notes: [
-        '**No Campaign?** The button says “Play solo”, and works the same way.',
+        '**No Campaign?** Your sheet works the same way without one.',
         '**On Discord?** The [Discord bot](/bot/) rolls and looks things up there.'
       ],
-      action: { label: 'Open your Campaigns', href: CAMPAIGNS }
+      action: { label: 'Go to Build', href: BUILD }
     },
     {
       slug: 'start-a-campaign',
@@ -151,62 +146,53 @@ export const HOW_TO: HowTo = {
     },
     {
       slug: 'mediate-a-session',
-      title: 'Mediate a session',
-      summary: 'Prepare a fight, run it, then lead Downtime.',
+      title: 'Prepare a session',
+      summary: 'Build an encounter, keep your notes, and say when you next meet.',
       group: 'running',
-      lede: 'Prepare in Prep, then run the session from Mediate. Both are on your Campaign’s page.',
+      lede: 'Everything you prepare is in Prep, on your Campaign’s page.',
       steps: [
         {
-          title: 'Build an encounter in Prep.',
-          text: 'Add the opposition, the tables you’ll want and your own notes.'
+          title: 'Build an encounter.',
+          text: 'Add the opposition, the tables you’ll want and your own notes. Keep it open while you run the fight.'
         },
         {
-          title: 'Open Mediate and run it.',
-          text: '“Run an encounter” puts a copy of its opposition on the field, so the one you built stays as it was.'
+          title: 'Design an NPC of your own.',
+          text: 'It’s kept in your Mediator’s Kit, ready to add to any encounter.'
         },
         {
-          title: 'Propose what hits the crew.',
-          text: 'Choose a player and send the damage or Heat. They apply it on their own sheet.'
-        },
-        {
-          title: 'Begin Downtime.',
-          text: 'Every player’s screen follows you through its steps, and you see who’s done.'
+          title: 'Add a session plan.',
+          text: 'Give it a day and your crew sees when the table next meets. Its title and note stay yours.'
         }
       ],
-      notes: ['**Something to say to everyone?** “Tell the table” puts it on every screen.'],
+      notes: [
+        '**At the table,** tell your crew what hits them. Each player marks it on their own sheet.'
+      ],
       action: { label: 'Go to Campaigns', href: CAMPAIGNS }
     },
     {
       slug: 'what-your-crew-sees',
       title: 'What your crew sees',
-      summary: 'What shows on their screens, and what stays yours.',
+      summary: 'What they can open, and what stays yours.',
       group: 'running',
-      lede: 'Your crew’s screens change as you play. Your side of the table stays hidden.',
+      lede: 'Your crew can open each other’s sheets. What you prepare stays hidden.',
       lists: [
         {
           heading: 'They see',
           items: [
             'Each other’s sheets and vitals',
             'The Union Crawler',
-            'Rolls, unless they’re private',
-            'The days of the sessions you’ve planned',
-            'Anything you send with “Tell the table”'
+            'The days of the sessions you’ve planned'
           ]
         },
         {
           heading: 'Only you see',
           items: [
-            'The opposition, until you show it or it goes Down',
             'Your encounters and the NPCs you designed',
-            'Your Campaign notes and session notes',
-            'Your private rolls'
+            'Your Campaign notes and session notes'
           ]
         }
       ],
-      notes: [
-        '**Name your opposition with care.** The crew reads its name when it goes Down.',
-        '**An NPC who crews the Crawler** is never hidden: the whole crew can see that one.'
-      ],
+      notes: ['**An NPC who crews the Crawler** is never hidden: the whole crew can see that one.'],
       action: { label: 'Go to Campaigns', href: CAMPAIGNS }
     },
     {
@@ -248,7 +234,7 @@ export const HOW_TO: HowTo = {
         gm: 'Mediator',
         sign: 'Stop Sign',
         where:
-          'the red button at the lower left of every page of your Campaign, in Play, and on your sheets in one',
+          'the red button at the lower left of every page of your Campaign, and on your sheets in one',
         told: 'Every open page of the Campaign says so, and so does its Discord channel if it has one.',
         action: { label: 'Open your Campaigns', href: CAMPAIGNS }
       }),

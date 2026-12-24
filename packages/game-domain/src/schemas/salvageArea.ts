@@ -8,11 +8,8 @@ import { z } from 'salvageunion-reference/zod'
  * or a solo player's own (`rooms/account/soloArea.ts`).
  */
 
-/** The Supply an area starts with unless the Mediator says otherwise (p.245). */
-export const DEFAULT_AREA_SUPPLY = 5
-
 /** The most Supply an area may be given: a generous ceiling, not a rule. */
-export const MAX_AREA_SUPPLY = 99
+const MAX_AREA_SUPPLY = 99
 
 export const SalvageAreaSchema = z
   .object({

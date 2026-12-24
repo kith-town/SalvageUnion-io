@@ -15,7 +15,6 @@ import type { rollForTable } from '../../../components/index'
 import { stubStore } from '../../../play/__tests__/stubStore'
 import { noteMade, stoodBack, unmadeUnless } from '../../../replica/madeHere'
 import { RowRules } from '../../dash/RowRules'
-import { SheetOwnsPage } from '../../sheet/sheetTab.model'
 import { useRollShortcut } from '../rollContext.model'
 import { SheetRoll } from '../SheetRoll'
 import type { RollUnit } from '../sheetRoll.model'
@@ -420,23 +419,6 @@ describe('SheetRoll', () => {
 
   test('a sheet only read has no Roll and no Attack', () => {
     sheet({}, null)
-    expect(screen.queryAllByRole('button')).toEqual([])
-  })
-
-  test('nor has a sheet inside Play', () => {
-    const mech = mechFixture({ id: 'm', chassisRef: 'mazona', systems: [MORTAR] })
-    render(
-      <SheetOwnsPage.Provider value={false}>
-        <SheetRoll
-          unit={{ kind: 'mech', mech, pilot: null, pilotIsTheirs: false, crawler: null }}
-          canWrite
-          store={stubStore(mech).store as never}
-          undo={null}
-        >
-          <Weapon />
-        </SheetRoll>
-      </SheetOwnsPage.Provider>
-    )
     expect(screen.queryAllByRole('button')).toEqual([])
   })
 })

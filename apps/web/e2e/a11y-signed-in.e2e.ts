@@ -9,15 +9,12 @@ import { test } from './fixtures'
  * Pixel 7 (`packages/gates/lib/a11yScan.ts`). Fails on any violation.
  *
  * `app-a11y.e2e.ts` scans signed out, where the app is read-only: the Training Bay, the
- * wizards, the live sheets, the Game and Play never render there. This spec
+ * wizards, the live sheets and the Game never render there. This spec
  * signs in through the fixtures account (`fixtures.ts`), seeds it as the
  * layout gates' walk does (`gates/lib/seedAccount.ts`), and scans with that
  * session the Training Bay, each wizard's first step, and every page the
- * seed made: each kind's sheet, the Game and its invite, the Play hub, and
- * Play's player, solo and Mediator screens as they open (On foot, Scene).
- * Play's other states (Boarded, Downtime) are the server's, not a URL's, so
- * the specs that reach them scan them live (`axeViolations`):
- * `play-turn.e2e.ts`, `play-solo.e2e.ts` and `play-mediator.e2e.ts`.
+ * seed made: each kind's sheet, the Game and its invite, and the Games
+ * hub.
  *
  * Like every signed-in spec it SKIPS in a build with no test sign-in seam. The
  * PR tier's build carries the seam but this spec is not tagged `@pr`; the nightly

@@ -172,7 +172,7 @@ export type SheetVitals = ({ kind: 'pilot' } & PilotDerived) | ({ kind: 'mech' }
 
 /**
  * One Discord channel bound to a Game, or to one person's solo play
- * (`gameId: null`). Rolls made in Play post there (`channelBindings.postRoll`).
+ * (`gameId: null`). A Game's news posts there.
  */
 export type ChannelBindingSummary = {
   channelId: string

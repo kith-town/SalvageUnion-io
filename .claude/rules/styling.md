@@ -12,8 +12,8 @@ prefixes, rust allowlist and entry; its messages say the fix.
 
 - **The pattern:** `apps/web/src/design/tokens.ts` (typed scale, kept equal to
   `theme.css` by a parity test) + `apps/web/src/styles/index.css`, the one
-  stylesheet, `@import`ing `styles/partials/` in cascade order. Play's
-  `.su-play-*` rules live in `apps/web/src/styles/play/`; any
+  stylesheet, `@import`ing `styles/partials/` in cascade order. The
+  Campaigns' rules live in `apps/web/src/styles/play/`; any
   other app- or page-only rule lives in that half's stylesheets.
 - **Two looks:** theme.css's dark block and `darkColor` (parity-tested) change the grounds and their ink. In an inline
   style a colour the dark look changes is `themed.ink`, never the literal `color.ink`.

@@ -1,8 +1,7 @@
 /**
  * What a sheet's Roll offers and what each roll spends: the pure half of the
- * three steps (`SheetRoll`). The rules are Play's own: an action's economy,
- * its Heat gate, its table and its Push come from the same functions Play's
- * resolve reads (`useActionsDeck`), so the two never disagree.
+ * three steps (`SheetRoll`). An action's economy, its Heat gate, its table
+ * and its Push come from `lib/rules` and `play/deckActivation.model`.
  */
 
 import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'

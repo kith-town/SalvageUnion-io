@@ -99,11 +99,6 @@ export function rollReaction(rollD20: () => number, now: string): MoraleRoll | n
 /** The reference roll table each group roll reads, by its slug. */
 const GROUP_TABLES = { morale: 'morale', reaction: 'reaction-roll' } as const
 
-/** The book's name for a group roll's table ("Reaction Roll", "Morale"). */
-export function groupTableName(id: keyof typeof GROUP_TABLES): string {
-  return SalvageUnionReference.RollTables.getBySlug(GROUP_TABLES[id])?.name ?? id
-}
-
 function rollMediatorTable(
   id: keyof typeof GROUP_TABLES,
   rollD20: () => number,
@@ -135,13 +130,6 @@ type MoraleRead = {
 /** A Morale check or the Retreat it led to has been rolled since. */
 const moraleChecked = (npc: Pick<MoraleRead, 'lastRoll'>) =>
   npc.lastRoll?.table === 'morale' || npc.lastRoll?.table === 'retreat'
-
-/**
- * Whether a roll on `table` is kept on the NPC: its row holds one, and a
- * Reaction over its Morale would read the check as due again.
- */
-export const keepsRoll = (npc: Pick<MoraleRead, 'lastRoll'>, table: 'reaction' | 'morale') =>
-  table === 'morale' || !moraleChecked(npc)
 
 /** The book checks a Mech's and a Creature's own Morale; others check as a group. */
 const CHECKS_ALONE = new Set(['chassis', 'creatures', 'bio-titans'])
@@ -246,7 +234,7 @@ export function importantTrackOf(
 const IMPORTANT_TABLES = ['critical-damage', 'critical-injury', 'heat-check'] as const
 
 /** A table only an important NPC rolls. */
-export type ImportantTable = (typeof IMPORTANT_TABLES)[number]
+type ImportantTable = (typeof IMPORTANT_TABLES)[number]
 
 /** A stored roll on one of them. */
 export type ImportantRoll = MoraleRoll & { table: ImportantTable }
@@ -259,7 +247,7 @@ export function isImportantRoll(value: unknown): value is ImportantRoll {
 }
 
 /** The reference roll table a Critical id names: its slug is the id. */
-export function criticalTable(table: ImportantTrack['critical']) {
+function criticalTable(table: ImportantTrack['critical']) {
   return SalvageUnionReference.RollTables.getBySlug(table)
 }
 
@@ -269,7 +257,7 @@ export type NpcCritical = { result: ImportantRoll; nextHp: number | null }
 /**
  * Roll an important NPC's Critical table at 0 (Workshop Manual p.255): the
  * book's row, verbatim. Only a Miraculous Survival changes a number, to 1, the
- * one result that applies itself (play.md §14.3); the rest are the Mediator's
+ * one result that applies itself (play.md §8); the rest are the Mediator's
  * to narrate. Null when the table cannot be read.
  */
 export function rollNpcCritical(
@@ -292,7 +280,7 @@ export function rollNpcCritical(
 }
 
 /** The Reactor Overload table, by its slug. */
-export const REACTOR_OVERLOAD = 'reactor-overload'
+const REACTOR_OVERLOAD = 'reactor-overload'
 
 /**
  * A Heat Check as it fell: the check's d20 against the Heat, and on an

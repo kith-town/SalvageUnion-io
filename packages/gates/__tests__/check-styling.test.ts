@@ -277,9 +277,8 @@ describe('tokens rule set', () => {
     ]) {
       expect(scan(file, ref)['texture-placement']?.length, file).toBe(2)
     }
-    // R10: Play's and the Peek's brand-colour bands wear it too.
+    // R10: Play's styles and the Peek's brand-colour band wear it too.
     for (const file of [
-      'apps/web/src/play/PlayUnits.tsx',
       'apps/web/src/styles/play/units.css',
       'apps/web/src/components/entity/PeekCard.tsx'
     ]) {

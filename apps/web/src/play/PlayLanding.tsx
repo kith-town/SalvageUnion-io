@@ -1,16 +1,15 @@
 /**
- * PlayLanding — the Games hub (`/campaigns/`, ADR-066): your Games, and one tap
- * from each into play. Play only plays (ADR-052 §3): nothing here makes or
- * keeps a unit; each unit opens its sheet in Build. A Manage page (ruleset §1.9): paper under the
+ * PlayLanding — the Games hub (`/campaigns/`, ADR-066): your Games and
+ * their crews. Nothing here makes or keeps a unit (ADR-052 §3); each unit opens
+ * its sheet in Build. A Manage page (ruleset §1.9): paper under the
  * `play` band, on the page measure every hub takes.
  *
  *  - **The side half**: what the hub is, **+ New Game** (`NewGameControl`,
  *    from a name or a template) and **Join with a link** (`JoinGame`), over
  *    the tabs on a phone; then **Your Pilots** (`YourPilots`): every pilot of
- *    yours with its Play door, in a Game or not, so the header's Play always
- *    has something to play; a pilot in no Game plays solo.
+ *    yours, in a Game or not, its name the link to its sheet.
  *  - **Your Games** (`games.listMine`), the first tab: a card a Game
- *    (`CampaignCard`), its crew's pictures and the ways into play.
+ *    (`CampaignCard`) and its crew's pictures.
  *  - **The Mediator's Kit**, the second: the NPCs and Encounters of whoever
  *    runs a table.
  *
@@ -63,8 +62,8 @@ const BODY = {
 } satisfies CSSProperties
 
 /**
- * What Play is, for a visitor who has not signed in: the front door's Start
- * Here tiles (`StartHere`), saying what happens at the table. No tile is a
+ * What a Campaign is, for a visitor who has not signed in: the front door's
+ * Start Here tiles (`StartHere`). No tile is a
  * link: each opens only once you are signed in.
  */
 const AT_THE_TABLE: readonly StartHereStep[] = [
@@ -95,17 +94,14 @@ function tileArt(key: string, alt: string) {
   return srcSet ? { url, srcSet, alt } : { url, alt }
 }
 
-/** Each "At the table" tile's art, in the tiles' order. */
+/** Each tile's art, in the tiles' order. */
 const AT_THE_TABLE_ART = [
   tileArt('classes/scout.webp', playCopy('artScout')),
   tileArt('chassis/mazona.webp', playCopy('artMazona')),
   tileArt('bio-titans/scylla.webp', playCopy('artScylla'))
 ]
 
-/**
- * Play signed out: its front door (`FrontDoor`), its steps "At the table",
- * with art.
- */
+/** The hub signed out: its front door (`FrontDoor`), its steps with art. */
 function PlayFrontDoor() {
   const steps = AT_THE_TABLE.map((step, index) => ({ ...step, art: AT_THE_TABLE_ART[index] }))
   return (
@@ -119,8 +115,8 @@ function PlayFrontDoor() {
             title={playCopy('atTheTable')}
             steps={steps}
             numbered={false}
-            // Where Play's sub-nav lands signed out (`AREA_NAV.play`): sharing a
-            // table is how you join one, and Mediate is what the Kit is for.
+            // Where the Campaigns' sub-nav lands signed out (`AREA_NAV.play`): the
+            // crew is how you join one, and preparing is what the Kit is for.
             anchors={{ table: 'join', mediate: MEDIATORS_KIT_ANCHOR }}
           />
         }
@@ -152,14 +148,14 @@ const HUB_PARTS = ['play-games', MEDIATORS_KIT_ANCHOR] as const
 type PlayLandingViewProps = {
   /** Your Games; undefined while they load, or with no server to ask. */
   games: readonly GameSummary[] | undefined
-  /** Where each Game's rolls post; undefined while it loads. */
+  /** Where each Game's news posts; undefined while it loads. */
   channels: MyChannels | undefined
   /** There is a server to ask: an unanswered list is loading, not waiting. */
   connected?: boolean
 }
 
 function PlayLandingView({ games, channels, connected = false }: PlayLandingViewProps) {
-  // Your own: the replica also holds every crewmate's pilot, for Play (LG-01).
+  // Your own: the replica also holds every crewmate's pilot (LG-01).
   const pilots = useOwnUnits('pilot')
   // A Mediator's (r8 C8, LG8-19): shown to whoever runs a table, or has something in it.
   const npcs = useOwnUnits('npc')
@@ -191,12 +187,11 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
       }
       sideLabel={playCopy('yourPilots')}
       foot={<Tagline />}
-      // What the header's Play can always play: your pilots, solo or in a Game.
       side={
         <Together>
           {/* A pilot's line names its Campaign, so it waits for the list too. */}
           {connected && <CampaignsAwaited />}
-          <YourPilots games={games} besideCampaigns={open === 'play-games'} />
+          <YourPilots games={games} />
         </Together>
       }
       tabs={

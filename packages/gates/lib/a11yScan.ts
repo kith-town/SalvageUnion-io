@@ -12,7 +12,7 @@
 
 import type { Browser, BrowserContextOptions, Page, Request } from '@playwright/test'
 import { devices } from '@playwright/test'
-import { axePath, axeScan, AXE_TAGS as FAMILY_TAGS } from 'jrvs-works-ci/playwright/axe'
+import { axePath, AXE_TAGS as FAMILY_TAGS } from 'jrvs-works-ci/playwright/axe'
 
 /** axe-core from the local install: the scan needs no network egress. */
 const AXE_PATH = axePath(import.meta.dirname)
@@ -24,23 +24,6 @@ const AXE_PATH = axePath(import.meta.dirname)
  * readily fails.
  */
 const AXE_TAGS = [...FAMILY_TAGS]
-
-/**
- * axe over the page as it stands, with {@link AXE_TAGS}, injecting axe-core
- * first when the page has none: one line per violation, its id and the nodes
- * it names. For a spec that scans a live page state rather than a URL list
- * (`apps/web/e2e/_play.ts`).
- *
- * @public Imported by the Play specs through `e2e/_play.ts`, which sits
- * outside knip's project.
- */
-export async function runAxeOnPage(page: Page): Promise<string[]> {
-  // Injected from this package's axe-core: the spec's cwd (apps/web) has none of its own.
-  if ((await page.evaluate(() => 'axe' in globalThis)) === false) {
-    await page.addScriptTag({ path: AXE_PATH })
-  }
-  return await axeScan(page, { tags: AXE_TAGS })
-}
 
 /**
  * Every page is scanned at a desktop, then as a phone. A phone lays the apps

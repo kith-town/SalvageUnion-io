@@ -20,7 +20,6 @@ import { useState } from 'react'
 import { FieldError } from '../../components/app'
 import { SlabSection, Stack, Text, tokens } from '../../components/index'
 import { SoftWarningDialog } from '../../components/shared/SoftWarningDialog'
-import { useRisenForgets } from '../../lib/criticalRolls'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
 import { useUnits } from '../../replica/units'
@@ -104,7 +103,6 @@ export function MechSheet({
   pilotAbilities
 }: MechSheetProps) {
   const storeState = store()
-  useRisenForgets(mech.id, mech.currentSP)
   // Which collection's shared picker modal is open ('+ Add' — unified edit
   // language archetype B; always available: Free Edit, not rule-gated, ADR-021).
   const [picker, setPicker] = useState<ItemKind | null>(null)

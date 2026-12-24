@@ -1,7 +1,6 @@
 /**
  * BayCraft — the Crafting Bay's Craft on the crawler sheet (r7 D7, SB7-16):
- * the same craft panel Play's Downtime opens (`CraftingBay`), opened in the
- * bay's detail, the docked Mech the one it may mount on. Loaded only once
+ * the craft panel (`CraftingBay`), opened in the bay's detail, the docked Mech the one it may mount on. Loaded only once
  * Craft is pressed (the sheet route's bundle budget). A Damaged bay has no
  * Craft: its detail says what Damaged does (Core Book p.222).
  */
@@ -14,7 +13,7 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
 
 const CraftingBay = lazy(() =>
-  import('../../play/PlayDowntimeCraftTrade').then(m => ({ default: m.CraftingBay }))
+  import('../../play/CraftingBay').then(m => ({ default: m.CraftingBay }))
 )
 
 export function BayCraft({

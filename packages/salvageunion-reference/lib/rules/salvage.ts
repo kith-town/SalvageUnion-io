@@ -35,8 +35,6 @@
 
 /** The roll tables these abilities read, by their names in roll-tables.json. */
 export const AREA_SALVAGE_TABLE = 'Area Salvage'
-export const MECH_SALVAGE_TABLE = 'Mech Salvage'
-
 export type AreaSalvageBand = 'nothing' | 'scrap-1' | 'scrap-2' | 'scrap-3' | 'jackpot'
 
 /** Maps an Area Salvage d20 roll to its band. */
@@ -156,12 +154,4 @@ export function mechSalvageAllows(band: MechSalvageBand, pick: MechSalvagePick):
  */
 export function halfSalvageValue(salvageValue: number): number {
   return Math.max(1, Math.floor(Math.max(0, salvageValue) / 2))
-}
-
-export type MechSalvageResult = { roll: number; band: MechSalvageBand; label: string }
-
-/** A Mech Salvage d20 already rolled, read as its band. */
-export function mechSalvageResult(d20: number): MechSalvageResult {
-  const band = mechSalvageBand(d20)
-  return { roll: d20, band, label: MECH_SALVAGE_LABEL[band] }
 }

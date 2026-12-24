@@ -1,5 +1,5 @@
 /**
- * LastSession — "Last time at the table" on a Game's own page (play.md §16):
+ * LastSession — "Last time at the table" on a Game's own page (play.md §3):
  * what the table did when it last played, with times, read off the table's
  * event stream (`lastSession.model.ts`), whether or not a group session was
  * started for it. While one runs it reads "This session". Its Mediator is
@@ -57,29 +57,11 @@ export function LastSession({
   const waiting = useTableRead('ops.pending', place === 'lead' ? { gameId } : 'skip')
   const sent = useTableRead('ops.sent', place === 'lead' ? { gameId } : 'skip')
   const [log, setLog] = useState(false)
-  // The Mediator's alone: nobody else is served it, so nobody else is told.
-  const running = useTableRead('mediator.running', { gameId }) ?? null
   const viewerId = useViewerId()
   const [all, setAll] = useState(false)
   const record = events === undefined ? null : lastSession(events)
-  if (record === null && running === null) return null
-  const leads = record !== null && record.endedAt !== null
-  if ((place === 'lead') !== leads) return null
-  const stillRunning = running !== null && (
-    <Text variant="note">{playGamesCopy('encounterStillRunning', { name: running.name })}</Text>
-  )
-  if (record === null) {
-    return (
-      <SlabSection
-        as="h2"
-        bodyStyle={HUB_BODY}
-        id="last-session-heading"
-        title={playGamesCopy('lastSession')}
-      >
-        {stillRunning}
-      </SlabSection>
-    )
-  }
+  if (record === null) return null
+  if ((place === 'lead') !== (record.endedAt !== null)) return null
   const lines = all ? record.lines : record.lines.slice(0, SHOWN)
   const ended = record.endedAt !== null
   const recap = ended ? sessionRecap(record.lines) : null
@@ -103,7 +85,6 @@ export function LastSession({
       id="last-session-heading"
       title={record.endedAt === null ? playGamesCopy('thisSession') : playGamesCopy('lastSession')}
     >
-      {stillRunning}
       <Text variant="note">
         {record.endedAt === null
           ? playGamesCopy('sessionSince', { start: formatDateTime(record.startedAt) })

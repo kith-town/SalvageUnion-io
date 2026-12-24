@@ -17,7 +17,6 @@ export const sharedCopy = messages({
   remove: 'Remove',
   referenceData: 'reference data',
   offline: 'Offline',
-  offlineReadOnly: 'Offline · read-only',
   notConnectedYourGamesAre:
     'Not connected — your Campaigns are read-only until the connection returns',
   signInLapsed: 'You’ve been signed out. Sign in again to carry on.',

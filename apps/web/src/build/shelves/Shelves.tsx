@@ -44,7 +44,6 @@
 
 import { containerOf, sameContainer } from 'game-domain/container'
 import type { EntityKind } from 'game-domain/entityKinds'
-import { cockpitPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import type { MechPattern } from 'game-domain/schemas/pattern'
@@ -480,8 +479,6 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
       flown: mech && { mech, readings: mechReadings.get(mech.id) ?? [] },
       labels: under(linkChip(sharedByLink, p.id)),
       game: relation,
-      // Play runs a pilot (ADR-066): one press from the Training Bay.
-      play: status === 'signedOut' ? undefined : cockpitPath(p.id),
       addMech: canWrite && (
         <AddAMech
           pilot={{ id: p.id, name }}
@@ -508,7 +505,6 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
           <BaySide
             pilot={last}
             game={last && gameRelation(last, games)[0]?.value}
-            plays={status !== 'signedOut'}
             newMech={newMech}
             canWrite={canWrite}
             backups={<BackupMenu canImport={canWrite} onResult={setImportResult} />}

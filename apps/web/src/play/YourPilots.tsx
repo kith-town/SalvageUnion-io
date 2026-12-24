@@ -1,19 +1,15 @@
 /**
  * YourPilots — the Games hub's "Your pilots" strip: every pilot of yours, in a
- * Game or not, each with its Play door, so the header's Play always has
- * something to play. Play runs a pilot solo or at a table (ADR-066); a Game is
- * needed for neither this strip nor the door.
+ * Game or not, each name the link to its sheet.
  *
  * A line a pilot, by callsign (`pilotLabel`), then under it their Class, the
  * mech they fly and the Game they are in: a box in the hub's side half. Nothing here makes or keeps a unit (ADR-052
- * §3): each name opens its sheet in Build, and bare, the strip says Play works
- * solo and offers the way to build one.
+ * §3): bare, the strip offers the way to build one.
  */
 
-import { cockpitPath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import { Fragment } from 'react'
-import { PlayDoor, ShelfLink } from '../build/shelves/ShelfLedger'
+import { ShelfLink } from '../build/shelves/ShelfLedger'
 import type { LinkedUnit } from '../components/index'
 import { Button, InlineRef, Pending } from '../components/index'
 import { useHydrateEntities, useOwnUnits, useSoftLinkList } from '../lib/entities'
@@ -64,14 +60,7 @@ export function PilotsAwaited() {
   return null
 }
 
-export function YourPilots({
-  games,
-  besideCampaigns
-}: {
-  games: readonly ShelfGame[] | undefined
-  /** Your Campaigns are the open tab: a live session's one Join is on its card there. */
-  besideCampaigns: boolean
-}) {
+export function YourPilots({ games }: { games: readonly ShelfGame[] | undefined }) {
   const loaded = useHydrateEntities(READS)
   const { canWrite } = useSync()
   const pilots = useOwnUnits('pilot')
@@ -97,18 +86,11 @@ export function YourPilots({
                   game={gameRelation(p, games ? [...games] : undefined)}
                 />
               </span>
-              {/* While its Game's session is live, the Game's own card has the one Join (r6 C4). */}
-              <PlayDoor
-                href={cockpitPath(p.id)}
-                name={pilotLabel(p)}
-                gameId={p.gameId ?? null}
-                yields={besideCampaigns}
-              />
             </li>
           ))}
         </ul>
       ) : loaded ? (
-        <p className="su-side-box__line">{playCopy('noPilotsPlayWorksSolo')}</p>
+        <p className="su-side-box__line">{playCopy('noPilotsYet')}</p>
       ) : (
         <Pending as="span" label={playCopy('yourPilots')} />
       )}

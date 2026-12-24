@@ -247,7 +247,7 @@ describe('only what is yours', () => {
 })
 
 describe('a unit’s Campaign', () => {
-  test('is a link in its Campaign column, opening the Campaign’s page in Play; in no Campaign, none', async () => {
+  test('is a link in its Campaign column, opening the Campaign’s page; in no Campaign, none', async () => {
     await renderShelves()
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     const games = [...pilots.querySelectorAll('a[href^="/campaigns/"]')]
@@ -259,21 +259,7 @@ describe('a unit’s Campaign', () => {
   })
 })
 
-describe('Play, one press from the shelf', () => {
-  test('each pilot line carries its Play door, to that pilot’s Play mode', async () => {
-    await renderShelves()
-    const pilots = screen.getByRole('region', { name: 'Pilots' })
-    expect(
-      // In no Game there is no table to open: the door says Play solo (SB4-08).
-      within(pilots).getByRole('link', { name: 'Play solo as Nia Vale' }).getAttribute('href')
-    ).toBe('/pilots/p-nia/play')
-    expect(within(pilots).getByRole('link', { name: 'Open table as Rook' })).toBeTruthy()
-    // Mechs play through their pilot: no door of their own.
-    await openTab('mechs')
-    const mechs = screen.getByRole('region', { name: 'Mechs' })
-    expect(within(mechs).queryByRole('link', { name: /^(Open table|Play solo)/ })).toBeNull()
-  })
-
+describe('Campaigns on the shelf', () => {
   test('the Training Bay lists no Campaigns: they are the Campaigns tab’s (ADR-066)', async () => {
     await renderShelves()
     expect(screen.queryByRole('region', { name: 'Campaigns' })).toBeNull()

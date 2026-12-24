@@ -1,6 +1,6 @@
 /**
- * CrewPlate — a pilot on a Campaign's page (play.md §16): a pilot-toned box
- * holding their picture, where they are, who plays them, and the four numbers
+ * CrewPlate — a pilot on a Campaign's page (play.md §3): a pilot-toned box
+ * holding their picture, their Mech, who plays them, and the four numbers
  * the table watches, their HP and their Mech's SP, EP and Heat. Read-only: the
  * name opens the sheet, and every act is the ⋯ menu's.
  *
@@ -23,7 +23,7 @@ import { UnitVitals } from './UnitVitals'
 
 type CrewPlateProps = {
   row: RosterRow
-  /** Their Class, then where they are: aboard, or on foot, the Mech parked. */
+  /** Their Class, then their Mech. */
   wears: string
   /** The pilot's readings, then their Mech's. */
   readings: readonly UnitReading[]

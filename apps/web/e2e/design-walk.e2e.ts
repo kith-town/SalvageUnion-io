@@ -7,7 +7,7 @@ import { findCutouts } from './_cutouts'
 import type { DesignView } from './_designRoutes'
 import { expectWithinBaseline, visitDesignViews, walkDesignRoutes } from './_designRoutes'
 import type { DesignDebt, DesignFamily, DesignFinding } from './_designTable'
-import { corpusRoutes, DESIGN_FAMILIES, designRoutes } from './_designTable'
+import { corpusRoutes, DESIGN_FAMILIES } from './_designTable'
 import { findFrames } from './_entityFrames'
 import { findFillGrid } from './_fillGrid'
 import type { Placed } from './_findings'
@@ -19,13 +19,12 @@ import { actTwins, findHierarchy, readActs } from './_hierarchy'
 import { findLedgers } from './_ledger'
 import { findNeedlessScroll } from './_needlessScroll'
 import { findNesting } from './_nestingDepth'
-import { eachSheetInPane, findSheetPaneLayout } from './_playSheetPane'
 import { findRelationChips } from './_relationChips'
 import { findSheetGrammar } from './_sheetGrammar'
 import { findSiblingHeights, findTabSizes } from './_siblingHeights'
 import { findStripControls } from './_stripControls'
 import { countTabLabels, findTabLabels } from './_tabLabels'
-import { COCKPIT, findBand, findGrain, readOverlays } from './_texture'
+import { findBand } from './_texture'
 import { findTypeFloor } from './_typeFloor'
 import { findValueCells } from './_valueCells'
 import { expect, test } from './fixtures'
@@ -33,9 +32,8 @@ import { expect, test } from './fixtures'
 /**
  * Every layout gate over every context (hard rule R0), in one walk: the
  * account is seeded once (`gates/lib/seedAccount.ts`), each of `designRoutes`
- * (`_designTable.ts`) opens once at page and phone widths, Play's phone tabs
- * one by one, and each view is handed to every gate's scan in `designGates` (a
- * gate that reads only some families says which; `E2E_DESIGN_GATES` holds a run
+ * (`_designTable.ts`) opens once at page and phone widths, and each view is
+ * handed to every gate's scan in `designGates` (a gate that reads only some families says which; `E2E_DESIGN_GATES` holds a run
  * to some gates, `selectGates`). A gate's own scanner is its `_x.ts`.
  *
  * Each gate is then held to its `baseline` in a step of its own
@@ -64,10 +62,9 @@ type Gate = {
   finish?: (args: FinishArgs) => Promise<DesignFinding[]>
 }
 
-/** The gates, each with the state it keeps over the walk. Texture's is last: it opens overlays. */
+/** The gates, each with the state it keeps over the walk. */
 function designGates(page: Page): Gate[] {
   const abilities = chassisAbilityNames()
-  const typeFloor = async ({ where }: { where: string }) => place(where, await findTypeFloor(page))
 
   let labels = 0
   const cells = { cells: 0, seams: 0 }
@@ -78,18 +75,6 @@ function designGates(page: Page): Gate[] {
     return place(where, findings)
   }
   const acts: Act<DesignFamily>[] = []
-  const cockpits = new Set<DesignFamily>()
-  const overlaysRead: string[] = []
-  let paneSheets = 0
-  const sheetPane: Gate['scan'] = async ({ where }) => {
-    // The pane stands in the centre column, from `lg`: a phone's tabs show the sheet whole.
-    if ((await page.locator('.su-play-root [role="tab"]').count()) > 0) return []
-    const found: Placed[] = []
-    paneSheets += await eachSheetInPane(page, async sheet => {
-      found.push(...place(`${where}, ${sheet} in the sheet pane`, await findSheetPaneLayout(page)))
-    })
-    return found
-  }
 
   return [
     {
@@ -116,17 +101,14 @@ function designGates(page: Page): Gate[] {
        * `_formFits.ts`): every list item that holds an entity draws it as a
        * Compact, a CompactIndex or a Mini; a lead only on an SRD index; a
        * chassis ability at level 1 only on its chassis and pattern Pages and
-       * the mech sheet's hero, else a contentful Mini; and Play's lists (the
-       * player's, solo and the Mediator's, every phone tab) are Minis, never
-       * Compacts (E3, ruleset §1.3).
+       * the mech sheet's hero, else a contentful Mini.
        */
       gate: 'form-fits',
       scan: async ({ family, where }) => {
         const context = {
           // A Peek opens over an index (`designRoutes`), whose CompactIndexes keep their leads.
           index: family === 'reference-index' || family === 'peek',
-          chassisPage: family === 'reference-page' && /\/chassis\//.test(page.url()),
-          play: DESIGN_FAMILIES[family] === 'play'
+          chassisPage: family === 'reference-page' && /\/chassis\//.test(page.url())
         }
         return place(where, await findFormFits(page, context, abilities))
       },
@@ -240,16 +222,13 @@ function designGates(page: Page): Gate[] {
     },
     {
       /**
-       * Hard rule R12 on the whole page (Play's tabs on a phone scanned whole):
+       * Hard rule R12 on the whole page:
        * - `sibling`: no line whose controls differ in height (§4.7).
        * - `type-floor`: no text drawn under 11px (§4.6, `_typeFloor.ts`), its
-       *   computed size times every scale above it. Play is swept again in a
-       *   mid-size window (`MID`, 1024 × 700), on the `lg` rung, where its
-       *   three columns are at their narrowest.
+       *   computed size times every scale above it.
        * - `tab-size`: a Button beside Tabs is the Tabs' Size (§4.7).
-       * Then, under a coarse pointer (a touch phone), every menu item a seeded
-       * page opens is on the 44px floor (§4.6): the Training Bay's ⋯ and the
-       * Play bar's.
+       * Then, under a coarse pointer (a touch phone), every menu item the
+       * seeded Training Bay's ⋯ opens is on the 44px floor (§4.6).
        */
       gate: 'sibling-heights',
       scan: async ({ where }) =>
@@ -259,11 +238,9 @@ function designGates(page: Page): Gate[] {
           ...(await findTabSizes(page))
         ]),
       baseline: [],
-      finish: async ({ browser, seed }) => {
-        const play = designRoutes.filter(r => DESIGN_FAMILIES[r.family] === 'play')
-        const mid = await walkDesignRoutes(page, typeFloor, { seed, routes: play, widths: ['mid'] })
-        await expectTouchMenus(browser, page, seed)
-        return mid
+      finish: async ({ browser }) => {
+        await expectTouchMenus(browser, page)
+        return []
       }
     },
     {
@@ -318,32 +295,6 @@ function designGates(page: Page): Gate[] {
     },
     {
       /**
-       * A sheet on the Play screen is laid out for its pane, not the window
-       * (play.md §18, `_playSheetPane.ts`): every sheet the pane may show, on
-       * the player's screen and solo, at each desktop width Play draws its
-       * columns at: a mid-size window (`MID`), 1280, a page's 1440 and 1920.
-       * Nothing overflows the pane (`overflow`), covers its head (`covered`),
-       * overlaps (`overlap`) or is squeezed to a word a line (`squeezed`).
-       */
-      gate: 'play-sheet-pane',
-      reads: family => family === 'play-player' || family === 'play-solo',
-      scan: sheetPane,
-      baseline: [],
-      finish: async ({ seed }) => {
-        const routes = designRoutes.filter(
-          r => r.family === 'play-player' || r.family === 'play-solo'
-        )
-        const wider = await walkDesignRoutes(page, sheetPane, {
-          seed,
-          routes,
-          widths: ['mid', 1280, 1920]
-        })
-        expect.soft(paneSheets, 'the walk read sheets in the Play pane').toBeGreaterThan(7)
-        return wider
-      }
-    },
-    {
-      /**
        * No needless scrolling (Jrvs, `_needlessScroll.ts`): a view scrolls only
        * when its content demands it, and a short one's footer stands at the
        * foot of the screen. The signed-out pages are `needless-scroll.e2e.ts`'s.
@@ -355,36 +306,12 @@ function designGates(page: Page): Gate[] {
     {
       /**
        * Hard rule R10, "A surface sets its texture once" (`_texture.ts`), on
-       * the Cockpits and Manage; no other context is held to it at runtime.
-       * The overlays are opened wide only (`page` width): a phone
-       * opens a Peek by a long press, and its tabs are the walk's.
+       * Manage; no other context is held to it at runtime.
        */
       gate: 'texture',
-      reads: family => ['play', 'manage'].includes(DESIGN_FAMILIES[family]),
-      scan: async ({ family, width, where }) => {
-        if (DESIGN_FAMILIES[family] !== 'play') return place(where, await findBand(page))
-        cockpits.add(family)
-        await expect(page.locator(COCKPIT).first(), `${where}: the Cockpit is up`).toBeVisible()
-        const found = place(where, await findGrain(page))
-        if (width === 'page' && !where.includes(' tab')) {
-          for (const { what, findings } of await readOverlays(page)) {
-            overlaysRead.push(`${where}: ${what}`)
-            found.push(...place(`${where}, ${what}`, findings))
-          }
-        }
-        return found
-      },
-      baseline: [],
-      finish: async () => {
-        test.info().annotations.push({
-          type: 'overlays read',
-          description: `texture: ${overlaysRead.join('; ')}`
-        })
-        expect
-          .soft([...cockpits].sort(), 'the walk reached every Cockpit')
-          .toEqual(['play-mediator', 'play-player', 'play-solo'])
-        return []
-      }
+      reads: family => DESIGN_FAMILIES[family] === 'manage',
+      scan: async ({ where }) => place(where, await findBand(page)),
+      baseline: []
     }
   ]
 }
@@ -392,35 +319,34 @@ function designGates(page: Page): Gate[] {
 /** A touch phone (`pointer: coarse`): a Pixel 7's viewport with touch on. */
 const PHONE_TOUCH = { viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true }
 
-/** Every menu item the seeded Training Bay's ⋯ and the Mediator's More open is 44px tall or more. */
-async function expectTouchMenus(browser: Browser, page: Page, seed: Seed): Promise<void> {
+/** Every menu item the seeded Training Bay's ⋯ opens is 44px tall or more. */
+async function expectTouchMenus(browser: Browser, page: Page): Promise<void> {
   const touch = await browser.newContext({
     storageState: await page.context().storageState({ indexedDB: true }),
     ...PHONE_TOUCH
   })
   const phone = await touch.newPage()
   const short: string[] = []
-  const menus = [
-    { path: at('/'), trigger: /^More for / },
-    { path: seed.playMediator, trigger: /^More$/ }
-  ]
-  for (const { path, trigger } of menus) {
-    await phone.goto(path)
-    await waitForReady(phone)
-    expect(
-      await phone.evaluate(() => matchMedia('(pointer: coarse)').matches),
-      'the touch context reports a coarse pointer'
-    ).toBe(true)
-    await phone.getByRole('button', { name: trigger }).filter({ visible: true }).first().click()
-    const items = phone.getByRole('menuitem')
-    await expect(items.first(), `${path}: its menu opens`).toBeVisible()
-    for (const item of await items.all()) {
-      const box = await item.boundingBox()
-      const height = Math.round(box?.height ?? 0)
-      if (height < 44) short.push(`${path}: ${height}px menu item "${await item.textContent()}"`)
-    }
-    await phone.keyboard.press('Escape')
+  const path = at('/')
+  await phone.goto(path)
+  await waitForReady(phone)
+  expect(
+    await phone.evaluate(() => matchMedia('(pointer: coarse)').matches),
+    'the touch context reports a coarse pointer'
+  ).toBe(true)
+  await phone
+    .getByRole('button', { name: /^More for / })
+    .filter({ visible: true })
+    .first()
+    .click()
+  const items = phone.getByRole('menuitem')
+  await expect(items.first(), `${path}: its menu opens`).toBeVisible()
+  for (const item of await items.all()) {
+    const box = await item.boundingBox()
+    const height = Math.round(box?.height ?? 0)
+    if (height < 44) short.push(`${path}: ${height}px menu item "${await item.textContent()}"`)
   }
+  await phone.keyboard.press('Escape')
   await touch.close()
   expect.soft(short, 'menu items under 44px on a coarse pointer').toEqual([])
 }

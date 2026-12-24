@@ -143,9 +143,7 @@ describe('what a Campaign room tells a socket', () => {
           {
             appId: 'crew',
             body: {
-              pilots: [
-                { _id: 'p1', ownerId: PLAYER, ownerName: 'Player', boarded: true, mechId: 'm1' }
-              ],
+              pilots: [{ _id: 'p1', ownerId: PLAYER, ownerName: 'Player', boarded: false }],
               mechs: [{ _id: 'm1', ownerId: PLAYER }]
             }
           }

@@ -8,15 +8,14 @@
  *    rail in its tone over it, the legacy tagline quoted beside it on an ink
  *    plate (under it on a phone);
  *  - **the pitch** (`FrontPitch`): what the area is, the page's one rust
- *    action (sign in, back to this area) and outlines beside it: a round of
- *    Play signed out on a book pilot, and on Build's door the Starter Kit;
+ *    action (sign in, back to this area) and, on Build's door, the Starter
+ *    Kit beside it;
  *  - **the area's own steps** (`StartHere`, passed in): Build's onboarding
  *    path, Play's "At the table".
  *
  * Its words are one set (`rosterCopy`), each area's pitch by its name.
  */
 
-import { cockpitPath } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
 import type { ReactNode } from 'react'
 import { assetUrl } from 'salvageunion-reference'
@@ -24,10 +23,8 @@ import { FrontPitch, SplitPage, StartHere } from '../../components/app'
 import { Button } from '../../components/index'
 import { Tagline } from '../../components/Tagline'
 import { appPath } from '../../lib/appBase'
-import { STARTER_ROSTERS } from '../../lib/starterSet/starterTemplates'
 import { wizardDrafts } from '../../lib/wizard/draftSummary'
 import { rosterCopy } from '../../messages/build-roster'
-import { playTrialCopy } from '../../messages/play-trial'
 import { SignInControl } from '../account/SignInControl'
 import { WizardDrafts } from '../wizard/WizardDrafts'
 
@@ -42,9 +39,7 @@ const AREAS = {
       note: rosterCopy('buildPitchNote')
     },
     signInTo: '/',
-    starterKit: true,
-    // The trial is offered here too (r7 F4).
-    trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null
+    starterKit: true
   },
   play: {
     name: PRODUCT.play,
@@ -55,9 +50,7 @@ const AREAS = {
       note: rosterCopy('playPitchNote')
     },
     signInTo: '/campaigns/',
-    starterKit: false,
-    // The outline is a round of Play signed out, on the first book pilot (r6 F1).
-    trial: STARTER_ROSTERS[0]?.pilots[0]?.id ?? null
+    starterKit: false
   }
 } as const
 
@@ -85,11 +78,6 @@ export function FrontDoor({ area, steps, lead }: FrontDoorProps) {
           actions={
             <>
               <SignInControl size="full" redirectTo={door.signInTo} />
-              {door.trial !== null && (
-                <Button href={cockpitPath(door.trial)} variant="default" size="full">
-                  {playTrialCopy('tryARound')}
-                </Button>
-              )}
               {door.starterKit && (
                 <Button href="/starter" variant="default" size="full">
                   {rosterCopy('useTheStarterKit')}

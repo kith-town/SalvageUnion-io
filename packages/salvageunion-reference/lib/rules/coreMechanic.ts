@@ -147,7 +147,7 @@ const OVERLOAD_BOOKKEEPING: Record<ReactorOverloadOutcome, string> = {
  *
  * Preload requirement: `roll-tables`.
  */
-export function describeOverloadOutcome(
+function describeOverloadOutcome(
   result: HeatCheckEffect['result'],
   overloadTable: OverloadTable = 'reactor'
 ): string {

@@ -69,13 +69,12 @@ export async function editSheet(page: Page): Promise<void> {
 
 /**
  * A link to a sheet, by kind (`pilot`, or any): its href is the plural of the
- * kind under the base (`/build/pilots/<id>`), never a wizard's `…/new` nor a
- * shelf row's Play solo door (`…/<id>/play`).
+ * kind under the base (`/build/pilots/<id>`), never a wizard's `…/new`.
  */
 export function sheetHref(kind = ''): string {
   const kinds = kind ? [kind] : ['pilot', 'mech', 'crawler', 'npc']
   const hrefs = kinds.map(k => `[href*="${APP_BASE}/${k}s/"]`).join(',')
-  return `a:is(${hrefs}):not([href$="/new"], [href*="/new?"], [href$="/play"], [href$="/play/"], [href*="/play?"])`
+  return `a:is(${hrefs}):not([href$="/new"], [href*="/new?"])`
 }
 
 /**
@@ -120,20 +119,6 @@ export async function forgetSheetMode(page: Page): Promise<void> {
       // No storage here (about:blank, a blocked store): nothing is remembered.
     }
   })
-}
-
-/**
- * A door's path on Your Games, read off its link: "Open table as Bonesaw in <Game>" or,
- * once a group session is live, "Mediate <Game>" (`PlayLanding`), so Play is
- * reached the way a player reaches it. The browser path, the app's base included.
- */
-export async function playDoor(page: Page, name: string | RegExp, base = ''): Promise<string> {
-  await openApp(page, '/campaigns/', base)
-  const door = page.getByRole('link', { name }).first()
-  await door.waitFor({ timeout: 30_000 })
-  const href = await door.getAttribute('href')
-  if (!href) throw new Error(`"${name}" on Your Campaigns has no href`)
-  return new URL(href, page.url()).pathname
 }
 
 /**

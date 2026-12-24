@@ -164,9 +164,3 @@
 .su-campaign-foot__line {
   margin: 0;
 }
-
-.su-campaign-foot__doors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-}

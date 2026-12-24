@@ -21,7 +21,6 @@ const serverMocks = await installServerMocks()
 afterAll(() => serverMocks.restore())
 
 const { Sheet } = await import('../Sheet')
-const { SheetOwnsPage } = await import('../sheetTab.model')
 
 beforeAll(hydrateStores)
 /** The test DOM's own address (happy-dom's `setURL`). */
@@ -195,28 +194,5 @@ describe('the sheet pages', () => {
     write('pronouns', '  they/them ')
     await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(1))
     expect((updateMock.mock.calls as unknown[][])[0]?.[2]).toEqual({ pronouns: 'they/them' })
-  })
-
-  test('a sheet inside another page swaps its pages in place, the address untouched', () => {
-    at('?tab=story')
-    const { container } = render(
-      <SheetOwnsPage.Provider value={false}>
-        <Sheet
-          kind="pilot"
-          id={pilot.id}
-          entityStore={makeEntityLookupMock([pilot])}
-          softLinkStore={makeSoftLinkStoreMock([])}
-          readOnly
-        />
-      </SheetOwnsPage.Provider>
-    )
-    // The host's `?tab=` is not the sheet's: it opens on the Sheet page.
-    expect(pages().queryByRole('link')).toBeNull()
-    expect(pages().getByRole('button', { name: 'Sheet' }).getAttribute('aria-current')).toBe('true')
-    expect(container.querySelector('.su-story')).toBeNull()
-    fireEvent.click(pages().getByRole('button', { name: 'Story' }))
-    expect(pages().getByRole('button', { name: 'Story' }).getAttribute('aria-current')).toBe('true')
-    expect(container.querySelector('.su-story')).toBeTruthy()
-    expect(location.search).toBe('?tab=story')
   })
 })

@@ -1,14 +1,13 @@
 /**
  * ProposalsSent — "Proposals you sent" on a Game's own page, the Mediator's
- * (docs/architecture/play.md §15): every Mediator
+ * (docs/architecture/games.md §4): every Mediator
  * proposal in the Game with its state, newest first, twenty at a time. A
  * Mediator handed the table inherits what is still pending, and may withdraw
  * one before it is answered (r2 C7).
  *
  * The Mediator never edits a player's sheet (ADR-030 §4); this is the record
- * of what they asked, and the players' answers. Until they have sent one there
- * is no section, only a line that none waits: Mediate, in Play, is where a
- * proposal starts.
+ * of what they asked, and the players' answers. With none sent there is no
+ * section, only a line that none waits.
  */
 
 import { PROPOSALS_PAGE } from 'game-domain/games/proposals'

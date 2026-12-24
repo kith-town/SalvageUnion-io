@@ -1,25 +1,18 @@
 /**
- * PlayRefusal — the shell a play screen renders when it cannot open: the
+ * PlayRefusal — the page a Game's address renders when it cannot open: the
  * page's name on the band, what is missing as the heading under it, and the
- * one way on. Play's gates (`PlayGate`, `PlayMediatorGate`) answer with it;
- * while the session or the Game has not answered yet, they wait on
- * `RoutePending`.
- *
- * It draws the site's header, as a Play screen does not: a refused screen
- * has no Play bar to leave by (r8 C6).
+ * one way on.
  *
  * Signed out, the way on is Sign in (`signInTo`), whose round trip comes back
- * to the screen that refused, so a Play link tapped in Discord still opens
- * once you have signed in.
+ * to the page that refused, so a link tapped in Discord still opens once you
+ * have signed in.
  */
 
 import { PRODUCT } from 'game-domain/product'
 import type { CSSProperties, ReactNode } from 'react'
-import { useEffect } from 'react'
 import { SignInControl } from '../build/account/SignInControl'
 import { SplitPage } from '../components/app'
 import { Button, Text, TitledBox, tokens } from '../components/index'
-import { pageShowsBar } from '../shell/unionSlots'
 
 /** The prompt's panel: the not-found panel's measure, on the page's gutters. */
 const PANEL = { maxWidth: '36rem', width: '100%' } satisfies CSSProperties
@@ -57,8 +50,6 @@ export function PlayRefusal({
   signInTo,
   children
 }: PlayRefusalProps) {
-  // No Play bar here, so the site's header is the way out (r8 C6, LG8-12).
-  useEffect(() => pageShowsBar.hold(), [])
   return (
     <SplitPage tone={area} name={PRODUCT[area]} sideLabel={PRODUCT[area]}>
       {/* What is missing, as a titled panel with its own padding, never flush

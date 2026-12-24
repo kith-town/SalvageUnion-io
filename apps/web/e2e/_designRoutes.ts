@@ -1,38 +1,34 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
-import { visit } from 'gates/lib/appPage'
 import type { DesignWidth } from 'gates/lib/designViewports'
 import { DESIGN_VIEWPORTS } from 'gates/lib/designViewports'
 import type { Seed } from 'gates/lib/seedAccount'
 import { resolveSeedPath } from 'gates/lib/seedAccount'
 import { routeInApp } from '../src/lib/appBase'
 import type { DesignDebt, DesignFamily, DesignFinding, DesignRoute } from './_designTable'
-import { againstBaseline, corpusRoutes, DESIGN_FAMILIES, designRoutes } from './_designTable'
+import { againstBaseline, corpusRoutes, designRoutes } from './_designTable'
 import type { Finding, Placed } from './_findings'
 import { place } from './_findings'
 import { editSheet, forgetSheetMode, openPeek, waitForReady } from './_helpers'
 import { holdPending } from './_pendingRules'
-import { MID } from './_play'
 
 /**
  * Walking a route list for a layout gate (hard rule R0): `designRoutes`
  * (`_designTable.ts`) signed in on the one seeded account
  * (`gates/lib/seedAccount.ts`), or the signed-out reference corpus
  * (`corpusRoutes`). Each route opens at each of its widths, in the state it
- * names (Edit, a Peek open, each of Play's tabs on a phone and table mode), at rest, and each view
+ * names (Edit, a Peek open), at rest, and each view
  * goes to the gate's scan. The gate's findings are then held against its
  * baseline (`againstBaseline`, `_designTable.ts`), the debt it has recorded, by
  * route family and rule.
  */
 
 /**
- * A width a walk holds a route at: one of its own (`DesignWidth`); `mid`, a
- * mid-size window (`_play.ts`'s `MID`, 1024 × 700) on the `lg` rung, Play's
- * three columns at their narrowest, which no family is held at but a gate may
- * walk on top (the type floor over Play, R12); or a window this many px wide (900 tall), a width a gate reads
- * beside R0's two (a mid desktop, a narrow band, a wide phone).
+ * A width a walk holds a route at: one of its own (`DesignWidth`), or a window
+ * this many px wide (900 tall), a width a gate reads beside R0's two (a mid
+ * desktop, a narrow band, a wide phone).
  */
-export type DesignWalkWidth = DesignWidth | 'mid' | number
+export type DesignWalkWidth = DesignWidth | number
 
 /** One view a gate scans: a route at a width, in one state. */
 export type DesignView = {
@@ -91,14 +87,8 @@ async function edit(page: Page): Promise<void> {
 async function open(page: Page, route: DesignRoute, path: string): Promise<void> {
   // A route opens as a first visit does: a sheet in Read, whatever the route before it pressed.
   await forgetSheetMode(page)
-  if (DESIGN_FAMILIES[route.family] === 'play') {
-    await visit(page, path)
-    await waitForReady(page)
-    await expect(page.locator('.su-play-root header h1')).toBeVisible({ timeout: 30_000 })
-  } else {
-    await page.goto(path, { waitUntil: 'networkidle' })
-    if (routeInApp(path) !== null) await waitForReady(page)
-  }
+  await page.goto(path, { waitUntil: 'networkidle' })
+  if (routeInApp(path) !== null) await waitForReady(page)
   await settle(page)
   if (route.edit === true) await edit(page)
   if (route.peek) await openPeek(page, route.peek)
@@ -107,7 +97,6 @@ async function open(page: Page, route: DesignRoute, path: string): Promise<void>
 /** The viewport a route is held at. */
 function viewportFor(width: DesignWalkWidth) {
   if (typeof width === 'number') return { width, height: 900 }
-  if (width === 'mid') return MID
   return DESIGN_VIEWPORTS[width]
 }
 
@@ -123,9 +112,7 @@ function whereOf(route: DesignRoute, width: DesignWalkWidth): string {
 /**
  * Open every view of `routes` (all of `designRoutes` by default) and hand each,
  * at rest, to `visit`: each route at each of its widths (or at `widths`, when
- * given, in their place, bar a phone the route is not held at), and wherever
- * Play draws its tabs (below `lg`) each
- * tab in turn. A `:key` path is the seed's, so a walk over one needs `seed`.
+ * given, in their place, bar a phone the route is not held at). A `:key` path is the seed's, so a walk over one needs `seed`.
  */
 export async function visitDesignViews(
   page: Page,
@@ -146,40 +133,7 @@ export async function visitDesignViews(
       await page.setViewportSize({ width: w, height })
       await open(page, route, path)
       const where = whereOf(route, width)
-      const view: DesignView = { family: route.family, path: route.path, width, where }
-      const tabs = page.locator('.su-play-root [role="tab"]')
-      const play = DESIGN_FAMILIES[route.family] === 'play'
-      if (play && width === 'phone') {
-        await expect(tabs.first(), `${where}: Play draws its tabs`).toBeVisible()
-      }
-      const tabbedPlay = play && (await tabs.count()) > 0
-      if (tabbedPlay) {
-        for (const name of await tabs.allTextContents()) {
-          await tabs.filter({ hasText: name }).first().click()
-          await settle(page)
-          await visit({ ...view, where: `${where}, ${name.trim()} tab` })
-        }
-        // The player's table mode, a row in ⋯, then back to the tabs for the next route.
-        const more = page
-          .locator('.su-play-root')
-          .getByRole('button', { name: 'More', exact: true })
-        const row = (name: string) => page.getByRole('menuitem', { name, exact: true })
-        if ((await more.count()) > 0) {
-          await more.click()
-          if ((await row('Table mode').count()) > 0) {
-            await row('Table mode').click()
-            await settle(page)
-            await visit({ ...view, where: `${where}, table mode` })
-            await more.click()
-            await row('Leave table mode').click()
-            await settle(page)
-          } else {
-            await page.keyboard.press('Escape')
-          }
-        }
-      } else {
-        await visit(view)
-      }
+      await visit({ family: route.family, path: route.path, width, where })
     }
   }
 }

@@ -62,18 +62,18 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   },
   {
     "name": "bind",
-    "description": "Post Play’s rolls to this channel: a Campaign’s, or yours when solo",
+    "description": "Post a Campaign’s news to this channel",
     "options": [
       {
         "name": "game",
-        "required": false
+        "required": true
       }
     ],
     "needsAccount": true
   },
   {
     "name": "unbind",
-    "description": "Stop posting Play’s rolls to this channel",
+    "description": "Stop posting a Campaign’s news to this channel",
     "options": [],
     "needsAccount": true
   },

@@ -13,7 +13,7 @@ export const buildPrepCopy = messages({
   forGame: 'For',
   anyGame: 'Any Campaign',
   delete: 'Delete',
-  lede: 'Build it before the session; run it from your Campaign’s Mediate screen when the fight starts. Running it copies the opposition in at full HP, so this stays as you built it.',
+  lede: 'Build it before the session, and keep it open while you run the fight: its opposition, its tables and your notes.',
   name: 'Name',
   needsAName: 'An encounter needs a name.',
   opposition: 'Opposition',
@@ -29,8 +29,7 @@ export const buildPrepCopy = messages({
   pinATablePlaceholder: 'Pin a table…',
   pinATable: 'Pin a table',
   tablesFound: 'Tables found',
-  noTables:
-    'No tables pinned. Play already pins the Scene’s core tables; pin what this fight needs.',
+  noTables: 'No tables pinned. Pin the ones this fight needs.',
   pinnedTables: 'Pinned tables',
   unpin: 'Unpin {name}',
   newEncounter: 'New encounter',

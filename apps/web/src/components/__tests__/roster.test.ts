@@ -58,7 +58,6 @@ const ROSTER = {
     'MOST_ACTION_TOASTS', // K5 one toast at a time (r7 A4)
     'toastRoll',
     'holdToastsOnTop', // K5 a screen whose foot is controls (a search) holds its toasts at the top
-    'holdPlayToasts', // K5 Play's toasts: one at a time, bottom left, above the tabs (r6 A3)
     'Banner',
     'FieldError',
     'CopiedIcon',

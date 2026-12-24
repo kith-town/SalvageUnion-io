@@ -1,9 +1,7 @@
 /**
  * The root route's chrome, mounted under a real router signed out, in a body
  * that carries the shell's Union bar and skip link (`shell/unionBar.ts`): the
- * skip link's target, the bar's slots filled on every page but a Play screen
- * (which draws its own, ADR-051 §2) and hidden there, the footer, the default
- * tab title, and the bare `/og/*` picture surface with none of it.
+ * skip link's target, the bar's slots filled, the footer, the default tab title, and the bare `/og/*` picture surface with none of it.
  *
  * The root's own options are reused on a fresh root route, so the app's
  * generated route tree is never touched.
@@ -45,11 +43,6 @@ async function mountAt(path: string) {
   const page = (text: string) => () => <p>{text}</p>
   const tree = root.addChildren([
     createRoute({ getParentRoute: () => root, path: '/', component: page('The roster') }),
-    createRoute({
-      getParentRoute: () => root,
-      path: '/pilots/$id_/play',
-      component: page('The Play screen')
-    }),
     createRoute({ getParentRoute: () => root, path: '/og/$id', component: page('The card') })
   ])
   const router = createRouter({
@@ -60,7 +53,7 @@ async function mountAt(path: string) {
   await act(async () => {
     render(<RouterProvider router={router} />)
   })
-  await screen.findByText(/^The (roster|Play screen|card)$/)
+  await screen.findByText(/^The (roster|card)$/)
 }
 
 describe('the root route', () => {
@@ -81,16 +74,6 @@ describe('the root route', () => {
   test('the tab gets the default title', async () => {
     await mountAt('/')
     expect(document.title).toBe(pageTitle('Training Bay'))
-  })
-
-  test('a Play screen draws its own bar, so the Union bar and the foot step aside', async () => {
-    await mountAt('/pilots/p1/play')
-    expect(screen.getByText('The Play screen')).toBeTruthy()
-    expect(barHidden()).toBe(true)
-    expect(searchSlot()?.childElementCount).toBe(0)
-    // The skip target stays; the foot goes, so the page never scrolls (play.md).
-    expect(document.getElementById('main-content')).toBeTruthy()
-    expect(screen.queryByRole('contentinfo')).toBeNull()
   })
 
   test('a link preview is the card alone: no bar, skip target or footer', async () => {

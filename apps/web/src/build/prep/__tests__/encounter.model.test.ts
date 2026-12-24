@@ -5,7 +5,6 @@ import {
   ENCOUNTER_MAX_OPPOSITION,
   ENCOUNTER_MAX_TABLES
 } from 'game-domain/schemas/encounter'
-import { encounterLine, trayChoiceLabel } from '../../../play/mediator/runEncounter.model'
 import {
   blankEncounter,
   duplicateOpponent,
@@ -108,18 +107,6 @@ describe('its tables', () => {
 
   test('unpin the one named', () => {
     expect(unpinTable(['Morale', 'Area Salvage'], 'Morale')).toEqual(['Area Salvage'])
-  })
-})
-
-describe('running one from Play', () => {
-  test('its line counts what it brings', () => {
-    expect(encounterLine(ambush)).toBe('1 opposition · 1 table')
-    expect(encounterLine({ opposition: [], tables: ['A', 'B'] })).toBe('0 opposition · 2 tables')
-  })
-
-  test('the clear-first choice names what it removes', () => {
-    expect(trayChoiceLabel(1)).toBe('Clear it first (removes 1 unit on the field)')
-    expect(trayChoiceLabel(3)).toBe('Clear it first (removes 3 units on the field)')
   })
 })
 

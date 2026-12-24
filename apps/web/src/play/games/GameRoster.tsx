@@ -31,6 +31,7 @@
  * `lib/games/rowActionCopy.ts`.
  */
 
+import { sheetPath } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
@@ -114,7 +115,6 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   // The pilots' HP: the server derives every crewmate's max (ADR-038 §4).
   const vitals = useTableRead('crew.vitals', { gameId })
   // Where each Pilot is, as Mediate reads it: aboard their Mech, or on foot (r7 C9).
-  const seated = useTableRead('seats.forGame', { gameId })
 
   const makePrimary = useServerAction(useGamesCall('games.setPrimaryCrawler'), {
     failure: playGamesCopy('primaryCrawlerFailed')
@@ -153,11 +153,11 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   const idOf = (row: { appId: string | null; body: unknown }) =>
     row.appId ?? bodyIdOf(row.body) ?? ''
   const holderOf = new Map((listing?.pilots ?? []).map(p => [idOf(p), p.ownerId]))
-  // The Pilot each Mech is listed under: the one aboard it, else its assigned one (r8 C5).
+  // The Pilot each Mech is listed under: the one it is assigned to (r8 C5).
   const pilotOf = new Map(
     listing === undefined
       ? []
-      : [...pilotMechIds(listing, vitals)].flatMap(([pilot, mech]) =>
+      : [...pilotMechIds(listing)].flatMap(([pilot, mech]) =>
           mech === null ? [] : [[mech, pilot] as const]
         )
   )
@@ -215,17 +215,13 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     if (row.kind !== 'pilot') return {}
     const seat = seatOf.get(row.serverId)
     if (!seat?.pilot) return {}
-    const { mech, mechHref } = seat.pilot
-    const live = vitals?.pilots.find(p => p._id === row.serverId)
+    const { mech, mechId } = seat.pilot
     const mechLive =
-      live?.mechId == null
-        ? undefined
-        : vitals?.mechs.find(m => (m.linkId ?? m._id) === live.mechId)
+      mechId === null ? undefined : vitals?.mechs.find(m => (m.linkId ?? m._id) === mechId)
     return {
       ...(seat.hp === null ? {} : { readings: [{ label: playGamesCopy('hp'), value: seat.hp }] }),
       // The mech the pilot is assigned, its header-only Mini opening its sheet,
-      // never a chip, its live readings its chips;
-      // on foot there is none.
+      // never a chip, its live readings its chips.
       ...(mech === null
         ? {}
         : {
@@ -234,7 +230,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
                 key: 'mech',
                 kind: 'mech' as const,
                 name: mech,
-                href: mechHref ?? undefined,
+                href: mechId === null ? undefined : sheetPath('mech', mechId),
                 readings: mechLive
                   ? [
                       ...techLevelReading(mechLive.techLevel),
@@ -382,16 +378,6 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     row.kind === 'pilot' && typeof row.body.classRef === 'string'
       ? (resolveClass(row.body.classRef)?.name ?? '')
       : ''
-  /** A pilot's Class, then where they are: aboard, or on foot, the Mech parked. */
-  function wearsOf(row: RosterRow, mech: string | undefined): string {
-    const ids = [row.serverId, row.appId, row.localId]
-    const at = seated?.find(one => ids.includes(one.pilotId))
-    const where =
-      mech === undefined || seated === undefined
-        ? (mech ?? '')
-        : playGamesCopy(at?.mount.kind === 'boarded' ? 'aboardMech' : 'mechParked', { mech })
-    return [classNameOf(row), where].filter(Boolean).join(' · ')
-  }
   function plate(row: RosterRow) {
     const chips = rowChips(row)
     const linked = chips.linked?.[0]
@@ -399,7 +385,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
       <li key={row.serverId}>
         <CrewPlate
           row={row}
-          wears={wearsOf(row, linked?.name)}
+          wears={[classNameOf(row), linked?.name].filter(Boolean).join(' · ')}
           readings={[...(chips.readings ?? []), ...(linked?.readings ?? [])]}
           menu={rowMenu(row)}
           disabled={busy}

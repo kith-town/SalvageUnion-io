@@ -25,6 +25,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  resetStores()
   toast.dismiss()
 })
 

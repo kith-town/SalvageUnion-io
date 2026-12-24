@@ -1,7 +1,6 @@
 /**
- * actionRow — what one actions row draws, shared by Play's board
- * (`PlayActionRow`) and a Live Sheet's Actions list (`SheetActions`), so the
- * two never disagree (R65).
+ * actionRow — what one row of a Live Sheet's Actions list draws
+ * (`SheetActions`, R65).
  *
  *  - Its head is the action with the owner's picks and the crawler's Tech
  *    Level applied (R60: a Custom Sniper Rifle with High Calibre Rounds at

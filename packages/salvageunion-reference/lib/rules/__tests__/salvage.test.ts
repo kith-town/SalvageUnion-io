@@ -12,8 +12,7 @@ import {
   halfSalvageValue,
   MECH_SALVAGE_LABEL,
   mechSalvageAllows,
-  mechSalvageBand,
-  mechSalvageResult
+  mechSalvageBand
 } from '../salvage'
 
 // ---------------------------------------------------------------------------
@@ -105,7 +104,6 @@ describe('Mech Salvage (p.248)', () => {
     expect(mechSalvageBand(11)).toBe('meat')
     expect(mechSalvageBand(19)).toBe('meat')
     expect(mechSalvageBand(20)).toBe('lions')
-    expect(mechSalvageResult(20)).toEqual({ roll: 20, band: 'lions', label: 'Lions Share' })
     expect(MECH_SALVAGE_LABEL.ashes).toBe('Ashes and Dust')
   })
 

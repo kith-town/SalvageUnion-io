@@ -7,16 +7,15 @@
 import type { EntityRef } from 'game-domain/schemas/entity'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
-import { lazy, Suspense, useContext } from 'react'
+import { lazy, Suspense } from 'react'
 import type { UnitsStore } from '../../replica/units'
 import type { SheetComposition } from './composition.model'
 import type { LinkedSheet } from './LiveSheet'
 import type { LinkedTab } from './linkedTabs.model'
 import { linkedTabsOf } from './linkedTabs.model'
 import { SheetBannerContext } from './readOnlyBanner.model'
-import { useSheetEmbed } from './sheetEmbed.model'
 import { SheetInsetContext, useSheetInset } from './sheetInset.model'
-import { SheetOwnsPage, useSheetTabFromAddress } from './sheetTab.model'
+import { useSheetTabFromAddress } from './sheetTab.model'
 
 // Opened from a tab: a chunk of its own.
 const CompanionSheet = lazy(() =>
@@ -24,22 +23,19 @@ const CompanionSheet = lazy(() =>
 )
 
 /**
- * The tabs of `pilot`'s own page. Inside another page (Play's), or itself on a tab,
- * a sheet has only its own. `away`: a unit's sheet is on show, with its own rolls
+ * The tabs of `pilot`'s own page. A sheet that is itself on a tab has only its own. `away`: a unit's sheet is on show, with its own rolls
  * and Undo; the pilot's own companion is written and rolled through the pilot, so
  * the pilot's stay.
  */
 export function useLinkedTabs() {
   const { tab: asked } = useSheetTabFromAddress()
-  const embed = useSheetEmbed()
   const inset = useSheetInset()
-  const ownsPage = useContext(SheetOwnsPage) && embed === null && inset === null
   return (
     pilot: Pilot | null,
     composition: SheetComposition,
     hrefFor: (kind: EntityRef['type'], id: string) => string | undefined
   ): { linkedTabs: LinkedTab[]; away: boolean } => {
-    const linkedTabs = pilot && ownsPage ? linkedTabsOf(pilot, composition, hrefFor) : []
+    const linkedTabs = pilot && inset === null ? linkedTabsOf(pilot, composition, hrefFor) : []
     const shown = linkedTabs.find(each => each.tab === asked)
     const away = shown !== undefined && !(shown.shows === 'companion' && shown.hostKind === 'pilot')
     return { linkedTabs, away }

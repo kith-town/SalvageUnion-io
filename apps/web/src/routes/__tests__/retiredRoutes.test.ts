@@ -2,7 +2,7 @@
  * Retired app addresses are not routes: the Worker 301s each to where it lives
  * now (`retiredTarget`, `lib/redirects.ts`), keeping its id. Play replaced the
  * Dashboard and the Mediator Dashboard (`/dashboard/$pilotId` → the pilot's
- * Play screen, an old mech-keyed id included: `PlayGate` resolves it to the
+ * Play screen, an old mech-keyed id included: `RetiredPlay` resolves it to the
  * pilot; `/mediator/$gameId` → the Game's Play screen), and Build's Game page,
  * `/campaigns/$gameId`, became the Game's page in Play (ADR-052 §5). Then Play
  * moved out from under the base to `/play/…`, and the sheets and Patterns
@@ -38,7 +38,7 @@ describe('the retired app addresses', () => {
   for (const [from, to, leaf] of [
     // intheunionnow.com's, through its zone rule's `/build` + path.
     ['/build/dashboard/p1', '/build/pilots/p1/play', '/pilots/$id_/play'],
-    ['/build/mediator/g1', '/campaigns/g1/mediate', '/campaigns/$gameId_/mediate'],
+    ['/build/mediator/g1', '/campaigns/g1/mediate', '/campaigns/$gameId'],
     ['/build/games/g1', '/campaigns/g1', '/campaigns/$gameId'],
     ['/build/games/g1/', '/campaigns/g1', '/campaigns/$gameId'],
     ['/build/games', '/campaigns/', '/campaigns/'],
@@ -48,13 +48,13 @@ describe('the retired app addresses', () => {
     ['/build/play/', '/campaigns/', '/campaigns/'],
     ['/build/play', '/campaigns/', '/campaigns/'],
     ['/build/play/games/g1', '/campaigns/g1', '/campaigns/$gameId'],
-    ['/build/play/game/g1', '/campaigns/g1/mediate', '/campaigns/$gameId_/mediate'],
+    ['/build/play/game/g1', '/campaigns/g1/mediate', '/campaigns/$gameId'],
     ['/build/play/p1', '/build/pilots/p1/play', '/pilots/$id_/play'],
     // Play's own root, retired for the Games and each pilot's Play (ADR-066).
     ['/play/', '/campaigns/', '/campaigns/'],
     ['/play', '/campaigns/', '/campaigns/'],
     ['/play/games/g1', '/campaigns/g1', '/campaigns/$gameId'],
-    ['/play/games/g1/mediate', '/campaigns/g1/mediate', '/campaigns/$gameId_/mediate'],
+    ['/play/games/g1/mediate', '/campaigns/g1/mediate', '/campaigns/$gameId'],
     ['/play/invite/AB12CD34', '/campaigns/invite/AB12CD34', '/campaigns/invite/$token'],
     ['/play/pilots/p1', '/build/pilots/p1/play', '/pilots/$id_/play'],
     ['/build/invite/AB12CD34', '/campaigns/invite/AB12CD34', '/campaigns/invite/$token'],
@@ -70,7 +70,8 @@ describe('the retired app addresses', () => {
       expect(asked).toEqual([])
     })
 
-    test(`${to} is a live route`, async () => {
+    // Play's and Mediate's are away for now: the app opens the sheet or the Campaign.
+    test(`${to} opens a live route`, async () => {
       expect((await land(to, true)).leaf).toBe(leaf)
     })
   }

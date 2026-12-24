@@ -115,7 +115,7 @@ describe('reactor patches', () => {
     expect(melt.patch.conditions ?? []).not.toContain('Destroyed')
   })
 
-  test('ventPatch dumps Heat to 0 + Vulnerable, no auto-shutdown (Vent ≠ Shutdown, play.md §14.1)', () => {
+  test('ventPatch dumps Heat to 0 + Vulnerable, no auto-shutdown (Vent ≠ Shutdown, play.md §8)', () => {
     expect(ventPatch(['Prone'])).toEqual({ currentHeat: 0, conditions: ['Prone', 'Vulnerable'] })
   })
 

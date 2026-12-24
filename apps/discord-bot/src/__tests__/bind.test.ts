@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 import { MessageFlags } from 'discord-api-types/v10'
 import { boundContainer, unboundContainer } from '../bindingContainer'
-import { BOT_CANNOT_POST, bindCommand, NO_BOT_HERE, unbindCommand } from '../commands/bind'
+import { BOT_CANNOT_POST, bindCommand, NO_BOT_HERE, NO_GAME, unbindCommand } from '../commands/bind'
 import { setSiteClient } from '../commands/siteReply'
 import { suCommand } from '../commands/su'
 import type { SiteClient } from '../play/client'
@@ -13,7 +13,7 @@ import { fakeAutocomplete, fakeExecute } from './fakeInteraction'
  * `/su bind` and `/su unbind`. Who may bind what is the server's call
  * (`apps/web/src/worker/shared/channelBindings.ts`, proven in its tests);
  * these pin what the bot sends it and how it words each answer: the channel it
- * ran in, the Game or none for solo play, and every refusal private.
+ * ran in, the Game, and every refusal private.
  */
 
 let restore: (() => void) | null = null
@@ -56,14 +56,6 @@ const BOUND_GAME: SiteResult<BindChannelResult> = {
   }
 }
 
-const BOUND_SOLO: SiteResult<BindChannelResult> = {
-  kind: 'ok',
-  value: {
-    binding: { channelId: 'channel-1', channelName: null, gameId: null, gameName: null },
-    previousChannelId: 'channel-0'
-  }
-}
-
 describe('/su bind', () => {
   test('binds the channel it ran in to the picked Campaign, privately', async () => {
     let asked: unknown[] = []
@@ -101,42 +93,15 @@ describe('/su bind', () => {
     expect(followUps[0]?.flags).toBe(MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral)
   })
 
-  test('with no Campaign, binds the channel to the caller’s solo play', async () => {
-    let asked: unknown[] = []
-    restore = setSiteClient(
-      client({
-        bindChannel: (...args) => {
-          asked = args
-          return Promise.resolve(BOUND_SOLO)
-        }
-      })
-    )
-    const { interaction, followUps } = fakeExecute({ subcommand: 'bind', userId: 'discord-me' })
-    await bindCommand.execute(interaction)
-    expect(asked).toEqual([
-      'discord-me',
-      'channel-1',
-      null,
-      'salvage-run',
-      null,
-      { categoryId: null, guildId: null }
-    ])
-    expect(followUps).toHaveLength(1)
-  })
-
-  test('a blank Campaign option is solo too, never an empty id', async () => {
-    let game: unknown = 'unset'
-    restore = setSiteClient(
-      client({
-        bindChannel: (_d, _c, g) => {
-          game = g
-          return Promise.resolve(BOUND_SOLO)
-        }
-      })
-    )
-    const { interaction } = fakeExecute({ subcommand: 'bind', strings: { game: '   ' } })
-    await bindCommand.execute(interaction)
-    expect(game).toBeNull()
+  test('with no Campaign, or a blank one, asks for one privately and calls nothing', async () => {
+    restore = setSiteClient(client({}))
+    for (const strings of [undefined, { game: '   ' }]) {
+      const { interaction, replies, deferred } = fakeExecute({ subcommand: 'bind', strings })
+      await bindCommand.execute(interaction)
+      expect(deferred.called).toBe(false)
+      expect(replies[0]?.flags).toBe(MessageFlags.Ephemeral)
+      expect(replies[0]?.content).toBe(NO_GAME)
+    }
   })
 
   test('a player who does not run the Campaign is refused, privately, in the server’s words', async () => {
@@ -163,7 +128,10 @@ describe('/su bind', () => {
           Promise.resolve({ kind: 'denied', reason: 'unlinked', message: 'No account.' })
       })
     )
-    const { interaction, edits } = fakeExecute({ subcommand: 'bind' })
+    const { interaction, edits } = fakeExecute({
+      subcommand: 'bind',
+      strings: { game: 'Salvage Run' }
+    })
     await bindCommand.execute(interaction)
     expect(edits[0]?.content).toContain('account')
     expect(edits[0]?.content).toContain('/account/')
@@ -176,7 +144,10 @@ describe('/su bind', () => {
           Promise.resolve({ kind: 'unavailable', message: 'The app could not be reached.' })
       })
     )
-    const { interaction, edits } = fakeExecute({ subcommand: 'bind' })
+    const { interaction, edits } = fakeExecute({
+      subcommand: 'bind',
+      strings: { game: 'Salvage Run' }
+    })
     await bindCommand.execute(interaction)
     expect(edits[0]?.content).toContain('could not be reached')
   })
@@ -199,18 +170,6 @@ describe('/su bind', () => {
     await bindCommand.execute(interaction)
     expect(asked).toBe(true)
     expect(replies).toHaveLength(0)
-  })
-
-  test('a solo bind in a server without Manage Channels refuses privately and calls nothing', async () => {
-    restore = setSiteClient(client({}))
-    const { interaction, replies, deferred } = fakeExecute({
-      subcommand: 'bind',
-      manageChannels: false
-    })
-    await bindCommand.execute(interaction)
-    expect(deferred.called).toBe(false)
-    expect(replies[0]?.flags).toBe(MessageFlags.Ephemeral)
-    expect(replies[0]?.content).toContain('Manage Channels')
   })
 
   test('where only the caller installed the app, it says the bot is not here and calls nothing', async () => {
@@ -329,10 +288,10 @@ describe('the replies', () => {
     expect(text).toContain('Tenacity')
   })
 
-  test('a moved solo binding names where it moved from', () => {
-    const text = cardText(boundContainer(BOUND_SOLO.kind === 'ok' ? BOUND_SOLO.value : never()))
-    expect(text).toContain('solo')
-    expect(text).toContain('<#channel-0>')
+  test('a moved binding names where it moved from', () => {
+    if (BOUND_GAME.kind !== 'ok') return never()
+    const moved = { ...BOUND_GAME.value, previousChannelId: 'channel-0' }
+    expect(cardText(boundContainer(moved))).toContain('<#channel-0>')
   })
 
   test('unbinding a channel that was not bound says so', () => {

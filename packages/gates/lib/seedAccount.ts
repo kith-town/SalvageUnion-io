@@ -17,7 +17,7 @@
  */
 import type { Page } from '@playwright/test'
 import { appPath } from 'game-domain/appAddress'
-import { cockpitPath, invitePath } from '../../game-domain/src/entityKinds'
+import { invitePath } from '../../game-domain/src/entityKinds'
 import {
   copyStarter,
   editSheet,
@@ -29,17 +29,7 @@ import {
 } from './appPage'
 
 /** The pages the seed makes, as a route or a gallery page names them: `:pilot`, … */
-export const SEED_KEYS = [
-  'pilot',
-  'mech',
-  'crawler',
-  'npc',
-  'game',
-  'invite',
-  'playPlayer',
-  'playSolo',
-  'playMediator'
-] as const
+export const SEED_KEYS = ['pilot', 'mech', 'crawler', 'npc', 'game', 'invite'] as const
 
 export type SeedKey = (typeof SEED_KEYS)[number]
 
@@ -53,7 +43,7 @@ export type Seed = Record<SeedKey, string>
  */
 const SEED_GAME = 'The Long Haul Across the Glass Wastes'
 
-/** The player in the Game (moved in from the Training Bay) and the one left on the shelf to play solo. */
+/** The player in the Game (moved in from the Training Bay) and the one left on the shelf. */
 const SEED_IN_GAME = 'Bonesaw'
 const SEED_SOLO = 'Driftwood'
 
@@ -159,7 +149,6 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
 
   await openApp(page, '/', base)
   const pilot = await sheetPath(page, 'pilot', SEED_IN_GAME)
-  const solo = await sheetPath(page, 'pilot', SEED_SOLO)
   // Each pilot's copy brought their mech; the seed's own is the Mazona.
   const mech = await sheetPath(page, 'mech', 'Mazona')
   const crawler = await sheetPath(page, 'crawler')
@@ -168,8 +157,6 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
   // The Game, its Mediator (its creator) and its invite link.
   await createGame(page, SEED_GAME, base)
   const game = new URL(page.url()).pathname
-  // The creator is the Game's Mediator, so the hub's band offers Mediate.
-  await page.getByRole('link', { name: 'Mediate', exact: true }).waitFor(LONG)
   const token = await makeInviteLink(page)
 
   // Bonesaw moves in from the Training Bay's ⋯ menu.
@@ -192,16 +179,6 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
   await page.waitForURL(/\/build\/npcs\/(?!new)/, LONG)
   const npc = new URL(page.url()).pathname
 
-  // Play's screens: each pilot's own page's Play mode, `/pilots/<id>/play`; the
-  // Mediator's is the Game's own, which its Compact offers only once a group
-  // session is live (Start group session until then), so it is the Game's path.
-  const pilotId = pilot.match(/\/pilots\/([^/?#]+)/)?.[1]
-  if (!pilotId) throw new Error(`no pilot id in ${pilot}`)
-  const soloId = solo.match(/\/pilots\/([^/?#]+)/)?.[1]
-  if (!soloId) throw new Error(`no pilot id in ${solo}`)
-  const playSolo = appPath(cockpitPath(soloId))
-  const playMediator = `${game}/mediate`
-
   // The seed edited sheets to make them; its pages open as a first visit's do, in Read.
   await forgetSheetMode(page)
 
@@ -211,9 +188,6 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
     crawler,
     npc,
     game,
-    invite: appPath(invitePath(token)),
-    playPlayer: appPath(cockpitPath(pilotId)),
-    playSolo,
-    playMediator
+    invite: appPath(invitePath(token))
   }
 }

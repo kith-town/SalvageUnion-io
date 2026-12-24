@@ -1,6 +1,6 @@
 /**
  * Proposals, as both ends of propose-and-confirm read them (ADR-030 §4,
- * docs/architecture/play.md §15).
+ * docs/architecture/games.md §4).
  *
  * Shared by the Game room (it reads the reason cap) and the
  * Mediator's surfaces (the propose dock, the Proposals tab, the Game page's
@@ -38,7 +38,7 @@ export const PROPOSAL_FIELDS = {
 
 type ProposalTargetKind = keyof typeof PROPOSAL_FIELDS
 
-export type ProposalField = (typeof PROPOSAL_FIELDS)[ProposalTargetKind][number]['field']
+type ProposalField = (typeof PROPOSAL_FIELDS)[ProposalTargetKind][number]['field']
 
 /**
  * A Mech's hold, proposed by a wreck's salvage (r5 B2): the proposal holds the

@@ -34,8 +34,7 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
 /*
  * The table's notices (`play/TableNotices.tsx`): pinned on every
  * screen of the app while a Game of the reader's has something to say (a
- * Stop Sign, a proposal, the Mediator's alert, a live session). Empty, it
- * takes no room.
+ * Stop Sign, a handover, a Game gone). Empty, it takes no room.
  */
 .su-table-notices {
   display: flex;
@@ -51,7 +50,7 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
   display: none;
 }
 
-/* Off Play the strip sits at the window's foot, over the page, so one
+/* The strip sits at the window's foot, over the page, so one
    arriving or leaving moves nothing being read; a long list opened scrolls. */
 .su-table-notices[data-at-foot] {
   bottom: 0;
@@ -115,130 +114,10 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
   align-self: center;
 }
 
-/* The ruling's other choice (`stripRuling.model.ts`): a notice cut to its line. */
-[data-line] .su-table-notice__text > :not(:first-child) {
-  display: none;
-}
-
-/*
- * On a Play screen the strip stands under the bar (`PlayFrame`'s slot, r6
- * A1): from `lg` a notice is one line of words, its controls beside it, at
- * one height, so nothing under the strip moves when one arrives, leaves or
- * is answered. Below `lg` its words read in two lines and its controls wrap
- * under them, never off the edge (r8 A1). A press on the words opens the
- * notice whole in place (`data-whole`). "N more" opens below it (r7 A1).
- */
-.su-play-frame__strip {
-  min-width: 0;
-}
-
-.su-table-notices[data-in-play] {
-  --su-strip-h: calc(var(--size-compact) + 2.75rem + var(--space-6) + 2 * var(--space-8));
-
-  min-block-size: var(--su-strip-h);
-  padding: var(--space-4) var(--space-8);
-  position: relative;
-}
-
-/* The words, a disclosure that opens them whole: drawn as the text they are. */
-.su-table-notice__words {
-  flex: 1 1 100%;
-  min-width: 0;
-}
-
-summary.su-table-notice__text {
-  cursor: pointer;
-  list-style: none;
-}
-
-summary.su-table-notice__text::-webkit-details-marker {
-  display: none;
-}
-
-.su-table-notices[data-in-play] [data-line] .su-table-notice__text {
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  display: -webkit-box;
-  line-clamp: 2;
-  overflow: hidden;
-}
-
-.su-table-notices[data-in-play] [data-line] .su-table-notice__text > * {
-  display: inline;
-}
-
-.su-table-notices[data-in-play] [data-line] .su-table-notice__text > :not(:first-child)::before {
-  content: ' · ';
-}
-
-.su-table-notices[data-in-play] [data-line] .su-table-notice {
-  flex-wrap: wrap;
-  gap: var(--space-6);
-}
-
-/* Opened whole, the notice is all its words, however many lines. */
-.su-table-notices[data-in-play] [data-whole] .su-table-notice__text {
-  -webkit-line-clamp: none;
-  display: block;
-  line-clamp: none;
-}
-
 .su-table-notices__more {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-}
-
-.su-table-notices[data-in-play] .su-table-notices__more {
-  max-block-size: 60vh;
-  overflow-y: auto;
-  padding-block: var(--space-6);
-}
-
-/* Offline, the word to say it aloud is a row of its own above the strip (r8 A1). */
-.su-table-notices__offline {
-  background: var(--color-stamp);
-  color: var(--color-paper);
-  font-family: var(--font-body);
-  font-size: var(--text-caption);
-  font-weight: var(--font-weight-semibold);
-  margin: 0;
-  padding: var(--space-4) var(--space-8);
-}
-
-@container play (width >= 64rem) {
-  .su-table-notices[data-in-play] {
-    --su-strip-h: calc(var(--size-compact) + 2 * var(--space-8));
-
-    block-size: var(--su-strip-h);
-  }
-
-  /* Opened, the list or a whole notice stands below the strip, never over the step it is about (r7 A1). */
-  .su-table-notices[data-in-play]:has(
-    .su-table-notices__more,
-    [data-whole],
-    .su-table-notices__offline
-  ) {
-    block-size: auto;
-  }
-
-  .su-table-notices[data-in-play] [data-line] .su-table-notice {
-    flex-wrap: nowrap;
-  }
-
-  .su-table-notices[data-in-play] [data-line] .su-table-notice__words {
-    flex: 1 1 0;
-  }
-
-  .su-table-notices[data-in-play] [data-line]:not([data-whole]) .su-table-notice__text {
-    display: block;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .su-table-notices[data-in-play] [data-line] .su-table-notice__actions {
-    flex-wrap: nowrap;
-  }
 }
 
 /* "Link to Kith.town" (build/games/LinkToKith.tsx) is the kit's own dialog, drawn

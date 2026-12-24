@@ -27,12 +27,8 @@ const PAGES = [
   '/starter/pilot/starter-pilot-bonesaw',
   '/starter/mech/starter-mech-scrapper',
   '/starter/crawler/starter-crawler-tenacity',
-  // Play as a signed-out visitor meets it: the landing, and each Play
-  // screen's sign-in refusal (`PlayGate`, `PlayMediatorGate`). The signed-in
-  // states are `play-*.e2e.ts`'s.
-  '/campaigns/',
-  '/pilots/a11y-probe/play',
-  '/campaigns/a11y-probe/mediate'
+  // The Games hub as a signed-out visitor meets it.
+  '/campaigns/'
 ]
 
 // A violation that fires only sometimes must not pass on a retry.

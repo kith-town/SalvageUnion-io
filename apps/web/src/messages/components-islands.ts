@@ -89,11 +89,5 @@ export const islandsCopy = messages({
   dmg: 'DMG',
   damage: 'Damage',
   filters: 'Filters',
-  nameFilter: 'name filter',
-  yourGames: 'Your Campaigns',
-  sessionLiveIn: 'Session live · {game}',
-  joinSession: 'Join session',
-  mediate: 'Mediate',
-  dismiss: 'Dismiss',
-  dismissWhat: 'Dismiss: {what}'
+  nameFilter: 'name filter'
 })

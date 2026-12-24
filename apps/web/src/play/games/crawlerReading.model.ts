@@ -1,6 +1,6 @@
 /**
  * A Game's crawler as the Game page's Crawlers row reads it
- * (docs/architecture/play.md §16).
+ * (docs/architecture/play.md §3).
  */
 
 import { parseUnit } from 'game-domain/ops/applyOp'

@@ -54,8 +54,6 @@ export function isSignedIn(status: SyncStatus): boolean {
 
 let current: SyncStatus = 'signedOut'
 let outdated = false
-/** A signed-out Play trial is open (`play/trial/`): its writes go to the tab's own room. */
-let trial = false
 const listeners = new Set<() => void>()
 
 /** `SyncProvider`'s one write: the status, and whether this build is outdated. */
@@ -64,14 +62,6 @@ export function setSyncStatus(next: SyncStatus, nextOutdated = false): void {
   current = next
   outdated = nextOutdated
   for (const listener of [...listeners]) listener()
-}
-
-/**
- * Open or close the tab's Play trial (r6 F1): signed out, its writes go to the
- * stand-in room `play/trial/trialRoom.model.ts` holds, kept in memory and sent nowhere.
- */
-export function setTrialWrites(on: boolean): void {
-  trial = on
 }
 
 /** The status as last published. */
@@ -91,7 +81,6 @@ export function subscribeSync(listener: () => void): () => void {
 export function resetSync(next: SyncStatus = 'signedOut'): void {
   current = next
   outdated = false
-  trial = false
 }
 
 // ── Refusing a write ─────────────────────────────────────────────────────
@@ -156,14 +145,13 @@ export class StaleWriteRefused extends Error {
 
 /** Throw unless a write can go up now (`live`); the reason says why not. */
 export function requireWritable(): void {
-  if (trial && current === 'signedOut') return
   if (current !== 'live') throw new WritesBlockedOffline(REASON_OF[current])
   if (outdated) throw new WritesBlockedOffline('outdated')
 }
 
 /** Whether a write goes up now. */
 export function writable(): boolean {
-  return (current === 'live' || (trial && current === 'signedOut')) && !outdated
+  return current === 'live' && !outdated
 }
 
 /**

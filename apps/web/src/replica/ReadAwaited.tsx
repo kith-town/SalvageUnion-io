@@ -6,7 +6,7 @@ export function ReadAwaited({ read }: { read: 'games.listMine' | 'channelBinding
   return null
 }
 
-/** The Campaigns page's two: your Games, and where each one's rolls post. */
+/** The Campaigns page's two: your Games, and the channel each one posts to. */
 export function CampaignsAwaited() {
   return (
     <>

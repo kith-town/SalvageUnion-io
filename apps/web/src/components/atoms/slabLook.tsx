@@ -8,7 +8,7 @@ import { createContext, useContext } from 'react'
  *          cut-out title, a Mini Slab inside a card the stamp, so the
  *          Reference, the front pages and the app read as one site.
  *   `stamp` — Play, approved as it is, pins the solid ink section stamp and
- *          its leader rule on every head (`PlayFrame`).
+ *          its leader rule on every head.
  */
 export type SlabLook = 'stamp' | 'auto'
 

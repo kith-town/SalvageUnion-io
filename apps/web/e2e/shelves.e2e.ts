@@ -15,7 +15,7 @@ import { expect, test } from './fixtures'
 test('move a unit into a Campaign and back: it never leaves the Training Bay', async ({ page }) => {
   await buildPilot(page, 'Runner', 'Shelf Runner')
 
-  // A Game to move it into, started on the Play hub.
+  // A Game to move it into, started on the Games hub.
   const gameId = await createGame(page, 'Dustbowl Run')
 
   await openTrainingBay(page)
@@ -26,7 +26,7 @@ test('move a unit into a Campaign and back: it never leaves the Training Bay', a
 
   // In: one pick, no confirm (nothing is linked to it).
   await moveToGame(page, 'Shelf Runner', 'Dustbowl Run')
-  // Its Game is a line on its card, a link to the Game's page in Play.
+  // Its Game is a line on its card, a link to the Game's page.
   const chip = pilots.getByRole('link', { name: 'Dustbowl Run', exact: true })
   await expect(chip).toBeAttached({ timeout: 15_000 })
   await expect(chip).toHaveAttribute('href', new RegExp(`/campaigns/${gameId}$`))

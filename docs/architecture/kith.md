@@ -32,15 +32,15 @@ the Mediator, players have no such tab, and the Mediator's offers to show it aga
 
 3. **The channel.** When the Mediator links a Kith table they run and Kith
 names its Discord channel, that channel becomes the Game's
-(`kithChannel.ts`), the binding `/su bind` writes, so Play's rolls and the
-Stop Sign post there with no second step. One picked or changed on Kith later
+(`kithChannel.ts`), the binding `/su bind` writes, so the
+Stop Sign posts there with no second step. One picked or changed on Kith later
 follows as the Mediator opens the Game's page. Each is given once
 (`kith_channels`), so an unbind here holds until Kith's channel changes. Never over a
 channel picked by hand (unless it is Kith's own), never taking one
 (or its category) another Game or somebody's solo play holds, and only one the bot says the
 Mediator can see (`bindablePlaces`, as the picker asks). Relinking or unlinking
 leaves the channel as it is (as Duality Town's does): `/su unbind` or the
-picker changes it. One that could not be bound is tried again an hour later. Unlinked Games and solo play bind by hand as before.
+picker changes it. One that could not be bound is tried again an hour later. An unlinked Game binds by hand.
 
 4. **The pilot.** A member with a player's seat at the Kith table gets their
 pilot on it (Jrvs, for Duality: "name auto, sheet link if shared"): its

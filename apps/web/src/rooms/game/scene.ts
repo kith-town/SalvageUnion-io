@@ -10,7 +10,7 @@ import { fromJson } from './store'
 import type { GameUnits } from './units'
 
 /**
- * What the table plays under: the Scene's conditions (play.md §10), which
+ * What the table plays under: the Scene's conditions (play.md §1), which
  * the Mediator switches and every seat reads, and the area being salvaged
  * (Core Book p.245).
  *

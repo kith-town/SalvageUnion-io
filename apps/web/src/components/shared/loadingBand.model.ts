@@ -22,9 +22,6 @@ import type { ChapterTone } from '../atoms/chapterBandColor'
 type Band = { tone: ChapterTone; acts: boolean; split?: true }
 
 export const LOADING_BANDS = [
-  // A Cockpit draws its own bar and no band (`hidesUnionBar`).
-  ['^/pilots/[^/]+/play/?$', null],
-  ['^/campaigns/[^/]+/mediate/?$', null],
   // A companion's band is its own colour; the NPC designer's follows its query.
   ['/companions/', null],
   ['^/npcs/new/?$', null],

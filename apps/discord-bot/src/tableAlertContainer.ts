@@ -1,5 +1,5 @@
 /**
- * The Mediator's alert to the table (Tell the table in Play), as the Game's
+ * The Mediator's alert to the table (`changeLog.broadcast`), as the Game's
  * bound channel reads it (the kit relay's `alert`, `src/worker/relay.ts`): the
  * Mediator's own words, already trimmed and capped by the kit (`alertText`),
  * under a fixed heading. The transport pings nobody with them. Pure.

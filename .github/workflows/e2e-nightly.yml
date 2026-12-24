@@ -52,10 +52,9 @@ jobs:
     #
     # `a11y-signed-in.e2e.ts` runs here too: the axe scan of the pages only an
     # account reaches (the Training Bay, the wizards, and every page the one
-    # seeded account has: the sheets, the Game, Play's landing, player, solo
-    # and Mediator screens), which the PR tier's signed-out scan cannot. Play's
-    # flows and the layout gates (`play-*.e2e.ts`, `design-walk.e2e.ts` and
-    # `sibling-heights.e2e.ts`'s Play lines) run here again: the PR tier
+    # seeded account has: the sheets, the Game and the Games' hub), which the
+    # PR tier's signed-out scan cannot. The Games' flow and the layout gates
+    # (`play-join.e2e.ts`, `design-walk.e2e.ts`) run here again: the PR tier
     # (ci.yml's `build-web`) builds with the seam too and runs them on every
     # PR, so they gate merges (#1632).
     #

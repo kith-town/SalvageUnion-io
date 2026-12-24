@@ -5,9 +5,7 @@
  * availability roll (`TradeDialog`).
  *
  * The crawler sheet opens all three from its masthead, a sanctioned exception
- * to ADR-021's lifecycle placement (`docs/ARCHITECTURE.md#live-sheet`); Play's
- * Downtime opens Upgrade and Trade (`PlayCrawlerWorks`, the Trade step) and
- * tags their writes its own (`txn`). Nothing here blocks: every gate is a
+ * to ADR-021's lifecycle placement (`docs/ARCHITECTURE.md#live-sheet`). Nothing here blocks: every gate is a
  * disabled button plus a visible advisory.
  *
  * ADR-007 automation boundary: deterministic bookkeeping auto-applies — the

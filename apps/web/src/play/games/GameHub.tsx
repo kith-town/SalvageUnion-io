@@ -1,25 +1,23 @@
 /**
- * GameHub — a Game's own page in Play, `/campaigns/$gameId` (ADR-052 §5), in the
+ * GameHub — a Game's own page, `/campaigns/$gameId` (ADR-052 §5), in the
  * split view every sheet and campaign page wears (`SplitPage`; Jrvs, Dec 23).
  *
  *  - **The header**: the Game's name on Play's colour, the page's tabs
- *    (`GameTabs`) and the ways into the Cockpit (`GameDoors`): the Mediator's
- *    **Mediate**, or **Play** (`LaunchPlay`), which asks which pilot.
- *  - **The side half**, the same on every tab: who runs it and how its session
- *    stands (`GameFacts`), then The Game (`TheGame`), the table's people, with
+ *    (`GameTabs`) and the Mediator's way into its Prep (`GameDoors`).
+ *  - **The side half**, the same on every tab: who runs it
+ *    (`GameFacts`), then The Game (`TheGame`), the table's people, with
  *    the Mediator's Hand over, which the server refuses anyone else
  *    (`requireMediator`), and the Mediator's Invite link. On a phone those two
  *    follow the page.
  *  - **The page**, one tab of it. Overview: an ended session's recap, the
  *    proposals awaiting an answer, then the Crew (`GameRoster`): one list, the
  *    crawler first, each pilot's seat (its HP, its mech) on its row; it links
- *    out to Build for anything about building (ADR-052 §3: Play only plays).
+ *    out to each one's sheet in Build (ADR-052 §3).
  *    Crew: that list alone. Table: the Mediator's prep (`MediatorPrep`) and the
  *    proposals both ways. Safety. Kith.town: everything of Kith.town's
  *    (`GameKith`, ADR-070), and nothing of it anywhere else on the page.
- *    Downtime runs in the Cockpit, not here.
  *
- * Moving between Games is Play's, and joining one is an invite link
+ * Moving between Games is the hub's, and joining one is an invite link
  * (`InviteScreen`), so nothing here is about choosing a table. Nothing here
  * picks a container either: a unit's Game is the unit's (ADR-052 §3).
  *
@@ -42,9 +40,6 @@ import { routesCopy } from '../../messages/routes'
 import { useAwaited } from '../../replica/awaited'
 import type { GameCallResult } from '../../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
-import { useSync } from '../../replica/syncContext'
-import { useGameSession } from '../useGameSession'
-import { sceneConditionNames, useScene } from '../useScene'
 import { InviteLink } from './CopyInviteLink'
 import { DeleteGameDialog } from './DeleteGameDialog'
 import { FormerNotes } from './FormerNotes'
@@ -57,7 +52,6 @@ import { GameTitle } from './GameTitle'
 import type { GameTab } from './gameTabs.model'
 import { HUB_BODY, HUB_MAIN } from './hubStyles.model'
 import { LastSession } from './LastSession'
-import { LaunchPlay } from './LaunchPlay'
 import { MediatorPrep } from './MediatorPrep'
 import { ProposalInbox } from './ProposalInbox'
 import { ProposalsSent } from './ProposalsSent'
@@ -187,7 +181,7 @@ function GameSections({
             <ProposalInbox gameId={gameId} />
             {/* The crew manifest: what the table is made of. */}
             {crew}
-            {/* The table's record, outside Play: nothing until the Game has been played. */}
+            {/* The table's record: nothing until the Game has been played. */}
             <LastSession gameId={gameId} place="after" />
           </>
         )}
@@ -221,10 +215,6 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
   // `games.get` rather than listMine-and-find: it distinguishes "still
   // loading" from "not a member" without fetching every table you are in.
   const game = useGamesQuery('games.get', { gameId: gameId })
-  // Offline, nobody can say a session is still live.
-  const heard = useGameSession(gameId)
-  const session = useSync().status === 'offline' ? undefined : heard
-  const scene = useScene(gameId)
   const router = useRouter({ warn: false })
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   // Read on every tab, shown on its own: a seated player's Kith seat is kept wherever they land.
@@ -269,16 +259,7 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
       // The Mediator's Rename stands in the title: the heading is the name alone (LG8-22).
       title={shown?.mediator ? <GameTitle gameId={gameId} name={name} editable /> : undefined}
       sideLabel={playGamesCopy('theGame')}
-      facts={
-        game !== null && (
-          <GameFacts
-            gameId={gameId}
-            mediator={shown?.mediator}
-            session={session}
-            scene={sceneConditionNames(scene.conditions)}
-          />
-        )
-      }
+      facts={game !== null && <GameFacts gameId={gameId} mediator={shown?.mediator} />}
       side={
         game && (
           <Together>
@@ -289,22 +270,8 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
       // Drawn before the sections they switch answer.
       tabs={shown && <GameTabs gameId={gameId} tab={tab} kith={kith[0]} noKith={noKith} />}
       acts={
-        shown && (
-          <GameDoors
-            gameId={gameId}
-            mediator={shown.mediator}
-            session={session}
-            play={
-              <LaunchPlay
-                gameId={gameId}
-                onlyWithPilots={shown.mediator === true}
-                live={session?.live === true}
-                // A player's door is Play; the Mediator's is Mediate.
-                door={shown.mediator === false}
-              />
-            }
-          />
-        )
+        // The Game's Prep (ADR-067 §3): any control on a pink band is ink (R44).
+        shown?.mediator && <GameDoors gameId={gameId} />
       }
     >
       <Together>

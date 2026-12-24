@@ -106,9 +106,9 @@ function clickButton(name: RegExp) {
 }
 
 describe('MechSheet — no Use transaction on the Free-Edit sheet (ADR-021)', () => {
-  test('a system offers no Use button — using a system is a Play act', () => {
-    // Push / Heat Check / "use a system" are Guided-Play transactions that live
-    // in Play (see play/useActionsDeck), never on the Free-Edit Live Sheet.
+  test('a system offers no Use button — using a system is a Roll', () => {
+    // Push / Heat Check / "use a system" are transactions of the sheet's Roll
+    // (`SheetRoll`), never of a list on the Free-Edit Live Sheet.
     const mech = makeMech({ systems: ['smoke-machine'], currentEP: 5 })
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStore(mech, [])} />)
 

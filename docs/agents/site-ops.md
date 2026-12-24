@@ -54,8 +54,8 @@ answers 503. Staging has no pair: it signs in through staging.kith.town.
 
 The bot and the site reach each other by service binding, with no shared
 secret: the bot's `SITE` binding calls the site's `BotGateway` for every Game
-command, and the site's `BOT` binding calls the bot's `Relay` to post a Play
-roll or a Stop Sign to a bound channel. The bot posts with its own
+command, and the site's `BOT` binding calls the bot's `Relay` to post a
+Stop Sign to a bound channel. The bot posts with its own
 `DISCORD_TOKEN` (required: its `/health` answers 503 until it is set).
 
 **Deploy order:** the bot ships its `Relay` before the site's `BOT` binding

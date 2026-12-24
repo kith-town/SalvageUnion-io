@@ -66,7 +66,7 @@ const DOWNTIME_STEP_KEYS = [
   'clearUsed'
 ] as const
 
-export type DowntimeStepKey = (typeof DOWNTIME_STEP_KEYS)[number]
+type DowntimeStepKey = (typeof DOWNTIME_STEP_KEYS)[number]
 
 /** Which steps the player left enabled (ADR-007: every step skippable). */
 export type DowntimeSteps = Record<DowntimeStepKey, boolean>
@@ -104,9 +104,6 @@ export const TRAIN_STEP_NAME = 'Train your Pilot'
  * so what the table means to sell is sold first.
  */
 export const CRAFT_STEP_NAME = 'Craft Mech Chassis, Systems, and Modules'
-
-/** The Crawler Downtime step a pilot takes equipment from the Armoury in (p.228). */
-export const EQUIPMENT_STEP_NAME = 'Obtain Pilot Equipment'
 
 /** The Crawler Downtime guide's steps, in order; empty when the guide is missing. */
 export function downtimeGuideSteps() {
@@ -265,7 +262,7 @@ function chassisTechLevel(chassisRef: string): number | undefined {
  * Level or higher. Null at any other time: SP left, a Chassis of the crawler's
  * Tech Level or lower, or one with no numeric Tech Level.
  */
-export function chassisRepairDue(
+function chassisRepairDue(
   mech: Pick<Mech, 'currentSP' | 'conditions' | 'chassisRef'>,
   crawlerTl: number
 ): { cost: number; tl: number } | null {

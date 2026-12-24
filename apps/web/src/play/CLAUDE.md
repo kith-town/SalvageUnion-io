@@ -1,16 +1,10 @@
-# play — Games, Play
+# play — Campaigns
 
-Map: [play.md](../../../../docs/architecture/play.md). Play only plays: edits
-are the Build sheet's, but for `CrawlerEconomyControl.tsx`, Spend TP; conditions stay
-player-driven (`cycleItemCondition`).
+Map: [play.md](../../../../docs/architecture/play.md). Play's live screens are
+away for now (its §1); this folder holds the Campaigns' pages and the rules a
+sheet's Roll borrows. A Campaign links to its characters' sheets and writes none.
 
-- `usePlaySituation` and the side hooks run once per screen (one form
-  mounts), so roll dispatch runs once.
-- Seat and Downtime writes go through `useGuardedWrite`, which refuses
-  offline; a Downtime step is claimed before it applies, its Upkeep and
-  Nanites (each its own claim) first, so one refused leaves the step to take. The Mediator's
-  target has no pilot (`MediatorTarget`, `pilotId: null`).
-- Files: Units `PlayUnits*`; Actions `PlayActions*`, `useActionsDeck`,
-  `lib/rules/actionPatches.ts`; Downtime `*Downtime*`; side `PlaySideColumn`;
-  Mediator `mediator/`; Game page `games/`.
-- Shot: `:play`, `:mediate`, signed in.
+- Files: the hub `PlayLanding.tsx`; a Game's page, invites and Prep `games/`;
+  notices `TableNotices.tsx`, `GameNotices.tsx`; Stop Sign `useStopSign.ts`;
+  NPC picking and proposals `mediator/`; crafting `CraftingBay.tsx`.
+- Shot: `:game`, `:invite`, signed in.

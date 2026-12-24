@@ -36,9 +36,6 @@ export const SHEET_KINDS = ['pilot', 'mech', 'crawler'] as const satisfies reado
 /** The table a {@link SheetKind}'s rows live in. */
 export type SheetTable = (typeof TABLE_OF_KIND)[SheetKind]
 
-/** The two kinds that carry an owner. Crawlers are communal by design. */
-export type OwnableKind = Exclude<SheetKind, 'crawler'>
-
 /** What a public page addresses: any sheet, or a saved mech pattern. */
 export type PublicKind = EntityKind | 'pattern'
 

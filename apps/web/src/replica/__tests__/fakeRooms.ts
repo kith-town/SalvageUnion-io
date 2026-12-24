@@ -10,7 +10,7 @@
  */
 
 import { act } from '@testing-library/react'
-import { HERE_ACT, PING, PONG } from '../../rooms/presence'
+import { PING, PONG } from '../../rooms/presence'
 import { gameScope } from '../replica'
 import { openRoom } from '../roomSocket'
 import type { StateTable } from '../tableState'
@@ -55,18 +55,11 @@ class FakeSocket {
       // As a room does, an op id it took before is acked and not applied again.
       const landed = new Set(batches.flatMap(sent => sent.ops.map(op => op.id)))
       batches.push(batch)
-      takeOps(batch)
       const opIds = batch.ops.map(op => op.id)
       reply({ type: 'ack', opIds, fresh: opIds.filter(id => !landed.has(id)) })
       return
     }
     const act: SentAct = { gameId: this.gameId, name: said.name ?? '', args: said.args ?? {} }
-    // Sitting at the table is the socket's own bookkeeping, kept apart from what a screen does.
-    if (act.name === HERE_ACT) {
-      seatActs.push(act)
-      reply({ type: 'answered', id: said.id, value: null })
-      return
-    }
     acts.push(act)
     try {
       reply({ type: 'answered', id: said.id, value: answer(act) ?? null })
@@ -77,21 +70,15 @@ class FakeSocket {
   close() {}
 }
 
-/** Every act sent since the last `closeRooms`, in order, but sitting at the table. */
+/** Every act sent since the last `closeRooms`, in order. */
 export const acts: SentAct[] = []
-/** Every `presence.here` sent since the last `closeRooms`, in order. */
-export const seatActs: SentAct[] = []
 /** Every ops batch sent since the last `closeRooms`. */
 export const batches: SentBatch[] = []
 
 /** An ops batch a screen sent, and the room it went to. */
 export type SentBatch = { gameId: string | null; ops: ({ id: string } & Body)[] }
 
-/** Each open room's socket, by Game id (`''`: the account room). */
-const sockets = new Map<string, FakeSocket>()
-
 let answer: Answer = () => undefined
-let takeOps: (batch: SentBatch) => void = () => undefined
 let closers: (() => void)[] = []
 const real = globalThis.WebSocket
 
@@ -105,41 +92,14 @@ export function openRooms(...gameIds: (string | null)[]): void {
     closers.push(openRoom(path, scope, gameId))
     const socket = FakeSocket.last as FakeSocket
     socket.gameId = gameId
-    sockets.set(gameId ?? '', socket)
-    reopen(gameId)
+    socket.readyState = FakeSocket.OPEN
+    socket.onopen?.()
   }
-}
-
-/** A message the room's socket hears, as it would land. */
-export function hear(gameId: string | null, message: object): void {
-  const socket = sockets.get(gameId ?? '')
-  act(() => socket?.onmessage?.({ data: JSON.stringify(message) }))
-}
-
-/** The room's socket drops, as a lost connection does; `reopen` stands in for its reconnect. */
-export function drop(gameId: string | null): void {
-  const socket = sockets.get(gameId ?? '')
-  if (socket === undefined) return
-  socket.readyState = 3
-  act(() => socket.onclose?.({ code: 1006 }))
-}
-
-/** The room's socket (dropped, or just made) opens. */
-export function reopen(gameId: string | null): void {
-  const socket = sockets.get(gameId ?? '')
-  if (socket === undefined) return
-  socket.readyState = FakeSocket.OPEN
-  socket.onopen?.()
 }
 
 /** How the rooms answer each act from now on. */
 export function answerActs(next: Answer): void {
   answer = next
-}
-
-/** What the rooms do with each ops batch from now on, before they ack it. */
-export function answerOps(next: (batch: SentBatch) => void): void {
-  takeOps = next
 }
 
 /**
@@ -169,12 +129,9 @@ function appIdOf(body: Body, index: number): string {
 export function closeRooms(): void {
   for (const close of closers) close()
   closers = []
-  sockets.clear()
   acts.length = 0
-  seatActs.length = 0
   batches.length = 0
   answer = () => undefined
-  takeOps = () => undefined
   act(() => forgetTableState())
   globalThis.WebSocket = real
 }

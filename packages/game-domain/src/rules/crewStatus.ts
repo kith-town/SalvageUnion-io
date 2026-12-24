@@ -24,8 +24,7 @@ import { pilotingContext } from './pilotingContext'
  * (ADR-038 §4).
  *
  * The server serves these to the whole crew (`crew.vitals`, read by the Crew
- * list), and Play's own unit boxes read the same maxima (`unitStats.model.ts`),
- * so the ▲ on the Crew list, a crewmate's row and the player's own box agree.
+ * list), so the ▲ there and the player's own sheet agree.
  *
  * Pure. It reads the abilities, chassis, systems and modules schemas, so they
  * must be loaded first: `preload`, in the browser and in the

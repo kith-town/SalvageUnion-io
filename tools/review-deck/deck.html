@@ -243,7 +243,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--rule-li
   const PARTS = [
     ['Reference', [['Indexes', ['reference-index', 'listing']], ['Pages', ['reference-page']], ['Peeks', ['peek']]]],
     ['Build', [['Training Bay', ['training-bay', 'hangar']], ['Starter set', ['starter-set']], ['New units', ['wizard-pilot', 'wizard-mech', 'wizard-crawler']], ['Sheets', ['sheet-pilot-read', 'sheet-pilot-edit', 'sheet-mech-read', 'sheet-mech-edit', 'sheet-crawler-read', 'sheet-crawler-edit', 'sheet-npc-read', 'sheet-npc-edit']]]],
-    ['Play', [['Play hub', ['play-hub']], ['Games', ['game-page', 'invite']], ['Player', ['play-player']], ['Solo', ['play-solo']], ['Mediator', ['play-mediator']]]],
+    ['Play', [['Play hub', ['play-hub']], ['Games', ['game-page', 'invite']]]],
   ]
   const placeOf = {}
   PARTS.forEach(([part, groups], pi) => { groups.forEach(([group, families], gi) => { for (const f of families) placeOf[f] = { part, group, rank: pi * 100 + gi } }) })

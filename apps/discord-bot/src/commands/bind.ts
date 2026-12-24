@@ -1,25 +1,21 @@
 import type { SlashCommandSubcommandBuilder } from '@discordjs/builders'
 import { MessageFlags } from 'discord-api-types/v10'
-import { BIND_NEEDS_MANAGE_CHANNELS } from 'game-domain/botWire'
 import { boundContainer, unboundContainer } from '../bindingContainer'
 import type { CommandAutocompleteInteraction, CommandExecuteInteraction } from './interactions'
 import { respondWithSite, site } from './siteReply'
 
 /**
- * `/su bind` and `/su unbind`: which channel Play's rolls post to.
+ * `/su bind` and `/su unbind`: which channel a Campaign's news posts to.
  *
  * `/su bind game:<Game>` binds the channel it runs in (its id, and its name
- * so Play can show `#salvage-run`), and the category it sits in, to one of
- * your Games (its Mediator only, ADR-068 §6): its rolls post to this channel.
- * `/su bind` with no Game binds the channel alone to your solo play. A Game
- * posts to one channel and so does a person, so binding again moves it. A Game's
- * bind asks only that role; a solo bind in a server takes Manage Channels in
- * the channel. `/su unbind` releases it for the Game's Mediator, a solo
- * binding's own binder, or anyone with Manage Channels there, and rolls stop
- * posting there.
+ * so the site can show `#salvage-run`), and the category it sits in, to one of
+ * your Games (its Mediator only, ADR-068 §6): its news posts to this channel.
+ * A Game posts to one channel, so binding again moves it. `/su unbind`
+ * releases it for the Game's Mediator, or anyone with Manage Channels there; a
+ * channel bound to one person before then, for its own binder too.
  * The site decides who may do what (`worker/shared/channelBindings.ts`) from
- * the permission the bot reads off the interaction; the bot refuses a solo
- * bind without it before asking, and otherwise only says what the site decided.
+ * the permission the bot reads off the interaction; the bot only says what the
+ * site decided.
  *
  * Both replies are ephemeral, like every app reply that is about a person's
  * standing (`siteReply.ts`): a refusal names a role, and the confirmation
@@ -27,11 +23,14 @@ import { respondWithSite, site } from './siteReply'
  */
 
 /** Said when Discord sent no channel to bind, which a slash command in a channel always has. */
-const NO_CHANNEL = 'Run this in the channel you want rolls posted to.'
+const NO_CHANNEL = 'Run this in the channel you want the Campaign’s news posted to.'
 
-/** Said where only the caller installed the app: the bot could never post rolls there. */
+/** Said where no Campaign was named, which Discord asks for before it sends the command. */
+export const NO_GAME = 'Choose the Campaign whose news posts here.'
+
+/** Said where only the caller installed the app: the bot could never post there. */
 export const NO_BOT_HERE =
-  'The SalvageUnion.io bot isn’t in this server, so it can’t post rolls here. Add it to the server first.'
+  'The SalvageUnion.io bot isn’t in this server, so it can’t post here. Add it to the server first.'
 
 /** Said where the bot is in the server but its permissions stop it posting in the channel. */
 export const BOT_CANNOT_POST =
@@ -41,12 +40,12 @@ export const bindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
     return sub
       .setName('bind')
-      .setDescription('Post Play’s rolls to this channel: a Campaign’s, or yours when solo')
+      .setDescription('Post a Campaign’s news to this channel')
       .addStringOption(option =>
         option
           .setName('game')
-          .setDescription('A Campaign you mediate; leave empty for solo play')
-          .setRequired(false)
+          .setDescription('A Campaign you mediate')
+          .setRequired(true)
           .setAutocomplete(true)
       )
   },
@@ -86,11 +85,8 @@ export const bindCommand = {
       return
     }
     const game = interaction.options.getString('game')?.trim() || null
-    if (game === null && interaction.manageChannels === false) {
-      await interaction.reply({
-        content: BIND_NEEDS_MANAGE_CHANNELS,
-        flags: MessageFlags.Ephemeral
-      })
+    if (game === null) {
+      await interaction.reply({ content: NO_GAME, flags: MessageFlags.Ephemeral })
       return
     }
     await respondWithSite(interaction, {
@@ -110,7 +106,7 @@ export const bindCommand = {
 
 export const unbindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
-    return sub.setName('unbind').setDescription('Stop posting Play’s rolls to this channel')
+    return sub.setName('unbind').setDescription('Stop posting a Campaign’s news to this channel')
   },
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {

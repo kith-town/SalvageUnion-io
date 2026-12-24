@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { widthAtLeast } from '../../design/breakpoint'
 import { documentToaster, placeToasts } from './toast'
-import { usePlayToasts, useToastsOnTop } from './toastPlacement'
+import { useToastsOnTop } from './toastPlacement'
 
 /** A dialog that is open: its head (title, close) stands at the top. */
 const DIALOG = '[role="dialog"], [role="alertdialog"]'
@@ -41,13 +41,11 @@ function useDialogOnPhone(): boolean {
  * draws nothing in the tree: the toaster is fixed in the body.
  */
 export function Toaster(): null {
-  // A phone's Play screen holds its toasts at the top, under its bar, off its controls (r2 C4, r3 H2).
+  // A screen may hold its toasts at the top, off its controls (`toastPlacement.ts`).
   // A dialog's head is never under a toast (r7 A4): over one, a phone's toasts stand at the foot.
   const overDialog = useDialogOnPhone()
   const onTop = useToastsOnTop() && !overDialog
-  // Play's: bottom left (r6 A3).
-  const play = usePlayToasts()
-  const position = onTop ? 'top-center' : play ? 'bottom-left' : 'bottom-right'
+  const position = onTop ? 'top-center' : 'bottom-right'
   // In the mount's own commit, so its load is not a request chained after it.
   useEffect(() => {
     documentToaster()

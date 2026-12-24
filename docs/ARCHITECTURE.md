@@ -58,11 +58,11 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     A room reads and writes through `RoomSql`; an act is named (`src/rooms/game/acts.ts`, `src/rooms/account/acts.ts`) and the Games calls go through `/__rooms/call`.
     A refusal the player reads is a `RoomRefusal` (`src/rooms/refusal.ts`), a `RoomDeclined` in the app; anything else a room throws is a defect, answered without its message.
 18. **Surfaces and enforcement** · ADR-007, ADR-009, ADR-021, ADR-069 · [spec](architecture/surfaces.md) <a id="surfaces"></a>
-    Enforcement follows the surface's mode: Guided Creation (Wizard), Free Edit (Live Sheet), Guided Play and Adjudicate (Play), Frozen (`/p/`). Lifecycle transactions are enforced in guided modes and bypassed in Free Edit; caps are overridable with a callout.
+    Enforcement follows the surface's mode: Guided Creation (Wizard), Free Edit (Live Sheet), Guided Play and Adjudicate (Play, away for now), Frozen (`/p/`). Lifecycle transactions are enforced in guided modes and bypassed in Free Edit; caps are overridable with a callout.
     The app automates bookkeeping (Heat, EP / AP, uses, SP damage) but never changes a condition or destroys without the player; conditions cycle intact → damaged → destroyed by `StatusBadge`.
 19. **Live-Sheet transactions** <a id="live-sheet"></a>
     A closed list: crawler Upkeep / Upgrade / Trade / Craft, bay Repair, item repair and uses; advisory, never blocking.
-    New ones go in Play (paid crawler SP: Downtime's Upkeep step).
+    New ones go in Play, once it is back.
 20. **Change Log** · ADR-022 <a id="change-log"></a>
     A unit's history is its applied ops (`transaction` / `override` / `manual`); `changeLog` keeps Game rows and moves.
     Read in `ChangeLogDrawer`; destruction waits for the player (ADR-007).
@@ -73,7 +73,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Entity forms (Mention, Mini, Compact, index Compact, Peek; [EDL](design-system/entity-display-language.md)) come from `toEntityModel`; contentful forms and Page are `ReferenceEntityCard`, the only one, app UI layered on. `Box` is every other frame, never merged with it.
     App UI goes through `controls` and slot props, never schema props. The design laws are `docs/design-system/`.
 23. **Discord bot as a Game client** <a id="bot-game-client"></a>
-    Game commands ask the site Worker's `BotGateway` (`src/worker/botGateway.ts`) over the bot's `SITE` binding; the site posts Play's rolls through the bot's `Relay` (its `BOT` binding).
+    Game commands ask the site Worker's `BotGateway` (`src/worker/botGateway.ts`) over the bot's `SITE` binding; the site posts through the bot's `Relay` (its `BOT` binding).
     Writes only channel bindings and the Stop Sign (`/su stop-sign`, the room's own `safety.showStop`); the site unreachable: every Game command answers `unavailable`. Each interaction logs its command.
 24. **SEO** <a id="seo"></a>
     One site name (`pageTitle`), one WebSite JSON-LD (`WEBSITE`), one sitemap; heads: `BaseLayout.tsx`; shared sheets: ADR-032; `/llms.txt` exact; SW: `src/pwa.ts`.
@@ -118,21 +118,21 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Repo `kith-town/SalvageUnion-io`, branch `main`; the deployed commit is the release ([deploy](#deploy)).
 38. **Contributions and provenance** · ADR-029 · [spec](architecture/contributions.md) <a id="contributions"></a>
     One source / op / target model in `salvageunion-reference/lib/rules/contributions.ts`; derivations return parts, so provenance shows wherever a value does.
-    Duration effects are Play's and never persisted; every stated mechanical change is a contribution or a reasoned exemption.
+    Duration effects are the seat's and never persisted; every stated mechanical change is a contribution or a reasoned exemption.
 39. **UI words** · ADR-054 · [spec](architecture/messages.md) <a id="messages"></a>
     Every word the app draws is a key in `apps/web/src/messages/`, values as `{name}` placeholders; English only.
     The `ui-strings` rule set allows no string typed at the call site.
 40. **Addresses** · ADR-048, ADR-062 · [spec](architecture/addresses.md) <a id="addresses"></a>
-    Reference `/`, Training Bay `/build/`, Play `/play/`, one app mapped by `appPath` / `routeInApp`; sheets `/build/<kind>s/:id`.
+    Reference `/`, Training Bay `/build/`, Campaigns `/campaigns/`, one app mapped by `appPath` / `routeInApp`; sheets `/build/<kind>s/:id`.
     Every retired address 301s once (`retiredTarget`).
 41. **Kith** · ADR-070 · [spec](architecture/kith.md) <a id="kith"></a>
     A Game links to a table on kith.town (`KITH` binding), which keeps its schedule, answers, recaps and Discord channel; the Game keeps its crew and play.
 42. **Accounts, Games and the Training Bay** · ADR-030, ADR-037, ADR-052, ADR-055, ADR-066 · [spec](architecture/games.md) <a id="games"></a>
     A unit is in one Game or on one Shelf; in a Game its assigned member edits it, the crew reads it, and the Mediator proposes, never writes.
-    A Game has one Mediator and players. The Training Bay lists what you own; Games live under `/campaigns/`; Play is a mode of a pilot's page.
+    A Game has one Mediator and players. The Training Bay lists what you own; Games live under `/campaigns/` and link to each character's sheet.
 43. **Play** · ADR-038, ADR-051, ADR-068 · [rules](architecture/table.md), [as built](architecture/play.md) <a id="play"></a>
-    One layout, phone first, for a player's seat (solo or in a Game) and for the Mediator; play state is the seat's, never a sheet's.
-    One beat at a time, nothing locked; what the players may not read never leaves the room.
+    Its live screens and every online display are away for now; the rooms keep what they held, and a Campaign links to its characters' sheets.
+    What the players may not read never leaves the room; play state is the seat's, never a sheet's.
 44. **Built NPCs** · ADR-044 · [spec](architecture/npc-builder.md) <a id="npcs"></a>
     An `npcs` record like a pilot, linked to a crawler's slot (`npc-to-crawler`), authorised by the crawler's writer.
 45. **The Mediator's prep** · ADR-059, ADR-067 · [spec](architecture/prep.md) <a id="prep"></a>

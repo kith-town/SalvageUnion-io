@@ -1,16 +1,14 @@
 /**
  * CampaignCard — one of your Campaigns on the hub (`/campaigns/`): its name on
- * the band's cut-out opens its page; its chips say how many are here now, the
- * Downtime state, where the campaign is and its channel; under them its crew,
- * a picture each with the Mech they fly, each name opening its sheet; and at
- * its foot your part in it, its crawler and the ways into play (`gameDoors`).
+ * the band's cut-out opens its page; its chips say where the campaign is and
+ * its channel; under them its crew, a picture each with the Mech they fly, each
+ * name opening its sheet; and at its foot your part in it and its crawler.
  */
 
 import { gamePath } from 'game-domain/entityKinds'
 import { UnitDown } from '../components/entity/UnitDown'
-import { Button, InlineRef, Stat, Text, TitledBox } from '../components/index'
+import { InlineRef, Stat, Text, TitledBox } from '../components/index'
 import { PilotPortrait } from '../components/shared/PilotFace'
-import { useGo } from '../components/shared/useGo'
 import { formatAgo, todayDay } from '../lib/formatDate'
 import { playCopy } from '../messages/play'
 import { useAwaited } from '../replica/awaited'
@@ -18,13 +16,9 @@ import { useGameListing } from '../replica/gameListing'
 import type { GameCallResult } from '../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../replica/roomCalls'
 import { useTableRead } from '../replica/useTable'
-import { hereCount } from './crew.model'
 import { lastSession } from './games/lastSession.model'
 import { sessionPlans } from './games/useNextSession'
-import type { GameDoor } from './playHub.model'
-import { crewPortraits, gameChips, gameDoors, homeCrawler } from './playHub.model'
-import { useGamePresence } from './useGamePresence'
-import { useGameSession } from './useGameSession'
+import { crewPortraits, gameChips, homeCrawler } from './playHub.model'
 import { useSettled } from './useSettled'
 
 export type GameSummary = GameCallResult<'games.listMine'>[number]
@@ -68,27 +62,19 @@ export function CampaignCard({
   channel: string | null
 }) {
   const gameId = game._id
-  const downtime = useTableRead('downtime.state', { gameId }) ?? undefined
   const listing = useGameListing(gameId)
   const vitals = useTableRead('crew.vitals', { gameId })
-  const presence = useGamePresence(gameId, 'watch')
-  const here = hereCount(vitals?.pilots, presence)
-  const session = useGameSession(gameId)
   const viewerId = useViewerId()
-  const live = session?.live === true
   const campaign = useCampaign(game)
-  // Its session, crew and record come from separate reads. Drawn as each
+  // Its crew and record come from separate reads. Drawn as each
   // answers, the card rearranged itself under the pointer; it waits for them.
-  const settled = useSettled(
-    session !== null && listing !== undefined && vitals != null && campaign.read
-  )
+  const settled = useSettled(listing !== undefined && vitals != null && campaign.read)
   useAwaited(!settled)
-  const chips = settled ? gameChips({ live, here, downtime, channel, ...campaign }) : []
-  const doors = settled ? gameDoors(game, pilots, session === null ? null : live) : []
+  const chips = settled ? gameChips({ channel, ...campaign }) : []
   const crew =
     settled && listing && vitals
       ? crewPortraits(
-          { rows: listing.pilots, pilots: vitals.pilots, mechs: vitals.mechs },
+          { listing, pilots: vitals.pilots, mechs: vitals.mechs },
           viewerId,
           game.mediator || game.tableRunner
         )
@@ -138,53 +124,7 @@ export function CampaignCard({
             </>
           )}
         </Text>
-        {doors.length > 0 && <Doors doors={doors} session={session} />}
       </div>
     </TitledBox>
-  )
-}
-
-/**
- * The ways into play, the first your role's (rust: Start session or Mediate
- * where you mediate, else your seat's), any other the paper plate beside it.
- */
-function Doors({
-  doors,
-  session
-}: {
-  doors: readonly GameDoor[]
-  session: ReturnType<typeof useGameSession>
-}) {
-  const go = useGo()
-  return (
-    <div className="su-campaign-foot__doors">
-      {doors.map((door, index) => {
-        const look = {
-          'aria-label': door.ariaLabel,
-          variant: index === 0 ? 'primary' : 'default',
-          size: 'compact',
-          'data-role-door': ''
-        } as const
-        return door.start ? (
-          // Start the session, then open the Mediator's screen.
-          <Button
-            key={door.ariaLabel}
-            {...look}
-            disabled={session === null || !session.canWrite || session.pending}
-            onClick={() => {
-              void session?.start().then(started => {
-                if (started) go(door.href)
-              })
-            }}
-          >
-            {door.label}
-          </Button>
-        ) : (
-          <Button key={door.ariaLabel} {...look} href={door.href}>
-            {door.label}
-          </Button>
-        )
-      })}
-    </div>
   )
 }

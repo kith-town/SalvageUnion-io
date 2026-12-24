@@ -19,12 +19,11 @@ import { ENTITY_KINDS } from 'game-domain/entityKinds'
 import type { OpInput } from 'game-domain/ops/applyOp'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { captureException } from '../lib/observability'
-import { HERE_ACT, PING, PONG, ROOM_PROTOCOL } from '../rooms/presence'
+import { PING, PONG, ROOM_PROTOCOL } from '../rooms/presence'
 import type { RecordTable, RoomUnit, ServerMessage } from '../rooms/protocol'
 import { ROOM_GONE, ServerMessageSchema } from '../rooms/protocol'
 import type { LineWatch, Patience } from './line'
 import { moreTime, noteRoomLine, OPEN_MS, watchLine, whenReached } from './line'
-import { holdPresence } from './presence'
 import type { Scope, Served, Table } from './replica'
 import { release, serve } from './replica'
 import { changesGames, noteRoomChange } from './roomChanges'
@@ -143,9 +142,8 @@ export function foldRoomMessage(scope: Scope, data: unknown): void {
     case 'links':
       serve(scope, ['softLink'], message.links.map(servedLink))
       return
+    // Who sits at the table is shown nowhere.
     case 'presence':
-      holdPresence(scope, message.here)
-      return
     // A batch's answer is its socket's (`openRoom`).
     case 'ack':
     case 'declined':
@@ -180,35 +178,6 @@ export type Room = {
 /** The open rooms, by Game id; the account room, which a Shelf unit writes through, under `ACCOUNT`. */
 const open = new Map<string, Room>()
 const ACCOUNT = ''
-
-/** How many screens of this tab sit at each Game's table (`sitAt`). */
-const seated = new Map<string, number>()
-
-/** Tell a Game's room whether this tab sits at its table; a closed socket is told when it opens. */
-function tellSeat(gameId: string): void {
-  void open
-    .get(gameId)
-    ?.act(HERE_ACT, { here: (seated.get(gameId) ?? 0) > 0 })
-    .catch(() => undefined)
-}
-
-/**
- * Sit at a Game's table while a screen of it is open (a Cockpit), so its
- * player counts as here; answers the stand. Several screens share one seat.
- */
-export function sitAt(gameId: string): () => void {
-  const was = seated.get(gameId) ?? 0
-  seated.set(gameId, was + 1)
-  if (was === 0) tellSeat(gameId)
-  return () => {
-    const now = (seated.get(gameId) ?? 1) - 1
-    if (now > 0) seated.set(gameId, now)
-    else {
-      seated.delete(gameId)
-      tellSeat(gameId)
-    }
-  }
-}
 
 /** Who hears a room's socket open (`onRoomOpen`). */
 const opened = new Set<() => void>()
@@ -272,15 +241,6 @@ let standIn: ((gameId: string | null) => Room | null) | null = null
 /** Answer `roomOf` for every room not open with `rooms`: a unit test's seam, so its writes land. */
 export function standInRooms(rooms: ((gameId: string | null) => Room | null) | null): void {
   standIn = rooms
-}
-
-/**
- * Hold `room` as the open account room, or let it go (null): a signed-out Play
- * trial's room in the tab (`play/trial/trialRoom.model.ts`), which no socket backs.
- */
-export function holdTabRoom(room: Room | null): void {
-  if (room === null) open.delete(ACCOUNT)
-  else open.set(ACCOUNT, room)
 }
 
 /** The room a unit in `gameId` (null: on the Shelf) is written through, while its socket is open. */
@@ -439,7 +399,8 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
           mine.send(PING)
           watch?.sent(true)
         },
-        idle: () => gameId !== null && seated.has(gameId),
+        // A Campaign's quiet line still owes its Stop Sign: a dead one would never bring it.
+        idle: () => gameId !== null,
         patience,
         pending: () => waiting.size > 0 || acting.size > 0,
         dead: giveUp
@@ -451,7 +412,6 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       refused = 0
       notComing(gameId ?? ACCOUNT, room)
       open.set(gameId ?? ACCOUNT, room)
-      if (gameId !== null && seated.has(gameId)) tellSeat(gameId)
       for (const batch of waiting.values()) send(batch)
       roomsHeard()
     }
@@ -502,7 +462,6 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       watch?.stop()
       watch = null
       if (open.get(gameId ?? ACCOUNT) === room) open.delete(gameId ?? ACCOUNT)
-      holdPresence(scope, null)
       dropActs()
       if (code === ROOM_GONE) {
         // Nothing here is the player's now: what waited fails as an offline
@@ -570,7 +529,6 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
     noteRoomLine(room, null)
     notComing(gameId ?? ACCOUNT, room)
     if (open.get(gameId ?? ACCOUNT) === room) open.delete(gameId ?? ACCOUNT)
-    holdPresence(scope, null)
     socket?.close(1000)
     settleWaiting()
     dropActs()

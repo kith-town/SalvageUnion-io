@@ -17,14 +17,12 @@ export function parseGameParam(value: unknown): string | undefined {
 
 /**
  * New Mech for a Pilot who has no working Mech (r5 B17): the Pilot and their
- * Game carried, as the Training Bay's "+ Add a Mech" carries the Pilot; from
- * Play (`back=play`) finishing returns to the Pilot's Play screen.
+ * Game carried, as the Training Bay's "+ Add a Mech" carries the Pilot.
  */
-export function newMechForPilotHref(pilotId: string, gameId: string | null, fromPlay = false) {
+export function newMechForPilotHref(pilotId: string, gameId: string | null) {
   const search = new URLSearchParams({
     ...(gameId === null ? {} : { game: gameId }),
-    pilot: pilotId,
-    ...(fromPlay ? { back: 'play' } : {})
+    pilot: pilotId
   })
   return `/mechs/new?${search}`
 }

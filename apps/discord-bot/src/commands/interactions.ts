@@ -54,7 +54,7 @@ export type CommandExecuteInteraction = {
   channelId: string | null
   /**
    * That channel's name (`salvage-run`), which `/su bind` keeps beside its id
-   * so Play can show it; null when Discord sent no channel object (a DM).
+   * so the site can show it; null when Discord sent no channel object (a DM).
    */
   channelName: string | null
   /**
@@ -76,7 +76,7 @@ export type CommandExecuteInteraction = {
    * Whether the bot itself is installed where the command ran (a server it was
    * added to, or a DM with it), and so can post there. False where only the
    * caller installed the app (their own apps, in a server without the bot or a
-   * group DM): the command answers, but Play's rolls could never be relayed.
+   * group DM): the command answers, but nothing could ever be posted there.
    */
   botPresent: boolean
   /**

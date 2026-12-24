@@ -1,6 +1,6 @@
 import { createRootRoute, HeadContent, Outlet, useRouterState } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
-import { lazy, Suspense, useLayoutEffect, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useLayoutEffect } from 'react'
 import { AccountHintSync } from '../build/account/AccountHintSync'
 import {
   HeaderActions,
@@ -27,7 +27,7 @@ import { useViewerId } from '../replica/roomCalls'
 import { SyncProvider } from '../replica/SyncProvider'
 import { useSync } from '../replica/syncContext'
 import { AfloatStrip } from '../shell/Afloat'
-import { BAR_HIDDEN_ATTRIBUTE, hidesUnionBar, pageShowsBar } from '../shell/unionSlots'
+import { BAR_HIDDEN_ATTRIBUTE, hidesUnionBar } from '../shell/unionSlots'
 import '../styles/app.css'
 
 // The root boundary is the last resort — every other route gets its own via
@@ -75,13 +75,12 @@ export const Route = createRootRoute({
  * own component because its account slots read the connection, which only
  * exists inside `SyncProvider`.
  */
-function RootHeader({ pathname, barHidden }: { pathname: string; barHidden: boolean }) {
+function RootHeader({ pathname }: { pathname: string }) {
   const { status } = useSync()
   return (
     <UnionBarSlots
       pathname={pathname}
       frontDoor={isFrontDoor(status)}
-      barHidden={barHidden}
       search={<SearchIsland />}
       mobileSearch={<MobileSearchIsland />}
       drawerSearch={<SearchIsland />}
@@ -92,16 +91,14 @@ function RootHeader({ pathname, barHidden }: { pathname: string; barHidden: bool
   )
 }
 
-/** The strip and its Games' reads, loaded for a signed-in reader, and on a
- *  Play screen signed out: a signed-out reader has no Games, but the trial's
- *  own line ("nothing is kept", r7 F2) stands on its strip. */
+/** The strip and its Games' reads, loaded for a signed-in reader. */
 const TableNotices = lazy(() =>
   import('../play/TableNotices').then(m => ({ default: m.TableNotices }))
 )
 
-function TableNoticesMount({ pathname, inPlay }: { pathname: string; inPlay: boolean }) {
+function TableNoticesMount({ pathname }: { pathname: string }) {
   const person = useViewerId()
-  if (person === null && !inPlay) return null
+  if (person === null) return null
   return (
     <Suspense fallback={null}>
       <TableNotices pathname={pathname} />
@@ -111,12 +108,8 @@ function TableNoticesMount({ pathname, inPlay }: { pathname: string; inPlay: boo
 
 function RootComponent() {
   const pathname = useRouterState({ select: s => s.location.pathname })
-  // A Play screen draws its own bar at every width, so it has no masthead
-  // (ADR-051 §2): the Play bar, at every width. Nor
-  // does a link preview's render surface. The shell's bar is hidden there.
-  // A refused Play screen has no Play bar: it shows the site's (r8 C6).
-  const refused = useSyncExternalStore(pageShowsBar.subscribe, pageShowsBar.get, pageShowsBar.get)
-  const barHidden = hidesUnionBar(pathname) && !refused
+  // A link preview's render surface has no masthead: the shell's bar is hidden there.
+  const barHidden = hidesUnionBar(pathname)
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute(BAR_HIDDEN_ATTRIBUTE, barHidden)
   }, [barHidden])
@@ -139,8 +132,7 @@ function RootComponent() {
       <HeadContent />
       <EntitySurfaceProvider value={ENTITY_SURFACE}>
         {/* The Union bar is the shell's, above this root, with the skip
-            link (WCAG 2.4.1) ahead of it. `RootHeader` fills its slots on every
-            route that shows it. */}
+            link (WCAG 2.4.1) ahead of it. `RootHeader` fills its slots. */}
         {/* The account gate (ADR-034 decision 1) and the migration off
             device-only storage (ADR-035), as one surface: says what is at
             stake while signed out, moves it into the account on sign-in, and
@@ -156,26 +148,23 @@ function RootComponent() {
         <TestAuthBridge />
         {/* The Page opener every Mention and Tag reads, and the app's Peek. */}
         <EntityPageHost>
-          <RootHeader pathname={pathname} barHidden={barHidden} />
+          <RootHeader pathname={pathname} />
           {/* The skip link's target. A plain block, not a `<main>`: each
                 route draws its own `<main>` (a sheet's is `LiveSheet`), and a
                 second one would be a duplicate landmark. `tabIndex={-1}` makes
                 following the link move focus here, not just the scroll, so the
                 next Tab lands in the content instead of back in the bar. */}
           {/* What the reader's Games tell them, pinned over every screen:
-                the Stop Sign, a proposal, the Mediator's alert, a live session. */}
-          <TableNoticesMount pathname={pathname} inPlay={barHidden} />
+                the Stop Sign, a hand over, a Game they are out of. */}
+          <TableNoticesMount pathname={pathname} />
           <div id="main-content" tabIndex={-1}>
             <GameDataReady schemas={routeSchemas(pathname)}>
               <Outlet />
             </GameDataReady>
           </div>
-          {/* The shared page foot, on every route that draws the Union
-                bar: a Play screen fills the viewport and the page never
-                scrolls (play.md), so it has no foot, as it has no masthead. */}
-          {/* What floats over the page comes to rest here, over the foot. */}
+          {/* What floats over the page comes to rest here, over the shared page foot. */}
           <AfloatStrip />
-          {barHidden ? null : <SiteFooter />}
+          <SiteFooter />
         </EntityPageHost>
         <ToasterMount />
       </EntitySurfaceProvider>

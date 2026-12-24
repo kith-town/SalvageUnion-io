@@ -11,20 +11,9 @@ import { modKeyHint } from '../components/atoms/modKeyHint'
 const FIELDS = ['input', 'textarea', 'select'].join()
 
 /** Whether a key press here is text going into a field. */
-export function isTyping(target: EventTarget | null): boolean {
+function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   return target.isContentEditable || target.matches(FIELDS)
-}
-
-/**
- * Whether a modal dialog is up. A screen's own letter keys (Play's, Mediate's)
- * stand down behind one: a name typed into it must never press the screen.
- */
-export function isDialogOpen(): boolean {
-  if (document.querySelector('dialog[open]') !== null) return true
-  // The Stop Sign's question is a dialog in the kit's own shadow root.
-  const stop = document.querySelector('st-stop-sign')?.shadowRoot?.querySelector('st-confirm')
-  return stop != null && 'open' in stop && stop.open === true
 }
 
 /** Whether `event` is one of the search shortcuts. */
