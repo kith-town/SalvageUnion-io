@@ -93,7 +93,7 @@
  * panel head, with the rust Button at its end. With nothing of the host's in
  * it (a page's bands) it labels the columns: d20 over the ranges, Result over
  * the text, each label sitting on its column's edge. A split table repeats
- * Result over its second half (below). The bar is a frame: it declares its
+ * both over its second half (below). The bar is a frame: it declares its
  * ink ground (`data-ground`, chrome K1), so before the script runs the stamp
  * wears paper to read on it, and a host's outlined Button there (Play's
  * Copy) is the on-ink ghost every band shares.
@@ -139,7 +139,7 @@
   padding-left: var(--space-12);
 }
 
-.su-roll__col-text--half {
+.su-roll__col--half {
   display: none;
 }
 

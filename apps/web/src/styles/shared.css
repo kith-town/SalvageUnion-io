@@ -61,10 +61,33 @@
   }
 }
 
-/* The results page's own field: on a phone the bar's holds the query (r7 E2). */
-@media not (width >= 40rem) {
-  .su-search-refine {
-    display: none;
+/* On the results page the button stays beside the field: the answer is under them. */
+.su-search-results .su-hero-search {
+  flex-wrap: nowrap;
+}
+
+.su-search-results .su-hero-search > :not(.su-hero-search__box) {
+  flex: 0 0 auto;
+}
+
+.su-search-results .su-hero-search > .su-hero-search__box {
+  flex: 1 1 0;
+}
+
+/* With nothing searched for, the usual lookups, side by side where both fit. */
+.su-search-lookups {
+  --su-grid-gap: var(--space-40);
+  --su-grid-max: 2;
+  --su-grid-min: min(100%, 20rem);
+  --su-grid-row-gap: var(--space-24);
+}
+
+/* The page is served without its query, so what it is served with is the empty
+   page: with scripts on it waits, unseen, for the query's answer, and shows
+   after four seconds without one (its script did not load). */
+@media (scripting: enabled) {
+  .su-search-results [data-standin] {
+    animation: su-comes 0s 4s both; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
   }
 }
 

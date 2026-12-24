@@ -32,6 +32,11 @@ export function isLanding(path: string): boolean {
   return path === '/' || path === '/campaigns' || path === '/campaigns/'
 }
 
+/** The app's own page about the site ("Suggest or report"): in no area, as About and Privacy are. */
+export function inNoArea(path: string): boolean {
+  return path === '/feedback' || path === '/feedback/'
+}
+
 /**
  * The bar's mark on a landing page (`isLanding`), which hides its rail. Signed
  * out the same address is a front door with no tabs, and the rail stays: the
@@ -39,20 +44,6 @@ export function isLanding(path: string): boolean {
  * browser with a session stored; the app says `true` once it knows.
  */
 export const LANDING_ATTRIBUTE = 'data-landing'
-
-/** Whether a route is a builder: the new-build pages, the Starter Kit and an NPC's redesign. */
-export function isBuilder(path: string): boolean {
-  return /^\/(?:(?:pilots|mechs|crawlers|npcs)\/new|starter|npcs\/[^/]+\/design)\/?$/.test(path)
-}
-
-/**
- * The bar's mark on a builder (`isBuilder`), whose header on a phone leaves out
- * the Search row (`shell.css`). It is on the served shell, so the page under it
- * doesn't move up as the builder arrives. It goes by the address alone, so the
- * header holds still between the NPC designer's two tabs and on a sign-in ask;
- * Search is in the menu there.
- */
-export const BUILDER_ATTRIBUTE = 'data-builder'
 
 /** The routes under the Games tab. */
 const PLAY_ROOTS = ['/campaigns', '/npcs', '/encounters'] as const
@@ -79,18 +70,12 @@ export function useBarMode(mode: UnionMode | null): void {
  * shell, moved as the app routes. The bar wears the mode (`data-mode`, its
  * colour) and its tab is current.
  */
-export function markUnionBar(
-  bar: Element,
-  mode: UnionMode,
-  landing = false,
-  builder = false
-): void {
+export function markUnionBar(bar: Element, mode: UnionMode, landing = false, noArea = false): void {
   bar.setAttribute('data-mode', mode)
-  bar.toggleAttribute(BUILDER_ATTRIBUTE, builder)
-  if (landing) bar.setAttribute(LANDING_ATTRIBUTE, 'true')
+  if (landing || noArea) bar.setAttribute(LANDING_ATTRIBUTE, 'true')
   else bar.removeAttribute(LANDING_ATTRIBUTE)
   for (const tab of bar.querySelectorAll<HTMLElement>('.su-union-bar__tab[data-tool]')) {
-    if (tab.dataset.tool === mode) tab.setAttribute('aria-current', 'true')
+    if (tab.dataset.tool === mode && !noArea) tab.setAttribute('aria-current', 'true')
     else tab.removeAttribute('aria-current')
   }
 }

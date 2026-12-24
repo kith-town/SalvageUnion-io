@@ -296,7 +296,7 @@ function SearchLedger({
             query={query}
           />
         ),
-        // A rules term says what it means, one line under its name (ledger L5, RR6-04).
+        // Every result says what it is, one line across the row (ledger L5).
         under: model.lead,
         entityRef: model.ref,
         href: target.href(result),

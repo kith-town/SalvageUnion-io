@@ -66,6 +66,67 @@ function ledgerRow(row: {
   }
 }
 
+/**
+ * The two columns a phone's row holds beside the name, a menu each (ledger
+ * L8). Nothing where the kind has no more columns than that.
+ */
+export function PhoneColumns({
+  schemaId,
+  items,
+  chosen,
+  setColumns
+}: {
+  schemaId: string
+  /** The listing's every entry: they say which columns it has. */
+  items: readonly RefEntity[]
+  chosen: readonly string[]
+  setColumns: (keys: readonly string[]) => void
+}) {
+  const found = useMemo(
+    () =>
+      indexColumns(
+        schemaId,
+        items.map(item => ({ item, model: toEntityModel(item as RefMetaEntity) }))
+      ),
+    [schemaId, items]
+  )
+  const onPhone = phoneColumnKeys(found, chosen, true)
+  const shown = pickable(withPhoneColumns(found, onPhone))
+  if (shown.length <= PHONE_COLUMNS) return null
+  /** Slot `slot` of the phone's row shows `key`; the other slot keeps its own, or swaps. */
+  const pickColumn = (slot: number, key: string) => {
+    const next = [...onPhone]
+    const other = next.indexOf(key)
+    if (other !== -1 && other !== slot) next[other] = next[slot] ?? ''
+    next[slot] = key
+    setColumns(next.filter(Boolean).slice(0, PHONE_COLUMNS))
+  }
+  return (
+    <fieldset className="su-listing__columns">
+      <legend className="su-sr-only">{islandsCopy('columns')}</legend>
+      <span aria-hidden="true" className="su-listing__columns-label">
+        {islandsCopy('showColumns')}
+      </span>
+      {Array.from({ length: PHONE_COLUMNS }, (_, slot) => (
+        <Select
+          // biome-ignore lint/suspicious/noArrayIndexKey: the row's two fixed slots
+          key={slot}
+          chevron
+          aria-label={islandsCopy('columnSlot', { slot: slot + 1 })}
+          value={onPhone[slot] ?? ''}
+          onChange={e => pickColumn(slot, e.target.value)}
+        >
+          {shown.map(column => (
+            <option key={column.key} value={column.key}>
+              {column.title ?? column.label}
+            </option>
+          ))}
+        </Select>
+      ))}
+    </fieldset>
+  )
+}
+
 type IndexLedgerProps = {
   schemaId: string
   /** The listing's plural name: the name column's label. */
@@ -89,10 +150,10 @@ type IndexLedgerProps = {
     sortBy: (key: string, highFirst?: boolean) => void
   }
   /**
-   * The columns a phone's row shows, where the reader chose them, and the
-   * choice. With it the List offers its Columns control on a phone (RR-06).
+   * The columns a phone's row shows, where the reader may choose them
+   * (`PhoneColumns`, in the listing's View menu, RR-06).
    */
-  phone?: { columns: readonly string[]; setColumns: (keys: readonly string[]) => void }
+  phoneColumns?: readonly string[]
 }
 
 export function IndexLedger({
@@ -102,7 +163,7 @@ export function IndexLedger({
   items,
   all = items,
   order,
-  phone
+  phoneColumns
 }: IndexLedgerProps) {
   const surface = useEntitySurface()
   // The listing's own order (the book's) until the reader sorts.
@@ -121,8 +182,9 @@ export function IndexLedger({
   const found = useMemo(() => indexColumns(schemaId, allModels), [schemaId, allModels])
   // A phone's two columns: the reader's, else the kind's own (its vitals).
   const columns = useMemo(
-    () => withPhoneColumns(found, phoneColumnKeys(found, phone?.columns ?? [], Boolean(phone))),
-    [found, phone]
+    () =>
+      withPhoneColumns(found, phoneColumnKeys(found, phoneColumns ?? [], Boolean(phoneColumns))),
+    [found, phoneColumns]
   )
   const buildRows = useMemo(
     () => (entries: typeof models) =>
@@ -183,45 +245,10 @@ export function IndexLedger({
           descending: now?.key === key ? !now.descending : measures(key)
         }))
   const shown = pickable(columns)
-  const onPhone = shown.filter(column => column.phone).map(column => column.key)
-  /** Slot `slot` of the phone's row shows `key`; the other slot keeps its own, or swaps. */
-  const pickColumn = (slot: number, key: string) => {
-    const next = [...onPhone]
-    const other = next.indexOf(key)
-    if (other !== -1 && other !== slot) next[other] = next[slot] ?? ''
-    next[slot] = key
-    phone?.setColumns(next.filter(Boolean).slice(0, PHONE_COLUMNS))
-  }
   return (
     <>
       {/* No caption says the order: the sorted column's head marks it
           (`aria-sort`); the way back stands on the rail's status line. */}
-      {phone && shown.length > PHONE_COLUMNS && (
-        <fieldset className="su-listing__columns">
-          <legend className="su-sr-only">{islandsCopy('columns')}</legend>
-          <span aria-hidden="true" className="su-listing__columns-label">
-            {islandsCopy('showColumns')}
-          </span>
-          {Array.from({ length: PHONE_COLUMNS }, (_, slot) => (
-            <Select
-              // biome-ignore lint/suspicious/noArrayIndexKey: the row's two fixed slots
-              key={slot}
-              chevron
-              aria-label={islandsCopy('columnSlot', { slot: slot + 1 })}
-              value={onPhone[slot] ?? ''}
-              onChange={e => pickColumn(slot, e.target.value)}
-            >
-              {shown.map(column => (
-                <option key={column.key} value={column.key}>
-                  {column.title ?? column.label}
-                </option>
-              ))}
-            </Select>
-          ))}
-        </fieldset>
-      )}
-      {/* The list is a section of its own: the note and the phone's column
-          picks over it are the listing's tools, never controls beside it (C8). */}
       <section>
         <Ledger
           reading

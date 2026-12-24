@@ -11,7 +11,7 @@ import { BreadcrumbTrail } from '../atoms/BreadcrumbTrail'
 import { capsLabel } from '../atoms/capsLabel'
 import { FOCUS_RING } from '../atoms/interaction'
 import { Speckle } from '../atoms/Speckle'
-import type { Area } from '../unionBar/areaNav.model'
+import type { Area, AreaNav } from '../unionBar/areaNav.model'
 import { AREA_NAV } from '../unionBar/areaNav.model'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
@@ -38,8 +38,8 @@ const TAB_CAPS = capsLabel({ tracking: 'inherit' })
  * ## One geometry
  *
  * Both tools wear the same bar (one product at one domain): one
- * 56px row at every width (below `lg` the search takes a full-width row of
- * its own under it), one height for the mark and every control in it
+ * 56px row at every width (below `lg` the search is a button that opens a
+ * sheet), one height for the mark and every control in it
  * (`--su-union-bar-control`, `styles/partials/shell.css`), and the search entry at the same
  * place in the same shape (the one `SearchField` combobox). There are no
  * densities: the SRD's 64px bar and the app's 48px one were two products.
@@ -77,6 +77,8 @@ type AppBarProps = {
   product: AppBarProduct
   /** The site's front door (`/`) is in no area: no link is marked current. */
   noCurrent?: boolean
+  /** A page about the site (About, Privacy) is in no area either: no link is current, and no rail shows. */
+  noArea?: boolean
   /** An open "How to use" page: its link is current in place of an area's, and no rail shows. */
   howToCurrent?: 'page' | 'true'
   /**
@@ -112,7 +114,7 @@ type AppBarProps = {
   actions?: ReactNode
   /**
    * The light and dark button (`ThemeButton`): between the search and the
-   * account on a desktop, first in the phone cluster.
+   * account on a desktop. Below `lg` the phone's drawer holds it.
    */
   theme?: ReactNode
   /** Mobile cluster (search trigger + hamburger drawer), shown below `lg`. */
@@ -162,6 +164,7 @@ export function AppBar({
   mobile,
   breadcrumbs,
   noCurrent = false,
+  noArea = false,
   howToCurrent,
   railCurrent,
   landing = false
@@ -239,7 +242,7 @@ export function AppBar({
                 data-tool={tab.key}
                 // Last, where the shell's marking adds it (`markUnionRoute`).
                 aria-current={
-                  !noCurrent && !howToCurrent && tab.key === product ? 'true' : undefined
+                  !noCurrent && !noArea && !howToCurrent && tab.key === product ? 'true' : undefined
                 }
                 {...(tab.short ? { 'aria-label': tab.label, 'data-short': tab.short } : {})}
               >
@@ -267,8 +270,7 @@ export function AppBar({
 
           {hasCrumbs && <BreadcrumbTrail breadcrumbs={breadcrumbs} placement="bar" />}
 
-          {/* Desktop: the right-hand cluster, pushed to the end. Below `lg`
-              only its search shows, on a row of its own under the bar. */}
+          {/* Desktop: the right-hand cluster, pushed to the end. */}
           <div className="su-union-bar__end">
             {/* On a phone the drawer and the page foot carry it. */}
             <a
@@ -283,21 +285,17 @@ export function AppBar({
             {actions && <div className="su-union-bar__actions">{actions}</div>}
           </div>
 
-          {/* Mobile: search trigger + hamburger, below `lg`. */}
-          {mobile && (
-            <div className="su-union-bar__mobile">
-              {theme}
-              {mobile}
-            </div>
-          )}
+          {/* Mobile: search button, Sign in or the avatar, hamburger, below `lg`. */}
+          {mobile && <div className="su-union-bar__mobile">{mobile}</div>}
         </div>
         {/* The area's own contents, one row under the
             bar from `lg`. Not ADR-066's second nav (which repeated the tabs):
             it lists what is INSIDE the open area, as D&D Beyond's and
             Demiplane's section menus do, so any listing is one press from
             any page. A phone reads the same map in the drawer. */}
-        {/* The front door (`noCurrent`) and How to use are in no area, so they carry no rail. */}
+        {/* The front door (`noCurrent`), the site's own pages (`noArea`) and How to use are in no area, so they carry no rail. */}
         {!noCurrent &&
+          !noArea &&
           !howToCurrent &&
           (Object.keys(AREA_NAV) as Area[]).map(area => (
             // All three are served; the bar's `data-mode` shows its own
@@ -308,11 +306,12 @@ export function AppBar({
               data-area={area}
               aria-label={compositionsCopy('railIn', { area: AREA_NAV[area].name })}
             >
-              {AREA_NAV[area].links.map(link => (
+              {(AREA_NAV[area] as AreaNav).links.map(link => (
                 <a
                   key={link.label}
                   href={link.href}
                   className={cn('su-union-bar__rail-link', CAPS, FOCUS_RING)}
+                  data-apart={link.apart ? '' : undefined}
                   aria-current={
                     railCurrent?.href === link.href
                       ? railCurrent.page

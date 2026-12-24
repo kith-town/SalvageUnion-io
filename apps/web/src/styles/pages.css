@@ -68,6 +68,46 @@
   }
 }
 
+/* The patterns a part is fitted in (`PageRelations`): a chassis a group, in as
+   many columns as fit (three at the page's measure), read down each. */
+.su-fitted-in__head {
+  align-items: baseline;
+  border-bottom: var(--bw-hairline) solid var(--color-ink-50);
+  display: flex;
+  font-weight: var(--font-weight-semibold);
+  gap: var(--space-12);
+  justify-content: space-between;
+  margin-block-end: var(--space-16);
+  padding-block-end: var(--space-4);
+}
+
+.su-fitted-in__title {
+  font-weight: var(--font-weight-extrabold);
+  line-height: 1.2;
+}
+
+.su-fitted-in {
+  column-gap: var(--space-28);
+  columns: 15rem 3;
+  font-size: var(--text-lede);
+  line-height: 1.5;
+}
+
+.su-fitted-in > li {
+  break-inside: avoid;
+  padding-block-end: var(--space-14);
+}
+
+.su-fitted-in__chassis {
+  font-size: inherit;
+  font-weight: var(--font-weight-bold);
+  margin: 0;
+}
+
+.su-fitted-in__patterns {
+  margin: 0;
+}
+
 /* An entity's Page (`EntityPageFrame`): its frame is `SplitFrame`'s.
    The Page's foot (Previous / Next): the body's last block, at the page's
    bottom however short the words, under the body and the sidebar both, one
@@ -182,9 +222,49 @@ html[data-srd-signed-in] .su-mediator-acts {
   display: contents;
 }
 
+/* A long list's tools stay beside it as it scrolls; taller than the window, the
+   filters scroll inside their own box. */
+.su-listing-page__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+@media (width >= 64rem) {
+  .su-listing-page__side {
+    max-height: calc(100dvh - 2 * var(--space-24));
+    position: sticky;
+    top: var(--space-24);
+  }
+
+  .su-listing-page__side > .su-listing-page__filters {
+    flex: 0 1 auto;
+    min-height: 12rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .su-listing-page__side > .su-listing-key {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
 /* A short list has no filters, and no box for them. */
-.su-listing-page__filters:empty {
+.su-listing-page__filters:empty,
+.su-listing-page__side:empty {
   display: none;
+}
+
+/* Its rail then holds a phone's View button alone. */
+@media (width >= 40rem) {
+  .su-listing-page__filters:has(> .su-rail[data-view-only]) {
+    display: none;
+  }
 }
 
 /* The filters stand in the side half (ledger L10), in one cream box: the name,
@@ -219,9 +299,26 @@ html[data-srd-signed-in] .su-mediator-acts {
   font-weight: var(--font-weight-bold);
 }
 
+/* A narrow screen has them under the tabs, on the page's own ground: the list
+   starts right after. */
 @media not (width >= 64rem) {
   .su-listing-key {
     display: none;
+  }
+
+  .su-listing-page > .su-halves__side {
+    background-color: var(--color-wk-bg);
+    padding-block: var(--space-12) 0;
+  }
+
+  .su-listing-page > .su-halves__page {
+    padding-block-start: var(--space-12);
+  }
+
+  .su-listing-page__filters {
+    background: none;
+    border-radius: 0;
+    padding: 0;
   }
 }
 
@@ -333,11 +430,14 @@ html[data-srd-signed-in] .su-mediator-acts {
    ring's 4px drawn outside the tile, so the item reaches 4px past its grid
    area on every side and pads the tile back into place: the ring paints
    inside it. (`overflow-clip-margin` would do it, but Safari ignores it.) */
+.su-listing__tiles > li {
+  margin: calc(-1 * var(--space-4));
+  padding: var(--space-4);
+}
+
 .su-listing__tiles > li:nth-child(n + 5) {
   content-visibility: auto;
   contain-intrinsic-size: auto calc(27.375rem + 8px);
-  margin: calc(-1 * var(--space-4));
-  padding: var(--space-4);
 }
 
 /* On a phone a tile's art is a 2:1 band (`.su-entity-index__art`,
@@ -349,8 +449,11 @@ html[data-srd-signed-in] .su-mediator-acts {
   }
 }
 
-/* An art-less Catalog's tile is its band and lead alone (`data-catalog`). */
-.su-listing[data-catalog] .su-listing__tiles > li:nth-child(n + 5) {
+/* A tile with no art is its band and lead alone: an art-less Catalog's
+   (`data-catalog`), and those after the illustrated ones (`data-plain`). */
+.su-listing[data-catalog] .su-listing__tiles > li:nth-child(n + 5),
+.su-listing__tiles[data-plain] > li:nth-child(n) {
+  content-visibility: auto;
   contain-intrinsic-size: auto calc(9rem + 8px);
 }
 
@@ -483,8 +586,10 @@ html[data-srd-signed-in] .su-mediator-acts {
   display: contents;
 }
 
-/* The Filters toggle is a Full `Button`; the rail shows it only when narrow. */
-.su-rail__filters {
+/* The Filters and View buttons, and what View opens: a phone's alone. */
+.su-rail__filters,
+.su-rail__view-menu,
+.su-rail__view-panel {
   display: none;
 }
 
@@ -615,23 +720,47 @@ html[data-srd-signed-in] .su-mediator-acts {
   min-width: var(--size-full);
 }
 
-/* Phone: search takes the row, then Filters and the view toggle; the facets open beneath. */
+/* Phone: one row of 44px controls (the name filter, Filters, View), then the
+   list; what a button opens stands under the row. The count and what is
+   filtered take a line only while something is. */
 @media not (width >= 40rem) {
-  .su-rail .su-rail__search {
-    flex-basis: 100%;
-    max-width: none;
+  .su-rail {
+    gap: var(--space-8);
   }
 
-  /* Across the line, so its count badge never widens it. */
-  .su-rail__filters {
+  .su-rail .su-rail__search {
+    flex: 1 1 0;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .su-rail__search input {
+    text-overflow: ellipsis;
+  }
+
+  .su-rail__filters,
+  .su-rail__view-menu {
     display: inline-flex;
-    flex: 1 1 auto;
+    flex: none;
+  }
+
+  .su-rail > .su-rail__filters,
+  .su-rail > st-button > .su-rail__filters {
+    padding-inline: var(--space-12);
+    /* Its word and the count a filter adds: the row never moves (K17). */
+    min-width: 7.25rem; /* design-tokens-ignore(raw-spacing): the word and one digit's badge */
+  }
+
+  .su-rail:not([data-bare]) .su-rail__view-menu {
+    padding-inline: 0;
+    width: var(--size-full);
   }
 
   .su-rail__facets {
     display: none;
   }
 
+  .su-rail__view-panel,
   .su-rail[data-open] .su-rail__facets {
     background-color: var(--color-surface);
     border: var(--bw-chrome) solid var(--color-ink);
@@ -653,24 +782,32 @@ html[data-srd-signed-in] .su-mediator-acts {
 
   /* Open, each line of the panel is filled: its controls share the line, and
      a wrapped Tech Level row's options share theirs, so no line ends short. */
+  .su-rail__view-panel > *,
+  .su-rail__view-panel > st-button > *,
+  .su-rail__view-panel > .su-seg > .su-seg__option,
   .su-rail[data-open] .su-rail__facets > *,
   .su-rail[data-open] .su-rail__facets > st-button > *,
   .su-rail[data-open] .su-seg[data-wrap] > .su-seg__option {
     flex: 1 1 auto;
   }
 
-  /* One line of controls: the name filter folds behind Filters with the
-     facets, so the list starts on the first screen and the Union bar's is
-     the one search in view (RR8-09, r8 G4). */
-  .su-rail:has(> .su-rail__filters, > st-button > .su-rail__filters):not([data-open])
-    > .su-rail__search {
+  /* Unfiltered, the count is a screen reader's alone; the order is View's. */
+  .su-rail[data-part='filters']:not([data-filtered]) > .su-rail__status {
+    clip-path: inset(50%);
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    position: absolute;
+    width: 1px;
+  }
+
+  .su-rail[data-part='filters'] .su-rail__order {
     display: none;
   }
 
-  /* Filters leads, so the name filter opening under it moves nothing above (K17). */
-  .su-rail > .su-rail__filters,
-  .su-rail > st-button > .su-rail__filters {
-    order: -1;
+  /* The view toggle is View's here. */
+  .su-listing-page > .su-halves__acts {
+    display: none;
   }
 }
 
@@ -768,6 +905,22 @@ html[data-srd-signed-in] .su-mediator-acts {
   }
 }
 
+/* Nothing fits the filters: said at reading size, where the list was. */
+.su-listing__none {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-lede);
+  gap: var(--space-12);
+  padding-block: var(--space-32);
+}
+
+.su-listing__none-title {
+  font-size: var(--text-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+}
+
 /* Skip to results (RR6-14): off the page until the keyboard reaches it, then
    a line of its own between the filters and what they found. */
 .su-listing__skip {
@@ -800,35 +953,28 @@ html[data-srd-signed-in] .su-mediator-acts {
 }
 
 /* A phone's row holds two columns beside the name (ledger L8): the reader
-   picks which, each menu over half the row so its column's whole name shows
-   (its label stands on a line of its own over them; its legend is announced). Wider, every column is there and the
-   control is not. */
+   picks which in the View menu, each menu half its width so its column's whole
+   name shows (its label stands on a line of its own over them; its legend is announced). */
 .su-listing__columns {
   align-items: center;
   border: 0;
-  display: none;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-8);
-  margin: 0 0 var(--space-8);
+  margin: 0;
   min-width: 0;
   padding: 0;
 }
 
-@media not (width >= 40rem) {
-  .su-listing__columns {
-    display: flex;
-    flex-wrap: wrap;
-  }
+.su-listing__columns > :not(legend, .su-listing__columns-label) {
+  flex: 1 1 0;
+  min-width: 0;
+}
 
-  .su-listing__columns > :not(legend, .su-listing__columns-label) {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .su-listing__columns-label {
-    color: var(--color-ink-2);
-    flex: 1 0 100%;
-    font-size: var(--text-body);
-  }
+.su-listing__columns-label {
+  color: var(--color-ink-2);
+  flex: 1 0 100%;
+  font-size: var(--text-body);
 }
 
 /* A listing opened on a filtered or sorted address: the served rows are the

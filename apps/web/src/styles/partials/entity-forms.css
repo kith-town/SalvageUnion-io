@@ -924,7 +924,7 @@
    measured art): it takes the line art's own aspect, as large as the art
    place's inset allows, so the canvas's empty margin falls outside it, no
    line is cut off and every tile's ink draws at one scale. Art with no
-   measured box draws whole; a No illustration plate fills the place. */
+   measured box draws whole. */
 .su-entity-index__window {
   aspect-ratio: var(--su-art-aspect);
   display: block;
@@ -2235,4 +2235,35 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   mask-composite: exclude;
   pointer-events: none;
   position: absolute;
+}
+
+/* A Page's action (`ActionMinis`' `reading`): the page's own text size. */
+.su-entity-mini[data-reading] .su-entity-mini__pill {
+  font-size: var(--text-readout);
+  min-height: 2.25rem; /* design-tokens-ignore(raw-spacing): the name's tab and the strip over it */
+}
+
+.su-entity-mini[data-reading] .su-entity-mini__notch {
+  padding: var(--space-4) var(--space-12);
+}
+
+.su-entity-mini[data-reading] .su-entity-mini__name {
+  white-space: normal;
+}
+
+.su-entity-mini[data-reading] > .su-entity-mini__body {
+  color: var(--color-ink);
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-16) var(--space-14);
+}
+
+.su-entity-mini[data-reading] > .su-entity-mini__body,
+.su-entity-mini[data-reading] > .su-entity-mini__body > :is(.su-fact-line, .su-entity-mini__text) {
+  color: var(--color-ink);
+  font-size: var(--text-lede);
+  line-height: 1.5;
+}
+
+.su-entity-mini[data-reading] .su-fact-line {
+  font-weight: var(--font-weight-medium);
 }

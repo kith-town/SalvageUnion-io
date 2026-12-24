@@ -1,71 +1,67 @@
 import { describe, expect, test } from 'bun:test'
 import { render, screen } from '@testing-library/react'
-import type { ChangelogEntry } from '../Changelog'
+import type { ChangelogWeek } from 'kithtown/astro/changelog'
 import { Changelog } from '../Changelog'
+
+const week = (monday: string, items: ChangelogWeek['items']): ChangelogWeek => ({
+  week: monday,
+  added: [],
+  fixed: [],
+  items
+})
+const added = (text: string) => ({ kind: 'new' as const, text })
 
 describe('Changelog', () => {
   test('renders an empty state when there are no entries', () => {
-    render(<Changelog entries={[]} />)
+    render(<Changelog weeks={[]} />)
     expect(screen.getByText('Nothing new yet.')).toBeTruthy()
   })
 
-  test('renders the date as the headline and bullet items', () => {
-    const entries: ChangelogEntry[] = [
-      {
-        date: '2026-07-20',
-        items: [
-          { kind: 'new', text: 'Added a chassis' },
-          { kind: 'fixed', text: 'Fixed a typo' }
-        ]
-      }
-    ]
-    render(<Changelog entries={entries} />)
+  test('a week is headed by its Monday, what is new before what is fixed, no pull request named', () => {
+    const { container } = render(
+      <Changelog
+        weeks={[
+          week('2026-07-20', [
+            { kind: 'fixed', text: 'Fixed a typo', pr: 519 },
+            { kind: 'new', text: 'Added a chassis', pr: 518 }
+          ])
+        ]}
+      />
+    )
     const headline = screen.getByRole('heading', { level: 2 })
     expect(headline.querySelector('time')?.getAttribute('dateTime')).toBe('2026-07-20')
-    expect(headline.textContent).toBe('20 July 2026')
-    expect(screen.getByText('Added a chassis')).toBeTruthy()
-    expect(screen.getByText('Fixed a typo')).toBeTruthy()
+    expect(headline.textContent).toBe('Week of 20 July')
+    expect(Array.from(container.querySelectorAll('h3'), h => h.textContent)).toEqual([
+      'New',
+      'Fixed'
+    ])
+    expect(Array.from(container.querySelectorAll('li li'), li => li.textContent)).toEqual([
+      'Added a chassis',
+      'Fixed a typo'
+    ])
+    expect(container.textContent).not.toContain('518')
+    // The feed links a week by its Monday.
+    expect(container.querySelector('li[id="2026-07-20"]')).not.toBeNull()
   })
 
-  test('each entry is a TitledBox article, the date on the tab', () => {
-    const entries: ChangelogEntry[] = [
-      { date: '2026-07-20', items: [{ kind: 'new', text: 'Added a chassis' }] }
-    ]
-    const { container } = render(<Changelog entries={entries} />)
+  test('each week is a TitledBox article, the week on the tab; one kind alone heads itself', () => {
+    const { container } = render(
+      <Changelog weeks={[week('2026-07-20', [added('Added a chassis')])]} />
+    )
     const head = container.querySelector('st-box[role="article"].su-box .su-entity-compact__head')
     expect(head?.getAttribute('style')).toContain('--su-strip')
-    expect(head?.hasAttribute('data-notch')).toBe(true)
     expect(head?.querySelector('.su-entity-compact__notch h2 time')).not.toBeNull()
+    expect(Array.from(container.querySelectorAll('h3'), h => h.textContent)).toEqual(['New'])
   })
 
-  test('an item ends on its pull request’s link', () => {
-    const entries: ChangelogEntry[] = [
-      {
-        date: '2026-07-23',
-        items: [
-          {
-            kind: 'new',
-            text: 'Chassis patterns get their own pages',
-            pr: { label: '#518', href: 'https://example.com/pull/518' }
-          }
-        ]
-      }
-    ]
-    render(<Changelog entries={entries} />)
-    const link = screen.getByRole('link', { name: '#518' })
-    expect(link.getAttribute('href')).toBe('https://example.com/pull/518')
-    expect(screen.getByText('Chassis patterns get their own pages')).toBeTruthy()
-  })
-
-  test('a day of more than four items sorts them under New and Fixed; a shorter one does not', () => {
-    const items = (['new', 'fixed', 'new', 'fixed', 'fixed'] as const).map((kind, n) => ({
-      kind,
-      text: `Change ${n}`
-    }))
-    const { container, rerender } = render(<Changelog entries={[{ date: '2026-07-23', items }]} />)
-    const heads = () => Array.from(container.querySelectorAll('h3'), h => h.textContent)
-    expect(heads()).toEqual(['New', 'Fixed'])
-    rerender(<Changelog entries={[{ date: '2026-07-23', items: items.slice(0, 4) }]} />)
-    expect(heads()).toEqual([])
+  test('the last four weeks stand open, the older ones fold, another year named', () => {
+    const mondays = ['2027-01-18', '2027-01-11', '2027-01-04', '2026-12-28', '2026-12-21']
+    const { container } = render(<Changelog weeks={mondays.map(m => week(m, [added(m)]))} />)
+    const older = container.querySelector('details')
+    expect(older?.querySelector('summary')?.textContent).toBe('Older changes')
+    expect(Array.from(older?.querySelectorAll('h2') ?? [], h => h.textContent)).toEqual([
+      'Week of 21 December 2026'
+    ])
+    expect(container.querySelectorAll('h2')).toHaveLength(5)
   })
 })

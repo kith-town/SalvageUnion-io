@@ -17,14 +17,13 @@ const scorpion = () => {
 }
 
 describe('a head-only card', () => {
-  test("a creature's bodiless action ends on its head, with nothing under it but its hidden overflow row", () => {
+  test("a creature's bodiless action ends on its head, with nothing under it but the line of its facts", () => {
     const { container } = render(<ReferenceEntityCard data={scorpion()} presentation="page" />)
     const mini = [...container.querySelectorAll('.su-entity-mini')].find(el =>
       el.querySelector('.su-entity-mini__name')?.textContent?.startsWith('Stinger')
     )
     expect(mini).toBeTruthy()
     const under = [...(mini?.querySelector('.su-entity-mini__body')?.children ?? [])]
-    expect(under.map(el => el.hasAttribute('data-chip-overflow'))).toEqual([true])
-    expect((under[0] as HTMLElement).hidden).toBe(true)
+    expect(under.map(el => el.className)).toEqual(['su-fact-line'])
   })
 })

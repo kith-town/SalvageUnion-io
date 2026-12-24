@@ -80,7 +80,9 @@ export function SparseRail({
       >
         {/* The count heads the rows and stays put: only the rows scroll. */}
         <p className="su-sparse-rail__count">
-          {referenceCopy('usedByCount', { count: usedBy.length })}
+          {usedBy.length === 1
+            ? referenceCopy('usedByOne')
+            : referenceCopy('usedByCount', { count: usedBy.length })}
         </p>
         <ul
           className={cn('su-sparse-rail__rows', 'su-sparse-rail__scroll')}

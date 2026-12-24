@@ -7,9 +7,8 @@
  *
  * One source for three surfaces: the home page's index, the nav drawer
  * (frozen into `src/generated/navCatalog.ts` by `astro/build/genNavCatalog.ts`) and
- * the chapter band a listing or entity page wears. The breadcrumb trail skips
- * the chapter: it runs SRD // listing // entry ("SRD // Chassis // Gopher"),
- * since the chapters are the home page's own groupings.
+ * the chapter band a listing or entity page wears. The breadcrumb trail
+ * names the chapter too: Reference // Mechs // Chassis, then the entry.
  *
  * Reads the ORM: call it only after `SalvageUnionReference.preload('all')`
  * (the reference site's build-time `gameData` import does that). Never import it from an

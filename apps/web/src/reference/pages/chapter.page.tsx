@@ -32,6 +32,7 @@ import type { SrdChapter } from '../../lib/chapters'
 import { buildChapters } from '../../lib/chapters'
 import { SITE_URL, SRD_CRUMB, WEBSITE } from '../../lib/constants'
 import { itemHref, schemaHref } from '../../lib/entityHref'
+import { chapterDescription } from '../../lib/listingDescriptions'
 import { listingPages, MAIN_BOOK } from '../../lib/listingEntries'
 import type { TechLevel } from '../../lib/listingGroups'
 import { groupEntities, resolveGroupBy } from '../../lib/listingGroups'
@@ -156,10 +157,7 @@ function chapterPage(chapterId: string): PageResult {
   const at = chapters.findIndex(c => c.id === chapterId)
   const chapter = chapters[at] as SrdChapter
   const title = pageTitle(chapter.title)
-  const description = pagesCopy('chapterDescription', {
-    chapter: chapter.title,
-    listings: chapter.rows.map(row => row.label).join(', ')
-  })
+  const description = chapterDescription(chapterId)
   const url = `${SITE_URL}${chapter.href}`
   const trail = [
     { name: SRD_CRUMB.name, url: '/reference/' },

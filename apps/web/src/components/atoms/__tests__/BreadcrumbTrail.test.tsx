@@ -22,10 +22,10 @@ describe('BreadcrumbTrail', () => {
     expect(container.querySelector('[aria-current="page"]')?.textContent).toBe('Mule')
   })
 
-  test('the band form shows the ancestors, each followed by `//`, and hides the page', () => {
+  test('the band form shows the ancestors, `//` between them and none after, and hides the page', () => {
     const { container } = render(<BreadcrumbTrail breadcrumbs={TRAIL} placement="band" />)
     const shown = [...container.querySelectorAll('li:not(.su-sr-only)')].map(li => li.textContent)
-    expect(shown).toEqual(['Reference', '//', 'Chassis', '//'])
+    expect(shown).toEqual(['Reference', '//', 'Chassis'])
     const here = container.querySelector('[aria-current="page"]')
     expect(here?.textContent).toBe('Mule')
     expect(here?.closest('li')?.classList.contains('su-sr-only')).toBe(true)

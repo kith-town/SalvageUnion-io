@@ -6,6 +6,7 @@ import {
   PARAM_COLUMNS,
   PARAM_NAME,
   PARAM_RANGE,
+  PARAM_SLOTS,
   PARAM_SORT,
   PARAM_SOURCE,
   PARAM_TECH_LEVEL,
@@ -17,6 +18,9 @@ import {
 
 /** A listing's sort: the column's key, and which way. */
 export type ListingSort = { key: string; descending: boolean }
+
+/** The sort that asks for the book's own order on a listing that opens on another. */
+const BOOK_ORDER: ListingSort = { key: 'book', descending: false }
 
 /**
  * Read a single query-param value from the current URL. SSR-safe: the SSG
@@ -78,6 +82,7 @@ export function formatSort(sort: ListingSort | undefined): string {
  */
 export function useListingFilters({
   schemaId,
+  openingSort,
   techLevels,
   view,
   viewInUrl
@@ -86,6 +91,8 @@ export function useListingFilters({
   schemaId?: string
   /** Every Tech Level the listing offers: all of them picked is none picked. */
   techLevels: readonly TechLevel[]
+  /** The order the listing opens in (`listingOpeningSort`); without one, the book's. */
+  openingSort?: ListingSort | undefined
   /** The listing's view, which rides the same query once the reader chose it. */
   view: string
   viewInUrl: boolean
@@ -100,8 +107,12 @@ export function useListingFilters({
   const [range, setRange] = useState(() => readUrlChoice(PARAM_RANGE))
   const [action, setAction] = useState(() => readUrlChoice(PARAM_ACTION))
   const [weapons, setWeapons] = useState(() => readUrlParam(PARAM_WEAPONS) === '1')
+  const [slots, setSlots] = useState(() => readUrlChoice(PARAM_SLOTS))
   const [name, setName] = useState(() => readUrlParam(PARAM_NAME))
-  const [sort, setSort] = useState(() => parseSort(readUrlParam(PARAM_SORT)))
+  // The reader's own order, or none: then the listing's opening one.
+  const [chosenSort, setSort] = useState(() => parseSort(readUrlParam(PARAM_SORT)))
+  const bookOrder = chosenSort ? chosenSort.key === BOOK_ORDER.key : !openingSort
+  const sort = bookOrder ? undefined : (chosenSort ?? openingSort)
   // A link's columns, else the ones last chosen here (r7 E5); they ride the
   // URL only once chosen on this page, or arrived on a link that named them.
   const [columns, setChosenColumns] = useState<readonly string[]>(() => {
@@ -135,8 +146,9 @@ export function useListingFilters({
     setOrDelete(PARAM_RANGE, range)
     setOrDelete(PARAM_ACTION, action)
     setOrDelete(PARAM_WEAPONS, weapons ? '1' : '')
+    setOrDelete(PARAM_SLOTS, slots)
     setOrDelete(PARAM_NAME, name)
-    setOrDelete(PARAM_SORT, formatSort(sort))
+    setOrDelete(PARAM_SORT, formatSort(chosenSort))
     setOrDelete(PARAM_COLUMNS, columnsInUrl ? columns.join(',') : '')
     setOrDelete(PARAM_VIEW, viewInUrl ? view : '')
     const qs = params.toString()
@@ -153,8 +165,9 @@ export function useListingFilters({
     range,
     action,
     weapons,
+    slots,
     name,
-    sort,
+    chosenSort,
     columns,
     columnsInUrl,
     view,
@@ -181,10 +194,17 @@ export function useListingFilters({
    */
   const sortBy = useCallback(
     (key: string, highFirst = false) =>
-      setSort(now => ({ key, descending: now?.key === key ? !now.descending : highFirst })),
-    []
+      setSort(chosen => {
+        const now = chosen ?? openingSort
+        const next = { key, descending: now?.key === key ? !now.descending : highFirst }
+        // Back on the opening order is no choice: the address says nothing of it.
+        return openingSort && formatSort(next) === formatSort(openingSort) ? undefined : next
+      }),
+    [openingSort]
   )
+  /** Back to the order the listing opens in. */
   const clearSort = useCallback(() => setSort(undefined), [])
+  const sortAsBook = useCallback(() => setSort(BOOK_ORDER), [])
   const clear = useCallback(() => {
     setTechLevelFilters(new Set())
     setSource('')
@@ -193,6 +213,7 @@ export function useListingFilters({
     setRange('')
     setAction('')
     setWeapons(false)
+    setSlots('')
     setName('')
   }, [])
 
@@ -204,8 +225,10 @@ export function useListingFilters({
     range,
     action,
     weapons,
+    slots,
     name,
     sort,
+    bookOrder,
     columns,
     setSource,
     setTree,
@@ -213,12 +236,14 @@ export function useListingFilters({
     setRange,
     setAction,
     setWeapons,
+    setSlots,
     setName,
     setColumns,
     toggleTechLevel,
     clearTechLevels,
     sortBy,
     clearSort,
+    sortAsBook,
     clear
   }
 }

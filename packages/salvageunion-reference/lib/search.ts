@@ -8,15 +8,17 @@ import { getPatterns } from './patterns'
 import type { RefEntity, RefEnumSchemaName, RefMetaEntity } from './schemas/index'
 import { searchKindQuery } from './searchKinds'
 import {
+  matchSearchEntry,
   matchSearchTokens,
   scoreSearchMatch,
   searchAliases,
   searchHaystack,
   searchNameWords,
   searchSquashedName,
+  searchTextHolds,
   tokenizeSearchQuery
 } from './searchRanking'
-import { SEARCH_NAMES_IT, searchNamesTerm, searchTermScore } from './searchTerms'
+import { SEARCH_NAMES_IT, searchNamesQuery, searchNamesTerm, searchTermScore } from './searchTerms'
 import { embeddedRollTableNames } from './topLevelRollTables'
 
 /** Each field as the kit's matcher reads it (`searchHaystack`), made once per entry. */
@@ -341,7 +343,9 @@ function matchedFieldsOf(indexEntry: SearchIndexEntry, tokens: string[]): string
   indexEntry.fields.forEach(([fieldName, text], i) => {
     // The match's own rule (`matchSearchTokens`), one field at a time: a field
     // counts when it alone holds some token, in any form the match accepts.
-    const has = (token: string) => text.includes(token) || Boolean(haystacks[i]?.includes(token))
+    const has = (token: string) =>
+      searchTextHolds(text, haystacks[i] ?? '', token) ||
+      (fieldName === 'name' && text.includes(token))
     if (tokens.some(token => matchSearchTokens([token], [], has).matches))
       matchedFields.push(fieldName)
   })
@@ -369,8 +373,11 @@ export function search(options: SearchOptions): SearchResult[] {
     return cached
   }
 
-  const results: SearchResult[] = []
+  let results: SearchResult[] = []
   const index = getSearchIndex()
+  /** Whether a result names the query, and the ones that hold it only inside a word of theirs. */
+  let named = false
+  const insideWord = new Set<string>()
 
   // Create a set of schemas to search for O(1) lookup
   const schemasToSearch = schemaFilter ? new Set(schemaFilter) : null
@@ -385,8 +392,12 @@ export function search(options: SearchOptions): SearchResult[] {
     // AND semantics: every token must land in some field, or — name-only —
     // within one typo of a name word.
     const haystacks = haystacksOf(indexEntry)
-    const { matches, usedTypo } = matchSearchTokens(tokens, indexEntry.nameWords, token =>
-      indexEntry.fields.some(([, text], i) => text.includes(token) || haystacks[i]?.includes(token))
+    const { matches, usedTypo, inside } = matchSearchEntry(
+      tokens,
+      indexEntry.nameWords,
+      indexEntry.nameText,
+      token =>
+        indexEntry.fields.some(([, text], i) => searchTextHolds(text, haystacks[i] ?? '', token))
     )
 
     if (matches) {
@@ -402,6 +413,8 @@ export function search(options: SearchOptions): SearchResult[] {
         matchedFieldCount: matchedFields.length
       })
 
+      if (inside) insideWord.add(indexEntry.entityId)
+      named ||= searchNamesQuery(matchScore, usedTypo)
       results.push({
         schemaName: indexEntry.schemaName,
         schemaTitle: indexEntry.schemaTitle,
@@ -425,9 +438,12 @@ export function search(options: SearchOptions): SearchResult[] {
     }
   }
 
+  named ||= results.some(result => result.matchScore >= SEARCH_NAMES_IT)
+  // "jury" is Jury Rig, never an injury; "saw", which nothing is named, is Chainsaw Arm.
+  if (named) results = results.filter(result => !insideWord.has(result.entityId))
+
   // Nothing names the query: a rules term inside it leads, as on the site's
   // compact index (`searchNamesTerm`).
-  const named = results.some(result => result.matchScore >= SEARCH_NAMES_IT)
   for (const indexEntry of index) {
     if (schemasToSearch && !schemasToSearch.has(indexEntry.schemaName)) continue
     // A table printed in another entry stays under it.

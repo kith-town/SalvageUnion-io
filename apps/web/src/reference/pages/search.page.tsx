@@ -10,6 +10,7 @@ import { SearchResultsIsland } from '../../components/islands/SearchResultsIslan
 import { space } from '../../design/tokens'
 import { SITE_URL, SRD_CRUMB } from '../../lib/constants'
 import { pageTitle } from '../../lib/pageTitle'
+import { atTheTable, browseTheReference } from '../../lib/tableLookups'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Island } from '../../runtime/Island'
 import { DocPage } from '../DocPage'
@@ -17,6 +18,8 @@ import type { PageModule, PageResult } from '../types'
 
 function page(): PageResult {
   const url = `${SITE_URL}/search/`
+  // With nothing searched for, the page is the way to the usual lookups.
+  const lookups = { atTheTable: atTheTable(), browse: browseTheReference() }
   return {
     meta: {
       title: pageTitle(pagesCopy('searchResults')),
@@ -29,8 +32,8 @@ function page(): PageResult {
       <DocPage title={pagesCopy('searchResults')} measure="full" gap={space[24]}>
         {/* Holds the list's room until it arrives (`.su-search-results`, shared.css). */}
         <div className="su-search-results">
-          <Island name="SearchResultsIsland" client="load" props={{}}>
-            <SearchResultsIsland />
+          <Island name="SearchResultsIsland" client="load" props={{ lookups }}>
+            <SearchResultsIsland lookups={lookups} />
           </Island>
         </div>
       </DocPage>

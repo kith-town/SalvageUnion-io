@@ -39,13 +39,13 @@ Each is a Size (ruleset §4.7) and an extent: **header-only** (overflow ends in 
   **N7** select is level 1's, bar the in-card toggle; **N8** one level deep on a Page is an open Compact, bar a loadout or ability tree (R39).
 - **E7** Modes fill slots, never change anatomy (C9).
 - **E9** Facts and traits are chips (traits link), sections Slabs. Citations: ruleset Source 2.
-- **E10** Art appears by room, not prop; no art, no place, save an index Compact in an art catalog (No illustration).
+- **E10** Art appears by room, not prop; no art, no place, in an art catalog too: its Compact there is its words.
 - **E11** A lead appears only on an SRD index, or as a Ledger's quiet line (L5).
 - **E12** Fill follows kind: "have" entities wear their tone, "do" entities the ink banner contentful or on a Page, and as a Compact but for an ability.
   An ability's Compact and track wear its tier (its Page its section's orange, R44): Core `pilot`, Advanced and Hybrid `tier-hybrid`, Legendary `crawler`.
 - **E13** Links, texture and user-made come from the surface and instance, once. **E16** A Peek is terminal (ruleset §1.6): no button, link, input, tab stop or Peek on its plate; its one link is its name, but Open page (**E27**: a press follows a link, on touch a row's; hover, focus, a term's tap Peek) no tab stop.
 - **E23** A Peek is one form below its trigger's, to a Mini (an ability's: the Compact and its roll table); no native tooltip.
-- **E17** No "//" line: a head's chips are one group, as [chips-and-actions.md](chips-and-actions.md) lays it; on ink each chip has a paper rule. What an ability does is a quiet line of words under its name ("Long action, Close Range, Explosive 1", `FactLine`), its cost the one mark on the head: on an SRD page, a class's trees and a pilot's sheet. A range reads "Close Range" (`rangeWords`), never "Range Close".
+- **E17** No "//" line: a head's chips are one group, as [chips-and-actions.md](chips-and-actions.md) lays it; on ink each chip has a paper rule. What an ability does is a quiet line of words under its name ("Long action, Close Range, Explosive 1", `FactLine`), its cost the one mark on the head: on an SRD page, a class's trees and a pilot's sheet. On a Page an action reads at body size, in the main column whatever its count, its damage first and bold ("**Damage 3 HP** · Close Range · Turn action"). A range reads "Close Range" (`rangeWords`), never "Range Close".
 - **E19** A chassis ability shows only on its chassis and pattern pages, mech hero and Discord card; nested (wizard, Peek) a contentful Mini.
 - **E20** On a show page's plate: only the trail (app sheet: `corner`); stamps, chips, controls fill as E17 (`asideAt="notch"`), then Share (phone: glyph), Report a correction (glyph) and Build With This last (phone: chip size); a Page's stats lead its body as the stat column, all, four a row
 - **E22** A name and its cut-out start at their head's left; only the art or tier stands before them.

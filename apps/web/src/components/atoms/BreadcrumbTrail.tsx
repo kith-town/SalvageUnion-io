@@ -17,8 +17,8 @@ const BAND_CAPS = capsLabel({ tracking: 'snug' })
  * - `bar` — in the Union bar (`AppBar`);
  * - `row` — the phone's row under the bar (`AppBar`);
  * - `band` — the kicker on a page band's title cut-out (`ChapterBandTrail`,
- *   provided by a layout or a page): the ancestors only, each followed by `//`
- *   (`REFERENCE//CHASSIS//`), since the title under it names the page. The
+ *   provided by a layout or a page): the ancestors only, `//` between them
+ *   (`REFERENCE//MECHS//CHASSIS`), since the title under it names the page. The
  *   current page stays in the list for a screen reader.
  *
  * `link` renders each ancestor: a plain anchor by default (a static page), the
@@ -101,19 +101,19 @@ export function BreadcrumbTrail({
   )
 }
 
-/** The band's form: the ancestors, each followed by `//`; the page for a screen reader. */
+/** The band's form: the ancestors, `//` between them; the page for a screen reader. */
 function Plate({ breadcrumbs, Link }: { breadcrumbs: BreadcrumbItem[]; Link: BreadcrumbLink }) {
   const here = breadcrumbs.at(-1)
   return (
     <ol className="su-crumbs__list" style={LIST}>
-      {breadcrumbs.slice(0, -1).map(item => (
+      {breadcrumbs.slice(0, -1).map((item, index) => (
         <Fragment key={item.url}>
+          {index > 0 && SEPARATOR}
           <li className="su-crumbs__item">
             <Link href={item.url} className={LINK_CLASS}>
               {item.name}
             </Link>
           </li>
-          {SEPARATOR}
         </Fragment>
       ))}
       {here && (

@@ -46,7 +46,8 @@ function ListingColumns({ columns }: { columns: readonly ListingColumnKey[] }) {
 
 /**
  * With a band, the whole page in the split view: the view toggle its one act,
- * the filters in the side half, the listing beside them.
+ * the filters in the side half, the listing beside them. A narrow screen has
+ * the tabs right under the name, then the filters, on the page's own ground.
  * Without one, the listing alone, its whole rail heading it.
  */
 export function ListingFrame({
@@ -72,15 +73,17 @@ export function ListingFrame({
         name={band.title}
         tone={band.tone}
         acts={view}
+        tabsFirst
         tabs={
           band.tabs &&
           band.tabs.length > 1 && <PageTabs label={islandsCopy('inThisChapter')} tabs={band.tabs} />
         }
         side={
-          <>
+          // The filters and their key stay beside the list as it scrolls.
+          <div className="su-listing-page__side">
             {filters && <div className="su-listing-page__filters">{filters}</div>}
             {band.columns && band.columns.length > 0 && <ListingColumns columns={band.columns} />}
-          </>
+          </div>
         }
       >
         {children}

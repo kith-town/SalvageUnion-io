@@ -213,6 +213,8 @@ for (const width of [1440, 390]) {
     await expect(tile).toBeVisible({ timeout: 30_000 })
     await expect(page.locator('.su-listing__group')).toHaveCount(1)
     await expect(page.locator('.su-listing__group[aria-label]')).toHaveCount(0)
+    // A phone's List is in its View menu (L10).
+    if (width <= 640) await page.getByRole('button', { name: 'View and columns' }).click()
     await expect(page.getByRole('button', { name: 'List' }).first()).toBeVisible()
     // boundingBox() does not wait, so wait for the art box to lay out first.
     const art = tile.locator('.su-entity-index__art')

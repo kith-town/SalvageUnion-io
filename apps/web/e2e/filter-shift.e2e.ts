@@ -21,14 +21,12 @@ const LISTINGS = ['/systems/', '/equipment/', '/chassis/', '/abilities/', '/npcs
 /** Wakes the listing's island (it mounts on the first reach) and waits for it. */
 async function openListing(page: Page, route: string): Promise<void> {
   await page.goto(route)
-  // A phone's name filter folds behind Filters with the facets (r8 G4): that is the reach there.
   const search = page.locator('.su-rail input[type="search"]').first()
-  const reach = (await search.isVisible()) ? search : page.locator('.su-rail__filters').first()
-  await reach.click()
+  await search.click()
   await page
     .locator('[data-island="SchemaViewerIsland"]:not([data-standin])')
     .waitFor({ state: 'attached', timeout: 30_000 })
-  if (reach === search) await search.blur()
+  await search.blur()
 }
 
 /** A frame after layout has settled: two frames on from the press. */
@@ -49,14 +47,19 @@ async function presses(page: Page): Promise<
 > {
   const rail = page.locator('.su-listing-page__filters .su-rail')
   const out: Awaited<ReturnType<typeof presses>> = []
-  const levels = rail.locator('.su-rail__facets .su-seg__option')
-  const levelCount = await levels.count()
-  for (let i = 1; i < levelCount; i++) {
-    out.push({
-      label: `Tech Level ${(await levels.nth(i).textContent())?.trim()}`,
-      press: r => r.locator('.su-rail__facets .su-seg__option').nth(i).click(),
-      undo: r => r.locator('.su-rail__facets .su-seg__option').nth(0).click()
-    })
+  const strips = rail.locator('.su-rail__facets .su-seg')
+  for (let s = 0; s < (await strips.count()); s++) {
+    const name = (await strips.nth(s).getAttribute('aria-label')) ?? 'Strip'
+    const options = strips.nth(s).locator('.su-seg__option')
+    const option = (r: Locator, i: number) =>
+      r.locator('.su-rail__facets .su-seg').nth(s).locator('.su-seg__option').nth(i)
+    for (let i = 1; i < (await options.count()); i++) {
+      out.push({
+        label: `${name} ${(await options.nth(i).textContent())?.trim()}`,
+        press: r => option(r, i).click(),
+        undo: r => option(r, 0).click()
+      })
+    }
   }
   const menus = rail.locator('.su-rail__facets select')
   for (let i = 0; i < (await menus.count()); i++) {

@@ -14,7 +14,7 @@ import type { SitemapOptions } from 'kithtown/astro'
 import { sitemapFilter } from 'kithtown/astro'
 import { appPath } from '../../src/lib/appBase'
 import { SITE_URL } from '../../src/lib/constants'
-import { readChangelog } from '../../src/lib/gitChangelog'
+import { readChangelogDays } from '../../src/lib/gitChangelog'
 import { dataModifiedFor } from '../../src/lib/gitDataDates'
 
 /**
@@ -43,7 +43,7 @@ const NOT_IN_SITEMAP: readonly string[] = [
 export function lastmodFor(page: string): string | undefined {
   const [first] = new URL(page).pathname.split('/').filter(Boolean)
   if (!first) return undefined
-  if (first === 'changelog') return readChangelog()[0]?.date
+  if (first === 'changelog') return readChangelogDays()[0]?.date
   return dataModifiedFor(first)
 }
 

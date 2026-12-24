@@ -69,6 +69,10 @@
 }
 
 .su-nav-drawer__panel {
+  /* The light and dark button's words are the drawer's, not the bar's. */
+  --su-bar-fg: var(--color-ink);
+  --su-bar-fg-70: var(--color-ink);
+  --su-union-bar-control: var(--size-full);
   width: 100%;
 }
 

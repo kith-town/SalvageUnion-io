@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { budgetFacts, citeLine, naturalContext } from 'salvageunion-reference'
+import { budgetFacts, naturalContext } from 'salvageunion-reference'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { space, widthAtLeast } from '../../../design/tokens'
 import { cn } from '../../../lib/cn'
@@ -17,7 +17,6 @@ import { Chips } from '../parts/Chips'
 import { factCells } from '../parts/factCells'
 import { INDEX_NAME, INDEX_NAME_CAPS } from '../parts/indexName'
 import { Lead } from '../parts/Lead'
-import { NoArtPlate } from '../parts/NoArtPlate'
 import { bandFrame, holeBand, paintFor } from '../parts/paint'
 import type { EntityFormModel, EntityMode, EntityOmit } from '../types'
 
@@ -34,13 +33,6 @@ export type CompactIndexProps = {
    * after layout.
    */
   priority?: boolean
-  /**
-   * The catalog has art, so an index Compact without any keeps the art place and wears a
-   * "No illustration" plate there with its page (`NoArtPlate`), keeping every
-   * index Compact one height. The number is this entity's place among the
-   * catalog's art-less entities. Unset, an art-less index Compact opens on its band.
-   */
-  missingArt?: number
   /** Art the site holds for an entity whose data names none (a book's cover). */
   artUrl?: string
 }
@@ -82,9 +74,8 @@ const MEASURE_KEY = 'ref-stat-'
 
 /**
  * INDEX COMPACT — the catalog form: the artwork is the hero. The art in a square on paper
- * (the line art multiplied onto it); an entity without art wears a "No
- * illustration" plate there in a catalog that has art (`missingArt`), and elsewhere has no
- * art place, so its index Compact opens on the band. Then the tone band with the name notched
+ * (the line art multiplied onto it); an entity without art has no art place, so
+ * its index Compact opens on the band. Then the tone band with the name notched
  * into its foot on a cut-out of the paper below, in ink — the Workshop
  * Manual's chapter band at an index Compact's scale — with the facts and the cost as
  * chips (`EP | 2`, `SLOTS | 1`), a compact head's budget, beside the name on
@@ -98,7 +89,6 @@ export function CompactIndex({
   omit = [],
   lead = false,
   priority = false,
-  missingArt,
   artUrl
 }: CompactIndexProps) {
   const surface = useEntitySurface()
@@ -132,12 +122,6 @@ export function CompactIndex({
   const art =
     model.art.kind === 'none' && artUrl ? { kind: 'image' as const, url: artUrl } : model.art
   const artWindow = art.kind === 'image' ? tileArtWindow(art.url) : undefined
-  // The book's first printing, where the plate says the entry is found.
-  const firstPrinting = model.cite?.printings[0]
-  const mark =
-    art.kind === 'none' && missingArt !== undefined
-      ? { cite: firstPrinting ? citeLine([firstPrinting]) : undefined }
-      : undefined
   const image =
     art.kind === 'image' ? (
       <img
@@ -160,9 +144,7 @@ export function CompactIndex({
     <LinkSurface
       target={target}
       label={model.title}
-      className={
-        art.kind === 'image' || mark ? 'su-entity-index' : 'su-entity-index su-entity-index--bare'
-      }
+      className={art.kind === 'image' ? 'su-entity-index' : 'su-entity-index su-entity-index--bare'}
     >
       <div
         className="su-entity-index__frame"
@@ -178,11 +160,6 @@ export function CompactIndex({
             ) : (
               image
             )}
-          </span>
-        )}
-        {mark && (
-          <span className="su-entity-index__art">
-            <NoArtPlate cite={mark.cite} />
           </span>
         )}
         <div

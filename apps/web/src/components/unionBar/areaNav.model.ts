@@ -2,7 +2,12 @@ import { appPath } from '../../lib/appBase'
 import { unionBarCopy } from '../../messages/components-union-bar'
 
 /** One link inside an area. */
-type AreaLink = { label: string; href: string }
+type AreaLink = {
+  label: string
+  href: string
+  /** Not a chapter of the book but a way into it: set apart at the row's right end. */
+  apart?: true
+}
 
 /** An area: its name on the bar and in the drawer, and the pages inside it. */
 export type AreaNav = { name: string; links: readonly AreaLink[] }
@@ -24,8 +29,8 @@ export const AREA_NAV = {
       { label: unionBarCopy('navUnionCrawler'), href: '/union-crawler/' },
       { label: unionBarCopy('navNpcsAndCreatures'), href: '/wasteland/' },
       { label: unionBarCopy('navRulesReference'), href: '/rules/' },
-      { label: unionBarCopy('navGuides'), href: '/guides/' },
-      { label: unionBarCopy('navRollTables'), href: '/roll-tables/' }
+      { label: unionBarCopy('navGuides'), href: '/guides/', apart: true },
+      { label: unionBarCopy('navRollTables'), href: '/roll-tables/', apart: true }
     ]
   },
   build: {

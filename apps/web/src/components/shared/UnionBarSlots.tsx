@@ -5,7 +5,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   inAppRoute,
-  isBuilder,
+  inNoArea,
   isLanding,
   markUnionBar,
   unionHere,
@@ -109,11 +109,11 @@ export function UnionBarSlots({
   const held = useBarModeStore(s => s.mode)
   const mode = held ?? unionHere(pathname)
   const landing = isLanding(pathname) && !frontDoor
-  const builder = isBuilder(pathname)
+  const noArea = inNoArea(pathname)
   useLayoutEffect(() => {
     const bar = document.querySelector('.su-union-bar')
-    if (bar) markUnionBar(bar, mode, landing, builder)
-  }, [mode, landing, builder])
+    if (bar) markUnionBar(bar, mode, landing, noArea)
+  }, [mode, landing, noArea])
 
   const mobile = (
     <>

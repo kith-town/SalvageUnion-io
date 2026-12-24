@@ -6,12 +6,18 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { RefEntity } from 'salvageunion-reference'
-import { getModel, getUniqueSources, getUniqueTechLevels } from 'salvageunion-reference'
+import {
+  getModel,
+  getTechLevel,
+  getUniqueSources,
+  getUniqueTechLevels
+} from 'salvageunion-reference'
 import { listingFieldFacets } from '../../../lib/listingFacets'
 import { listingTraits } from '../../../lib/listingTraits'
 import { formatSort, parseSort } from '../../../lib/useListingFilters'
 import { IndexLedger } from '../IndexLedger'
 import { compareCells, indexLeadStat } from '../indexColumns.model'
+import type { ListingBand } from '../ListingFrame'
 import { SchemaViewerIsland } from '../SchemaViewerIsland'
 
 /** A whole schema's listing renders past Bun's 5 s default under coverage. */
@@ -27,10 +33,14 @@ const names = () =>
 const heads = (container: HTMLElement) =>
   Array.from(container.querySelectorAll('thead th')).map(th => (th.textContent ?? '').trim())
 
+/** The page's band, whose rail carries the phone's View and columns button. */
+const BAND = { title: 'Listing', tone: 'mech', trail: [] } satisfies ListingBand
+
 function listing(schemaId: string) {
   const entities = all(schemaId)
   return render(
     <SchemaViewerIsland
+      band={BAND}
       schemaId={schemaId}
       techLevels={getUniqueTechLevels(entities)}
       sources={getUniqueSources(entities)}
@@ -74,25 +84,38 @@ describe('a sort in the address', () => {
   )
 
   it(
-    'pressing a column writes the sort to the address; Book order takes it off',
+    'a list with Tech Levels opens by them, then by name, and its arrow says so',
     () => {
       listing('chassis')
-      // Unsorted, no caption says whose order it is in, and no way back is offered.
-      expect(screen.queryByText(/In the book’s order/)).toBeNull()
-      expect(screen.queryByRole('button', { name: 'Book order' })).toBeNull()
-      // The Tech Level sorts from the head strip, as every column does (RR-09):
-      // its stamp stands over the rows' own, and no button beside the list.
-      expect(screen.queryByRole('button', { name: 'Sort by Tech Level' })).toBeNull()
       const rank = screen.getByRole('button', { name: 'Sort by TL (Tech Level)' })
       expect(rank.closest('thead')).not.toBeNull()
-      // A number column's first press is highest first (r4 F5).
+      expect(rank.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
+      const byLevel = [...all('chassis')].sort(
+        (a, b) =>
+          compareCells(String(getTechLevel(a)), String(getTechLevel(b))) ||
+          a.name.localeCompare(b.name)
+      )
+      expect(names()).toEqual(byLevel.map(item => item.name))
+      expect(window.location.search).toBe('')
+      // The other way is a choice, and the opening order again is none.
       fireEvent.click(rank)
       expect(window.location.search).toBe('?sort=-tl')
-      expect(screen.queryByText(/^Sorted by/)).toBeNull()
       expect(rank.closest('th')?.getAttribute('aria-sort')).toBe('descending')
       fireEvent.click(rank)
-      expect(window.location.search).toBe('?sort=tl')
+      expect(window.location.search).toBe('')
+    },
+    HEAVY
+  )
+
+  it(
+    'the book’s order is a choice, with the way back beside the count',
+    () => {
+      listing('chassis')
       fireEvent.click(screen.getByRole('button', { name: 'Book order' }))
+      expect(window.location.search).toBe('?sort=book')
+      expect(names()).toEqual(all('chassis').map(item => item.name))
+      expect(document.querySelector('[aria-sort]')).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Tech Level order' }))
       expect(window.location.search).toBe('')
     },
     HEAVY
@@ -111,14 +134,13 @@ describe('a sort in the address', () => {
   )
 
   it(
-    'the Abilities list runs A to Z, and its way back from a sort says A to Z (r4 F5)',
+    'the Abilities list runs A to Z, and its way back from the book’s order says A to Z (r4 F5)',
     () => {
       listing('abilities')
       const shown = names()
       expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b)))
-      // The way back from a sort names that order too.
-      fireEvent.click(screen.getByRole('button', { name: 'Sort by Name' }))
-      fireEvent.click(screen.getByRole('button', { name: 'Sort by Name' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Book order' }))
+      expect(names()).toEqual(all('abilities').map(item => item.name))
       expect(screen.getByRole('button', { name: 'A to Z' })).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Book order' })).toBeNull()
     },
@@ -228,7 +250,9 @@ describe('the trait filter (RR-05)', () => {
       expect(
         traitCells.every(cell => cell.split(', ').some(trait => /^Hot( |$)/.test(trait)))
       ).toBe(true)
-      const rail = container.querySelector<HTMLElement>('.su-rail') as HTMLElement
+      const rail = container.querySelector<HTMLElement>(
+        '.su-rail[data-part="filters"]'
+      ) as HTMLElement
       expect(
         (within(rail).getByRole('combobox', { name: 'Trait' }) as HTMLSelectElement).value
       ).toBe('Hot')
@@ -245,7 +269,9 @@ describe('a phone’s filter panel (r5 E8)', () => {
     'folds on a menu’s choice, so the list it changed is in view; a Tech Level leaves it open',
     () => {
       const { container } = listing('systems')
-      const rail = container.querySelector<HTMLElement>('.su-rail') as HTMLElement
+      const rail = container.querySelector<HTMLElement>(
+        '.su-rail[data-part="filters"]'
+      ) as HTMLElement
       const filters = within(rail).getByRole('button', { name: /^Filters/ })
       fireEvent.click(filters)
       expect(filters.getAttribute('aria-expanded')).toBe('true')
@@ -259,6 +285,13 @@ describe('a phone’s filter panel (r5 E8)', () => {
     HEAVY
   )
 })
+
+/** The phone's two column menus, their panel opened by its button if it is shut. */
+function columnSlots(): HTMLElement[] {
+  const button = screen.getByRole('button', { name: 'View and columns' })
+  if (button.getAttribute('aria-expanded') !== 'true') fireEvent.click(button)
+  return within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('combobox')
+}
 
 describe("the List's columns", () => {
   it('the systems carry a Traits column after DMG', () => {
@@ -338,7 +371,7 @@ describe("the List's columns", () => {
       .map(th => (th.textContent ?? '').trim())
       .filter(Boolean)
     expect(onPhone).toEqual(['RNG', 'DMG'])
-    const slots = within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('combobox')
+    const slots = columnSlots()
     expect(slots.map(slot => (slot as HTMLSelectElement).value)).toEqual(['range', 'damage'])
     fireEvent.change(slots[0] as HTMLElement, { target: { value: 'action' } })
     expect(new URLSearchParams(window.location.search).get('cols')).toBe('action,damage')
@@ -361,7 +394,7 @@ describe("the List's columns", () => {
     () => {
       window.localStorage.clear()
       listing('chassis')
-      const slots = within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('combobox')
+      const slots = columnSlots()
       const options = Array.from(slots[0]?.querySelectorAll('option') ?? []).map(o => o.value)
       const later = options[options.length - 1] as string
       fireEvent.change(slots[0] as HTMLElement, { target: { value: later } })
@@ -379,10 +412,7 @@ describe("the List's columns", () => {
     Array.from(container.querySelectorAll('thead th[data-phone]'))
       .map(th => (th.textContent ?? '').trim())
       .filter(Boolean)
-  const slotValues = () =>
-    within(screen.getByRole('group', { name: 'Columns' }))
-      .getAllByRole('combobox')
-      .map(slot => (slot as HTMLSelectElement).value)
+  const slotValues = () => columnSlots().map(slot => (slot as HTMLSelectElement).value)
 
   it(
     'Equipment opens a phone on two real columns, and its two menus name them (r2 H2)',
@@ -407,15 +437,13 @@ describe("the List's columns", () => {
       const before = slotValues()
       expect(before.length).toBe(2)
       const second = phoneHeads(container)[1]
-      const options = Array.from(
-        within(screen.getByRole('group', { name: 'Columns' }))
-          .getAllByRole('combobox')[0]
-          ?.querySelectorAll('option') ?? []
-      ).map(option => option.value)
+      const options = Array.from(columnSlots()[0]?.querySelectorAll('option') ?? []).map(
+        option => option.value
+      )
       // A column drawn AFTER the second slot's, chosen for the first slot.
       const later = options[options.length - 1] as string
       expect(before).not.toContain(later)
-      const slots = within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('combobox')
+      const slots = columnSlots()
       fireEvent.change(slots[0] as HTMLElement, { target: { value: later } })
       expect(slotValues()).toEqual([later, before[1] as string])
       expect(new URLSearchParams(window.location.search).get('cols')).toBe(`${later},${before[1]}`)
@@ -458,6 +486,7 @@ describe('Systems by Range, Action and Weapons only (r4 F6)', () => {
     expect(fields?.actions).toContain('Turn')
     expect(fields?.actions).toContain('Reaction')
     expect(fields?.weapons).toBe(true)
+    expect(fields?.slots).toEqual([1, 2, 3, 4])
     // Systems alone: no other listing grew a filter.
     expect(listingFieldFacets('modules', all('modules'))).toBeUndefined()
     expect(listingFieldFacets('chassis', all('chassis'))).toBeUndefined()
@@ -501,4 +530,40 @@ describe('Systems by Range, Action and Weapons only (r4 F6)', () => {
     },
     HEAVY
   )
+
+  it(
+    '?slots=2 lists what fits in two slots, with a token that takes it off',
+    () => {
+      window.location.href = 'http://localhost/systems/?slots=2'
+      const entities = all('systems')
+      const { container } = render(
+        <SchemaViewerIsland
+          schemaId="systems"
+          techLevels={getUniqueTechLevels(entities)}
+          sources={getUniqueSources(entities)}
+          fields={listingFieldFacets('systems', entities)}
+        />
+      )
+      const slots = column(container, 'Slots').map(Number)
+      expect(slots.length).toBeGreaterThan(2)
+      expect(Math.max(...slots)).toBe(2)
+      fireEvent.click(screen.getByRole('button', { name: 'Remove slots: up to 2' }))
+      expect(window.location.search).toBe('')
+      expect(names().length).toBe(entities.length)
+    },
+    HEAVY
+  )
+
+  it('a press anywhere on a row goes where its name does', () => {
+    listing('systems')
+    const link = document.querySelector<HTMLAnchorElement>('tbody th a[href]') as HTMLAnchorElement
+    let pressed = 0
+    link.addEventListener('click', event => {
+      event.preventDefault()
+      pressed++
+    })
+    const cells = link.closest('tr')?.querySelectorAll('td') ?? []
+    fireEvent.click(cells[0] as Element)
+    expect(pressed).toBe(1)
+  })
 })

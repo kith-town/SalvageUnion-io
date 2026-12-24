@@ -316,13 +316,12 @@ describe('the card as a page', () => {
     expect(section.querySelectorAll('h3, h4, h5, h6')).toHaveLength(0)
   })
 
-  test('actions split between two tracks all wear the one look, a lone one too', () => {
+  test('every action stands in the main track under one Actions head, a lone one too', () => {
     const arm = need(SalvageUnionReference.Systems.getByName('Nanite Repair Arm'), 'arm')
     const { container } = render(<ReferenceEntityCard data={arm} presentation="page" />)
-    const bodies = [...container.querySelectorAll('.su-slab-section__body:has(> .su-mini-grid)')]
-    expect(bodies.map(body => body.querySelectorAll('.su-entity-mini__hole').length)).toEqual([
-      1, 2
-    ])
+    expect(container.querySelectorAll('.su-manual__main .su-entity-mini__hole')).toHaveLength(3)
+    expect(container.querySelector('.su-manual__side .su-entity-mini')).toBeNull()
+    expect(screen.getAllByRole('heading', { name: 'Actions' })).toHaveLength(1)
     expect(container.querySelector('[data-rows] .su-entity-mini')).toBeNull()
   })
 

@@ -435,7 +435,8 @@ export function ActionMinis({
   hostName,
   chassisName,
   hostDown,
-  grid = false
+  grid = false,
+  reading = false
 }: {
   actions: readonly ReferenceCardEntity[]
   /** The size a table opens at. */
@@ -450,6 +451,8 @@ export function ActionMinis({
    * actions, where the column has the room for two or three.
    */
   grid?: boolean
+  /** On the host's Page: cards at reading size, each action's facts one line of words. */
+  reading?: boolean
 }) {
   const insidePeek = useContext(InsidePeekContext)
   const condition = conditionOf(hostDown ?? false)
@@ -467,6 +470,7 @@ export function ActionMinis({
           size="mini"
           context="play"
           entity={action as RefMetaEntity}
+          {...(reading ? { factLine: 'reading' as const } : {})}
           instance={{ title, ...(condition ? { condition } : {}) }}
           body={{
             chassisName,
@@ -490,7 +494,12 @@ export function ActionMinis({
     )
   })
   return grid ? (
-    <MiniGrid label={`${hostName} actions`}>{items}</MiniGrid>
+    <MiniGrid
+      label={`${hostName} actions`}
+      {...(reading ? { className: 'su-mini-grid--reading' } : {})}
+    >
+      {items}
+    </MiniGrid>
   ) : (
     <ul className="su-entity-mini-list" style={ACTION_LIST}>
       {items}

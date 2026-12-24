@@ -86,7 +86,13 @@ export type SearchPeek = { schema: string; name: string }
  * fill never rides the stand-in-to-island hand-off.
  */
 export async function searchPeekTrigger(page: Page, { schema, name }: SearchPeek) {
-  const search = page.getByRole('combobox', { name: 'Search the Reference' }).first()
+  // Below `lg` the bar's search is a button, its field in the sheet it opens.
+  const button = page.locator('.su-union-bar .su-mobile-search__trigger')
+  if (await button.isVisible()) await button.click()
+  const search = page
+    .getByRole('combobox', { name: 'Search the Reference' })
+    .filter({ visible: true })
+    .first()
   await search.click()
   await expect(
     page.locator('[data-island="SearchIsland"]').filter({ has: search }),

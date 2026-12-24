@@ -46,6 +46,8 @@ type SplitFrameProps = {
   tabs?: ReactNode
   /** The side half's boxes: over the page on a narrow screen. */
   side?: ReactNode
+  /** The side half's boxes are the page's tools (a listing's filters): under the tabs on a narrow screen. */
+  tabsFirst?: boolean
   /** The side half's boxes when the page is read first: under it on a narrow screen. */
   aside?: ReactNode
   /** The page's own body holds its side half. */
@@ -66,6 +68,7 @@ export function SplitFrame({
   acts,
   tabs,
   side,
+  tabsFirst = false,
   aside,
   spans = false,
   className,
@@ -78,6 +81,7 @@ export function SplitFrame({
     ...pagePaint(band),
     ...(userMade ? { '--su-split-hatch': USER_MADE_HATCH } : {})
   } as CSSProperties
+  const tabStrip = tabs && <div className="su-halves__tabs">{tabs}</div>
   return (
     <Root
       className={cn('su-halves', 'su-page-gutters', spans && 'su-halves--spans', className)}
@@ -103,8 +107,9 @@ export function SplitFrame({
           {acts}
         </div>
       )}
+      {tabsFirst && tabStrip}
       {side && <div className="su-halves__side">{side}</div>}
-      {tabs && <div className="su-halves__tabs">{tabs}</div>}
+      {!tabsFirst && tabStrip}
       <div className="su-halves__page">{children}</div>
       {aside && <div className="su-halves__side">{aside}</div>}
     </Root>

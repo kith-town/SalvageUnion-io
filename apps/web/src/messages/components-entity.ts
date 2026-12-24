@@ -11,7 +11,6 @@ export const entityCopy = messages({
   thisCardCouldNotBe: 'This card could not be drawn here.',
   rollTable: '(roll table)',
   rollTheDie: 'Roll the Die:',
-  noIllustration: 'No illustration',
   sortBy: 'Sort by {column}',
   sortByTitled: 'Sort by {column} ({title})',
   rowActions: 'Actions',
@@ -37,5 +36,6 @@ export const entityCopy = messages({
 export const factCopy = messages({
   rangeNamed: '{range} Range',
   rangeOr: '{first} or {last}',
-  damageNamed: '{damage} damage'
+  damageNamed: '{damage} damage',
+  damageLed: 'Damage {damage}'
 })

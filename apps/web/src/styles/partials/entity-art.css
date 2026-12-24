@@ -1,41 +1,7 @@
 /*
- * The package stylesheet: missing art (a "No illustration" plate) and the
- * entity card's artwork lead. `../index.css` imports the parts in cascade
- * order.
+ * The package stylesheet: the entity card's artwork lead.
+ * `../index.css` imports the parts in cascade order.
  */
-
-/* ══ Missing art: a "No illustration" plate ════════════════════════════════
- *
- * `NoArtPlate` (r5 E7): an art-less tile in a catalog that has art keeps its
- * art place, quiet paper with a small plate in the middle saying there is no
- * illustration and where the book prints the entry, so it never reads as
- * something withheld.
- */
-.su-no-art {
-  align-items: center;
-  align-self: stretch;
-  background-color: var(--color-surface);
-  color: var(--color-ink-2);
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: var(--space-2);
-  justify-content: center;
-  padding: var(--space-8);
-  text-align: center;
-}
-
-.su-no-art__label {
-  border-block: var(--bw-hairline) solid var(--color-ink-20);
-  font-size: var(--text-chip);
-  line-height: 1.1;
-  padding: var(--space-4) var(--space-6);
-}
-
-.su-no-art__cite {
-  font-size: var(--text-chip);
-  line-height: 1.3;
-}
 
 /* ══ The entity card's artwork lead ══════════════════════════════════════════
  *

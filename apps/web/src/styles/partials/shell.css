@@ -342,9 +342,25 @@
   .su-union-bar__mobile {
     gap: 0;
   }
+}
 
-  /* A builder's own bar is all a phone's header needs: Search is a page away. */
-  .su-union-bar[data-builder] .su-union-bar__end:has(.su-union-bar__search) {
+/* The narrowest phones: the row's two icon buttons keep their height and give
+   up width, and under 360px Sign in is on the page Create account opens. */
+@media not (width >= 24rem) {
+  /* design-tokens-ignore(raw-breakpoint): the width the row fits at its own sizes */
+  .su-union-bar .su-union-bar__row {
+    padding-inline: var(--space-8);
+  }
+
+  .su-union-bar__mobile .su-btn--icon-only,
+  .su-union-bar__mobile .su-nav-drawer__trigger {
+    width: 2.375rem; /* design-tokens-ignore(raw-spacing): 38px, still a thumb's */
+  }
+}
+
+@media not (width >= 22.5rem) {
+  /* design-tokens-ignore(raw-breakpoint): the narrowest screen the row fits with Sign in */
+  .su-union-bar .su-union-bar__mobile .su-sign-in {
     display: none;
   }
 }
@@ -412,80 +428,9 @@
   }
 }
 
-/* A screen under 360px has no room for the button beside the areas; the look
-   there is the device's, or the one last chosen. */
-@media not (width >= 22.5rem) {
-  /* design-tokens-ignore(raw-breakpoint): the narrowest screen the phone's row fits with the button */
-  .su-union-bar .su-union-bar__theme {
-    display: none;
-  }
-}
-
-/* The right-hand cluster's search and account controls are boxes of their
-   own only so that a phone can keep one and drop the other; on desktop they
-   lay out as the cluster's own children. */
+/* The account controls lay out as the cluster's own children. */
 .su-union-bar__actions {
   display: contents;
-}
-
-/* Below `lg` the search is the bar's second row, full width, rather than a
-   trigger squeezed in beside the switcher, which ran into the Play tab on a
-   phone. The 56px row keeps its height (the phone cluster sets it), the cluster's other members stay in the
-   drawer, and the search trigger steps aside while the field is there. The
-   404 has a search of its own and serves the bar none: it keeps the trigger
-   but on a phone, where a fourth control beside Sign in squeezed the
-   switcher into the mark. */
-@media not (width >= 64rem) {
-  .su-union-bar__row {
-    align-content: flex-start;
-    flex-wrap: wrap;
-    height: auto;
-  }
-
-  .su-union-bar__mobile {
-    height: 56px;
-  }
-
-  .su-union-bar__end:has(.su-union-bar__search) {
-    display: flex;
-    flex-basis: 100%;
-    margin-left: 0;
-    order: 1;
-    padding-bottom: var(--space-12);
-  }
-
-  /* At its field's height before the field is there: the app's shell is
-     served with the box empty, so the page under it keeps its place when the
-     app fills it in. */
-  .su-union-bar__end > .su-union-bar__search {
-    display: block;
-    flex: 1 1 auto;
-    min-height: var(--su-union-bar-control);
-    min-width: 0;
-  }
-
-  .su-union-bar__search .su-search-field {
-    width: 100%;
-  }
-
-  .su-union-bar__end > :not(.su-union-bar__search) {
-    display: none;
-  }
-
-  .su-union-bar__end .su-union-bar__search-input {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
-  .su-union-bar:has(.su-union-bar__search .su-search-field) .su-mobile-search__trigger {
-    display: none;
-  }
-}
-
-@media not (width >= 40rem) {
-  .su-union-bar .su-mobile-search__trigger {
-    display: none;
-  }
 }
 
 /* ── The area rail: what the open area holds, a row under the Union bar ─── */
@@ -588,6 +533,15 @@
  * Under 64rem there is no rail: the acts are a strip of the same colour and
  * style directly under the header, over the band.
  * ══════════════════════════════════════════════════════════════════════ */
+/* Guides and Roll Tables, set apart from the book's chapters. */
+.su-union-bar__rail-link[data-apart] {
+  margin-inline-start: auto;
+}
+
+.su-union-bar__rail-link[data-apart] ~ :is(.su-union-bar__rail-link, .su-union-bar__rail-acts) {
+  margin-inline-start: 0;
+}
+
 .su-union-bar__rail-acts {
   align-items: center;
   display: flex;

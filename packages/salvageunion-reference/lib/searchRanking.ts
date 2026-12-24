@@ -8,6 +8,7 @@ import type { SearchMatchFacts as KitSearchMatchFacts, SearchRanking } from 'kit
 import {
   scoreSearchMatch as kitScoreSearchMatch,
   searchAliases as kitSearchAliases,
+  matchSearchTokens,
   searchAliasTable,
   searchNameWords
 } from 'kithtown'
@@ -118,7 +119,40 @@ export function scoreSearchMatch(facts: SearchMatchFacts): number {
     rankingOf()
   )
   const boost = facts.embedded ? 0 : (RULES_KIND_BOOST[schemaName ?? ''] ?? 0)
+  const placed = facts.usedTypo ? undefined : placeInName(facts.tokens, facts.nameText)
+  const embedded = facts.embedded ? 1 : 0
+  if (placed !== undefined && inNameTiers(score + embedded)) {
+    return placed + boost / 1000 - embedded
+  }
   return score >= KIT_BOOST_UNDER ? score + boost / 1000 : score
+}
+
+/** The kit's tiers for a query somewhere in a name: every token in it (20), inside it (25), a prefix (50). */
+const inNameTiers = (score: number): boolean => score >= 20 && score < 80
+
+/** Whole words of a name, however much of it: over a name that only starts with what is typed (50, and up to 10 for its fields). */
+const WHOLE_WORDS_SCORE = 61
+/** What the query's share of the name adds: "laser" is more of Red Laser than of Red Laser Pistol. */
+const NAME_SHARE_WEIGHT = 18
+/** A query found only inside a name's word ("saw" in Chainsaw): under every tier that names it. */
+const INSIDE_WORD_SCORE = 19
+
+/**
+ * A name-tier hit's score by where the query stands in the name: as whole
+ * words, the more of the name the higher; or nowhere at a word's start. A word
+ * begun ("las" for Laser Boat) or in another form keeps the kit's tier.
+ */
+function placeInName(tokens: readonly string[], nameText: string): number | undefined {
+  const words = searchNameWords(nameText)
+  const typed = tokens.flatMap(token => searchNameWords(token))
+  if (typed.length === 0 || words.length === 0) return undefined
+  if (typed.every(token => words.includes(token))) {
+    const length = (list: readonly string[]) => list.join(' ').length
+    return WHOLE_WORDS_SCORE + NAME_SHARE_WEIGHT * Math.min(1, length(typed) / length(words))
+  }
+  const inside = (token: string) =>
+    nameText.includes(token) && !words.some(word => word.startsWith(token))
+  return typed.some(inside) ? INSIDE_WORD_SCORE : undefined
 }
 
 /**
@@ -128,6 +162,38 @@ export function scoreSearchMatch(facts: SearchMatchFacts): number {
  */
 export function searchHaystack(text: string): string {
   return ` ${searchNameWords(text.toLowerCase()).join(' ')}`
+}
+
+/**
+ * Does an entry's text hold this token? Where a word starts, so "jury" never
+ * finds an injury: a token with marks of its own ("bio-titan", "+2") is read
+ * in the raw text, as the haystack holds its parts apart. `haystack` is the
+ * text's (`searchHaystack`).
+ */
+export function searchTextHolds(text: string, haystack: string, token: string): boolean {
+  const word = token.trim()
+  return /^[a-z0-9]+$/.test(word) ? haystack.includes(` ${word}`) : text.includes(token)
+}
+
+/**
+ * `matchSearchTokens`, then the same with a word found inside the name's own
+ * ("saw" in Chainsaw), which a matcher offers only when nothing names the
+ * query (`inside`).
+ */
+export function matchSearchEntry(
+  tokens: readonly string[],
+  nameWords: readonly string[],
+  nameText: string,
+  holds: (token: string) => boolean
+): { matches: boolean; usedTypo: boolean; inside: boolean } {
+  const match = matchSearchTokens(tokens, nameWords, holds)
+  if (match.matches) return { ...match, inside: false }
+  const inside = matchSearchTokens(
+    tokens,
+    nameWords,
+    token => holds(token) || nameText.includes(token)
+  )
+  return { ...inside, inside: inside.matches }
 }
 
 const SENTENCE_MARKS = '?!,;:'

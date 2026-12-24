@@ -27,7 +27,7 @@ import { CreateAccountLink } from '../components/unionBar/CreateAccountLink'
 import { UnionBar } from '../components/unionBar/UnionBar'
 import { SIGN_IN_HREF } from '../lib/accountBar'
 import { sectionHrefFor } from '../lib/chapters'
-import { DOC_PAGES } from '../lib/docPages'
+import { DOC_PAGES, siteLinkAt } from '../lib/docPages'
 import { referenceCopy } from '../messages/reference'
 import { Island } from '../runtime/Island'
 
@@ -82,10 +82,13 @@ export function TopNavigation({
   const howTo = DOC_PAGES.howToUse.href
   const howToCurrent =
     pathname === howTo ? 'page' : pathname?.startsWith(howTo) ? 'true' : undefined
+  // About, Privacy and the rest of the page foot's links are about the site, not in the Reference.
+  const noArea = pathname !== undefined && siteLinkAt(pathname) !== undefined
   return (
     <UnionBar
       product="reference"
       noCurrent={home}
+      noArea={noArea}
       howToCurrent={howToCurrent}
       railCurrent={section ? { href: section, page: section === pathname } : undefined}
       breadcrumbs={breadcrumbs}

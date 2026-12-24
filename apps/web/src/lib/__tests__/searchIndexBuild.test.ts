@@ -229,3 +229,14 @@ describe('everyday phrasing finds the answer (r8 G1)', () => {
     expect(dropdown(guess ?? '')[0]).toBe('Railgun (systems)')
   })
 })
+
+describe('every result says one line of its own', () => {
+  test('no row is a bare name', () => {
+    const bare = index.filter(entry => !entry.rule && !entry.pattern && !entry.model?.lead)
+    expect(bare.map(entry => `${entry.schemaName} ${entry.name}`)).toEqual([])
+  })
+
+  test('cut to a line, not the whole rule', () => {
+    for (const entry of index) expect((entry.model?.lead ?? '').length).toBeLessThanOrEqual(160)
+  })
+})

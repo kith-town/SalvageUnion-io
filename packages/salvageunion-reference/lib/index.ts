@@ -149,6 +149,7 @@ export { searchKindQuery } from './searchKinds'
 // above and the reference site's compact client index. No ORM import, so a
 // browser bundle pays only for these functions.
 export {
+  matchSearchEntry,
   matchSearchTokens,
   scoreSearchMatch,
   searchAliases,
@@ -156,10 +157,11 @@ export {
   searchNameWords,
   searchOneSlipAway,
   searchSquashedName,
+  searchTextHolds,
   suggestSearchQuery,
   tokenizeSearchQuery
 } from './searchRanking'
-export { SEARCH_NAMES_IT, searchNamesTerm, searchTermScore } from './searchTerms'
+export { SEARCH_NAMES_IT, searchNamesQuery, searchNamesTerm, searchTermScore } from './searchTerms'
 export { findEntityBySlug, getEntitySlug } from './slug'
 export { topLevelRollTables } from './topLevelRollTables'
 export { parseTraitReferences, plainTraitText } from './traitText'

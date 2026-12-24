@@ -29,6 +29,8 @@ import {
   SEARCH_PAGE,
   searchQuery
 } from '../../lib/searchHref'
+import { dropSearchPlace, keepSearchPlace, returnToSearchPlace } from '../../lib/searchPlace'
+import { openSearchSheet } from '../../lib/searchSheet'
 import { isSearchShortcut } from '../../lib/searchShortcut'
 import { useSearchIndex } from '../../lib/useSearchIndex'
 import { islandsCopy } from '../../messages/components-islands'
@@ -60,6 +62,11 @@ type SearchIslandProps = {
   variant?: 'bar' | 'hero'
 }
 
+const isDrawn = (el: Element) => el.getClientRects().length > 0
+
+/** The rows the dropdown lists, two lines each: as many as show with "See all" under them. */
+const LIST_LIMIT = 8
+
 /**
  * The dropdown, hung under the field: full width in the hero; in the bar as
  * wide as a name with its kind beside it needs (a 20rem list wrapped
@@ -68,8 +75,8 @@ type SearchIslandProps = {
 const LISTBOX = {
   ...POPUP_SURFACE.paper,
   marginTop: space[4],
-  // Room for its first rows, a thumb's height each (ten, then "Show more"):
-  // at 24rem a phone hid the tenth under a scroll with no cue (RR2-17). It
+  // Room for its first rows, a thumb's height each (`LIST_LIMIT`, then "See all"):
+  // at 24rem a phone hid the last under a scroll with no cue (RR2-17). It
   // scrolls where the screen is shorter than its rows, or the list lengthened.
   maxHeight: 'min(33rem, calc(100dvh - 7rem))',
   overflowY: 'auto',
@@ -183,6 +190,7 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
     },
     // Enter with no row highlighted, or "See all": the page of every result.
     onSubmitQuery: term => doNavigate(resultsHref(term)),
+    limit: LIST_LIMIT,
     searchFn
   })
 
@@ -223,8 +231,11 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       // Escape ends the lookup: the list closes and the field empties, so the
-      // next one starts clean, and the focus stays in it to type it (RR7-08).
-      if (e.key === 'Escape' && (isOpen || query)) clear()
+      // next one starts clean. The focus stays in it to type it (RR7-08), but
+      // for a reader the shortcut brought here: they go back to their place.
+      if (e.key !== 'Escape') return
+      if (isOpen || query) clear()
+      returnToSearchPlace()
     },
     [isOpen, query, clear]
   )
@@ -272,13 +283,22 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
   }, [results])
 
   // Cmd+K / Ctrl+K, or "/" outside a field, to focus search with what it
-  // holds selected: typing replaces the last lookup.
+  // holds selected: typing replaces the last lookup. Where the bar draws no
+  // field (under `lg`), its search sheet opens.
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if (!isSearchShortcut(e)) return
+      const input = inputRef.current
+      if (!input) return
       e.preventDefault()
-      inputRef.current?.focus()
-      inputRef.current?.select()
+      if (!isDrawn(input)) {
+        // The app's 404 draws a field of its own, which answers; else the sheet does.
+        const fields = document.querySelectorAll('.su-search-field input[role="combobox"]')
+        if ([...fields].some(isDrawn) || openSearchSheet()) return
+      }
+      keepSearchPlace(input)
+      input.focus()
+      input.select()
     }
     document.addEventListener('keydown', handleGlobalKeyDown)
     return () => document.removeEventListener('keydown', handleGlobalKeyDown)
@@ -313,6 +333,7 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
         setDismissedResults(null)
         setQuiet(false)
       }}
+      onBlur={dropSearchPlace}
       // The bar's width is the Union bar's (The app's trigger shares it), a class
       // so the mobile sheet can widen it.
       className={hero ? undefined : 'su-union-bar__search-input'}

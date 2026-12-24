@@ -6,12 +6,13 @@ import { rollTablePageData } from '../../../lib/rollTablePageData'
 import { RollTableView } from '../../RollTableView'
 import { RollTableIsland } from '../RollTableIsland'
 
-const coreMechanic = () => {
-  const table = SalvageUnionReference.RollTables.getByName('Core Mechanic') as RefEntity | undefined
+const tableNamed = (name: string) => {
+  const table = SalvageUnionReference.RollTables.getByName(name) as RefEntity | undefined
   const data = table ? rollTablePageData(table) : null
-  if (!data) throw new Error('fixture missing: Core Mechanic')
+  if (!data) throw new Error(`fixture missing: ${name}`)
   return data
 }
+const coreMechanic = () => tableNamed('Core Mechanic')
 
 /** A die that shows these faces in turn, served the way `dieForTable` serves one. */
 const dice = (...faces: number[]) => {
@@ -59,17 +60,19 @@ describe('the roll-table page, before a roll (the server markup)', () => {
     expect(screen.getByText('Roll the Die:').tagName).toBe('SPAN')
   })
 
-  test('a dense table splits in two, ranges outside, and sets the page dense', () => {
-    const table = SalvageUnionReference.RollTables.getByName('Mechapult') as RefEntity | undefined
-    const data = table ? rollTablePageData(table) : null
-    if (!data) throw new Error('fixture missing: Mechapult')
-    const { container } = render(<RollTableView data={data} roll={null} />)
+  test('a dense table splits in two, its bands running on, and sets the page dense', () => {
+    const { container } = render(<RollTableView data={tableNamed('Mechapult')} roll={null} />)
     expect(container.querySelector('.su-roll-page')?.getAttribute('data-density')).toBe('dense')
     const left = screen.getByRole('list', { name: 'Mechapult table' })
     const right = screen.getByRole('list', { name: 'Mechapult table, continued' })
     expect(right.getAttribute('data-side')).toBe('right')
     expect(within(left).getAllByRole('listitem')).toHaveLength(10)
     expect(within(right).getAllByRole('listitem')).toHaveLength(10)
+    // Stacked on a phone, the row after the first half's last takes the other fill.
+    const fill = (row?: HTMLElement) => row?.style.backgroundColor
+    expect(fill(within(right).getAllByRole('listitem')[0])).not.toBe(
+      fill(within(left).getAllByRole('listitem')[9])
+    )
   })
 
   test('a short table stays one column at the board’s setting', () => {
@@ -137,17 +140,25 @@ describe('RollTableIsland', () => {
     const rolled = screen.getByText('Rolled 14').closest('li')
     expect(rolled?.getAttribute('aria-current')).toBe('true')
     expect(rolled?.textContent).toContain('Success')
-    expect(screen.queryByText(/Core Mechanic: rolled 14/)).toBeNull()
+    expect(screen.queryByText(/^14 · /)).toBeNull()
   })
 
-  test('a row off screen raises one short line: the roll and its range, no text', async () => {
+  test('a row off screen raises one short line: the roll and what it landed on', async () => {
     spy = rowsOffScreen()
     render(<RollTableIsland data={coreMechanic()} dieFor={dice(14)} />)
     await roll()
-    const title = await screen.findByText('Core Mechanic: rolled 14 (11–19)')
+    const title = await screen.findByText('14 · Success')
     const toast = title.closest('[part="toast"]')
     expect(toast?.querySelector('[part="description"]')).toBeNull()
     expect(screen.getByText('Rolled 14').closest('li')?.getAttribute('aria-current')).toBe('true')
+  })
+
+  test('a row with no name of its own is cut to a line in its toast', async () => {
+    spy = rowsOffScreen()
+    render(<RollTableIsland data={tableNamed('Mechapult')} dieFor={dice(7)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Roll the die on Mechapult' }))
+    const title = await screen.findByText(/^7 · /)
+    expect(title.textContent?.length).toBeLessThanOrEqual(70)
   })
 
   test('a roll is spoken in the page’s polite live region (RR7-05)', async () => {
@@ -179,10 +190,10 @@ describe('RollTableIsland', () => {
     spy = rowsOffScreen()
     render(<RollTableIsland data={coreMechanic()} dieFor={dice(7, 20)} />)
     await roll()
-    await screen.findByText('Core Mechanic: rolled 7 (6–10)')
+    await screen.findByText(/^7 · /)
     await roll()
-    await screen.findByText('Core Mechanic: rolled 20 (20)')
-    expect(screen.queryByText('Core Mechanic: rolled 7 (6–10)')).toBeNull()
+    await screen.findByText(/^20 · /)
+    expect(screen.queryByText(/^7 · /)).toBeNull()
     expect(screen.getByText('Rolled 20').closest('li')?.getAttribute('aria-current')).toBe('true')
   })
 
@@ -190,11 +201,11 @@ describe('RollTableIsland', () => {
     spy = rowsOffScreen()
     render(<RollTableIsland data={coreMechanic()} dieFor={dice(7, 1)} />)
     await roll()
-    await screen.findByText('Core Mechanic: rolled 7 (6–10)')
+    await screen.findByText(/^7 · /)
     spy.mockRestore()
     spy = undefined
     await roll()
     expect(screen.getByText('Rolled 1').closest('li')?.getAttribute('aria-current')).toBe('true')
-    await waitFor(() => expect(screen.queryByText('Core Mechanic: rolled 7 (6–10)')).toBeNull())
+    await waitFor(() => expect(screen.queryByText(/^7 · /)).toBeNull())
   })
 })

@@ -4,14 +4,55 @@
 // of links in its side column instead (`sideLinksOf`, `lib/pageRelations.ts`). A list of one kind wears that kind's band; a mixed
 // one ink, with a Kind column (L9).
 import type { CSSProperties } from 'react'
-import { Ledger } from '../components/index'
+import { Fragment } from 'react'
+import { capsLabel, Ledger, Mention } from '../components/index'
 import { ReferenceSurface } from '../components/ReferenceSurface'
 import { space } from '../design/tokens'
+import { cn } from '../lib/cn'
 import type { Relation } from '../lib/pageRelations'
-import { relationTone } from '../lib/pageRelations'
+import { FITTED_IN, patternsByChassis, relationTone } from '../lib/pageRelations'
+import { referenceCopy } from '../messages/reference'
 
 /** The key of a Page's Related rules list (`relationsFor`). */
 const RELATED_RULES = 'guides'
+
+/**
+ * The patterns a System or Module is fitted in, by their chassis: a common
+ * one is in well over a hundred, and a chassis's name on each says little.
+ * All of them stand there, in as many columns as fit, never a scroll or "more".
+ */
+function FittedIn({ relation }: { relation: Relation }) {
+  const count = relation.rows.length
+  return (
+    <section aria-labelledby="fitted-in">
+      <div className="su-fitted-in__head">
+        <h2 id="fitted-in" className={cn(capsLabel({ size: 'title' }), 'su-fitted-in__title')}>
+          {relation.label}
+        </h2>
+        <span>
+          {count === 1 ? referenceCopy('fittedInOne') : referenceCopy('fittedInCount', { count })}
+        </span>
+      </div>
+      <ul className="su-fitted-in">
+        {patternsByChassis(relation).map(({ chassis, patterns }) => (
+          <li key={chassis.id}>
+            <h3 className="su-fitted-in__chassis">{chassis.name}</h3>
+            <p className="su-fitted-in__patterns">
+              {patterns.map((pattern, index) => (
+                <Fragment key={pattern.name}>
+                  {index > 0 && ', '}
+                  <Mention entityRef={pattern.ref} goes>
+                    {pattern.name}
+                  </Mention>
+                </Fragment>
+              ))}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 /** Level-1 blocks on a Page sit 12px apart (ruleset §1.7). */
 const STACK = {
@@ -27,6 +68,7 @@ export function PageRelations({ relations }: { relations: readonly Relation[] })
     <ReferenceSurface>
       <div style={STACK}>
         {relations.map(relation => {
+          if (relation.key === FITTED_IN) return <FittedIn key={relation.key} relation={relation} />
           const list = (
             <Ledger
               key={relation.key}

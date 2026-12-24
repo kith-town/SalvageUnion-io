@@ -20,10 +20,10 @@ import { ProseOwnerContext } from '../nameRefs'
 import { Chips } from '../parts/Chips'
 import { watchTokenOverflow } from '../parts/chipFit'
 import { chipCount } from '../parts/chipSet'
-import { FactLine } from '../parts/FactLine'
-import { factParts } from '../parts/factParts'
+import { ActionFactLine, FactLine } from '../parts/FactLine'
+import { actionFacts, factParts } from '../parts/factParts'
 import { KindLabel } from '../parts/KindLabel'
-import { bandFrame, holeBand, paintFor } from '../parts/paint'
+import { bandFrame, holeBand, pageBandPaint, paintFor } from '../parts/paint'
 import type { TagItem } from '../parts/tagItems'
 import { traitTags } from '../parts/tagItems'
 import { tokenChipSet } from '../parts/tokenChipSet'
@@ -99,7 +99,8 @@ const READ: EntityMode = { kind: 'read' }
 
 /** The text under a contentful Mini's head: the model's prose, else its lead. */
 function MiniText({ model, chassisName }: { model: EntityFormModel; chassisName?: string }) {
-  if (model.prose?.length) return <Content body={model.prose} chassisName={chassisName} />
+  if (model.prose?.length)
+    return <Content className="su-entity-mini__text" body={model.prose} chassisName={chassisName} />
   return model.lead ? (
     <TraitProse as="p" className="su-entity-mini__lead" text={model.lead} />
   ) : null
@@ -189,8 +190,12 @@ export function Mini({
   slots?: MiniSlots
   /** N3: the text and the host's content under the head; without it the Mini is its head alone. */
   body?: MiniBody
-  /** Contentful: what it does as one quiet line (`FactLine`), its cost alone on the head (E17). */
-  factLine?: boolean
+  /**
+   * Contentful: what it does as one quiet line (`FactLine`), its cost alone on
+   * the head (E17). `reading`: an action on its host's Page, a card at reading
+   * size in the page's colour, its damage first (`ActionFactLine`).
+   */
+  factLine?: boolean | 'reading'
   /** Its host's one dim (`SELECT_DIM`): unchosen beside a chosen toggle, not on hand. */
   dim?: boolean
   /** Read-only, a choice's picked option: select's ring on its pill (R15), never a seal. */
@@ -214,7 +219,12 @@ export function Mini({
   const tonePaint = slots.tint
     ? paintFor(slots.tint, { down: down === 'destroyed' ? down : true, texture: false })
     : paintFor(model.tone, { down, texture: false })
-  const paint = row ? rowPaint(tonePaint) : tonePaint
+  const reading = factLine === 'reading' && !!body
+  const paint = row
+    ? rowPaint(tonePaint)
+    : reading && !down
+      ? pageBandPaint(model.tone, { texture: false })
+      : tonePaint
   const userMade = !!(model.userMade || instance?.userMade)
   const title = instance?.title ?? model.title
   const chips = tokenChips(model, context, {
@@ -228,7 +238,7 @@ export function Mini({
   // to their entries, as a Compact's does (E27): its traits keep their refs.
   const chipsLink =
     !!body && !insidePeek && !toggle && !target.href && !target.onOpen && !slots.uses && !slots.menu
-  const quiet = factLine && !!body
+  const quiet = !!factLine && !!body
   const ownSet = quiet
     ? { ...own.set, durations: [], facts: [], tags: [] }
     : chipsLink
@@ -363,6 +373,7 @@ export function Mini({
       ref={contentfulRef}
       className={cn('su-entity-mini', dimClass)}
       data-contentful=""
+      data-reading={reading ? '' : undefined}
       style={bandFrame(paint.background)}
     >
       {head}
@@ -375,7 +386,11 @@ export function Mini({
         {/* What of the head's chips does not fit beside the name: the body's
             first row (C2b, `chipFit.ts`). */}
         {hasChips && <ChipOverflowRow />}
-        {quiet && <FactLine parts={factParts(model)} linkable={!insidePeek} tier={!!model.tier} />}
+        {reading ? (
+          <ActionFactLine facts={actionFacts(model)} linkable={!insidePeek} />
+        ) : (
+          quiet && <FactLine parts={factParts(model)} linkable={!insidePeek} tier={!!model.tier} />
+        )}
         {body.text !== false && (
           <ProseOwnerContext.Provider value={model.ref?.id}>
             <MiniText model={model} chassisName={body.chassisName} />

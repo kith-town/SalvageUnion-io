@@ -34,6 +34,21 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'A CSS `font-size` value: a custom property and its fallback.'
   },
   {
+    file: 'apps/web/src/components/entity/ledgerPress.ts',
+    strings: ['th a[href]'],
+    reason: 'A CSS selector given to `querySelector`.'
+  },
+  {
+    file: 'apps/web/src/lib/listingFacets.ts',
+    strings: ['book-Slots Required'],
+    reason: "A stat's key in the entity model: a lookup, never drawn."
+  },
+  {
+    file: 'apps/web/src/lib/tableLookups.ts',
+    strings: ['Core Mechanic', 'Mech Damage', 'Tough Choices'],
+    reason: "Entry names looked up in the dataset: the rows' words come from the catalogue."
+  },
+  {
     file: 'apps/web/src/lib/listingEntries.ts',
     strings: ['Workshop Manual'],
     reason: "A book's name compared against the dataset's own: a data key, never drawn."
@@ -403,12 +418,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
       "The bare OG-card document's inline stylesheet and its robots `<meta>` value: CSS and markup."
   },
   {
-    file: 'apps/web/src/reference/pages/reference.page.tsx',
-    strings: ['Core Mechanic', 'Mech Damage', 'Tough Choices'],
-    reason:
-      "Entities by their names in the reference data (`findIn(…, e.name === name)`): the dataset's keys. Each row's label is the catalogue's."
-  },
-  {
     file: 'apps/web/src/components/compositions/searchCopy.ts',
     strings: ['No results found.'],
     reason:
@@ -416,8 +425,9 @@ export const EXEMPTIONS: readonly StringExemption[] = [
   },
   {
     file: 'apps/web/src/components/islands/SearchIsland.tsx',
-    strings: ['min(33rem, calc(100dvh - 7rem))'],
-    reason: 'A CSS `max-height` value in a style object.'
+    strings: ['min(33rem, calc(100dvh - 7rem))', '.su-search-field input[role="combobox"]'],
+    reason:
+      'A CSS `max-height` value in a style object, and a selector given to `querySelectorAll`.'
   },
   {
     file: 'apps/web/src/lib/accountHintScript.ts',

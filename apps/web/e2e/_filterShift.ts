@@ -9,7 +9,8 @@ import type { Page } from '@playwright/test'
  * `measureFilterFrame` reads the page as plain boxes keyed by what each thing
  * is: the page's header and band, every control in the filter rail, the
  * status line (where it starts: its tokens come and go with the filters, on
- * a line of their own under the controls), the List's column heads, and the
+ * a line of their own under the controls; a phone draws it only while a filter
+ * is on, and it may push the list down then), the List's column heads, and the
  * scroll.
  * `findFilterShiftFaults`, pure, so `e2e/__tests__/filterShift.test.ts` holds
  * it without a browser, compares two readings.
@@ -32,6 +33,9 @@ export type FilterFrame = {
 /** How far a box may move, for sub-pixel layout. */
 const TOLERANCE = 1
 
+/** The status line's key. */
+const STATUS = 'the status line'
+
 const round = (n: number) => Math.round(n * 10) / 10
 
 /**
@@ -43,17 +47,22 @@ const round = (n: number) => Math.round(n * 10) / 10
 export function findFilterShiftFaults(before: FilterFrame, after: FilterFrame): string[] {
   const faults: string[] = []
   const folded = before.open && !after.open
+  // A phone's status line, come or gone with its filter: it moves the list alone.
+  const restated = STATUS in before.boxes !== STATUS in after.boxes
   for (const [key, was] of Object.entries(before.boxes)) {
     const now = after.boxes[key]
     // A folded panel takes its facets, and lifts what stood below it.
     const facet = before.facets.includes(key) || (folded && was.y >= before.panelTop)
     if (!now) {
       // The List goes with its rows when nothing matches: it is the results.
-      if (!(folded && facet) && !key.startsWith('column ')) faults.push(`${key} went`)
+      if (!(folded && facet) && !key.startsWith('column ') && key !== STATUS)
+        faults.push(`${key} went`)
       continue
     }
     if (folded && facet) continue
+    const pushed = restated && key.startsWith('column ')
     const moved = (['x', 'y', 'w', 'h'] as const)
+      .filter(side => !(pushed && side === 'y'))
       .map(side => [side, now[side] - was[side]] as const)
       .filter(([, by]) => Math.abs(by) > TOLERANCE)
     if (moved.length > 0)
@@ -88,6 +97,8 @@ export function measureFilterFrame(page: Page): Promise<FilterFrame> {
     // The status line by where it starts and its width: its count and
     // tokens change with the filters, and its wrapped tokens push only the list.
     for (const status of document.querySelectorAll('.su-rail__status')) {
+      // Said to a screen reader alone, it takes no line.
+      if (status.getBoundingClientRect().height <= 1) continue
       put('the status line', status)
       const key = Object.keys(boxes).at(-1)
       if (key && boxes[key]) boxes[key].h = 0
@@ -105,15 +116,7 @@ export function measureFilterFrame(page: Page): Promise<FilterFrame> {
       )
         .replace(/\d+(\s*active)?/g, '')
         .trim()
-      // A phone's name filter folds with the facets, behind Filters (r8 G4).
-      const folds =
-        el.closest('.su-rail__facets') !== null ||
-        (el.closest('.su-rail__search') !== null &&
-          (el
-            .closest('.su-rail')
-            ?.querySelector<HTMLElement>(
-              ':scope > .su-rail__filters, :scope > st-button > .su-rail__filters'
-            )?.offsetParent ?? null) !== null)
+      const folds = el.closest('.su-rail__facets') !== null
       put(`${el.tagName.toLowerCase()} "${name}"`, el, folds)
     }
     const results = document.getElementById('srd-listing-results')

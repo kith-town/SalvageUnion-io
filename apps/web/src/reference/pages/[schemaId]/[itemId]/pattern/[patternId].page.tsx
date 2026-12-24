@@ -86,6 +86,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
       }),
       componentEmbed: componentEmbedFor(host, pattern),
       crumbs: [
+        { name: chapter.title, url: `${SITE_URL}${chapter.href}` },
         { name: pluralName, url: `${SITE_URL}${schemaHref(schemaId)}` },
         { name: hostName, url: hostUrl }
       ],

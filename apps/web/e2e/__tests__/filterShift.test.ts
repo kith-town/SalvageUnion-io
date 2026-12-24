@@ -63,4 +63,18 @@ describe('findFilterShiftFaults', () => {
       'button "Weapons only" went'
     ])
   })
+
+  test('a phone’s status line may come and go with its filter, pushing the list alone', () => {
+    const after = {
+      ...BASE,
+      'the status line': box(16, 330, 358, 0),
+      'column "SLOTS"': box(436, 412, 60, 24)
+    }
+    expect(findFilterShiftFaults(frame(BASE), frame(after))).toEqual([])
+    expect(findFilterShiftFaults(frame(after), frame(BASE))).toEqual([])
+    const pushed = { ...after, 'button "Weapons only"': box(213, 314, 164) }
+    expect(findFilterShiftFaults(frame(BASE), frame(pushed))).toEqual([
+      'button "Weapons only" moved y +32px'
+    ])
+  })
 })

@@ -19,6 +19,7 @@
 
 import type { RefEntity, RefMetaEntity, RefObjectAnyPattern } from 'salvageunion-reference'
 import {
+  bookName,
   extractContentText,
   getEntitySlug,
   getPatterns,
@@ -28,7 +29,8 @@ import {
   rulesSearchText,
   searchAliases,
   searchSquashedName,
-  toEntityModel
+  toEntityModel,
+  truncate
 } from 'salvageunion-reference'
 // `extractContentText` and `isSchemaName` are the package's own primitives —
 // this module is Node-only and already loads the ORM, so importing them costs
@@ -41,6 +43,7 @@ import { buildChapters } from './chapters'
 import { itemHref, patternHref } from './entityHref'
 import { getEntitySchemas, getModel, SalvageUnionReference } from './gameData'
 import { listingEntries } from './listingEntries'
+import { schemaLabel } from './schemaLabels'
 import type { CompactSearchEntry } from './searchIndexTypes'
 
 const TEXT_FIELDS = ['description', 'effect', 'goals', 'assets', 'weaknesses'] as const
@@ -48,7 +51,7 @@ const TEXT_FIELDS = ['description', 'effect', 'goals', 'assets', 'weaknesses'] a
 /** A search result's kind for a pattern, which has no schema to name it. */
 const PATTERN_KIND = 'Pattern'
 
-/** The Compact's parts of an entity's model, for a search result (no lead, no hints). */
+/** The Compact's parts of an entity's model, for a search result (no hints; its line is `lineOf`'s). */
 function rowModel(entity: RefEntity, pattern?: RefObjectAnyPattern): EntityFormModel {
   const m = toEntityModel(entity, undefined, pattern ? { pattern } : undefined)
   return {
@@ -67,20 +70,29 @@ function rowModel(entity: RefEntity, pattern?: RefObjectAnyPattern): EntityFormM
   }
 }
 
-/** The rules a search result says in a line (RR6-04): a keyword's, a trait's, a range band's (RR7-03), a guide's. */
-const DEFINED: ReadonlySet<string> = new Set(['keywords', 'traits', 'distances', 'guides'])
+/** A result's line is cut at its row's width, so the index carries no more of a long sentence than the widest shows. */
+const LINE_LENGTH = 150
 
 function opensWithAParagraph(entity: RefEntity): boolean {
   const content = 'content' in entity ? entity.content : undefined
   return Array.isArray(content) && content.some(block => block.type === 'paragraph')
 }
 
-/** The first sentence of a rule's lead: the dropdown's one line under its name. */
-function definitionOf(entity: RefEntity): string | undefined {
+/**
+ * What a result says of itself in one line under its name: its first
+ * sentence, or, where the book gives it none (some roll tables), what it is
+ * and where it is printed.
+ */
+function lineOf(entity: RefEntity, schemaId: string): string {
   // A guide that opens on its steps has no line of its own: its lead is the first step's alone.
-  if ('steps' in entity && !opensWithAParagraph(entity)) return undefined
-  const lead = toEntityModel(entity).lead
-  return lead?.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? lead ?? undefined
+  const lead =
+    'steps' in entity && !opensWithAParagraph(entity) ? undefined : toEntityModel(entity).lead
+  if (lead) return truncate(/^.*?[.!?](?=\s|$)/.exec(lead)?.[0] ?? lead, LINE_LENGTH)
+  const book = 'source' in entity ? bookName(String(entity.source)) : undefined
+  const page = 'page' in entity ? entity.page : undefined
+  return book && page
+    ? libCopy('searchPrintedIn', { kind: schemaLabel(schemaId), book, page })
+    : `${schemaLabel(schemaId)}.`
 }
 
 /** A search result's kind for a rule told inside a guide. */
@@ -117,7 +129,11 @@ function ruleEntries(): CompactSearchEntry[] {
         schemaName: 'guides' as const,
         schemaTitle: schema.title,
         text: [rule.name, rule.text, ...aliases].join(' ').toLowerCase(),
-        model: { ...rowModel(guide), title: rule.name },
+        model: {
+          ...rowModel(guide),
+          title: rule.name,
+          lead: libCopy('searchToldIn', { guide: guide.name })
+        },
         ...(aliases.length > 0 ? { aliases: [...aliases] } : {}),
         pattern: {
           // The step's anchor on its guide's page (`guideAnchors`: its name as a slug).
@@ -223,9 +239,7 @@ export function buildSearchIndexEntries(): CompactSearchEntry[] {
         schemaName: schema.id,
         schemaTitle: schema.title,
         text: parts.join(' ').toLowerCase(),
-        model: DEFINED.has(schema.id)
-          ? { ...rowModel(entity), lead: definitionOf(entity) }
-          : rowModel(entity),
+        model: { ...rowModel(entity), lead: lineOf(entity, schema.id) },
         ...(aliases.length > 0 ? { aliases: [...aliases] } : {}),
         ...(schema.id === 'roll-tables' && embedded.has(entity.name) ? { embedded: true } : {})
       })
@@ -248,7 +262,10 @@ export function buildSearchIndexEntries(): CompactSearchEntry[] {
           ]
             .join(' ')
             .toLowerCase(),
-          model: rowModel(entity, pattern),
+          model: {
+            ...rowModel(entity, pattern),
+            lead: libCopy('searchPatternOf', { host: entity.name })
+          },
           pattern: {
             href: patternHref(schema.id, getEntitySlug(entity), slug),
             kind: `${PATTERN_KIND} · ${entity.name}`

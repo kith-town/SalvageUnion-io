@@ -103,11 +103,18 @@ describe('scoreSearchMatch', () => {
     return scoreSearchMatch({ ...q, nameText, usedTypo: false, ...extra })
   }
 
-  test('name tiers: exact > prefix > contains > every token', () => {
+  test('name tiers: exact > whole words > a word begun > inside a word', () => {
     expect(score('laser', 'laser')).toBe(100)
-    expect(score('laser rifle', 'laser')).toBe(50)
-    expect(score('heavy laser', 'laser')).toBe(25)
-    expect(score('heavy arc laser', 'heavy laser')).toBe(20)
+    // The more of the name the query is, the higher, wherever in it it stands.
+    expect(score('red laser', 'laser')).toBeGreaterThan(score('laser rifle', 'laser'))
+    expect(score('laser rifle', 'laser')).toBeGreaterThan(score('red laser pistol', 'laser'))
+    // Over a word only begun, which may earn up to ten for its fields ("Armoury" for "armour").
+    expect(score('red laser pistol', 'laser')).toBeGreaterThan(60)
+    expect(score('heavy arc laser', 'heavy laser')).toBeGreaterThan(60)
+    expect(score('laser rifle', 'las')).toBe(50)
+    expect(score('heavy laser', 'las')).toBe(25)
+    expect(score('heavy arc laser', 'heavy las')).toBe(20)
+    expect(score('chainsaw arm', 'saw')).toBe(19)
     expect(score('rifle', 'laser')).toBe(0)
   })
 
@@ -182,9 +189,9 @@ describe('scoreSearchMatch', () => {
       schemaName: 'roll-tables',
       embedded: true
     })
-    expect(table).toBe(owner - 1)
+    expect(table).toBeLessThan(owner - 0.99)
     // A table under its own heading keeps the rules' place.
-    expect(score('critical injury', 'injury', { schemaName: 'roll-tables' })).toBe(27)
+    expect(score('critical injury', 'injury', { schemaName: 'roll-tables' })).toBeGreaterThan(50)
   })
 
   test("the rules' own kinds come ahead on equal terms", () => {

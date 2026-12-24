@@ -20,6 +20,8 @@
  * Plain DOM, free of React: the page's entry script runs it on every page.
  */
 
+import { openSearchSheet } from '../lib/searchSheet'
+
 /** The floating button's wrapper, served hidden. */
 export const PAGE_JUMP_ATTRIBUTE = 'data-page-jump'
 /** The sheet's list, which this script fills. */
@@ -28,9 +30,6 @@ export const PAGE_JUMP_LIST_ATTRIBUTE = 'data-page-jump-list'
 export const PAGE_JUMP_SHEET_ID = 'su-page-jump-sheet'
 /** A page's own contents (`nav`), whose links the sheet repeats. */
 const PAGE_CONTENTS_ATTRIBUTE = 'data-page-contents'
-
-/** The phone's search sheet's trigger (`MobileSearchDialog`), drawn or not. */
-const SEARCH_SHEET_TRIGGER = '.su-mobile-search__trigger'
 
 /** The button shows once the page has scrolled this many pixels: its header is out of sight. */
 const SHOW_AFTER = 240
@@ -123,18 +122,13 @@ export function watchPageJump(doc: Document, win: PageJumpWindow = window): void
     if ((event as ToggleEvent).newState === 'open') fill()
   })
   // Search leaves the sheet for the phone's search sheet, which opens over the
-  // page where it is. Its island wakes on intent and plays the press back
-  // (`runtime/interaction.ts`). With none, the page's own handler focuses the
-  // bar's field (`data-search-open`, `islands.client.ts`).
+  // page where it is (`openSearchSheet`). With none, the page's own handler
+  // focuses the bar's field (`data-search-open`, `islands.client.ts`).
   // The floating glass is the same press with no sheet between.
   root.addEventListener('click', event => {
     if (!(event.target instanceof Element) || !event.target.closest('[data-search-open]')) return
     close()
-    const trigger = doc.querySelector<HTMLElement>(SEARCH_SHEET_TRIGGER)
-    if (!trigger) return
-    event.preventDefault()
-    trigger.dispatchEvent(new Event('pointerdown', { bubbles: true }))
-    trigger.click()
+    if (openSearchSheet(doc)) event.preventDefault()
   })
 
   let long = false

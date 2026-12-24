@@ -1,4 +1,4 @@
-import { longDay } from 'kithtown'
+import type { ChangelogWeek } from 'kithtown/astro/changelog'
 import type { CSSProperties } from 'react'
 import { InlineMarkdown } from '../components/app'
 import { CHAPTER_BAND_COLOR, EmptyState, TitledBox } from '../components/index'
@@ -12,39 +12,18 @@ const LIST = {
   listStyle: 'none'
 } satisfies CSSProperties
 
-/** One day of `main`'s history (`gitChangelog.ts`). */
-export type ChangelogEntry = {
-  /** YYYY-MM-DD. */
-  date: string
-  /** The day's squash titles, in history's order. */
-  items: ChangelogItem[]
-}
+/** The weeks a page opens on; the ones before fold under Older changes. */
+const RECENT_WEEKS = 4
 
-export type ChangelogItem = {
-  /** A feature, or a fix or a speed-up. */
-  kind: 'new' | 'fixed'
-  /** The squash title's words, inline markdown. */
-  text: string
-  /** The pull request it came from. */
-  pr?: { label: string; href: string }
-}
+const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-/** A day with more items than this sorts them under New and Fixed. */
-const GROUP_FROM = 4
-
-/** A day's items as its lists: one, or what is new then what is fixed. */
-function dayLists(items: ChangelogItem[]): { label?: string; items: ChangelogItem[] }[] {
-  const fresh = items.filter(item => item.kind === 'new')
-  const fixed = items.filter(item => item.kind === 'fixed')
-  if (items.length <= GROUP_FROM || fresh.length === 0 || fixed.length === 0) return [{ items }]
-  return [
-    { label: referenceCopy('changelogNew'), items: fresh },
-    { label: referenceCopy('changelogFixed'), items: fixed }
-  ]
-}
-
-type ChangelogProps = {
-  entries: ChangelogEntry[]
+/** "Week of 21 December", with its year where that is not the newest week's. */
+function weekTitle(week: string, newest: string): string {
+  const year = week.slice(0, 4)
+  const day = DAY.format(new Date(`${week}T00:00:00Z`))
+  return referenceCopy('changelogWeek', {
+    day: year === newest.slice(0, 4) ? day : `${day} ${year}`
+  })
 }
 
 /** The band: the changelog's chapter, rules blue (the page's own band), ink speckled. */
@@ -55,51 +34,70 @@ const BAND = {
   ink: false
 } as const
 
-/**
- * Presentational, data-source-agnostic renderer for `/changelog`.
- *
- * Each entry is a `TitledBox`, the cut-out head every other card wears: a band
- * in the page's rules blue, the date notched into its foot on a tab of the
- * paper below (in ink). The bullets are the paper body the tab opens into.
- */
-export function Changelog({ entries }: ChangelogProps) {
-  if (entries.length === 0) {
-    return <EmptyState body={referenceCopy('noChangelogEntriesYet')} />
-  }
-
+function Weeks({ weeks, newest }: { weeks: readonly ChangelogWeek[]; newest: string }) {
   return (
     <ol style={LIST}>
-      {entries.map(entry => (
-        <li key={entry.date}>
-          {/* `h2`: each entry is a direct division of the changelog, under
+      {weeks.map(({ week, items }) => (
+        <li key={week} id={week}>
+          {/* `h2`: each week is a direct division of the changelog, under
               its one `h1`. */}
           <TitledBox
             as="article"
-            title={longDay(entry.date)}
-            titleContent={<time dateTime={entry.date}>{longDay(entry.date)}</time>}
+            title={weekTitle(week, newest)}
+            titleContent={<time dateTime={week}>{weekTitle(week, newest)}</time>}
             titleAs="h2"
             paint={BAND}
           >
-            {dayLists(entry.items).map(list => (
-              <div key={list.label ?? ''}>
-                {list.label && <h3 className="su-changelog__kind">{list.label}</h3>}
-                <ul className="su-changelog__items">
-                  {list.items.map(item => (
-                    <li key={item.pr?.href ?? item.text}>
-                      <InlineMarkdown text={item.text} />
-                      {item.pr && (
-                        <a className="su-changelog__pr" href={item.pr.href}>
-                          {item.pr.label}
-                        </a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+            {(['new', 'fixed'] as const).map(kind => {
+              const list = items.filter(item => item.kind === kind)
+              return (
+                list.length > 0 && (
+                  <div key={kind}>
+                    <h3 className="su-changelog__kind">
+                      {kind === 'new'
+                        ? referenceCopy('changelogNew')
+                        : referenceCopy('changelogFixed')}
+                    </h3>
+                    <ul className="su-changelog__items">
+                      {list.map(item => (
+                        <li key={`${item.pr ?? ''}${item.text}`}>
+                          <InlineMarkdown text={item.text} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )
+              )
+            })}
           </TitledBox>
         </li>
       ))}
     </ol>
+  )
+}
+
+/**
+ * Presentational, data-source-agnostic renderer for `/changelog`.
+ *
+ * Each week is a `TitledBox`, the cut-out head every other card wears: a band
+ * in the page's rules blue, the week notched into its foot on a tab of the
+ * paper below (in ink), what is new and then what is fixed in the body.
+ */
+export function Changelog({ weeks }: { weeks: readonly ChangelogWeek[] }) {
+  const [newest] = weeks
+  if (!newest) {
+    return <EmptyState body={referenceCopy('noChangelogEntriesYet')} />
+  }
+  const older = weeks.slice(RECENT_WEEKS)
+  return (
+    <>
+      <Weeks weeks={weeks.slice(0, RECENT_WEEKS)} newest={newest.week} />
+      {older.length > 0 && (
+        <details className="su-changelog__older">
+          <summary className="su-focus-ring">{referenceCopy('changelogOlder')}</summary>
+          <Weeks weeks={older} newest={newest.week} />
+        </details>
+      )}
+    </>
   )
 }

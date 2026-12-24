@@ -5,6 +5,8 @@ import { messages } from './define'
 export const referenceCopy = messages({
   changelogNew: 'New',
   changelogFixed: 'Fixed',
+  changelogWeek: 'Week of {day}',
+  changelogOlder: 'Older changes',
   noChangelogEntriesYet: 'Nothing new yet.',
   upkeep: 'Upkeep',
   upgrade: 'Upgrade',
@@ -38,6 +40,9 @@ export const referenceCopy = messages({
     'Free rules reference and character builder, made by fans. You need no account to look things up.',
   usedBy: 'Used by',
   usedByCount: '{count} uses',
+  usedByOne: '1 use',
+  fittedInCount: '{count} patterns',
+  fittedInOne: '1 pattern',
   relatedRules: 'Related rules',
   fittedIn: 'Fitted in',
   atTechLevel: 'At {name}',

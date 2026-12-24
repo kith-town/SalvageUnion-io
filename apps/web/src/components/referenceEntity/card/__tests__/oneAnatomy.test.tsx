@@ -105,14 +105,16 @@ describe('actions nest', () => {
     }
   })
 
-  test("on a Page an action's chips are a Card head's, Mini (C1a)", () => {
+  test("on a Page an action's facts are one line of words, its damage first, never chips", () => {
     const { container } = render(<ReferenceEntityCard data={drill()} presentation="page" />)
-    // The drill's own chips ride the page's band; its two actions are Minis.
-    const groups = [...container.querySelectorAll<HTMLElement>('[data-chip-group]')]
-    expect(groups.length).toBe(2)
-    for (const group of groups) {
-      expect(group.querySelector('.su-stat-plate--mini')).not.toBeNull()
-      expect(group.querySelector('.su-stat-plate--compact')).toBeNull()
+    const lines = [...container.querySelectorAll('.su-manual__actions .su-fact-line')]
+    expect(lines.length).toBe(2)
+    for (const line of lines) expect(line.closest('.su-entity-mini')).not.toBeNull()
+    const attack = lines.find(line => line.querySelector('b'))
+    expect(attack?.textContent).toMatch(/^Damage .+ · Close Range · /)
+    // Its cost alone stays on the head (E17).
+    for (const chip of container.querySelectorAll('.su-manual__actions [data-chip-class]')) {
+      expect(chip.getAttribute('data-chip-class')).toBe('cost')
     }
   })
 

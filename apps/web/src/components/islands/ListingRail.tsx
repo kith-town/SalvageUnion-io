@@ -1,4 +1,6 @@
+import { SlidersHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { iconSize } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import type { ListingFieldFacets } from '../../lib/listingFacets'
 import type { TechLevel } from '../../lib/listingGroups'
@@ -89,6 +91,7 @@ type RailFilters = {
   range?: string
   action?: string
   weapons?: boolean
+  slots?: string
   name: string
 }
 
@@ -110,8 +113,11 @@ export type RailActions = {
   setRange: (range: string) => void
   setAction: (action: string) => void
   setWeapons: (only: boolean) => void
+  setSlots: (most: string) => void
   setView: (view: ListingView) => void
   toggleFacets: () => void
+  /** A phone's View menu: the view, the columns, the order. */
+  toggleViewMenu: () => void
   /** Enter in the name filter: focus moves to the first result (RR6-14). */
   focusResults: () => void
 }
@@ -126,8 +132,10 @@ const IDLE: RailActions = {
   setRange: noop,
   setAction: noop,
   setWeapons: noop,
+  setSlots: noop,
   setView: noop,
   toggleFacets: noop,
+  toggleViewMenu: noop,
   focusResults: noop
 }
 
@@ -139,6 +147,9 @@ type ListingRailProps = {
   facets: RailFacets
   filters?: RailFilters
   facetsOpen?: boolean
+  /** A phone's View menu, open: what it holds after the view toggle (the columns, the order). */
+  viewMenu?: ReactNode
+  viewMenuOpen?: boolean
   /** The pressed view; none while the viewport has yet to decide (the server render). */
   view?: ListingView
   /**
@@ -169,15 +180,39 @@ type ListingRailProps = {
   part?: 'all' | 'view' | 'filters'
 }
 
+/** List | Catalog, and the abilities' Tree. */
+function ViewToggle({
+  views,
+  view,
+  setView
+}: {
+  views: readonly ListingView[]
+  view: ListingView | undefined
+  setView: (view: ListingView) => void
+}) {
+  return (
+    <Segmented label={islandsCopy('view')} className="su-rail__view">
+      {views.map(option => (
+        <SegmentedOption key={option} pressed={view === option} onClick={() => setView(option)}>
+          {VIEW_LABELS[option]}
+        </SegmentedOption>
+      ))}
+    </Segmented>
+  )
+}
+
 /**
  * THE RAIL — one row of 44px controls: search, what is filtered, the TL badge,
- * the menus, then Catalog | Tree on the abilities. On a phone the facets fold
- * behind Filters.
+ * the menus, then Catalog | Tree on the abilities. On a phone it is one row:
+ * the name filter, Filters (the facets fold behind it) and View (the view,
+ * the columns and the order fold behind that).
  */
 export function ListingRail({
   facets: { count, shown = count, techLevels, sources, trees, traits = [], fields, views },
   filters = NO_FILTERS,
   facetsOpen = false,
+  viewMenu,
+  viewMenuOpen = false,
   view,
   actions,
   awaitsIsland = false,
@@ -195,30 +230,41 @@ export function ListingRail({
   const hasRanges = hasToolbar && (fields?.ranges.length ?? 0) > 1
   const hasActions = hasToolbar && (fields?.actions.length ?? 0) > 1
   const hasWeapons = hasToolbar && fields?.weapons === true
+  const slotLimits = hasToolbar ? (fields?.slots ?? []) : []
   const hasFacets =
-    hasTechLevels || hasSources || hasTrees || hasTraits || hasRanges || hasActions || hasWeapons
+    hasTechLevels ||
+    slotLimits.length > 0 ||
+    hasSources ||
+    hasTrees ||
+    hasTraits ||
+    hasRanges ||
+    hasActions ||
+    hasWeapons
   const hasNameFilter = hasToolbar
   const showView = part !== 'filters' && views.length > 1
+  const hasViewMenu = part === 'filters'
   const showFilters = part !== 'view'
   if (part === 'view' && !showView) return null
-  if (part === 'filters' && !hasNameFilter && !hasFacets && !status) return null
   const hasStatus = showFilters && (hasToolbar || Boolean(status))
-  // The name filter folds behind Filters on a phone (r8 G4): it counts there too.
+  // The name filter stands beside Filters and says itself.
   const activeFacets =
-    (filters.name ? 1 : 0) +
     filters.techLevels.size +
     (filters.source ? 1 : 0) +
     (filters.tree ? 1 : 0) +
     (filters.trait ? 1 : 0) +
     (filters.range ? 1 : 0) +
     (filters.action ? 1 : 0) +
-    (filters.weapons ? 1 : 0)
+    (filters.weapons ? 1 : 0) +
+    (filters.slots ? 1 : 0)
 
   return (
     <div
       className="su-rail"
       data-part={part === 'all' ? undefined : part}
       data-open={facetsOpen || undefined}
+      data-filtered={activeFacets > 0 || filters.name !== '' || undefined}
+      data-bare={!hasToolbar || undefined}
+      data-view-only={(hasViewMenu && !hasNameFilter && !hasFacets && !status) || undefined}
       inert={(!actions && !awaitsIsland) || undefined}
     >
       {showFilters && hasNameFilter && (
@@ -257,20 +303,26 @@ export function ListingRail({
           )}
         </Button>
       )}
-      {part === 'all' && <span className="su-rail__spring" />}
-      {showView && (
-        <Segmented label={islandsCopy('view')} className="su-rail__view">
-          {views.map(option => (
-            <SegmentedOption
-              key={option}
-              pressed={view === option}
-              onClick={() => on.setView(option)}
-            >
-              {VIEW_LABELS[option]}
-            </SegmentedOption>
-          ))}
-        </Segmented>
+      {hasViewMenu && (
+        <Button
+          size="full"
+          className="su-rail__view-menu"
+          aria-label={islandsCopy('viewMenu')}
+          aria-expanded={viewMenuOpen}
+          onClick={on.toggleViewMenu}
+        >
+          <SlidersHorizontal aria-hidden="true" size={iconSize.full} />
+          {!hasToolbar && islandsCopy('view')}
+        </Button>
       )}
+      {hasViewMenu && viewMenuOpen && (
+        <div className="su-rail__view-panel">
+          <ViewToggle views={views} view={view} setView={on.setView} />
+          {viewMenu}
+        </div>
+      )}
+      {part === 'all' && <span className="su-rail__spring" />}
+      {showView && <ViewToggle views={views} view={view} setView={on.setView} />}
       {showFilters && hasFacets && (
         <div className="su-rail__facets" id="srd-rail-facets">
           {hasTechLevels && (
@@ -296,6 +348,31 @@ export function ListingRail({
                   onClick={() => on.toggleTechLevel(level)}
                 >
                   {tlButtonLabel(level)}
+                </SegmentedOption>
+              ))}
+            </Segmented>
+          )}
+          {slotLimits.length > 0 && (
+            <span className="su-rail__caption" aria-hidden="true">
+              {islandsCopy('slots')}
+            </span>
+          )}
+          {slotLimits.length > 0 && (
+            <Segmented label={islandsCopy('slots')} wrap>
+              <span className="su-rail__stamp" aria-hidden="true">
+                {islandsCopy('slots')}
+              </span>
+              <SegmentedOption pressed={!filters.slots} onClick={() => on.setSlots('')}>
+                {islandsCopy('slotsAny')}
+              </SegmentedOption>
+              {slotLimits.map(limit => (
+                <SegmentedOption
+                  key={limit}
+                  pressed={filters.slots === String(limit)}
+                  aria-label={islandsCopy('slotsUpToName', { count: limit })}
+                  onClick={() => on.setSlots(String(limit))}
+                >
+                  {islandsCopy('slotsUpTo', { count: limit })}
                 </SegmentedOption>
               ))}
             </Segmented>

@@ -26,6 +26,7 @@ import { chapterForSchema, chapterListings } from '../../../lib/chapters'
 import { PUBLISHER, SITE_URL, SRD_CRUMB, WEBSITE } from '../../../lib/constants'
 import { schemaHref } from '../../../lib/entityHref'
 import { getUniqueSources, getUniqueTechLevels, getUniqueTrees } from '../../../lib/gameData'
+import { listingDescription } from '../../../lib/listingDescriptions'
 import { listingEntries, listingPages } from '../../../lib/listingEntries'
 import { listingFieldFacets } from '../../../lib/listingFacets'
 import type { ListingGroup, ListingShape } from '../../../lib/listingGroups'
@@ -57,7 +58,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   const pluralName = schema.displayNamePlural || schemaName
   const chapter = chapterForSchema(schemaId)
   const canonicalUrl = `${SITE_URL}${schemaHref(schemaId)}`
-  const description = pagesCopy('browseAll', { pluralName })
+  const description = listingDescription(schemaId)
 
   // Pre-compute filter facets at build time. A `CATALOG_LISTINGS` schema is a
   // handful of tiles, so it has no TL facet.
@@ -80,6 +81,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
     tone: chapter.tone,
     trail: [
       { name: SRD_CRUMB.name, url: '/reference/' },
+      { name: chapter.title, url: chapter.href },
       { name: pluralName, url: schemaHref(schemaId) }
     ],
     tabs: chapterListings(schemaId).map(row => ({
@@ -120,7 +122,11 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         },
         creator: PUBLISHER
       },
-      breadcrumbs: [SRD_CRUMB, { name: pluralName, url: canonicalUrl }]
+      breadcrumbs: [
+        SRD_CRUMB,
+        { name: chapter.title, url: `${SITE_URL}${chapter.href}` },
+        { name: pluralName, url: canonicalUrl }
+      ]
     },
     children: (
       <div className="su-listing-shell">
