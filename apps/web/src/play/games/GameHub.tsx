@@ -164,34 +164,25 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
   // The home's welcome-back strip names the Game last opened (`accountHint`).
   const gameName = game?.name
   const mediates = game?.mediator
-  const kithHidden = kith[0] ? kith[0].hidden === true : undefined
   useEffect(() => {
     if (gameName)
       writeLastGame(
         {
           id: gameId,
           name: gameName,
-          ...(mediates === undefined ? {} : { mediator: mediates }),
-          ...(kithHidden === undefined ? {} : { kithHidden })
+          ...(mediates === undefined ? {} : { mediator: mediates })
         },
         localStore()
       )
-  }, [gameId, gameName, mediates, kithHidden])
+  }, [gameId, gameName, mediates])
   // Until it answers, what the Games' list or this browser says of it, so the
   // page's top is drawn whole at once: its name and its tabs.
   const listed = useGamesQuery('games.listMine', {})?.find(g => g._id === gameId)
   const [last] = useState(() => readLastGame(localStore()))
   const known = game ?? listed ?? (last?.id === gameId ? last : undefined)
   const shown = game === null ? undefined : known
-  // Hidden by the Mediator, a player has no Kith.town tab; the Mediator's says so.
-  // Until it is read, or unread, it is as it last stood here.
-  const noKith =
-    (kithHidden ?? (last?.id === gameId && last.kithHidden === true)) && shown?.mediator !== true
   // Prep is its Mediator's; anyone else who opens a link to it lands on Overview.
-  const without: GameTab[] = [
-    ...(shown?.mediator === true ? [] : (['prep'] as const)),
-    ...(noKith ? (['kith'] as const) : [])
-  ]
+  const without: GameTab[] = shown?.mediator === true ? [] : ['prep']
   const tab = without.includes(asked) ? 'overview' : asked
   useTabTitle(
     game

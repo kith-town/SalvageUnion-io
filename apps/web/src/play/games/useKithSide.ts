@@ -79,7 +79,6 @@ export function useKithSide(gameId: string | null) {
   const asks = useRef(0)
   const wasAway = useRef(false)
   const isRead = side !== undefined && side !== null
-  const hidden = side?.hidden === true
   const settingUp = side?.why === 'setup'
   useEffect(() => {
     if (away && isRead) wasAway.current = true
@@ -105,8 +104,7 @@ export function useKithSide(gameId: string | null) {
     // Back from no connection, what was missed is asked for at once.
     if (wasAway.current) again()
     wasAway.current = false
-    // Hidden, there is nothing to keep up: only the reader coming back asks whether it still is.
-    const timer = hidden ? undefined : setInterval(again, ASKED_AGAIN_MS)
+    const timer = setInterval(again, ASKED_AGAIN_MS)
     const soon = settingUp ? setTimeout(again, SET_UP_BY_MS) : undefined
     document.addEventListener('visibilitychange', again)
     return () => {
@@ -115,6 +113,6 @@ export function useKithSide(gameId: string | null) {
       clearTimeout(soon)
       document.removeEventListener('visibilitychange', again)
     }
-  }, [gameId, isRead, hidden, settingUp, away])
+  }, [gameId, isRead, settingUp, away])
   return [side, setSide] as const
 }

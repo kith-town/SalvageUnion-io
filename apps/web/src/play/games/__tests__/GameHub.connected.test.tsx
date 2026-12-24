@@ -49,7 +49,7 @@ const serverMocks = await installServerMocks({
     if (name === 'channelBindings.places') return { servers: [] }
     mutations.push({ name, args })
     // A Kith write answers with the Game's Kith side as it now stands.
-    if (name === 'kith.link' || name === 'kith.answer' || name === 'kith.hide') return kithSide
+    if (name === 'kith.link' || name === 'kith.answer') return kithSide
     return undefined
   },
   // A router that records where Play goes. `useRouter` answers, so
@@ -1137,8 +1137,8 @@ describe('Kith (ADR-070)', () => {
     // Kith.town sets the Game up on its own: nothing to paste or link.
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(document.querySelector('st-campaign-card')).toBeNull()
-    // Its Mediator may hide the section, never take the Game off Kith.town.
-    expect(screen.getByRole('button', { name: 'Hide the Kith.town section' })).toBeTruthy()
+    // Its Mediator can neither hide the section nor take the Game off Kith.town.
+    expect(screen.queryByRole('button', { name: /Hide/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Stop running it/ })).toBeNull()
   })
 
@@ -1251,7 +1251,7 @@ describe('Kith (ADR-070)', () => {
     await waitFor(() => kithCard())
   })
 
-  test('a Campaign taken off Kith.town before says so, with nothing to hide', async () => {
+  test('a Campaign taken off Kith.town before says so', async () => {
     await renderKith({
       'games.get': { ...GAME, mediator: true, tableRunner: true },
       'kith.table': { campaignId: null, table: null, off: true }
@@ -1261,7 +1261,6 @@ describe('Kith (ADR-070)', () => {
         'Its Mediator took this Campaign off Kith.town. It plays on here alone.'
       )
     ).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Hide the Kith.town section' })).toBeNull()
   })
 
   test("a linked Campaign shows the kit's Kith section: next session, answers, latest recap", async () => {
@@ -1292,56 +1291,6 @@ describe('Kith (ADR-070)', () => {
       name: 'kith.answer',
       args: { gameId: 'g1', sessionId: 's-3', intent: 'out' }
     })
-  })
-
-  test('a player sees the Kith section with no way to hide it', async () => {
-    await renderKith({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
-    await waitFor(() => kithCard())
-    expect(screen.queryByRole('button', { name: 'Hide the Kith.town section' })).toBeNull()
-  })
-
-  test('the Mediator hides the Kith section for everyone, and can show it again', async () => {
-    await renderKith({
-      'games.get': { ...GAME, mediator: true, tableRunner: true },
-      'kith.table': { campaignId: 'hollow', table: HOLLOW }
-    })
-    kithSide = { campaignId: 'hollow', table: null, hidden: true }
-    await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: 'Hide the Kith.town section' }))
-    })
-    expect(mutations).toContainEqual({ name: 'kith.hide', args: { gameId: 'g1', hidden: true } })
-    await waitFor(() => expect(document.querySelector('st-campaign-card')).toBeNull())
-    expect(screen.getByText(/You hid the Kith.town section, for everyone/)).toBeTruthy()
-    kithSide = { campaignId: 'hollow', table: HOLLOW }
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Show the Kith.town section' }))
-    })
-    expect(mutations).toContainEqual({ name: 'kith.hide', args: { gameId: 'g1', hidden: false } })
-    await waitFor(() => kithCard())
-  })
-
-  test('a hidden Kith section leaves a player no tab, and its address opens Overview', async () => {
-    await renderKith({ 'kith.table': { campaignId: 'hollow', table: null, hidden: true } })
-    expect(screen.queryByRole('link', { name: 'Kith.town' })).toBeNull()
-    expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
-    expect(heading('Kith.town')).toBeNull()
-    expect(document.querySelector('st-campaign-card')).toBeNull()
-  })
-
-  test('a Kith section hidden when last read stays hidden from a player while it cannot be read', async () => {
-    localStorage.setItem('su:session', 's')
-    localStorage.setItem(
-      'su:last-game',
-      JSON.stringify({ id: 'g1', name: 'Kept', kithHidden: true })
-    )
-    try {
-      await renderKith({ 'kith.table': new Error('503') })
-      expect(screen.queryByRole('link', { name: 'Kith.town' })).toBeNull()
-      expect(screen.queryByText(/isn’t answering just now/)).toBeNull()
-    } finally {
-      localStorage.removeItem('su:session')
-      localStorage.removeItem('su:last-game')
-    }
   })
 
   test('a Campaign just made asks once more, by when Kith.town has set it up', async () => {

@@ -88,10 +88,6 @@ describe('account hint', () => {
     expect(readLastGame(storage)).toBeNull()
     writeLastGame({ id: 'g1', name: 'Rust Run' }, storage)
     expect(readLastGame(storage)).toEqual({ id: 'g1', name: 'Rust Run' })
-    // Kith.town hidden there is remembered through a rename, never into another Game.
-    writeLastGame({ id: 'g1', name: 'Rust Run', kithHidden: true }, storage)
-    writeLastGame({ id: 'g1', name: 'Rust River' }, storage)
-    expect(readLastGame(storage)).toEqual({ id: 'g1', name: 'Rust River', kithHidden: true })
     writeLastGame({ id: 'g2', name: 'Other' }, storage)
     expect(readLastGame(storage)).toEqual({ id: 'g2', name: 'Other' })
     writeLastGame({ id: 'g1', name: 'Rust Run' }, storage)
