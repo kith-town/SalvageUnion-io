@@ -1638,9 +1638,11 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
     const there = kithAnswering({ campaignId: 'alone', name: 'Iron Crown', gm: ME.discordId })
     let away = true
+    let reads = 0
     const kith = {
       fetch: async (request: Request) => {
         if (away) throw new Error('away')
+        if (new URL(request.url).pathname.endsWith('/campaigns/alone/table')) reads++
         return there.binding.fetch(request)
       }
     }
@@ -1651,6 +1653,8 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
     expect(
       await db.prepare('select name from games where game_id = ?1').bind(gameId).first()
     ).toEqual({ name: 'Iron Crown' })
+    // The name, and once more in case it changed meanwhile; the channel is bound from that read.
+    expect(reads).toBe(2)
   })
 
   test('renamed while Kith had no campaign for it, the Game’s own name is the one said', async () => {

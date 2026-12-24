@@ -134,6 +134,8 @@ describe('emphasis (§3.13, §3.14)', () => {
     expect(await faults('<button aria-pressed="false">Use</button>')).toEqual([])
     // A sheet row's Use opens the sheet's Roll, whose Roll is the rust one.
     expect(await faults('<button class="su-steps-act">Use</button>')).toEqual([])
+    // A link goes to a page, whatever its first word.
+    expect(await faults('<a class="su-btn" href="/x">Use the Starter Kit</a>')).toEqual([])
     expect(await faults(`<button style="${rust}">+ New Pilot</button>`)).toEqual([
       'door-rust: button "+ New Pilot" is rust; a make is outlined'
     ])

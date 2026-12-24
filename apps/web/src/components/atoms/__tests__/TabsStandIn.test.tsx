@@ -4,7 +4,7 @@
  * tablist with one tab in the tab order).
  */
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test'
-import { act, render, within } from '@testing-library/react'
+import { act, render, waitFor, within } from '@testing-library/react'
 import { Tab, TabList, Tabs } from '../Tabs'
 
 // The kit's tabs never arrive here (offline, or a chunk gone after a deploy),
@@ -51,9 +51,8 @@ async function renderEarly(open: string, seen: Value[], defined: readonly string
     { container: page.body.appendChild(page.createElement('div')), baseElement: page.body }
   )
   // The failed load settles (and is reported) with the row still on its stand-in.
-  await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 0))
-  })
+  // It waits for the tab panel's module too, which is read from disk.
+  await waitFor(() => expect(reported).toHaveBeenCalled())
   return { get, reported, page, view: within(container) }
 }
 

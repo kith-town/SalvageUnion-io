@@ -62,8 +62,8 @@ type TopNavigationProps = {
   breadcrumbs?: BreadcrumbItem[]
   /**
    * The page carries its own search (the 404's band),
-   * so the bar's desktop field would be a second copy. The phone's search
-   * trigger stays: below `lg` the band's field sits under the fold of the bar.
+   * so the bar's desktop field would be a second copy. The search trigger
+   * stays between a phone and `lg` (`shell.css`).
    */
   pageHasSearch?: boolean
   /** The site's front door: no area link is current. */

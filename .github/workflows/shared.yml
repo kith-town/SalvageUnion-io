@@ -38,7 +38,7 @@ jobs:
       contents: read
       checks: read
     with:
-      bun-version: 1.4.5 # package.json's packageManager
+      bun-version: 1.5.0 # package.json's packageManager
   review:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     uses: alxjrvs/ci/.github/workflows/review.yml@v1

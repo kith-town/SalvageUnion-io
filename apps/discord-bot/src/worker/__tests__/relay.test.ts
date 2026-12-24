@@ -214,7 +214,7 @@ describe('the post-stop relay', () => {
     expect(posted.body.flags).toBe(MessageFlags.IsComponentsV2)
     expect(JSON.stringify(posted.body.components)).toContain('the game is paused')
     expect(JSON.stringify(posted.body.components)).toContain(
-      'Someone at the table pressed the stop sign.'
+      'Someone at the table pressed the Stop Sign.'
     )
   })
 

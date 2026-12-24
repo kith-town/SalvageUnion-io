@@ -299,7 +299,7 @@
   --st-brand: var(--color-rust);
   --st-on-brand: var(--color-paper);
   --st-accent: var(--color-rust-ink);
-  --st-danger: var(--color-bad-ink);
+  --st-danger-ink: var(--color-bad-ink);
   --st-success: var(--color-status-ok);
   --st-warning: var(--color-status-warn);
   --st-focus: var(--color-rust-ink);

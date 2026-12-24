@@ -353,13 +353,14 @@ async function linkProvisioned(
   const kithDeps = { ...deps, kith: deps.kith, bot: deps.bot }
   // Finished only with its name, which Kith may have told nobody here: missed, the next change
   // or Kith's own next try takes it.
-  if (!(await takeKithName(kithDeps, who, gameId, row.kith_campaign_id)))
-    throw new RoomRefusal(REFUSALS.unreachable)
+  const taken = await takeKithName(kithDeps, who, gameId, row.kith_campaign_id)
+  if (taken === false) throw new RoomRefusal(REFUSALS.unreachable)
   await db
     .prepare('update kith_provisions set linked_at = ?3 where discord_id = ?1 and game_id = ?2')
     .bind(who.person, gameId, now)
     .run()
-  const bound = bindLinkedChannel(kithDeps, who, gameId, row.kith_campaign_id)
+  const table = taken === true ? undefined : taken
+  const bound = bindLinkedChannel(kithDeps, who, gameId, row.kith_campaign_id, table)
   await (deps.waitUntil ?? (work => work))(bound.catch(() => undefined))
   return kithLinkOf(db, gameId)
 }

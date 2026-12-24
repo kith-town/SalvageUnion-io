@@ -372,12 +372,13 @@ export async function adopt(
   const kithDeps = { db: deps.db, game: deps.game as never, kith: deps.kith, bot: deps.bot }
   /**
    * The name is Kith's from here on, as for a link by hand, unless the Game was renamed when Kith
-   * had no campaign to rename; missed, Kith asks again.
+   * had no campaign to rename; missed, Kith asks again. The table, where taking the name read it.
    */
   const named = async () => {
-    if (await sayNameOwed(deps, who, { gameId, campaignId: kithCampaignId })) return
-    if (!(await takeKithName(kithDeps, who, gameId, kithCampaignId)))
-      throw new Error('adopt: its name was not taken, ask again')
+    if (await sayNameOwed(deps, who, { gameId, campaignId: kithCampaignId })) return undefined
+    const taken = await takeKithName(kithDeps, who, gameId, kithCampaignId)
+    if (taken === false) throw new Error('adopt: its name was not taken, ask again')
+    return taken === true ? undefined : taken
   }
   if (standing(before)) {
     // Done, channel and all: answered as it stands, so an unlink or unbind since holds.
@@ -442,8 +443,8 @@ export async function adopt(
   if (state?.link === kithCampaignId && state.mediator) {
     // The name first: nothing that may throw stands between the binding and `done`, or the next
     // try would bind a channel they unbound since.
-    await named()
-    await bindLinkedChannel(kithDeps, who, gameId, kithCampaignId)
+    const table = await named()
+    await bindLinkedChannel(kithDeps, who, gameId, kithCampaignId, table)
   }
   await done()
   return { gameId, url: gameUrl(gameId) }

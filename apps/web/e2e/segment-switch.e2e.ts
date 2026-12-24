@@ -8,9 +8,10 @@ import {
 import { expect, test } from './fixtures'
 
 /**
- * The Pilot | Mech switch — a pilot and its mech each carry it on the band, at
- * every width: the viewed kind marked (aria-current="page"), the other a link
- * to its sheet. An unwired sheet never renders it.
+ * The way between a pilot and its mech, at every width. A mech's sheet carries
+ * the Pilot | Mech switch on the band: Mech marked (aria-current="page"), Pilot
+ * a link to its sheet. A pilot's sheet has a Mech tab in place of the switch.
+ * An unwired sheet never renders the switch.
  */
 test.describe('wired sheet segment switch', () => {
   test.beforeEach(async ({ page }) => {
@@ -45,10 +46,11 @@ test.describe('wired sheet segment switch', () => {
     // The address changes first; the switch is read once the pilot's sheet stands.
     await expect(page.getByRole('heading', { level: 1, name: /Wrench|Mara Vex/ })).toBeVisible()
 
-    // The switch follows: Pilot is now active, Mech is the link back.
-    const pilotNav = page.getByRole('navigation', { name: /assigned sheets/i })
-    await expect(pilotNav.locator('[aria-current="page"]')).toHaveText('Pilot')
-    await expect(pilotNav.getByRole('link', { name: 'Mech' })).toBeVisible()
+    // The pilot's own way back is its Mech tab, which holds the mech's sheet.
+    await expect(nav).toHaveCount(0)
+    const pages = page.getByRole('navigation', { name: 'Sheet pages' }).first()
+    await pages.getByRole('link', { name: 'Mech', exact: true }).click()
+    await expect(page.getByRole('region', { name: '“Stomper” Mech' })).toBeVisible()
   })
 
   test('stands on the header on desktop too, on Related units as on every page', async ({

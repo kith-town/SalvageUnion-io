@@ -409,9 +409,10 @@
 /* Below `lg` the search is the bar's second row, full width, rather than a
    trigger squeezed in beside the switcher, which ran into the Play tab on a
    phone. The 56px row keeps its height (the phone cluster sets it), the cluster's other members stay in the
-   drawer, and the search trigger steps aside while the field is there (a
-   reference page with a search of its own serves the bar none, and keeps
-   the trigger). */
+   drawer, and the search trigger steps aside while the field is there. The
+   404 has a search of its own and serves the bar none: it keeps the trigger
+   but on a phone, where a fourth control beside Sign in squeezed the
+   switcher into the mark. */
 @media not (width >= 64rem) {
   .su-union-bar__row {
     align-content: flex-start;
@@ -455,6 +456,12 @@
   }
 
   .su-union-bar:has(.su-union-bar__search .su-search-field) .su-mobile-search__trigger {
+    display: none;
+  }
+}
+
+@media not (width >= 40rem) {
+  .su-union-bar .su-mobile-search__trigger {
     display: none;
   }
 }
