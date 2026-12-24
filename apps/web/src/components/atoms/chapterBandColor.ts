@@ -19,15 +19,7 @@ import { color } from '../../design/tokens'
  * text (the book's crawler pink carries neither at 4.5:1).
  */
 export type ChapterTone =
-  | 'rules'
-  | 'pilot'
-  | 'mech'
-  | 'crawler'
-  | 'adversary'
-  | 'denizen'
-  | 'ink'
-  | 'build'
-  | 'play'
+  'rules' | 'pilot' | 'mech' | 'crawler' | 'adversary' | 'denizen' | 'ink' | 'build' | 'play'
 
 /**
  * Each chapter's band colour — the head band (`ChapterBand`, whose colour the

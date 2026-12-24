@@ -85,8 +85,7 @@ type RenderLimit = {
 
 /** The routes a player shares, and what they name. */
 export type PreviewRoute =
-  | { type: 'sheet'; kind: PreviewKind; id: string }
-  | { type: 'invite'; code: string }
+  { type: 'sheet'; kind: PreviewKind; id: string } | { type: 'invite'; code: string }
 
 /**
  * Bump when the card's RENDERING changes (OgCard, ChapterBand, fonts), since

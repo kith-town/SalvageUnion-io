@@ -50,20 +50,20 @@
     "sharp": ">=0.35.5"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.11",
     "@cloudflare/workers-types": "5.20261201.1",
     "@playwright/test": "1.62.1",
     "@types/node": "26.2.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
     "bun-types": "1.4.5",
-    "cf": "1.1.0",
+    "cf": "1.2.0",
     "jrvs-works-ci": "github:alxjrvs/ci#v1",
     "knip": "6.32.2",
-    "lefthook": "2.1.10",
+    "lefthook": "2.3.3",
     "salvageunion-reference": "workspace:*",
     "kithtown": "catalog:",
-    "typescript": "7.0.2"
+    "typescript": "7.1.2"
   },
   "scripts": {
     "postinstall": "ref-generate",

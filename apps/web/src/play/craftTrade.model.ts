@@ -99,8 +99,7 @@ export function findCraftables(
 
 /** A ware's price paid in Scrap of its Tech Level or higher (pp.222-223). */
 type Spend =
-  | { ok: true; pool: ScrapPool; draws: PoolDraw[] }
-  | { ok: false; short: number; tl: number }
+  { ok: true; pool: ScrapPool; draws: PoolDraw[] } | { ok: false; short: number; tl: number }
 
 /** Spend a ware's price from the pool, all or nothing; short, how much is missing. */
 export function spendFor(pool: ScrapPool, ware: Pick<Ware, 'tl' | 'price'>): Spend {

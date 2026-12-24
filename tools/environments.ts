@@ -361,8 +361,7 @@ export function compareRuleset(spec: RulesetSpec, have: LiveRuleset | null | und
 // ─── live reads and writes (gh api) ─────────────────────────────────────────
 
 export type GhResult =
-  | { ok: true; json: unknown }
-  | { ok: false; status: number | null; message: string }
+  { ok: true; json: unknown } | { ok: false; status: number | null; message: string }
 
 /** `gh api <args>` with an optional JSON body; injected in tests. */
 export type GhApi = (args: string[], input?: unknown) => GhResult

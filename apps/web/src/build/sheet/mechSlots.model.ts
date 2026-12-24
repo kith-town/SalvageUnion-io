@@ -9,8 +9,7 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 
 /** The book's pattern behind an over-slot loadout (`computeMechCapacity`'s `asPrinted`). */
 export type AsPrinted =
-  | { pattern: string; cite: string; systems: boolean; modules: boolean }
-  | undefined
+  { pattern: string; cite: string; systems: boolean; modules: boolean } | undefined
 
 /** The loadout's two lines, each judged on its own (r4 E16). */
 export type SlotLine = 'systems' | 'modules'

@@ -444,9 +444,7 @@ export const DRIFT_REASONS = [
   'stat-mismatch' // a stat block's numbers differ from the book's (`statFidelity.ts`)
 ] as const
 export type Reason =
-  | ProseRuleId
-  | (typeof VERBATIM_REASONS)[number]
-  | (typeof DRIFT_REASONS)[number]
+  ProseRuleId | (typeof VERBATIM_REASONS)[number] | (typeof DRIFT_REASONS)[number]
 const REASONS: readonly Reason[] = [
   ...VERBATIM_REASONS,
   ...DRIFT_REASONS,

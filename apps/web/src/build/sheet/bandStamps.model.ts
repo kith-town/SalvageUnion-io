@@ -172,8 +172,7 @@ function loadoutDiffers(
 
 /** A saved pattern as this browser holds it: its name, or with its build to compare the mech against. */
 type SavedPattern =
-  | string
-  | { name: string; chassisRef: string; systems: string[]; modules: string[] }
+  string | { name: string; chassisRef: string; systems: string[]; modules: string[] }
 
 /** Whether two loadouts hold the same slugs, each as many times, in any order. */
 function sameLoadout(a: readonly string[], b: readonly string[]): boolean {

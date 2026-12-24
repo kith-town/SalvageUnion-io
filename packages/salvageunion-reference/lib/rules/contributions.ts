@@ -29,9 +29,7 @@ export type ContributionStat =
 export type ContributionTarget = 'self' | 'pilot' | 'pilotedMech' | 'crawler'
 
 export type ContributionAmount =
-  | number
-  | { flat?: number; perTechLevel: number }
-  | { fromStat: ContributionStat }
+  number | { flat?: number; perTechLevel: number } | { fromStat: ContributionStat }
 
 /** A contribution as declared on a piece of reference content. */
 type DeclaredContribution = {

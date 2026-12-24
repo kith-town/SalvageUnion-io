@@ -93,8 +93,7 @@ const changeListeners = new Set<(changes: readonly Change[]) => void>()
 
 /** One row put or dropped, for persistence. */
 export type Change =
-  | { kind: 'put'; table: Table; id: string; held: Held }
-  | { kind: 'drop'; table: Table; id: string }
+  { kind: 'put'; table: Table; id: string; held: Held } | { kind: 'drop'; table: Table; id: string }
 
 let pending: Change[] = []
 
