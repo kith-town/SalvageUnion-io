@@ -1,6 +1,6 @@
 # Pull requests
 
-The SalvageUnion.io specifics for the kithtown plugin's `open-pr` skill: the title check, the body's headings, the version bump every PR into `main` carries, its base branch, and stacked PRs. The skill reads this page first and lets it win where they differ.
+The SalvageUnion.io specifics for the kithtown plugin's `open-pr` skill: the title check, the body's headings, its base branch, and how to open it with auto-merge on. The skill reads this page first and lets it win where they differ.
 
 `main` squash-merges: the PR **title** becomes the commit subject the
 changelog reads, and the PR **body** becomes the commit body, the decision
@@ -32,7 +32,7 @@ in order, each short:
   title's type numbers it (`feat` a minor, `!` a major, anything else a patch:
   `tools/release.ts`). Never bump a version by hand, and never update a branch
   only because another PR merged.
-- **Verification** — what you ran (`bun run check`, a `bun run shot`) and what
+- **Verification** — what you ran (the tests you touched, a `bun run shot`) and what
   you looked at.
 - **Follow-ups** — what is left. Ideas you did not build go here,
   not into the diff.
@@ -42,20 +42,17 @@ tokens, secrets or environment values into a body: it is permanent history.
 
 ## Opening it
 
-Validate first: `bun run check:fast` at least, `bun run check` for anything
-cross-package. Push the branch, then open the PR as a **draft** against the
-base `bun packages/gates/lib/baseBranch.ts` prints:
+[Before you push](../../AGENTS.md#before-you-push) comes first: the tests you
+touched, one review, the stamp. Push the branch, then open the PR **ready for
+review**, never as a draft, against the base
+`bun packages/gates/lib/baseBranch.ts` prints, and turn on auto-merge:
 
-- **Locally:** `gh pr create --draft --title … --body-file …`.
-- **Cloud session:** `gh` answers REST only, so `gh pr create` gets 403. Use
-  the `mcp__github__create_pull_request` tool (`draft: true`), or REST:
-  `gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=… -F draft=true -F body=@body.md`.
+- **Locally:** `gh pr create --title … --body-file …`, then
+  `gh pr merge <n> --auto --squash`.
+- **Cloud session:** `gh` answers REST only, so `gh pr` gets 403. Use
+  `gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=… -F body=@body.md`, then
+  `gh api -X PUT repos/{owner}/{repo}/pulls/<n>/ccr/auto_merge -f merge_method=squash`.
 
-Then subscribe the session to the PR (`subscribe_pr_activity`) so CI results
-and reviews wake it, unless whoever asked for the PR says not to.
-
-## Dependent PRs
-
-A PR that builds on another unmerged PR lands only as a `gh stack`; the
-commands and the rules are the [Merging](../../AGENTS.md#merging) section of
-the root `AGENTS.md`. Do not open it as a plain PR against the other branch.
+Then subscribe the session to the PR (`subscribe_pr_activity`), unless whoever
+asked for the PR says not to, and stop: only a failed check, a conflict or a
+review needs you back.
