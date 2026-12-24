@@ -334,7 +334,7 @@
       > .su-slab-section__body > :is(.su-chassis-ability, .su-dash-facts, .su-dash-prose)
     )
     > *,
-  .su-slab-section:not(.su-starter-shelf):has(
+  .su-slab-section:has(
       > .su-slab-section__body > :is(p, st-prose, .su-entity-page__prose):first-child
     )
     > *,

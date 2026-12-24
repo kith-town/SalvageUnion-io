@@ -41,7 +41,7 @@ export function StarterSheetView({ kind, id }: { kind: string; id: string }) {
       <NotFoundPanel
         title={buildStarterSetCopy('thatIsntInTheStarter')}
         message={buildStarterSetCopy('noStarterSetBuildLives')}
-        back={{ href: '/starter', label: buildStarterSetCopy('starterSet2') }}
+        back={{ href: '/starter', label: buildStarterSetCopy('starterKit') }}
       />
     )
   }
@@ -52,7 +52,7 @@ export function StarterSheetView({ kind, id }: { kind: string; id: string }) {
       id={id}
       store={STARTER_STORE}
       hrefFor={starterHref}
-      back={{ href: '/starter', label: buildStarterSetCopy('starterSet2') }}
+      back={{ href: '/starter', label: buildStarterSetCopy('starterKit') }}
       readOnly
       bandActions={<MakeACopy kind={kind} templateId={id} name={template.name} />}
     />

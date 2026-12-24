@@ -3,13 +3,7 @@ import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
 import { isLegalCreationChassis } from 'salvageunion-reference/rules'
 import { must } from '../../components/__tests__/must'
 import { appPath } from '../appBase'
-import {
-  buildLinkFor,
-  guideExitsFor,
-  mediatorLinksFor,
-  patternBuildLinkFor,
-  STARTER_SET_HREF
-} from '../buildLink'
+import { buildLinkFor, guideExitsFor, mediatorLinksFor, patternBuildLinkFor } from '../buildLink'
 
 describe('buildLinkFor', () => {
   test('a Tech 1 chassis opens the mech wizard on it, by slug, under the app base', () => {
@@ -105,11 +99,10 @@ describe('patternBuildLinkFor', () => {
 describe('guideExitsFor', () => {
   const guide = (name: string) => must(SalvageUnionReference.Guides.getByName(name))
 
-  test('Create a Pilot builds a pilot, walks on to Create a Mech, offers the Starter Set', () => {
+  test('Create a Pilot builds a pilot and walks on to Create a Mech', () => {
     expect(guideExitsFor('guides', guide('Create a Pilot'))).toEqual({
       build: { href: `${appPath('/pilots/new?mode=guided')}`, label: 'Build a Pilot' },
-      next: { href: '/guides/create-a-mech/', label: 'Create a Mech' },
-      starterSet: { href: `${appPath('/starter')}`, label: 'Or play the Starter Set' }
+      next: { href: '/guides/create-a-mech/', label: 'Create a Mech' }
     })
   })
 
@@ -129,10 +122,6 @@ describe('guideExitsFor', () => {
     expect(guideExitsFor('guides', guide('Heat'))).toBeNull()
     const mule = must(SalvageUnionReference.Chassis.getByName('Mule'))
     expect(guideExitsFor('chassis', mule)).toBeNull()
-  })
-
-  test("the Starter Set is the app's /starter", () => {
-    expect(STARTER_SET_HREF).toBe(`${appPath('/starter')}`)
   })
 })
 

@@ -9,7 +9,6 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
 import { Button, InlineRef } from '../../components/index'
-import { Tagline } from '../../components/Tagline'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import { PlayDoor } from './ShelfLedger'
 
@@ -65,6 +64,9 @@ export function BaySide({
             <Button href="/crawlers/new" variant="default" size="full">
               {buildShelvesCopy('newCrawler')}
             </Button>
+            <Button href="/starter" variant="default" size="full">
+              {buildShelvesCopy('useTheStarterKit')}
+            </Button>
           </div>
         </section>
       )}
@@ -72,7 +74,6 @@ export function BaySide({
       <p role="status" aria-live="polite" className="su-shelves-band__status">
         {status}
       </p>
-      <Tagline />
     </div>
   )
 }

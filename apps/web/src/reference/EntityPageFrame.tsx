@@ -44,10 +44,9 @@ type EntityParent = { label: string; entityRef: EntityRef; href: string }
 /**
  * A creation guide's foot (`guideExitsFor`): the page ends on a way out, as
  * the book's chapter openers end on an exit arrow. "Build" hands off to the app's
- * wizard, "Next" walks on to the following guide, and the Starter Set is the
- * shortcut past building at all.
+ * wizard, "Next" walks on to the following guide.
  */
-function GuideExitsFoot({ build, next, starterSet }: GuideExits) {
+function GuideExitsFoot({ build, next }: GuideExits) {
   return (
     <nav className="su-guide-exits" aria-label={referenceCopy('whereNext')}>
       <Button
@@ -64,9 +63,6 @@ function GuideExitsFoot({ build, next, starterSet }: GuideExits) {
           <NextLabel to={next.label} />
         </Button>
       )}
-      <Button href={starterSet.href} variant="ghost" size="compact" className="su-page-action">
-        {starterSet.label}
-      </Button>
     </nav>
   )
 }

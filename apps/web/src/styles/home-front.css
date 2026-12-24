@@ -141,7 +141,7 @@ html[data-srd-signed-in] .su-home .su-halves__facts {
 
 .su-home-part__say {
   align-items: flex-start;
-  background-color: var(--color-surface);
+  background-color: var(--color-wk-bg);
   color: var(--color-ink);
   display: flex;
   flex-direction: column;

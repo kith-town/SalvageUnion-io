@@ -31,46 +31,6 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
   visibility: hidden;
 }
 
-/* The Starter Set's own page: the way to the table and the book, in its side half. */
-.su-starter-aside {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-  min-width: 0;
-}
-
-.su-starter-aside__steps {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  list-style: decimal;
-  margin: 0;
-  padding-inline-start: var(--space-20);
-}
-
-.su-starter-aside__link {
-  color: var(--color-ink);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.su-starter-aside__book {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-
-.su-starter-aside__book p {
-  margin: 0;
-}
-
-.su-starter-aside__cover {
-  block-size: auto;
-  inline-size: 100%;
-  max-inline-size: 12rem;
-}
-
 /*
  * The table's notices (`play/TableNotices.tsx`): pinned on every
  * screen of the app while a Game of the reader's has something to say (a

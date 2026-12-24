@@ -197,11 +197,13 @@ function chapterPage(chapterId: string): PageResult {
         <SplitFrame
           name={chapter.title}
           tone={chapter.tone}
-          facts={<Tagline />}
           side={
-            <PageSections
-              sections={[...small, ...big].map(row => ({ id: row.schemaId, label: row.label }))}
-            />
+            <>
+              <PageSections
+                sections={[...small, ...big].map(row => ({ id: row.schemaId, label: row.label }))}
+              />
+              <Tagline />
+            </>
           }
         >
           <div style={BLOCKS}>

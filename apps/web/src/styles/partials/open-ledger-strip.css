@@ -397,15 +397,6 @@
   white-space: normal;
 }
 
-/* On a phone the Starter crew's head keeps one line: the title is not
-   allowed to wrap. */
-@media not (width >= 40rem) {
-  .su-open--pairs .su-open__title > .su-rule-head__label {
-    font-size: var(--text-lede);
-    white-space: nowrap;
-  }
-}
-
 /* The table closes in its strip's paint (L1): its sides and its foot; a
    sub-table has none. */
 .su-open {
@@ -448,37 +439,6 @@
   .su-open.su-open--manifest .su-open__row > td:last-child,
   .su-open.su-open--manifest thead th:last-child {
     padding-inline: var(--space-4) var(--space-8);
-  }
-
-  .su-open.su-open--pairs :is(.su-open__row > td, thead th):nth-child(4) {
-    padding-inline: var(--space-4);
-  }
-
-  .su-open.su-open--pairs .su-open__row > th {
-    padding-inline: var(--space-8) var(--space-4);
-  }
-
-  /* The title is the widest thing in its column: a size and a pad down, so a
-     crew whose Mechs have long names keeps to the page (R44). */
-  .su-open.su-open--pairs .su-open__title {
-    padding-inline: var(--space-4);
-  }
-
-  .su-open.su-open--pairs .su-open__title > .su-rule-head__label {
-    font-size: var(--text-lede);
-    padding-inline: var(--space-8);
-  }
-
-  .su-open.su-open--pairs :is(.su-open__row > td, thead th):is(:nth-child(2), :nth-child(3)) {
-    padding-inline: var(--space-4);
-  }
-}
-
-/* The narrowest phones: the title takes two lines, so the Mech column keeps to the page. */
-@media not (width >= 22.5625rem) {
-  /* design-tokens-ignore(raw-breakpoint): the smallest phones, where a 360px fit gives out */
-  .su-open.su-open--pairs .su-open__title > .su-rule-head__label {
-    white-space: normal;
   }
 }
 

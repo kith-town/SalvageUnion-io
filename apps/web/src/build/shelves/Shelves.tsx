@@ -13,11 +13,10 @@
  * Games, the header's Games tab (ADR-066).
  *
  *  - **The side half** (`BaySide`): the pilot changed last and their Play door,
- *    the ways to make something new, and **Backups** (`BackupMenu`).
+ *    the ways to make something new (the Starter Kit is the last), and **Backups** (`BackupMenu`).
  *  - **The tabs** (`PartTabs`), one shelf each: Pilots, a card each with the
- *    Mech they fly beside them (`PilotCards`); Mechs; Crawlers; the user-made,
- *    dashed Patterns (where a mech is planned); and the read-only Starter Set,
- *    as the front door shows it (`StarterShelf`). NPCs and Encounters (ruleset
+ *    Mech they fly beside them (`PilotCards`); Mechs; Crawlers; and the
+ *    user-made, dashed Patterns (where a mech is planned). NPCs and Encounters (ruleset
  *    §3.9, `EncounterShelf`) stand in the Mediator's Kit, on the Campaigns page.
  *
  * Each item has its chips and a ⋯ menu: Open, Move
@@ -56,6 +55,7 @@ import { Button, HeaderMenu, toast } from '../../components/index'
 import { RoutePending } from '../../components/shared/RouteFallbacks'
 import { useConfirm } from '../../components/shared/useConfirm'
 import { useGo } from '../../components/shared/useGo'
+import { Tagline } from '../../components/Tagline'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import {
   useCrawlers,
@@ -113,7 +113,6 @@ import {
 import { RenameDialog } from './RenameDialog'
 import { ShelfLedger } from './ShelfLedger'
 import { ShelvesTogether } from './ShelvesTogether'
-import { StarterShelf } from './StarterShelf'
 import { inGame, NPC_COLUMNS, under, underPilot, who } from './shelfColumns'
 import type { RenameSubject } from './shelfMenu.model'
 import { deleteItem, lastPilot, withCopy } from './shelfMenu.model'
@@ -163,13 +162,7 @@ const ShareStatusDialog = lazy(() =>
 )
 
 /** The Training Bay's tabs, by the ids the header's links point at (`AREA_NAV.build`). */
-const BAY_PARTS = [
-  'shelf-pilots',
-  'shelf-mechs',
-  'shelf-crawlers',
-  'shelf-patterns',
-  'shelf-starter'
-] as const
+const BAY_PARTS = ['shelf-pilots', 'shelf-mechs', 'shelf-crawlers', 'shelf-patterns'] as const
 
 function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   const part = useContext(ShelvesPart)
@@ -508,6 +501,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
       className="su-shelves"
       tone="build"
       name={PRODUCT.build}
+      foot={<Tagline />}
       sideLabel={buildShelvesCopy('yourTrainingBay')}
       facts={
         <ShelvesTogether ready games={games} sharing={sharing}>
@@ -541,8 +535,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
                 part: 'shelf-patterns',
                 label: buildShelvesCopy('patterns'),
                 count: patterns.length
-              },
-              { part: 'shelf-starter', label: buildShelvesCopy('starterSet') }
+              }
             ]}
           />
         </ShelvesTogether>
@@ -583,9 +576,6 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
           />
         </Part>
         <Part open={open === 'shelf-patterns'}>{patternShelf}</Part>
-        <Part open={open === 'shelf-starter'}>
-          <StarterShelf />
-        </Part>
       </ShelvesTogether>
       <MoveToGameDialog
         subject={moving}

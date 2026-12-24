@@ -30,9 +30,9 @@ import { urlsetXml } from 'kithtown/astro/urlset'
 import { color } from '../design/tokens'
 import type { StarterPage } from '../lib/starterSet/starterTemplates'
 import {
+  STARTER_KIT_TITLE,
   STARTER_SET_ADVENTURE,
   STARTER_SET_PUBLISHER,
-  STARTER_SET_TITLE,
   starterPages
 } from '../lib/starterSet/starterTemplates'
 import { workerCopy } from '../messages/worker'
@@ -51,7 +51,7 @@ const FRONT_DOOR_PATH = '/'
 const STARTER_SET: PublicPage = {
   path: '/starter',
   words: {
-    title: STARTER_SET_TITLE,
+    title: STARTER_KIT_TITLE,
     description: workerCopy('starterSetDescription', {
       adventure: STARTER_SET_ADVENTURE,
       publisher: STARTER_SET_PUBLISHER

@@ -52,11 +52,11 @@ describe('the Starter Set landing', () => {
     expect(systems?.href).toBe('/systems/?source=Salvage+Union+Starter+Set')
   })
 
-  test('the steps open the crew, the one-tap copy, and the first session', () => {
+  test('the steps open the Starter Kit and the first session', () => {
     const { container } = landing()
     const steps = [...container.querySelectorAll('.su-start-here__step')].map(a =>
       a.getAttribute('href')
     )
-    expect(steps).toEqual(['/build/starter', '/build/starter?copy=crew', '#first-session'])
+    expect(steps).toEqual(['/build/starter', '#first-session'])
   })
 })

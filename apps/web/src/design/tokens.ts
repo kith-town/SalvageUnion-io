@@ -338,13 +338,13 @@ const base = {
   rustHi: 'rgb(138, 64, 25)',
   /** The action colour where it is TEXT or a line on the page's ground, not a fill. */
   rustInk: 'rgb(168, 82, 34)',
-  /** The one sanctioned cream — RollTable banding, and nowhere else. */
+  /** The book's cream as RollTable banding; the page ground (`wkBg`) is the same cream. */
   bandCream: 'rgb(243, 237, 226)',
 
   // — Workshop (light) ground: the step off-paper that makes a card read as a
   //   panel —
   /** The page ground: the book's own paper (ruleset §4.1). */
-  wkBg: 'rgb(239, 236, 230)',
+  wkBg: 'rgb(243, 237, 226)',
   wkBg2: 'rgb(215, 230, 238)',
   /** The muted secondary-text tone — warm, like the paper — toned to clear
    *  WCAG AA on all three grounds it lands on (paper 5.73:1 · wkBg 5.07:1 ·
@@ -355,7 +355,7 @@ const base = {
   /** NON-TEXT ONLY — 2.03:1 on paper. A hairline/divider tone. */
   wkFaint: 'rgb(167, 180, 189)',
   /** The desk beside the page column: the page ground a sixth toward ink. */
-  desk: 'rgb(207, 203, 197)',
+  desk: 'rgb(209, 203, 193)',
   /** Advisory/info rule. */
   wkLine: 'rgb(143, 195, 216)',
   /** Game-state accent. */
@@ -424,7 +424,7 @@ export const darkColor = {
   rustInk: 'rgb(226, 134, 82)',
   badInk: 'rgb(232, 128, 104)',
   bandCream: 'rgb(52, 44, 35)',
-  wkBg: 'rgb(24, 20, 16)',
+  wkBg: 'rgb(48, 40, 29)',
   wkBg2: 'rgb(30, 46, 55)',
   wkMuted: 'rgb(190, 180, 166)',
   bandMuted: 'rgb(238 232 222 / 0.78)',

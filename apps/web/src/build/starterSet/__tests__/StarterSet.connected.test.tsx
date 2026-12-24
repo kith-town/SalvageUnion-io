@@ -1,8 +1,8 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 
 /**
- * Copying from the Starter Set, signed in. "Make a copy" is one act with one
- * name, on a sheet and on each line of the Starter Set page: it copies at once
+ * Copying a book's build, signed in: "Make a copy" on its sheet, and the
+ * Starter Kit, the builder that starts from a premade crew. It copies at once
  * with Undo in its notice (a menu of where first, for a player in a Game), a
  * pilot with their mech already assigned, and the player lands on the copy in
  * Sheet mode. The template is left as it was.
@@ -11,7 +11,11 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
  */
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { useState } from 'react'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
+import type { SyncState } from '../../../replica/syncContext'
+import type { StarterKitSearch } from '../starterKitSearch.model'
+import { WHOLE_CREW } from '../starterKitSearch.model'
 
 // Module scope, before the imports below: `mock.module` only affects imports
 // that resolve after it runs.
@@ -30,7 +34,7 @@ const { useSheetModeStore } = await import('../../sheet/sheetMode.model')
 const { toast } = await import('../../../components/index')
 const { STARTER_PILOTS } = await import('game-domain/starterSet/starterSet')
 const { StarterSheetView } = await import('../StarterSheetView')
-const { StarterSetRoster } = await import('../StarterSetRoster')
+const { StarterKit } = await import('../StarterKit')
 
 withSignedInBackend()
 
@@ -132,71 +136,92 @@ describe('Make a copy', () => {
   })
 })
 
-describe('Make a copy on the Starter Set page', () => {
-  function renderPage() {
+describe('the Starter Kit', () => {
+  /** The builder with its address held here, as the route holds it. */
+  function Kit({ from }: { from: StarterKitSearch }) {
+    const [search, setSearch] = useState(from)
+    return <StarterKit search={search} onSearch={setSearch} />
+  }
+
+  const renderKit = (from: StarterKitSearch = {}, connection: SyncState = CONNECTED) =>
     render(
-      <SyncContext.Provider value={CONNECTED}>
-        <StarterSetRoster headingLevel="h1" />
+      <SyncContext.Provider value={connection}>
+        <Kit from={from} />
       </SyncContext.Provider>
     )
-  }
 
-  async function openCopy(name: string): Promise<HTMLElement> {
-    await act(async () => {
-      fireEvent.click(
-        screen.getAllByRole('button', { name: `Make a copy of ${name}` })[0] as HTMLElement
-      )
+  const press = (name: string | RegExp, role = 'button') =>
+    act(async () => {
+      fireEvent.click(screen.getByRole(role, { name }))
     })
-    return screen.getByRole('menu')
-  }
+  const next = () => screen.getByRole('button', { name: /^Next/ })
 
-  test('every line says “Make a copy”, as the sheet does, outside the sheet’s link', () => {
-    renderPage()
-    expect(screen.queryByRole('button', { name: 'Copy Bonesaw to…' })).toBeNull()
-    const trigger = screen.getAllByRole('button', {
-      name: 'Make a copy of Bonesaw'
-    })[0] as HTMLElement
-    expect(trigger.textContent).toBe('Make a copy')
-    const line = trigger.closest('tr') as HTMLElement
-    const sheet = within(line).getByRole('link', { name: 'Bonesaw' })
-    expect(sheet.getAttribute('href')).toBe('/starter/pilot/starter-pilot-bonesaw')
-    expect(sheet.contains(trigger)).toBe(false)
-  })
-
-  test('offers Training Bay and every Campaign the player is in', async () => {
-    renderPage()
-    const menu = await openCopy('Bonesaw')
-    const options = within(menu)
-      .getAllByRole('menuitem')
-      .map(o => o.textContent)
-    expect(options).toEqual(['Training Bay', 'The Long Haul'])
-  })
-
-  test('with only the Training Bay to copy to, it is a button: no menu of one', async () => {
-    setQueryAnswers({ 'games.listMine': [] })
-    renderPage()
-    await act(async () => {
-      fireEvent.click(
-        screen.getAllByRole('button', { name: 'Make a copy of Bonesaw' })[0] as HTMLElement
-      )
-    })
-    expect(screen.queryByRole('menu')).toBeNull()
-    expect(screen.queryByRole('alertdialog')).toBeNull()
+  test('a crew, one Pilot of it, and a Campaign: the pilot and their mech arrive there', async () => {
+    renderKit()
+    // Nothing is picked for the player, and no step is passed without a pick.
+    expect(next().hasAttribute('disabled')).toBe(true)
+    await press('Starter Set', 'radio')
+    await press(/^Next/)
+    expect(next().hasAttribute('disabled')).toBe(true)
+    await press('Bonesaw', 'radio')
+    // Their sheets are there to read before taking them.
+    expect(screen.getByRole('link', { name: 'Scrapper' }).getAttribute('href')).toMatch(
+      /^\/starter\/mech\//
+    )
+    await press(/^Next/)
+    await press('The Long Haul', 'radio')
+    await press('Add this Pilot')
     await waitFor(() => expect(serverMocks.navigations).toHaveLength(1))
-    expect(useUnits.getState().list('pilot')[0]?.gameId).toBeNull()
-  })
-
-  test('choosing the Campaign makes Bonesaw and their mech builds of the player’s own there, at once', async () => {
-    renderPage()
-
-    const menu = await openCopy('Bonesaw')
-    await act(async () => {
-      fireEvent.click(within(menu).getByRole('menuitem', { name: 'The Long Haul' }))
-    })
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    await waitFor(() => expect(serverMocks.navigations).toHaveLength(1))
-    expect(useUnits.getState().list('pilot')[0]?.gameId).toBe('g1')
+    const [copy] = useUnits.getState().list('pilot')
+    expect(copy?.gameId).toBe('g1')
     expect(useUnits.getState().list('mech')[0]?.gameId).toBe('g1')
     expect(useUnits.getState().softLinks).toHaveLength(1)
+    expect(serverMocks.navigations).toEqual([{ to: `/pilots/${copy?.id}` }])
+  })
+
+  test('the whole crew lands in the Training Bay, linked as the book has them', async () => {
+    renderKit({ crew: 'starter-set', who: WHOLE_CREW, step: 3 })
+    // A Crawler goes only to a table its owner runs (ADR-037), and this one is not theirs.
+    expect(screen.queryByRole('radio', { name: 'The Long Haul' })).toBeNull()
+    await press('Add the crew')
+    await waitFor(() => expect(serverMocks.navigations).toEqual([{ to: '/' }]))
+    expect(useUnits.getState().list('pilot')).toHaveLength(6)
+    expect(useUnits.getState().list('mech')).toHaveLength(6)
+    expect(useUnits.getState().list('crawler')).toHaveLength(1)
+  })
+
+  test('only the Starter Set’s whole crew can start a Campaign', () => {
+    const offer = () => screen.queryByRole('button', { name: '+ New Campaign' })
+    const { unmount } = renderKit({ crew: 'starter-set', who: WHOLE_CREW, step: 3 })
+    expect(offer()).toBeTruthy()
+    unmount()
+    renderKit({ crew: 'quickstart', who: WHOLE_CREW, step: 3 })
+    expect(offer()).toBeNull()
+  })
+
+  test('another crew drops the pick made in the first', async () => {
+    renderKit({ crew: 'starter-set', who: 'starter-pilot-bonesaw' })
+    await press('Quickstart', 'radio')
+    await press(/^Next/)
+    expect(next().hasAttribute('disabled')).toBe(true)
+  })
+
+  test('signed out, finishing asks for the sign-in and copies nothing', async () => {
+    renderKit(
+      { crew: 'starter-set', who: 'starter-pilot-bonesaw', step: 3 },
+      { status: 'signedOut', canWrite: false, outdated: false }
+    )
+    await press('Add this Pilot')
+    expect(screen.getByRole('dialog').textContent).toContain('Your picks are waiting')
+    expect(useUnits.getState().list('pilot')).toHaveLength(0)
+  })
+
+  test('offline it says why it cannot finish', () => {
+    renderKit(
+      { crew: 'starter-set', who: WHOLE_CREW, step: 3 },
+      { status: 'offline', canWrite: false, outdated: false }
+    )
+    expect(screen.getByRole('button', { name: 'Add the crew' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByText('Reconnect to the internet to continue')).toBeTruthy()
   })
 })

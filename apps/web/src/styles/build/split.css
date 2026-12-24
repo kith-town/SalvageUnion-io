@@ -1,7 +1,7 @@
 /*
  * The split view, on every page that wears it: the head's colour runs on down a
  * side half as one L shape, the name on the colour with no cut-out, the tabs in
- * the header over the page, and the page beside it white paper. The kit's
+ * the header over the page, and the page beside it cream. The kit's
  * elements lay it out (`st-sheet`, `st-campaign`, with `halves`); this is SU's
  * paint and the room it keeps. A unit's sheet (`LiveSheet`) adds its own in
  * `sheet/split.css`; every other page is a `SplitPage`, whose own rules close
@@ -103,19 +103,19 @@
   }
 
   .su-split[halves] :is(.su-sheet-tab, .su-game-tab) {
-    background-color: color-mix(in srgb, var(--color-surface) 82%, var(--tone-band));
+    background-color: color-mix(in srgb, var(--color-wk-bg) 82%, var(--tone-band));
     border: 0;
     flex: 0 0 auto;
     white-space: nowrap;
   }
 
   .su-split[halves] :is(.su-sheet-tab, .su-game-tab)[aria-current] {
-    background-color: var(--color-surface);
+    background-color: var(--color-wk-bg);
   }
 
   @media (hover: hover) {
     .su-split[halves] :is(.su-sheet-tab, .su-game-tab):not([aria-current]):hover {
-      background-color: color-mix(in srgb, var(--color-surface) 92%, var(--tone-band));
+      background-color: color-mix(in srgb, var(--color-wk-bg) 92%, var(--tone-band));
     }
   }
 
@@ -203,7 +203,7 @@
 }
 
 .su-split-page__frame::part(body) {
-  background-color: var(--color-surface);
+  background-color: var(--color-wk-bg);
   display: block;
   padding-inline: 0;
 }
@@ -235,16 +235,10 @@
   margin: 0;
 }
 
-.su-split-page__facts :is(.su-tagline, .su-front-pitch, .su-front-pitch *:not(.su-btn, .su-btn *)),
+.su-split-page__facts :is(.su-front-pitch, .su-front-pitch *:not(.su-btn, .su-btn *)),
 .su-split-page__facts .su-inline-ref.su-inline-ref {
   border-color: currentcolor;
   color: inherit;
-}
-
-.su-split-page__facts .su-tagline.su-tagline {
-  align-items: flex-start;
-  color: inherit;
-  text-align: start;
 }
 
 .su-split-page__facts .su-front-pitch {
@@ -328,7 +322,7 @@
 
 /* Until the element's script is in, the page has its own ground. */
 .su-split-page__frame:not(:defined) > .su-split-page__page {
-  background-color: var(--color-surface);
+  background-color: var(--color-wk-bg);
 }
 
 .su-split-page__frame:not(:defined) > [slot='rail'] {
@@ -455,7 +449,7 @@
 }
 
 /* The quote is the wide side's, at its foot. */
-:is(.su-side-boxes, .su-split-page__boxes) > .su-tagline {
+.su-split-page__foot {
   display: none;
 }
 
@@ -499,11 +493,29 @@
     padding-inline-start: 0;
   }
 
-  .su-split-page__side :is(.su-side-boxes, .su-split-page__boxes) > .su-tagline.su-tagline {
+  /* The boxes over it stay in view as the page scrolls, so the foot stands apart
+     from them, at the colour's own foot, and the half keeps its room clear. */
+  .su-split-page--footed {
+    --su-split-foot: 9rem;
+    position: relative;
+  }
+
+  .su-split-page--footed > .su-split-page__frame::part(rail) {
+    padding-block-end: var(--su-split-foot);
+  }
+
+  .su-split-page__foot {
+    display: block;
+    inline-size: calc(var(--su-page-gutter-inline) + 20rem);
+    inset-block-end: var(--space-32);
+    inset-inline-start: 0;
+    padding-inline-start: var(--su-page-gutter-inline);
+    position: absolute;
+  }
+
+  .su-split-page__foot > .su-tagline.su-tagline {
     align-items: flex-start;
     color: var(--on-tone-band);
-    display: flex;
-    margin-block-start: var(--space-24);
     text-align: start;
   }
 

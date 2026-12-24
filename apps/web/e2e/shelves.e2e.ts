@@ -1,4 +1,4 @@
-import { buildPilot } from './_helpers'
+import { buildPilot, pickByName } from './_helpers'
 import { createGame } from './_table'
 import { fromShelfMenu, moveToGame, openTrainingBay, shelf } from './_trainingBay'
 import { expect, test } from './fixtures'
@@ -41,18 +41,18 @@ test('move a unit into a Campaign and back: it never leaves the Training Bay', a
   await expect(pilots.getByText('Dustbowl Run')).toHaveCount(0, { timeout: 15_000 })
 })
 
-test('copy a pilot from the Starter Set onto the shelf', async ({ page }) => {
+test('take a pilot from the Starter Kit onto the shelf', async ({ page }) => {
   await openTrainingBay(page)
 
-  await page.getByRole('link', { name: 'Starter Set', exact: true }).click()
-  await page
-    .getByRole('region', { name: 'Starter crews' })
-    .getByRole('region', { name: 'Starter Set' })
-    .getByRole('link', { name: 'Bonesaw', exact: true })
-    .click()
-  await page.waitForURL(/\/starter\/pilot\//, { timeout: 15_000 })
-  // One press copies, with Undo in its notice (r5 B18), and lands on the copy.
-  await page.getByRole('button', { name: 'Make a copy' }).click()
+  await page.getByRole('link', { name: 'Use the Starter Kit' }).click()
+  await page.waitForURL(/\/starter$/, { timeout: 15_000 })
+  const next = page.getByRole('button', { name: /^Next/ })
+  await pickByName(page, 'Starter Set')
+  await next.click()
+  await pickByName(page, 'Bonesaw')
+  await next.click()
+  // It copies at once, with Undo in its notice (r5 B18), and lands on the copy.
+  await page.getByRole('button', { name: 'Add this Pilot' }).click()
   await page.waitForURL(/\/pilots\//, { timeout: 15_000 })
 
   await openTrainingBay(page)

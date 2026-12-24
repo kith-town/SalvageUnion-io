@@ -72,7 +72,6 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Want to play right now?** Copy a crew from the [Starter Set](/starter/).',
         '**Not signed in?** Press “Create a Pilot” in Build to try the guided build. Saving it, or starting from a blank sheet, needs a free account.'
       ],
       action: { label: 'Go to Build', href: BUILD }
@@ -136,7 +135,7 @@ export const HOW_TO: HowTo = {
       steps: [
         {
           title: 'Press “+ New Campaign”.',
-          text: 'The first time, it links your account to Kith.town, where Campaigns are kept. Then name it, or start from a template that comes with a crew and a Crawler.'
+          text: 'The first time, it links your account to Kith.town, where Campaigns are kept. Then name it. To start with a ready-made crew and Crawler, use the [Starter Kit](/build/starter).'
         },
         {
           title: 'Send the invite link.',

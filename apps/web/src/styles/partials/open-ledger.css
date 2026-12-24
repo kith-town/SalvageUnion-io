@@ -340,28 +340,6 @@
   text-align: right;
 }
 
-/* A pair's second half on one line: the mech beside its pilot. */
-.su-open__pair {
-  align-items: baseline;
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: var(--space-4) var(--space-6);
-}
-
-/* Past a phone a pair keeps one line, so every row of its ledger is one
-   height (a Mech named apart from its chassis: "Mr Dig BOBCAT"). */
-@media (width >= 40rem) {
-  .su-open__pair {
-    flex-wrap: nowrap;
-    white-space: nowrap;
-  }
-}
-
-/* The second name on a paired line (a pilot's mech): a name, not a value. */
-.su-open__pair-name {
-  font-weight: var(--font-weight-semibold);
-}
-
 /* A Tech Level as a chip on paper, framed in its colour on the map: the
    numeral in ink, never on the TL blue (ruleset §3.8). */
 .su-tl {

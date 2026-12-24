@@ -211,17 +211,13 @@ export const pagesCopy = messages({
     'Only Drones and Vehicles have a Tech Level. An enemy Mech is a pattern, listed on its chassis page: see',
   starterTitle: 'Starter Set',
   starterDescription:
-    'Got the Salvage Union Starter Set? Start here: the premade crew of Crawler #430 ready to copy and play, the rules for your first session, and every chapter of the Pilot’s Handbook, Parts Catalogue and Core Rulebook mapped to its page.',
+    'Got the Salvage Union Starter Set? Start here: the rules for your first session, and every chapter of the Pilot’s Handbook, Parts Catalogue and Core Rulebook mapped to its page.',
   starterLede:
-    'Got the box? This is your way in: the crew, ready to play, and your books, page by page.',
-  starterYourCrew: 'Your crew',
+    'Got the box? This is your way in: your first session’s rules, and your books, page by page.',
   starterOpenTheBox: 'Open the box',
-  starterMeetTheCrew: 'Meet the crew',
-  starterMeetTheCrewBody:
-    'Six premade Pilots, their Mechs and Crawler #430 ‘Tenacity’, as the sheets in your box print them.',
-  starterMakeThemYours: 'Make them yours',
-  starterMakeThemYoursBody:
-    'Copy the whole crew into your Training Bay in one tap, crewed and docked, to play and level up.',
+  starterKitStep: 'Use the Starter Kit',
+  starterKitStepBody:
+    'The builder for the sheets in your box: pick them there and they are yours to play and level up.',
   starterLearnTheFirstRules: 'Learn the first rules',
   starterLearnTheFirstRulesBody:
     'The rules your first session needs, then every chapter of your books mapped to its page here.',
@@ -257,7 +253,7 @@ export const pagesCopy = messages({
     'Its app is the character builder and game manager: build Pilots, Mechs, and crawlers in the',
   thenRunThemAtThe: ', then run them at the table in your',
   withLiveSheetsYouCan:
-    ', with live sheets you can share. Reading needs no account: the Starter Set and any sheet shared by link open signed out. Sign in to build, and everything you make saves to your account.',
+    ', with live sheets you can share. Reading needs no account: any sheet shared by link opens signed out. Sign in to build, and everything you make saves to your account.',
   iAmNotTheOwner:
     'I am not the owner or publisher of this content. Salvage Union and all associated names, marks, characters, and artwork are the property of Leyline Press. Game text and mechanics are used under the',
   artworkIsNotCoveredBy:
@@ -335,7 +331,7 @@ export const pagesCopy = messages({
   pairTheBotWithThe: 'Pair the bot with the app: the',
   theCharacterBuilderAnd: ', the character builder, and',
   theGameTableReadThe:
-    ', the Campaign table: read the Starter Set with no account, and sign in to build. Sheets can be shared into Discord as live public links.',
+    ', the Campaign table: sign in to build. Sheets can be shared into Discord as live public links.',
   rollsBy: 'Rolls by',
   entityMetaWithStats:
     '{itemName} — {schemaName} for the Salvage Union TTRPG. {statLine}.{traitLine}',

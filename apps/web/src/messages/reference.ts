@@ -69,8 +69,7 @@ export const referenceCopy = messages({
   showReferenceBody:
     'Every Chassis, System, Module, Ability and rule in the book, searchable and cited to its page.',
   showBuild: 'Build your crew',
-  showBuildBody:
-    'Make a Pilot, a Mech and a Union Crawler step by step, or start from the Starter Set crew.',
+  showBuildBody: 'Make a Pilot, a Mech and a Union Crawler step by step.',
   showPlay: 'Play at the table',
   showPlayBody:
     'Roll, spend and take damage on live sheets, solo or with your whole crew in one shared Campaign.',
@@ -84,6 +83,5 @@ export const referenceCopy = messages({
   buildWithThis: 'Build With This',
   buildAPilot: 'Build a Pilot',
   buildAMech: 'Build a Mech',
-  buildACrawler: 'Build a crawler',
-  orPlayTheStarterSet: 'Or play the Starter Set'
+  buildACrawler: 'Build a crawler'
 })

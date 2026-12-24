@@ -49,12 +49,6 @@ function wizardHref(path: string, preselect: Record<string, string> = {}): strin
   return `${appPath(path)}?${search}`
 }
 
-/**
- * The app's Starter Set (`/starter`): Leyline Press's pre-generated crew, open
- * signed out — the fastest way to the table.
- */
-export const STARTER_SET_HREF = appPath('/starter')
-
 /** The page's "Build With This" link, or `null` where there is nothing to build from it. */
 export function buildLinkFor(schemaId: string, item: RefEntity): BuildLink | null {
   const slug = getEntitySlug(item)
@@ -178,7 +172,6 @@ export type GuideExits = {
   build: BuildLink
   /** The next creation guide; the last of them has none. */
   next: BuildLink | null
-  starterSet: BuildLink
 }
 
 /** The creation guides, by `guideType`, in the order a new crew walks them. */
@@ -211,7 +204,6 @@ export function guideExitsFor(schemaId: string, item: RefEntity): GuideExits | n
     build: { href: wizardHref(step.build.path), label: step.build.label },
     next: nextGuide
       ? { href: itemHref('guides', getEntitySlug(nextGuide)), label: nextGuide.name }
-      : null,
-    starterSet: { href: STARTER_SET_HREF, label: referenceCopy('orPlayTheStarterSet') }
+      : null
   }
 }

@@ -137,10 +137,10 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
     title: 'The app, signed out',
     tone: 'var(--rust)',
     intro:
-      "The character builder as a visitor sees it: the front door and the Starter Set's ready-made characters, read-only.",
+      'The character builder as a visitor sees it: the front door, the Starter Kit and its ready-made characters, read-only.',
     pages: [
-      app('/', 'Front door', 'Signed out: the Starter Set and sign-in.'),
-      app('/starter', 'Starter Set', 'Six pilots, six mechs and a crawler.'),
+      app('/', 'Front door', 'Signed out: the pitch and sign-in.'),
+      app('/starter', 'Starter Kit', 'The builder that starts from a premade crew.'),
       app('/starter/pilot/starter-pilot-bonesaw', 'Bonesaw', 'A read-only pilot sheet.'),
       app('/starter/mech/starter-mech-mazona', 'Mazona', 'A read-only mech sheet.')
     ]

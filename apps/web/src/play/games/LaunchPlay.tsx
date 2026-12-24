@@ -20,8 +20,7 @@
  * "Modes"), in the roster's own order, the first chosen. Nothing else is
  * asked: the mech and the crawler follow from the pilot's own assignments once
  * Play opens. A viewer with none gets the dialog's empty state saying so, and
- * the ways to have one: a new Pilot, or a copy of a Starter Set one, which
- * takes its seat at once.
+ * a new Pilot's builder.
  *
  * Play opens the pilot from the replica (`PlayGate`), so a pilot it does not
  * hold yet is not offered either.
@@ -32,7 +31,7 @@
 
 import { useRouter } from '@tanstack/react-router'
 import { pilotCallsign } from 'game-domain/pilotLabel'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PickDialog } from '../../components/app'
 import { Button } from '../../components/index'
 import { useHydrateEntities, usePilots } from '../../lib/entities'
@@ -48,9 +47,6 @@ import { useTableRead } from '../../replica/useTable'
 import { sessionDoor, sessionDoorAs } from '../sessionDoor.model'
 import { OwnerSeal } from './OwnerSeal'
 
-// Only a viewer with no Pilot here needs the Starter Set's templates.
-const StarterHere = lazy(() => import('./StarterHere').then(m => ({ default: m.StarterHere })))
-
 /** The pilot a viewer is offered first: their first, in the roster's order. */
 function preselect(pilots: readonly RosterRow[]): string | null {
   return pilots[0]?.serverId ?? null
@@ -58,14 +54,11 @@ function preselect(pilots: readonly RosterRow[]): string | null {
 
 export function LaunchPlay({
   gameId,
-  gameName = null,
   onlyWithPilots = false,
   live = false,
   door: roleDoor = false
 }: {
   gameId: string
-  /** Said when a Starter Set Pilot is copied in. */
-  gameName?: string | null
   /** Show nothing until this browser holds one of the Game's pilots (the Mediator's Play). */
   onlyWithPilots?: boolean
   /** A group session is live: the chip reads Join session. */
@@ -84,8 +77,6 @@ export function LaunchPlay({
   const [picked, setPicked] = useState<string | null>(null)
   // The door was pressed while the pilots were still loading.
   const [waiting, setWaiting] = useState(false)
-  // A Starter Set copy is under way: its Pilot is listed before its Mech is assigned.
-  const [copying, setCopying] = useState(false)
 
   // The same three questions `GameRoster` asks, so the Worker answers both from
   // one subscription each.
@@ -123,23 +114,9 @@ export function LaunchPlay({
     void router?.navigate({ to: '/pilots/$id/play', params: { id } })
   }
 
-  // Closed or left while a copy was on its way: it is made, but takes nobody anywhere.
-  const asking = useRef(false)
-  useEffect(() => {
-    asking.current = open
-    return () => {
-      asking.current = false
-    }
-  }, [open])
-  function enterCopy(id: string): boolean {
-    if (!asking.current) return false
-    enter(id)
-    return true
-  }
-
   // The answer a press was waiting on shows one pilot of yours: in it goes,
   // with no second press on a dialog that has nothing to choose.
-  const goIn = waiting && open && !copying ? (only?.localId ?? null) : null
+  const goIn = waiting && open ? (only?.localId ?? null) : null
   // biome-ignore lint/correctness/useExhaustiveDependencies: fires on the answer, not on `play`'s identity
   useEffect(() => {
     if (goIn !== null) play(only)
@@ -155,7 +132,7 @@ export function LaunchPlay({
   const door = sessionDoor(live)
 
   function openPicker() {
-    if (only !== null && !copying) return play(only)
+    if (only !== null) return play(only)
     setPicked(null)
     setOpen(true)
     // Pressed before the pilots answered: the press still means "take me in".
@@ -208,25 +185,16 @@ export function LaunchPlay({
               ]
         }
         empty={playGamesCopy('noneOfThisGamesPilots')}
-        // No Pilot of yours: the ways to have one, and a copy goes straight in.
+        // No Pilot of yours: the way to have one.
         doors={
           !noPilot || !canWrite ? undefined : (
             <>
               <Button href={newInGameHref('/pilots/new', gameId)} variant="default" size="compact">
                 {playGamesCopy('newPilot')}
               </Button>
-              <Suspense fallback={null}>
-                <StarterHere
-                  gameId={gameId}
-                  gameName={gameName}
-                  onCopying={setCopying}
-                  onCopied={enterCopy}
-                />
-              </Suspense>
             </>
           )
         }
-        pending={copying}
         selected={selected}
         onSelect={setPicked}
         // The pick is a pilot, so its act says the door and who (glossary §9).

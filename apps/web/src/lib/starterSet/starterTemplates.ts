@@ -158,10 +158,10 @@ export function starterPages(): StarterPage[] {
   )
 }
 
-/** The Starter Set roster's own title, and any build's page that names nothing. */
-export const STARTER_SET_TITLE = areaTitle(PRODUCT.build, libStarterSetCopy('starterSet'))
+/** The Starter Kit's own title, and any build's page that names nothing. */
+export const STARTER_KIT_TITLE = areaTitle(PRODUCT.build, libStarterSetCopy('starterKit'))
 
-/** A build's tab title by its route params; the Starter Set's own for one it does not hold. */
+/** A build's tab title by its route params; the Starter Kit's own for one it does not hold. */
 export function starterPageTitle(kind: string, id: string): string {
-  return starterPage(kind, id)?.title ?? STARTER_SET_TITLE
+  return starterPage(kind, id)?.title ?? STARTER_KIT_TITLE
 }

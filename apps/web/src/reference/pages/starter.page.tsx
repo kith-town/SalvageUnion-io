@@ -4,10 +4,8 @@
  *
  * Laid out as the home page is, the manual's Contents page (`su-home__*`): the
  * split view, a side half of steps and an index of chapters. The steps
- * (`StartHere`, with this page's own) open the box's crew in the app, copy the
- * whole crew into the player's Training Bay in one tap (the app's
- * `/starter?copy=crew`, which signs in first), and jump to the first session's
- * rules. On a phone the steps lead.
+ * (`StartHere`, with this page's own) open the app's Starter Kit, the one place
+ * the box's crew is offered, and jump to the first session's rules. On a phone the steps lead.
  *
  * The index maps the box's books to this site. "Your first session" is the
  * rules *Reclamation of the Wastes* asks the Mediator to explain before play
@@ -240,19 +238,13 @@ function guideHref(slug: string): string {
   return findEntityBySlug('guides', slug) ? itemHref('guides', slug) : schemaHref('guides')
 }
 
-/** The box owner's way in: the crew, the crew as their own, the first rules. */
+/** The box owner's way in: the Starter Kit's builder, then the first rules. */
 const STEPS: readonly StartHereStep[] = [
   {
-    key: 'crew',
-    title: pagesCopy('starterMeetTheCrew'),
+    key: 'kit',
+    title: pagesCopy('starterKitStep'),
     tone: 'pilot',
-    body: pagesCopy('starterMeetTheCrewBody')
-  },
-  {
-    key: 'copy',
-    title: pagesCopy('starterMakeThemYours'),
-    tone: 'mech',
-    body: pagesCopy('starterMakeThemYoursBody')
+    body: pagesCopy('starterKitStepBody')
   },
   {
     key: 'rules',
@@ -265,8 +257,7 @@ const STEPS: readonly StartHereStep[] = [
 function page(): PageResult {
   const maps = bookMaps()
   const hrefs = {
-    crew: appPath('/starter'),
-    copy: appPath('/starter?copy=crew'),
+    kit: appPath('/starter'),
     rules: '#first-session'
   }
 
@@ -278,9 +269,9 @@ function page(): PageResult {
         tone="build"
         facts={<p className="su-halves__lede">{pagesCopy('starterLede')}</p>}
         side={
-          <aside className="su-home__aside" aria-label={pagesCopy('starterYourCrew')}>
+          <aside className="su-home__aside" aria-label={pagesCopy('starterOpenTheBox')}>
             <StartHere
-              id="your-crew"
+              id="open-the-box"
               title={pagesCopy('starterOpenTheBox')}
               steps={STEPS}
               hrefs={hrefs}

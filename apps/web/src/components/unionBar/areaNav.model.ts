@@ -37,8 +37,7 @@ export const AREA_NAV = {
       { label: unionBarCopy('navPilots'), href: appPath('/#shelf-pilots') },
       { label: unionBarCopy('navMechs'), href: appPath('/#shelf-mechs') },
       { label: unionBarCopy('navCrawlers'), href: appPath('/#shelf-crawlers') },
-      { label: unionBarCopy('navPatterns'), href: appPath('/patterns') },
-      { label: unionBarCopy('navStarterSet'), href: appPath('/starter') }
+      { label: unionBarCopy('navPatterns'), href: appPath('/patterns') }
     ]
   },
   play: {

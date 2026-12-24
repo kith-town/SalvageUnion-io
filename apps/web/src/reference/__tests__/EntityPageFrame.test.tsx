@@ -9,7 +9,7 @@ import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { must } from '../../components/__tests__/must'
 import { resolveEntityPageMeta } from '../../components/index'
 import { appPath } from '../../lib/appBase'
-import { buildLinkFor, guideExitsFor, STARTER_SET_HREF } from '../../lib/buildLink'
+import { buildLinkFor, guideExitsFor } from '../../lib/buildLink'
 import { EntityPageFrame } from '../EntityPageFrame'
 
 const guide = (name: string) => must(SalvageUnionReference.Guides.getByName(name))
@@ -29,18 +29,16 @@ function renderGuide(name: string) {
 }
 
 describe('EntityPageFrame', () => {
-  test('a creation guide ends on its exits: build, the next guide, and the Starter Set', () => {
+  test('a creation guide ends on its exits: build, and the next guide', () => {
     renderGuide('Create a Pilot')
     const exits = screen.getByRole('navigation', { name: 'Where next' })
     const links = within(exits).getAllByRole('link')
     expect(links.map(a => a.getAttribute('href'))).toEqual([
       `${appPath('/pilots/new?mode=guided')}`,
-      '/guides/create-a-mech/',
-      STARTER_SET_HREF
+      '/guides/create-a-mech/'
     ])
     expect(within(exits).getByRole('link', { name: 'Build a Pilot' })).toBeDefined()
     expect(within(exits).getByRole('link', { name: /Next: Create a Mech/ })).toBeDefined()
-    expect(within(exits).getByRole('link', { name: 'Or play the Starter Set' })).toBeDefined()
     // The exits follow the body.
     const body = screen.getByText('Body of Create a Pilot')
     expect(body.compareDocumentPosition(exits) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -49,7 +47,7 @@ describe('EntityPageFrame', () => {
   test('the last creation guide has no next link', () => {
     renderGuide('Create a Crawler')
     const exits = screen.getByRole('navigation', { name: 'Where next' })
-    expect(within(exits).getAllByRole('link')).toHaveLength(2)
+    expect(within(exits).getAllByRole('link')).toHaveLength(1)
     expect(within(exits).queryByRole('link', { name: /^Next:/ })).toBeNull()
     expect(within(exits).getByRole('link', { name: 'Build a crawler' })).toBeDefined()
   })

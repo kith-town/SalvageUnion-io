@@ -1012,28 +1012,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     expect(within(dialog).getByRole('button', { name: 'Move in' }).hasAttribute('disabled')).toBe(
       true
     )
-    // The Starter Set in place (r5 B18): a Pilot is copied into this Game, their Mech assigned.
-    const bonesaw = await within(dialog).findByRole('button', {
-      name: 'Make a copy of Bonesaw in this Campaign'
-    })
-    // The button says what it does, and "nothing is copied" is not said under it (r6 C10).
-    expect(bonesaw.textContent).toBe('Make a copy of Bonesaw')
-    expect(within(dialog).queryByText(/nothing is copied/)).toBeNull()
-    await act(async () => {
-      fireEvent.click(bonesaw)
-    })
-    const copied = () => useUnits.getState().pilots.find(p => p.name === 'Bonesaw')
-    await settle(() => copied()?.gameId === 'g1')
-    expect(copied()?.seedRef).toBe('starter-pilot-bonesaw')
-    const mech = useUnits.getState().mechs.find(m => m.name === 'Scrapper')
-    expect(mech?.gameId).toBe('g1')
-    expect(
-      useUnits
-        .getState()
-        .softLinks.some(l => l.type === 'mech-to-pilot' && l.to.id === copied()?.id)
-    ).toBe(true)
-    expect(screen.queryByRole('dialog', { name: 'Bring into this Campaign' })).toBeNull()
-    await forgetHeld(['mech', mech?.id ?? ''], ['pilot', copied()?.id ?? ''])
+    expect(within(dialog).queryByText(/Bonesaw/)).toBeNull()
   })
 
   test('with everything in a Campaign already, it says that instead', async () => {
@@ -1044,9 +1023,6 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await renderAs(ME, listing())
     const dialog = await openBring()
     expect(within(dialog).getByText(/is already in a Campaign/)).toBeTruthy()
-    expect(
-      await within(dialog).findByRole('button', { name: 'Make a copy of Bonesaw in this Campaign' })
-    ).toBeTruthy()
     await forgetHeld(['mech', 'm-away'])
   })
 })

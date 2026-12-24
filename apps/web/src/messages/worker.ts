@@ -4,5 +4,5 @@ import { messages } from './define'
 
 export const workerCopy = messages({
   starterSetDescription:
-    'The Salvage Union Starter Set crew from {adventure}, by {publisher}: six Pilots, their Mechs and their Union Crawler. Read every sheet free; copy one to play.'
+    'Start from a premade Salvage Union crew: the Starter Set’s, from {adventure}, or the Quickstart’s, by {publisher}. Read every sheet free, then take one Pilot or the whole crew.'
 })

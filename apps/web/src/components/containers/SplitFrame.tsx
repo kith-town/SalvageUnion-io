@@ -3,7 +3,7 @@
  * for a page that is static HTML and loads no element's script. The chapter's
  * colour runs across the header and down a side half, the name, its trail and
  * its citation on it with no cut-out; the page's acts stand in the header; and
- * the page itself is beside it on white paper.
+ * the page itself is beside it on the cream page ground.
  *
  * One order at every width, the markup's: the name, the acts, the side half,
  * the tabs, the page. A phone reads it as one column, the side half on the colour under

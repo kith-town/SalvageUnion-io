@@ -108,10 +108,7 @@ export function YourPilots({
           ))}
         </ul>
       ) : loaded ? (
-        <p className="su-side-box__line">
-          {playCopy('noPilotsPlayWorksSolo')}{' '}
-          <InlineRef href="/starter">{playCopy('openTheStarterSet')}</InlineRef>
-        </p>
+        <p className="su-side-box__line">{playCopy('noPilotsPlayWorksSolo')}</p>
       ) : (
         <Pending as="span" label={playCopy('yourPilots')} />
       )}

@@ -179,7 +179,7 @@
 
   /* The open step's ground lies under the rows, so no row's focus ring is cut by it. */
   .su-wiz-rail-step[aria-current] {
-    background-color: var(--color-surface);
+    background-color: var(--color-wk-bg);
     position: relative;
     z-index: -1;
   }
@@ -397,7 +397,7 @@
    to the foot of the screen while the step runs past it. On a phone the step's
    budgets take a line over it, and Cancel is the ⋯ menu's row. */
 .su-wiz-footer {
-  background-color: var(--color-surface);
+  background-color: var(--color-wk-bg);
   border-top: var(--bw-chrome) solid var(--tone-band);
   bottom: 0;
   display: flex;

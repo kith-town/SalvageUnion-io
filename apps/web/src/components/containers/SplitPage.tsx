@@ -2,7 +2,7 @@
  * SplitPage — a page in the split view (Jrvs, Dec 23), the shape a unit's sheet
  * wears (`LiveSheet`): the section's colour across the header and down a side
  * half, the name on it; the tabs and the page's acts in the header; and beside
- * the side half the page, on white paper. The side half stays in view and is
+ * the side half the page, on the cream page ground. The side half stays in view and is
  * the same on every tab, so what stands there is not said again on the page.
  *
  * On a phone it is one column: the name and its facts, the acts, the tabs, the
@@ -40,6 +40,8 @@ type SplitPageProps = {
   facts?: ReactNode
   /** The side half's boxes. */
   side?: ReactNode
+  /** The side half's last line, always at its foot (the tagline): beside the page only. */
+  foot?: ReactNode
   /** What a screen reader calls the side half. */
   sideLabel: string
   tabs?: ReactNode
@@ -80,6 +82,7 @@ export function SplitPage({
   as,
   facts,
   side,
+  foot,
   sideLabel,
   tabs,
   acts,
@@ -124,7 +127,15 @@ export function SplitPage({
     ...(userMade ? { '--su-split-hatch': USER_MADE_HATCH } : {})
   } as CSSProperties
   return (
-    <main className={cn('su-split-page', 'su-page-gutters', className)} style={paint}>
+    <main
+      className={cn(
+        'su-split-page',
+        'su-page-gutters',
+        foot !== undefined && 'su-split-page--footed',
+        className
+      )}
+      style={paint}
+    >
       {createElement(
         'st-campaign',
         { class: cn('su-split', 'su-split-page__frame'), halves: true, 'rail-label': sideLabel },
@@ -164,6 +175,7 @@ export function SplitPage({
           {typeof children !== 'function' && under}
         </div>
       )}
+      {foot && <div className="su-split-page__foot">{foot}</div>}
       {boxes && createPortal(side, boxes)}
     </main>
   )
