@@ -30,7 +30,7 @@ export const ABILITY_TREE_SELECTORS: AbilityTreeSelectors = {
   track: '.su-ability-track',
   tier: ':scope > .su-ability-track__tier',
   tree: '.su-ability-tree__group, .su-listing__group',
-  entity: '.su-entity-mini, .su-entity-compact'
+  entity: '.su-entity-mini, .su-entity-compact, .su-unlearned'
 }
 
 /** Never more trees than this side by side. */
@@ -119,15 +119,16 @@ export async function findAbilityTrees(page: Page): Promise<Finding[]> {
  * does (R48): under its Abilities group, each tree is its own track under a
  * stamp naming it (`.su-ability-tree__group` in `.su-pilot-trees`), never more
  * than `MAX_ACROSS` side by side, and lists every ability the dataset puts in
- * that tree as a Mini, and none from another. `findDashTrees` returns one
- * `dash-tree` finding per fault.
+ * that tree, a Mini where it is learned and an `UnlearnedAbility` row where it is
+ * not, and none from another. `findDashTrees` returns one `dash-tree` finding per
+ * fault.
  */
 export const DASH_TREE_SELECTORS = {
   group: 'section',
   heading: 'h2',
   tree: '.su-pilot-trees > .su-ability-tree__group',
   title: ':scope > .su-slab-section__head > :first-child',
-  name: '.su-entity-mini__name'
+  name: '.su-entity-mini__name, .su-unlearned__name'
 }
 
 /** Runs in the page: each tree's name, its abilities and where it starts. */
