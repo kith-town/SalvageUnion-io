@@ -315,6 +315,17 @@
   min-width: 0;
 }
 
+/* Above the page on a phone, the side's ghosts take the height its own parts
+   have there, no more, so the page under them stays where it is. */
+@media (width < 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): where the kit's st-campaign stacks its halves */
+  .su-split-page__facts .su-together[data-held] > .su-side-ghosts {
+    align-self: stretch;
+    contain: size;
+    overflow: clip;
+  }
+}
+
 /* On a phone a page's side boxes end the page, under rows that are ghosts already. */
 .su-split-page__page .su-side-ghosts {
   display: none;
