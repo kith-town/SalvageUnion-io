@@ -36,8 +36,8 @@ import {
   Field,
   Input,
   ModalShell,
-  Pending,
   Select,
+  Skeleton,
   Slab,
   SlabSection,
   Textarea,
@@ -131,7 +131,7 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect, tabs }: 
         sideLabel={npcCopy('crawlerCrew')}
         tabs={tabs}
       >
-        <Pending label={npcCopy('crawlerCrew')} />
+        <Skeleton shape="rows" label={npcCopy('crawlerCrew')} />
       </SplitPage>
     )
   }

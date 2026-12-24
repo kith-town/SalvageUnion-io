@@ -6,7 +6,7 @@ import {
   Button,
   EmptyState,
   Input,
-  Pending,
+  Skeleton,
   SlabSection,
   Stack,
   Text,
@@ -106,7 +106,7 @@ function SignedInAccount() {
   const eraseFailure = useRef('')
   const leave = useSignOut({ accountGone: true })
 
-  if (me === undefined) return <Pending label={buildAccountCopy('yourAccount')} />
+  if (me === undefined) return <Skeleton shape="rows" label={buildAccountCopy('yourAccount')} />
   if (me === null)
     return <EmptyState variant="quiet" body={buildAccountCopy('noAccountIsHeldFor')} />
 
@@ -235,7 +235,7 @@ function SignedInAccount() {
 /** Nobody is known to be here yet: neither the account nor the way in is drawn. */
 function AccountUnread() {
   useAwaited(true)
-  return <Pending label={buildAccountCopy('yourAccount')} />
+  return <Skeleton shape="rows" label={buildAccountCopy('yourAccount')} />
 }
 
 function AccountBody() {

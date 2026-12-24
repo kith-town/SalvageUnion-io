@@ -501,7 +501,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
       foot={<Tagline />}
       sideLabel={buildShelvesCopy('yourTrainingBay')}
       facts={
-        <ShelvesTogether ready games={games} sharing={sharing}>
+        <ShelvesTogether ready games={games} sharing={sharing} ghosts="side">
           <BaySide
             pilot={last}
             game={last && gameRelation(last, games)[0]?.value}
@@ -514,7 +514,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
       }
       tabs={
         // With the side's boxes: a Campaign's name in them would push the tabs down on a phone.
-        <ShelvesTogether ready games={games} sharing={sharing}>
+        <ShelvesTogether ready games={games} sharing={sharing} ghosts="none">
           <PartTabs
             label={buildShelvesCopy('yourTrainingBay')}
             page="/"

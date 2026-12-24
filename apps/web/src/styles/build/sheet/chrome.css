@@ -53,25 +53,9 @@
   padding: var(--space-24) var(--su-page-gutter-inline) var(--su-page-foot);
 }
 
-/* SheetSkeleton: under the band, the paper strip at the height a pilot's
-   vitals take, on its rule, then the panels in the page's column. */
+/* SheetSkeleton: under the band, the panels in the page's column. */
 .su-sheet-skeleton__band {
   background-color: var(--color-surface);
-}
-
-.su-sheet-skeleton__strip {
-  background-color: var(--color-surface);
-  border-block-end: var(--bw-pill) solid var(--color-ink-20);
-  display: flex;
-  gap: var(--space-16);
-  min-height: 20rem;
-  padding: var(--space-20) var(--su-page-gutter-inline);
-}
-
-.su-sheet-skeleton__label {
-  flex: 1 1 0;
-  height: var(--space-16);
-  max-width: 12rem;
 }
 
 .su-sheet-skeleton__body {
@@ -98,10 +82,8 @@
   height: var(--space-40);
 }
 
-@media (width >= 40rem) {
-  .su-sheet-skeleton__strip {
-    min-height: 16rem;
-  }
+.su-sheet-skeleton__panel > st-ghost {
+  margin: var(--space-16);
 }
 
 /* A sheet band's stamps share one height (ruleset §4.7): the HOMEBREW stamp,

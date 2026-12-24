@@ -68,6 +68,7 @@ const ROSTER = {
     'Skeleton',
     'SkeletonFrame',
     'RosterSkeleton',
+    'SideGhosts',
     'Ghost',
     'loadingCopy',
     // K7 dialogs

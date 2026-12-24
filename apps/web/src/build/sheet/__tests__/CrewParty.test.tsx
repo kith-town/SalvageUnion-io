@@ -66,7 +66,7 @@ describe('CrewParty', () => {
   test('says it is loading before the Campaign’s listing comes', () => {
     setQueryAnswers({ 'games.listing': undefined })
     render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
-    expect(screen.getByRole('status').textContent).toContain('the Party')
+    expect(screen.getByRole('status', { name: /the Party/ })).toBeTruthy()
   })
 
   test('says so where nobody else has a pilot', () => {

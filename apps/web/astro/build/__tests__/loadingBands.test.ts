@@ -57,9 +57,9 @@ const PAGES = [
   ['/build/encounters/a1', 'denizen-true-split'],
   ['/build/encounters/add', 'adversary-false-split'],
   ['/campaigns/', 'play-false-split'],
-  ['/campaigns/a1', 'play-false-split'],
-  ['/campaigns/invite/t0', 'play-false-split'],
-  ['/campaigns/a1/mediate', 'play-false-split'],
+  ['/campaigns/a1', 'play-false-split-under'],
+  ['/campaigns/invite/t0', 'play-false-split-under'],
+  ['/campaigns/a1/mediate', 'play-false-split-under'],
   ['/campaigns-elsewhere', null],
   ['/build/settings', null],
   ['/account/', null]
@@ -69,7 +69,10 @@ describe('the band a loading page wears', () => {
   for (const [path, name] of PAGES) {
     test(`${path} wears ${name ?? 'none'}, in the shell and in the app`, () => {
       const band = loadingBandAt(path)
-      expect(band && `${band.tone}-${band.acts}${band.split ? '-split' : ''}`).toBe(name)
+      expect(
+        band &&
+          `${band.tone}-${band.acts}${band.split ? '-split' : ''}${band.under ? '-under' : ''}`
+      ).toBe(name)
       expect(scriptDraws(path)).toBe(name)
     })
   }

@@ -55,7 +55,7 @@ describe('GamePage', () => {
   test('connecting, it waits for the session', () => {
     setQueryAnswers({ 'games.get': undefined })
     renderAs('syncing')
-    expect(screen.getByText(/your session/)).toBeTruthy()
+    expect(screen.getByRole('status', { name: /your session/ })).toBeTruthy()
   })
 
   test('offline, it says so and points at the Builder', () => {

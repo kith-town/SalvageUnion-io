@@ -1022,7 +1022,7 @@ describe('a game the viewer is not in', () => {
   test('still loading is not the same as not a member', async () => {
     await renderHub({ 'games.get': undefined })
 
-    expect(screen.getByText(/Loading this Campaign/i)).toBeTruthy()
+    expect(screen.getByRole('status', { name: /Loading this Campaign/i })).toBeTruthy()
     expect(screen.queryByText(/not in this Campaign/i)).toBeNull()
   })
 })

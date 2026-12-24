@@ -28,6 +28,7 @@
 @import './theme.css';
 @import 'kithtown/ui/page.css' layer(su-kit);
 @import 'kithtown/ui/prose.css' layer(su-kit);
+@import 'kithtown/ui/ghost.css' layer(su-kit);
 @import './reset.css' layer(su-reset);
 @import './index.css' layer(su-base);
 @import './fonts.css' layer(su-base);

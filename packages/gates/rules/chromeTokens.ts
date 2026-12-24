@@ -249,10 +249,10 @@ const motionLoopScript = (text: string) =>
   matchesIn(text, /\banimation(?:IterationCount)?\s*:[^\n]*\binfinite\b/g)
 
 /**
- * The loading atoms (chrome K6): the one pulse, `@keyframes su-pulse` and
- * `.su-pulse`, is defined in the stylesheet and worn by `SkeletonFrame`, which
- * every skeleton (`Skeleton`, `RosterSkeleton`, `SheetSkeleton`, a QR tile's)
- * is drawn in.
+ * The loading atoms (chrome K6): the wait (`@keyframes su-comes`) is defined in
+ * the stylesheet and worn by `SkeletonFrame`, which every skeleton (`Skeleton`,
+ * `RosterSkeleton`, `SheetSkeleton`, a QR tile's) is drawn in. The pulse is the
+ * kit's (`kithtown/ui/ghost.css`): a `su-pulse` of our own never comes back.
  */
 export const LOADING_ATOMS: readonly string[] = [
   'apps/web/src/styles/partials/containers.css',

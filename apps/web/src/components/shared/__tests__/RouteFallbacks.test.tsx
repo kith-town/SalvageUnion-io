@@ -77,7 +77,7 @@ describe('RoutePending', () => {
     render(<RoutePending />)
     const main = screen.getByRole('main')
     expect(main.getAttribute('aria-busy')).toBe('true')
-    expect(within(main).getByText('Loading the page…')).toBeTruthy()
+    expect(within(main).getByRole('status', { name: 'Loading the page…' })).toBeTruthy()
   })
 
   test("wears its page's band, without a heading, where the address tells it", () => {
@@ -88,7 +88,7 @@ describe('RoutePending', () => {
       const main = screen.getByRole('main')
       expect(main.querySelector('.su-chapter-band')).not.toBeNull()
       expect(screen.queryByRole('heading')).toBeNull()
-      expect(within(main).getByText('Loading the page…')).toBeTruthy()
+      expect(within(main).getByRole('status', { name: 'Loading the page…' })).toBeTruthy()
     } finally {
       window.history.replaceState(null, '', pathname)
     }

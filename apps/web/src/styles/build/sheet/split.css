@@ -534,15 +534,16 @@
   padding: var(--space-8) var(--su-page-gutter-inline) var(--space-20);
 }
 
-.su-sheet-skeleton__box {
-  background-color: var(--color-wk-bg);
-  border-radius: var(--space-8);
-  height: 7.5rem;
-}
-
 .su-sheet-skeleton__split .su-sheet-skeleton__body {
   align-content: flex-start;
   background-color: var(--color-wk-bg);
+}
+
+@media (width < 60rem) {
+  /* design-tokens-ignore(raw-breakpoint): as below, where the halves stack */
+  .su-sheet-skeleton__side[data-under] > .su-side-ghosts {
+    display: none;
+  }
 }
 
 /* The kit's st-sheet sets its halves side by side here. */

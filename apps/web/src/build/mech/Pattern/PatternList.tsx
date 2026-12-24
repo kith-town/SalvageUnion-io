@@ -16,8 +16,8 @@ import type { CSSProperties } from 'react'
 import {
   EmptyState,
   Entity,
-  Pending,
   quotePatternName,
+  Skeleton,
   Text,
   tokens
 } from '../../../components/index'
@@ -72,7 +72,7 @@ export function PatternList({ onInstantiated, gameId }: PatternListProps) {
   }
 
   if (isLoading) {
-    return <Pending label="patterns" />
+    return <Skeleton shape="rows" label="patterns" />
   }
 
   if (patterns.length === 0) {
