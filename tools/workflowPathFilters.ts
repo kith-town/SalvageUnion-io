@@ -3,9 +3,8 @@
  * `workflows` gate (gates.config.ts): every `workspace:*` dependency of an app
  * is covered by the ci.yml filter group gating that app's build job. `CI
  * Success` treats a skipped job as a pass, so an uncovered dependency merges
- * with its build never having run. The root `package.json` reaches every
- * `*shared` group through the `manifest` step's output, and a `file:`
- * override's directory is in the `shared` group.
+ * with its build never having run. The root `package.json` and every `file:`
+ * override's directory are in the `shared` group.
  */
 
 import type { WorkflowVerdict as CheckResult, WorkflowContext, Yaml } from 'kithtown/gates'
@@ -25,32 +24,6 @@ const APP_TO_FILTER: Record<string, string> = Object.fromEntries(
 
 /** Apps with no filter group, each with a reason and an exit condition. Empty. */
 const NO_FILTER_GROUP: Record<string, string> = {}
-
-/**
- * The `changes` job step that reads the root manifest beyond its `version`
- * (a release bump moves nothing). With it, `package.json` may stay out of
- * `shared`, provided every output whose group carries `*shared` also reads it.
- */
-const MANIFEST_STEP = 'manifest'
-
-/** Problems with the `manifest` step's wiring, or null when ci.yml has no such step. */
-function manifestStepProblems(ci: Yaml, groups: Map<string, string[]>): string[] | null {
-  const changes = isObject(ci.jobs) && isObject(ci.jobs.changes) ? ci.jobs.changes : {}
-  const steps = Array.isArray(changes.steps) ? changes.steps : []
-  if (!steps.some(step => isObject(step) && step.id === MANIFEST_STEP)) return null
-  const shared = groups.get('shared') ?? []
-  const outputs = isObject(changes.outputs) ? changes.outputs : {}
-  const read = `steps.${MANIFEST_STEP}.outputs.changed`
-  return [...groups]
-    .filter(([group, patterns]) => group !== 'shared' && shared.every(p => patterns.includes(p)))
-    .filter(([group]) => !String(outputs[group] ?? '').includes(read))
-    .map(
-      ([group]) =>
-        `${CI}'s \`changes\` output \`${group}\` carries \`*shared\` but not \`${read}\`, so a ` +
-        'root package.json change would skip its jobs. Add `|| ' +
-        `${read} == 'true'\` to it.`
-    )
-}
 
 /** The repo-relative directories the root manifest's `file:` overrides point at. */
 function fileOverrideDirs(manifests: WorkflowContext['manifests']): string[] {
@@ -153,8 +126,11 @@ export function checkPathFilters(ctx: WorkflowContext): CheckResult {
 
   const shared = groups.get('shared') ?? []
   if (shared.length === 0) failures.push(`${CI} has no \`shared\` filter group.`)
-  const manifestStep = manifestStepProblems(ci, groups)
-  if (manifestStep) failures.push(...manifestStep)
+  if (!shared.includes('package.json')) {
+    failures.push(
+      `${CI}'s \`shared\` group does not list 'package.json': a change to it would skip every build.`
+    )
+  }
   const overrides = fileOverrideDirs(ctx.manifests)
   for (const dir of overrides) {
     if (!covers(shared, dir)) {

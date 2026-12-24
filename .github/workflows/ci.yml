@@ -7,13 +7,12 @@ name: CI
 on:
   # No `branches:` filter: it matches the PR's BASE, so it would give stacked
   # PRs no checks at all — and `CI Success` is required.
-  # The ruleset requires `CI Success` on a branch that is up to date with
-  # `main`, so a merged tree has already passed once.
+  # The ruleset requires `CI Success` but not a branch that is up to date with
+  # `main`, so one merge never makes the other open PRs run again.
   pull_request:
-  # It runs again on main because production deploys only after a green CI
-  # run on main's head (deploy.yml, the shared Deploy). `version-bump` skips
-  # there (no base ref), and the path filters compare against the previous
-  # commit on main.
+  # It runs again on main: that is the first run of the merged tree, and staging
+  # deploys only after it is green on main's head (deploy.yml, the shared
+  # Deploy). The path filters compare against the previous commit on main.
   push:
     branches: [main]
 
@@ -37,13 +36,10 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # The root package.json moves `shared` only beyond its `version`: every PR
-    # into main bumps that (version-bump below), and a bump alone builds and
-    # ships nothing.
     outputs:
-      web: ${{ steps.filter.outputs.web == 'true' || steps.manifest.outputs.changed == 'true' }}
-      workers: ${{ steps.filter.outputs.workers == 'true' || steps.manifest.outputs.changed == 'true' }}
-      code: ${{ steps.filter.outputs.code == 'true' || steps.manifest.outputs.changed == 'true' }}
+      web: ${{ steps.filter.outputs.web }}
+      workers: ${{ steps.filter.outputs.workers }}
+      code: ${{ steps.filter.outputs.code }}
       docs: ${{ steps.filter.outputs.docs }}
       deps: ${{ steps.filter.outputs.deps }}
     steps:
@@ -54,17 +50,6 @@ jobs:
           persist-credentials: false
           fetch-depth: 2
 
-      # Fails safe: an unreadable base manifest reads as changed.
-      - name: Root manifest changed beyond its version
-        id: manifest
-        run: |
-          strip() { jq -S 'del(.version)'; }
-          if cmp -s <(git show HEAD^1:package.json | strip) <(strip <package.json); then
-            echo "changed=false" >>"$GITHUB_OUTPUT"
-          else
-            echo "changed=true" >>"$GITHUB_OUTPUT"
-          fi
-
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
@@ -73,6 +58,7 @@ jobs:
             # every app's workspace dependencies and `file:` overrides.
             shared: &shared
               - 'packages/salvageunion-reference/**'
+              - 'package.json'
               - 'bun.lock'
               - 'knip.json'
               - 'tsconfig*.json'
@@ -212,11 +198,19 @@ jobs:
   # runner's `.dev.vars`. The seam renders nothing, so the
   # signed-out scans see the UI players get; the bundle budgets carry its few
   # hundred bytes inside their ~20% headroom.
+  #
+  # The specs are most of CI's time, so four runners share them, each with a
+  # build of its own (about as quick as handing one build round).
   build-web:
     needs: [changes]
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      # Every shard reports, so one push shows every failing spec.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -235,10 +229,12 @@ jobs:
           test-auth: 'true'
 
       - name: Check printed examples against the built site
+        if: matrix.shard == 1
         run: bun --filter web check:examples
 
       # What a deploy would send, checked without sending it.
       - name: Check the Worker that the build made
+        if: matrix.shard == 1
         run: bun --filter web worker:bundle
 
       - name: Set up Playwright
@@ -266,14 +262,15 @@ jobs:
         working-directory: apps/web
         env:
           E2E_EXPECT_AUTH_SEAM: '1'
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
           E2E_DESIGN_GATES: chip-strips,nesting-depth,sibling-heights,ledger,fill-grid,act-twin,needless-scroll
-        run: bunx playwright test --grep @pr
+        run: bunx playwright test --grep @pr --shard="$SHARD"
 
       - name: Upload Playwright reports on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-e2e-web
+          name: playwright-report-e2e-web-${{ matrix.shard }}
           path: apps/web/playwright-report/
           retention-days: 7
 
@@ -307,37 +304,6 @@ jobs:
           bun --filter "$APP" worker:bundle
 
   # ---------------------------------------------------------------------------
-  # Every PR into `main` releases (release.yml), so it must bump the root
-  # package.json version over main's: major, minor or patch. Skipped (a pass)
-  # on PRs into any other branch and on Dependabot's.
-  # ---------------------------------------------------------------------------
-  version-bump:
-    # Dependabot's own-library bumps carry no version: merging one releases
-    # nothing (tools/release.ts finds the tag already there).
-    if: github.base_ref == 'main' && github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      # The PR's merge commit and its first parent, main's tip.
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 2
-
-      # tools/release.ts imports nothing installed, so no `bun install`.
-      - name: Set up Bun
-        uses: alxjrvs/ci/setup-bun@v1
-        with:
-          cache: 'false'
-          install: 'false'
-
-      - name: Require a version bump over main
-        run: |
-          base=$(git show HEAD^1:package.json | bun -e 'console.log(JSON.parse(await Bun.stdin.text()).version)')
-          bun tools/release.ts --check-bump --base "$base"
-
-  # ---------------------------------------------------------------------------
   # The single required check. Fails if any job failed or was cancelled; a
   # path-filtered skip passes. EVERY job above must be in `needs:` —
   # The `workflows` gate (aggregator, gates.config.ts) enforces it. CodeQL and the PR title
@@ -352,7 +318,6 @@ jobs:
       - coverage
       - build-web
       - bundle-workers
-      - version-bump
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

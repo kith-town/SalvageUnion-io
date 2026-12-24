@@ -53,7 +53,7 @@ bun run build                      # reference generation, the app
 
 ## Merging
 
-`main` requires status checks. Squash-merge only (`gh pr merge <pr> --squash`; cloud: [cloud sessions](docs/ARCHITECTURE.md#cloud)); the squash body is the PR body. Each PR into `main` bumps the root `package.json` version (CI-enforced); merging releases it to staging, and production ships by hand ([deploy](docs/ARCHITECTURE.md#deploy)). Feature-branch PRs do not.
+`main` requires status checks. Squash-merge only (`gh pr merge <pr> --squash`; cloud: [cloud sessions](docs/ARCHITECTURE.md#cloud)); the squash body is the PR body. Merging into `main` releases it (`tools/release.ts` numbers it from the PR's title: never bump a version by hand) and ships it to staging; production ships by hand ([deploy](docs/ARCHITECTURE.md#deploy)).
 
 Pre-push: `/code-review`, then `bun review-stamp stamp pass`. Merge your own PR when all checks are green, unless the owner will review it or you left a finding unfixed.
 

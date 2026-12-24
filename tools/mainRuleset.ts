@@ -25,7 +25,10 @@ export type RulesetSpec = {
   bypassActors: readonly BypassActorSpec[]
   /** Every rule type the ruleset carries. */
   rules: readonly string[]
-  /** `required_status_checks` contexts, each from GitHub Actions, strict (up to date with the base). */
+  /**
+   * `required_status_checks` contexts, each from GitHub Actions. Never strict (up to date with
+   * the base): that made every merge rerun CI on every other open PR.
+   */
   requiredChecks: readonly string[]
   /** `code_scanning` tools: blocking a merge on a finding is this rule's job, not a status. */
   codeScanning: readonly CodeScanningSpec[]

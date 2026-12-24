@@ -184,25 +184,10 @@ describe('path-filters', () => {
     )
   })
 
-  /** CI_TEXT with the root manifest read by a `manifest` step instead of `shared`. */
-  const withManifestStep = (outputs: string) =>
-    CI_TEXT.replace("              - 'package.json'\n", '').replace(
-      '    steps:\n      - uses: dorny/paths-filter@',
-      `    outputs:\n${outputs}    steps:\n      - id: manifest\n        run: echo changed=true\n      - uses: dorny/paths-filter@`
-    )
-  const read = `\${{ steps.filter.outputs.X == 'true' || steps.manifest.outputs.changed == 'true' }}`
-
-  test('a manifest step that reaches every *shared output stands in for package.json in shared', () => {
-    const ci = withManifestStep(
-      `      web: ${read.replace('X', 'web')}\n      workers: ${read.replace('X', 'workers')}\n`
-    )
-    expect(checkPathFilters(ctx({ ci })).failures.join('\n')).not.toContain('package.json')
-  })
-
-  test('a *shared output that does not read the manifest step fails', () => {
-    const ci = withManifestStep(`      web: ${read.replace('X', 'web')}\n`)
+  test('package.json outside the shared group fails', () => {
+    const ci = CI_TEXT.replace("              - 'package.json'\n", '')
     expect(checkPathFilters(ctx({ ci })).failures).toContainEqual(
-      expect.stringContaining('output `workers` carries `*shared` but not')
+      expect.stringContaining("does not list 'package.json'")
     )
   })
 

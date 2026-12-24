@@ -35,8 +35,8 @@
  *     `RETIRED_SECRETS` deploy credential, is readable in this process (CI maps them into a job that has NO environment, so a
  *     non-empty value can only be a repository- or organisation-level copy);
  *   - the `main` branch ruleset carries exactly `MAIN_RULESET` (tools/mainRuleset.ts): its target,
- *     its bypass actors, its rule types, its required status contexts (strict,
- *     each from GitHub Actions) and its code-scanning gate. the `workflows` gate (gates.config.ts)
+ *     its bypass actors, its rule types, its required status contexts (not
+ *     strict, each from GitHub Actions) and its code-scanning gate. the `workflows` gate (gates.config.ts)
  *     (`aggregator`) reads the same declaration to know which workflows the
  *     ruleset waits on. The ruleset is owner-applied; `--apply` never edits it.
  *
@@ -345,8 +345,8 @@ export function compareRuleset(spec: RulesetSpec, have: LiveRuleset | null | und
         `(${ACTIONS_APP_ID}) — any app could post it`
     )
   }
-  if (spec.requiredChecks.length > 0 && !have.strict)
-    failures.push(`${what} does not require branches to be up to date before merging`)
+  if (have.strict)
+    failures.push(`${what} requires branches to be up to date before merging, declared not to`)
   const key = (t: CodeScanningSpec) =>
     `${t.tool}:${t.security_alerts_threshold}:${t.alerts_threshold}`
   if (!same(have.codeScanning.map(key), spec.codeScanning.map(key))) {
