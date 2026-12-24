@@ -1,11 +1,12 @@
 import type { ComponentProps } from 'react'
+import { useEffect, useRef } from 'react'
 import { Button, cn } from '../../components/index'
 import { AppLink } from '../../components/shared/AppLink'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import type { SheetTab } from './sheetTab.model'
+import type { OwnSheetTab, SheetTab } from './sheetTab.model'
 import { sheetTabHref } from './sheetTab.model'
 
-const TAB_LABEL: Record<SheetTab, string> = {
+const TAB_LABEL: Record<OwnSheetTab, string> = {
   sheet: buildSheetCopy('sheetTab'),
   cargo: buildSheetCopy('cargo'),
   related: buildSheetCopy('relatedUnits'),
@@ -29,6 +30,7 @@ function TabLink(props: ComponentProps<typeof AppLink>) {
  */
 export function SheetPages({
   tabs,
+  linked,
   here,
   path,
   pick,
@@ -36,14 +38,28 @@ export function SheetPages({
   onPick
 }: {
   tabs: readonly SheetTab[]
+  /** What each linked unit's tab is called. */
+  linked: ReadonlyMap<SheetTab, string>
   here: SheetTab
   path: string
   pick?: ((tab: SheetTab) => void) | undefined
   inBar?: boolean
   onPick?: () => void
 }) {
+  const row = useRef<HTMLElement>(null)
+  // More tabs than the row holds scroll in it: the open one is brought into view, the page left be.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: again as another tab opens
+  useEffect(() => {
+    const nav = row.current
+    const open = nav?.querySelector<HTMLElement>('[aria-current]')
+    if (!nav || !open) return
+    const [box, tab] = [nav.getBoundingClientRect(), open.getBoundingClientRect()]
+    if (tab.left < box.left) nav.scrollLeft -= box.left - tab.left
+    else if (tab.right > box.right) nav.scrollLeft += tab.right - box.right
+  }, [here])
   return (
     <nav
+      ref={row}
       aria-label={buildSheetCopy(inBar ? 'sheetPagesInBar' : 'sheetPages')}
       className={cn(inBar ? 'su-sheet-bar__tabs' : 'su-sheet-tabs')}
       data-print="hide"
@@ -66,7 +82,7 @@ export function SheetPages({
           size="compact"
           className={inBar ? 'su-page-action' : 'su-sheet-tab'}
         >
-          {TAB_LABEL[tab]}
+          {linked.get(tab) ?? TAB_LABEL[tab as OwnSheetTab]}
         </Button>
       ))}
     </nav>

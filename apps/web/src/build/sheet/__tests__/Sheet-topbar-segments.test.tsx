@@ -14,7 +14,7 @@
  */
 
 import { beforeAll, describe, expect, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import {
   makeEntityLookupMock,
@@ -125,7 +125,7 @@ describe('Sheet — mobile segment switch', () => {
     expect(screen.queryByRole('navigation', { name: /assigned sheets/i })).toBeNull()
   })
 
-  test('fully wired pilot sheet: active Pilot segment + Mech/Crawler links', () => {
+  test('fully wired pilot sheet: its tabs show the Mech and the Crawler, so it has no switch', () => {
     render(
       <Sheet
         kind="pilot"
@@ -134,30 +134,10 @@ describe('Sheet — mobile segment switch', () => {
         softLinkStore={makeSoftLinkStoreMock([mechToPilot, pilotToCrawler])}
       />
     )
-    const nav = screen.getByRole('navigation', { name: /assigned sheets/i })
-    expect(nav).toBeTruthy()
-    // On the band at every width.
-    expect(nav.className).toContain('su-sheet-live-segments')
-
-    // Active segment = the viewed kind: an INK plate, never the rust primary
-    // (a here-state is ink), with aria-current, and not a link.
-    const variantClass = (variant: 'primary' | 'ink') =>
-      buttonVariants({ variant })
-        .split(' ')
-        .find(c => c.startsWith('su-btn--')) as string
-    const active = nav.querySelector('[aria-current="page"]')
-    expect(active?.textContent).toBe('Pilot')
-    expect(active?.className).not.toContain(variantClass('primary'))
-    expect(active?.className).toContain(variantClass('ink'))
-    expect(active?.tagName).not.toBe('A')
-
-    // The other segments navigate to the wired counterparts' sheets.
-    const links = Array.from(nav.querySelectorAll('a')).map(a => [
-      a.textContent,
-      a.getAttribute('href')
-    ])
-    // The crawler homes a whole crew: it is in Related units, not the switch.
-    expect(links).toEqual([['Mech', '/mechs/mech-1']])
+    expect(screen.queryByRole('navigation', { name: /assigned sheets/i })).toBeNull()
+    const tabs = within(screen.getByRole('navigation', { name: 'Sheet pages' }))
+    expect(tabs.getByRole('link', { name: 'Mech' })).toBeTruthy()
+    expect(tabs.getByRole('link', { name: 'Crawler' })).toBeTruthy()
   })
 
   test('wired mech sheet marks Mech active', () => {
@@ -172,6 +152,14 @@ describe('Sheet — mobile segment switch', () => {
     const nav = screen.getByRole('navigation', { name: /assigned sheets/i })
     const active = nav.querySelector('[aria-current="page"]')
     expect(active?.textContent).toBe('Mech')
+    // An ink plate, never the rust primary (a here-state is ink), and not a link.
+    const variantClass = (variant: 'primary' | 'ink') =>
+      buttonVariants({ variant })
+        .split(' ')
+        .find(c => c.startsWith('su-btn--')) as string
+    expect(active?.className).not.toContain(variantClass('primary'))
+    expect(active?.className).toContain(variantClass('ink'))
+    expect(active?.tagName).not.toBe('A')
     const links = Array.from(nav.querySelectorAll('a')).map(a => a.getAttribute('href'))
     expect(links).toEqual(['/pilots/pilot-1'])
   })

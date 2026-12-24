@@ -374,6 +374,38 @@ export function CrawlerDash({
       })}
     </>
   )
+  // On its pilot's sheet, only where there are words to read or write.
+  const story = (
+    <DashStory
+      picture={
+        edit ? (
+          <EntityPhoto
+            photo={crawler.photo}
+            fallback={crawlerTypeArt(crawler.type)}
+            name={crawler.name}
+            frame={STRIP_ART}
+            onChange={photo =>
+              store.getState().update('crawler', crawler.id, { photo }, LIVE_SHEET_MANUAL)
+            }
+          />
+        ) : (
+          art
+        )
+      }
+      lines={[
+        {
+          key: 'about',
+          label: buildSheetCopy('about'),
+          value: crawler.description,
+          onSave: edit
+            ? next => edit.patch({ description: next === '' ? undefined : next })
+            : undefined,
+          placeholder: buildSheetCopy('describeYourCrawler')
+        }
+      ]}
+    />
+  )
+  const whole = tab === 'whole'
   return (
     <>
       <Strip
@@ -397,40 +429,7 @@ export function CrawlerDash({
         aside={abilities.length > 0 ? aside : undefined}
       />
       <CrawlerAtZero crawler={crawler} />
-      {tab === 'log' ? null : tab === 'cargo' ? (
-        stored
-      ) : tab === 'related' ? (
-        linkedUnits
-      ) : tab === 'story' ? (
-        <DashStory
-          picture={
-            edit ? (
-              <EntityPhoto
-                photo={crawler.photo}
-                fallback={crawlerTypeArt(crawler.type)}
-                name={crawler.name}
-                frame={STRIP_ART}
-                onChange={photo =>
-                  store.getState().update('crawler', crawler.id, { photo }, LIVE_SHEET_MANUAL)
-                }
-              />
-            ) : (
-              art
-            )
-          }
-          lines={[
-            {
-              key: 'about',
-              label: buildSheetCopy('about'),
-              value: crawler.description,
-              onSave: edit
-                ? next => edit.patch({ description: next === '' ? undefined : next })
-                : undefined,
-              placeholder: buildSheetCopy('describeYourCrawler')
-            }
-          ]}
-        />
-      ) : (
+      {(tab === 'sheet' || whole) && (
         <Dash side={printing}>
           <DashColumn label={buildSheetCopy('bays')}>
             <RuleCards
@@ -539,6 +538,10 @@ export function CrawlerDash({
           </DashColumn>
         </Dash>
       )}
+      {(tab === 'cargo' || whole) && stored}
+      {(tab === 'related' || whole) && linkedUnits}
+      {(tab === 'story' || (whole && (editing || (crawler.description ?? '').trim() !== ''))) &&
+        story}
     </>
   )
 }

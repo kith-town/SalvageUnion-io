@@ -34,6 +34,7 @@ export function PilotLiveSheet({
   composition,
   actions,
   segments,
+  linkedSheets,
   band,
   editable,
   readOnly,
@@ -110,6 +111,7 @@ export function PilotLiveSheet({
       nameAside={realName}
       strip={strip}
       segments={segments}
+      linkedSheets={linkedSheets}
       band={band}
       source={pilot.seedRef ? 'starter' : undefined}
       kindDetail={pilotStamp(pilot.classRef)}

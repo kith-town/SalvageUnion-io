@@ -46,6 +46,7 @@ import { useUnits } from '../../replica/units'
 import { useTableRead } from '../../replica/useTable'
 import type { GameListing } from './readOnlySheetStore.model'
 import { rowAppId } from './readOnlySheetStore.model'
+import { useSheetInset } from './sheetInset.model'
 import { useSheetModeStore } from './sheetMode.model'
 
 type LocatedStatus = 'yours' | 'listed' | 'missing' | 'offline' | 'loading'
@@ -67,6 +68,8 @@ function rowsOf<K extends EntityKind>(listing: GameListing, kind: K): readonly L
 export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
   const { status: sync } = useSync()
   const router = useRouter({ warn: false })
+  // On a tab of its pilot's sheet the page is the pilot's: its name, its area, its address.
+  const inset = useSheetInset() !== null
   // Read | Edit, held for the visit as on every sheet (`sheetMode.model.ts`).
   const editing = useSheetModeStore(s => s.editing)
   const setEditing = useSheetModeStore(s => s.setEditing)
@@ -96,16 +99,17 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
     : kind === 'npc'
       ? routesCopy('mediatorsKit')
       : PRODUCT.build
-  useBarMode(inGame ? 'play' : null)
+  useBarMode(inGame && !inset ? 'play' : null)
   useEffect(() => {
+    if (inset) return
     document.title = areaTitle(area, name || (kind === 'npc' ? 'NPC' : 'Sheet'))
-  }, [area, name, kind])
+  }, [area, name, kind, inset])
 
   const canonical = held === null && located ? located.id : id
   useEffect(() => {
-    if (canonical === id) return
+    if (canonical === id || inset) return
     void router?.navigate({ to: sheetPath(kind, canonical) as LinkProps['to'], replace: true })
-  }, [canonical, id, kind, router])
+  }, [canonical, id, kind, router, inset])
 
   const listedRow =
     listing === undefined ? undefined : rowsOf(listing, kind).find(row => rowAppId(row) === id)

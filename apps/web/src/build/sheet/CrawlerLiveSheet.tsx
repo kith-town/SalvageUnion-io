@@ -35,8 +35,10 @@ import { CrawlerSheet } from './CrawlerSheet'
 import { changedFields, freshEntity } from './freshEntity.model'
 import type { LiveSheetStripItem } from './LiveSheet'
 import { LiveSheet } from './LiveSheet'
+import { useSheetInset } from './sheetInset.model'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
 import { SHEET_VITALS } from './sheetVitals.model'
+import { useShownSheet } from './useShownSheet'
 
 const CRAWLER_PAGES = ['sheet', 'cargo', 'related', 'story', 'log'] as const
 
@@ -108,6 +110,10 @@ export function CrawlerLiveSheet({
     { kind: 'crawler', entity: crawler },
     { composition, withheld, storeState, holds, hrefFor, ownerOf, editable, liveInRead }
   )
+
+  // On a shared pilot's page only that pilot's own assignments are told.
+  const shown = useShownSheet()
+  const pilotsAlone = useSheetInset() !== null && shown
 
   // SP and the Upgrade pool are live wherever the viewer may write the sheet
   // (Read too, R11), each change said with Undo (K5).
@@ -242,7 +248,7 @@ export function CrawlerLiveSheet({
             liveCondition={liveCondition}
             vitalRows={vitalRows}
             vitalActions={vitalActions}
-            linkedUnits={rail}
+            linkedUnits={pilotsAlone ? undefined : rail}
             crew={composition.crew}
             crewHref={
               readOnly ? undefined : `/npcs/new?view=crew&crawler=${encodeURIComponent(crawler.id)}`

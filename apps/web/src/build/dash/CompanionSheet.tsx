@@ -52,6 +52,7 @@ import { LiveSheet } from '../sheet/LiveSheet'
 import { partnerDisplayName } from '../sheet/partnerDisplay.model'
 import { makeReadOnlySheetStore, sheetDataFromListing } from '../sheet/readOnlySheetStore.model'
 import { SheetFallback } from '../sheet/SheetFallback'
+import { useSheetInset } from '../sheet/sheetInset.model'
 import { SHEET_VITALS, vitalName } from '../sheet/sheetVitals.model'
 import { useLocatedSheet } from '../sheet/useLocatedSheet'
 import { useSoftLinks } from '../wiring/useSoftLinks'
@@ -137,12 +138,15 @@ export function CompanionSheet({
   hostId,
   partnerId,
   store,
-  writes
+  writes,
+  paged = true
 }: Props & {
   /** Where the host is read: the replica (yours), or the Game's listing (a crewmate's). */
   store: UnitsStore
   /** The viewer may write the host now: SP, EP and Heat step. */
   writes: boolean
+  /** It has a page of its own (not on a shared or Starter Set sheet). */
+  paged?: boolean
 }) {
   const storeState = store()
   const host = storeState.get(hostKind, hostId)
@@ -153,6 +157,7 @@ export function CompanionSheet({
   const block = partner ? resolvePartnerStatBlock(partner) : null
   // An app path: the surface's router link adds the app's base.
   const hostHref = sheetPath(hostKind, hostId)
+  const inset = useSheetInset() !== null
 
   if (!host || !partner || !block) {
     return (
@@ -273,7 +278,13 @@ export function CompanionSheet({
       pages={COMPANION_PAGES}
       paint={bandFillFor(partner.hostSchema, block) ?? 'var(--color-tl-1)'}
       name={name}
-      host={{ name: hostName, href: hostHref }}
+      // On a tab of its pilot's sheet: whose it is, and the way to its own page where it has one.
+      host={{ name: hostName, href: inset ? undefined : hostHref }}
+      band={
+        inset && paged
+          ? { page: `${hostHref}/companions/${encodeURIComponent(partnerId)}` }
+          : undefined
+      }
       kindDetail={{
         label: partner.hostSchema === 'drones' ? 'Drone' : 'Equipment',
         name: model.title,

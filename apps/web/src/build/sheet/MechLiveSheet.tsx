@@ -35,6 +35,7 @@ import { LiveSheet } from './LiveSheet'
 import { MechSheet } from './MechSheet'
 import { mechBarStrip } from './mechBarStrip.model'
 import { PatternCatchUp } from './PatternCatchUp'
+import { useSheetInset } from './sheetInset.model'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
 import { useShownSheet } from './useShownSheet'
 
@@ -130,6 +131,9 @@ export function MechLiveSheet({
     { composition, withheld, storeState, holds, hrefFor, ownerOf, editable, liveInRead }
   )
 
+  // On a shared pilot's page only that pilot's own assignments are told.
+  const pilotsAlone = useSheetInset() !== null && shown
+
   return (
     <LiveSheet
       variant="mech"
@@ -181,7 +185,7 @@ export function MechLiveSheet({
           live={liveInRead}
           crawler={composition.crawler}
           crawlerReadOnly={crawlerReadOnly}
-          linkedUnits={rail}
+          linkedUnits={pilotsAlone ? undefined : rail}
           pilotAbilities={pilotAbilities}
         />
       )}

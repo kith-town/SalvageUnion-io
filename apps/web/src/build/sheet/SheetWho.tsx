@@ -25,7 +25,7 @@ import type { SheetBand } from './sheetViewProps.model'
 export type SheetUnitOut = { stamp: string; note: string }
 
 /** Whose companion it is. */
-export type SheetHost = { name: string; href: string }
+export type SheetHost = { name: string; href?: string | undefined }
 
 type SheetAbout = {
   host?: SheetHost | undefined
@@ -67,7 +67,7 @@ export function SheetWho({
           host && {
             key: 'host',
             label: buildSheetCopy('companionOf'),
-            value: <InlineRef href={host.href}>{host.name}</InlineRef>
+            value: host.href ? <InlineRef href={host.href}>{host.name}</InlineRef> : host.name
           },
           stamp && {
             key: 'stamp',
