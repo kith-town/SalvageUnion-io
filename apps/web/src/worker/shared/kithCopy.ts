@@ -212,6 +212,18 @@ async function write(
   return { changed, waiting }
 }
 
+/** Whether they came off the Game here (`noteKithRemoval`), by any name Kith has for them. */
+async function cameOff(db: SharedDb, gameId: string, player: CampaignPerson): Promise<boolean> {
+  const row = await db
+    .prepare(
+      `select 1 from kith_seat_removals
+       where game_id = ?1 and discord_id in (select value from json_each(?2))`
+    )
+    .bind(gameId, JSON.stringify(kithNames(player)))
+    .first()
+  return row !== null
+}
+
 /**
  * The roster the copy asks for: its GM as the Mediator, a place for each player with an account
  * here, however many they have, and none for anybody else. Somebody with no account here is only
@@ -243,8 +255,9 @@ async function rosterOf(deps: CopyDeps, { copy, gameId, number }: Held, now: num
   for (const { player, accounts } of players) {
     if (accounts.includes(mediator)) continue
     const person = one(accounts)
-    // One that has ended keeps its roster there, so whoever has left here since stays off.
-    if (copy.state === 'ended' && (person === undefined || !here.has(person))) continue
+    // One that has ended keeps its roster there, so whoever came off here since stays off.
+    const sits = person !== undefined && here.has(person)
+    if (copy.state === 'ended' && !sits && (await cameOff(db, gameId, player))) continue
     if (person === undefined) waiting.push(player)
     else wanted.add(person)
   }

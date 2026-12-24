@@ -176,21 +176,29 @@ export async function comeOff(
   // What the room refuses is never asked: a Mediator leaving, somebody else's removal.
   if (removed !== mediates) return here()
   const work = async () => {
+    let alone = false
     // Noted before Kith is asked, whose copy may come first: the room tells the table of a
     // removal, and keeps what coming back returns.
     if (noted) await noteKithRemoval(db, gameId, kithName, true)
     const change = async (copy: CampaignCopy): Promise<CampaignChange | null> => {
-      // Its roster there stays as it was, and nobody is kept in it here.
-      if (copy.state === 'ended') return null
+      // Its roster there stays as it was: they come off here alone, and no copy has them back.
+      if (copy.state === 'ended' && (noted || !removed)) {
+        alone = !removed
+        return null
+      }
       if (!removed) return { change: 'leave' }
       const theirs = await personOn(db, copy, person)
       return theirs === null ? null : { change: 'remove', person: theirs }
     }
     try {
-      if ((await askKith(deps, who, gameId, change)) === 'alone') await here()
+      if ((await askKith(deps, who, gameId, change)) === 'alone') {
+        // First, so no copy that comes meanwhile has them back.
+        if (alone) await noteKithRemoval(db, gameId, kithName, true)
+        await here()
+      }
     } catch (error) {
       // Not known to be made, a copy may still take them off: then the note stands.
-      if (noted && !(error instanceof KithNo && error.why === 'unsure'))
+      if ((noted || alone) && !(error instanceof KithNo && error.why === 'unsure'))
         await noteKithRemoval(db, gameId, kithName, false)
       throw error
     }
