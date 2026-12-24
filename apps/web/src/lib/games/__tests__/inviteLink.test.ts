@@ -20,6 +20,8 @@ describe('inviteTokenFrom', () => {
 
   test('the token alone', () => {
     expect(inviteTokenFrom('AB12CD34EF56')).toBe('AB12CD34EF56')
+    // Kith.town's, for a Campaign linked to it.
+    expect(inviteTokenFrom('aB3-x_9KqLmN0pQrStUvWx')).toBe('aB3-x_9KqLmN0pQrStUvWx')
   })
 
   test('anything else is not an invite', () => {

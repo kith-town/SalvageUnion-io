@@ -13,7 +13,7 @@ const DAY_MS = 24 * 60 * 60 * 1000
 /**
  * Only the Campaigns of a Mediator who linked their account a day ago or more
  * (`kith_linked`), when Kith.town has had its hourly tries at their older ones. One made
- * this minute may count for a night: nothing here says when a Game was made. One taken off Kith.town is meant, also by
+ * this minute may count for a night: nothing here says when a Game was made. One Kith.town let go (`kith_copies.let_go`), or taken off it, is meant, also by
  * a page that only cleared the link of one Kith.town had made or adopted.
  */
 export async function missingOnKith(db: SharedDb, now: number): Promise<number> {
@@ -22,6 +22,7 @@ export async function missingOnKith(db: SharedDb, now: number): Promise<number> 
       `select count(*) as missing from games g
        where not exists (select 1 from kith_links l where l.game_id = g.game_id)
          and not exists (select 1 from kith_unlinked u where u.game_id = g.game_id)
+         and not exists (select 1 from kith_copies c where c.game_id = g.game_id and c.let_go is not null)
          and not exists (select 1 from kith_adoptions a where a.game_id = g.game_id)
          and not exists (select 1 from kith_provisions p
            where p.game_id = g.game_id and p.linked_at is not null)

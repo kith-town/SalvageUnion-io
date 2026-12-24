@@ -24,6 +24,7 @@ export const CALL_ARGS = {
   'games.liveSessions': z.object({}),
   'games.get': GAME,
   'games.names': GAME,
+  'games.waiting': GAME,
   'games.create': z.object({
     name: z.string(),
     templateOrigin: z.string().optional(),
@@ -65,10 +66,6 @@ export const CALL_ARGS = {
   'kith.start': z.object({ link: z.literal(true).optional() }),
   'kith.table': GAME,
   'kith.character': GAME,
-  'kith.link': GAME.extend({
-    link: z.string().max(500).nullable(),
-    off: z.literal(true).optional()
-  }),
   'kith.answer': GAME.extend({
     sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/),
     intent: z.enum(['in', 'maybe', 'out'])

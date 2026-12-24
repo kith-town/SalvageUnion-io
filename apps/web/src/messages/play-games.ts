@@ -179,6 +179,10 @@ export const playGamesCopy = messages({
   removeNamed: 'Remove {name}?',
   removeWho: 'Remove {name}',
   nameAndPilots: '{name} ({pilots})',
+  /** Under the players: those on Kith.town with no account here yet. */
+  notInYet: 'Not signed in here yet',
+  removeWaitingBody:
+    'They haven’t signed in here yet, so there is nothing of theirs to give back. They lose their seat on Kith.town too, and can join again with an invite.',
   removeBody:
     'The Pilots and Mechs they brought go back to their Builder, and any this Campaign came with go back to its spares; nothing is deleted. They are told, and can join again with an invite. The link they already have still works unless you make a new one.',
   resetInviteLinkToo: 'Make a new invite link too',
@@ -265,6 +269,7 @@ export const playGamesCopy = messages({
 
   inviteLinkCopyFailed: 'The invite link could not be copied. Select it above and copy it.',
   copyInviteLink: 'Copy link',
+  inviteLinkUnread: 'The invite link could not be loaded. Close this and open it again.',
   shareInviteLink: 'Share invite link',
   gameDeleteFailed: 'That Campaign could not be deleted. Try again.',
   howInvitesWork:

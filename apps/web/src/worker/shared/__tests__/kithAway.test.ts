@@ -5,15 +5,7 @@ import type { GameRoomStub } from '../../roomStubs'
 import { bindChannel } from '../channelBindings'
 import { gameCall } from '../gameCalls'
 import { gameOfInvite, gamesOf, invitePreview, membershipGameIds, membershipOf } from '../games'
-import {
-  awayAnswer,
-  closeIfAway,
-  isAway,
-  linkedKith,
-  membershipsOf,
-  shown,
-  tellKithGone
-} from '../kithAway'
+import { awayAnswer, closeIfAway, isAway, membershipsOf, shown } from '../kithAway'
 import { publicPage } from '../publicSheets'
 import { testDb } from './d1'
 
@@ -218,49 +210,5 @@ describe('a Kith.town campaign hidden and shown', () => {
   test('refuses what is not a campaign', async () => {
     const { deps } = world()
     await expect(shown({ shown: false }, deps)).rejects.toThrow('not a Kith.town campaign')
-  })
-})
-
-describe('telling Kith.town a Campaign was deleted', () => {
-  /** Kith's gateway, refusing the first `misses` asks. */
-  function kith(misses = 0) {
-    const told: string[] = []
-    let left = misses
-    const binding = {
-      fetch: async (request: Request) => {
-        if (left-- > 0) return new Response('away', { status: 503 })
-        const { campaignId } = (await request.json()) as { campaignId: string }
-        told.push(`${new URL(request.url).pathname} ${campaignId}`)
-        return Response.json({ ok: true, outcome: 'none' })
-      }
-    }
-    return { binding: binding as never, told }
-  }
-
-  test('says so once its link is gone, trying twice', async () => {
-    const { db } = world()
-    const id = await linkedKith(db, 'g1')
-    expect(id).toBe('k1')
-    expect(await linkedKith(db, 'g2')).toBeNull()
-    db.sqlite.exec("delete from kith_links where game_id = 'g1'")
-    const { binding, told } = kith(1)
-    await tellKithGone(binding, db, WHO, id, 0)
-    expect(told).toEqual(['/v1/site-campaign-gone k1'])
-  })
-
-  test('says nothing while another Game is linked to it, and never throws', async () => {
-    const { db } = world()
-    const { binding, told } = kith()
-    await tellKithGone(binding, db, WHO, 'k1', 0)
-    await tellKithGone(binding, db, WHO, null, 0)
-    await tellKithGone(undefined, db, WHO, 'k9', 0)
-    expect(told).toEqual([])
-    const warned = console.warn
-    console.warn = () => undefined
-    try {
-      await tellKithGone(kith(9).binding, db, WHO, 'k9', 0)
-    } finally {
-      console.warn = warned
-    }
   })
 })

@@ -140,6 +140,7 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
   return {
     'games.get': GAME,
     'entities.locate': null,
+    'games.waiting': [],
     'account.me': { _id: 'u1', displayName: 'Ash' },
     'games.members': [
       { userId: 'u1', displayName: 'Ash', mediator: false, joinedAt: 1 },
@@ -386,6 +387,24 @@ describe('the sections under the roster', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Invite' }))
     })
     expect(mutations.at(-1)?.name).toBe('invites.link')
+  })
+
+  test('a player on Kith.town who has not signed in here is listed, and may be taken off', async () => {
+    await renderHub({
+      'games.get': { ...GAME, mediator: true },
+      'games.waiting': [{ person: 'k-lee', name: 'Lee' }]
+    })
+    const members = within(screen.getByRole('list', { name: 'Members' }))
+    expect(members.getByText('Lee').closest('li')?.textContent).toContain('Not signed in here yet')
+    await askToRemove('Lee')
+    const removing = within(screen.getByRole('alertdialog'))
+    expect(removing.getByText(/They haven’t signed in here yet/)).toBeTruthy()
+    await act(async () => {
+      fireEvent.click(removing.getByRole('button', { name: 'Remove Lee' }))
+    })
+    expect(mutations).toEqual([
+      { name: 'games.removeMember', args: { gameId: 'g1', userId: 'k-lee' } }
+    ])
   })
 
   test('the Mediator removes a member, and renames and describes the Campaign (MD-11, MD-12)', async () => {
@@ -1312,11 +1331,7 @@ describe('Kith (ADR-070)', () => {
   test.each([
     [{ campaignId: null, why: 'setup' }, /isn’t on Kith.town/],
     [{ campaignId: 'hollow', why: 'away' }, /isn’t answering just now/],
-    [{ campaignId: 'hollow', why: 'unseated' }, /isn’t showing you this Campaign/],
-    [
-      { campaignId: 'hollow', why: 'unseated', says: 'That campaign is full.' },
-      /That campaign is full\. The Campaign here plays on/
-    ]
+    [{ campaignId: 'hollow', why: 'unseated' }, /isn’t showing you this Campaign/]
   ])(
     'a Campaign with no Kith.town campaign to show says why, and plays on: %o',
     async (side, words) => {

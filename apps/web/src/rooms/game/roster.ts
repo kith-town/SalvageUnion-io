@@ -226,7 +226,7 @@ export class GameRoster {
    */
   leaving(actor: string, userId: string, at: number): string[] {
     return this.store.sql.transaction(() => {
-      const game = this.store.requireGame()
+      this.store.requireGame()
       if (this.store.member(actor) === null) throw new RoomRefusal('Not a member of this Campaign')
       const target = this.store.member(userId)
       if (target === null) throw new RoomRefusal('That user is not a member of this Campaign')
@@ -236,6 +236,17 @@ export class GameRoster {
           'The Mediator cannot leave their own Campaign: hand it over or delete it instead'
         )
       }
+      return this.letGo(actor, userId, actor !== userId, at)
+    })
+  }
+
+  /**
+   * What `userId` takes with them as they come off the Game, by its own act or by Kith.town's
+   * word (`copied.ts`): the ids to hand to their Builder. `removed`, rejoining brings them back.
+   */
+  letGo(actor: string, userId: string, removed: boolean, at: number): string[] {
+    return this.store.sql.transaction(() => {
+      const game = this.store.requireGame()
       const held = this.store
         .units()
         .filter(unit => unit.ownerId === userId && unit.kind !== 'crawler')
@@ -251,7 +262,7 @@ export class GameRoster {
         .filter(unit => !cameWithGame(game, unit) || unit.leaseId !== null)
         .map(unit => unit.id)
       // Removed, not leaving: rejoining brings these back (r6 C7, `rejoin.ts`).
-      if (actor !== userId) noteLeft(this.store, userId, { moved, kept }, at)
+      if (removed) noteLeft(this.store, userId, { moved, kept }, at)
       return moved
     })
   }
@@ -385,13 +396,14 @@ export class GameRoster {
       if (!mediator && target.mediator && this.mediators().length === 1) {
         throw new RoomRefusal('A Campaign keeps its Mediator: hand it over to someone first')
       }
-      if (mediator) {
-        this.store.rows('update members set mediator = 0 where user_id != ?', userId)
-        this.store.rows('update members set mediator = 1 where user_id = ?', userId)
-        return
-      }
-      this.store.rows('update members set mediator = 0 where user_id = ?', userId)
+      if (mediator) this.handTo(userId)
+      else this.store.rows('update members set mediator = 0 where user_id = ?', userId)
     })
+  }
+
+  /** `userId`, a member, is the one Mediator from now on. */
+  handTo(userId: string): void {
+    this.store.rows('update members set mediator = user_id = ?', userId)
   }
 
   /**

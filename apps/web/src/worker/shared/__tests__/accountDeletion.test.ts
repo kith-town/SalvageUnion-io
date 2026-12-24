@@ -52,9 +52,12 @@ function seed() {
 function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps {
   return {
     db,
-    game: gameId => ({
+    bot: undefined,
+    kith: undefined,
+    newId: () => crypto.randomUUID(),
+    game: ((gameId: string) => ({
       tellKith: async () => true,
-      forget: async userId => {
+      forget: async (userId: string) => {
         calls.push(`forget ${gameId} ${userId}`)
       },
       // The last member out: the Game's publish drops its row.
@@ -63,7 +66,7 @@ function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps
         if (gameId === 'g-alone') db.sqlite.run("delete from games where game_id = 'g-alone'")
         return { sheets: 0, homebrew: 0 }
       },
-      act: async actor => ({
+      act: async (actor: string) => ({
         ok: true,
         value: [
           {
@@ -74,14 +77,14 @@ function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps
           { kind: 'pilot', ownerId: 'd-2', body: pilotFixture({ id: 'p-9', name: 'Theirs' }) }
         ]
       })
-    }),
-    account: discordId => ({
+    })) as never,
+    account: ((discordId: string) => ({
       gameIds: async () => noted,
       exportFor: async () => ({ pilots: [pilotFixture({ id: 'p-9', name: 'Shelved' })] }),
-      forget: async actor => {
+      forget: async (actor: string) => {
         calls.push(`wipe ${discordId} as ${actor}`)
       }
-    }),
+    })) as never,
     ...overrides
   }
 }
@@ -178,13 +181,13 @@ describe('deleteRoomAccount', () => {
   test("a room's refusal answers 409 with its words; anything else, without them", async () => {
     const refusing = (error: Error) =>
       deps({
-        account: () => ({
+        account: (() => ({
           gameIds: async () => [],
           exportFor: async () => null,
           forget: async () => {
             throw error
           }
-        })
+        })) as never
       })
     const refused = await deleteRoomAccount(WHO, refusing(new RoomRefusal('Not yours')))
     expect(refused?.status).toBe(409)

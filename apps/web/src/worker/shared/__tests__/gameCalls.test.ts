@@ -1,142 +1,28 @@
 import { describe, expect, test } from 'bun:test'
 import { BOT_RELAY_POST_ROLL_PATH } from 'game-domain/botWire'
-import { applyOp } from 'game-domain/ops/applyOp'
 import { relayUrl } from 'kithtown/bot/relay'
 import { fakeKith as kithAnswering } from 'kithtown/client/testing'
-import { migrateRoom as migrate } from 'kithtown/kith/worker/rooms'
 import { accountIdOf } from 'kithtown/worker/auth'
 import { d1Sql } from 'kithtown/worker/d1'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
-import { bunSql } from '../../../rooms/__tests__/bunSql'
-import type { GameActName } from '../../../rooms/game/acts'
-import { runAct } from '../../../rooms/game/acts'
-import { GameRoomLogic } from '../../../rooms/game/gameRoomLogic'
-import { gamePublished } from '../../../rooms/publish'
-import { RoomRefusal } from '../../../rooms/refusal'
-import { GAME_ROOM } from '../../../rooms/schemas'
-import { pilotShown } from '../../pilotsOnKith'
 import type { GameRoomStub } from '../../roomStubs'
 import type { CallDeps } from '../gameCalls'
 import { gameCall } from '../gameCalls'
 import { invitePreview, memberAccountNames } from '../games'
 import { setUpAfter } from '../kith'
-import { tellLeavings, tellLeftBefore, unseat } from '../kithLeaves'
-import { tellPilot } from '../kithPilot'
-import { gameFor } from '../kithSeats'
+import { unseat } from '../kithLeaves'
+import { gameFor, noteKithRemoval } from '../kithSeats'
 import { adopt, ProvisionRefusal, provision, seat, seated } from '../kithSite'
 import { START_REFUSALS } from '../kithStart'
-import { RoomPublisher } from '../roomRows'
-import { publish, signedIn, testDb } from './d1'
+import { act } from '../unitHomes'
+import { publish, signedIn } from './d1'
+import { KITH_BOT, ORG, PLAYER, world } from './gameWorld'
 
 /**
  * The Games calls over real Game room logic and the shared database in
  * memory: each room a `GameRoomLogic`, its shared rows written as the
  * Durable Object's publisher writes them.
  */
-
-const ORG = { discordId: 'd-org', person: 'd-org', accountId: 'a-org' }
-const PLAYER = { discordId: 'd-player', person: 'd-player', accountId: 'a-player' }
-
-function world(over: Partial<CallDeps> = {}) {
-  const db = testDb()
-  signedIn(
-    db,
-    { accountId: 'a-org', discordId: 'd-org', name: 'org' },
-    { accountId: 'a-player', discordId: 'd-player', name: 'Rosa' }
-  )
-  const games = new Map<string, GameRoomStub>()
-  let ids = 0
-  const game = (gameId: string): GameRoomStub => {
-    const known = games.get(gameId)
-    if (known !== undefined) return known
-    const sql = bunSql()
-    migrate(sql, GAME_ROOM)
-    const logic = new GameRoomLogic(sql, { applyOp })
-    const publisher = new RoomPublisher(db, `game:${gameId}`, null, () =>
-      gamePublished(logic.store, gameId)
-    )
-    const stub = {
-      act: async (actor: string, name: GameActName, args: never) =>
-        runAct({ room: logic, actor, gameId, at: Date.now() }, name, args),
-      republish: () => publisher.republish(),
-      tellKithAll: async () => {},
-      tellKith: (person: string) =>
-        tellPilot(
-          { db, kith: over.kith, linked: async () => {} },
-          { gameId, person },
-          pilotShown(logic.store, person)
-        ),
-      renamed: async (name: string) => {
-        logic.roster.renamed(name)
-        await publisher.republish()
-      },
-      // The room's own disband also delivers each unit home; here it only ends the Game.
-      disband: async (actor: string, opts?: { dropTemplateUnits?: boolean }) => {
-        try {
-          logic.roster.disband(actor, Date.now(), opts)
-          return { ok: true, value: null }
-        } catch (error) {
-          if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
-          throw error
-        }
-      },
-      // The room's own dismiss also hands units home; here it only drops the member.
-      dismiss: async (actor: string, userId: string) => {
-        try {
-          logic.roster.leaving(actor, userId, Date.now())
-          logic.forget(userId, Date.now())
-          return { ok: true, value: null }
-        } catch (error) {
-          if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
-          throw error
-        }
-      }
-    } as unknown as GameRoomStub
-    games.set(gameId, stub)
-    return stub
-  }
-  /** The Games each account room noted, by Discord id. */
-  const noted = new Map<string, Set<string>>()
-  const notesOf = (discordId: string) => {
-    const known = noted.get(discordId) ?? new Set<string>()
-    noted.set(discordId, known)
-    return known
-  }
-  const deps: CallDeps = {
-    db,
-    game,
-    // The Organizer named themself `Org`; the player shows Discord's name.
-    account: (discordId: string) =>
-      ({
-        unit: async () => null,
-        profile: async (actor: string) =>
-          actor === discordId && actor === ORG.discordId
-            ? { displayName: 'Org', avatarUrl: null }
-            : null,
-        joinedGame: async (gameId: string) => {
-          notesOf(discordId).add(gameId)
-        },
-        leftGame: async (gameId: string) => {
-          notesOf(discordId).delete(gameId)
-        }
-      }) as never,
-    bot: undefined,
-    newId: () => `id-${++ids}`,
-    ...over
-  }
-  const call = async (
-    name: string,
-    args: object,
-    who: typeof ORG | null = ORG
-  ): Promise<unknown> => {
-    const answer = await gameCall(name, args, who, deps)
-    // As `serveGameCall` does: a Game made gets its Kith.town side.
-    await setUpAfter(deps, who, { name, args, answer })
-    if (answer === null || !answer.ok) throw new Error(JSON.stringify(answer))
-    return answer.value
-  }
-  return { db, deps, call, game, notesOf }
-}
 
 describe('the Campaigns calls', () => {
   test('games.liveSessions names the caller’s Campaigns with a session running, and no others (r2 I1)', async () => {
@@ -197,14 +83,14 @@ describe('the Campaigns calls', () => {
     expect(await call('games.listMine', {}, PLAYER)).toEqual([
       expect.objectContaining({ _id: gameId })
     ])
-    const members = await game(gameId).act('d-org', 'members', undefined as never)
+    const members = await game(gameId).act(ORG.person, 'members', undefined as never)
     if (!members.ok) throw new Error(members.refusal)
     expect(members.value.map(m => [m.userId, m.displayName])).toEqual([
-      ['d-org', 'Org'],
-      ['d-player', 'Rosa']
+      [ORG.person, 'Org'],
+      [PLAYER.person, 'Rosa']
     ])
     // Handed over: the player keeps the Game now, and its creator plays on.
-    await call('games.setMediator', { gameId, userId: 'd-player', mediator: true })
+    await call('games.setMediator', { gameId, userId: PLAYER.person, mediator: true })
     expect(await call('games.get', { gameId }, PLAYER)).toMatchObject({ mediator: true })
     const reset = await gameCall('invites.reset', { gameId }, ORG, deps)
     expect(reset).toEqual({ ok: false, refusal: 'Only the Mediator can do that' })
@@ -280,11 +166,16 @@ describe('the Campaigns calls', () => {
     )
     // A profile name outranks Discord's; Discord's is read as it is now.
     expect(await call('games.names', { gameId }, PLAYER)).toEqual({
-      'd-org': 'Org',
-      'd-player': 'Rosa'
+      [ORG.person]: 'Org',
+      [PLAYER.person]: 'Rosa'
     })
-    await db.prepare("update accounts set name = 'Rosa B' where discord_id = 'd-player'").run()
-    expect(await call('games.names', { gameId })).toEqual({ 'd-org': 'Org', 'd-player': 'Rosa B' })
+    await db
+      .prepare(`update accounts set name = 'Rosa B' where discord_id = '${PLAYER.discordId}'`)
+      .run()
+    expect(await call('games.names', { gameId })).toEqual({
+      [ORG.person]: 'Org',
+      [PLAYER.person]: 'Rosa B'
+    })
     // Someone outside the Game reads nothing.
     const outsider = { discordId: 'd-out', person: 'd-out', accountId: 'a-out' }
     expect(await call('games.names', { gameId }, outsider)).toEqual({})
@@ -343,7 +234,7 @@ describe('the Campaigns calls', () => {
 })
 
 /** What the Game's room shows `actor` of its units, links and primary crawler, as its snapshot carries them. */
-async function listing(w: ReturnType<typeof world>, gameId: string, actor = 'd-org') {
+async function listing(w: ReturnType<typeof world>, gameId: string, actor = ORG.person) {
   const room = w.game(gameId)
   const [units, links, read] = await Promise.all(
     (['units', 'links', 'read'] as const).map(name => room.act(actor, name, undefined as never))
@@ -379,11 +270,11 @@ describe('who holds what in a Campaign', () => {
     const ownerOf = async (id: string | undefined) =>
       (await listing(w, gameId)).pilots.find(p => p._id === id)?.ownerId
     await w.call('ownership.assign', { gameId, entityId: pilot?._id })
-    expect(await ownerOf(pilot?._id)).toBe('d-org')
+    expect(await ownerOf(pilot?._id)).toBe(ORG.person)
     await w.call('ownership.unassign', { gameId, entityId: pilot?._id })
     expect(await ownerOf(pilot?._id)).toBeNull()
-    await w.call('ownership.assign', { gameId, entityId: other?._id, userId: 'd-player' })
-    expect(await ownerOf(other?._id)).toBe('d-player')
+    await w.call('ownership.assign', { gameId, entityId: other?._id, userId: PLAYER.person })
+    expect(await ownerOf(other?._id)).toBe(PLAYER.person)
     await w.call('ownership.assign', { gameId, entityId: pilot?._id })
     expect(await w.call('entities.remove', { gameId, entityId: pilot?._id })).toBeNull()
     expect(await ownerOf(pilot?._id)).toBeUndefined()
@@ -498,7 +389,7 @@ describe("Discord's channels", () => {
       .query(
         'insert into channel_bindings (channel_id, game_id, bound_by, channel_name, bound_at) values (?1, ?2, ?3, ?4, 5)'
       )
-      .run(channelId, gameId, 'd-org', `#${channelId}`)
+      .run(channelId, gameId, ORG.person, `#${channelId}`)
   const roll = { tableName: 'Core Mechanic', rolls: [17] }
 
   test('the player’s bindings, solo and per Campaign, and the current one', async () => {
@@ -589,7 +480,7 @@ describe("Discord's channels", () => {
       tableName: 'Core Mechanic',
       rolls: [17],
       roller: pilot?.body.callsign ?? pilot?.body.name,
-      ownerDiscordId: 'd-org'
+      ownerDiscordId: ORG.person
     })
     await post({ gameId })
     expect(sent[1]?.body).toMatchObject({ channelId: 'c-game', roller: 'Org' })
@@ -701,41 +592,6 @@ function fakeKith({ seatedOnKith }: { seatedOnKith?: Set<string> } = {}) {
   return { binding, writes, channel }
 }
 
-/** The bot, saying the Organiser can see the Kith table's channel and one other. */
-const KITH_BOT = {
-  fetch: async () =>
-    Response.json({
-      servers: [
-        {
-          guildId: '111111111111111111',
-          name: 'Union Hall',
-          channels: [
-            {
-              channelId: '222222222222222222',
-              name: 'hollow',
-              categoryId: 'cat',
-              categoryName: 'Campaigns'
-            },
-            {
-              channelId: '333333333333333333',
-              name: 'moved',
-              categoryId: null,
-              categoryName: null
-            },
-            {
-              channelId: '444444444444444444',
-              name: 'again',
-              categoryId: null,
-              categoryName: null
-            },
-            { channelId: 'c-war', name: 'war-room', categoryId: null, categoryName: null },
-            { channelId: 'c-cat', name: 'other', categoryId: 'cat', categoryName: 'Campaigns' }
-          ]
-        }
-      ]
-    })
-}
-
 /** A Game its Mediator took off Kith.town before that was retired: its link gone, its row kept. */
 async function takenOffBefore(db: CallDeps['db'], gameId: string) {
   await db.batch([
@@ -743,6 +599,19 @@ async function takenOffBefore(db: CallDeps['db'], gameId: string) {
     db.prepare('insert into kith_unlinked (game_id, unlinked_at) values (?1, 1)').bind(gameId)
   ])
 }
+
+/** The Game on Kith.town's `hollow`, and opened there by its Mediator, as one linked before copies was. */
+async function link({ call, db }: Pick<ReturnType<typeof world>, 'call' | 'db'>, gameId: string) {
+  await db.prepare("insert or replace into kith_links values (?1, 'hollow', 1)").bind(gameId).run()
+  return call('kith.table', { gameId })
+}
+
+/** What Kith is told is here of a Game with nobody in it but its Mediator. */
+const sideHere = (gameId: string) => ({
+  url: `https://salvageunion.io/campaigns/${gameId}`,
+  takes: null,
+  players: []
+})
 
 /** The channel Kith.town gave a Campaign, beside the one bound by hand. */
 const kithsChannel = (db: ReturnType<typeof world>['db'], gameId: string) =>
@@ -766,16 +635,13 @@ describe('a Campaign run on Kith (ADR-070)', () => {
   }
 
   test('the Mediator links a table they run; its channel becomes the Campaign’s', async () => {
-    const { call, db, deps, gameId } = await linkedWorld()
+    const { call, db, gameId } = await linkedWorld()
     expect(await call('kith.table', { gameId })).toEqual({
       campaignId: null,
       table: null,
       why: 'setup'
     })
-    const linked = (await call('kith.link', {
-      gameId,
-      link: 'https://kith.town/table/campaign/hollow'
-    })) as { campaignId: string; table: { name: string; runs: boolean } }
+    const linked = await link({ call, db }, gameId)
     expect(linked).toMatchObject({
       campaignId: 'hollow',
       table: { name: 'The Hollow Crown', runs: true }
@@ -783,103 +649,14 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     expect(await kithsChannel(db, gameId)).toEqual({ channelId: '222222222222222222' })
     // Rolls wait for one bound by hand.
     expect(await call('channelBindings.current', { gameId })).toBeNull()
-    // The player reads it too, but may not relink it.
+    // The player reads it too.
     expect(await call('kith.table', { gameId }, PLAYER)).toMatchObject({ campaignId: 'hollow' })
-    expect(await gameCall('kith.link', { gameId, link: null }, PLAYER, deps)).toEqual({
-      ok: false,
-      refusal: 'Only the Campaign’s Mediator can link it to Kith.'
-    })
-    // A blank link alone (an older page's Unlink) only unlinks: Kith may link it again.
-    await call('kith.link', { gameId, link: '' })
-    expect(await call('kith.table', { gameId })).toEqual({
-      campaignId: null,
-      table: null,
-      why: 'setup'
-    })
-    await call('kith.link', { gameId, link: 'hollow' })
-    expect(await call('kith.table', { gameId })).toMatchObject({ campaignId: 'hollow' })
-  })
-
-  test('a player Kith.town has not seated yet is seated there as they open the Campaign', async () => {
-    // Joined before a seat here was a seat on Kith.town: the table is hidden from them there.
-    const RILEY = {
-      discordId: '333333333333333333',
-      person: '333333333333333333',
-      accountId: 'a-riley'
-    }
-    const seatedOnKith = new Set<string>()
-    const kith = fakeKith({ seatedOnKith })
-    const w = world({ kith: kith.binding, bot: KITH_BOT as never })
-    const gameId = (await w.call('games.create', { name: 'Tenacity', mediator: true })) as string
-    const code = (await w.call('invites.link', { gameId })) as string
-    await w.call('invites.redeem', { code }, RILEY)
-    await w.call('kith.link', { gameId, link: 'hollow' })
-    expect(seatedOnKith.has(RILEY.discordId)).toBe(false)
-    // The Mediator sees the section, and so does the player, seated on Kith.town on the way.
-    expect(await w.call('kith.table', { gameId })).toMatchObject({ table: { runs: true } })
-    expect(await w.call('kith.table', { gameId }, RILEY)).toMatchObject({
-      campaignId: 'hollow',
-      table: { name: 'The Hollow Crown', runs: false }
-    })
-    expect(kith.writes.filter(x => x.path === '/campaigns/hollow/seat')).toEqual([
-      {
-        viewer: RILEY.discordId,
-        method: 'PUT',
-        path: '/campaigns/hollow/seat',
-        body: { invited: false }
-      }
-    ])
-    // Seated once: the next read asks nothing more.
-    await w.call('kith.table', { gameId }, RILEY)
-    expect(kith.writes.filter(x => x.path === '/campaigns/hollow/seat')).toHaveLength(1)
-    // They leave the table on Kith.town (their record there stays): opening the Game never
-    // seats them there again; only leaving the Game and joining it again would.
-    seatedOnKith.delete(RILEY.discordId)
-    expect(await w.call('kith.table', { gameId }, RILEY)).toMatchObject({ table: null })
-    expect(kith.writes.filter(x => x.path === '/campaigns/hollow/seat')).toHaveLength(1)
-  })
-
-  test('Kith.town away seats nobody: the player’s read waits on one call, not two', async () => {
-    const RILEY = {
-      discordId: '333333333333333333',
-      person: '333333333333333333',
-      accountId: 'a-riley'
-    }
-    const kith = fakeKith({ seatedOnKith: new Set() })
-    let up = true
-    const whileAway: string[] = []
-    const w = world({
-      kith: {
-        fetch: (request: Request) => {
-          if (up) return kith.binding.fetch(request)
-          whileAway.push(`${request.method} ${new URL(request.url).pathname}`)
-          return Promise.resolve(new Response('Bad gateway', { status: 502 }))
-        }
-      } as never,
-      bot: KITH_BOT as never
-    })
-    const gameId = (await w.call('games.create', { name: 'Tenacity', mediator: true })) as string
-    const code = (await w.call('invites.link', { gameId })) as string
-    await w.call('invites.redeem', { code }, RILEY)
-    await w.call('kith.link', { gameId, link: 'hollow' })
-    up = false
-    expect(await w.call('kith.table', { gameId }, RILEY)).toEqual({
-      campaignId: 'hollow',
-      table: null,
-      why: 'away'
-    })
-    expect(whileAway.filter(x => x.startsWith('PUT'))).toEqual([])
-    // Back: the seat Kith never answered is asked again.
-    up = true
-    expect(await w.call('kith.table', { gameId }, RILEY)).toMatchObject({
-      table: { name: 'The Hollow Crown' }
-    })
   })
 
   test('a channel the Mediator picked by hand stays, beside Kith.town’s', async () => {
     const { call, db, gameId } = await linkedWorld()
     await call('channelBindings.bindPicked', { gameId, channelId: 'c-war' })
-    await call('kith.link', { gameId, link: 'hollow' })
+    await link({ call, db }, gameId)
     await call('kith.table', { gameId })
     expect(await call('channelBindings.current', { gameId })).toMatchObject({ channelId: 'c-war' })
     expect(await kithsChannel(db, gameId)).toEqual({ channelId: '222222222222222222' })
@@ -897,7 +674,7 @@ describe('a Campaign run on Kith (ADR-070)', () => {
 
   test('Kith.town changing to the channel bound by hand leaves the Campaign that one alone', async () => {
     const { call, db, gameId, kith } = await linkedWorld()
-    await call('kith.link', { gameId, link: 'hollow' })
+    await link({ call, db }, gameId)
     await call('channelBindings.bindPicked', { gameId, channelId: '333333333333333333' })
     kith.channel('333333333333333333')
     await call('kith.table', { gameId })
@@ -908,19 +685,11 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     expect(await kithsChannel(db, gameId)).toBeNull()
   })
 
-  test('linking the same table again leaves an unbound channel unbound', async () => {
-    const { call, db, deps, gameId } = await linkedWorld()
-    await call('kith.link', { gameId, link: 'hollow' })
-    await deps.db.prepare('delete from channel_bindings where game_id = ?1').bind(gameId).run()
-    await call('kith.link', { gameId, link: 'https://kith.town/table/campaign/hollow' })
-    expect(await kithsChannel(db, gameId)).toBeNull()
-  })
-
   test('a channel picked later on Kith.town becomes the Campaign’s; one unbound here stays so until Kith.town’s changes', async () => {
     const { call, db, deps, gameId, kith } = await linkedWorld()
     const current = () => kithsChannel(db, gameId)
     kith.channel(null)
-    await call('kith.link', { gameId, link: 'hollow' })
+    await link({ call, db }, gameId)
     await call('kith.table', { gameId })
     expect(await current()).toBeNull()
 
@@ -946,8 +715,8 @@ describe('a Campaign run on Kith (ADR-070)', () => {
   test('of two Campaigns linked to one Kith.town campaign, neither takes the channel from the other', async () => {
     const { call, db, gameId, kith } = await linkedWorld()
     const other = (await call('games.create', { name: 'Other', mediator: true })) as string
-    await call('kith.link', { gameId, link: 'hollow' })
-    await call('kith.link', { gameId: other, link: 'hollow' })
+    await link({ call, db }, gameId)
+    await link({ call, db }, other)
     kith.channel('333333333333333333')
     await call('kith.table', { gameId: other })
     expect(await kithsChannel(db, other)).toBeNull()
@@ -971,7 +740,7 @@ describe('a Campaign run on Kith (ADR-070)', () => {
       const { call, db, deps } = world({ kith: kith.binding, bot: slow as never })
       const gameId = (await call('games.create', { name: 'Tenacity', mediator: true })) as string
       kith.channel(null)
-      await call('kith.link', { gameId, link: 'hollow' })
+      await link({ call, db }, gameId)
       kith.channel('222222222222222222')
       asked = () =>
         meanwhile === 'pick'
@@ -995,7 +764,7 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     const { call, db, gameId } = await linkedWorld()
     const other = (await call('games.create', { name: 'Other', mediator: true })) as string
     await call('channelBindings.bindPicked', { gameId: other, channelId: 'c-cat' })
-    await call('kith.link', { gameId, link: 'hollow' })
+    await link({ call, db }, gameId)
     expect(await call('channelBindings.current', { gameId: other })).toMatchObject({
       channelId: 'c-cat'
     })
@@ -1006,30 +775,13 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     const kith = fakeKith()
     const w = world({ kith: kith.binding })
     const gameId = (await w.call('games.create', { name: 'Tenacity', mediator: true })) as string
-    await w.call('kith.link', { gameId, link: 'hollow' })
+    await link(w, gameId)
     expect(await kithsChannel(w.db, gameId)).toBeNull()
   })
 
-  test('refuses a table the Mediator does not run, and an address that is not Kith’s', async () => {
-    const { deps, gameId } = await linkedWorld()
-    await gameCall(
-      'games.setMediator',
-      { gameId, userId: PLAYER.discordId, mediator: true },
-      ORG,
-      deps
-    )
-    expect(await gameCall('kith.link', { gameId, link: 'hollow' }, PLAYER, deps)).toEqual({
-      ok: false,
-      refusal: 'Only someone who runs that campaign on Kith.town can link this Campaign to it.'
-    })
-    expect(
-      await gameCall('kith.link', { gameId, link: 'https://example.com/x' }, PLAYER, deps)
-    ).toMatchObject({ ok: false, refusal: expect.stringContaining('not a Kith.town campaign') })
-  })
-
   test('a seated player answers the next session, and their pilot goes on their seat once', async () => {
-    const { call, game, gameId, kith } = await linkedWorld()
-    await call('kith.link', { gameId, link: 'hollow' })
+    const { call, db, game, gameId, kith } = await linkedWorld()
+    await link({ call, db }, gameId)
     await game(gameId).act(PLAYER.discordId, 'createUnit', {
       id: 'p1',
       kind: 'pilot',
@@ -1072,7 +824,7 @@ describe('a Campaign run on Kith (ADR-070)', () => {
         viewer: ORG.discordId,
         method: 'POST',
         path: '/site-campaigns',
-        body: { siteCampaignId: gameId, name: 'Tenacity' }
+        body: { siteCampaignId: gameId, name: 'Tenacity', site: sideHere(gameId) }
       }
     ])
   })
@@ -1129,12 +881,15 @@ describe('a Campaign run on Kith (ADR-070)', () => {
       ok: false,
       refusal: START_REFUSALS.already
     })
-    // The Game there gets its Kith side all the same, and once more as Kith has not linked it.
+    // The Game there gets its Kith side all the same.
     const kept = kith.state.asked.length
     await Promise.all(deferred)
     const made = await w.db.prepare('select game_id from games').first<{ game_id: string }>()
-    const ask = { siteCampaignId: made?.game_id, name: 'The Salt Road', campaignId: 'salt' }
-    expect(kith.state.asked.slice(kept).map(x => x.body)).toEqual([ask, ask])
+    const siteCampaignId = made?.game_id ?? ''
+    const site = sideHere(siteCampaignId)
+    expect(kith.state.asked.slice(kept).map(x => x.body)).toEqual([
+      { siteCampaignId, name: 'The Salt Road', campaignId: 'salt', site }
+    ])
     // Pressed once more as it was, its answer lost, it is the same Game.
     expect(await gameCall('games.create', args, ORG, deps)).toEqual({
       ok: true,
@@ -1155,19 +910,9 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     expect(kith.writes.filter(x => x.path === '/site-campaigns')).toHaveLength(1)
   })
 
-  test('a Mediator can no longer take a Campaign off Kith.town', async () => {
-    const { call, deps, gameId } = await linkedWorld()
-    await call('kith.link', { gameId, link: 'hollow' })
-    expect(await gameCall('kith.link', { gameId, link: null, off: true }, ORG, deps)).toEqual({
-      ok: false,
-      refusal: 'A Campaign can’t be taken off Kith.town, which keeps every campaign.'
-    })
-    expect(await call('kith.table', { gameId })).toMatchObject({ campaignId: 'hollow' })
-  })
-
   test('a Campaign taken off Kith.town stays off: Kith adopting it later is refused', async () => {
-    const { call, deps, gameId } = await linkedWorld()
-    await call('kith.link', { gameId, link: 'hollow' })
+    const { call, db, deps, gameId } = await linkedWorld()
+    await link({ call, db }, gameId)
     await takenOffBefore(deps.db, gameId)
     await expect(
       adopt(
@@ -1180,16 +925,6 @@ describe('a Campaign run on Kith (ADR-070)', () => {
       table: null,
       off: true
     })
-  })
-
-  test('a Campaign taken off Kith.town is not linked again by hand', async () => {
-    const { call, deps, gameId } = await linkedWorld()
-    await takenOffBefore(deps.db, gameId)
-    expect(await gameCall('kith.link', { gameId, link: 'hollow' }, ORG, deps as never)).toEqual({
-      ok: false,
-      refusal: 'Its Mediator took this Campaign off Kith.town for good.'
-    })
-    expect(await call('kith.table', { gameId })).toMatchObject({ off: true })
   })
 
   test('a Campaign taken off before Kith linked it stays off too', async () => {
@@ -1385,27 +1120,6 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect((await provision(INPUT, deps)).gameId).not.toBe(made.gameId)
   })
 
-  test('binds the Kith table’s channel to the Campaign it made, as a link by hand does', async () => {
-    const kith = fakeKith()
-    // The fake Kith knows its runner as the Organiser; here that runner is Kith's caller.
-    const binding = {
-      fetch: (request: Request) => {
-        const headers = new Headers(request.headers)
-        if (headers.get('kith-viewer') === INPUT.discordId)
-          headers.set('kith-viewer', ORG.discordId)
-        return kith.binding.fetch(new Request(request, { headers }))
-      }
-    }
-    const w = world({ kith: binding as never, bot: KITH_BOT as never })
-    const deps = { ...w.deps, sql: d1Sql(w.db as never) }
-    const made = await provision({ ...INPUT, kithCampaignId: 'hollow' }, deps)
-    const bound = await w.db
-      .prepare('select channel_id from channel_bindings where game_id = ?1')
-      .bind(made.gameId)
-      .first<{ channel_id: string }>()
-    expect(bound?.channel_id).toBe('222222222222222222')
-  })
-
   test('a call that made the Campaign but not its link, asked again, links it', async () => {
     const { db, deps } = kithWorld()
     const made = await provision(INPUT, deps)
@@ -1417,9 +1131,9 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
       .bind(made.gameId)
       .first<{ kith_campaign_id: string }>()
     expect(link?.kith_campaign_id).toBe('hollow-crown')
-    // Renamed on Kith.town in between.
+    // Its name is Kith.town's copy's to change.
     const game = await db.prepare('select name from games').first<{ name: string }>()
-    expect(game?.name).toBe('Iron Coast')
+    expect(game?.name).toBe(INPUT.campaignName)
   })
 
   test('a call asked again leaves a Campaign linked since to another table as it is', async () => {
@@ -1584,55 +1298,6 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
     expect((await linkOf(db, gameId))?.kith_campaign_id).toBe('alone')
   })
 
-  test('takes the name Kith gave it while it waited; one missed, Kith asks again', async () => {
-    const { db, deps, call } = kithWorld()
-    const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
-    const there = kithAnswering({ campaignId: 'alone', name: 'Iron Crown', gm: ME.discordId })
-    let away = true
-    let reads = 0
-    const kith = {
-      fetch: async (request: Request) => {
-        if (away) throw new Error('away')
-        if (new URL(request.url).pathname.endsWith('/campaigns/alone/table')) reads++
-        return there.binding.fetch(request)
-      }
-    }
-    const input = { discordId: ME.discordId, gameId, kithCampaignId: 'alone' }
-    await expect(adopt(input, { ...deps, kith } as never)).rejects.toThrow('ask again')
-    away = false
-    expect((await adopt(input, { ...deps, kith } as never)).gameId).toBe(gameId)
-    expect(
-      await db.prepare('select name from games where game_id = ?1').bind(gameId).first()
-    ).toEqual({ name: 'Iron Crown' })
-    // The name, and once more in case it changed meanwhile; the channel is bound from that read.
-    expect(reads).toBe(2)
-  })
-
-  test('renamed while Kith had no campaign for it, the Game’s own name is the one said', async () => {
-    const { db, deps, call } = kithWorld()
-    const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
-    const said: unknown[] = []
-    let outcome = 'none'
-    const kith = {
-      fetch: async (request: Request) => {
-        if (request.method === 'GET') return Response.json({ code: 'not_found' }, { status: 404 })
-        said.push(await request.json())
-        return Response.json({ outcome })
-      }
-    }
-    const all = { ...deps, kith } as never
-    const rename = { gameId, name: 'Iron Coast' }
-    expect(await gameCall('games.update', rename, ME, all)).toMatchObject({ ok: true })
-    outcome = 'changed'
-    await adopt({ discordId: ME.discordId, gameId, kithCampaignId: 'alone' }, all)
-    expect(said.at(-1)).toEqual({
-      siteCampaignId: gameId,
-      campaignId: 'alone',
-      name: 'Iron Coast'
-    })
-    expect(await db.prepare('select game_id from kith_names_owed').first()).toBeNull()
-  })
-
   test('refuses someone who only plays in the Campaign, or is not in it', async () => {
     const { db, deps, call } = kithWorld()
     const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
@@ -1749,17 +1414,6 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
     expect(left?.n).toBe(0)
   })
 
-  test('a call cut off before its channel is finished when asked again', async () => {
-    const { db, deps, call } = kithWorld()
-    const gameId = (await call('games.create', { name: 'Alone' }, ME)) as string
-    const input = { discordId: ME.discordId, gameId, kithCampaignId: 'alone' }
-    await adopt(input, deps)
-    await db.prepare('update kith_adoptions set bound = 0').run()
-    expect((await adopt(input, deps)).gameId).toBe(gameId)
-    const row = await db.prepare('select bound from kith_adoptions').first<{ bound: number }>()
-    expect(row?.bound).toBe(1)
-  })
-
   test('refuses what is not a Kith.town account, a Kith table or a Campaign', async () => {
     const { deps } = kithWorld()
     const ok = { discordId: '111111111111111111', gameId: 'g', kithCampaignId: 'alone' }
@@ -1826,10 +1480,10 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
   })
 
   test('uses the invite the Campaign has, and seats a member no further', async () => {
-    const { db, deps, call } = kithWorld()
+    const { db, deps, game } = kithWorld()
     const made = await provision(GM, deps)
     const me = await callerOf(deps.sql, GM.discordId)
-    const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
+    const code = await act(game(made.gameId), me.person, 'inviteCode', undefined as never)
     await seat(RILEY, deps)
     await seat(RILEY, deps)
     await seat({ ...RILEY, discordId: GM.discordId }, deps)
@@ -1944,91 +1598,21 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await memberOf(db, other, person)).toBeNull()
   })
 
-  test('keeps a removal the Mediator made here, until the Campaign’s own invite brings them back', async () => {
-    const { db, deps, call } = kithWorld()
+  test('seats nobody its Mediator took off, though their account goes, until they are back', async () => {
+    const { db, deps, game } = kithWorld()
     const made = await provision(GM, deps)
     await seat(RILEY, deps)
     const me = await callerOf(deps.sql, GM.discordId)
     const riley = await callerOf(deps.sql, RILEY.discordId)
-    await call('games.removeMember', { gameId: made.gameId, userId: riley.person }, me)
-    expect(await memberOf(db, made.gameId, riley.person)).toBeNull()
+    await noteKithRemoval(db, made.gameId, RILEY.discordId, true)
+    // A member stays seated even if a removal lingers (a clear that missed).
+    expect(await seat(RILEY, deps)).toEqual(made)
+    await game(made.gameId).dismiss(me.person, riley.person)
+    await game(made.gameId).republish()
     await expect(seat(RILEY, deps)).rejects.toThrow('removed them')
     expect(await memberOf(db, made.gameId, riley.person)).toBeNull()
-    const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
-    await call('invites.redeem', { code }, riley)
-    expect(await db.prepare('select 1 from kith_seat_removals').first()).toBeNull()
-    // A member stays seated even if a removal lingers (a clear that missed).
-    await db
-      .prepare(
-        'insert into kith_seat_removals (game_id, discord_id, removed_at) values (?1, ?2, 0)'
-      )
-      .bind(made.gameId, riley.person)
-      .run()
-    expect(await seat(RILEY, deps)).toEqual(made)
-  })
-
-  test('keeps a removal past the player deleting their account', async () => {
-    const { db, deps, call } = kithWorld()
-    const made = await provision(GM, deps)
-    await seat(RILEY, deps)
-    const riley = await callerOf(deps.sql, RILEY.discordId)
-    expect(await memberOf(db, made.gameId, riley.person)).not.toBeNull()
-    await call(
-      'games.removeMember',
-      { gameId: made.gameId, userId: riley.person },
-      await callerOf(deps.sql, GM.discordId)
-    )
     db.sqlite.exec(`delete from accounts where account_id = '${riley.person}'`)
     await expect(seat(RILEY, deps)).rejects.toThrow('removed them')
-  })
-
-  test('seats a player who joins by the Campaign’s own invite at the Kith table too, kept alive past the answer', async () => {
-    const { db, deps, call } = kithWorld()
-    const made = await provision(GM, deps)
-    const me = await callerOf(deps.sql, GM.discordId)
-    const code = (await call('invites.link', { gameId: made.gameId }, me)) as string
-    const asked: string[] = []
-    const later: Promise<unknown>[] = []
-    let up = true
-    const kith = {
-      fetch: async (request: Request) => {
-        if (!up) throw new TypeError('Network connection lost.')
-        asked.push(
-          `${request.method} ${new URL(request.url).pathname} ${request.headers.get('kith-viewer')}`
-        )
-        return Response.json({ seated: true })
-      }
-    }
-    const riley = { discordId: RILEY.discordId, person: 'a-riley', accountId: 'a-riley' }
-    signedIn(db, { ...riley, name: 'Riley' })
-    const redeem = (who: { discordId: string; person: string; accountId: string }) =>
-      gameCall('invites.redeem', { code }, who, {
-        ...deps,
-        kith: kith as never,
-        waitUntil: work => later.push(work)
-      })
-    expect((await redeem(riley))?.ok).toBe(true)
-    expect(later).toHaveLength(1)
-    await Promise.all(later)
-    expect(asked).toEqual([`PUT /v1/campaigns/${GM.kithCampaignId}/seat ${RILEY.discordId}`])
-    // A player opening the link again asks again: they may have left the table there. The Mediator never.
-    await redeem(riley)
-    await redeem(me)
-    await Promise.all(later)
-    expect(asked).toHaveLength(2)
-    // Kith away: the join here stands.
-    up = false
-    expect(
-      (
-        await redeem({
-          discordId: '444444444444444444',
-          person: 'a-sam',
-          accountId: 'a-sam'
-        })
-      )?.ok
-    ).toBe(true)
-    await Promise.all(later)
-    expect(await memberOf(db, made.gameId, 'a-sam')).toEqual({ mediator: 0 })
   })
 
   test('tries again with the room’s own code when the shared copy trails a reset', async () => {
@@ -2043,355 +1627,18 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
     expect(await memberOf(db, made.gameId, person)).toEqual({ mediator: 0 })
   })
 
-  describe('coming off either side', () => {
-    /** Kith's own end of a seat, and what it was told: `leaves` is what it answers a leaving. */
-    const seatsWorld = async () => {
+  describe('coming off the Kith table', () => {
+    const riley = async () => {
       const w = kithWorld()
-      const made = await provision(GM, w.deps)
+      const { gameId } = await provision(GM, w.deps)
+      await seat(RILEY, w.deps)
       const me = await callerOf(w.deps.sql, GM.discordId)
-      const code = (await w.call('invites.link', { gameId: made.gameId }, me)) as string
-      const riley = { discordId: RILEY.discordId, person: 'a-riley', accountId: 'a-riley' }
-      signedIn(w.db, { ...riley, name: 'Riley' })
-      const told: { path: string; body: unknown }[] = []
-      const kith = {
-        status: 200,
-        message: 'No.',
-        /** Run while Kith is at it, before it answers. */
-        meanwhile: async () => {},
-        fetch: async (request: Request) => {
-          const path = new URL(request.url).pathname.split('/').pop() as string
-          told.push({ path, body: await request.json() })
-          await kith.meanwhile()
-          return kith.status === 200
-            ? Response.json({ ok: true })
-            : Response.json(
-                { error: { code: 'conflict', message: kith.message } },
-                { status: kith.status }
-              )
-        }
-      }
-      const deps = { ...w.deps, kith: kith as never }
-      const send = async (name: string, args: object, who = riley) => {
-        const answer = await gameCall(name, args, who, deps)
-        if (answer === null || !answer.ok) throw new Error(JSON.stringify(answer))
-      }
-      const gameId = made.gameId
-      const waiting = async () =>
-        (await w.db.prepare('select removed from kith_leaves').all<{ removed: number }>()).results
-      return {
-        ...w,
-        deps,
-        gameId,
-        me,
-        riley,
-        kith,
-        told,
-        waiting,
-        here: async () => (await memberOf(w.db, gameId, riley.person)) !== null,
-        join: () => send('invites.redeem', { code }),
-        leave: () => send('games.removeMember', { gameId }),
-        remove: () => send('games.removeMember', { gameId, userId: riley.person }, me)
-      }
+      const { person } = await callerOf(w.deps.sql, RILEY.discordId)
+      return { ...w, gameId, me, here: async () => (await memberOf(w.db, gameId, person)) !== null }
     }
 
-    test('a player leaving here, or removed here, comes off the Kith table too', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      await w.leave()
-      expect(w.told).toEqual([
-        { path: 'seat', body: { invited: true } },
-        { path: 'leave', body: { leftAt: expect.any(Number) } }
-      ])
-      await w.join()
-      await w.remove()
-      expect(w.told.slice(2)).toEqual([
-        { path: 'seat', body: { invited: true } },
-        { path: 'leave', body: { removed: true, leftAt: expect.any(Number) } }
-      ])
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('Kith.town away, a leaving waits for the hourly job and holds against Kith seating them', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      expect(await w.waiting()).toEqual([{ removed: 0 }])
-      await expect(seat(RILEY, w.deps)).rejects.toThrow('They left that Campaign here')
-      expect(await w.here()).toBe(false)
-      w.kith.status = 200
-      await tellLeavings(w.deps)
-      expect(w.told.at(-1)).toEqual({ path: 'leave', body: { leftAt: expect.any(Number) } })
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('an invite followed on Kith.town since they left here seats them again', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      await seat({ ...RILEY, invitedAt: Math.floor(Date.now() / 1000) + 5 }, w.deps)
-      expect(await w.here()).toBe(true)
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('a removal of a Campaign linked elsewhere since is told as a leaving, once', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.remove()
-      await w.db.prepare("update kith_links set kith_campaign_id = 'another'").run()
-      await w.db.prepare("update kith_provisions set kith_campaign_id = 'another'").run()
-      w.kith.status = 403
-      w.kith.meanwhile = async () => {
-        if (w.told.length === 2) w.kith.status = 404
-      }
-      w.told.length = 0
-      await tellLeavings(w.deps)
-      expect(w.told).toEqual([
-        { path: 'leave', body: { removed: true, leftAt: expect.any(Number) } },
-        { path: 'leave', body: { leftAt: expect.any(Number) } }
-      ])
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('Kith.town’s no to a removal stands: the Mediator here doesn’t run the campaign there', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 403
-      w.told.length = 0
-      await w.remove()
-      expect(w.told).toEqual([
-        { path: 'leave', body: { removed: true, leftAt: expect.any(Number) } }
-      ])
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('leaving again while the first leaving waits keeps it, though the Campaign refuses', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      await listed(w)
-      await expect(w.leave()).rejects.toThrow('Not a member')
-      expect(await w.waiting()).toEqual([{ removed: 0 }])
-    })
-
-    test('two leavings at once tell Kith.town once they are off, whichever the room refuses', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.told.length = 0
-      const room = w.game(w.gameId)
-      const dismiss = room.dismiss
-      // The other call lets them go, and is told Kith is away, as this one reaches the room.
-      room.dismiss = async (...args) => {
-        room.dismiss = dismiss
-        w.kith.status = 502
-        await w.leave()
-        await w.db.prepare('update kith_leaves set left_at = left_at + 1').run()
-        w.kith.status = 200
-        return dismiss(...args)
-      }
-      await expect(w.leave()).rejects.toThrow('Not a member')
-      expect(w.told.map(t => t.path)).toEqual(['leave', 'leave'])
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('a seat that landed as the page read the table is read again', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      const refused = w.kith.fetch
-      let reads = 0
-      w.kith.fetch = async (request: Request) => {
-        if (request.method !== 'GET') return refused(request)
-        reads += 1
-        return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
-      }
-      await gameCall('kith.table', { gameId: w.gameId }, w.riley, w.deps)
-      expect(reads).toBe(2)
-    })
-
-    /** The shared rows trail the room: they still list the player who left. */
-    const listed = (w: Awaited<ReturnType<typeof seatsWorld>>) =>
-      w.db
-        .prepare(
-          'insert into memberships (game_id, discord_id, mediator, organizer) values (?1, ?2, 0, 0)'
-        )
-        .bind(w.gameId, w.riley.person)
-        .run()
-
-    test('Kith.town’s invite seats one who left here though the shared rows still list them', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      await listed(w)
-      await expect(seat(RILEY, w.deps)).rejects.toThrow('They left that Campaign here')
-      await seat({ ...RILEY, invitedAt: Math.floor(Date.now() / 1000) + 5 }, w.deps)
-      expect(await w.waiting()).toEqual([])
-      w.kith.status = 200
-      w.told.length = 0
-      await tellLeavings(w.deps)
-      expect(w.told).toEqual([])
-      // In the room itself, not only its shared rows.
-      await w.game(w.gameId).republish()
-      expect(await w.here()).toBe(true)
-    })
-
-    test('a no that is not about the seat keeps the leaving waiting', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      for (const status of [400, 401, 403]) {
-        w.kith.status = status
-        if (status === 400) await w.leave()
-        else await tellLeavings(w.deps)
-        expect(await w.waiting()).toEqual([{ removed: 0 }])
-      }
-      w.kith.status = 404
-      await tellLeavings(w.deps)
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('shared rows that trail the room are written before Kith.town is told', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      await listed(w)
-      w.kith.status = 200
-      let stillListed = true
-      w.kith.meanwhile = async () => {
-        stillListed = await w.here()
-      }
-      await tellLeavings(w.deps)
-      expect(stillListed).toBe(false)
-      expect(w.told.at(-1)).toEqual({ path: 'leave', body: { leftAt: expect.any(Number) } })
-    })
-
-    test('a leaving cut off midway is told to nobody', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      const room = w.game(w.gameId)
-      const dismiss = room.dismiss
-      room.dismiss = async () => {
-        throw new Error('Durable Object reset')
-      }
-      await expect(w.leave()).rejects.toThrow('reset')
-      room.dismiss = dismiss
-      expect(await w.waiting()).toEqual([{ removed: 0 }])
-      w.told.length = 0
-      await tellLeavings(w.deps)
-      expect(w.told).toEqual([])
-      expect(await w.waiting()).toEqual([])
-      expect(await w.here()).toBe(true)
-    })
-
-    test('a join whose note fails twice still stands, and Kith.town’s late word takes nobody off', async () => {
-      const w = await seatsWorld()
-      const batch = w.db.batch.bind(w.db)
-      w.db.batch = (async (...args: Parameters<typeof batch>) => {
-        if (new Error().stack?.includes('noteJoined')) throw new Error('D1 is away')
-        return batch(...args)
-      }) as never
-      await w.join()
-      expect(await w.here()).toBe(true)
-      expect(await w.db.prepare('select 1 from kith_joins').first()).toBeNull()
-      await unseat({ ...RILEY, leftAt: Math.floor(Date.now() / 1000) - 60 }, w.deps)
-      expect(await w.here()).toBe(true)
-    })
-
-    test('a join is noted before the shared rows show it', async () => {
-      const w = await seatsWorld()
-      const room = w.game(w.gameId)
-      const republish = room.republish.bind(room)
-      const noted: unknown[] = []
-      room.republish = async () => {
-        noted.push(await w.db.prepare('select person from kith_joins').first())
-        return republish()
-      }
-      await w.join()
-      expect(noted[0]).toEqual({ person: w.riley.person })
-    })
-
-    test('joining again here clears a leaving Kith.town has not heard', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      await w.join()
-      expect(await w.waiting()).toEqual([])
-      expect(await w.here()).toBe(true)
-    })
-
-    test('joining again while Kith.town hears the leaving seats them there again', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      w.kith.status = 200
-      w.kith.meanwhile = async () => {
-        w.kith.meanwhile = async () => {}
-        await w.join()
-      }
-      await tellLeavings(w.deps)
-      expect(w.told.at(-1)).toEqual({ path: 'seat', body: { invited: true } })
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('one who comes off here while Kith.town seats them is taken off there', async () => {
-      const w = await seatsWorld()
-      w.kith.meanwhile = async () => {
-        w.kith.meanwhile = async () => {}
-        await w.game(w.gameId).dismiss(w.riley.person, w.riley.person)
-        await w.game(w.gameId).republish()
-      }
-      await w.join()
-      expect(w.told.map(t => t.path)).toEqual(['seat', 'leave'])
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('a refused leaving notes nothing, and neither does the Mediator', async () => {
-      const w = await seatsWorld()
-      const mediator = await gameCall('games.removeMember', { gameId: w.gameId }, w.me, w.deps)
-      expect(mediator?.ok).toBe(false)
-      expect(await w.waiting()).toEqual([])
-      expect(w.told).toEqual([])
-    })
-
-    test('an account being deleted tells what its leavings still owe', async () => {
-      const w = await seatsWorld()
-      await w.join()
-      w.kith.status = 502
-      await w.leave()
-      w.kith.status = 200
-      await tellLeftBefore(w.deps, w.riley.person)
-      expect(await w.waiting()).toEqual([])
-    })
-
-    test('Kith.town’s refusal of a seat is kept in its own words, and not asked again at once', async () => {
-      const w = await seatsWorld()
-      w.kith.status = 409
-      w.kith.message = 'That campaign is full.'
-      await w.join()
-      const kept = await w.db
-        .prepare('select refusal from kith_seat_asks')
-        .first<{ refusal: string }>()
-      expect(kept?.refusal).toBe('That campaign is full.')
-      w.kith.fetch = async (request: Request) => {
-        w.told.push({ path: request.method, body: null })
-        return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
-      }
-      const side = await gameCall('kith.table', { gameId: w.gameId }, w.riley, w.deps)
-      expect(side).toMatchObject({
-        ok: true,
-        value: { table: null, why: 'unseated', says: 'That campaign is full.' }
-      })
-      expect(w.told.filter(t => t.path === 'PUT')).toEqual([])
-    })
-
-    test('someone who came off the Kith table comes off here, with no removal kept', async () => {
-      const w = await seatsWorld()
-      await w.join()
+    test('comes off here, with no removal kept', async () => {
+      const w = await riley()
       const leftAt = Math.floor(Date.now() / 1000) + 5
       await expect(unseat({ ...RILEY, gm: '999', leftAt }, w.deps)).rejects.toThrow(
         'not the one Kith checked'
@@ -2405,9 +1652,8 @@ describe('a player seated here because they joined the Kith table (ADR-070 §6)'
       expect(await memberOf(w.db, w.gameId, w.me.person)).toEqual({ mediator: 1 })
     })
 
-    test('one who joined here since they left the Kith table stays', async () => {
-      const w = await seatsWorld()
-      await w.join()
+    test('one who joined here since they left there stays', async () => {
+      const w = await riley()
       await unseat({ ...RILEY, leftAt: Math.floor(Date.now() / 1000) - 60 }, w.deps)
       expect(await w.here()).toBe(true)
     })

@@ -1,8 +1,10 @@
 /**
  * Account deletion on the rooms, by one rule: that **a campaign never dies because one person quit**.
  *
- *  1. Their Pilots come off their Kith.town seats (`./kithForget.ts`); with Kith
+ *  0. Their Pilots come off their Kith.town seats (`./kithForget.ts`); with Kith
  *     away, nothing goes and the player may try again.
+ *  1. Each Campaign they run on Kith.town is handed on there, or let go with nobody to take it
+ *     (`./kithChange.ts`); with Kith away by then, nothing here goes.
  *  2. Each Game they are in forgets them: their units go, the Mediator's role
  *     passes on if they held it, and a Game left with nobody ends (its channel binding too).
  *     Their Games are those their account room noted and those the shared
@@ -18,37 +20,22 @@
  * caller forgets the sign-in only once this answers `null`.
  */
 
-import type { KithBinding } from 'kithtown/client'
-import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
 import type { Identity } from '../auth/index'
-import type { GameRoomStub } from '../roomStubs'
-import type { SharedDb } from './db'
 import { playerGameIds } from './games'
 import { homebrewShelf } from './homebrew'
+import { letCampaignsGo } from './kithChange'
+import type { CopyDeps } from './kithCopy'
 import { pilotNames, takeOffKith } from './kithForget'
-import { payAllOf } from './kithHandBack'
-import { tellLeftBefore } from './kithLeaves'
 
 /** The shared database and the rooms by name: `rooms().GameRoom` / `.AccountRoom.getByName`. */
-export type AccountDeletionDeps = {
-  db: SharedDb
-  game(gameId: string): Pick<GameRoomStub, 'forget' | 'republish' | 'tellKith'> & {
-    act(actor: string, name: 'units' | 'membership', args: never): Promise<GameActAnswer<unknown>>
-  }
-  account(person: string): {
+export type AccountDeletionDeps = Omit<CopyDeps, 'account'> & {
+  account(person: string): ReturnType<CopyDeps['account']> & {
     gameIds(): Promise<string[]>
     exportFor(actor: string): Promise<{ pilots: unknown[] } | null>
     forget(actor: string): Promise<void>
   }
-  /** Kith's gateway (`cloudflare.config.ts` `KITH`); unbound, there is nothing of theirs there to take. */
-  kith?: KithBinding | undefined
-  /** The request's, for work that outlives the answer. */
-  waitUntil?: ((work: Promise<unknown>) => void) | undefined
 }
-
-const HAND_BACK_WAITS =
-  'A Campaign you were being handed hasn’t gone back to its Mediator on Kith.town yet. Nothing was deleted: try again in a moment.'
 
 /** What Kith.town may call their pilots: those on their Shelf and in each Game. */
 async function kithNamesOf(
@@ -85,11 +72,9 @@ export async function deleteRoomAccount(
     const account = deps.account(person)
     const gameIds = await playerGameIds(db, person, await account.gameIds())
     const names = deps.kith === undefined ? [] : await kithNamesOf(deps, person, gameIds)
-    // First: only they can hand back a campaign they were handed on Kith and never here.
-    if (deps.kith && !(await payAllOf({ db, kith: deps.kith, game: deps.game }, person)))
-      throw new RoomRefusal(HAND_BACK_WAITS)
+    // First: a page they open puts their pilots back, should the deletion stop here.
     await takeOffKith(deps.kith, discordId, names)
-    await tellLeftBefore({ db, kith: deps.kith, game: deps.game }, person)
+    if (deps.kith) await letCampaignsGo(deps, who, gameIds)
     for (const gameId of gameIds) {
       const room = deps.game(gameId)
       await room.forget(person)
@@ -122,6 +107,10 @@ export async function deleteRoomAccount(
       db.prepare('delete from kith_joins where person = ?1').bind(person),
       db.prepare('delete from kith_hand_backs where discord_id = ?1').bind(person),
       db.prepare('update kith_hand_backs set asked_by = null where asked_by = ?1').bind(person),
+      // The copies before the ones held name whoever has come off since. Those held are Kith.town's word.
+      db
+        .prepare('update kith_copies set before = null where instr(before, ?1) > 0')
+        .bind(discordId.replace(/^account:/, '')),
       db.prepare('delete from account_totals where discord_id = ?1').bind(person),
       db
         .prepare('delete from channel_bindings where game_id is null and bound_by = ?1')

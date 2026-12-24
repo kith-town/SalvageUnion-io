@@ -13,14 +13,17 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { pageOrigin } from '../../../lib/site'
+import { RoomDeclined } from '../../../replica/roomSocket'
 
 let authed = true
+let refusal: string | null = null
 const mutations: { name: string; args: unknown }[] = []
 
 const serverMocks = await installServerMocks({
   authReact: { useSession: () => ({ isAuthenticated: authed, isLoading: false }) },
   call: (name, args) => {
     mutations.push({ name, args })
+    if (refusal !== null) throw new RoomDeclined(refusal)
     return 'TOKEN0123456789A'
   }
 })
@@ -33,6 +36,7 @@ const copied: string[] = []
 
 beforeEach(() => {
   authed = true
+  refusal = null
   mutations.length = 0
   copied.length = 0
   setQueryAnswers({})
@@ -68,6 +72,13 @@ describe('the invite link', () => {
     await renderPanel()
     expect(screen.getByText(URL)).toBeTruthy()
     expect(mutations).toEqual([{ name: 'invites.link', args: { gameId: 'g1' } }])
+  })
+
+  test('a Campaign with no invite just now says why, with nothing to copy', async () => {
+    refusal = 'This Campaign isn’t taking new players on Kith.town.'
+    await renderPanel()
+    expect(screen.getByText(refusal)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull()
   })
 
   test('Copy puts the whole URL on the clipboard, asking nothing more', async () => {

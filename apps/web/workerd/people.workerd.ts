@@ -84,8 +84,8 @@ beforeAll(async () => {
       deps
     )
   ).gameId
-  const code = await call(MORGAN, 'invites.reset', { gameId })
-  await call(TAM, 'invites.redeem', { code })
+  // Linked, so its players come from Kith.town.
+  await seat({ ...RILEY, discordId: TAM.discordId, name: 'Tam' }, deps)
   await game(gameId).act(TAM.accountId, 'createUnit', {
     id: 'p-tam',
     kind: 'pilot',

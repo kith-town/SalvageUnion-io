@@ -281,6 +281,36 @@ describe('the Campaign room Durable Object', () => {
     })
   })
 
+  test('Kith.town’s copy says who is in it, its name and its Mediator; an older one says nothing', async () => {
+    shelves.clear()
+    const { game } = await seeded('g-kept')
+    const NEW = 'd-new'
+    const gone = [{ userId: CREATOR, removed: false }]
+    const copy = { number: 2, name: 'Hollow', mediator: PLAYER, goes: gone }
+    const joins = [{ userId: NEW, ...profile('New') }]
+    expect(await game.keep({ ...copy, joins })).toBe(true)
+    expect(game.act(PLAYER, 'read', undefined as never)).toMatchObject({
+      ok: true,
+      value: { name: 'Hollow', memberCount: 2 }
+    })
+    const members = () => {
+      const answer = game.act(PLAYER, 'members', undefined as never)
+      if (!answer.ok) throw new Error(answer.refusal)
+      return answer.value.map(one => [one.userId, one.mediator])
+    }
+    expect(members()).toEqual([
+      [PLAYER, true],
+      [NEW, false]
+    ])
+    expect(shelves.get(CREATOR)?.left).toEqual(['g-kept'])
+    // Come late, the copy before it: nobody goes, and nothing is renamed.
+    const late = { number: 1, name: 'Tenacity', mediator: NEW, joins: [] }
+    expect(await game.keep({ ...late, goes: [{ userId: PLAYER, removed: true }] })).toBe(false)
+    expect(members()).toHaveLength(2)
+    // The same again changes nothing.
+    expect(await game.keep({ ...copy, joins, goes: [] })).toBe(false)
+  })
+
   // Seen in the two-account walk: a leaver's pilot came home without its mech
   // assigned. Each unit left alone, so the pairing was dropped with the first.
   test('a leaver’s pilot and mech go home still assigned to each other', async () => {

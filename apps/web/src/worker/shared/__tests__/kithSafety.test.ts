@@ -4,7 +4,6 @@ import type { SafetyChange } from 'kithtown/kith/core'
 import { RoomRefusal } from '../../../rooms/refusal'
 import type { KithDeps } from '../kith'
 import { safetyOnKith } from '../kithSafety'
-import { keepSeatAnswer } from '../kithSeats'
 import { testDb } from './d1'
 
 /** The Safety tab, which Kith.town keeps (kith.md §13): made-up people throughout. */
@@ -24,11 +23,10 @@ function world() {
     insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
   `)
   const kith = fakeKith({ campaignId: 'k1', gm: GM.discordId, players: [PLAYER.discordId] })
-  const game = () => ({ tellKith: async () => true })
-  const deps = { db, kith: kith.binding, bot: undefined, game } as unknown as KithDeps
+  const deps = { db, kith: kith.binding, bot: undefined } as unknown as KithDeps
   const ask = (who: typeof GM, change: SafetyChange | null = null, gameId = 'g1') =>
     safetyOnKith(deps, who, { gameId, change })
-  return { ask, kith, db }
+  return { ask, kith }
 }
 
 describe('a Campaign’s Safety tab', () => {
@@ -47,43 +45,14 @@ describe('a Campaign’s Safety tab', () => {
     expect(kith.state.suggestions).toEqual([{ viewer: null, body: 'More boats' }])
   })
 
-  test('a player Kith.town has not seated yet is seated there, and has it', async () => {
+  test('a player Kith.town has never met is never told to sign in', async () => {
     const { ask, kith } = world()
-    expect(await ask(LATE)).toMatchObject({ campaignId: 'k1' })
-    expect(kith.state.seated.has(LATE.discordId)).toBe(true)
-  })
-
-  test('a player seated by another call meanwhile has it, though their seat was already asked for', async () => {
-    const { ask, kith, db } = world()
-    await keepSeatAnswer(db, 'g1', LATE.person, 'k1', { asked: Date.now() })
-    const answer = kith.binding.fetch
-    let asks = 0
-    kith.binding.fetch = async (...args: Parameters<typeof answer>) => {
-      const said = await answer(...args)
-      if (++asks === 1) kith.state.seated.add(LATE.discordId)
-      return said
-    }
-    expect(await ask(LATE)).toMatchObject({ campaignId: 'k1' })
-    expect(asks).toBeGreaterThan(1)
-  })
-
-  test('a player Kith.town has never met is seated, and is never told to sign in', async () => {
-    const { ask, kith } = world()
-    const answer = kith.binding.fetch
-    let met = false
-    kith.binding.fetch = async (...args: Parameters<typeof answer>) => {
-      const url = String(args[0] instanceof Request ? args[0].url : args[0])
-      if (!met && /\/(lines|conduct)/.test(url))
-        return Response.json(
-          { error: { code: 'unauthenticated', message: 'Sign in first.' } },
-          { status: 401 }
-        )
-      return answer(...args)
-    }
+    kith.binding.fetch = async () =>
+      Response.json(
+        { error: { code: 'unauthenticated', message: 'Sign in first.' } },
+        { status: 401 }
+      )
     expect((await ask(LATE).catch(e => e)).message).toContain('ask your Mediator')
-    expect(kith.state.seated.has(LATE.discordId)).toBe(true)
-    met = true
-    expect(await ask(LATE)).toMatchObject({ campaignId: 'k1' })
   })
 
   test('nobody outside the Campaign has it, and nothing ill-formed is sent', async () => {

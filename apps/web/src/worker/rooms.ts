@@ -21,6 +21,7 @@ import type {
   UnitSheet
 } from '../rooms/game/acts'
 import { GAME_READ_ACTS, runAct } from '../rooms/game/acts'
+import type { KeptRoster } from '../rooms/game/copied'
 import { isUndone } from '../rooms/game/events'
 import {
   appliedMessages,
@@ -43,11 +44,12 @@ import { GameStore } from '../rooms/game/store'
 import { HERE_ACT } from '../rooms/presence'
 import type { ClientMessage } from '../rooms/protocol'
 import { gamePublished, shelfPublished } from '../rooms/publish'
-import { answerOrRefuse, answerOrRefuseLater } from '../rooms/refusal'
+import { answerOrRefuse } from '../rooms/refusal'
 import { ACCOUNT_ROOM, GAME_ROOM } from '../rooms/schemas'
 import { unitVitals } from '../rooms/vitals'
 import { reportError } from './errorReports'
-import { handedHome, sentHome } from './hiding'
+import { sentHome } from './hiding'
+import { dismissedFrom, keptAs } from './leaving'
 import { builtMech, countPatternBuild } from './patternBuilds'
 import { PilotsOnKith } from './pilotsOnKith'
 import type { RoomEnv, RoomState, RoomTransit } from './room'
@@ -449,31 +451,29 @@ export class GameRoom extends Room {
     return { ok: true, value: null }
   }
 
-  /**
-   * A member leaves, or the Mediator removes them (ADR-067 §3): each pilot
-   * and mech they brought (one the Game came with stays, unassigned: `leaving`,
-   * LG4-03) is handed back to their Builder first, by a player's own
-   * handoff, so nothing is ever deleted; then the roster forgets them and their
-   * room drops the Game. One cut off midway is settled by the alarm; a retry
-   * then moves only what had not landed.
-   */
+  /** A member leaves, or the Mediator removes them (ADR-067 §3, `leaving.ts`). */
   async dismiss(actor: string, userId: string): Promise<GameActAnswer<null>> {
-    const at = Date.now()
-    const leaving = answerOrRefuse(() => this.logic.roster.leaving(actor, userId, at))
-    if (!leaving.ok) return leaving
-    await this.settleLater()
-    // Together, so a pilot and their mech arrive still assigned to each other.
-    const handed = await answerOrRefuseLater(() =>
-      handedHome(this.logic.transit, userId, leaving.value, at)
-    )
-    if (!handed.ok) return handed
-    // The table is told of a removal, as it was of the joining (r3 A4); leaving is one's own.
-    const told = actor === userId ? [] : [this.logic.events.removed(actor, userId, at)]
-    this.logic.forget(userId, at)
-    await accountHome(userId).leftGame(this.gameId)
+    const off = await dismissedFrom(this.logic, this.leaving, actor, userId)
+    if (!off.ok) return off
     this.dropStrangers()
-    this.discord.add(told)
+    this.discord.add(off.value)
     return { ok: true, value: null }
+  }
+
+  /** What a leaving asks of the room (`leaving.ts`). */
+  private readonly leaving = {
+    gameId: () => this.gameId,
+    settleLater: () => this.settleLater(),
+    changed: () => this.broadcastSnapshots()
+  }
+
+  /** The roster as Kith.town's copy has it (`leaving.ts`); whether anything here was not. */
+  async keep(copy: KeptRoster): Promise<boolean> {
+    const told = await keptAs(this.logic, this.leaving, copy, Date.now())
+    if (told !== null) this.dropStrangers()
+    this.discord.add(told ?? [])
+    await this.republish()
+    return told !== null
   }
 
   /** The Game is hidden with its Kith.town campaign: everybody is sent away, their units home. */

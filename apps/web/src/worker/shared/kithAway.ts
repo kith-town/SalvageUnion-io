@@ -2,30 +2,20 @@
  * Games that come and go with Kith.town (kith.md §9). Deleting a Kith.town
  * account hides the campaigns only that person runs, there and here, until
  * they sign in to Kith.town again (`KithSite.shown`); every player's own
- * pilots and mechs wait in their Builder meanwhile. And a Game deleted
- * here is told to Kith.town, which drops its campaign if it never met or asks
- * its GM about it (`tellKithGone`).
+ * pilots and mechs wait in their Builder meanwhile.
  */
 
-import type { KithBinding } from 'kithtown/client'
-import { shownOf, siteGateway } from 'kithtown/kith/worker'
-import { RoomRefusal } from '../../rooms/refusal'
+import { shownOf } from 'kithtown/kith/worker'
 import { reportError } from '../errorReports'
 import type { GameRoomStub } from '../roomStubs'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
-import { nothingOwed } from './kithHandBack'
-import { mediatorNow } from './kithSay'
-import type { Named } from './people'
 import { bringBack } from './rejoin'
 
-const UNSETTLED =
-  'Kith.town hasn’t said yet who runs this Campaign there, after a hand-over it didn’t answer: delete it again in a minute.'
+const AWAY = 'That Campaign is hidden with its Kith.town campaign'
 
-export const AWAY = 'That Campaign is hidden with its Kith.town campaign'
-
-/** The calls that move a unit into the Game they name, or link it: hidden meanwhile, `broughtIn`. */
-export const BRINGS_IN: ReadonlySet<string> = new Set(['entities.move', 'kith.link'])
+/** The calls that move a unit into the Game they name: hidden meanwhile, `broughtIn`. */
+export const BRINGS_IN: ReadonlySet<string> = new Set(['entities.move'])
 
 /** SQL: the Game whose id is `column` is not hidden with its Kith.town campaign. */
 export const notAway = (column: string): string =>
@@ -193,68 +183,4 @@ async function returnAll(
   // Still owed: the doors stay shut until Kith asks again and they come too.
   if (missed.length > 0) throw missed[0]
   await room.shownAgain()
-}
-
-/** The Kith campaign a Game is linked to, read before the Game goes and its link with it. */
-export async function linkedKith(db: SharedDb, gameId: string): Promise<string | null> {
-  const row = await db
-    .prepare('select kith_campaign_id from kith_links where game_id = ?1')
-    .bind(gameId)
-    .first<{ kith_campaign_id: string }>()
-  return row?.kith_campaign_id ?? null
-}
-
-/** How long before the one retry. */
-const RETRY_MS = 3_000
-
-/**
- * Its Mediator deleted a Game that was on Kith.town: Kith.town hears it once
- * the Game is gone, unless another Game here is linked to the same campaign.
- * A miss (tried twice) leaves Kith.town's campaign, which its GM can conclude
- * there. Never throws.
- */
-export async function tellKithGone(
-  kith: KithBinding | undefined,
-  db: SharedDb,
-  who: Named,
-  kithCampaignId: string | null,
-  wait: number = RETRY_MS
-): Promise<void> {
-  if (kith === undefined || kithCampaignId === null) return
-  try {
-    const other = await db
-      .prepare('select 1 from kith_links where kith_campaign_id = ?1')
-      .bind(kithCampaignId)
-      .first()
-    if (other !== null) return
-    const client = siteGateway(kith, who.discordId)
-    try {
-      await client.siteCampaignGone(kithCampaignId)
-    } catch {
-      await new Promise(resolve => setTimeout(resolve, wait))
-      await client.siteCampaignGone(kithCampaignId)
-    }
-  } catch (error) {
-    console.warn('[kith] could not say a Campaign was deleted', kithCampaignId, error)
-  }
-}
-
-/** Read before a Game is deleted, its link to Kith.town still there: answers what tells Kith.town, once it is gone. */
-export async function whenGone(
-  deps: Pick<CallDeps, 'db' | 'game' | 'kith' | 'waitUntil'>,
-  who: Named,
-  gameId: string
-): Promise<() => Promise<null>> {
-  // Its campaign may be somebody else's there just now, who couldn't say this one is gone.
-  // Its Mediator's to delete, and so to settle first: the room refuses anybody else.
-  const theirs = (await mediatorNow(deps.db, gameId, who))?.person === who.person
-  if (theirs && deps.kith && !(await nothingOwed({ ...deps, kith: deps.kith }, gameId)))
-    throw new RoomRefusal(UNSETTLED)
-  const kithCampaignId = await linkedKith(deps.db, gameId)
-  return async () => {
-    const told = tellKithGone(deps.kith, deps.db, who, kithCampaignId)
-    if (deps.waitUntil) deps.waitUntil(told)
-    else await told
-    return null
-  }
 }

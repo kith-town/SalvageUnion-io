@@ -189,29 +189,12 @@ async function madeOn(db: SharedDb, who: Named, campaignId: string): Promise<str
   return row?.game_id ?? null
 }
 
-/** How long Kith may still hold a pick it came for before the Game was there. */
-const HELD_MS = 3_000
-
 /** A name as Kith takes one from a site, though it holds longer ones: 100 characters, none cut in two. */
 const nameSent = (name: string): string =>
   name
     .trim()
     .slice(0, 100)
     .replace(/[\uD800-\uDBFF]$/, '')
-
-/**
- * Whether Kith has linked a Game made on a pick, given a moment. It may have come
- * for it too early (`beingMade`) and held it as it was asked again: it is to be
- * asked once more then, as Kith itself comes back only at its hourly sweep.
- */
-export async function linkedSoon(db: SharedDb, gameId: string): Promise<boolean> {
-  await new Promise(resolve => setTimeout(resolve, HELD_MS))
-  const row = await db
-    .prepare('select 1 as linked from kith_links where game_id = ?1')
-    .bind(gameId)
-    .first<{ linked: number }>()
-  return row !== null
-}
 
 /** The id of the Game to make on the campaign picked: `fresh`, or an earlier try's that made none. */
 async function pickedFor(

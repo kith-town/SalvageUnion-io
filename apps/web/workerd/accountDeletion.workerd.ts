@@ -54,7 +54,8 @@ describe('account deletion over the rooms', () => {
       .bind(leaver.discordId)
       .run()
 
-    expect(await deleteRoomAccount(leaver, { db, game, account })).toBeNull()
+    const deps = { db, game, account, bot: undefined, newId: () => crypto.randomUUID() }
+    expect(await deleteRoomAccount(leaver, deps)).toBeNull()
 
     const members = await game('g-unlisted').act(stayer.discordId, 'members', undefined as never)
     expect(members).toMatchObject({

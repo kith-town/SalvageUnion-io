@@ -5,6 +5,7 @@
 
 import type { ManagedTable } from 'kithtown/client'
 import { bindChannel, bindingBy } from './channelBindings'
+import type { SharedDb } from './db'
 import type { KithDeps } from './kith'
 import { kithLinkOf } from './kith'
 import { gameFor } from './kithSeats'
@@ -21,8 +22,8 @@ const STILL_LINKED =
 type Given = { channel_id: string | null; tried_id: string | null; tried_at: number | null }
 
 /**
- * Bind the Kith table's Discord channel to the Game, as its Mediator links it or
- * opens its page. Each channel Kith gives is bound once (`kith_channels`), so an
+ * Bind the Kith table's Discord channel to the Game, as its copy names it or its
+ * Mediator opens its page. Each channel Kith gives is bound once (`kith_channels`), so an
  * unbind afterwards holds until Kith's channel changes; the change then takes
  * the place of the channel Kith gave before. The channel the Mediator bound by
  * hand stays as it is, the same one as Kith's too. Never a channel (or its
@@ -33,12 +34,9 @@ export async function bindKithChannel(
   deps: Pick<KithDeps, 'db' | 'bot'>,
   who: Named,
   gameId: string,
-  table: ManagedTable | null,
+  { campaignId, channelId }: { campaignId: string; channelId: string },
   now = Date.now()
 ): Promise<void> {
-  if (table === null || !table.runs || table.channel === null) return
-  const { campaignId } = table
-  const { channelId } = table.channel
   try {
     const given = await deps.db
       .prepare(
@@ -151,5 +149,15 @@ export async function followKithChannel(
 ): Promise<void> {
   const game = await gameFor(deps.db, table.campaignId)
   if (game === null || game === 'ambiguous' || game.gameId !== gameId) return
-  await bindKithChannel(deps, who, gameId, table)
+  if (!table.runs || table.channel === null) return
+  const { campaignId, channel } = table
+  await bindKithChannel(deps, who, gameId, { campaignId, channelId: channel.channelId })
+}
+
+/** Kith.town names no channel for the Game any more: its own goes, and the one bound by hand stays. */
+export async function clearKithChannel(db: SharedDb, gameId: string): Promise<void> {
+  await db.batch([
+    db.prepare('delete from channel_bindings where game_id = ?1 and from_kith = 1').bind(gameId),
+    db.prepare('delete from kith_channels where game_id = ?1').bind(gameId)
+  ])
 }

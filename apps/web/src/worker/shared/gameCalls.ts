@@ -34,7 +34,7 @@ import type { HomeAddress, UnitHome } from '../../rooms/handoff'
 import { handOff } from '../../rooms/handoff'
 import { RoomRefusal } from '../../rooms/refusal'
 import type { GameRoomStub } from '../roomStubs'
-import { shownProfile, signInProfile } from './accounts'
+import { profileOf, shownProfile } from './accounts'
 import { gameBindingView, soloBindingView } from './channelBindings'
 import type { SharedDb } from './db'
 import { CALL_ARGS } from './gameCallArgs'
@@ -42,8 +42,17 @@ import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games
 import { setUpAfter } from './kith'
 import * as kithAway from './kithAway'
 import { KITH_CALLS } from './kithCalls'
-import { throughKith } from './kithChange'
-import { dismissed, invitedIn, noteCameIn } from './kithLeaves'
+import {
+  comeOff,
+  deleteGame,
+  handOver,
+  inviteOf,
+  joinBy,
+  newInviteOf,
+  renameGame
+} from './kithChange'
+import { comeIn, waitingOn } from './kithCopy'
+import { noteKithRemoval } from './kithSeats'
 import { START_REFUSALS, startOnKith } from './kithStart'
 import type { Named } from './people'
 import { bindablePlaces, bindPicked } from './pickedChannel'
@@ -85,17 +94,12 @@ function gameView(read: GameRead) {
   return { _id: gameId, ...(templateOrigin === null ? {} : { templateOrigin }), ...rest }
 }
 
-/** What a roster shows of the player: their own name and avatar, else Discord's. */
-async function profileOf(deps: CallDeps, who: Caller): Promise<Profile> {
-  const [discord, own] = await Promise.all([
-    signInProfile(deps.db, who.accountId),
-    deps.account(who.person).profile(who.person)
-  ])
-  return shownProfile(own, discord)
+/** The Game its own invite code joins. */
+async function gameOfOwn(db: SharedDb, code: string): Promise<string> {
+  const gameId = await gameOfInvite(db, code.trim().toUpperCase())
+  if (gameId === null) throw new RoomRefusal('That invite link is not valid')
+  return gameId
 }
-
-/** A code as every door reads it. */
-const normalized = (code: string) => code.trim().toUpperCase()
 
 /**
  * Start Game `gameId` as the player: their account room notes it first, so deleting the account
@@ -156,6 +160,8 @@ async function rollerName(
 
 const CALLS = {
   'games.listMine': async (who: Caller, _: object, deps: CallDeps) => {
+    // On a Kith.town campaign from before they had an account here: in its Game from now.
+    await comeIn(deps, who)
     const games = await gamesOf(deps.db, who.person)
     const reads = await Promise.all(
       games.map(({ gameId }) => {
@@ -212,6 +218,11 @@ const CALLS = {
     )
     return Object.fromEntries(named.filter((entry): entry is [string, string] => entry[1] !== null))
   },
+  /** Who is on the Game's Kith.town campaign with no account here yet, so not in it: members only. */
+  'games.waiting': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
+    (await membershipOf(deps.db, a.gameId, who.person)) === null
+      ? []
+      : waitingOn(deps.db, a.gameId),
   'games.create': async (
     who: Caller,
     { campaignId, ...a }: { name: string; templateOrigin?: string; campaignId?: string },
@@ -227,14 +238,15 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    const tellKith = await kithAway.whenGone(deps, who, a.gameId)
-    const answer = await room.disband(
-      who.person,
-      a.dropTemplateUnits === true ? { dropTemplateUnits: true } : {}
-    )
-    if (!answer.ok) throw new RoomRefusal(answer.refusal)
-    await republished(room, null)
-    return tellKith()
+    await deleteGame(deps, who, a.gameId, async () => {
+      const answer = await room.disband(
+        who.person,
+        a.dropTemplateUnits === true ? { dropTemplateUnits: true } : {}
+      )
+      if (!answer.ok) throw new RoomRefusal(answer.refusal)
+      await room.republish()
+    })
+    return null
   },
   'games.setMediator': async (
     who: Caller,
@@ -242,10 +254,12 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    const change = a.mediator ? { mediator: a.userId } : {}
-    return throughKith(deps, who, a.gameId, change, () =>
-      act(room, who.person, 'setMediator', { userId: a.userId, mediator: a.mediator })
-    )
+    const here = async () => {
+      await act(room, who.person, 'setMediator', { userId: a.userId, mediator: a.mediator })
+      await room.republish()
+    }
+    await (a.mediator ? handOver(deps, who, { gameId: a.gameId, to: a.userId }, here) : here())
+    return null
   },
   /** The Game's name or description (ADR-067 §3), the Mediator's to change. */
   'games.update': async (
@@ -254,12 +268,15 @@ const CALLS = {
     deps: CallDeps
   ) => {
     const room = deps.game(a.gameId)
-    const { gameId, ...patch } = a
-    // Refused before Kith is told the name that comes with it.
-    if (a.description !== undefined) gameDescription(a.description)
-    return throughKith(deps, who, gameId, { name: a.name }, () =>
+    const { gameId, name, description } = a
+    const change = (patch: { name?: string; description?: string }) =>
       act(room, who.person, 'updateSettings', patch)
-    )
+    // Refused before Kith is asked for the name that comes with it.
+    if (description !== undefined) gameDescription(description)
+    if (name !== undefined) await renameGame(deps, who, { gameId, name }, () => change({ name }))
+    // This site's own, whoever keeps the name.
+    if (description !== undefined) await change({ description })
+    return republished(room, null)
   },
   /** Leave (`userId` absent) or, as the Mediator, remove a member; their units go home first. */
   'games.removeMember': async (
@@ -267,11 +284,7 @@ const CALLS = {
     a: { gameId: string; userId?: string },
     deps: CallDeps
   ) => {
-    const answer = await dismissed(deps, who.person, {
-      gameId: a.gameId,
-      person: a.userId ?? who.person
-    })
-    if (!answer.ok) throw new RoomRefusal(answer.refusal)
+    await comeOff(deps, who, { gameId: a.gameId, person: a.userId ?? who.person })
     return null
   },
   /**
@@ -331,33 +344,39 @@ const CALLS = {
   },
   'invites.link': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
     const room = deps.game(a.gameId)
-    return republished(room, await act(room, who.person, 'inviteCode', undefined as never))
+    const here = async () =>
+      republished(room, await act(room, who.person, 'inviteCode', undefined as never))
+    return deps.fromKith === true ? here() : inviteOf(deps, who, a.gameId, here)
   },
   'invites.reset': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
     const room = deps.game(a.gameId)
-    const { code } = await act(room, who.person, 'resetInvite', undefined as never)
-    return republished(room, code)
+    return newInviteOf(deps, who, a.gameId, async () => {
+      const { code } = await act(room, who.person, 'resetInvite', undefined as never)
+      return republished(room, code)
+    })
   },
   'invites.redeem': async (who: Caller, a: { code: string }, deps: CallDeps) => {
-    const gameId = await gameOfInvite(deps.db, normalized(a.code))
-    if (gameId === null) throw new RoomRefusal('That invite link is not valid')
-    const room = deps.game(gameId)
-    const profile = await profileOf(deps, who)
-    // Noted before the join, as a start is. A refused join leaves a note for a Game
-    // they are not in, which deletion's forget passes over.
-    await deps.account(who.person).joinedGame(gameId)
-    const kind = await act(room, who.person, 'redeem', { code: a.code, profile })
-    const invited = deps.fromKith !== true
-    // Before the shared rows show them here, so Kith's late word of an earlier leaving finds it
-    // (`unseat`). Following the invite again counts too: they are back from now.
-    if (invited || kind === 'joined') await noteCameIn(deps.db, gameId, who.person, invited)
-    // Back after a removal: what it took comes back too (r6 C7).
-    if (kind === 'joined')
-      await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
-    const done = await republished(room, { kind, gameId })
-    await kithAway.broughtIn(deps, gameId)
-    if (invited) await invitedIn(deps, gameId, who)
-    return done
+    /** In by the Game's own code, in its room alone. */
+    const here = async (gameId: string, code: string) => {
+      const room = deps.game(gameId)
+      const profile = await profileOf(deps, who)
+      // Noted before the join, as a start is. A refused join leaves a note for a Game
+      // they are not in, which deletion's forget passes over.
+      await deps.account(who.person).joinedGame(gameId)
+      const kind = await act(room, who.person, 'redeem', { code, profile })
+      // A removal here no longer holds, unless it is Kith that seats them.
+      if (deps.fromKith !== true) await noteKithRemoval(deps.db, gameId, who.discordId, false)
+      // Back after a removal: what it took comes back too (r6 C7).
+      if (kind === 'joined')
+        await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
+      return republished(room, { kind, gameId })
+    }
+    const joined =
+      deps.fromKith === true
+        ? await here(await gameOfOwn(deps.db, a.code), a.code)
+        : await joinBy(deps, who, a.code, here)
+    await kithAway.broughtIn(deps, joined.gameId)
+    return joined
   },
 
   'templates.list': async () => templateList(),
@@ -561,7 +580,6 @@ export async function gameCall(
     if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
     throw error
   } finally {
-    // Refused too: one linked whose name was missed is linked all the same.
     if (kithAway.BRINGS_IN.has(name) && gameId) await kithAway.broughtIn(deps, gameId)
   }
 }
