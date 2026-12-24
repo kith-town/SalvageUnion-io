@@ -285,7 +285,7 @@ describe('a Discordbot fetch of a private sheet', () => {
     expect(meta(html, 'og:description')).toBe('Its owner hasn’t shared this.')
     expect(meta(html, 'theme-color')).toBe(color.inkDeep)
     // One picture for every private thing: the URL does not carry the id.
-    expect(meta(html, 'og:image')).toBe('https://salvageunion.io/build/og/private.png?v=1')
+    expect(meta(html, 'og:image')).toBe('https://salvageunion.io/build/og/private.png?v=2')
     // Nothing but the address the link already is: no kind, no maker, no Game.
     const block = html.slice(html.indexOf(META_START), html.indexOf(META_END))
     expect(block.replace('https://salvageunion.io/build/p/pilot/p-2', '')).not.toContain('p-2')
@@ -516,7 +516,7 @@ describe('the picture route', () => {
 
   it('is reached through the Worker ahead of the missing-file rule', async () => {
     globalThis.fetch = fakeFetch() as typeof fetch
-    const res = await worker.fetch(imageRequest('/og/private.png?v=1'), env())
+    const res = await worker.fetch(imageRequest('/og/private.png?v=2'), env())
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toBe('image/png')
   })

@@ -330,7 +330,7 @@ export function ChapterBand({
   const titleStyle = {
     ...TITLE,
     // Over a painting there is no paint to draw round a hole.
-    ...(bleed && !art ? {} : scale === 'og' ? OG_CUT : PAGE_CUT),
+    ...((bleed && !art) || (onBand && scale === 'og') ? {} : scale === 'og' ? OG_CUT : PAGE_CUT),
     ...(dashes && !trail ? dashes : {}),
     ...(onBand ? { color: onWall(kindPaint(fill ?? CHAPTER_BAND_COLOR[tone])) } : {})
   }

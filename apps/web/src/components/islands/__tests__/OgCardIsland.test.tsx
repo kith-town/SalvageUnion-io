@@ -36,7 +36,7 @@ describe('OgCardIsland', () => {
     const card = container.querySelector('[data-og-card]')
     expect(card?.getAttribute('aria-label')).toContain('Mule')
     expect(card?.querySelector('[data-og-art]')?.getAttribute('src')).toBe(
-      'https://assets.salvageunion.io/chassis/mule-440q80.webp'
+      'https://assets.salvageunion.io/chassis/mule-880q80.webp'
     )
     expect(html.hasAttribute('data-og-ready')).toBe(true)
     await waitFor(() => expect(html.getAttribute('data-og-current')).toBe('chassis/mule'))

@@ -217,8 +217,8 @@ const NOTCH_ROOM = 1028
  */
 export const OG_ART_WIDTH = 400
 
-/** The rendered width of the art the card loads: the CDN's narrower one covers the column. */
-export const OG_ART_SOURCE_WIDTH = 440
+/** The rendered width of the art the card loads: cut to its ink, art is drawn wider than its column. */
+export const OG_ART_SOURCE_WIDTH = 880
 
 /** The notch's room beside the art column. */
 const NOTCH_ROOM_ART = NOTCH_ROOM - OG_ART_WIDTH

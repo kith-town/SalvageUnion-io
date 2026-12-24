@@ -1,7 +1,8 @@
 import { PRODUCT } from 'game-domain/product'
 import type { CSSProperties } from 'react'
+import { isCutoutUrl } from 'salvageunion-reference'
 import { foregroundOn } from '../../design/contrast'
-import { borderWidth, color, font, space, weight } from '../../design/tokens'
+import { borderWidth, color, font, radius, space, weight } from '../../design/tokens'
 import { MARK_SRC } from '../../lib/documentHead'
 import { ActivationCost } from '../atoms/ActivationCost'
 import { ChapterBand } from '../atoms/ChapterBand'
@@ -10,6 +11,7 @@ import { Speckle } from '../atoms/Speckle'
 import { Stat } from '../atoms/Stat'
 import { HOMEBREW } from '../referenceEntity/card/cardChrome'
 import { HomebrewStamp } from '../referenceEntity/card/HomebrewStamp'
+import { heroArtCrop } from './heroArtCrop'
 import type { OgCardChip, OgCardProps, OgCardStat } from './ogCardText'
 import {
   bandColor,
@@ -31,14 +33,14 @@ import {
 /**
  * OgCard — the link preview: a
  * 1200 × 630 picture of the page a link opens, built from the same parts as
- * that page. The chapter band with its speckle and the notched title
- * (`ChapterBand` at its `og` scale), the entity's one chip group beside it on the band, right-aligned on the title's
+ * that page. The page's coloured side with its speckle and the name printed
+ * straight on it (`ChapterBand` at its `og` scale, `onBand`), the entity's one chip group beside it on the band, right-aligned on the title's
  * capitals' middle as a show page's header chips are (E17: the page's own
  * horizontal `Stat` cells, the cost's pointy box last, extra rows stacking
  * upward), or, on a card with art, its first few on one line over it. The
- * band's colour comes as far down the card as it can; under the notch only a
- * strip of the page ground, or the rules text. The foot is the page's footer:
- * the kind in caps and the cite on the band's colour (E9), then the Union
+ * colour runs the whole card; only rules text, or chips too many for the
+ * title's line, stand on a panel of the page ground. Under the name, on the
+ * colour, the kind in caps and the cite (E9), then the Union
  * bar's ink row with the mark and the address. Because it is assembled from the page's own parts
  * rather than drawn a second time, the preview cannot drift from the page; the
  * SRD screenshots it at build, the app on request.
@@ -53,7 +55,7 @@ import {
  * - `sheet` — a player's pilot, mech or crawler. Built from canon, so solid;
  *   the byline names the player and the Game.
  * - `userMade` — a pattern or NPC a player made (ruleset §3.9): dashed frame,
- *   hatched band, dashed notch and the HOMEBREW stamp leading the chips; the
+ *   hatched band and the HOMEBREW stamp leading the chips; the
  *   byline is only "Made by [user]".
  * - `invite` — a Game invite: the Game's name, who mediates and the expiry.
  *   The caller never hands it the token, so it cannot print one.
@@ -111,13 +113,11 @@ const CAPS = {
 } satisfies CSSProperties
 const CAPS_LABEL = capsLabel()
 
-/** The page ground under the notch: the rules text, or a strip the notch stands on. */
+/** The panel of page ground under the name: the rules text, or chips that did not fit beside it. */
 const BODY = {
   flex: 'none',
   padding: `${space[24]} ${OG_GUTTER}`
 } satisfies CSSProperties
-
-const STRIP = { ...BODY, paddingBlock: space[12] } satisfies CSSProperties
 
 /**
  * The foot, as an entity page's footer is set: the band's colour with its
@@ -206,16 +206,12 @@ const ADDRESS = {
 
 /**
  * A card with art: the page's parts in a column on the left, the art at the
- * right, the height of everything above the Union bar, as a show page sets its
- * hero beside the card. The art stands whole on a paper plate (`CardImage`'s
- * hero), the parts' right edge the card's own ink frame between them.
+ * right, the height of everything above the Union bar, both on the one colour,
+ * as a page's side sets its hero under its name.
  */
 const WITH_ART = { display: 'flex', flex: '1 1 auto', minHeight: 0 } satisfies CSSProperties
 
 const PARTS = {
-  borderRightColor: color.ink,
-  borderRightStyle: 'solid',
-  borderRightWidth: FRAME_WIDTH,
   display: 'flex',
   flex: '1 1 auto',
   flexDirection: 'column',
@@ -223,14 +219,24 @@ const PARTS = {
 } satisfies CSSProperties
 
 const ART = {
-  backgroundColor: color.paper, // design-tokens-ignore(one-look-ground): a link preview has the light look alone
+  alignItems: 'center',
   boxSizing: 'border-box',
-  display: 'block',
+  display: 'flex',
   flex: 'none',
-  height: '100%',
-  objectFit: 'contain',
-  padding: space[16],
+  isolation: 'isolate',
+  justifyContent: 'center',
+  position: 'relative',
   width: OG_ART_WIDTH
+} satisfies CSSProperties
+
+/** The art's room: its column's height over the bar and its width, less a margin. */
+const ART_ROOM = { height: 456, width: OG_ART_WIDTH - 48 }
+
+/** Behind art printed on white, where the colour is too deep to print it on: the page's cream plate. */
+const ART_PLATE = {
+  backgroundColor: color.paper, // design-tokens-ignore(one-look-ground): a link preview has the light look alone
+  borderRadius: radius.card,
+  padding: space[16]
 } satisfies CSSProperties
 
 /** The chips under a name too long to share its line: a left-aligned row on the page ground. */
@@ -271,6 +277,49 @@ function Chips({
         />
       ))}
       {cost && <ActivationCost cost={cost} currency="" size="og" />}
+    </div>
+  )
+}
+
+/**
+ * The art, as its page's side draws it: cut to its ink (`heroArtCrop`) and as
+ * large as its column takes. A cut-out stands in its own colours; art printed on
+ * white is printed onto the colour, or keeps a cream plate where that is too
+ * deep to carry its lines.
+ */
+function Art({ src, fill, ink }: { src: string; fill: string; ink: boolean }) {
+  const cutout = isCutoutUrl(src)
+  const plate = !cutout && !ink
+  const crop = heroArtCrop(src)
+  const inset = plate ? 32 : 0
+  const room = { height: ART_ROOM.height - inset, width: ART_ROOM.width - inset }
+  const aspect = crop?.frame['--su-art-aspect']
+  const width = aspect ? Math.min(room.width, room.height * Number(aspect)) : room.width
+  const window = {
+    height: aspect ? width / Number(aspect) : room.height,
+    overflow: 'hidden',
+    position: 'relative',
+    width,
+    ...(cutout || plate ? {} : { mixBlendMode: 'multiply' })
+  } satisfies CSSProperties
+  return (
+    <div style={{ ...ART, backgroundColor: fill }}>
+      <Speckle grain={ink ? 'ink' : 'paper'} />
+      <div style={plate ? ART_PLATE : undefined}>
+        <div style={window}>
+          {/* The page's hero: decoration here, the title names the card. */}
+          <img
+            src={src}
+            alt=""
+            data-og-art=""
+            style={
+              crop
+                ? { ...crop.image, maxWidth: 'none', position: 'absolute' }
+                : { height: '100%', objectFit: 'contain', width: '100%' }
+            }
+          />
+        </div>
+      </div>
     </div>
   )
 }
@@ -354,6 +403,7 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
           fill={fill}
           grain={ink ? 'ink' : 'paper'}
           userMade={userMade}
+          onBand
           titleSize={titleSize}
           lead={tier ? <span style={{ fontSize: titleSize }}>{tier}</span> : undefined}
           eyebrow={layout.chips === 'above' ? chipGroup : undefined}
@@ -362,13 +412,14 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
           {printed}
         </ChapterBand>
       </div>
-      {/* With no rules text or chips the ground is only the strip the notch stands on. */}
-      <div style={prose || layout.chips === 'below' ? BODY : STRIP}>
-        {layout.chips === 'below' && chipGroup}
-        {prose && <p style={PROSE}>{prose}</p>}
-      </div>
+      {(prose || layout.chips === 'below') && (
+        <div data-og-panel="" style={BODY}>
+          {layout.chips === 'below' && chipGroup}
+          {prose && <p style={PROSE}>{prose}</p>}
+        </div>
+      )}
       {(foot.kind || foot.byline) && (
-        <div style={{ ...FOOT, backgroundColor: fill, color: footColor }}>
+        <div data-og-foot="" style={{ ...FOOT, backgroundColor: fill, color: footColor }}>
           <Speckle grain={ink ? 'ink' : 'paper'} />
           {foot.kind && (
             <span className={CAPS_LABEL} style={FOOT_KIND}>
@@ -390,8 +441,7 @@ export function OgCard({ markSrc = MARK_SRC, ...props }: OgCardProps & { markSrc
       {art ? (
         <div style={WITH_ART}>
           <div style={PARTS}>{parts}</div>
-          {/* The page's hero: decoration here, the title names the card. */}
-          <img src={art} alt="" data-og-art="" style={ART} />
+          <Art src={art} fill={fill} ink={ink} />
         </div>
       ) : (
         parts
