@@ -10,33 +10,24 @@
  * line's) is a new write that reverses that one change on the sheet as it is
  * now (r3 B1). The log reads as the sheet's story (r6 E14, `logStory`): a
  * change taken back leaves it and a redo puts it back, and quick taps on one
- * value read as one line.
+ * value read as one line. Each line is a sentence, under the day it was made.
  */
 
-import type { ChangeLogKind } from 'game-domain/schemas/changeLog'
 import type { EntityRef } from 'game-domain/schemas/entity'
-import { ArrowRight } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useLayoutEffect, useRef } from 'react'
 import { FeedLine, FeedList, FeedTime } from '../../components/app'
-import type { BadgeTone } from '../../components/index'
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Eyebrow,
-  ModalShell,
-  Pending,
-  Text,
-  tokens
-} from '../../components/index'
+import { Button, EmptyState, ModalShell, Pending, Text, tokens } from '../../components/index'
+import { formatDayHeading } from '../../lib/formatDate'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { useSync } from '../../replica/syncContext'
 import { useEntityLog } from '../../replica/useEntityLog'
 import { DashGroup } from '../dash/Dash'
-import type { LogChange, LogDefaults, LogLine, Reversal } from './changeLog.model'
-import { lineText, logChanges, reversal, reversible, splitJustNow } from './changeLog.model'
+import type { LogChange, Reversal } from './changeLog.model'
+import { logChanges, reversal, reversible, splitJustNow } from './changeLog.model'
 import { logStory } from './changeStory.model'
+import type { LogDefaults } from './logLines.model'
+import { lineSentence } from './logLines.model'
 
 /** The log's own props (its drawer adds the open state and the unit's name). */
 export type ChangeLogProps = Pick<
@@ -51,21 +42,11 @@ type ChangeLogDrawerProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   /**
-   * Reverse one change, and only it: every line offers it, in the words of
-   * what it does. Absent where the viewer may not write.
+   * Reverse one change, and only it: every line offers it as Undo. Absent where the viewer may not write.
    */
   onRestore?: ((change: LogChange, did: Reversal) => void) | undefined
   /** What an absent value stood for, by field: a full pool, an empty tally. */
   defaults?: LogDefaults | undefined
-}
-
-/**
- * Kind → its chip, for a cap somebody pinned. A hand edit is the log's plain
- * case and wears none, and a rule's write says where it came from in words
- * (`origin`), never the store's name for it (r3 B4).
- */
-const KIND_META: Partial<Record<ChangeLogKind, { label: string; tone: BadgeTone }>> = {
-  override: { label: buildSheetCopy('override'), tone: 'pilot' }
 }
 
 /** "From Play · Squeeze It In": where a rule's write came from, and what for. */
@@ -75,54 +56,27 @@ function origin(change: LogChange): string | undefined {
   return change.did ? buildSheetCopy('logFromDid', { from, did: change.did }) : from
 }
 
-/** A kind's chip: the Badge chip, toned or quiet. */
-function KindChip({ label, tone }: { label: string; tone?: BadgeTone | undefined }) {
-  return tone ? (
-    <Badge surface="tone" tone={tone}>
-      {label}
-    </Badge>
-  ) : (
-    <Badge surface="quiet">{label}</Badge>
-  )
+/** What a sentence leaves out, said quietly under it: a pinned maximum, where a rule wrote it from, a proposal unanswered. */
+function asides(change: LogChange): string {
+  return [
+    change.kind === 'override' ? buildSheetCopy('override') : undefined,
+    origin(change),
+    change.state === 'proposed' ? buildSheetCopy('proposed') : undefined
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
-/** The time keeps to the head line's far end. */
-const PUSH = { marginLeft: 'auto' } satisfies CSSProperties
+const MUTED = {
+  color: tokens.themed.wkMuted,
+  fontSize: tokens.fontSize.body
+} satisfies CSSProperties
 
-const MUTED = { color: tokens.themed.wkMuted } satisfies CSSProperties
-
-/**
- * The change's arrow, muted and centred on the values: inline, so the old
- * value, the arrow and the new value read on one line (r3 B4).
- */
-const GLYPH = { ...MUTED, display: 'inline-block', verticalAlign: 'middle' } satisfies CSSProperties
-
-const BEFORE = { ...MUTED, textDecorationLine: 'line-through' } satisfies CSSProperties
-
-const AFTER = { fontWeight: tokens.weight.medium, color: tokens.themed.ink } satisfies CSSProperties
-
-/** The log's two runs ("Just now", then what the dialog opened with), and each run. */
-const RUNS = { display: 'grid', gap: tokens.space[16] } satisfies CSSProperties
-const RUN = { display: 'grid', gap: tokens.space[8] } satisfies CSSProperties
+/** The log's runs ("Just now", then a run a day), and each run. */
+const RUNS = { display: 'grid', gap: tokens.space[20] } satisfies CSSProperties
 
 /** A change's lines stack, each whole. */
 const LINES = { display: 'grid', gap: tokens.space[4] } satisfies CSSProperties
-
-function Line({ line }: { line: LogLine }) {
-  if ('text' in line) return <span>{line.text}</span>
-  return (
-    <span>
-      {line.label}: <span style={BEFORE}>{line.before}</span>{' '}
-      {/* The value's change, a glyph at the line's Size (K11), never a text arrow. */}
-      <ArrowRight
-        size={tokens.iconSize.compact}
-        aria-label={buildSheetCopy('logTo')}
-        style={GLYPH}
-      />{' '}
-      <span style={AFTER}>{line.after}</span>
-    </span>
-  )
-}
 
 /** The nearest ancestor that scrolls: the dialog's body. */
 function scrollerOf(el: HTMLElement): HTMLElement | null {
@@ -167,65 +121,77 @@ function ChangeLogEntries({ entityType, entityId, onRestore, defaults }: ChangeL
   seen.current ??= new Set(changes.map(change => change.id))
   const { justNow, earlier } = splitJustNow(changes, seen.current)
   const line = (change: LogChange) => {
-    const kind = KIND_META[change.kind]
-    const from = origin(change)
-    const did = reversal(change, defaults)
-    const named = change.lines.map(lineText).join(', ')
+    const said = change.lines.map(each => ({ key: each.key, text: lineSentence(each) }))
+    const aside = asides(change)
     return (
       <FeedLine
         key={change.id}
-        head={
-          <>
-            {kind && <KindChip label={kind.label} tone={kind.tone} />}
-            {from && <span style={MUTED}>{from}</span>}
-            {change.state === 'proposed' && <KindChip label={buildSheetCopy('proposed')} />}
-            <span style={PUSH}>
-              <FeedTime ts={change.ts} format="seconds" />
-            </span>
-          </>
-        }
         end={
-          // Every line offers its way back (r6 E14); a change taken back has
-          // left the story, so a second press can never put a second copy on.
-          onRestore && reversible(change) ? (
-            <Button
-              size="compact"
-              // Each button names its own change: ten "Put back" read apart.
-              aria-label={buildSheetCopy('logReverseNamed', { action: did.label, change: named })}
-              onClick={() => onRestore(change, did)}
-            >
-              {did.label}
-            </Button>
-          ) : undefined
+          <>
+            <FeedTime ts={change.ts} format="time" />
+            {/* Every line offers its way back (r6 E14); a change taken back has
+                left the story, so a second press can never put a second copy on. */}
+            {onRestore && reversible(change) && (
+              <Button
+                size="compact"
+                // Each button names its own change: ten "Undo" read apart.
+                aria-label={buildSheetCopy('undoNamed', {
+                  what: said.map(({ text }) => text).join(', ')
+                })}
+                onClick={() => onRestore(change, reversal(change, defaults))}
+              >
+                {buildSheetCopy('undo')}
+              </Button>
+            )}
+          </>
         }
       >
         <span style={LINES}>
-          {change.lines.map(each => (
-            <Line key={each.key} line={each} />
+          {said.map(({ key, text }) => (
+            <span key={key}>{text}</span>
           ))}
+          {aside && <span style={MUTED}>{aside}</span>}
         </span>
       </FeedLine>
     )
   }
+  const now = Date.now()
   return (
     <div style={RUNS}>
       {justNow.length > 0 && (
-        <section aria-label={buildSheetCopy('logJustNow')} style={RUN}>
-          <Eyebrow as="div" tone="muted">
-            {buildSheetCopy('logJustNow')}
-          </Eyebrow>
-          <FeedList>{justNow.map(line)}</FeedList>
-        </section>
+        <LogRun title={buildSheetCopy('logJustNow')}>{justNow.map(line)}</LogRun>
       )}
-      <div ref={earlierRef} style={RUN}>
-        {justNow.length > 0 && earlier.length > 0 && (
-          <Eyebrow as="div" tone="muted">
-            {buildSheetCopy('logEarlier')}
-          </Eyebrow>
-        )}
-        <FeedList>{earlier.map(line)}</FeedList>
+      <div ref={earlierRef} style={RUNS}>
+        {byDay(earlier, now).map(({ day, changes: ofDay }) => (
+          <LogRun key={day} title={day}>
+            {ofDay.map(line)}
+          </LogRun>
+        ))}
       </div>
     </div>
+  )
+}
+
+/** The changes under the day each was made on, in the log's order. */
+function byDay(
+  changes: readonly LogChange[],
+  now: number
+): { day: string; changes: LogChange[] }[] {
+  const days = new Map<string, LogChange[]>()
+  for (const change of changes) {
+    const day = formatDayHeading(change.ts, now)
+    days.set(day, [...(days.get(day) ?? []), change])
+  }
+  return [...days].map(([day, ofDay]) => ({ day, changes: ofDay }))
+}
+
+/** A run of the log under its heading: "Just now", or its day. */
+function LogRun({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h3 className="su-feed-day">{title}</h3>
+      <FeedList plain>{children}</FeedList>
+    </section>
   )
 }
 

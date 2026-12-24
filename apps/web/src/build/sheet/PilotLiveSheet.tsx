@@ -83,7 +83,8 @@ export function PilotLiveSheet({
           <Text variant="hint">{buildSheetCopy('noCrawlerItsTechLevel')}</Text>
         </span>
       )
-    }
+    },
+    linkedSheets?.map(each => each.tab)
   )
 
   // In a Game, the Party: everyone else at the table, their pilot and Mechs, on a tab
@@ -106,6 +107,7 @@ export function PilotLiveSheet({
     <LiveSheet
       variant="pilot"
       pages={PILOT_PAGES}
+      related={rail}
       party={party}
       name={callsign}
       nameAside={realName}
@@ -148,7 +150,7 @@ export function PilotLiveSheet({
           // Read keeps HP, AP and TP live for whoever may write the sheet (R11).
           live={liveInRead}
           crawlerReadOnly={crawlerReadOnly}
-          linkedUnits={rail}
+          linkedUnits={rail.section}
         />
       )}
     />

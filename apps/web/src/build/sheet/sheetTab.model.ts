@@ -2,7 +2,7 @@
  * A Live Sheet's pages (the shared sheet layout's tabs, on the section they switch):
  * each a real address, `?tab=story`. The Sheet page is what it plays with, its
  * rules printed; Cargo is what a mech or a crawler holds; Related units are who
- * it is assigned to; Story is the unit's words (its strip keeps its short lines
+ * it is assigned to, where one of them has no tab of its own (`assignedRail`); Story is the unit's words (its strip keeps its short lines
  * too); Log is the Change Log, for a sheet the viewer may write. A pilot in a
  * Game has one more, the Party: all a Game adds to the sheet, so it is the
  * same sheet in a Game and out of one. Between the Sheet and the rest stand a

@@ -54,8 +54,8 @@ export function RollMini({
 }: {
   /** The table's name, on the cut-out. */
   name: string
-  /** The roll's words: "Roll the Die:" (the default), or "Roll the Dice:" for two dice. */
-  stamp?: string
+  /** The roll's words: "Roll the Die:" (the default), or "Roll the Dice:" for two dice; null draws none. */
+  stamp?: string | null
   /** Roll it; absent (a damaged host), the stamp only reads. */
   onRoll?: () => void
   /** The table's Peek address; none, and its name only reads. */
@@ -94,11 +94,13 @@ export function RollMini({
           <Name name={name} />
         </span>
         {/* Its chip group (C8): the roll, the strip's one action. */}
-        <span className="su-roll-token__actions" data-chip-group="">
-          <RollControl name={name} size={size} onRoll={onRoll}>
-            {stamp ?? entityCopy('rollTheDie')}
-          </RollControl>
-        </span>
+        {stamp !== null && (
+          <span className="su-roll-token__actions" data-chip-group="">
+            <RollControl name={name} size={size} onRoll={onRoll}>
+              {stamp ?? entityCopy('rollTheDie')}
+            </RollControl>
+          </span>
+        )}
       </div>
     </div>
   )

@@ -100,8 +100,9 @@ describe('ChangeLogDrawer', () => {
       />
     )
 
-    await waitFor(() => expect(screen.getByText(/Callsign:/)).toBeTruthy())
-    expect(screen.getByText('Wraith')).toBeTruthy()
+    await waitFor(() =>
+      expect(screen.getByText('Callsign changed from “Ghost” to “Wraith”')).toBeTruthy()
+    )
     expect(screen.getByText('Override')).toBeTruthy()
     // A rule's write wears no store word (r3 B4).
     expect(screen.queryByText('Transaction')).toBeNull()
@@ -144,13 +145,13 @@ describe('ChangeLogDrawer', () => {
     )
 
     await waitFor(() => expect(screen.getByText('Removed Rigging Arm, Red Laser')).toBeTruthy())
-    expect(screen.getByText('Scrapper')).toBeTruthy()
-    expect(screen.getByText('Mazona')).toBeTruthy()
-    // One button a change, in the words of what it does (r3 B1), and none
-    // for a proposal still unanswered.
-    expect(screen.getAllByRole('button', { name: /^(Undo this change|Set back)/ })).toHaveLength(2)
-    fireEvent.click(screen.getByRole('button', { name: /^Set back to A: Name/ }))
-    fireEvent.click(screen.getByRole('button', { name: /^Undo this change: Chassis/ }))
+    expect(screen.getByText('Chassis changed from Scrapper to Mazona')).toBeTruthy()
+    // One Undo a change, each named by its own change (r3 B1), and none for a
+    // proposal still unanswered.
+    const undos = screen.getAllByRole('button', { name: /^Undo: / })
+    expect(undos.map(undo => undo.textContent)).toEqual(['Undo', 'Undo'])
+    fireEvent.click(screen.getByRole('button', { name: /^Undo: Name changed/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Undo: Chassis changed/ }))
     expect(restored).toEqual([['name'], ['chassisRef', 'systems']])
   })
 
@@ -181,15 +182,12 @@ describe('ChangeLogDrawer', () => {
       />
     )
 
-    await waitFor(() =>
-      expect(screen.getAllByRole('button', { name: /^Set back to A/ })).toHaveLength(1)
-    )
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /^Undo: / })).toHaveLength(1))
     expect(screen.queryByText(/^Removed /)).toBeNull()
     expect(screen.queryByText(/^Added /)).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Put back/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Remove:/ })).toBeNull()
-    // To the second: ten quick edits read apart.
-    expect(document.querySelector('time')?.textContent).toMatch(/\d{1,2}:\d{2}:\d{2}/)
+    // Under its day, so the line itself says only the time.
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toMatch(/2023/)
+    expect(document.querySelector('time')?.textContent).toMatch(/^\d{1,2}:\d{2}(\s?[AP]M)?$/)
   })
 
   test('a change that arrives while the dialog is open goes under Just now (r4 E2)', async () => {
@@ -207,7 +205,7 @@ describe('ChangeLogDrawer', () => {
         onOpenChange={() => {}}
       />
     )
-    await waitFor(() => expect(screen.getByText(/Name:/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/^Name changed/)).toBeTruthy())
     expect(screen.queryByText('Just now')).toBeNull()
 
     entries = [row({ _id: 'op1:callsign' }), ...entries]
@@ -218,7 +216,7 @@ describe('ChangeLogDrawer', () => {
     await waitFor(() => expect(screen.getByText('Just now')).toBeTruthy())
     const justNow = screen.getByRole('region', { name: 'Just now' })
     expect(justNow.textContent).toContain('Callsign')
-    expect(justNow.textContent).not.toContain('Name:')
+    expect(justNow.textContent).not.toContain('Name changed')
   })
 
   test('shows an empty state when the entity has no logged changes', async () => {

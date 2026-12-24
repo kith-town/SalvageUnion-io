@@ -138,6 +138,7 @@ export function MechLiveSheet({
     <LiveSheet
       variant="mech"
       pages={MECH_PAGES}
+      related={rail}
       name={mech.name}
       quoted
       rename={
@@ -185,7 +186,7 @@ export function MechLiveSheet({
           live={liveInRead}
           crawler={composition.crawler}
           crawlerReadOnly={crawlerReadOnly}
-          linkedUnits={pilotsAlone ? undefined : rail}
+          linkedUnits={pilotsAlone ? undefined : rail.section}
           pilotAbilities={pilotAbilities}
         />
       )}

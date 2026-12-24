@@ -104,6 +104,8 @@ export type RollTableInstrumentProps = {
   panelId?: string
   /** `box`: its own ink frame (a page, a guide step); `rule`: flush in a card. */
   frame?: 'box' | 'rule'
+  /** The rows alone, where the host already names the table and rolls it elsewhere. */
+  bare?: boolean
   density?: RollInstrumentDensity
 }
 
@@ -132,6 +134,7 @@ export function RollTableInstrument({
   open = true,
   panelId,
   frame = 'box',
+  bare = false,
   density
 }: RollTableInstrumentProps) {
   const root = useRef<HTMLDivElement>(null)
@@ -177,7 +180,7 @@ export function RollTableInstrument({
       data-density={density}
       style={{ [BAND_VAR]: rollBandColor(tone) } as CSSProperties}
     >
-      {labelled ? (
+      {bare ? null : labelled ? (
         <div
           className="su-roll__bar"
           data-ground="ink"

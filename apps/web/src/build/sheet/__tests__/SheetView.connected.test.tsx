@@ -174,15 +174,12 @@ describe("a crewmate's sheet", () => {
       'games.listing': listing(),
       'account.me': ME
     })
-    await view('pilot', THEIR_PILOT.id, 'related')
-
-    // The assignments the frozen crew view could never show.
-    expect(screen.getByRole('link', { name: /Iron Mongrel$/ }).getAttribute('href')).toBe(
-      '/mechs/m-theirs'
-    )
-    expect(screen.getByRole('link', { name: /#430 Tenacity$/ }).getAttribute('href')).toBe(
-      '/crawlers/c-home'
-    )
+    // The assignments the frozen crew view could never show, each a tab.
+    await view('pilot', THEIR_PILOT.id)
+    const pages = within(screen.getByRole('navigation', { name: 'Sheet pages' }))
+    expect(pages.getByRole('link', { name: 'Mech' })).toBeTruthy()
+    expect(pages.getByRole('link', { name: 'Crawler' })).toBeTruthy()
+    expect(pages.queryByRole('link', { name: 'Related units' })).toBeNull()
   })
 
   test('is read-only: the banner says why, and no edit control renders', async () => {
@@ -301,10 +298,11 @@ describe('your own sheet', () => {
       'games.listing': listing({ softLinks: [] }),
       'account.me': ME
     })
-    await view('pilot', MY_PILOT.id, 'related')
+    useSheetModeStore.setState({ editing: true })
+    await view('pilot', MY_PILOT.id)
 
     expect(screen.getByRole('link', { name: /Iron Mongrel$/ })).toBeTruthy()
-    // Its ⋯ changes your pilot's Mech (in Read too); the link itself is undrawn
+    // Its ⋯, at the Sheet's foot in Edit, changes your pilot's Mech; the link itself is undrawn
     // from the mech, which is not yours, so it offers no Unassign.
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /^Iron Mongrel actions$/ }))

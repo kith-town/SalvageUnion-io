@@ -6,7 +6,6 @@
  */
 
 import type { ItemCondition } from 'game-domain/schemas/itemCondition'
-import { X } from 'lucide-react'
 import { useState } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import type { ChoiceSelections } from '../../components/index'
@@ -15,8 +14,7 @@ import {
   ConditionMenu,
   EntityDetailDialog,
   ReferenceEntityCard,
-  Stat,
-  tokens
+  Stat
 } from '../../components/index'
 import { useEntityChoices } from '../../components/shared/useEntityChoices'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -79,21 +77,22 @@ export function UsesStep({
 }
 
 /**
- * The Live Sheet's one remove control (hard rule R11): a square ✕ at the
- * line's Size, its target 24px (WCAG 2.5.8), named "Remove <name>". Every
+ * The Live Sheet's one remove control (hard rule R11): the plain word
+ * "Remove", underlined, at the far end of the line's controls and as tall as
+ * they are, named "Remove <name>". Every
  * sheet item, unknown item, inventory entry and mounted weapon removes
  * through it, Edit only.
  */
 export function SheetRemoveButton({ name, onRemove }: { name: string; onRemove: () => void }) {
   return (
     <Button
-      variant="pencil"
+      variant="quiet"
       size="mini"
       className="su-sheet-item__remove"
       aria-label={buildSheetCopy('remove', { name })}
       onClick={onRemove}
     >
-      <X aria-hidden="true" size={tokens.iconSize.mini} />
+      {buildSheetCopy('removeWord')}
     </Button>
   )
 }

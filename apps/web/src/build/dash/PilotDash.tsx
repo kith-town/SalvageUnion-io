@@ -20,7 +20,7 @@
 import { pilotLabel } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
-import type { RefAbility, RefMetaEntity } from 'salvageunion-reference'
+import type { RefMetaEntity } from 'salvageunion-reference'
 import { CONDITION_LABELS, toEntityModel } from 'salvageunion-reference'
 import {
   Prose,
@@ -32,7 +32,7 @@ import {
   StripNote
 } from '../../components/app'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
-import { AbilityTrack, Button, capsLabel, Ledger, SlabSection, Stat } from '../../components/index'
+import { Button, capsLabel, Ledger, Stat } from '../../components/index'
 import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import { cn } from '../../lib/cn'
 import { classArt } from '../../lib/photos/defaultArt'
@@ -52,7 +52,7 @@ import type { UnitsStore } from '../../replica/units'
 import { useDueRolls, useRollShortcut } from '../roll/rollContext.model'
 import { AbilityMenu, GenericEntryAdder, PilotAbilityItem } from '../sheet/PilotSheetItems'
 import type { PilotPicker } from '../sheet/PilotSheetPickers'
-import type { AbilityEntry, AbilityTreeGroup, PilotSheetModel } from '../sheet/pilotSheet.model'
+import type { AbilityEntry, PilotSheetModel } from '../sheet/pilotSheet.model'
 import { inventoryEmpty } from '../sheet/pilotSheet.model'
 import type { PilotSheetActions } from '../sheet/pilotSheetActions.model'
 import { usePrinting } from '../sheet/printing.model'
@@ -64,13 +64,14 @@ import { UsedChip } from '../sheet/UsedChip'
 import { unmadeChoiceChip } from '../wizard/pickColumns'
 import { Cost } from './Cost'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
-import { actionWord, gearLine } from './gearLine'
+import { actionWord, gearLine, gearLines } from './gearLine'
 import { itemFact } from './itemFact.model'
 import { PhoneActions } from './PhoneActions'
 import { AilmentsEditor, PilotAilments } from './PilotAilments'
 import { pilotVitalRows } from './pilotVitalRows.model'
 import { RowRules } from './RowRules'
 import { RuleCards } from './RuleCards'
+import { TreeTrack } from './TreeTrack'
 import { useStoryMore } from './useStoryMore'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
@@ -100,43 +101,6 @@ const GEAR_CARD_COLUMNS: readonly LedgerColumn[] = [
   ...GEAR_COLUMNS,
   { key: 'slots', label: buildSheetCopy('slots') }
 ]
-
-/**
- * One tree on its track under a slab naming it, as the class page draws it
- * (`ClassAbilityTree`, R48): each ability its Mini, the taken ones in ink with
- * their rules, the rest outlined rows, in Read and Edit alike.
- */
-function TreeTrack({
-  group,
-  render
-}: {
-  group: AbilityTreeGroup
-  render: (entry: AbilityEntry) => ReactNode
-}) {
-  const byId = new Map(group.abilities.map(entry => [entry.ability.id, entry]))
-  const track = group.track ?? 'core'
-  return (
-    // A tree's name is a heading under its group's (`DashGroup`'s h2); the
-    // Minis on its track hold none (N3).
-    <SlabSection
-      as="h3"
-      title={group.tree}
-      count={track === 'legendary' ? buildSheetCopy('chooseOne') : undefined}
-      size="mini"
-      className="su-ability-tree__group"
-      bodyClassName="su-ability-tree__track"
-    >
-      <AbilityTrack
-        abilities={group.abilities.map(entry => entry.ability)}
-        track={track}
-        renderAbility={(ability: RefAbility) => {
-          const entry = byId.get(ability.id)
-          return entry ? render(entry) : null
-        }}
-      />
-    </SlabSection>
-  )
-}
 
 type PilotDashProps = {
   pilot: Pilot
@@ -210,6 +174,14 @@ export function PilotDash({
   const takenAny =
     model.classTrees.some(group => group.abilities.some(entry => !entry.unlearned)) ||
     model.unresolvedAbilities.length > 0
+
+  // Paper has the ones they have learned alone: nothing on it can be learned.
+  const trees = printing
+    ? model.classTrees.flatMap(group => {
+        const abilities = group.abilities.filter(entry => !entry.unlearned)
+        return abilities.length > 0 ? [{ ...group, abilities }] : []
+      })
+    : model.classTrees
 
   const generic = model.genericAbilities.filter(entry => !entry.unlearned)
   const genericRows: LedgerRow[] = generic.map(entry => {
@@ -331,7 +303,12 @@ export function PilotDash({
           equipmentSlotCost(entity)
         ],
         under: printing
-          ? gearLine(actionWord(item?.actionType), equipmentSlotCost(entity))
+          ? gearLines(
+              // R59: gear an ability grants prints its rules under the ability alone.
+              granted ? undefined : entity,
+              actionWord(item?.actionType),
+              equipmentSlotCost(entity)
+            )
           : undefined,
         dim: condition === 'destroyed',
         detail:
@@ -527,9 +504,9 @@ export function PilotDash({
                   <p className="su-dash-quiet">{buildSheetCopy('noAbilitiesLearnedYet')}</p>
                 )}
                 {/* The class's trees side by side, as the class page prints them (R48). */}
-                {model.classTrees.length > 0 && (
+                {trees.length > 0 && (
                   <div className="su-pilot-trees" data-form="track">
-                    {model.classTrees.map(group => (
+                    {trees.map(group => (
                       <TreeTrack key={group.tree} group={group} render={renderAbility} />
                     ))}
                   </div>

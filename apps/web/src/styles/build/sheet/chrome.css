@@ -12,6 +12,11 @@
   width: 100%;
 }
 
+/* Related units with no tab of their own close the Sheet page (`assignedRail`). */
+.su-sheet-foot {
+  margin-top: var(--space-32);
+}
+
 /* ChangeLogDrawer. */
 /* A read-only sheet's banner stands over the band (`LiveSheet`). From 64rem the
    band runs up behind the area rail (`chapter-band-controls.css`); under a

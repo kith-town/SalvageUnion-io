@@ -14,19 +14,11 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 import type { RefusedEdit } from '../../replica/outbox'
 import type { UnitsState } from '../../replica/units'
 import { entityLog } from '../../rooms/ops'
-import type { LogDefaults } from '../sheet/changeLog.model'
-import {
-  fieldLabel,
-  idOf,
-  keyed,
-  lineText,
-  list,
-  logChanges,
-  logDefaults,
-  same,
-  without
-} from '../sheet/changeLog.model'
+import { keyed, logChanges, logDefaults, without } from '../sheet/changeLog.model'
 import { resolveSheetComposition } from '../sheet/composition.model'
+import type { LogDefaults } from '../sheet/logLines.model'
+import { fieldLabel, lineText } from '../sheet/logLines.model'
+import { idOf, list, same } from '../sheet/logValues.model'
 import { partnerDisplayName } from '../sheet/partnerDisplay.model'
 import { isPartField } from '../sheet/partsTakenBack.model'
 import { remakeChange, WHOLE } from '../sheet/remakeChange.model'

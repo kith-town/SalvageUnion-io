@@ -42,6 +42,7 @@ import {
   tokens
 } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
+import type { AssignedRail } from './assignedRail'
 import type { BandStamp, PatternStamp } from './bandStamps.model'
 import { InsetSheet } from './InsetSheet'
 import {
@@ -72,6 +73,8 @@ import {
   useSayShownTab,
   useSheetTabFromAddress
 } from './sheetTab.model'
+import type { SheetVariant } from './sheetVariant.model'
+import { BAND_TONE, KIND_LABEL } from './sheetVariant.model'
 import type { SheetBand } from './sheetViewProps.model'
 import { UnitSwitch } from './UnitSwitch'
 import { useCompact, useKitSheet } from './useKitSheet'
@@ -80,29 +83,6 @@ import { useRailSlot } from './useRailSlot'
 
 /** No links out to the Reference in a sheet's body (the surface's `referenceLinks`, E13). */
 const NO_REFERENCE_LINK: Partial<EntitySurfaceValue> = { referenceLinks: false }
-
-/** The sheets that share this shell (hard rule R11): a unit's, a companion's, a built NPC's and an encounter's. */
-type SheetVariant = SheetKind | 'companion' | 'npc' | 'encounter'
-
-/** Each sheet's kind, for its h1's screen-reader text (never a stamp, EDL E9). */
-const KIND_LABEL: Record<SheetVariant, string> = {
-  pilot: buildSheetCopy('kindPilotLabel'),
-  mech: buildSheetCopy('kindMechLabel'),
-  crawler: buildSheetCopy('kindCrawlerLabel'),
-  companion: buildSheetCopy('kindCompanionLabel'),
-  npc: buildSheetCopy('kindNpcLabel'),
-  encounter: buildSheetCopy('kindEncounterLabel')
-}
-
-/** The chapter band each sheet wears: its own tone, the adversary brown for an NPC and an encounter. */
-const BAND_TONE = {
-  pilot: 'pilot',
-  mech: 'mech',
-  crawler: 'crawler',
-  companion: 'mech',
-  npc: 'adversary',
-  encounter: 'adversary'
-} as const satisfies Record<SheetVariant, string>
 
 export type LiveSheetSegment = {
   key: SheetKind
@@ -217,6 +197,8 @@ type LiveSheetProps = {
   host?: SheetHost
   /** A pilot's: the tabs that show their mech, crawler and companions, after the Sheet's. */
   linkedSheets?: readonly LinkedSheet[] | undefined
+  /** Its Related units: a page only where one of them has no tab of its own, else the Sheet page's foot. */
+  related?: AssignedRail
   /** The Party page, for a unit in a Game: its tab shows only where there is one. */
   party?: ReactNode
 }
@@ -257,6 +239,7 @@ export function LiveSheet({
   paint,
   host,
   linkedSheets = NO_LINKED,
+  related,
   party
 }: LiveSheetProps) {
   // The shared sheet layout (kithtown's st-sheet): the band, the strip as its
@@ -266,13 +249,14 @@ export function LiveSheet({
   const [stats, setStats] = useState<HTMLElement | null>(null)
   // The one sticky bar, at every width: the name and the vitals in brief.
   const condensed = useCompact(sheet)
-  // Its tabs, and Party in a Game; Log only where the viewer may write (`Sheet` gives it).
+  // Its tabs: Related units only for a unit with none of its own; Party in a Game; Log only where the viewer may write (`Sheet` gives it).
   const log = useContext(SheetLogContext)
   const { tab: asked, path } = useSheetTabFromAddress()
   const own = SHEET_TABS.filter(
     tab =>
       pages.includes(tab) &&
       (tab !== 'log' || log !== null) &&
+      (tab !== 'related' || related?.hasTab !== false) &&
       (tab !== 'party' || party !== undefined)
   )
   const tabs: SheetTab[] = own.flatMap(tab =>
@@ -576,6 +560,9 @@ export function LiveSheet({
                           {/* Once the stats row is there, so the strip mounts in it once. */}
                           {/* On Log and Party the body draws its strip alone, and the page goes under it. */}
                           {stats && renderBody()}
+                          {stats && split && shown === 'sheet' && related?.foot && (
+                            <div className="su-sheet-foot">{related.foot}</div>
+                          )}
                           {stats && shown === 'log' && log}
                           {stats && shown === 'party' && party}
                           {stats && linkedSheet && (

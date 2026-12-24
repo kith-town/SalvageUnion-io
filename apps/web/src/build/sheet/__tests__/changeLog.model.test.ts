@@ -4,9 +4,7 @@ import { describe, expect, test } from 'bun:test'
 import type { EntityLogRow } from '../../../rooms/ops'
 import {
   changeWhat,
-  fieldLabel,
   lastUndoable,
-  lineText,
   logChanges,
   reversal,
   reverseChange,
@@ -15,6 +13,7 @@ import {
   takeBack
 } from '../changeLog.model'
 import { logStory } from '../changeStory.model'
+import { fieldLabel, lineSentence, lineText } from '../logLines.model'
 
 const row = (over: Partial<EntityLogRow>): EntityLogRow => ({
   _id: 'op1:name',
@@ -98,11 +97,11 @@ describe('logChanges', () => {
     const [change] = logChanges([
       row({ _id: 'o:maxHpOverride', field: 'maxHpOverride', before: null, after: 14 })
     ])
-    expect(change?.lines.map(lineText)).toEqual(['Max HP: book to 14'])
+    expect(change?.lines.map(lineText)).toEqual(['Max HP: the book’s figure to 14'])
     expect(change && reverseChange(change, { maxHpOverride: 14 })).toEqual({
       maxHpOverride: undefined
     })
-    expect(change && reversal(change).label).toBe('Clear')
+    expect(change && reversal(change).done).toBe('Max HP cleared.')
   })
 
   test("a Mech's pattern reads by its name, never its id (r8 E6)", async () => {
@@ -130,10 +129,10 @@ describe('logChanges', () => {
     ]
     const changes = logChanges(rows, { currentSP: 5, trainingPoints: 0 })
     expect(changes.map(c => c.lines.map(lineText))).toEqual([
-      ['Current SP: 5 to 4'],
-      ['Training points: 0 to 1']
+      ['SP: 5 to 4'],
+      ['Training Points: 0 to 1']
     ])
-    expect(changes[0] && reversal(changes[0], { currentSP: 5 }).label).toBe('Set back to 5')
+    expect(changes[0] && reversal(changes[0], { currentSP: 5 }).done).toBe('SP set back to 5.')
   })
 
   test('a sheet write made for an item names it, and no surface (r5 C9)', () => {
@@ -174,9 +173,47 @@ describe('logChanges', () => {
   })
 })
 
+describe('a line as the Log says it', () => {
+  const said = (over: Partial<EntityLogRow>) =>
+    logChanges([row({ _id: `o:${over.field}`, ...over })]).flatMap(change =>
+      change.lines.map(lineSentence)
+    )
+
+  test('a value reads as one sentence', () => {
+    expect(said({ field: 'currentHP', before: 9, after: 7 })).toEqual(['HP changed from 9 to 7'])
+    expect(said({ field: 'maxHpOverride', before: null, after: 14 })).toEqual([
+      'Max HP changed from the book’s figure to 14'
+    ])
+  })
+
+  test('the player’s own words are quoted, and an empty side is never “None”', () => {
+    expect(said({ field: 'callsign', before: 'Ghost', after: 'Wraith' })).toEqual([
+      'Callsign changed from “Ghost” to “Wraith”'
+    ])
+    expect(said({ field: 'motto', before: '', after: 'Dig.' })).toEqual(['Motto set to “Dig.”'])
+    expect(said({ field: 'motto', before: 'Dig.', after: '' })).toEqual([
+      'Motto cleared, was “Dig.”'
+    ])
+  })
+
+  test('a list of the player’s things says what went in, came out or changed', () => {
+    const rope = { id: 'a', name: 'Rope', slotCost: 1 }
+    const scrap = { id: 'b', name: 'Scrap', slotCost: 3, qty: 2 }
+    expect(said({ field: 'genericInventory', before: [rope], after: [rope, scrap] })).toEqual([
+      'Added Scrap ×2 to inventory'
+    ])
+    expect(said({ field: 'cargoLots', before: [rope, scrap], after: [scrap] })).toEqual([
+      'Removed Rope from cargo'
+    ])
+    expect(
+      said({ field: 'genericInventory', before: [scrap], after: [{ ...scrap, qty: 3 }] })
+    ).toEqual(['Scrap changed from 2 to 3'])
+  })
+})
+
 describe('fieldLabel', () => {
   test('reads a field as words', () => {
-    expect(fieldLabel('currentHP')).toBe('Current HP')
+    expect(fieldLabel('currentHP')).toBe('HP')
     expect(fieldLabel('chassisRef')).toBe('Chassis')
     expect(fieldLabel('callsign')).toBe('Callsign')
   })
@@ -218,11 +255,7 @@ describe('reversing one change (r3 B1)', () => {
     expect(reverseChange(removed, { systems: ['red-laser'] })).toEqual({
       systems: ['red-laser', 'mini-mortar']
     })
-    expect(reversal(removed)).toEqual({
-      label: 'Put back',
-      done: 'Put back Mini Mortar.',
-      was: 'Put back'
-    })
+    expect(reversal(removed)).toEqual({ done: 'Put back Mini Mortar.' })
   })
 
   test('a removal goes back to the row it came from, not the end (r6 E15)', () => {
@@ -255,7 +288,7 @@ describe('reversing one change (r3 B1)', () => {
     })
     expect(changeWhat(removed)).toBe('remove Mini Mortar')
     const set = one({ _id: 'o:currentSP', field: 'currentSP', before: 5, after: 3 })
-    expect(changeWhat(set)).toBe('Current SP: 5 to 3')
+    expect(changeWhat(set)).toBe('SP: 5 to 3')
   })
 
   test('an addition takes off only what it added, and keeps what came after', () => {
@@ -268,11 +301,22 @@ describe('reversing one change (r3 B1)', () => {
     expect(reverseChange(added, { systems: ['red-laser', 'armour-plating', 'cargo-pod'] })).toEqual(
       { systems: ['red-laser', 'cargo-pod'] }
     )
-    expect(reversal(added)).toEqual({
-      label: 'Remove',
-      done: 'Removed Armour Plating.',
-      was: 'Removed again'
-    })
+    expect(reversal(added)).toEqual({ done: 'Removed Armour Plating.' })
+  })
+
+  test('a thing of the player’s own is named by its Undo too', () => {
+    const rope = { id: 'a', name: 'Rope', slotCost: 1 }
+    const scrap = { id: 'b', name: 'Scrap', slotCost: 3, qty: 2 }
+    const field = 'genericInventory'
+    const removed = one({ _id: `o:${field}`, field, before: [rope, scrap], after: [scrap] })
+    expect(changeWhat(removed)).toBe('remove Rope')
+    expect(reversal(removed)).toEqual({ done: 'Put back Rope.' })
+    const added = one({ _id: `o:${field}`, field, before: [rope], after: [rope, scrap] })
+    expect(changeWhat(added)).toBe('add Scrap ×2')
+    expect(reversal(added)).toEqual({ done: 'Removed Scrap ×2.' })
+    const more = one({ _id: `o:${field}`, field, before: [scrap], after: [{ ...scrap, qty: 3 }] })
+    expect(changeWhat(more)).toBe('Scrap: 2 to 3')
+    expect(reversal(more)).toEqual({ done: 'Scrap set back to 2.' })
   })
 
   test('an addition already taken off again changes nothing', () => {
@@ -285,17 +329,13 @@ describe('reversing one change (r3 B1)', () => {
     expect(reverseChange(added, { systems: ['red-laser'] })).toEqual({ systems: ['red-laser'] })
   })
 
-  test('a value is set back, and the button says to what', () => {
+  test('a value is set back, and Undo says to what', () => {
     const set = one({ _id: 'o:currentSP', field: 'currentSP', before: 5, after: 3 })
     expect(reverseChange(set, { currentSP: 1 })).toEqual({ currentSP: 5 })
-    expect(reversal(set)).toEqual({
-      label: 'Set back to 5',
-      done: 'Current SP set back to 5.',
-      was: 'Set back to 5'
-    })
+    expect(reversal(set)).toEqual({ done: 'SP set back to 5.' })
   })
 
-  test('an absent number reads as what it stands for on either side, and its Set back names it (r5 C7)', () => {
+  test('an absent number reads as what it stands for on either side, and its Undo names it (r5 C7)', () => {
     const rows = [
       row({ _id: 'a:currentHeat', field: 'currentHeat', before: 1, after: null }),
       row({ _id: 'b:currentSP', field: 'currentSP', before: 9, after: null }),
@@ -304,14 +344,14 @@ describe('reversing one change (r3 B1)', () => {
     const defaults = { currentHeat: 0, currentSP: 10 }
     const changes = logChanges(rows, defaults)
     expect(changes.map(c => c.lines.map(lineText))).toEqual([
-      ['Current heat: 1 to 0'],
-      ['Current SP: 9 to 10'],
-      ['Current SP: 10 to 9']
+      ['Heat: 1 to 0'],
+      ['SP: 9 to 10'],
+      ['SP: 10 to 9']
     ])
-    expect(changes.map(c => reversal(c, defaults).label)).toEqual([
-      'Set back to 1',
-      'Set back to 9',
-      'Set back to 10'
+    expect(changes.map(c => reversal(c, defaults).done)).toEqual([
+      'Heat set back to 1.',
+      'SP set back to 9.',
+      'SP set back to 10.'
     ])
   })
 
@@ -347,7 +387,7 @@ describe('reversing one change (r3 B1)', () => {
       // Back where it stood, after the Red Laser (r6 E15).
       systems: ['red-laser', 'rigging-arm', 'cargo-pod']
     })
-    expect(reversal(swap).label).toBe('Undo this change')
+    expect(reversal(swap).done).toBe('Change undone.')
   })
 })
 
@@ -533,8 +573,8 @@ describe("the log as the sheet's story (r6 E14)", () => {
     expect(story).toHaveLength(1)
     const [line] = story
     if (!line) throw new Error('no line')
-    expect(line.lines.map(lineText)).toEqual(['Current SP: 10 to 6'])
-    expect(reversal(line).label).toBe('Set back to 10')
+    expect(line.lines.map(lineText)).toEqual(['SP: 10 to 6'])
+    expect(reversal(line).done).toBe('SP set back to 10.')
     expect(reverseChange(line, { currentSP: 6 })).toEqual({ currentSP: 10 })
     // Taking the merged line back marks each tap it stood for taken back.
     const undo = sp('u', 4000, 6, 10, `live-sheet-undo:${line.id}`)
@@ -553,9 +593,9 @@ describe("the log as the sheet's story (r6 E14)", () => {
       ])
     )
     expect(story.map(c => c.lines.map(lineText))).toEqual([
-      ['Current SP: 9 to 8'],
-      ['Current heat: 0 to 2'],
-      ['Current SP: 10 to 9']
+      ['SP: 9 to 8'],
+      ['Heat: 0 to 2'],
+      ['SP: 10 to 9']
     ])
   })
 
@@ -603,7 +643,7 @@ describe('a record (UX audit 44)', () => {
       })
     ])
     expect(change?.lines.map(lineText)).toEqual(['Escape Hatch: Intact to Damaged'])
-    expect(reversal(change as never).label).toBe('Set back to Intact')
+    expect(reversal(change as never).done).toBe('Escape Hatch set back to Intact.')
   })
 
   test('a record with no words of its own says it changed, never its code', () => {
@@ -611,7 +651,7 @@ describe('a record (UX audit 44)', () => {
       row({ _id: 'op:itemChoices', field: 'itemChoices', before: {}, after: { a: { b: ['c'] } } })
     ])
     expect(change?.lines.map(lineText)).toEqual(['Item choices changed'])
-    expect(reversal(change as never).label).toBe('Undo this change')
+    expect(reversal(change as never).done).toBe('Change undone.')
   })
 
   test('taps on two Tech Levels of Scrap stay two lines', () => {

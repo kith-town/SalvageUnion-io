@@ -1,8 +1,7 @@
 /**
- * A sheet's Undo (r4 E2, E3): the Change Log's button, Ctrl+Z and the ⋯
- * menu's "Undo last change" all take ONE change back on the sheet as it is
- * now (`reverseChange`), in a write that names the change (`sheetUndo`), so
- * the log marks it taken back and the next press steps one change further.
+ * A sheet's Undo (r4 E2, E3): the Log's, Ctrl+Z and the ⋯ menu's all take ONE
+ * change back on the sheet as it is now (`reverseChange`), in a write that names
+ * it (`sheetUndo`), so the next press steps one change further.
  *
  * Ctrl+Z and "Undo last change" reach only the changes made in this tab
  * (`madeInThisTab`, r5 C2): another tab's change is that tab's to take back,
@@ -44,7 +43,7 @@ import {
   writesUnder
 } from '../../replica/unitWatch'
 import type { EntityLogRow } from '../../rooms/ops'
-import type { LogChange, LogDefaults, Reversal } from './changeLog.model'
+import type { LogChange, Reversal } from './changeLog.model'
 import {
   changeWhat,
   lastUndoable,
@@ -54,6 +53,7 @@ import {
   reversible
 } from './changeLog.model'
 import { MERGED } from './changeStory.model'
+import type { LogDefaults } from './logLines.model'
 import {
   lotsAsTheyAre,
   lotsMovedOn,

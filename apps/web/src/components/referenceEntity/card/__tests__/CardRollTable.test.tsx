@@ -101,6 +101,36 @@ describe('CardRollTable', () => {
     expect(screen.getAllByRole('listitem').length).toBe(5)
   })
 
+  test('on a sheet, under its item’s name, one rolled elsewhere is its rows alone', () => {
+    const { container, unmount } = render(
+      <CardRollTable
+        table={coreMechanic()}
+        name="Core Mechanic"
+        size="compact"
+        disabled
+        underItsName
+      />
+    )
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+    expect(container.querySelector('.su-roll__bar')).toBeNull()
+    expect(screen.queryByText('Core Mechanic')).toBeNull()
+    unmount()
+    // As a Mini it keeps its name, the way to the rows, and draws no dead stamp.
+    render(
+      <CardRollTable
+        table={coreMechanic()}
+        name="Core Mechanic"
+        size="compact"
+        disabled
+        nested
+        underItsName
+        peekAt="roll-tables:core-mechanic/table"
+      />
+    )
+    expect(document.querySelector('.su-roll-token [data-peek]')).toBeTruthy()
+    expect(document.querySelector('.su-roll-token__actions')).toBeNull()
+  })
+
   test('a roll raises its result as a toast: the die, the band, the outcome and its text', async () => {
     render(
       <>

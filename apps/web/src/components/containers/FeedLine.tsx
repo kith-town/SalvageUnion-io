@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react'
-import { formatAgo, formatClock, formatDateTime, formatDateTimeSeconds } from '../../lib/formatDate'
+import { formatAgo, formatClock, formatDateTime, formatTime } from '../../lib/formatDate'
 import { Eyebrow } from '../atoms/Eyebrow'
 
 type FeedListProps = {
   /** Names the list for a screen reader ("Sent to the table"). */
   label?: string
+  /** Plain rows over hairline rules, in full-size text: a history to read down (the Change Log). */
+  plain?: boolean
   children: ReactNode
 }
 
-/** FEED LIST — a column of `FeedLine`s, newest first, 6px apart. */
-export function FeedList({ label, children }: FeedListProps) {
+/** FEED LIST — a column of `FeedLine`s, newest first, 6px apart, or `plain` rows. */
+export function FeedList({ label, plain, children }: FeedListProps) {
   return (
-    <ul className="su-feed-list" aria-label={label}>
+    <ul className="su-feed-list" data-plain={plain || undefined} aria-label={label}>
       {children}
     </ul>
   )
@@ -55,10 +57,10 @@ export function FeedLine({ head, children, end, struck = false }: FeedLineProps)
 type FeedTimeProps = { ts: number } & (
   | {
       /**
-       * `clock` "14:05" (a log line), `datetime` a day and a time, `seconds`
-       * the same to the second (a change's history).
+       * `clock` "14:05" (a log line), `datetime` a day and a time, `time`
+       * "2:05 PM" (a change, under its day).
        */
-      format: 'clock' | 'datetime' | 'seconds'
+      format: 'clock' | 'datetime' | 'time'
     }
   | {
       /** `ago` "3 min ago", read against the caller's `now` so a list agrees. */
@@ -78,16 +80,14 @@ export function FeedTime(props: FeedTimeProps) {
       ? formatAgo(props.ts, props.now)
       : props.format === 'clock'
         ? formatClock(props.ts)
-        : props.format === 'seconds'
-          ? formatDateTimeSeconds(props.ts)
+        : props.format === 'time'
+          ? formatTime(props.ts)
           : formatDateTime(props.ts)
   return (
     <time
       className="su-feed-line__time"
       dateTime={new Date(props.ts).toISOString()}
-      title={
-        props.format === 'ago' || props.format === 'clock' ? formatDateTime(props.ts) : undefined
-      }
+      title={props.format === 'datetime' ? undefined : formatDateTime(props.ts)}
     >
       {text}
     </time>

@@ -11,7 +11,7 @@
  *     item has uses;
  *   - `actions`: the caller's own (a mech item's Repair, an ability's Spend
  *     AP and Used, an equipment's Details, which opens its Page);
- *   - Remove: a square ✕ (`SheetRemoveButton`, the sheet's one remove control).
+ *   - Remove: the plain word (`SheetRemoveButton`, the sheet's one remove control).
  *
  * The controls themselves are `rowControls`', which the dashboard's Ledger
  * rows draw too.

@@ -16,9 +16,25 @@ export function formatDateTime(ts: number): string {
   return new Date(ts).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-/** A day and a time to the second: a Change Log line, where quick edits read apart. */
-export function formatDateTimeSeconds(ts: number): string {
-  return new Date(ts).toLocaleString(LOCALE, { dateStyle: 'medium', timeStyle: 'medium' })
+/** "2:05 PM" — a time of day as the viewer's locale writes it, under a day's heading. */
+export function formatTime(ts: number): string {
+  return new Date(ts).toLocaleTimeString(LOCALE, { timeStyle: 'short' })
+}
+
+/** The day a change was made on, over its lines: "Today", "Yesterday", then "Saturday, December 20". */
+export function formatDayHeading(ts: number, now: number): string {
+  const then = new Date(ts)
+  const today = new Date(now)
+  const midnight = (day: Date) => Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())
+  const days = Math.round((midnight(today) - midnight(then)) / 86_400_000)
+  if (days === 0) return libCopy('today')
+  if (days === 1) return libCopy('yesterday')
+  return then.toLocaleDateString(LOCALE, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    ...(then.getFullYear() === today.getFullYear() ? {} : { year: 'numeric' as const })
+  })
 }
 
 /** Today as a calendar day, `YYYY-MM-DD`, on the viewer's own clock. */
