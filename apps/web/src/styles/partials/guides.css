@@ -528,7 +528,9 @@
 
 /* The dark look's wall is too deep for black lines: there the art keeps a cream
    plate, its lines never turned light (Leyline's art is printed as it is). */
-[data-theme='dark'] :is(.su-entity-hero:not(.su-entity-hero--bare) > .su-entity-hero__plate),
+[data-theme='dark']
+  .su-entity-hero:not(.su-entity-hero--bare, .su-entity-hero--cutout)
+  > .su-entity-hero__plate,
 [data-theme='dark'] .su-entity-photo[data-line-art] > :first-child {
   background: var(
     --color-paper
@@ -576,6 +578,22 @@
   mix-blend-mode: multiply;
   object-fit: contain;
   transition: opacity var(--dur-fast) var(--ease);
+}
+
+/* A class's portrait is cut out of its page: it stands in its own colours on
+   whatever is behind it, in both looks, with no plate. */
+.su-entity-hero--cutout {
+  --su-hero-inset: 0px; /* a length: the width sums it */
+}
+
+.su-entity-hero.su-entity-hero--cutout > .su-entity-hero__plate {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+.su-entity-hero--cutout .su-entity-hero__img {
+  mix-blend-mode: normal;
 }
 
 /* Cropped to the line art (`heroArtCrop`): the artwork's canvas

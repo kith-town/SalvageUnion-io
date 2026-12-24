@@ -373,7 +373,7 @@ describe('PilotSheet — the class art stands in for a portrait', () => {
     const pilot = makePilot({ classRef: 'hacker' })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} readOnly />)
     const art = screen.getByRole<HTMLImageElement>('img', { name: 'Hacker artwork' })
-    expect(art.src).toContain('/classes/hacker.webp')
+    expect(art.src).toContain('/cutouts/classes/hacker.webp')
   })
 })
 

@@ -4,6 +4,7 @@
  */
 
 import type { ReactNode } from 'react'
+import { isCutoutUrl } from 'salvageunion-reference'
 import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { capsLabel } from '../../components/index'
 import { cn } from '../../lib/cn'
@@ -28,7 +29,7 @@ export function WizBuild({
 }: {
   /** What it is so far ("Mazona"), once that is picked. */
   name?: string | undefined
-  /** Its line art's master, in the art bucket. */
+  /** Its art's master, in the art bucket: line art, or a cut-out. */
   art?: string | undefined
   /** Its numbers, a `Stat` each. */
   children: ReactNode
@@ -37,7 +38,14 @@ export function WizBuild({
 }) {
   return (
     <div className="su-wiz-build">
-      {art && <img className="su-wiz-build__art" src={assetDerivativeUrl(art, 440)} alt="" />}
+      {art && (
+        <img
+          className="su-wiz-build__art"
+          data-cutout={isCutoutUrl(art) ? '' : undefined}
+          src={assetDerivativeUrl(art, 440)}
+          alt=""
+        />
+      )}
       {name && <p className={cn('su-wiz-build__name', CAPS)}>{name}</p>}
       <WizFigures>{children}</WizFigures>
       {note && <p className="su-wiz-build__note">{note}</p>}

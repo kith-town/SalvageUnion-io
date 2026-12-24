@@ -16,4 +16,12 @@ describe('CardImage', () => {
     expect(img).toBeTruthy()
     expect(img?.getAttribute('alt')).toBe('')
   })
+
+  test('a hero cut out of its page stands with no plate; line art does not', () => {
+    const art = 'https://assets.salvageunion.io'
+    const hero = (url: string) =>
+      render(<CardImage hero url={url} alt="" />).container.querySelector('figure')
+    expect(hero(`${art}/cutouts/classes/engineer.webp`)?.className).toContain('--cutout')
+    expect(hero(`${art}/chassis/mule.webp`)?.className).not.toContain('--cutout')
+  })
 })

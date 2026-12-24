@@ -17,6 +17,7 @@ import type { Photo } from 'game-domain/schemas/photo'
 import { photoUrl } from 'game-domain/schemas/photo'
 import type { CSSProperties, ReactNode } from 'react'
 import { useRef, useState } from 'react'
+import { isCutoutUrl } from 'salvageunion-reference'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { PhotoRefused, shrinkPhoto, uploadPhoto } from '../../lib/photos/uploadPhoto'
 import { sharedCopy } from '../../messages/components-shared'
@@ -95,10 +96,10 @@ function frameAspect(frame: CSSProperties | undefined): number {
 }
 
 /**
- * Line art cut to its ink (`heroArtCrop`), as large as its frame takes: drawn
+ * Line art, or a cut-out, cut to its ink (`heroArtCrop`), as large as its frame takes: drawn
  * on the book's canvas a Mech was half its picture's width.
  */
-function lineArtWindow(
+function artWindow(
   url: string,
   frame: CSSProperties | undefined
 ): { window: CSSProperties; image: CSSProperties } | null {
@@ -120,7 +121,7 @@ function lineArtWindow(
 /** The frame is at most this wide; `sizes` tells the browser so. */
 const SIZES = `${tokens.widthAtLeast('sm')} 16rem, 100vw`
 
-/** The cut line art's window, or the picture straight in its frame. */
+/** The cut art's window, or the picture straight in its frame. */
 function Window({ cut, children }: { cut: CSSProperties | undefined; children: ReactNode }) {
   return cut ? <div style={cut}>{children}</div> : children
 }
@@ -155,11 +156,17 @@ export function EntityPhoto({ photo, fallback, name, onChange, frame }: EntityPh
   // The CDN serves derivatives; an uploaded file is already sheet-sized.
   const cdn = !ownShown || photo?.kind === 'asset'
   const line = !ownShown && src !== undefined && LINE_ART.test(src)
-  const cut = line ? lineArtWindow(src, frame) : null
+  const cutout = !ownShown && src !== undefined && isCutoutUrl(src)
+  const cut = line || cutout ? artWindow(src, frame) : null
   if (src === undefined && onChange === undefined) return null
 
   return (
-    <figure style={FIGURE} className="su-entity-photo" data-line-art={line ? '' : undefined}>
+    <figure
+      style={FIGURE}
+      className="su-entity-photo"
+      data-line-art={line ? '' : undefined}
+      data-cutout={cutout ? '' : undefined}
+    >
       {src === undefined ? (
         <div style={{ ...EMPTY, ...frame }}>
           <EmptyState variant="inline" body={sharedCopy('noPictureYet')} />

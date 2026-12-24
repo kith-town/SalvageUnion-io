@@ -42,6 +42,8 @@ export {
 export {
   assetUrl,
   getAssetUrl,
+  getCutoutUrl,
+  isCutoutUrl,
   srdEntityPath,
   srdEntityUrl,
   srdSchemaPath,
