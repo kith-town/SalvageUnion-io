@@ -8,7 +8,7 @@ import {
   RouterProvider
 } from '@tanstack/react-router'
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { crashDetails } from '../../../lib/reportIssue'
+import { crashDetails, reportMailto } from '../../../lib/reportMail'
 import { savedWorkCopy } from '../../../lib/routeErrorCopy'
 import { RootErrorComponent, RouteErrorComponent } from '../RouteErrors'
 
@@ -132,26 +132,37 @@ describe('a crash screen’s report', () => {
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Copy details' }))
       })
-      expect(written[0]).toMatch(/^Error: TypeError: boom\nRoute: .*\nBuild: .+\nTime: \d{4}-/)
+      expect(written[0]).toMatch(/^Route: .*\nBuild: .+\nTime: \d{4}-.*\nError: TypeError: boom\n/)
       expect(screen.getByRole('status').textContent).toBe('Copied')
     } finally {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: clipboard })
     }
   })
 
-  test('Report it opens a new public issue with the details filled in', () => {
+  test('Report it starts an email to us with the details filled in', () => {
     render(<RootErrorComponent error={new Error('boom')} reset={() => {}} info={undefined} />)
     const link = screen.getByRole('link', { name: /Report it/ })
-    expect(link.getAttribute('target')).toBe('_blank')
     const url = new URL(link.getAttribute('href') ?? '')
-    expect(url.pathname).toBe('/kith-town/SalvageUnion-io/issues/new')
+    expect(url.protocol + url.pathname).toBe('mailto:feedback@salvageunion.io')
     expect(url.searchParams.get('body')).toContain('Error: Error: boom')
+  })
+
+  test('a long message ending in half an emoji still makes a link, cut short', () => {
+    const { subject, body } = { subject: 'Report', body: `${'x'.repeat(5000)}\ud83d` }
+    expect(reportMailto({ subject, body }).length).toBeLessThan(1700)
+    // Quotes, line breaks and accents grow in a link: the cut counts them as they are sent.
+    const wide = reportMailto({ subject, body: '"é\n🙂'.repeat(500) })
+    expect(wide.length).toBeLessThan(1700)
+    expect(new URL(wide).searchParams.get('body')).toEndWith('…')
+    expect(reportMailto({ subject, body: 'cut \ud83d' })).toEndWith(
+      encodeURIComponent('cut \uFFFD')
+    )
   })
 
   test('the details say a thrown non-Error too', () => {
     const at = new Date('2026-12-09T10:00:00Z')
     expect(crashDetails('nope', { route: '/build/', build: 'abc', at })).toBe(
-      'Error: nope\nRoute: /build/\nBuild: abc\nTime: 2026-12-09T10:00:00.000Z'
+      'Route: /build/\nBuild: abc\nTime: 2026-12-09T10:00:00.000Z\nError: nope'
     )
   })
 })

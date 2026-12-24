@@ -102,7 +102,7 @@ describe('EntityPageFrame', () => {
     expect(copied?.getAttribute('aria-hidden')).toBe('true')
   })
 
-  test('beside Share, a quiet Report a correction opens a new issue naming the page', () => {
+  test('beside Share, a quiet Report a correction starts an email naming the page', () => {
     const mule = must(SalvageUnionReference.Chassis.getByName('Mule'))
     render(
       <EntityPageFrame title={mule.name} tone="mech" meta={resolveEntityPageMeta(mule)}>
@@ -114,10 +114,9 @@ describe('EntityPageFrame', () => {
     expect(report.closest('.su-chapter-band__action')).toBe(
       share.closest('.su-chapter-band__action')
     )
-    expect(report.getAttribute('target')).toBe('_blank')
     const url = new URL(report.getAttribute('href') ?? '')
-    expect(url.pathname).toBe('/kith-town/SalvageUnion-io/issues/new')
-    expect(url.searchParams.get('title')).toBe('Correction: Mule')
+    expect(url.protocol + url.pathname).toBe('mailto:feedback@salvageunion.io')
+    expect(url.searchParams.get('subject')).toBe('Correction: Mule')
     expect(url.searchParams.get('body')).toContain('Page: Mule (Chassis)')
   })
 

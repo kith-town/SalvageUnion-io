@@ -37,7 +37,7 @@ describe('/su feedback', () => {
   test('is registered under /su, with a description that says the note goes public', () => {
     const json = suCommand.data.toJSON()
     const sub = json.options?.find(option => option.name === 'feedback')
-    expect(sub?.description).toContain('publicly on GitHub')
+    expect(sub?.description).toContain('emailed to us')
     expect(sub?.description.length).toBeLessThanOrEqual(100)
   })
 

@@ -20,9 +20,7 @@ export const feedbackCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
     return sub
       .setName('feedback')
-      .setDescription(
-        'Suggest an idea or report a problem (filed publicly on GitHub, without your name)'
-      )
+      .setDescription('Suggest an idea or report a problem (emailed to us without your name)')
       .addStringOption(option =>
         option
           .setName('kind')

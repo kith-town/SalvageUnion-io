@@ -101,7 +101,7 @@ export const pagesCopy = messages({
   feedback: 'Feedback',
   suFeedback: '/su feedback',
   feedbackBecomesAnIssue:
-    ', and “Suggest or report” on SalvageUnion.io): your note is posted as a public issue on our GitHub repository, without your name or ID. Until it is posted we hold the note with your Discord user ID (or your account, from the site); once posted we delete the note’s text, and the rest within a day. We keep that day to limit how many notes one person sends.',
+    ', and “Suggest or report” on SalvageUnion.io): your note is emailed to feedback@salvageunion.io, without your name or ID, and kept in that inbox. Until it is sent we hold the note with your Discord user ID (or your account, from the site); once sent we delete our stored copy of its text, and the rest within a day. We keep that day to limit how many notes one person sends.',
   yourLinkedAccount: 'Your linked account:',
   suMe: '/su me',
   suGames: '/su games',
@@ -116,8 +116,12 @@ export const pagesCopy = messages({
   thirdParties: 'Third parties',
   discord: 'Discord',
   cloudflare: 'Cloudflare',
+  google: 'Google',
+  holdsOurInbox:
+    '— (Gmail) holds our inbox, where your feedback and anything else you write to us is kept.',
   github: 'GitHub',
-  hostsThePublicIssues: '— hosts the public issues your feedback becomes.',
+  hostsThePublicIssues:
+    '— hosts the public issues that older feedback became. New notes are emailed instead.',
   yourData: 'Your data',
   yourAccountPage: 'Your account',
   contactSalvageunionIo: 'admin@salvageunion.io',
@@ -301,7 +305,7 @@ export const pagesCopy = messages({
     '— which we also run, is asked whose a Discord user ID is when no account here has it. Showing the Stop Sign with /su stop-sign, in a Campaign on Kith.town, tells it who showed it, as the button here does: only the Mediator is told, and the post in Discord never says.',
   yourUseOfTheBot: '— your use of the Bot is also governed by Discord’s Privacy Policy.',
   hostsTheBotAndSalvageunion:
-    '— hosts the Bot and SalvageUnion.io, logs their errors, and stores SalvageUnion.io accounts, Campaigns, sheets, bound channels and feedback (in Durable Objects and D1) and the photos you upload (in R2).',
+    '— hosts the Bot and SalvageUnion.io, logs their errors, and stores SalvageUnion.io accounts, Campaigns, sheets, bound channels and feedback (in Durable Objects and D1) and the photos you upload (in R2). It also sends us your feedback.',
   signedInAtSalvageunionIo: 'Signed in at SalvageUnion.io,',
   letsYouExportEverything:
     'lets you export everything your account holds or delete the account. Deleting it removes your Discord link, your solo channel and any feedback not yet posted. A Campaign’s bound channel stays with the Campaign until someone runs',
@@ -380,7 +384,7 @@ export const pagesCopy = messages({
   sitePrivacyPhotos: 'the pictures you upload to a sheet.',
   sitePrivacyFeedbackLabel: 'Feedback',
   sitePrivacyFeedback:
-    '(“Suggest or report”): your note is posted as a public issue on our GitHub repository, without your name or ID. Until it is posted we hold the note with your account; once posted we delete the note’s text, and the rest within a day. We keep that day to limit how many notes one person sends.',
+    '(“Suggest or report”): your note is emailed to feedback@salvageunion.io, without your name or ID, and kept in that inbox. Until it is sent we hold the note with your account; once sent we delete our stored copy of its text, and the rest within a day. We keep that day to limit how many notes one person sends.',
   sitePrivacyBot: 'The Discord bot stores a little more when you use it with your account. See the',
   sitePrivacyBotLink: 'bot’s privacy policy',
   whereItIsKept: 'Where it is kept',
@@ -422,7 +426,7 @@ export const pagesCopy = messages({
   sitePrivacyKith:
     '— the campaign hub this site is part of. When you go to start a Campaign, your Discord user ID (or your Kith.town account ID, without Discord) goes to Kith.town, which answers with the campaigns you run there that you could use. You link your account once, before your first Campaign; your account here keeps when you did, and a campaign you picked until the Campaign for it is made. When you make a Campaign, its name and its id here go too, and Kith.town keeps a campaign for it (seen by nobody until you sign in there) for its schedule, answers and recaps. When you join or leave a Campaign on Kith.town by its invite here, or its Mediator removes you, Kith.town is told, so your seat there matches. The Pilot you play in one shows on that seat: their name, to anyone who can open the campaign on Kith.town, and their sheet’s address, to the people in it and whoever runs its circle, only while you share it. When they die or leave the Campaign, or you delete them, they come off that seat. Kith.town’s record of changes keeps what it showed, and so may a campaign that concluded there or was deleted here; deleting your account here takes those off too. Showing the Stop Sign in such a Campaign tells Kith.town who showed it; it posts to the Campaign’s Discord channel without a name, and only the Mediator can see who. Kith.town tells them by email too, if they have an address there; if nothing reaches them, anybody else who runs the campaign’s circle on Kith.town is emailed instead, if they have an address there, without the name. What Kith.town already holds goes only with Kith.town’s own Delete my data.',
   sitePrivacyCloudflare:
-    '— hosts SalvageUnion.io, stores what is listed above, logs its errors and counts its page loads.',
+    '— hosts SalvageUnion.io, stores what is listed above, logs its errors, counts its page loads and sends us your feedback.',
   koFi: 'Ko-fi',
   sitePrivacyKoFi: '— the About page loads its support button from Ko-fi.',
   exportAndDelete: 'Export and delete',

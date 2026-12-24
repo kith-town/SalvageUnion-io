@@ -1,3 +1,4 @@
+import { FEEDBACK_TO } from 'game-domain/feedbackAddress'
 import { ArrowUpRight, Flag } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { EntityRef } from 'salvageunion-reference'
@@ -15,7 +16,7 @@ import {
 import { ReferenceSurface } from '../components/ReferenceSurface'
 import { iconSize } from '../design/tokens'
 import type { BuildLink, GuideExits, MediatorLinks } from '../lib/buildLink'
-import { newIssueUrl } from '../lib/reportIssue'
+import { reportMailto } from '../lib/reportMail'
 import { referenceCopy } from '../messages/reference'
 import { PageContentsMenu } from './PageContentsMenu'
 import { SharePageButton } from './SharePageButton'
@@ -173,22 +174,20 @@ export function EntityPageFrame({
             <SharePageButton />
             {
               // A quiet way to say the page is wrong: its glyph alone, a
-              // new public issue naming the page (`lib/reportIssue.ts`).
+              // new email naming the page (`lib/reportMail.ts`).
               <Button
-                href={newIssueUrl({
-                  title: referenceCopy('correctionTitle', { name: title }),
+                href={reportMailto({
+                  subject: referenceCopy('correctionSubject', { name: title }),
                   body: referenceCopy('correctionBody', {
                     name: title,
                     kind: meta.typeLabel ?? ''
                   })
                 })}
                 linkAs="a"
-                target="_blank"
-                rel="noopener noreferrer"
                 variant="default"
                 size="iconOnly"
-                title={referenceCopy('reportACorrection')}
-                aria-label={`${referenceCopy('reportACorrection')} ${referenceCopy('opensInNewTab')}`}
+                title={referenceCopy('reportACorrectionTo', { address: FEEDBACK_TO })}
+                aria-label={`${referenceCopy('reportACorrection')} ${referenceCopy('byEmail')}`}
                 className="su-page-action"
               >
                 <Flag aria-hidden="true" size={iconSize.compact} />

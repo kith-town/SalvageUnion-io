@@ -72,7 +72,7 @@ describe('cloudflare.config.ts agrees with the Worker', () => {
     expect(workerFor('staging').env.SHARED).toMatchObject({ name: 'su-shared-staging' })
   })
 
-  it('shares nothing but the asset binding between production and staging', () => {
+  it('shares nothing but the asset and mail bindings between production and staging', () => {
     const [live, staging] = [workerFor('production'), workerFor('staging')]
     expect(staging.name).toBe('su-srd-staging')
     expect(staging.workersDev).toBe(false)
@@ -81,7 +81,7 @@ describe('cloudflare.config.ts agrees with the Worker', () => {
     const same = Object.keys(live.env).filter(key =>
       Bun.deepEquals(live.env[key], staging.env[key])
     )
-    expect(same).toEqual(['ASSETS'])
+    expect(same).toEqual(['ASSETS', 'EMAIL'])
   })
 
   it('refuses a mode it does not know, rather than build production', () => {

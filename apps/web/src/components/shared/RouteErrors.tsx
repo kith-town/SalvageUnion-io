@@ -21,12 +21,13 @@
 
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { useRouter } from '@tanstack/react-router'
-import { ArrowUpRight, ClipboardCopy } from 'lucide-react'
+import { FEEDBACK_TO } from 'game-domain/feedbackAddress'
+import { ClipboardCopy, Mail } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { fontSize, iconSize, space, themed } from '../../design/tokens'
 import { isChunkError } from '../../lib/observability'
-import { crashDetails, newIssueUrl } from '../../lib/reportIssue'
+import { crashDetails, reportMailto } from '../../lib/reportMail'
 import { savedWorkCopy } from '../../lib/routeErrorCopy'
 import { sharedCopy } from '../../messages/components-shared'
 import type { SyncStatus } from '../../replica/sync'
@@ -77,7 +78,7 @@ function DevErrorDump({ error }: { error: unknown }): ReactNode {
 
 /**
  * A crash's quieter acts, beside Try again: Copy details (the error, the
- * route, the build and the time) and Report it, a new public issue with them
+ * route, the build and the time) and Report it, an email with them
  * filled in, which the reader sees before sending.
  */
 function CrashReport({ error }: { error: unknown }) {
@@ -87,7 +88,7 @@ function CrashReport({ error }: { error: unknown }) {
   const details = crashDetails(error, { route, at })
   const copy = () => {
     void navigator.clipboard
-      ?.writeText(details)
+      ?.writeText(`${details}\n${sharedCopy('reportTo', { address: FEEDBACK_TO })}`)
       .then(flash)
       .catch(() => undefined)
   }
@@ -104,17 +105,16 @@ function CrashReport({ error }: { error: unknown }) {
       <CopiedStatus copied={copied} />
       <Button
         variant="ghost"
-        href={newIssueUrl({
-          title: sharedCopy('crashIssueTitle', { route }),
-          body: sharedCopy('crashIssueBody', { details })
+        href={reportMailto({
+          subject: sharedCopy('crashMailSubject', { route }),
+          body: sharedCopy('crashMailBody', { details })
         })}
         linkAs="a"
-        target="_blank"
-        rel="noopener noreferrer"
+        title={sharedCopy('reportTo', { address: FEEDBACK_TO })}
       >
+        <Mail aria-hidden="true" size={iconSize.full} />
         {sharedCopy('reportThis')}
-        <ArrowUpRight aria-hidden="true" size={iconSize.full} />
-        <span className="su-sr-only"> {sharedCopy('opensInNewTab')}</span>
+        <span className="su-sr-only"> {sharedCopy('byEmail')}</span>
       </Button>
     </>
   )

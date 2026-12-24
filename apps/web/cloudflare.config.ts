@@ -1,5 +1,6 @@
 import type { ConfigContext } from 'cf/config'
 import { bindings, defineConfig, exports, triggers } from 'cf/config'
+import { FEEDBACK_TO } from 'game-domain/feedbackAddress'
 
 /**
  * salvageunion.io on Workers Static Assets (ADR-033): the one Worker for the whole app, `su-srd`,
@@ -15,6 +16,7 @@ import { bindings, defineConfig, exports, triggers } from 'cf/config'
 
 type Target = {
   readonly name: string
+  readonly env: 'production' | 'staging'
   readonly workersDev: boolean
   readonly domains: string[]
   readonly database: { readonly name: string; readonly id: string }
@@ -36,6 +38,7 @@ export const DATABASE = {
 
 const PRODUCTION: Target = {
   name: 'su-srd',
+  env: 'production',
   // The smoke list probes su-srd on workers.dev to tell a broken route from a broken deploy
   // (tools/smoke-production.sh).
   workersDev: true,
@@ -55,6 +58,7 @@ const PRODUCTION: Target = {
 // Storage of its own and the staging Kith.town and bot, never a live one.
 const STAGING: Target = {
   name: 'su-srd-staging',
+  env: 'staging',
   workersDev: false,
   domains: ['staging.salvageunion.io'],
   database: DATABASE.staging,
@@ -76,7 +80,6 @@ const LOCAL: Target = {
     'DISCORD_CLIENT_SECRET',
     'CF_ACCOUNT_ID',
     'BROWSER_RENDERING_TOKEN',
-    'GITHUB_FEEDBACK_TOKEN',
     'ADMIN_DISCORD_IDS'
   ]
 }
@@ -161,8 +164,6 @@ export default defineConfig((ctx: ConfigContext) => {
       //   OAuth client (its redirect: <origin>/auth/callback). Without them
       //   /auth/sign-in answers 503 and nobody signs in (src/worker/auth/).
       //   TEST_AUTH=true belongs only in a test build's `.dev.vars`.
-      // - GITHUB_FEEDBACK_TOKEN, a GitHub token that may open issues on FEEDBACK_REPO (this repo).
-      //   Without it feedback waits in the shared database and is never filed.
       // - ADMIN_DISCORD_IDS, the site admins' Discord ids, comma-separated.
       //   Without it nobody can moderate Homebrew (src/worker/sharedRoutes.ts).
       env: {
@@ -178,6 +179,10 @@ export default defineConfig((ctx: ConfigContext) => {
         PHOTOS: bindings.r2({ name: target.photos }),
         // The private bucket the nightly room backups go to (src/worker/shared/backups.ts).
         ARCHIVE: bindings.r2({ name: target.archive }),
+        // Cloudflare Email Sending (salvageunion.io is onboarded): feedback notes, to
+        // feedback@salvageunion.io (src/worker/crons.ts). SITE_ENV marks staging's.
+        EMAIL: bindings.sendEmail({ allowedSenderAddresses: [FEEDBACK_TO] }),
+        SITE_ENV: bindings.text(target.env),
         // The Discord bot's relay, which posts a Play roll or a Stop Sign to a bound channel
         // (src/worker/shared/gameCalls.ts, stopSign.ts). The bot must ship its
         // `Relay` before this binding deploys.
