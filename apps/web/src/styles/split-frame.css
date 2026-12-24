@@ -33,6 +33,12 @@
   padding: var(--space-16) var(--su-page-gutter-inline) var(--space-8);
 }
 
+/* A rust button on the colour wears the ink keyline (ruleset §3.13), dark in
+   either look as the colour is; on ink it needs none. */
+.su-halves:not([data-grain-on='ink']) > .su-halves__side .su-btn--primary:not(:disabled) {
+  border-color: var(--color-tone-ink);
+}
+
 /* The name on the colour, with no cut-out: the band paints nothing here. */
 .su-halves__head > .su-chapter-band.su-chapter-band {
   background: none;

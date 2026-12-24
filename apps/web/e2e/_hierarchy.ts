@@ -15,7 +15,7 @@ import { fromFaults } from './_findings'
  *   it; `heading-depth`: a heading at or above the level of the section that
  *   holds it;
  * - `stray-head` (R53): a heading that is no band title, Slab, entity title,
- *   contents chapter or screen-reader label; `nested-slab`: a Slab section in a Slab section,
+ *   contents chapter, box of a split page's side half or screen-reader label; `nested-slab`: a Slab section in a Slab section,
  *   not Mini;
  * - `door-rust` (§3.14): a "+ New…" or "+ Design…" control rust (a make is
  *   outlined wherever it stands); `use-rust` (§3.13): a Use
@@ -119,7 +119,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
       srOnly(h) ||
       h.closest('[data-slab]') ||
       h.matches(
-        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-play-bar__notch, .su-rule-card__name'
+        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-play-bar__notch, .su-rule-card__name, .su-side-box__title, .su-listing-key__title'
       )
     if (!known && drawn(h)) out.push(`stray-head: ${name(h)}`)
   }

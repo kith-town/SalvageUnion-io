@@ -63,6 +63,16 @@ describe('strip-control scan', () => {
     expect(scan()).toEqual([])
   })
 
+  test("a pilot card's doors and a crew's empty place are their own", () => {
+    const card = row(
+      'Driftwood',
+      '',
+      '<div class="su-pilot-card"><a href="/play">Play solo</a></div>'
+    )
+    document.body.innerHTML = `<ul><li data-top="0">${card}</li><li data-top="40"><div class="su-crew-slot"><a href="/new">+ New Pilot</a></div></li></ul>`
+    expect(scan()).toEqual([])
+  })
+
   test("a MiniGroup's own sections are the group's, not a strip's", () => {
     // A bay: its Mini, then its When Damaged fold, in one bordered group.
     const token = `<div class="su-entity-mini"><span class="su-entity-mini__pill"><span class="su-entity-mini__name">Mech Bay</span><span data-chip-group><button>Dock</button></span></span></div>`
