@@ -65,7 +65,7 @@ const show = async () => {
 test('names the character, the field, both values and why', async () => {
   const dialog = await show()
   expect(dialog.textContent).toContain('Rook')
-  expect(dialog.textContent).toContain('Current HP: 8 to 7')
+  expect(dialog.textContent).toContain('HP: 8 to 7')
   expect(dialog.textContent).toContain('Not saved: You changed that on another screen first.')
 })
 
@@ -109,7 +109,7 @@ test("with the book's data not loaded, it still opens, with the fields' names", 
   const preload = spyOn(SalvageUnionReference, 'preload').mockRejectedValue(new Error('offline'))
   try {
     const dialog = await show()
-    expect([...dialog.querySelectorAll('li')].map(line => line.textContent)).toEqual(['Current HP'])
+    expect([...dialog.querySelectorAll('li')].map(line => line.textContent)).toEqual(['HP'])
     await press(screen.getByRole('button', { name: 'Apply again: Rook' }))
     expect(units.get('pilot', 'p1')?.currentHP).toBe(7)
   } finally {

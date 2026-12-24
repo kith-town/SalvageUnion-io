@@ -25,6 +25,8 @@ export const libCopy = messages({
   mykellPledger: 'Mykell Pledger',
   salvageUnion: 'Salvage Union',
   systemReferenceDocument: 'System Reference Document',
+  today: 'Today',
+  yesterday: 'Yesterday',
   justNow: 'just now',
   heroSearchPlaceholder: 'Gopher, Hacker, Heat, Bio-Titan…',
   techLevel: 'Tech Level {level}',

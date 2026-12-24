@@ -133,7 +133,8 @@ export function NewUnitRoute({
           void navigate({
             to: SHEET_PATH[origin.type],
             params: { id: origin.id },
-            search: { tab: 'related' }
+            // A Pilot's crawler has a tab of its own.
+            search: { tab: origin.type === 'pilot' ? 'crawler' : 'related' }
           }),
         (err: unknown) => {
           toast.error(failureMessage(err, buildWizardCopy('crawlerNotCrewed')))

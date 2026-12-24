@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { formatAgo, formatClock, formatDateTime, formatWeek } from '../formatDate'
+import {
+  formatAgo,
+  formatClock,
+  formatDateTime,
+  formatDayHeading,
+  formatTime,
+  formatWeek
+} from '../formatDate'
 
 const TS = Date.UTC(2026, 9, 14, 13, 5)
 
@@ -12,6 +19,25 @@ describe('formatDate', () => {
     expect(formatDateTime(TS)).toBe(
       at.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
     )
+  })
+
+  test('a day’s heading is Today, Yesterday, then the day, with its year once that has passed', () => {
+    const at = (year: number, month: number, day: number, hour: number) =>
+      new Date(year, month, day, hour).getTime()
+    const now = at(2026, 0, 2, 0)
+    expect(formatDayHeading(now, now)).toBe('Today')
+    // Yesterday by the calendar, not by 24 hours, and across the new year.
+    expect(formatDayHeading(at(2026, 0, 1, 1), now)).toBe('Yesterday')
+    const older = at(2025, 11, 20, 12)
+    expect(formatDayHeading(older, at(2025, 11, 24, 9))).toBe(
+      new Date(older).toLocaleDateString(undefined, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric'
+      })
+    )
+    expect(formatDayHeading(older, now)).toContain('2025')
+    expect(formatTime(TS)).toBe(new Date(TS).toLocaleTimeString(undefined, { timeStyle: 'short' }))
   })
 
   test('ago says when, in the viewer’s own locale’s words', () => {

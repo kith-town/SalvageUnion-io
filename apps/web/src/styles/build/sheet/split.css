@@ -269,10 +269,6 @@
     text-align: start;
   }
 
-  .su-kit-sheet[halves] .su-strip__vitals .su-vital-max__why {
-    background-color: transparent;
-  }
-
   /* ── Side by side ── */
   /* With little to spare, the acts take a line over the tabs. */
   @media (60rem <= width < 78rem) {
@@ -547,14 +543,31 @@
   flex-basis: 100%;
 }
 
-/* One height along the line (§4.7): Condition's, on the uses, their steps and the ✕. */
-.su-rule-card__controls :is(.su-stat-cell, .su-step-btn, .su-sheet-item__remove) {
-  height: var(--size-compact);
-  min-height: var(--size-compact);
+/* One height along the line (§4.7): Condition's, on the uses, their steps and
+   Remove, which stands at its far end; a thumb's 44px on a phone. */
+.su-rule-card__controls {
+  --su-controls: var(--size-compact);
 }
 
-.su-rule-card__controls .su-sheet-item__remove {
-  min-width: var(--size-compact);
+.su-rule-card__controls
+  :is(.su-condition, .su-stat-cell, .su-step-btn, .su-btn.su-sheet-item__remove) {
+  height: var(--su-controls);
+  min-height: var(--su-controls);
+}
+
+.su-rule-card__controls .su-step-btn {
+  min-width: var(--su-controls);
+}
+
+.su-rule-card__controls .su-btn.su-sheet-item__remove {
+  color: var(--color-ink);
+  margin-inline: auto calc(-1 * var(--space-4));
+}
+
+@media not (width >= 40rem) {
+  .su-rule-card__controls {
+    --su-controls: var(--size-full);
+  }
 }
 
 /* Destroyed: its band goes grey, as every head's does. */

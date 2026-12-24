@@ -131,6 +131,34 @@ describe('Print markup — PilotSheet', () => {
     expect(stamps.every(stamp => stamp.closest('button') === null)).toBe(true)
   })
 
+  test('on paper an unlearned ability is left out, and a gun names each action it gives', () => {
+    const { container } = render(
+      <Sheet
+        kind="pilot"
+        id="print-pilot-1"
+        entityStore={makeEntityLookupMock([
+          { ...fakePilot, abilities: ['jury-rig'], equipment: ['handheld-riveting-gun'] }
+        ])}
+        softLinkStore={makeSoftLinkStoreMock()}
+        readOnly
+      />
+    )
+    expect(container.querySelector('.su-unlearned')).toBeTruthy()
+    act(() => {
+      window.dispatchEvent(new Event('beforeprint'))
+    })
+    expect(container.querySelector('.su-unlearned')).toBeNull()
+    expect([...container.querySelectorAll('.su-gear-line')].map(line => line.textContent)).toEqual([
+      'Patch · Turn action · Close Range · 2 AP',
+      'System Repair · Short action · Close Range · 2 AP',
+      'Chassis Repair · Long action · Close Range · 4 AP'
+    ])
+    act(() => {
+      window.dispatchEvent(new Event('afterprint'))
+    })
+    expect(container.querySelector('.su-unlearned')).toBeTruthy()
+  })
+
   test('marks the LiveSheet top bar data-print="hide" (the chrome-hide rule target)', () => {
     const { container } = render(
       <Sheet

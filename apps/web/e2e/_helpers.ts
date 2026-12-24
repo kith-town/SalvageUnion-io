@@ -536,14 +536,27 @@ export async function openSheetFor(page: Page, name: string): Promise<void> {
   await waitForReady(page)
 }
 
-/** Open the sheet's Related units, a page of its own. */
+/**
+ * Open the sheet's Related units: a page of its own once something linked has
+ * no tab, else the foot of the Sheet page.
+ */
 async function openRelatedUnits(page: Page): Promise<void> {
+  const tab = page
+    .getByRole('navigation', { name: 'Sheet pages' })
+    .first()
+    .getByRole('link', { name: 'Related units' })
+  await expect(tab.or(page.locator('#linked-units')).first()).toBeVisible()
+  if (await tab.isVisible()) await tab.click()
+  await expect(page.locator('#linked-units')).toBeVisible()
+}
+
+/** Open the Related units page, which a sheet has once something linked has no tab of its own. */
+async function openRelatedUnitsPage(page: Page): Promise<void> {
   await page
     .getByRole('navigation', { name: 'Sheet pages' })
     .first()
     .getByRole('link', { name: 'Related units' })
     .click()
-  await expect(page.locator('#linked-units')).toBeVisible()
 }
 
 /**
@@ -564,6 +577,8 @@ export async function assignPilotOnMechSheet(page: Page, pilotName: string): Pro
   await page.getByRole('button', { name: /assign pilot to mech/i }).click()
   await page.getByRole('dialog').getByText(pilotName).click()
   await page.getByRole('button', { name: /confirm pilot assignment/i }).click()
+  // Its first link gives the Mech its Related units page.
+  await openRelatedUnitsPage(page)
   await expect(assignedUnit(page, pilotName)).toBeVisible({ timeout: 10_000 })
 }
 

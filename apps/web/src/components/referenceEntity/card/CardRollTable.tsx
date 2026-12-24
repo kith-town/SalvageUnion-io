@@ -73,7 +73,8 @@ export function CardRollTable({
   onRollResult,
   peekAt,
   nestedSize = 'mini',
-  inline = false
+  inline = false,
+  underItsName = false
 }: {
   table: RefObjectTable
   /** The table's name, for the bar. */
@@ -98,6 +99,11 @@ export function CardRollTable({
    * of the action's own body, no ink strip of its own.
    */
   inline?: boolean
+  /**
+   * On a sheet, under the row or card that names the item: the table never
+   * says the name again, and one the sheet rolls elsewhere draws no Roll.
+   */
+  underItsName?: boolean
 }) {
   // A "20"-only table reads with its "1–19: Nothing happens." row.
   const table = withNothingHappens(bookTable)
@@ -175,7 +181,7 @@ export function CardRollTable({
     return (
       <RollMini
         name={name}
-        stamp={stamp}
+        stamp={underItsName && disabled ? null : stamp}
         size={nestedSize}
         {...(onRoll ? { onRoll } : {})}
         {...(peekAt ? { peekAt } : {})}
@@ -186,7 +192,8 @@ export function CardRollTable({
   return (
     <RollTableInstrument
       name={name}
-      title={name}
+      title={underItsName ? undefined : name}
+      bare={underItsName && disabled}
       size={size}
       tone={tone}
       frame="rule"

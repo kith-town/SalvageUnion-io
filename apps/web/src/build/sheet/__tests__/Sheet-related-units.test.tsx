@@ -7,7 +7,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { render, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
@@ -56,31 +56,33 @@ function readSheet(kind: 'pilot' | 'mech' | 'crawler', id: string, readOnly = fa
       />
     </SheetModeContext.Provider>
   )
-  // The section's id names its head; the section is what holds it.
-  const section = document.getElementById('linked-units')?.closest('section')
-  expect(section).toBeTruthy()
-  return section as HTMLElement
+  return relatedUnits()
 }
 
-// The units it is assigned to are a page of the sheet.
-beforeEach(() => atTab('related'))
+/** The section's id names its head; the section is what holds it. */
+const relatedUnits = () =>
+  document.getElementById('linked-units')?.closest('section') as HTMLElement
+
+// With nothing linked they have no page of their own: they close the Sheet's.
+beforeEach(() => atTab(''))
 afterEach(() => atTab(''))
 
 describe('R70: Related units in Read', () => {
-  test('a pilot with nothing linked draws a place per slot, and its companion', () => {
+  test('a pilot with nothing linked draws a place per slot at the Sheet’s foot', () => {
     const section = readSheet('pilot', 'p-rel')
     expect(section.textContent).toContain('Related units')
     expect(section.textContent).toContain('No Mech')
     expect(section.textContent).toContain('No crawler')
-    const companion = must(pilot.partners?.[0])
-    expect(
-      within(section)
-        .getByRole('link', { name: /Survey Drone/ })
-        .getAttribute('href')
-    ).toBe(`/pilots/p-rel/companions/${companion.id}`)
+    // Its companion has a tab, so it is not told again here.
+    expect(within(section).queryByRole('link', { name: /Survey Drone/ })).toBeNull()
+    const pages = within(screen.getByRole('navigation', { name: 'Sheet pages' }))
+    expect(pages.getByRole('link', { name: /Survey Drone/ })).toBeTruthy()
+    expect(pages.queryByRole('link', { name: 'Related units' })).toBeNull()
   })
 
   test('a mech with nothing linked draws a place per slot, and its chassis drone', () => {
+    // Its drone has no tab on a Mech's sheet, so Related units is a page there.
+    atTab('related')
     const section = readSheet('mech', 'm-rel')
     expect(section.textContent).toContain('No Pilot')
     expect(section.textContent).toContain('No crawler')
@@ -99,10 +101,7 @@ describe('R70: Related units in Read', () => {
     expect(within(section).getAllByRole('link', { name: /Create/ })).toHaveLength(2)
   })
 
-  test('a sheet the viewer cannot write names each empty place plainly', () => {
-    const section = readSheet('crawler', 'c-rel', true)
-    expect(section.textContent).toContain('No Mech')
-    expect(section.textContent).toContain('No Pilot')
-    expect(within(section).queryByRole('link', { name: /Create/ })).toBeNull()
+  test('a sheet the viewer cannot write says nothing of empty places', () => {
+    expect(readSheet('crawler', 'c-rel', true)).toBeUndefined()
   })
 })

@@ -521,9 +521,7 @@ describe('Undo of a part stowed on the crawler', () => {
       ...(halved && { halved }),
       fields: [{ field: 'cargoLots', before: [lot], after: [] }]
     }
-    await act(
-      async () => void (await result.current.reverse(stow, { label: '', done: '', was: '' }))
-    )
+    await act(async () => void (await result.current.reverse(stow, { done: '' })))
     unmount()
     const lotsOf = (type: 'mech' | 'crawler', id: string) =>
       useUnits.getState().get(type, id)?.cargoLots?.length

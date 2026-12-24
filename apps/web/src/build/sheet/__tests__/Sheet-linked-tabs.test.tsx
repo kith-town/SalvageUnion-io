@@ -81,14 +81,15 @@ describe('a pilot’s linked sheets', () => {
     const [sheet, mechTab, crawlerTab, pip, second, third, ...rest] = tabs()
     expect([sheet, mechTab, crawlerTab, pip]).toEqual(['Sheet', 'Mech', 'Crawler', 'Pip'])
     expect(third).toBe(`${second} 2`)
-    expect(rest).toEqual(['Related units', 'Story'])
+    // Each has its tab, so none is told again on a tab of links.
+    expect(rest).toEqual(['Story'])
     // The tabs are the way to them: no Pilot | Mech switch beside.
     expect(screen.queryByRole('navigation', { name: 'Assigned sheets' })).toBeNull()
   })
 
   test('a pilot with none has none, and an address that names one is the Sheet', () => {
     show('mech', { linked: false })
-    expect(tabs()).toEqual(['Sheet', 'Related units', 'Story'])
+    expect(tabs()).toEqual(['Sheet', 'Story'])
     expect(screen.getByRole('link', { name: 'Sheet' }).getAttribute('aria-current')).toBe('page')
   })
 

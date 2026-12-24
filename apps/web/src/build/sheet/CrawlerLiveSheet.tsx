@@ -205,6 +205,7 @@ export function CrawlerLiveSheet({
       <LiveSheet
         variant="crawler"
         pages={CRAWLER_PAGES}
+        related={rail}
         name={crawler.name}
         strip={strip}
         segments={segments}
@@ -252,7 +253,7 @@ export function CrawlerLiveSheet({
             liveCondition={liveCondition}
             vitalRows={vitalRows}
             vitalActions={vitalActions}
-            linkedUnits={pilotsAlone ? undefined : rail}
+            linkedUnits={pilotsAlone ? undefined : rail.section}
             crew={composition.crew}
             crewHref={
               readOnly ? undefined : `/npcs/new?view=crew&crawler=${encodeURIComponent(crawler.id)}`

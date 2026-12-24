@@ -6,7 +6,8 @@
  */
 
 import type { Keyed, LogField } from './changeLog.model'
-import { idOf, keyed, list, putBackInPlace, same, without, withoutAt } from './changeLog.model'
+import { keyed, putBackInPlace, without, withoutAt } from './changeLog.model'
+import { idOf, list, same } from './logValues.model'
 
 /** Records that are one value: half of one photo and half of another is neither. */
 export const WHOLE: ReadonlySet<string> = new Set(['photo', 'templateRef'])

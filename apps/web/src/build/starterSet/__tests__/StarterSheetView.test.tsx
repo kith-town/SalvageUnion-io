@@ -52,11 +52,11 @@ describe('a Starter Set sheet', () => {
   })
 
   test('its crewmates open as Starter Set sheets too', () => {
-    atTab('related')
+    atTab('mech')
     render(<StarterSheetView kind="pilot" id="starter-pilot-bonesaw" />)
     atTab('')
 
-    const mech = screen.getByRole('link', { name: /Scrapper/ })
+    const mech = screen.getByRole('link', { name: /Open the page of .*Scrapper/ })
     expect(mech.getAttribute('href')).toBe('/starter/mech/starter-mech-scrapper')
   })
 

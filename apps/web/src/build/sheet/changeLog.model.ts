@@ -13,24 +13,16 @@ import { mechMaxima, pilotMaxima } from 'game-domain/rules/crewStatus'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
-import { SalvageUnionReference } from 'salvageunion-reference'
-import { crawlerMaxSP, resolveChassisRef } from 'salvageunion-reference/rules'
-import { resolveClass } from '../../lib/classRef'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
-import { resolveEquipment } from '../../lib/rules/pilotInventory'
-import { buildLogCopy } from '../../messages/build-log'
+import { crawlerMaxSP } from 'salvageunion-reference/rules'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { usePatterns } from '../../replica/collections'
 import type { EntityLogRow } from '../../rooms/ops'
 import { origin } from './changeOrigin.model'
 import { MERGED } from './changeStory.model'
+import type { LogDefaults, LogLine } from './logLines.model'
+import { LISTS, lineText, missing, REFS, rowLines, slugs } from './logLines.model'
 import { recordLines } from './logRecords.model'
-import { injuriesNamed, usedMarksText } from './logWords.model'
+import { idOf, list, same } from './logValues.model'
 import { heldByLater, isPartField, partsTakenBack } from './partsTakenBack.model'
-
-/** One line of a change: a sentence, or a named value's before and after. */
-export type LogLine =
-  { key: string; text: string } | { key: string; label: string; before: string; after: string }
 
 /** One write: its rows, newest change first in the log. */
 export type LogChange = {
@@ -64,12 +56,6 @@ export type LogChange = {
 export type LogField = { field: string; before: unknown; after: unknown }
 
 /**
- * What an absent value stood for when the write was made: a pool nobody had
- * spent from is full, a tally nobody had added to is 0 (r3 B4). By field.
- */
-export type LogDefaults = Readonly<Record<string, number>>
-
-/**
  * What each of a sheet's absent numbers stands for (r3 B4): a pool nobody has
  * spent from is full, by the sheet's maxima as they are now, and Heat and
  * Training Points start at 0.
@@ -89,165 +75,6 @@ export function logDefaults(
     return { currentSP: maxSP, currentEP: maxEP, currentHeat: 0 }
   }
   return { currentSP: crawlerMaxSP(unit.entity) }
-}
-
-type NameOf = (slug: string) => string | undefined
-
-/** Fields that hold a list of the book's things, and how each is named. */
-const LISTS: Record<string, NameOf> = {
-  systems: slug => resolveSystem(slug)?.name,
-  modules: slug => resolveModule(slug)?.name,
-  abilities: slug => SalvageUnionReference.Abilities.getBySlug(slug)?.name,
-  equipment: slug => resolveEquipment(slug)?.name,
-  // Each already in words (`injuriesNamed`).
-  injuries: line => line
-}
-
-/** Fields that hold one of the book's things, as the sheet labels it. */
-const REFS: Record<string, { label: string; name: NameOf }> = {
-  chassisRef: {
-    label: buildSheetCopy('logChassis'),
-    name: slug => resolveChassisRef(slug)?.name
-  },
-  classRef: { label: buildSheetCopy('logClass'), name: slug => resolveClass(slug)?.name },
-  originClassRef: {
-    label: buildSheetCopy('logOriginClass'),
-    name: slug => resolveClass(slug)?.name
-  },
-  // A Mech's pattern by its name, never its id (r8 E6).
-  sourcePattern: {
-    label: buildSheetCopy('logPattern'),
-    name: id =>
-      usePatterns.getState().mechPatterns.find(each => each.id === id)?.name ??
-      buildSheetCopy('logPatternGone')
-  }
-}
-
-/**
- * A stat's override, by the stat the sheet names (r8 E6): "Max SP: book → 15",
- * where an absent override is the book's figure.
- */
-const OVERRIDES: Record<string, string> = {
-  maxSpOverride: buildSheetCopy('logMaxSp'),
-  maxEpOverride: buildSheetCopy('logMaxEp'),
-  maxHeatOverride: buildSheetCopy('logMaxHeat'),
-  maxHpOverride: buildSheetCopy('logMaxHp'),
-  maxCargoOverride: buildSheetCopy('logMaxCargo')
-}
-
-const LABELS: Record<string, string> = {
-  name: buildSheetCopy('logName'),
-  callsign: buildSheetCopy('logCallsign')
-}
-
-/** `currentHP` → "Current HP", `maxHpOverride` → "Max HP". */
-export function fieldLabel(field: string): string {
-  const known = REFS[field]?.label ?? LABELS[field] ?? OVERRIDES[field]
-  if (known) return known
-  const words = field.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(' ')
-  return words
-    .map((word, i) =>
-      /^[A-Z]{2,}$/.test(word)
-        ? word
-        : i === 0
-          ? word[0]?.toUpperCase() + word.slice(1)
-          : word.toLowerCase()
-    )
-    .join(' ')
-}
-
-/** A logged value in full, or null for a record it has no words for. An absent side is stored as null. */
-function valueText(value: unknown): string | null {
-  if (value === undefined || value === null || value === '') return buildSheetCopy('logNone')
-  if (typeof value === 'string') return value
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
-  if (Array.isArray(value) && value.every(v => typeof v === 'string' || typeof v === 'number')) {
-    return value.length === 0 ? buildSheetCopy('logNone') : value.join(', ')
-  }
-  // A list of named things (cargo lots, inventory lines) reads by their names,
-  // each with its count where it has one: never the stored record.
-  if (Array.isArray(value) && value.every(named)) {
-    return value.length === 0 ? buildSheetCopy('logNone') : value.map(nameAndCount).join(', ')
-  }
-  return null
-}
-
-type Named = { name: string; units?: unknown; quantity?: unknown }
-
-const named = (value: unknown): value is Named =>
-  typeof value === 'object' &&
-  value !== null &&
-  typeof (value as { name?: unknown }).name === 'string'
-
-function nameAndCount(item: Named): string {
-  const count = [item.units, item.quantity].find(n => typeof n === 'number' && n > 1)
-  return count === undefined ? item.name : `${item.name} ×${count}`
-}
-
-const slugs = (value: unknown): string[] | null =>
-  value === null || value === undefined
-    ? []
-    : Array.isArray(value) && value.every(v => typeof v === 'string')
-      ? (value as string[])
-      : null
-
-/** What `from` holds that `to` does not, counting repeats. */
-function missing(from: readonly string[], to: readonly string[]): string[] {
-  const left = [...to]
-  return from.filter(slug => {
-    const at = left.indexOf(slug)
-    if (at === -1) return true
-    left.splice(at, 1)
-    return false
-  })
-}
-
-function rowLines(row: EntityLogRow, defaults: LogDefaults): LogLine[] {
-  if (row.field === 'usedToggles') {
-    return [{ key: row._id, text: usedMarksText(row.before, row.after) }]
-  }
-  const nameOf = LISTS[row.field]
-  const injuries = row.field === 'injuries'
-  const before = slugs(injuries ? injuriesNamed(row.before) : row.before)
-  const after = slugs(injuries ? injuriesNamed(row.after) : row.after)
-  if (nameOf && before && after) {
-    const names = (list: string[]) => list.map(slug => nameOf(slug) ?? slug).join(', ')
-    const removed = missing(before, after)
-    const added = missing(after, before)
-    const lines: LogLine[] = []
-    if (removed.length > 0) {
-      lines.push({
-        key: `${row._id}:removed`,
-        text: buildSheetCopy('logRemoved', { names: names(removed) })
-      })
-    }
-    if (added.length > 0) {
-      lines.push({
-        key: `${row._id}:added`,
-        text: buildSheetCopy('logAdded', { names: names(added) })
-      })
-    }
-    if (lines.length > 0) return lines
-  }
-  const records = recordLines(row.field, row.before, row.after)
-  if (records && records.length > 0)
-    return records.map((line, at) => ({ key: `${row._id}:${at}`, ...line }))
-  const ref = REFS[row.field]
-  const text = (value: unknown) =>
-    ref && typeof value === 'string' && value !== '' ? (ref.name(value) ?? value) : valueText(value)
-  // An absent number reads as what it stands for, on either side: a full
-  // pool, 0 Heat (r3 B4, r5 C7), never "None".
-  // An absent override is the book's figure (r8 E6).
-  const filled = (value: unknown) =>
-    value === null || value === undefined
-      ? (defaults[row.field] ?? (row.field in OVERRIDES ? buildSheetCopy('logBook') : value))
-      : value
-  const label = fieldLabel(row.field)
-  const [was, now] = [text(filled(row.before)), text(filled(row.after))]
-  // Never the stored record (UX audit 44): what moved inside it is said as a change.
-  if (was === null || now === null || (was === now && typeof row.after === 'object'))
-    return [{ key: row._id, text: buildLogCopy('changed', { label }) }]
-  return [{ key: row._id, label, before: was, after: now }]
 }
 
 /** A row's write: its id is `<op id>:<field>`. */
@@ -327,13 +154,6 @@ export function splitJustNow(
     earlier: changes.filter(change => seen.has(change.id))
   }
 }
-
-export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-
-export const idOf = (item: unknown): string | undefined =>
-  typeof item === 'object' && item !== null && typeof (item as { id?: unknown }).id === 'string'
-    ? (item as { id: string }).id
-    : undefined
 
 /** What `from` holds that `to` does not, by value, counting repeats. */
 export function without(from: readonly unknown[], to: readonly unknown[]): unknown[] {
@@ -440,9 +260,6 @@ function reverseKeyed(now: Keyed, before: Keyed, after: Keyed): Keyed | undefine
   return Object.keys(result).length === 0 ? undefined : result
 }
 
-export const list = (value: unknown): unknown[] | null =>
-  value === undefined || value === null ? [] : Array.isArray(value) ? value : null
-
 /**
  * The patch that reverses one change on the sheet as it is now (r3 B1). A
  * list field takes back only what the change moved, a keyed record only the
@@ -489,16 +306,13 @@ export function takeBack<T extends object>(now: T, was: T, after: Partial<T>): P
   return reverseChange({ fields }, now as Keyed) as Partial<T>
 }
 
-/**
- * What a change's button does, what its toast says it did, and what the line
- * reads once it is done (`was`, r4 E2).
- */
-export type Reversal = { label: string; done: string; was: string }
+/** What a change's Undo says it did, in its toast. */
+export type Reversal = { done: string }
 
 /**
- * A change's button in the words of what it will do (r3 B1): "Put back" for
- * a removal, "Remove" for an addition, "Set back to 5" for one value, and
- * the plain "Undo this change" where the change did several things.
+ * A change's Undo in the words of what it did (r3 B1): "Put back Rope." for a
+ * removal, "Removed Rope." for an addition, "SP set back to 5." for one value,
+ * and the plain "Change undone." where the change did several things.
  */
 export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversal {
   const sentences = change.lines.filter(line => 'text' in line)
@@ -512,15 +326,11 @@ export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversa
     const removed = missing(before, after)
     if (removed.length > 0) {
       return {
-        label: buildSheetCopy('logPutBack'),
-        done: buildSheetCopy('logPutBackDone', { names: names(removed) }),
-        was: buildSheetCopy('logPutBack')
+        done: buildSheetCopy('logPutBackDone', { names: names(removed) })
       }
     }
     return {
-      label: buildSheetCopy('logTakeOff'),
-      done: buildSheetCopy('logTakeOffDone', { names: names(missing(after, before)) }),
-      was: buildSheetCopy('logRemovedAgain')
+      done: buildSheetCopy('logTakeOffDone', { names: names(missing(after, before)) })
     }
   }
   const value = values[0]
@@ -530,29 +340,17 @@ export function reversal(change: LogChange, defaults: LogDefaults = {}): Reversa
     const partOfARecord = recordLines(only.field, only.before, only.after) !== null
     if (absent && defaults[only.field] === undefined && !partOfARecord) {
       return {
-        label: buildSheetCopy('logClear'),
-        done: buildSheetCopy('logClearDone', { label: value.label }),
-        was: buildSheetCopy('logCleared')
+        done: buildSheetCopy('logClearDone', { label: value.label })
       }
     }
-    const short = value.before.length <= SHORT_VALUE
     return {
-      label: short
-        ? buildSheetCopy('logSetBackTo', { value: value.before })
-        : buildSheetCopy('logSetBack'),
-      done: short
-        ? buildSheetCopy('logSetBackDone', { label: value.label, value: value.before })
-        : buildSheetCopy('logSetBackDonePlain', { label: value.label }),
-      was: short
-        ? buildSheetCopy('logSetBackWasTo', { value: value.before })
-        : buildSheetCopy('logSetBackWas')
+      done:
+        value.before.length <= SHORT_VALUE
+          ? buildSheetCopy('logSetBackDone', { label: value.label, value: value.before })
+          : buildSheetCopy('logSetBackDonePlain', { label: value.label })
     }
   }
-  return {
-    label: buildSheetCopy('logUndoChange'),
-    done: buildSheetCopy('logUndoChangeDone'),
-    was: buildSheetCopy('logUndone')
-  }
+  return { done: buildSheetCopy('logUndoChangeDone') }
 }
 
 /**
@@ -578,12 +376,5 @@ export function changeWhat(change: Pick<LogChange, 'fields' | 'lines'>): string 
   return change.lines.length === 1 && line && 'label' in line ? lineText(line) : undefined
 }
 
-/** The longest value a button names; a longer one reads "Set back". */
+/** The longest value a toast names; a longer one reads "Motto set back." */
 const SHORT_VALUE = 16
-
-/** A line as one sentence: a control's name, a test's reading. */
-export function lineText(line: LogLine): string {
-  return 'text' in line
-    ? line.text
-    : `${line.label}: ${line.before} ${buildSheetCopy('logTo')} ${line.after}`
-}

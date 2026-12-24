@@ -286,13 +286,24 @@
     margin-top: 12pt;
   }
 
-  /* A column's section and an ability tree may run on to the next page,
-     an open ability's rules too: kept whole, the abilities left page one
-     half blank and the Pilot sheet took three pages (r8 F2). */
+  /* A column's section and an ability tree may run on to the next page, but a
+     card never does, nor what a pilot carries: with only what they have
+     learned printed, neither leaves a page half blank. */
   .su-dash__col:not(#\#) > .su-sheet-section,
-  .su-pilot-trees:not(#\#) .su-sheet-section,
-  .su-ability-track__tier:not(#\#) {
+  .su-pilot-trees:not(#\#) .su-sheet-section {
     break-inside: auto;
+  }
+
+  .su-ability-track__tier:not(#\#),
+  .su-pilot-trees:not(#\#) .su-entity-mini,
+  [data-sheet-carried]:not(#\#) {
+    break-inside: avoid;
+  }
+
+  /* An item's actions, a line each. */
+  .su-gear-line {
+    display: block;
+    font-size: 10pt;
   }
 
   .su-chapter-band:not(#\#) {
@@ -398,6 +409,13 @@
   [data-pip]:not(#\#),
   .su-strip__seg:not(#\#) {
     animation-name: su-print-edged;
+  }
+
+  /* A cut-out's strip is white on paper, so its paint is not drawn: a box a
+     screen larger than its band, it whited out the card at the end of the page
+     before (a pilot's ability, before the Inventory). */
+  .su-rule-head__label:not(#\#)::before {
+    content: none;
   }
 
   /* A section's frame is laid over it: painted as paper it would hide its words. */

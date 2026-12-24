@@ -69,48 +69,38 @@
   }
 }
 
-/* Remove: a square ✕. */
-.su-sheet-item__remove {
-  min-width: var(--size-mini);
-  padding: 0;
+/* Remove: the plain word, underlined, apart from the line's boxes. */
+.su-btn.su-sheet-item__remove {
+  border: 0;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0;
+  min-height: var(--space-24);
+  padding: 0 var(--space-4);
   position: relative;
+  text-decoration: underline var(--bw-hairline);
+  text-transform: none;
+  text-underline-offset: 3px;
 }
 
-/* Its target is 24px (WCAG 2.5.8), centred on the 18px square. */
-.su-sheet-item__remove::after {
-  content: '';
-  inset: min(0px, calc(50% - var(--space-12)));
-  position: absolute;
-}
-
-/* On a phone a thumb's target is 44px (r2 H1): the remove's reaches back
-   over the gap that stands it apart from the line's toggles, so a press
-   meant for Intact or a use never removes the item; a use's steps draw 40px
-   wide at their chip's height (R12), each in a 44px target of its own. */
+/* On a phone every control of an item's line is a thumb's 44px, and drawn so
+   (R12): the condition, a use's box and its steps, and the remove, which
+   stands at the line's far end, clear of them. */
 @media not (width >= 40rem) {
-  .su-sheet-item__remove {
-    margin-inline-start: var(--space-28);
+  .su-btn.su-sheet-item__remove {
+    min-height: var(--size-full);
   }
 
-  .su-sheet-item__remove::after {
-    inset-block: min(0px, calc(50% - var(--size-full) / 2));
-    inset-inline: calc(var(--size-mini) - var(--size-full)) 0;
+  .su-sheet-item__condition > .su-condition,
+  .su-stat-stepper > .su-sheet-item__uses,
+  .su-stat-stepper:has(> .su-sheet-item__uses) .su-step-btn--cell {
+    height: var(--size-full);
   }
 
   .su-stat-stepper:has(> .su-sheet-item__uses) .su-step-btn--cell {
-    min-width: var(--space-40);
-  }
-
-  .su-stat-stepper:has(> .su-sheet-item__uses) .su-step-btn--cell::after {
-    inset-block: min(0px, calc(50% - var(--size-full) / 2));
-  }
-
-  .su-stat-stepper:has(> .su-sheet-item__uses) .su-step-btn--cell:first-of-type::after {
-    inset-inline-start: calc(var(--space-40) - var(--size-full));
-  }
-
-  .su-stat-stepper:has(> .su-sheet-item__uses) .su-step-btn--cell:last-of-type::after {
-    inset-inline-end: calc(var(--space-40) - var(--size-full));
+    min-width: var(--size-full);
   }
 }
 

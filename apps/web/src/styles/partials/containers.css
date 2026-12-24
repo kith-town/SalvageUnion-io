@@ -110,6 +110,46 @@
   margin-left: auto;
 }
 
+/* Plain rows (the Change Log): a sentence a row, over a hairline rule, its
+   time and its Undo at the row's end on a phone too. */
+.su-feed-list[data-plain] {
+  gap: 0;
+}
+
+.su-feed-list[data-plain] > .su-feed-line {
+  background: none;
+  border: 0;
+  border-bottom: var(--bw-hairline) solid var(--color-ink-20);
+  border-radius: 0;
+  padding: var(--space-8) 0;
+}
+
+.su-feed-list[data-plain] .su-feed-line__row {
+  flex-wrap: nowrap;
+}
+
+.su-feed-list[data-plain] .su-feed-line__text {
+  flex-basis: 0;
+  font-size: var(--text-lede);
+}
+
+.su-feed-list[data-plain] .su-feed-line__end {
+  flex: none;
+  font-size: var(--text-body);
+}
+
+/* The day over its rows. */
+.su-feed-day {
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0;
+  line-height: 1.45;
+  margin: 0;
+  text-transform: none;
+}
+
 .su-feed-line__time {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
