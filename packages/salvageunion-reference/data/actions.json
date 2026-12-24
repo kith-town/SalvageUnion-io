@@ -12195,7 +12195,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Apophis crushes all targets that it has constricted. This automatically deals 12 SP damage to the targets, and a random System or Module on a Mech is destroyed. (THe₂x damage of the Vulnerable Trait is factored into this damage.)"
+        "value": "Apophis crushes all targets that it has constricted. This automatically deals 12 SP damage to the targets, and a random System or Module on a Mech is destroyed. (The 2x damage of the Vulnerable Trait is factored into this damage.)"
       }
     ],
     "actionSource": "bio-titans"
