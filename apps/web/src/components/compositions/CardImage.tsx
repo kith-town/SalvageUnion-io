@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
+import { isCutoutUrl } from 'salvageunion-reference'
 import { ease } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import {
@@ -148,7 +149,8 @@ export function CardImage({
         className={cn(
           'su-entity-hero',
           crop && 'su-entity-hero--crop',
-          bare && 'su-entity-hero--bare'
+          bare && 'su-entity-hero--bare',
+          isCutoutUrl(url) && 'su-entity-hero--cutout'
         )}
         style={crop?.frame}
       >

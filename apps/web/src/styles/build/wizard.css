@@ -295,6 +295,11 @@
   object-fit: contain;
 }
 
+/* A class's portrait has no white page to print away. */
+.su-wiz-build__art[data-cutout] {
+  mix-blend-mode: normal;
+}
+
 .su-wiz-build__name {
   color: var(--on-tone-wall);
   font-size: var(--text-readout);
@@ -379,7 +384,7 @@
 }
 
 /* The dark look has no ground light enough for black lines: they keep a cream plate. */
-[data-theme='dark'] .su-wiz-build__art {
+[data-theme='dark'] .su-wiz-build__art:not([data-cutout]) {
   background-color: var(
     --color-paper
   ); /* design-tokens-ignore(one-look-ground): line art printed on white, in both looks */

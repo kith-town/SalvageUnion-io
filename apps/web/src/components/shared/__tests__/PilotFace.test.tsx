@@ -7,7 +7,7 @@ const img = (host: HTMLElement) => host.querySelector('img')
 describe('PilotFace', () => {
   test("a pilot with no photo shows the face in their class's art", () => {
     const { container } = render(<PilotFace photo={undefined} classRef="Engineer" />)
-    expect(img(container)?.getAttribute('src')).toEndWith('/classes/engineer-440q80.webp')
+    expect(img(container)?.getAttribute('src')).toEndWith('/cutouts/classes/engineer-440q80.webp')
     expect(img(container)?.style.width).toBe('294.12%')
     expect(img(container)?.alt).toBe('')
   })

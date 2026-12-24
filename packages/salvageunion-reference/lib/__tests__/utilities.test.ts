@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'bun:test'
 import { extractActions, getChassisAbilities } from '../actionResolution'
-import { getAssetUrl, srdEntityPath, srdEntityUrl } from '../assets'
+import { getAssetUrl, getCutoutUrl, isCutoutUrl, srdEntityPath, srdEntityUrl } from '../assets'
 import {
   getCargoCapacity,
   getEnergyPoints,
@@ -498,6 +498,22 @@ describe('Property Extractors', () => {
       const chassis = defined(SalvageUnionReference.Chassis.all()[0])
       expect(getUpkeepCost(chassis)).toBeUndefined()
       expect(getUpgradeCost(chassis)).toBeUndefined()
+    })
+  })
+
+  describe('getCutoutUrl', () => {
+    it('names a class portrait cut out of its page, beside the original', () => {
+      for (const entity of SalvageUnionReference.Classes.all()) {
+        const url = defined(getCutoutUrl(entity))
+        expect(url).toBe(defined(getAssetUrl(entity)).replace('/classes/', '/cutouts/classes/'))
+        expect(isCutoutUrl(url)).toBe(true)
+      }
+    })
+
+    it('has none for line art, or for an entity with no art', () => {
+      const mule = defined(SalvageUnionReference.Chassis.getByName('Mule'))
+      expect(getCutoutUrl(mule)).toBeUndefined()
+      expect(isCutoutUrl(defined(getAssetUrl(mule)))).toBe(false)
     })
   })
 

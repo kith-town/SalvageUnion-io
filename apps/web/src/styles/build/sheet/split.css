@@ -379,7 +379,7 @@
     /* The banner stands between the rail and the sheet, so the sheet's paint
        runs up behind the rail from the banner's own box. */
     main > .su-sheet-lead {
-      background-color: var(--tone-band);
+      background-color: var(--tone-wall);
       background-image: var(--su-grain-ink);
       background-size: calc(6 * var(--space-64)) calc(6 * var(--space-64));
       margin-block-start: calc(-1 * var(--su-rail-h));

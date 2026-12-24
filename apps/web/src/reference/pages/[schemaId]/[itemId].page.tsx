@@ -15,6 +15,7 @@ import type {
   RefEnumSchemaName,
   RefMetaEntity
 } from 'salvageunion-reference'
+import { getCutoutUrl } from 'salvageunion-reference'
 import { classContentsFor } from '../../../components/classContents.model'
 import {
   abilityTreeNeighbours,
@@ -184,7 +185,8 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
             }
           }
         : {}),
-      assetUrl: displayData?.assetUrl,
+      // The hero's own file, or the page fetches two (`ReferenceEntityCard`).
+      assetUrl: getCutoutUrl(item) ?? displayData?.assetUrl,
       // The preview's words and colour come from the same card its image is
       // screenshotted from, so the text beside the image matches it.
       og: ogMetaFor(ogCardFor(schemaId, itemId, item)),

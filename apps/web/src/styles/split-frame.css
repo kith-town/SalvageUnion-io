@@ -490,6 +490,11 @@
     background: none;
   }
 
+  /* A class's portrait is the side's picture: it fills the column. */
+  .su-halves--spans .su-manual__side .su-entity-hero--cutout {
+    --su-hero-max-h: 27rem;
+  }
+
   /* A book's cover is a picture, not lines: drawn as it is. */
   .su-halves--spans .su-manual__side .su-entity-hero--bare .su-entity-hero__img {
     mix-blend-mode: normal;

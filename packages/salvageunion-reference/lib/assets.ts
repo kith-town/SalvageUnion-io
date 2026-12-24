@@ -46,6 +46,29 @@ export function getAssetUrl(entity: RefMetaEntity): string | undefined {
   return assetUrl(`${entity.schemaName}/${getEntitySlug(entity)}.webp`)
 }
 
+/** The schemas whose every artwork also has a cut-out (`cutouts/<schema>/<slug>.webp`). */
+const CUTOUT_SCHEMAS: ReadonlySet<string> = new Set(['classes'])
+
+/**
+ * An entity's artwork cut out of its white page, on a transparent ground, for
+ * art that stands on a colour: a class's portrait. It has the artwork's own
+ * canvas, so a box measured on one holds on the other.
+ *
+ * @param entity - The entity to derive from (must carry a stamped `schemaName`)
+ * @returns The cut-out's URL, or undefined if its art has none
+ */
+export function getCutoutUrl(entity: RefMetaEntity): string | undefined {
+  const url = getAssetUrl(entity)
+  const key = url?.slice(ASSET_BASE_URL.length + 1)
+  const schema = key?.split('/')[0]
+  return schema && CUTOUT_SCHEMAS.has(schema) ? assetUrl(`cutouts/${key}`) : undefined
+}
+
+/** Whether an artwork URL (or a derivative's) is a cut-out's. */
+export function isCutoutUrl(url: string): boolean {
+  return url.startsWith(`${ASSET_BASE_URL}/cutouts/`)
+}
+
 /**
  * The artwork CDN URL for one object key — the same base {@link getAssetUrl}
  * derives from, for artwork that is not a reference entity's (the Starter

@@ -8,7 +8,7 @@
 
 import type { NpcTemplateRef } from 'game-domain/schemas/npc'
 import type { RefMetaEntity } from 'salvageunion-reference'
-import { findEntityBySlug, getAssetUrl } from 'salvageunion-reference'
+import { findEntityBySlug, getAssetUrl, getCutoutUrl } from 'salvageunion-reference'
 import { resolveChassisRef, resolveCrawlerRef } from 'salvageunion-reference/rules'
 import type { DefaultArt } from '../../components/shared/EntityPhoto'
 import { resolveClass } from '../classRef'
@@ -17,7 +17,7 @@ import { readReference } from '../readReference'
 
 function artOf(entity: RefMetaEntity | null | undefined): DefaultArt | undefined {
   if (!entity) return undefined
-  const url = getAssetUrl(entity)
+  const url = getCutoutUrl(entity) ?? getAssetUrl(entity)
   if (url === undefined) return undefined
   return { url, alt: `${'name' in entity ? entity.name : 'Reference'} artwork` }
 }
