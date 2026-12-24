@@ -26,21 +26,22 @@ For every coding agent. Instructions only: history is in git.
 
 ## Build & Validation
 
-After any cross-package change, run typecheck, tests and lint, and check every consuming app (stylesheet imports, package `exports`).
+After any cross-package change, run typecheck, the tests of the packages it touches and lint, and check every consuming app (stylesheet imports, package `exports`).
 
 ```bash
 bun install                        # also builds reference schemas, git hooks
 bun run dev                        # the site (app at /build) on a local Worker
 bun run dev:backend                # agents: no login, seeded sign-in (docs/agents)
 bun run check:fast                 # inner loop: all gates but suite, network, regeneration
-bun run check [<id> …]             # every gate (or just those); `--list` names each with its fix
-bun run test                       # full suite; one workspace: bun --filter <workspace> test
+bun run check <id> …               # just those gates; `--list` names each with its fix
+bun --filter <workspace> test      # one workspace's tests
+bun run check | test               # every gate | the full suite: CI's job, not a local step
 bun run lint | format | typecheck  # Biome is the only formatter (not .md/.yml)
 bun run build                      # reference generation, the app
 ```
 
 - A failed gate prints its fix. A new gate goes in `gates.config.ts`, which `check`, pre-push and CI all read.
-- Pre-commit runs `biome check --write` on staged files; pre-push runs the gates but no tests, so run the suites you touched. Raise a test's timeout only for a measured intrinsic cost, never for contention.
+- Pre-commit runs `biome check --write` on staged files; pre-push runs the gates but no tests. Raise a test's timeout only for a measured intrinsic cost, never for contention.
 - Git from your cwd: `cd … &&`, `git -c`, shell variables around git prompt.
 
 ## Code Conventions
@@ -51,10 +52,14 @@ bun run build                      # reference generation, the app
 - Game data: edit as text, no reflowing formatter (`json.dump`). A rules-value change is the owner's: one in the reference's `lib/dataRulings.ts` is ruled.
 - Styling bug: check the stylesheet wiring (`entry.css`'s layers, the app's import of it) before component or data logic.
 
+## Before you push
+
+1. Run the tests your change touches. The push itself runs the fast gates; CI runs the full suite and the browser specs, so don't run those here except one spec you are fixing.
+2. Once, when the change is finished: `/code-review low` for a small change, `/code-review medium` for the rest, never higher unless Jrvs asks. Fix what it finds.
+3. `bun review-stamp stamp pass`. CI's Review check fails any commit without a passing stamp for its exact diff, so a later edit needs a new review and stamp. Never stamp without the review. The stamp refuses merge commits: rebase onto `main`, never merge it in.
+
 ## Merging
 
-`main` requires status checks. Squash-merge only (`gh pr merge <pr> --squash`; cloud: [cloud sessions](docs/ARCHITECTURE.md#cloud)); the squash body is the PR body. Merging into `main` releases it (`tools/release.ts` numbers it from the PR's title: never bump a version by hand) and ships it to staging; production ships by hand ([deploy](docs/ARCHITECTURE.md#deploy)).
+One pull request per ask, related changes together, never a stack unless Jrvs asks for one. Open it ready for review, not as a draft, turn on auto-merge (squash; [how](docs/agents/open-pr.md#opening-it)) and stop: come back only for a failed check or a conflict. Leave auto-merge off only when Jrvs says to hold it or a finding is unfixed.
 
-Pre-push: `/code-review`, then `bun review-stamp stamp pass`. Merge your own PR when all checks are green, unless the owner will review it or you left a finding unfixed.
-
-Dependent PRs land only as a `gh stack` (local-only): `submit --auto --open`, then `merge --squash`; after a merge beneath you, `gh stack sync`. Never a hand rebase or `--force`. Stack state is per worktree (`gh stack checkout <pr>`).
+The PR body becomes the squash commit's. Merging into `main` releases it (`tools/release.ts` numbers it from the PR's title: never bump a version by hand) and ships it to staging; production ships by hand ([deploy](docs/ARCHITECTURE.md#deploy)).

@@ -137,9 +137,10 @@ export const CHECKS: readonly CheckSpec[] = [
     floor: 13,
     paths: { imports: ['astro'] },
     registry: () => CHECKS,
-    // What every session loads; the docs it opens on demand carry no budget.
+    // What every session loads (AGENTS.md through CLAUDE.md), capped just above today's size; the
+    // docs it opens on demand carry no budget.
     size: {
-      claudeMd: 8_000,
+      claudeMd: 5_500,
       rules: 4_000,
       guides: ['apps/web/src/routes', 'apps/web/src/components'],
     },
