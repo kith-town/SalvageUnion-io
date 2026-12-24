@@ -149,9 +149,12 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
   const isMake = (c: Element) => /^\+\s*(?:New|Design)\b/i.test(label(c))
   // A Use is an act. A Mark used toggle (`aria-pressed`) that reads "Use" while
   // unset is a state, never rust (§3.1, `Toggle`). A sheet row's Use only opens
-  // the sheet's Roll, whose own Roll is the act (`RollAct`).
+  // the sheet's Roll, whose own Roll is the act (`RollAct`). A link that reads
+  // "Use the Starter Kit" goes to a page: it uses nothing.
   const isUse = (c: Element) =>
-    !c.hasAttribute('aria-pressed') && !c.matches('.su-steps-act') && /^Use\b/.test(label(c))
+    !c.hasAttribute('aria-pressed') &&
+    !c.matches('.su-steps-act, a[href]') &&
+    /^Use\b/.test(label(c))
   // A band whose cut-out is a hole paints nothing itself: its cut-out draws
   // its paint (`--su-strip`) round the hole (`partials/cutout.css`).
   const HOLE_HOST =
