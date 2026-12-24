@@ -15,9 +15,8 @@ by Kith's own provisioning (§6). A Game Kith itself asked for (`kith_provisions
 not asked back. It is asked after New Game answers (`waitUntil`), and
 tried twice; a Game it missed stays
 off Kith until a later back-port run picks it up (Kith's `backport.py`). The Mediator can't
-take a Game off Kith.town (Jrvs, Dec 16: every campaign is kept there); they can only hide
-its section from the Game's page, for everyone, and show it again (`kith.hide`, a
-`kith_hidden` row, `migrations/0021_kith_hidden.sql`). Games taken off before that
+take a Game off Kith.town (Jrvs, Dec 16: every campaign is kept there), nor hide
+its tab from the players (Jrvs, Dec 24; `kith_hidden` is unused). Games taken off before that
 (`kith.link` with no link and `off`, now refused) keep their
 `kith_unlinked` row (`migrations/0019_kith_unlinked.sql`), which keeps Kith from
 linking them again. A Game that ends drops its link.
@@ -27,8 +26,7 @@ linking them again. A Game that ends drops its link.
 and who is coming, the reader's answer, the Discord channel, what is coming up
 and the last recap. A member with a seat at the Kith table answers from it
 (`kith.answer`), which Kith keeps as their own answer; until they have, the tab
-wears a dot. Every Game's tab says "Powered by Kith.town", linked or not. Hidden by
-the Mediator, players have no such tab, and the Mediator's offers to show it again.
+wears a dot. Every Game's tab says "Powered by Kith.town", linked or not.
 
 3. **The channel.** When the Mediator links a Kith table they run and Kith
 names its Discord channel, that channel becomes the Game's for news

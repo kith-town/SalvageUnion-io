@@ -19,7 +19,7 @@ import { CampaignCard, memberCampaign } from 'kithtown/kith/ui/react/campaign-ca
 import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { FieldError } from '../../components/app'
-import { Button, InlineRef, SlabSection, Text } from '../../components/index'
+import { InlineRef, SlabSection, Text } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { playKithCopy } from '../../messages/play-kith'
 import { useAwaited } from '../../replica/awaited'
@@ -31,9 +31,6 @@ import type { KithSide as Side } from './useKithSide'
 
 /** Where a Game not yet on Kith.town points. */
 const KITH_HOME = `${KITH_SITE}/`
-
-/** The Hide control's room, while what it hides is unknown. */
-const HELD = { visibility: 'hidden' } satisfies CSSProperties
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
 function define(): Promise<unknown> {
@@ -85,33 +82,10 @@ export function GameKith({
         panel
         bodyStyle={HUB_BODY}
       >
-        {mediator && (
-          <span aria-hidden="true" style={HELD}>
-            <Button size="compact" disabled>
-              {playKithCopy('hide')}
-            </Button>
-          </span>
-        )}
         <Text variant="hint">{playKithCopy('poweredByKith')}</Text>
       </SlabSection>
     )
   const { table } = side
-  // Hidden by the Mediator: nothing for players; the Mediator gets the way back.
-  if (side.hidden === true) {
-    if (!mediator) return null
-    return (
-      <SlabSection
-        as="h2"
-        id="kith-heading"
-        title={playKithCopy('kith')}
-        panel
-        bodyStyle={HUB_BODY}
-      >
-        <Text variant="note">{playKithCopy('hiddenKith')}</Text>
-        <KithHide gameId={gameId} hidden onSide={setSide} />
-      </SlabSection>
-    )
-  }
   const powered = (
     <Text variant="hint">
       <InlineRef href={table?.url ?? KITH_HOME} target="_blank" rel="noopener">
@@ -119,55 +93,17 @@ export function GameKith({
       </InlineRef>
     </Text>
   )
-  // The Mediator may hide the section; the Game stays run on Kith.town (Jrvs, Dec 16).
-  const control = mediator && side.off !== true && (
-    <KithHide gameId={gameId} hidden={false} onSide={setSide} />
-  )
   return table !== null ? (
     <>
       <KithSection gameId={gameId} table={table} onAnswered={setSide} />
       {powered}
-      {control}
     </>
   ) : (
     <SlabSection as="h2" id="kith-heading" title={playKithCopy('kith')} panel bodyStyle={HUB_BODY}>
       {side.why !== undefined && <Text variant="note">{whyNot(side, mediator)}</Text>}
       {side.off === true && <Text variant="note">{playKithCopy('offKith')}</Text>}
-      {control}
       {powered}
     </SlabSection>
-  )
-}
-
-/**
- * The Mediator's one Kith.town control: hide the section from the Game's page,
- * for everyone, or show it again. Nothing is lost either way: the Game stays
- * run on Kith.town, which keeps its schedule and recaps.
- */
-function KithHide({
-  gameId,
-  hidden,
-  onSide
-}: {
-  gameId: string
-  hidden: boolean
-  onSide: (side: Side) => void
-}) {
-  const write = useGamesCall('kith.hide', { gameId } as never)
-  const send = useCallback(
-    async () => onSide((await write({ gameId, hidden: !hidden } as never)) as Side),
-    [write, gameId, hidden, onSide]
-  )
-  const { canWrite } = useSync()
-  const save = useServerAction(send, { failure: playKithCopy('hideDidNotLand') })
-  return (
-    // Its own box, so the button keeps its words' width in the panel's column.
-    <div>
-      <Button size="compact" disabled={save.pending || !canWrite} onClick={() => void save.run()}>
-        {playKithCopy(hidden ? 'show' : 'hide')}
-      </Button>
-      <FieldError>{save.error}</FieldError>
-    </div>
   )
 }
 

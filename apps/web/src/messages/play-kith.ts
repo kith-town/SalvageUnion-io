@@ -15,11 +15,6 @@ export const playKithCopy = messages({
     'Kith.town isn’t showing you this Campaign, so you may not have a seat there. Ask your Mediator. The Campaign plays on without it.',
   playsOn: 'The Campaign here plays on without it.',
   answerWanted: ', the next session wants your answer',
-  hide: 'Hide the Kith.town section',
-  show: 'Show the Kith.town section',
-  hiddenKith:
-    'You hid the Kith.town section, for everyone in this Campaign. Kith.town still keeps its schedule and recaps.',
   offKith: 'Its Mediator took this Campaign off Kith.town. It plays on here alone.',
-  hideDidNotLand: 'That did not save. Try again.',
   answerDidNotLand: 'Your answer did not reach Kith.town. Try again.'
 })

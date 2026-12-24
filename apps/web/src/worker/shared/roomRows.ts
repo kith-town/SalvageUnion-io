@@ -231,6 +231,7 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
       // Not `kith_leaves`: what Kith.town has not heard of a leaving outlives the Game.
       db.prepare('delete from kith_joins where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_unlinked where game_id = ?1').bind(gameId),
+      // No longer written: a Mediator can't hide the Kith.town tab.
       db.prepare('delete from kith_hidden where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_channels where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_hand_backs where game_id = ?1').bind(gameId),

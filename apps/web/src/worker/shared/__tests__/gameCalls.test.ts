@@ -876,54 +876,6 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     })
   })
 
-  test('the Mediator hides the Kith.town section for everyone and shows it again; a player may not', async () => {
-    const { call, deps, game, gameId, kith } = await linkedWorld()
-    await call('kith.link', { gameId, link: 'hollow' })
-    expect(await gameCall('kith.hide', { gameId, hidden: true }, PLAYER, deps)).toEqual({
-      ok: false,
-      refusal: 'Only the Campaign’s Mediator can hide or show its Kith.town section.'
-    })
-    expect(await call('kith.hide', { gameId, hidden: true })).toEqual({
-      campaignId: 'hollow',
-      table: null,
-      hidden: true
-    })
-    // Still run on Kith.town: only the section is hidden, for the player too, whose pilot
-    // still goes on their seat there.
-    await game(gameId).act(PLAYER.discordId, 'createUnit', {
-      id: 'p1',
-      kind: 'pilot',
-      body: pilotFixture({ id: 'p1', name: 'Brick' })
-    } as never)
-    expect(await call('kith.table', { gameId }, PLAYER)).toEqual({
-      campaignId: 'hollow',
-      table: null,
-      hidden: true
-    })
-    expect(kith.writes.filter(w => w.path === '/homes/hollow/character')).toHaveLength(1)
-    expect(await call('kith.hide', { gameId, hidden: false })).toMatchObject({
-      campaignId: 'hollow',
-      table: { name: 'The Hollow Crown' }
-    })
-    expect(await call('kith.table', { gameId }, PLAYER)).toMatchObject({
-      table: { name: 'The Hollow Crown' }
-    })
-  })
-
-  test('the Mediator hides the section before Kith.town has linked the Campaign', async () => {
-    const { call, gameId } = await linkedWorld()
-    expect(await call('kith.hide', { gameId, hidden: true })).toEqual({
-      campaignId: null,
-      table: null,
-      hidden: true
-    })
-    expect(await call('kith.hide', { gameId, hidden: false })).toEqual({
-      campaignId: null,
-      table: null,
-      why: 'setup'
-    })
-  })
-
   test('a channel the Mediator picked by hand stays, beside Kith.town’s', async () => {
     const { call, db, gameId } = await linkedWorld()
     await call('channelBindings.bindPicked', { gameId, channelId: 'c-war' })
@@ -1203,13 +1155,12 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     expect(kith.writes.filter(x => x.path === '/site-campaigns')).toHaveLength(1)
   })
 
-  test('a Mediator can no longer take a Campaign off Kith.town, only hide its section', async () => {
+  test('a Mediator can no longer take a Campaign off Kith.town', async () => {
     const { call, deps, gameId } = await linkedWorld()
     await call('kith.link', { gameId, link: 'hollow' })
     expect(await gameCall('kith.link', { gameId, link: null, off: true }, ORG, deps)).toEqual({
       ok: false,
-      refusal:
-        'A Campaign can’t be taken off Kith.town, which keeps every campaign. Its Mediator can hide its Kith.town section instead.'
+      refusal: 'A Campaign can’t be taken off Kith.town, which keeps every campaign.'
     })
     expect(await call('kith.table', { gameId })).toMatchObject({ campaignId: 'hollow' })
   })
