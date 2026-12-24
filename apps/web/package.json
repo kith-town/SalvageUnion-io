@@ -6,7 +6,7 @@
   "license": "Salvage Union Open Game Licence 1.0b",
   "scripts": {
     "dev": "ref-generate && VITE_TEST_AUTH=true astro dev",
-    "typecheck": "tsc -b",
+    "typecheck": "bun check --no-script",
     "build": "bun astro/build/genNavCatalog.ts && astro build",
     "brand": "bun scripts/brand/build.ts",
     "brand:discord": "bun scripts/brand/build.ts --upload-discord",

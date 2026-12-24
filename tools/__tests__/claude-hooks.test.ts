@@ -273,16 +273,21 @@ describe('the typecheck the plugin hook runs', () => {
     expect(manifest.scripts.typecheck).toBeString()
   })
 
-  // A workspace is checked by its own tsconfig.json, which the root script
-  // must name, or by the root project's `include`.
+  // A workspace is checked by its own tsconfig.json, which the root script's
+  // tsconfig.check.json must reference, or by the root project's `include`.
   test('the root typecheck reaches every workspace', async () => {
     const manifest = await Bun.file(join(ROOT, 'package.json')).json()
-    const projects = new Set((manifest.scripts.typecheck as string).split('tsc -b ')[1]?.split(' '))
-    // Comment-stripped: tsconfig.json is JSONC.
-    const root = (await Bun.file(join(ROOT, 'tsconfig.json')).text())
-      .replace(/^\s*\/\/.*$/gm, '')
-      .replace(/\/\*.*?\*\//g, '')
-    const { include } = JSON.parse(root) as { include: string[] }
+    expect(manifest.scripts.typecheck).toContain('bun check --no-script -b -p tsconfig.check.json')
+    // Comment-stripped: a tsconfig is JSONC.
+    const read = async (file: string) =>
+      JSON.parse(
+        (await Bun.file(join(ROOT, file)).text())
+          .replace(/^\s*\/\/.*$/gm, '')
+          .replace(/\/\*.*?\*\//g, '')
+      )
+    const { references } = (await read('tsconfig.check.json')) as { references: { path: string }[] }
+    const projects = new Set(references.map(reference => reference.path))
+    const { include } = (await read('tsconfig.json')) as { include: string[] }
     expect(projects).toContain('.')
     let seen = 0
     for (const dir of ['apps/*', 'packages/*', 'tools']) {

@@ -6,6 +6,8 @@
   // @public/@knipignore are the only exemptions: docs/ARCHITECTURE.md#dead-code.
   // --treat-tag-hints-as-errors does not catch a stale tag; don't add it as a guard.
   "tags": ["-public", "-knipignore"],
+  // `bun check` in the apps' typecheck scripts is Bun's own type checker, which knip reads as a binary.
+  "ignoreBinaries": ["check"],
   "workspaces": {
     // The root's only code is the check registry, read by `kithtown gates`.
     ".": {
