@@ -351,7 +351,7 @@ describe('the main ruleset', () => {
       context,
       integration_id: ACTIONS_APP_ID
     })),
-    strict: true,
+    strict: false,
     codeScanning: [...MAIN_RULESET.codeScanning],
     ...over
   })
@@ -388,7 +388,7 @@ describe('the main ruleset', () => {
     expect(drift({ rules: ['deletion'] })[0]).toContain('carries rules [deletion]')
     const anySource = MAIN_RULESET.requiredChecks.map(context => ({ context }))
     expect(drift({ requiredChecks: anySource })[0]).toContain('not GitHub Actions')
-    expect(drift({ strict: false })[0]).toContain('up to date')
+    expect(drift({ strict: true })[0]).toContain('up to date')
     expect(drift({ codeScanning: [] })[0]).toContain('code scanning is []')
     expect(drift({ exclude: ['refs/heads/x'] })[0]).toContain('exclude [refs/heads/x]')
   })
@@ -413,7 +413,7 @@ describe('the main ruleset', () => {
           {
             type: 'required_status_checks',
             parameters: {
-              strict_required_status_checks_policy: true,
+              strict_required_status_checks_policy: false,
               required_status_checks: [{ context: 'CI Success', integration_id: ACTIONS_APP_ID }]
             }
           },
@@ -433,7 +433,7 @@ describe('the main ruleset', () => {
       bypassActors: [{ actor_type: 'OrganizationAdmin', actor_id: null, bypass_mode: 'always' }],
       rules: ['deletion', 'required_status_checks', 'code_scanning'],
       requiredChecks: [{ context: 'CI Success', integration_id: ACTIONS_APP_ID }],
-      strict: true,
+      strict: false,
       codeScanning: [...MAIN_RULESET.codeScanning]
     })
     expect(readRuleset('other', api)).toBeUndefined()
@@ -533,7 +533,7 @@ describe('main', () => {
             ? {
                 type,
                 parameters: {
-                  strict_required_status_checks_policy: true,
+                  strict_required_status_checks_policy: false,
                   required_status_checks: MAIN_RULESET.requiredChecks.map(context => ({
                     context,
                     integration_id: ACTIONS_APP_ID

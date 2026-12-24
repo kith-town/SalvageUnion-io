@@ -1,11 +1,10 @@
 name: Release
 
-# Tags and publishes a GitHub release when a merge to `main` bumps the root
-# `package.json` version: `tools/release.ts` publishes `v<version>` on the
-# merge commit, its notes the merged PR's **What changed** section word for
-# word (no generated notes, no `Closes #N` lines). A merge that did not bump the
-# version finds the tag already there and does nothing; the `paths` filter
-# skips merges that leave the root package.json alone.
+# Numbers and publishes a GitHub release for what a merge to `main` brought:
+# `tools/release.ts` takes the next version from the merged PRs' titles, and the
+# notes from their **What changed** sections. No PR carries a version, so none
+# has to wait for another. A run that was superseded or failed loses nothing:
+# the next one releases everything since the last release.
 #
 # Separate from the deploy, which deploy.yml runs once CI is green (ADR-033 §4):
 # a release needs no deploy credentials, and a failed deploy is retried by
@@ -14,7 +13,6 @@ name: Release
 on:
   push:
     branches: [main]
-    paths: [package.json]
 
 permissions: {}
 
@@ -30,6 +28,8 @@ jobs:
     permissions:
       # Creating a release creates its tag.
       contents: write
+      # The merged PRs' titles and bodies.
+      pull-requests: read
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -1,51 +1,47 @@
 #!/usr/bin/env bun
 /**
- * Tag and publish a release on merge — `bun tools/release.ts --sha <commit>`.
+ * Number, tag and publish a release on merge — `bun tools/release.ts --sha <commit>`.
  *
- * Run by `.github/workflows/release.yml` when a push to `main` changes the root
- * `package.json` (`--dry-run`, by hand, prints the release instead). The version is
- * the root `package.json` `version`; when no tag `v<version>` exists yet, it
- * publishes a GitHub release of that name on the pushed commit (which creates
- * the tag), with the merged PR's **What changed** section as its notes, word
- * for word: no generated notes, and no `Closes #N` lines. A merge that did not
- * bump the version finds its tag already there and does nothing, so only the
- * PR that bumps the version releases.
+ * Run by `.github/workflows/release.yml` on every push to `main` (`--dry-run`, by
+ * hand, prints the release instead). It takes the PRs merged since the latest
+ * release, numbers the next one from their titles, and publishes it on the
+ * pushed commit (which creates the tag), with each PR's **What changed** section
+ * as its notes, word for word: no generated notes, and no `Closes #N` lines.
  *
- * ## Why it exists
+ * ## Why the number is set here
  *
- * Cloud sessions get 403 on the releases API, so a by-hand tag and release
- * could only be the owner's step. The release notes are the release PR's
- * What changed section, unedited: one changelog across the PR, the release
- * and the blog post.
+ * Every PR used to carry the next version in the root `package.json`, so each
+ * merge made every other open PR take a new one and run CI again, and two PRs
+ * that chose the same version lost one release. Here nothing is chosen before the
+ * merge. The root `package.json` version stays `0.0.0`: the tag is the version.
  *
- * A version of `0.0.0` (none set) skips. A bumped version whose merge has no PR,
- * or whose PR has no What changed section, fails: a release with empty notes
- * is worse than a red run the owner can re-run after fixing the PR body.
+ * ## The number
  *
- * `--check-bump --base <version>` is CI's `version-bump` job on every PR into
- * `main`: it fails unless the root version is a
- * major, minor or patch bump over `main`'s, so no merge to `main` goes
- * unreleased.
+ * The highest change among the merged PRs' conventional-commit titles: `!` before
+ * the colon is a major, `feat` a minor, anything else a patch.
+ *
+ * It releases everything since the latest release, so a run that failed, or that
+ * GitHub dropped because a newer one queued, is made good by the next. A PR with no
+ * What changed section is listed by its title. Dependabot's PRs, and commits that
+ * came with no PR, release nothing on their own.
  *
  * Usage:
  *   bun tools/release.ts --sha <commit> [--dry-run]
- *   bun tools/release.ts --check-bump --base <main's version>
  *   (GITHUB_REPOSITORY and GITHUB_TOKEN from the environment)
  */
 
-import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 type Pull = {
   number: number
+  title: string
   body: string | null
   merged_at: string | null
   merge_commit_sha: string | null
+  user: { login: string } | null
 }
 
+type Comparison = { status: string; total_commits: number; commits: { sha: string }[] }
+
 export type ReleaseDeps = {
-  /** The root `package.json` `version`. */
-  version: () => string
   /** A GitHub REST call: the parsed JSON, or `null` on 404. Throws on any other failure. */
   api: (method: 'GET' | 'POST', path: string, body?: unknown) => Promise<unknown>
   repo: string
@@ -70,50 +66,57 @@ export function whatChanged(body: string): string {
     .trim()
 }
 
-const SEMVER = /^(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?$/
+const TAG = /^v(\d+)\.(\d+)\.(\d+)$/
 
-/**
- * Whether `head` is a major, minor or patch bump over `base`: its
- * major.minor.patch is strictly greater. A prerelease suffix is ignored, so
- * `3.0.1-rc.1` over `3.0.0` passes and `3.0.0-rc.1` over `3.0.0` does not.
- */
-export function isBump(base: string, head: string): boolean {
-  const b = SEMVER.exec(base)
-  const h = SEMVER.exec(head)
-  if (!b || !h) return false
-  for (const i of [1, 2, 3]) {
-    const diff = Number(h[i]) - Number(b[i])
-    if (diff !== 0) return diff > 0
-  }
-  return false
+/** The tag after `latest` for PRs with these titles, or null when `latest` is not `vX.Y.Z`. */
+export function nextTag(latest: string, titles: readonly string[]): string | null {
+  const parts = TAG.exec(latest)
+  if (!parts) return null
+  const [major = 0, minor = 0, patch = 0] = parts.slice(1).map(Number)
+  if (titles.some(t => /^\w+(\([^)]*\))?!:/.test(t))) return `v${major + 1}.0.0`
+  if (titles.some(t => /^feat(\([^)]*\))?:/.test(t))) return `v${major}.${minor + 1}.0`
+  return `v${major}.${minor}.${patch + 1}`
 }
 
-/**
- * The PR gate (`--check-bump --base <version>`): every PR into `main` must bump
- * the root `package.json` version over `main`'s, so every merge releases.
- */
-function checkBump(argv: string[], { version, log, error }: ReleaseDeps): number {
-  const baseAt = argv.indexOf('--base')
-  const base = baseAt === -1 ? undefined : argv[baseAt + 1]
-  if (!base) {
-    error('release: --check-bump needs --base <version>.')
-    return 1
+/** One PR's What changed section is the notes as they stand; several each go under their title. */
+function releaseNotes(pulls: readonly Pull[]): string {
+  const sections = pulls.map(pr => ({ pr, notes: whatChanged(pr.body ?? '') }))
+  const [only] = sections
+  if (sections.length === 1 && only) return only.notes || only.pr.title
+  return sections
+    .map(({ pr, notes }) => `## ${pr.title} (#${pr.number})\n\n${notes}`.trim())
+    .join('\n\n')
+}
+
+/** Commits a page of the compare API holds. */
+const PAGE = 100
+
+/** The commits after `tag` up to `sha`, oldest first. None when `sha` is already released. */
+async function commitsSince({ api, repo }: ReleaseDeps, tag: string, sha: string) {
+  const commits: string[] = []
+  for (let page = 1; ; page++) {
+    const got = (await api(
+      'GET',
+      `/repos/${repo}/compare/${tag}...${sha}?per_page=${PAGE}&page=${page}`
+    )) as Comparison | null
+    if (got === null) throw new Error(`cannot compare ${tag} with ${sha}`)
+    commits.push(...got.commits.map(c => c.sha))
+    if (got.commits.length < PAGE || commits.length >= got.total_commits) return commits
   }
-  const head = version()
-  if (isBump(base, head)) {
-    log(`release: version ${base} -> ${head}; merging this releases v${head}.`)
-    return 0
+}
+
+/** The PR each commit merged, without Dependabot's. */
+async function mergedPulls({ api, repo }: ReleaseDeps, commits: readonly string[]) {
+  const pulls: Pull[] = []
+  for (const sha of commits) {
+    const found = ((await api('GET', `/repos/${repo}/commits/${sha}/pulls`)) ?? []) as Pull[]
+    const pr = found.find(p => p.merged_at !== null && p.merge_commit_sha === sha)
+    if (pr && pr.user?.login !== 'dependabot[bot]') pulls.push(pr)
   }
-  error(
-    `release: the root package.json version is ${head}, and main's is ${base}. Every PR into main ` +
-      'releases, so bump it: a patch for a fix, minor for a feature, major for a breaking change. ' +
-      "The PR's **What changed** section becomes the release notes."
-  )
-  return 1
+  return pulls
 }
 
 export async function main(argv: string[], deps: ReleaseDeps): Promise<number> {
-  if (argv.includes('--check-bump')) return checkBump(argv, deps)
   const { api, repo, log, error } = deps
   const shaAt = argv.indexOf('--sha')
   const sha = shaAt === -1 ? undefined : argv[shaAt + 1]
@@ -121,38 +124,30 @@ export async function main(argv: string[], deps: ReleaseDeps): Promise<number> {
     error('release: --sha <commit> is required.')
     return 1
   }
-  const dryRun = argv.includes('--dry-run')
 
-  const version = deps.version()
-  if (version === '0.0.0') {
-    log('release: root package.json has no version (0.0.0); nothing to release.')
+  const latest = (await api('GET', `/repos/${repo}/releases/latest`)) as { tag_name: string } | null
+  if (latest === null) {
+    error('release: the repository has no release to count from.')
+    return 1
+  }
+  const pulls = await mergedPulls(deps, await commitsSince(deps, latest.tag_name, sha))
+  if (pulls.length === 0) {
+    log(`release: no PR to release since ${latest.tag_name}. Nothing to do.`)
     return 0
   }
-  if (!SEMVER.test(version)) {
-    error(`release: root package.json version "${version}" is not semver.`)
+  const tag = nextTag(
+    latest.tag_name,
+    pulls.map(p => p.title)
+  )
+  if (tag === null) {
+    error(`release: the latest release, "${latest.tag_name}", is not vX.Y.Z.`)
     return 1
   }
-  const tag = `v${version}`
+  const from = pulls.map(p => `#${p.number}`).join(', ')
+  const notes = releaseNotes(pulls)
 
-  if ((await api('GET', `/repos/${repo}/git/ref/tags/${tag}`)) !== null) {
-    log(`release: ${tag} already exists; this merge did not bump the version. Nothing to do.`)
-    return 0
-  }
-
-  const pulls = ((await api('GET', `/repos/${repo}/commits/${sha}/pulls`)) ?? []) as Pull[]
-  const pr = pulls.find(p => p.merged_at !== null && p.merge_commit_sha === sha)
-  if (!pr) {
-    error(`release: ${tag} is new, but no merged PR has ${sha} as its merge commit.`)
-    return 1
-  }
-  const notes = whatChanged(pr.body ?? '')
-  if (notes === '') {
-    error(`release: #${pr.number} has no "## What changed" section to use as ${tag}'s notes.`)
-    return 1
-  }
-
-  if (dryRun) {
-    log(`release: would publish ${tag} on ${sha} from #${pr.number}:\n\n${notes}`)
+  if (argv.includes('--dry-run')) {
+    log(`release: would publish ${tag} on ${sha} from ${from}:\n\n${notes}`)
     return 0
   }
   const release = (await api('POST', `/repos/${repo}/releases`, {
@@ -162,7 +157,7 @@ export async function main(argv: string[], deps: ReleaseDeps): Promise<number> {
     body: notes,
     make_latest: 'true'
   })) as { html_url: string }
-  log(`release: published ${tag} from #${pr.number}: ${release.html_url}`)
+  log(`release: published ${tag} from ${from}: ${release.html_url}`)
   return 0
 }
 
@@ -184,14 +179,12 @@ export function githubApi(token: string, fetchFn: typeof fetch = fetch): Release
   }
 }
 
-/** The live dependencies: the repo's root `package.json` and the Actions environment. */
+/** The live dependencies, from the Actions environment. */
 export function liveDeps(
-  root: string,
   env: Record<string, string | undefined>,
   fetchFn: typeof fetch = fetch
 ): ReleaseDeps {
   return {
-    version: () => JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8')).version,
     api: githubApi(env.GITHUB_TOKEN ?? '', fetchFn),
     repo: env.GITHUB_REPOSITORY ?? 'kith-town/SalvageUnion-io',
     log: console.log,
@@ -200,7 +193,5 @@ export function liveDeps(
 }
 
 if (import.meta.main) {
-  process.exit(
-    await main(process.argv.slice(2), liveDeps(join(import.meta.dir, '..'), process.env))
-  )
+  process.exit(await main(process.argv.slice(2), liveDeps(process.env)))
 }
