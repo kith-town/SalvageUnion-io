@@ -13,8 +13,7 @@ export type DigestedRollTable = {
 type TableContent = string | { label?: string; value: string }
 
 export type RollTableType =
-  | RefObjectTable
-  | { type: 'standard' | 'alternate' | 'flat' | 'full'; [key: string]: TableContent }
+  RefObjectTable | { type: 'standard' | 'alternate' | 'flat' | 'full'; [key: string]: TableContent }
 
 /**
  * A table the book prints with a "20" row only (a weapon's Bio-Talon, its

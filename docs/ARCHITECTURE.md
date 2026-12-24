@@ -94,7 +94,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     https://staging.salvageunion.io: `--mode staging` of both `cloudflare.config.ts` files, its own rooms, D1 and buckets, built and deployed with `TARGET=staging`. `PRODUCTION` and `STAGING` there hold what differs; a new binding takes its name from both. Flagged surfaces show there. No Previews.
     It talks to staging.kith.town alone. Every Discord post lands in one Staging channel through a webhook, its bot holds no token, and `apps/web/staging.sql` counts every Campaign as bound; slash commands stay on production.
 30. **Dependencies** <a id="dependencies"></a>
-    Dependabot: Actions and own libraries (no bump); others by hand, pinned exactly, with a 3-day `bunfig.toml` cooldown.
+    Dependabot: Actions, own libraries (no cooldown) and the core tools (TypeScript, Biome, lefthook, Wrangler, cf; 7-day cooldown); others by hand, pinned exactly, with a 3-day `bunfig.toml` cooldown.
     Declare every import; a shared runtime package is a root `catalog:` entry, a shared dev tool a root devDependency.
 31. **Audit and overrides** <a id="audit"></a>
     `bun run audit` fails any advisory (PRs touching manifests, and nightly); it ignores nothing.

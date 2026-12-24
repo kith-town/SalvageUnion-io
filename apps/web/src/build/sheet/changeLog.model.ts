@@ -30,8 +30,7 @@ import { heldByLater, isPartField, partsTakenBack } from './partsTakenBack.model
 
 /** One line of a change: a sentence, or a named value's before and after. */
 export type LogLine =
-  | { key: string; text: string }
-  | { key: string; label: string; before: string; after: string }
+  { key: string; text: string } | { key: string; label: string; before: string; after: string }
 
 /** One write: its rows, newest change first in the log. */
 export type LogChange = {

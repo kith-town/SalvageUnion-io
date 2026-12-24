@@ -10,8 +10,7 @@ import type { CommandAutocompleteInteraction, CommandExecuteInteraction } from '
 
 /** A `/su lookup` reply ready for `interaction.reply`, or a user-facing error. */
 export type LookupMessage =
-  | { flags: number; components: [APIContainerComponent]; data: ContainerData }
-  | { error: string }
+  { flags: number; components: [APIContainerComponent]; data: ContainerData } | { error: string }
 
 /**
  * Build the lookup reply for a resolved entry or pattern. Shared by the

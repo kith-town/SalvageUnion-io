@@ -6,7 +6,7 @@
 // pinned Biome binary (packages/salvageunion-reference/tools/formatWithBiome.ts),
 // so generated output cannot drift from `bun run check biome`.
 {
-  "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "root": true,
   // The JRVS.works baseline, then the Kith Framework's one format (no
   // semicolons, no trailing commas, bare arrow parameters), which every site

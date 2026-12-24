@@ -266,10 +266,7 @@ export type ReactorOverloadOutcome =
  *                                  Pilot takes HP damage equal to current Heat)
  */
 type BioOverloadOutcome =
-  | 'death-throes'
-  | 'severe-pilot-overload'
-  | 'pilot-overload'
-  | 'bio-overload'
+  'death-throes' | 'severe-pilot-overload' | 'pilot-overload' | 'bio-overload'
 
 /** Which table an overload rolls on: a mech's reactor, or a Bio-Chassis's own. */
 export type OverloadTable = 'reactor' | 'bio'
