@@ -15,6 +15,8 @@ import { browserStorage, markLastGame, markSignedIn } from '../lib/accountState'
 import { appPath } from '../lib/appBase'
 import { watchCreateAccount } from '../lib/auth/signUpHref'
 import { initBrowserObservability, installChunkRecovery } from '../lib/observability'
+import { keepSearchPlace } from '../lib/searchPlace'
+import { openSearchSheet } from '../lib/searchSheet'
 import { correctShortcutHints, isSearchShortcut } from '../lib/searchShortcut'
 import { watchSharePage } from '../lib/sharePage'
 import { registerSiteWorker } from '../lib/sw/siteWorker'
@@ -93,17 +95,21 @@ document.addEventListener(ISLAND_COMMIT, event => {
   if ((event.target as HTMLElement).dataset.island === 'SearchIsland') searchMounted = true
 })
 
-/** Focuses the page's search field (the first one drawn); false where it has none. */
+/**
+ * Opens search: the page's field (the first one drawn), else the narrow bar's
+ * sheet; false where it has neither.
+ */
 function focusSearch(): boolean {
   for (const input of document.querySelectorAll<HTMLInputElement>(
     '[data-island="SearchIsland"] input'
   )) {
     if (input.getClientRects().length === 0) continue
+    keepSearchPlace(input)
     input.focus()
     input.select()
     return true
   }
-  return false
+  return openSearchSheet()
 }
 
 /**

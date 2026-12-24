@@ -21,14 +21,16 @@
 
 import type { SearchOptions, SearchResult } from 'salvageunion-reference'
 import {
-  matchSearchTokens,
+  matchSearchEntry,
   SEARCH_NAMES_IT,
   scoreSearchMatch,
   searchHaystack,
   searchKindQuery,
+  searchNamesQuery,
   searchNamesTerm,
   searchNameWords,
   searchTermScore,
+  searchTextHolds,
   tokenizeSearchQuery
 } from 'salvageunion-reference'
 import type { CompactSearchEntry } from './searchIndexTypes'
@@ -71,17 +73,21 @@ export function searchCompactIndex(
   const { tokens } = parsed
   const schemasToSearch = schemaFilter ? new Set(schemaFilter) : null
 
-  const results: CompactSearchResult[] = []
+  let results: CompactSearchResult[] = []
+  /** Whether a result names the query, and the ones that hold it only inside a word of theirs. */
+  let named = false
+  const insideWord = new Set<string>()
 
   for (const entry of index) {
     if (schemasToSearch && !schemasToSearch.has(entry.schemaName)) continue
 
     const nameText = entry.name.toLowerCase()
     const haystack = haystackOf(entry)
-    const { matches, usedTypo } = matchSearchTokens(
+    const { matches, usedTypo, inside } = matchSearchEntry(
       tokens,
       [...searchNameWords(nameText), ...searchNameWords(entry.alsoNamed?.toLowerCase() ?? '')],
-      token => entry.text.includes(token) || haystack.includes(token)
+      nameText,
+      token => searchTextHolds(entry.text, haystack, token)
     )
     if (!matches) continue
 
@@ -99,6 +105,8 @@ export function searchCompactIndex(
       ? Math.max(scoreAs(nameText), scoreAs(entry.alsoNamed.toLowerCase()))
       : scoreAs(nameText)
 
+    if (inside) insideWord.add(entry.id)
+    named ||= searchNamesQuery(score, usedTypo)
     results.push({
       schemaName: entry.schemaName,
       schemaTitle: entry.schemaTitle,
@@ -130,8 +138,11 @@ export function searchCompactIndex(
     }
   }
 
+  named ||= results.some(result => result.matchScore >= NAMES_IT)
+  // "jury" is Jury Rig, never an injury; "saw", which nothing is named, is Chainsaw Arm.
+  if (named) results = results.filter(result => !insideWord.has(result.entityId))
+
   // Nothing names the query: a rules term inside it leads (r7 E1).
-  const named = results.some(result => result.matchScore >= NAMES_IT)
   rankTermsInQuery(index, parsed, schemasToSearch, results, named)
 
   results.sort((a, b) => b.matchScore - a.matchScore)

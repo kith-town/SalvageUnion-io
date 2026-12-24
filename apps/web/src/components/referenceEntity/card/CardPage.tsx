@@ -14,7 +14,6 @@ import { useEntitySurface } from '../../entity/entitySurfaceContext'
 import { Mention } from '../../entity/forms/Mention'
 import { ProseSection } from '../../ProseSection'
 import { abilityTreeNeighbours, grantedByNeighbours } from './abilityTreeRelations'
-import { splitActions } from './actionSplit'
 import { ChoiceRegion } from './ChoiceRegion'
 import type { Down } from './cardChrome'
 import { cardKey, nestedTitleLevel, stackedTitleLevel } from './cardHelpers'
@@ -208,18 +207,16 @@ export function CardPage({
   // A pattern's Page is the manual's too.
   if (!guide) {
     const line = pageStatLine(entity)
-    // The app's action Minis (`MiniGrid`: two or three across by the room),
-    // each its own rules text alone. An action's options are the Page's: they
-    // stand under the list, as a choice stands in a body. Several are cards on
-    // the ground, each with its own cut-out: decided for the Page, not the
-    // list, so the tracks `splitActions` deals them to match.
-    const actionCards = otherActions.length > 1
+    // Its actions, cards at reading size on the page's ground (`ActionMinis`,
+    // two across by the room). An action's options are the Page's: they
+    // stand under the list, as a choice stands in a body.
     const actionList = (list: ReferenceCardEntity[]) => (
       <>
         <ActionMinis
           actions={list}
           size="compact"
-          grid={actionCards}
+          grid
+          reading
           hostName={action.hostName}
           chassisName={action.chassisName}
           hostDown={action.hostDown}
@@ -342,33 +339,29 @@ export function CardPage({
         })}
       </ul>
     )
-    // A Page with art keeps its actions in the main track, under the art's
-    // column. One without holds them in the side track, beside its words; a
-    // Page that is mostly actions splits them between the two (`splitActions`).
-    const split = hero ? { main: otherActions, side: [] } : splitActions(entity, otherActions)
-    const actionsSection = (list: ReferenceCardEntity[], className?: string) =>
-      list.length > 0 && (
-        // One Actions section on every Page: a crawler's ability too.
-        <SlabSection
-          as={sectionAs}
-          title={actionSeal ? actionSeal.label : referenceEntityCopy('actions')}
-          page
-          cards={actionCards}
-          className={className}
-          bodyClassName="su-entity-page__section-body"
-        >
-          {actionList(list)}
-        </SlabSection>
-      )
+    // One Actions section on every Page, in the main track whatever their
+    // number, under the words: a crawler's ability too.
+    const actionsSection = otherActions.length > 0 && (
+      <SlabSection
+        as={sectionAs}
+        title={actionSeal ? actionSeal.label : referenceEntityCopy('actions')}
+        page
+        cards
+        className="su-manual__actions"
+        bodyClassName="su-entity-page__section-body"
+      >
+        {actionList(otherActions)}
+      </SlabSection>
+    )
     // What stands under the art (`aside`) is a side track of its own, after
     // the main track in the markup: a phone draws it last, so the markup
     // reads in the order every width shows it (WCAG 1.3.2).
-    const side = !!hero || !!stats || split.side.length > 0
+    const side = !!hero || !!stats
     // A denizen the table fights (it carries actions and no Tech Level: a
     // Bio-Titan, an NPC) is opened for its actions: on a phone its art is a
     // short banner and the actions come before its words (`manual-page.css`).
     const fought =
-      !!hero && split.main.length > 0 && 'actions' in entity && !('techLevel' in entity)
+      !!hero && otherActions.length > 0 && 'actions' in entity && !('techLevel' in entity)
     // A Page with art and an ability (a chassis) leads with both: the stats,
     // the ability, then the art, a short band on a phone. The art is a side
     // track of its own after the main one in the markup, so Tab reads what a
@@ -380,10 +373,6 @@ export function CardPage({
         {art}
         {stats}
         {ability}
-        {actionsSection(
-          split.side,
-          cn('su-manual__side-actions', split.main.length > 0 && 'su-manual__side-actions--more')
-        )}
       </div>
     )
     const Heading = sectionAs
@@ -422,7 +411,7 @@ export function CardPage({
           {!loreOnly && words}
           {!side && ability}
           {opening && loadout}
-          {actionsSection(split.main)}
+          {actionsSection}
           {sections}
           {table && <div className="su-entity-page__table">{table}</div>}
           {patternsSection}

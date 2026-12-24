@@ -150,3 +150,22 @@ describe("'pilot bay' offers the Crawler Bay and the Reference's section (RR7-16
     }
   })
 })
+
+describe('a word inside a word answers only when nothing names the query', () => {
+  const NAMES = [entry('Chainsaw Arm'), entry('Sawbones'), entry('Jury Rig'), entry('Injury Table')]
+  const found = (query: string) =>
+    searchCompactIndex(NAMES, { query }).map(result => result.entityName)
+
+  test('"saw" is the Sawbones, never the Chainsaw', () => {
+    expect(found('saw')).toEqual(['Sawbones'])
+  })
+
+  test('"jury", and its slip "jurry", never an injury', () => {
+    expect(found('jury')).toEqual(['Jury Rig'])
+    expect(found('jurry rig')).toEqual(['Jury Rig'])
+  })
+
+  test('"hainsaw" still finds the Chainsaw, with nothing better', () => {
+    expect(found('hainsaw')).toEqual(['Chainsaw Arm'])
+  })
+})

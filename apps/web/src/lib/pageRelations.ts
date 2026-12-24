@@ -31,7 +31,16 @@ import { buildChapters } from './chapters'
 import { nameRefIndexWithout } from './nameRefIndex'
 
 /** One entry a relation lists: its link, its name, and a cell a column. */
-type RelationRow = { ref: EntityRef; name: string; cells: (string | number)[] }
+type RelationRow = {
+  ref: EntityRef
+  name: string
+  cells: (string | number)[]
+  /** A pattern's chassis, which its list groups by. */
+  chassis?: string
+}
+
+/** The key of a System's or Module's patterns, listed by chassis (`patternsByChassis`). */
+export const FITTED_IN = 'fitted-in'
 
 /** One list of a Page's relations, drawn as one Ledger. */
 export type Relation = {
@@ -97,11 +106,26 @@ function fittedIn(schema: string, item: RefEntity): RelationRow[] {
           ref: { ...entityRef(chassis as RefMetaEntity), pattern: pattern.name },
           // As the book names one: "Hauler Pattern Mule".
           name: referenceCopy('patternOf', { pattern: pattern.name, chassis: chassis.name }),
-          cells: []
+          cells: [],
+          chassis: chassis.name
         }
       ]
     })
   })
+}
+
+/** The patterns of a Fitted in list under their chassis, both in the book's order. */
+export function patternsByChassis(relation: Relation): {
+  chassis: { id: string; name: string }
+  patterns: { ref: EntityRef; name: string }[]
+}[] {
+  const groups = new Map<string, ReturnType<typeof patternsByChassis>[number]>()
+  for (const { ref, chassis = '' } of relation.rows) {
+    const group = groups.get(ref.id) ?? { chassis: { id: ref.id, name: chassis }, patterns: [] }
+    group.patterns.push({ ref, name: ref.pattern ?? '' })
+    groups.set(ref.id, group)
+  }
+  return [...groups.values()]
 }
 
 /** The Page-bearing entries at tech level `level`, in the chapters' order. */
@@ -222,7 +246,7 @@ const listOf = (key: string, label: string, rows: RelationRow[], kind?: string):
 export function relationsFor(schema: string, item: RefEntity): Relation[] {
   const out: Relation[] = []
   if (schema === 'systems' || schema === 'modules') {
-    out.push(...listOf('fitted-in', referenceCopy('fittedIn'), fittedIn(schema, item)))
+    out.push(...listOf(FITTED_IN, referenceCopy('fittedIn'), fittedIn(schema, item)))
   }
   if (schema === 'tech-levels') {
     const level = getTechLevel(item as RefMetaEntity)

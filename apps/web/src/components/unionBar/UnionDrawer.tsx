@@ -11,13 +11,14 @@ import { NavDrawer } from '../index'
 import type { AreaNav } from './areaNav.model'
 import { AREA_NAV } from './areaNav.model'
 import { CreateAccountLink } from './CreateAccountLink'
+import { ThemeButton } from './ThemeButton'
 
 /**
  * UnionDrawer — the Union bar's one phone drawer, the same in both render
  * modes: the reference pages mount it as `MobileNavIsland`, the app in its
  * bar's `mobile` slot (`UnionBarSlots`).
  *
- * The mark home, the search, the book's chapter index with its counts
+ * The mark home, the light and dark button, the search, the book's chapter index with its counts
  * (`NAV_CATALOG`, frozen at build time: building it at runtime would pull the
  * reference ORM onto every page, which `reference-bundle-budget.e2e.ts` forbids), then the
  * site's pages and "Buy the game". The app adds its account controls
@@ -93,6 +94,7 @@ export function UnionDrawer({
   return (
     <NavDrawer
       brand={BRAND}
+      theme={<ThemeButton />}
       categories={chaptersLead ? [...NAV_CATALOG, ...AREAS] : [...AREAS, ...NAV_CATALOG]}
       search={search}
       navItems={navItems}

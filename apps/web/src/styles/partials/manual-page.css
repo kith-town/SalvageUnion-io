@@ -185,12 +185,6 @@
   order: 0;
 }
 
-/* A Page's actions in the side track follow its words on a phone; split
-   from the main track's, they read on as the same list, under its one head. */
-.su-manual__side > .su-manual__side-actions {
-  order: 3;
-}
-
 /* What stands under the art (the tables it is rolled on) follows everything the
    Page appends on a phone. */
 .su-manual__side > .su-manual__aside {
@@ -200,10 +194,14 @@
   order: 5;
 }
 
-@media not (width >= 64rem) {
-  .su-manual__side-actions--more > .su-rule-head {
-    display: none;
-  }
+/* Its actions, cards at reading size: the name's cut-out 18px, what it does in
+   words under it, at the page's own text size. */
+.su-manual__actions > .su-rule-head > .su-rule-head__label {
+  font-size: var(--text-title);
+}
+
+.su-mini-grid--reading {
+  columns: 22rem 2;
 }
 
 /* A pattern's own words lead its rules on a phone, after the art. */

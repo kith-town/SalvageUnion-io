@@ -148,6 +148,19 @@ export function tableRailFor(table: RefEntity): SparseRail {
   }
 }
 
+/**
+ * Used by, less the tables the Page's own Rolled on list names: one table is
+ * one row, in the list that says what it is.
+ */
+export function usedByWithout(
+  rail: SparseRail | null,
+  rolledOn: readonly { ref: EntityRef }[] | undefined
+): SparseRail | null {
+  if (!rail || !rolledOn) return rail
+  const listed = new Set(rolledOn.map(row => row.ref.id))
+  return { ...rail, usedBy: rail.usedBy.filter(user => !listed.has(user.ref.id)) }
+}
+
 /** A Page's lists of what links to it, as `relationsFor` gives them. */
 type RelationList = { key: string; rows: readonly { ref: EntityRef; name: string }[] }
 

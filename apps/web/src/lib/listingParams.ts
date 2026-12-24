@@ -17,7 +17,9 @@ export const PARAM_TRAIT = 'trait'
 export const PARAM_RANGE = 'range'
 export const PARAM_ACTION = 'action'
 export const PARAM_WEAPONS = 'weapons'
-/** The List's sort: `?sort=sp` up by that column, `?sort=-sp` down. */
+/** The most slots a listed System or Module may need: `?slots=2`. */
+export const PARAM_SLOTS = 'slots'
+/** The List's sort: `?sort=sp` up by that column, `?sort=-sp` down, `?sort=book` as the book prints it. */
 export const PARAM_SORT = 'sort'
 /** The stat columns a phone's List shows, where the reader chose them: `?cols=range,damage`. */
 export const PARAM_COLUMNS = 'cols'
@@ -34,6 +36,7 @@ export const LISTING_PARAMS: readonly string[] = [
   PARAM_RANGE,
   PARAM_ACTION,
   PARAM_WEAPONS,
+  PARAM_SLOTS,
   PARAM_SORT,
   PARAM_COLUMNS,
   PARAM_VIEW

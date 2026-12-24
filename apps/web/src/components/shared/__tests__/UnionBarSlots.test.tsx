@@ -123,12 +123,13 @@ describe('UnionBarSlots', () => {
     expect(landing()).toBeNull()
   })
 
-  test('the bar is marked on a builder, and not past it', () => {
-    const builder = () => document.querySelector('.su-union-bar')?.hasAttribute('data-builder')
-    const { rerender } = render(<UnionBarSlots pathname="/pilots/new" />)
-    expect(builder()).toBe(true)
+  test('the app’s page about the site lights no tab, and its rail goes', () => {
+    const bar = () => document.querySelector('.su-union-bar')
+    const current = () => bar()?.querySelectorAll('.su-union-bar__tab[aria-current]').length
+    const { rerender } = render(<UnionBarSlots pathname="/feedback" />)
+    expect([bar()?.getAttribute('data-landing'), current()]).toEqual(['true', 0])
     rerender(<UnionBarSlots pathname="/pilots/p1" />)
-    expect(builder()).toBe(false)
+    expect([bar()?.getAttribute('data-landing'), current()]).toEqual([null, 1])
   })
 
   /** The drawer's nav links, by name, once opened. */

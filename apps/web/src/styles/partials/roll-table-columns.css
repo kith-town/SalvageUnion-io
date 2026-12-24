@@ -146,9 +146,8 @@
 
 @media (width >= 64rem) {
   /*
-   * A long or wordy page table (`split`) sets its halves side by side: the
-   * first with its ranges on the left edge, the rest with theirs on the right,
-   * so the numbers stay on the outside. Under `lg` the halves stack as one list.
+   * A long or wordy page table (`split`) sets its halves side by side, each
+   * reading range, then text. Under `lg` the halves stack as one list.
    */
   /* The ink head's labels sit over the split halves' columns (`.su-roll__cols`). */
   .su-roll__bar[data-split] {
@@ -161,18 +160,8 @@
     padding-left: var(--space-8);
   }
 
-  /* The second half's Result sits right, against its numbers, as its text does. */
-  .su-roll__bar[data-split] .su-roll__cols--end {
-    gap: var(--space-12);
-  }
-
-  .su-roll__bar[data-split] .su-roll__col-text--half {
+  .su-roll__bar[data-split] .su-roll__col--half {
     display: block;
-    padding-left: 0;
-  }
-
-  .su-roll__bar[data-split] .su-roll__roll {
-    margin-left: 0;
   }
 
   .su-roll__bands[data-split] {
@@ -192,19 +181,6 @@
 
   .su-roll__bands[data-split] > .su-roll__rows + .su-roll__rows {
     border-left: var(--bw-hairline) solid var(--color-ink);
-  }
-
-  .su-roll__rows[data-side='right'] > .su-roll__row {
-    flex-direction: row-reverse;
-  }
-
-  /* The second half's text sits right, against its numbers. */
-  .su-roll__rows[data-side='right'] .su-roll__body {
-    text-align: right;
-  }
-
-  .su-roll__rows[data-side='right'] .su-roll__head {
-    justify-content: flex-end;
   }
 
   .su-roll__bands[data-split] .su-roll__body {
@@ -274,12 +250,6 @@
   .su-roll[data-density] .su-roll__table tbody th,
   .su-roll[data-density] .su-roll__table tbody td {
     line-height: 1.2;
-  }
-
-  /* Mirrored, the range sits at the row's right end: the rule between it and
-     the text is the text's right edge (no left rail: ruleset §3.10). */
-  .su-roll__rows[data-side='right'] .su-roll__range + .su-roll__body {
-    border-right: var(--bw-hairline) solid var(--color-ink);
   }
 }
 

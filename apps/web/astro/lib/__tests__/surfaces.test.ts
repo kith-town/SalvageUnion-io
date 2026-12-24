@@ -272,9 +272,9 @@ describe('a listing (a Ledger under a visible heading)', () => {
     expect(JSON.stringify(viewer?.props)).toContain('"groups":[{"key":"all","count":')
   })
 
-  it('trails Reference // Chassis, without the home page’s chapter', () => {
-    expect(crumbs(html)).toEqual(['Reference', 'Chassis'])
-    expect(ldCrumbs(html)).toEqual(['Reference', 'Chassis'])
+  it('trails Reference // Mechs // Chassis', () => {
+    expect(crumbs(html)).toEqual(['Reference', 'Mechs', 'Chassis'])
+    expect(ldCrumbs(html)).toEqual(['Reference', 'Mechs', 'Chassis'])
   })
 })
 
@@ -342,9 +342,9 @@ describe('an entity page', () => {
     expect(html).not.toContain('Structure Pts.')
   })
 
-  it('trails Reference // Chassis // Gopher, without the home page’s chapter', () => {
-    expect(crumbs(html)).toEqual(['Reference', 'Chassis', 'Gopher'])
-    expect(ldCrumbs(html)).toEqual(['Reference', 'Chassis', 'Gopher'])
+  it('trails Reference // Mechs // Chassis, Gopher', () => {
+    expect(crumbs(html)).toEqual(['Reference', 'Mechs', 'Chassis', 'Gopher'])
+    expect(ldCrumbs(html)).toEqual(['Reference', 'Mechs', 'Chassis', 'Gopher'])
   })
 
   it('lists its patterns as cards, each a link, and cites its page on the foot band', () => {
@@ -370,10 +370,11 @@ describe('a pattern page names and links its base chassis', () => {
     expect(html).toMatch(
       /<div class="su-chapter-band__plate"[^>]*><div class="su-chapter-band__trail">/
     )
-    // The ancestors, each followed by `//`; the title names the page.
+    // The ancestors, a `//` between each two; the title names the page.
     const trail = html.slice(html.indexOf('su-crumbs--band'), html.indexOf('<h1'))
     expect(trail.match(/<a [^>]*>([^<]*)<\/a>/g)?.map(a => a.replace(/<[^>]*>/g, ''))).toEqual([
       'Reference',
+      'Mechs',
       'Chassis',
       'Mazona'
     ])

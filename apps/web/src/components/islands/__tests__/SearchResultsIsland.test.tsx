@@ -93,9 +93,24 @@ describe('SearchResultsIsland (r5 E3)', () => {
     )
   })
 
-  test('with no query it asks for one, and loads no index', async () => {
-    await renderOn('')
-    expect(screen.getByText(/Type a word in the search above/)).toBeTruthy()
+  test('with no query it offers a field and the usual lookups, and loads no index', async () => {
+    await act(async () => {
+      render(
+        <SearchResultsIsland
+          search=""
+          lookups={{
+            atTheTable: [{ label: 'Heat', href: '/guides/heat/', page: 'p.234' }],
+            browse: [{ label: 'Pilots', href: '/pilots/', page: 'Classes, abilities, equipment' }]
+          }}
+        />
+      )
+    })
+    expect(screen.getByRole('searchbox', { name: 'Search the Reference' })).toBeTruthy()
+    expect(screen.getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual([
+      'At the table',
+      'Browse the Reference'
+    ])
+    expect(screen.getByRole('link', { name: /Heat/ }).getAttribute('href')).toBe('/guides/heat/')
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 })

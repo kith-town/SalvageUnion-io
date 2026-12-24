@@ -192,9 +192,14 @@ export const pagesCopy = messages({
   referenceImprint:
     'Rules and entries from {count} Salvage Union books, cited to the page. Workshop Manual {edition}.',
   atTheTable: 'At the table',
-  chapterDescription: 'The Salvage Union {chapter}, every entry by listing: {listings}.',
   ogCardRender: 'OG card render',
   searchResults: 'Search results',
+  browseTheReference: 'Browse the Reference',
+  pilotsHold: 'Classes, Abilities, Equipment',
+  mechsHold: 'Chassis, Systems, Modules',
+  crawlerHolds: 'Types, Bays, Tech Levels',
+  npcsHold: 'NPCs, Squads, Vehicles, Bio-Titans',
+  rulesHold: 'Guides, roll tables, keywords, traits',
   searchResultsDescription:
     'Every entry in the Salvage Union Reference that matches a search, grouped by kind.',
   homebrew: 'Homebrew',
@@ -338,8 +343,6 @@ export const pagesCopy = messages({
   entityMeta: '{itemName}: {schemaName} reference for the Salvage Union tabletop RPG.',
   techLevel: 'Tech Level',
   patternMeta: '{patternName}: a {hostName} Pattern for the Salvage Union tabletop RPG.',
-  browseAll:
-    'Browse all {pluralName} in the Salvage Union SRD (System Reference Document). Complete reference with stats, abilities, and details.',
   listingNeedsScripts:
     'Filtering, sorting and the other views need JavaScript, which is off: this is the whole list, in the book’s order.',
   systemReferenceDocument: 'System Reference Document',

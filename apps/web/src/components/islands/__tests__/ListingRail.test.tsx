@@ -31,14 +31,15 @@ describe('ListingRail toolbar', () => {
     expect(screen.getByRole('group', { name: 'Tech Level', hidden: true })).toBeTruthy()
   })
 
-  test('a name filtered counts on Filters, which the name filter folds behind on a phone (r8 G4)', () => {
+  test('the name filter stands beside Filters, so a name typed is not counted on it', () => {
     render(
       <ListingRail
         facets={facets(TOOLBAR_MIN_ENTRIES + 1)}
         filters={{ techLevels: new Set(), source: '', tree: '', name: 'laser' }}
       />
     )
-    expect(screen.getByRole('button', { name: /Filters/ }).textContent).toContain('1')
+    expect(screen.getByRole('button', { name: /Filters/ }).textContent).not.toContain('1')
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('laser')
   })
 
   test('the Tech Level strip wraps: a phone’s Filters panel is never wider than the page', () => {
@@ -64,12 +65,32 @@ describe('ListingRail toolbar', () => {
       setRange: () => {},
       setAction: () => {},
       setWeapons: () => {},
+      setSlots: () => {},
       setView: () => {},
       toggleFacets: () => {},
+      toggleViewMenu: () => {},
       focusResults: () => reached++
     }
     render(<ListingRail facets={facets(TOOLBAR_MIN_ENTRIES + 1)} actions={actions} />)
     fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'Enter' })
     expect(reached).toBe(1)
+  })
+
+  test('a phone’s View menu holds the view and what the listing puts in it (L10)', () => {
+    const rail = (open: boolean) => (
+      <ListingRail
+        part="filters"
+        facets={facets(TOOLBAR_MIN_ENTRIES + 1)}
+        viewMenuOpen={open}
+        viewMenu={<p>Its columns</p>}
+      />
+    )
+    const { rerender } = render(rail(false))
+    const button = screen.getByRole('button', { name: 'View and columns' })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText('Its columns')).toBeNull()
+    rerender(rail(true))
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('Its columns')).toBeTruthy()
   })
 })

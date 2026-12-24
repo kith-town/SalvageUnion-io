@@ -113,10 +113,9 @@
   border-top: var(--bw-hairline) solid var(--color-ink-20);
 }
 
-@media (hover: hover) {
-  .su-ledger__table tbody tr:hover {
-    background-color: var(--color-wk-bg);
-  }
+/* A list that is read: its whole line goes where its name does (`pressRow`). */
+.su-ledger__table tbody tr[data-press-row] {
+  cursor: pointer;
 }
 
 /* The name's cell: the name, then its one stamp at the cell's end. */
@@ -924,6 +923,39 @@
  */
 .su-search-ledger {
   padding: var(--space-8);
+}
+
+/* What a result is, in one line the whole row wide, cut where the row ends: it
+   hangs under the cells, so no column is as narrow as it is long. */
+:is(.su-search-ledger, .su-search-results) .su-ledger__table tbody tr:has(.su-ledger__under) {
+  position: relative;
+}
+
+:is(.su-search-ledger, .su-search-results)
+  .su-ledger__table
+  tbody
+  tr:has(.su-ledger__under)
+  > :is(th, td) {
+  padding-block-end: 1.75rem; /* design-tokens-ignore(raw-spacing): the line under the cells */
+  vertical-align: top;
+}
+
+.su-search-results .su-ledger__table tbody td {
+  white-space: nowrap;
+}
+
+:is(.su-search-ledger, .su-search-results) .su-ledger__under {
+  display: block;
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-normal);
+  inset-block-end: var(--space-4);
+  inset-inline: var(--space-8);
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* The banded rows too: their tint (`ledger-strip.css`, later and as specific)

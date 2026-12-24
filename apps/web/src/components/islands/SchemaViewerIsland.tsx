@@ -10,7 +10,7 @@ import {
 } from 'salvageunion-reference'
 import { itemHref, srdHrefFor } from '../../lib/entityHref'
 import type { ListingFieldFacets } from '../../lib/listingFacets'
-import { dealsDamage, entityAction, entityRanges } from '../../lib/listingFacets'
+import { dealsDamage, entityAction, entityRanges, entitySlots } from '../../lib/listingFacets'
 import type { GroupBy, ListingShape, TechLevel } from '../../lib/listingGroups'
 import {
   catalogGroupBy,
@@ -21,30 +21,23 @@ import {
 import { keepListingScroll } from '../../lib/listingScroll'
 import { entityTraitNames } from '../../lib/listingTraits'
 import type { ListingView } from '../../lib/listingView'
-import { TREE_LISTINGS, useListingView } from '../../lib/listingView'
+import { useListingView } from '../../lib/listingView'
 import { nameMatches } from '../../lib/nameMatch'
 import { classDrawingTree } from '../../lib/rules/classPath'
-import { artUrlFor } from '../../lib/sourceCovers'
 import type { SchemaList } from '../../lib/useGameData'
 import { preloadGameData } from '../../lib/useGameData'
 import { useListingFilters } from '../../lib/useListingFilters'
 import { islandsCopy } from '../../messages/components-islands'
 import { clientSwap } from '../../runtime/clientSwap'
 import { GameDataGate } from '../GameDataGate'
-import {
-  Button,
-  EmptyState,
-  Entity,
-  EntitySurfaceProvider,
-  Skeleton,
-  Slab,
-  trackForTree
-} from '../index'
+import { Button, Entity, EntitySurfaceProvider, Skeleton, Slab, trackForTree } from '../index'
 import { ReferenceAbilityTrack } from '../ReferenceAbilityTrack'
-import { IndexLedger } from './IndexLedger'
+import { CatalogTiles } from './CatalogTiles'
+import { IndexLedger, PhoneColumns } from './IndexLedger'
 import { IslandErrorBoundary } from './IslandErrorBoundary'
-import { sortIndexItems } from './indexColumns.model'
-import { ListingFilterStatus } from './ListingFilterStatus'
+import { listingOpeningSort, sortIndexItems } from './indexColumns.model'
+import type { ListingOrder } from './ListingFilterStatus'
+import { ListingFilterStatus, ListingOrderButton } from './ListingFilterStatus'
 import type { ListingBand } from './ListingFrame'
 import { ListingFrame } from './ListingFrame'
 import type { RailActions } from './ListingRail'
@@ -66,12 +59,6 @@ type RailPart = 'all' | 'view' | 'filters'
 const TECH_LEVEL_SCHEMAS: ReadonlySet<string> = new Set(['tech-levels'])
 /** Cargo and Heat: a tile's chips sit beside its name, so only its page prints them. */
 const TILE_OMIT = ['ref-stat-cargoCapacity', 'ref-stat-heatCapacity']
-/**
- * The Catalog's opening row: four tiles at the page's measure (17rem tracks,
- * `pages.css`), one on a phone. Their art is the page's largest paint, so it
- * loads at once and first rather than lazily after layout.
- */
-const OPENING_ROW = 4
 
 /** Whose tree it is, beside its heading: the class whose page draws it. */
 const treeOwner = (tree: string) => classDrawingTree(tree)?.name
@@ -204,19 +191,20 @@ function SchemaViewer({
     return all.filter(item => listed.has(item.id))
   }, [schemaId, entryIds])
 
-  // A catalog with art keeps every tile's art place: an art-less entity wears a
-  // "No illustration" plate there (`NoArtPlate`).
-  const missingArt = useMemo(() => {
-    if (!hasArt) return undefined
-    const order = new Map<string, number>()
-    for (const item of initialData) if (!artUrlFor(item)) order.set(item.id, order.size)
-    return order
-  }, [hasArt, initialData])
-
   const orderedTechLevels = useMemo(() => orderTechLevels(techLevels), [techLevels])
   // The filters, the sort and a phone's columns open on the URL's query and
   // write themselves back to it: a shared link restores the exact view.
-  const filters = useListingFilters({ schemaId, techLevels: orderedTechLevels, view, viewInUrl })
+  const openingSort = useMemo(
+    () => listingOpeningSort(schemaId, orderedTechLevels),
+    [schemaId, orderedTechLevels]
+  )
+  const filters = useListingFilters({
+    schemaId,
+    techLevels: orderedTechLevels,
+    openingSort,
+    view,
+    viewInUrl
+  })
   const {
     techLevelFilters,
     source: sourceFilter,
@@ -225,12 +213,15 @@ function SchemaViewer({
     range: rangeFilter,
     action: actionFilter,
     weapons: weaponsOnly,
+    slots: slotFilter,
     name: nameFilter,
     toggleTechLevel,
     clear: clearFilters
   } = filters
-  // On a phone the facets fold behind one button (the CSS decides when).
-  const [facetsOpen, setFacetsOpen] = useState(false)
+  // On a phone the facets fold behind one button and the view behind another,
+  // one open at a time (the CSS decides when).
+  const [menu, setMenu] = useState<'filters' | 'view' | null>(null)
+  const toggleMenu = (name: 'filters' | 'view') => setMenu(now => (now === name ? null : name))
 
   const filteredData = useMemo(() => {
     return initialData.filter(item => {
@@ -244,11 +235,12 @@ function SchemaViewer({
       // The name filter forgives the slips the site search forgives (r4 E14).
       if (nameFilter && !nameMatches(item.name, nameFilter)) return false
       // What the List's own columns print: a range band, the action type, a damage.
-      if (rangeFilter || actionFilter || weaponsOnly) {
+      if (rangeFilter || actionFilter || weaponsOnly || slotFilter) {
         const model = toEntityModel(item)
         if (rangeFilter && !entityRanges(model).includes(rangeFilter)) return false
         if (actionFilter && entityAction(model) !== actionFilter) return false
         if (weaponsOnly && !dealsDamage(model)) return false
+        if (slotFilter && !((entitySlots(model) ?? Infinity) <= Number(slotFilter))) return false
       }
       return true
     })
@@ -261,25 +253,17 @@ function SchemaViewer({
     rangeFilter,
     actionFilter,
     weaponsOnly,
+    slotFilter,
     nameFilter
   ])
 
-  // The Catalog is one flat grid, no group headings (a tree listing's by
-  // name), but for the classes' Core and Hybrid headings, and the List is the
+  // The Catalog is one flat grid, no group headings, but for the classes' Core and Hybrid headings, and the List is the
   // same entities a line each; the Tree groups.
   const flat = view !== 'tree'
   const groupBy: GroupBy = flat
     ? catalogGroupBy(schemaId)
     : resolveGroupBy(initialData, trees, orderedTechLevels, schemaId)
-  const byName = flat && TREE_LISTINGS.has(schemaId)
-  const grouped = useCallback(
-    (data: RefEntity[]) =>
-      groupEntities(
-        byName ? [...data].sort((a, b) => a.name.localeCompare(b.name)) : data,
-        groupBy
-      ),
-    [groupBy, byName]
-  )
+  const grouped = useCallback((data: RefEntity[]) => groupEntities(data, groupBy), [groupBy])
   const groups = useMemo(() => grouped(filteredData), [grouped, filteredData])
   // Each List's every entry, unfiltered: what sets its columns (chrome K17).
   const unfiltered = useMemo(
@@ -311,11 +295,13 @@ function SchemaViewer({
   const hasActiveFilters =
     techLevelFilters.size > 0 ||
     weaponsOnly ||
-    [sourceFilter, treeFilter, traitFilter, rangeFilter, actionFilter, nameFilter].some(
+    [sourceFilter, treeFilter, traitFilter, rangeFilter, actionFilter, slotFilter, nameFilter].some(
       filter => filter !== ''
     )
-  // A sorted List offers its way back on the rail's status line.
-  const backTo = view === 'list' && filters.sort != null ? (byName ? 'az' : 'book') : undefined
+  // The status line offers the book's order, and from it the listing's own.
+  const ownOrder = openingSort && (openingSort.key === 'name' ? 'az' : 'tl')
+  const backTo: ListingOrder | undefined =
+    view === 'tree' ? undefined : filters.bookOrder ? ownOrder : 'book'
   // A choice from a menu (or Weapons only) folds a phone's open panel, so the
   // list it changed is in view (r5 E8); the Tech Levels are picked several at
   // a time, so the panel stays open for them. Wider, the facets never fold.
@@ -323,7 +309,7 @@ function SchemaViewer({
     <T,>(set: (value: T) => void) =>
     (value: T) => {
       set(value)
-      setFacetsOpen(false)
+      setMenu(null)
     }
   const railActions: RailActions = {
     setName: filters.setName,
@@ -335,8 +321,10 @@ function SchemaViewer({
     setRange: choosing(filters.setRange),
     setAction: choosing(filters.setAction),
     setWeapons: choosing(filters.setWeapons),
+    setSlots: choosing(filters.setSlots),
     setView,
-    toggleFacets: () => setFacetsOpen(open => !open),
+    toggleFacets: () => toggleMenu('filters'),
+    toggleViewMenu: () => toggleMenu('view'),
     focusResults: () => focusFirstResult()
   }
 
@@ -361,14 +349,31 @@ function SchemaViewer({
         range: rangeFilter,
         action: actionFilter,
         weapons: weaponsOnly,
+        slots: slotFilter,
         name: nameFilter
       }}
-      facetsOpen={facetsOpen}
+      facetsOpen={menu === 'filters'}
+      viewMenuOpen={menu === 'view'}
+      viewMenu={
+        menu === 'view' && (
+          <>
+            {view === 'list' && (
+              <PhoneColumns
+                schemaId={schemaId}
+                items={initialData}
+                chosen={filters.columns}
+                setColumns={filters.setColumns}
+              />
+            )}
+            {backTo && <ListingOrderButton filters={filters} backTo={backTo} size="full" />}
+          </>
+        )
+      }
       view={view}
       actions={serverRender ? undefined : railActions}
       awaitsIsland={serverRender}
       // After the count: a token per filter that removes it, and Clear all;
-      // a sorted List's way back to its own order.
+      // then the listing's other order.
       status={
         (hasActiveFilters || backTo) && (
           <ListingFilterStatus
@@ -407,6 +412,7 @@ function SchemaViewer({
               rangeFilter,
               actionFilter,
               weaponsOnly ? islandsCopy('weaponsOnly') : '',
+              slotFilter && islandsCopy('slotsUpToName', { count: slotFilter }),
               nameFilter && `“${nameFilter}”`
             ]}
             count={filteredData.length}
@@ -415,17 +421,15 @@ function SchemaViewer({
         )}
 
         {filteredData.length === 0 ? (
-          <EmptyState
-            headline={islandsCopy('nothingHere')}
-            body={islandsCopy('noItemsMatchTheCurrent')}
-            action={
-              hasActiveFilters ? (
-                <Button variant="primary" size="mini" onClick={clearFilters}>
-                  {islandsCopy('clearFilters')}
-                </Button>
-              ) : undefined
-            }
-          />
+          <div className="su-listing__none">
+            <h2 className="su-listing__none-title">{islandsCopy('nothingMatches')}</h2>
+            <p>{islandsCopy('nothingMatchesFilters')}</p>
+            {hasActiveFilters && (
+              <Button variant="primary" size="full" onClick={clearFilters}>
+                {islandsCopy('clearFilters')}
+              </Button>
+            )}
+          </div>
         ) : (
           <EntitySurfaceProvider value={{ hrefFor: srdHrefFor }}>
             <div className="su-listing__groups" id={RESULTS_ID} tabIndex={-1}>
@@ -440,26 +444,13 @@ function SchemaViewer({
                     />
                   )}
                   {view === 'catalog' ? (
-                    <ul className="su-listing__tiles">
-                      {/* The address's sort is the List's; the tiles keep it (r2 H3). */}
-                      {sortIndexItems(schemaId, group.items, filters.sort).map(
-                        (item: RefEntity, index) => (
-                          <li key={item.id}>
-                            <Entity
-                              size="compact"
-                              layout="index"
-                              entity={item}
-                              mode={{ kind: 'link', href: itemHref(schemaId, getEntitySlug(item)) }}
-                              omit={tileOmit}
-                              lead
-                              priority={groupIndex === 0 && index < OPENING_ROW}
-                              missingArt={missingArt?.get(item.id)}
-                              artUrl={artUrlFor(item)}
-                            />
-                          </li>
-                        )
-                      )}
-                    </ul>
+                    <CatalogTiles
+                      schemaId={schemaId}
+                      // The tiles keep the List's order (r2 H3).
+                      items={sortIndexItems(schemaId, group.items, filters.sort)}
+                      omit={tileOmit}
+                      opening={groupIndex === 0}
+                    />
                   ) : view === 'list' ? (
                     // The List is one Ledger (ledger.md L1), a line an
                     // entity; a group's name (Core Classes) is its title tab.
@@ -470,7 +461,7 @@ function SchemaViewer({
                       items={group.items}
                       all={hasActiveFilters ? unfiltered.get(group.key) : undefined}
                       order={{ sort: filters.sort, sortBy: filters.sortBy }}
-                      phone={{ columns: filters.columns, setColumns: filters.setColumns }}
+                      phoneColumns={filters.columns}
                     />
                   ) : treeTracks.get(group.key) ? (
                     <ReferenceAbilityTrack

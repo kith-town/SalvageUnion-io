@@ -374,12 +374,12 @@
   }
 
   /* Under sections that stay in view, it keeps the half's foot clear of them. */
-  .su-halves__side:has(> .su-page-sections ~ .su-tagline) {
+  .su-halves__side:has(> :is(.su-page-sections, .su-listing-page__side) ~ .su-tagline) {
     padding-block-end: 9rem; /* design-tokens-ignore(raw-spacing): the room the tagline stands in */
     position: relative;
   }
 
-  .su-halves__side > .su-page-sections ~ .su-tagline.su-tagline {
+  .su-halves__side > :is(.su-page-sections, .su-listing-page__side) ~ .su-tagline.su-tagline {
     inset-block-end: var(--space-32);
     position: absolute;
   }
@@ -412,12 +412,15 @@
     position: relative;
   }
 
+  /* A roll table's page stands inside its island's wrappers, which are no boxes. */
   .su-halves--spans > .su-halves__page > *,
+  .su-halves--spans > .su-halves__page .su-roll-page,
   .su-halves--spans .su-manual > .su-manual__main {
     grid-column: 2;
   }
 
   .su-halves--spans > .su-halves__page > :first-child,
+  .su-halves--spans > .su-halves__page .su-roll-page,
   .su-halves--spans .su-manual > .su-manual__main {
     grid-row: 1 / span 3;
   }
@@ -453,6 +456,12 @@
     :has(> .su-halves__page > .su-homebrew:target)
   ) {
     grid-template-rows: var(--su-title-row) repeat(4, auto) 1fr repeat(7, auto);
+  }
+
+  /* A page with a rail: its third row takes the words' height, so a long page beside
+     a short rail never pushes the rail down. */
+  .su-halves--spans:has(> .su-halves__page > .su-entity__railed) {
+    grid-template-rows: var(--su-title-row) repeat(2, auto) 1fr repeat(9, auto);
   }
 
   /* The line art prints straight on the colour, which never turns with the look. A

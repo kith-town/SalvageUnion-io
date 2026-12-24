@@ -21,13 +21,7 @@
 
 import { PRODUCT } from 'game-domain/product'
 import { appPath } from '../lib/appBase'
-import {
-  BUILDER_ATTRIBUTE,
-  isBuilder,
-  isLanding,
-  LANDING_ATTRIBUTE,
-  unionHere
-} from '../lib/barLinks'
+import { inNoArea, isLanding, LANDING_ATTRIBUTE, unionHere } from '../lib/barLinks'
 import type { PreviewMeta } from '../lib/documentHead'
 import { escapeMarkup, META_END, META_START, metaTags, renderTags } from '../lib/documentHead'
 import { areaTitle } from '../lib/pageTitle'
@@ -155,17 +149,18 @@ function titledFor(mode: ReturnType<typeof unionHere>, shell: string): string {
  */
 export function markUnionRoute(shell: string, route: string): string {
   const mode = unionHere(route)
+  const noArea = inNoArea(route)
   return titledFor(mode, shell).replace(/<(?:header|a)\s[^>]*>/g, tag => {
     if (tag.includes('class="su-union-bar"')) {
-      const landing = withAttribute(
+      return withAttribute(
         withAttribute(tag, 'data-mode', mode),
         LANDING_ATTRIBUTE,
-        isLanding(route) ? 'served' : null
+        noArea ? 'true' : isLanding(route) ? 'served' : null
       )
-      return withAttribute(landing, BUILDER_ATTRIBUTE, isBuilder(route) ? '' : null)
     }
     const tool = /\sdata-tool="([^"]*)"/.exec(tag)?.[1]
-    if (tool !== undefined) return withAttribute(tag, 'aria-current', tool === mode ? 'true' : null)
+    if (tool !== undefined)
+      return withAttribute(tag, 'aria-current', tool === mode && !noArea ? 'true' : null)
     return tag
   })
 }

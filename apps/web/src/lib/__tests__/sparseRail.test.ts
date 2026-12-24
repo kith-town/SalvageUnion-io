@@ -2,7 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import type { RefEntity } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { relationsFor } from '../pageRelations'
-import { isSparse, oneRelatedRules, sparseRailFor, tableRailFor } from '../sparseRail'
+import {
+  isSparse,
+  oneRelatedRules,
+  sparseRailFor,
+  tableRailFor,
+  usedByWithout
+} from '../sparseRail'
 
 const find = (schema: 'traits' | 'keywords' | 'distances', slug: string) =>
   SalvageUnionReference.findAllIn(schema, () => true).find(
@@ -82,5 +88,21 @@ describe('tableRailFor: a roll table links back to what uses it (r3 C4)', () => 
   test('a table is named, never matched by a bare word: Shield is not every shield', () => {
     const rail = tableRailFor(table('Shield'))
     expect(rail.usedBy.length).toBeLessThan(6)
+  })
+})
+
+describe('usedByWithout: a table is one row, in the list that says what it is', () => {
+  const rail = sparseRailFor('traits', find('traits', 'hacking'))
+
+  test('what Rolled on lists leaves Used by', () => {
+    const [first] = rail.usedBy
+    if (!first) throw new Error('Hacking has no users')
+    const left = usedByWithout(rail, [first])
+    expect(left?.usedBy).toEqual(rail.usedBy.slice(1))
+  })
+
+  test('with nothing rolled on, the rail is as it was', () => {
+    expect(usedByWithout(rail, undefined)).toBe(rail)
+    expect(usedByWithout(null, [])).toBeNull()
   })
 })

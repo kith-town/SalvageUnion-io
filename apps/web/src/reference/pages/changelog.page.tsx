@@ -2,8 +2,8 @@
  * `/changelog` — the app's history, the reference pages and the app in one
  * stream (ADR-041, ADR-050).
  *
- * Rendered at BUILD time from `main`'s history: `readChangelog` keeps the
- * app's `feat`/`fix`/`perf` squash titles, one entry per day. Never a client
+ * Rendered at BUILD time from `main`'s history: `readChangelogWeeks` keeps the
+ * app's `feat`/`fix`/`perf` squash titles, a week at a time. Never a client
  * fetch — only the rendered entries ship.
  */
 
@@ -11,7 +11,7 @@ import { InlineRef } from '../../components/index'
 import { space } from '../../design/tokens'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
 import { BOLD, PROSE } from '../../lib/docPageStyles'
-import { readChangelog } from '../../lib/gitChangelog'
+import { readChangelogWeeks } from '../../lib/gitChangelog'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Changelog } from '../Changelog'
@@ -23,8 +23,6 @@ const TITLE = pageTitle(pagesCopy('changelog'))
 const DESCRIPTION = pagesCopy('changelogDescription')
 
 function page(): PageResult {
-  const entries = readChangelog()
-
   return {
     meta: {
       title: TITLE,
@@ -55,7 +53,7 @@ function page(): PageResult {
           .
         </p>
 
-        <Changelog entries={entries} />
+        <Changelog weeks={readChangelogWeeks()} />
       </DocPage>
     )
   }

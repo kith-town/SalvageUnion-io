@@ -13,6 +13,9 @@ export const libCopy = messages({
   bookMechWorkshop: 'Mech Workshop',
   bookDenizens: 'Denizens of the Wasteland',
   previewTitle: '{name} · {kind}',
+  searchPrintedIn: '{kind} in the {book}, p.{page}.',
+  searchPatternOf: 'A pattern of the {host}.',
+  searchToldIn: 'Told in the guide {guide}.',
   referenceSection: 'Reference section',
   defaultDescription:
     'The rules reference and character manager for the Salvage Union TTRPG: every chassis, System, Module and ability, and the app to run Pilots, Mechs and Crawlers.',

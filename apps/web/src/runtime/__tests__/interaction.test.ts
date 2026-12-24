@@ -82,6 +82,20 @@ describe('watchInteraction', () => {
     expect(pressed).toBe('1')
   })
 
+  test('a press played back keeps the keys held with it: Ctrl+click on a row opens a tab', () => {
+    const watch = watchInteraction(host, () => {})
+    q('button').dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+    )
+    redraw()
+    let held = false
+    q('button').addEventListener('click', e => {
+      held = (e as MouseEvent).ctrlKey
+    })
+    replayInteraction(host, watch.finish())
+    expect(held).toBe(true)
+  })
+
   test('lets a link be followed: only button-like controls are held', () => {
     const watch = watchInteraction(host, () => {})
     const follow = new MouseEvent('click', { bubbles: true, cancelable: true })

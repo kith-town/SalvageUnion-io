@@ -6,35 +6,17 @@
  * Server-rendered and static: every row is a plain link.
  */
 
-import type { RefEnumSchemaName } from 'salvageunion-reference'
-import { bookName, getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
-import type { ContentsRow } from '../../components/index'
+import { bookName, SalvageUnionReference } from 'salvageunion-reference'
 import { ContentsChapter, SplitFrame } from '../../components/index'
 import { Tagline } from '../../components/Tagline'
 import { buildChapters } from '../../lib/chapters'
 import { SITE_URL, WEBSITE } from '../../lib/constants'
-import { itemHref } from '../../lib/entityHref'
 import { listingPages, MAIN_BOOK } from '../../lib/listingEntries'
 import { pageTitle } from '../../lib/pageTitle'
+import { atTheTable } from '../../lib/tableLookups'
 import { pagesCopy } from '../../messages/reference-pages'
 import type { PageModule, PageResult } from '../types'
 import '../../lib/gameData'
-
-/** An entity's row by name, with its page in the book, or nothing when the dataset no longer has it. */
-function rowByName(
-  schemaName: RefEnumSchemaName,
-  name: string,
-  label: string
-): ContentsRow | undefined {
-  const entity = SalvageUnionReference.findIn(schemaName, e => e.name === name)
-  if (!entity) return undefined
-  const page = 'page' in entity && typeof entity.page === 'number' ? entity.page : undefined
-  return {
-    label,
-    href: itemHref(schemaName, getEntitySlug(entity)),
-    ...(page !== undefined ? { page: `p.${page}` } : {})
-  }
-}
 
 /** What the Reference is made from: its books, and the main one's edition. */
 function imprint(): string {
@@ -43,21 +25,8 @@ function imprint(): string {
   return pagesCopy('referenceImprint', { count: books.length, edition: main?.version ?? '' })
 }
 
-/** The rules a table reaches for mid-session ("At the table"). */
-const AT_THE_TABLE: { schema: RefEnumSchemaName; name: string; label: string }[] = [
-  { schema: 'roll-tables', name: 'Core Mechanic', label: pagesCopy('theCoreMechanic') },
-  { schema: 'guides', name: 'Heat', label: pagesCopy('heat') },
-  { schema: 'guides', name: 'Mech Damage', label: pagesCopy('mechDamage') },
-  { schema: 'guides', name: 'Tough Choices', label: pagesCopy('toughChoices') },
-  { schema: 'guides', name: 'Salvaging', label: pagesCopy('salvaging') }
-]
-
 function page(): PageResult {
   const chapters = buildChapters()
-  const atTheTable = AT_THE_TABLE.flatMap(({ schema, name, label }): ContentsRow[] => {
-    const row = rowByName(schema, name, label)
-    return row ? [row] : []
-  })
   const title = pageTitle(pagesCopy('referenceHome'))
   const description = pagesCopy('referenceHomeDescription')
   const url = `${SITE_URL}/reference/`
@@ -87,7 +56,7 @@ function page(): PageResult {
               id="at-the-table"
               title={pagesCopy('atTheTable')}
               tone="ink"
-              rows={atTheTable}
+              rows={atTheTable()}
             />
             <Tagline />
           </>

@@ -12,12 +12,13 @@ import type { CompactSearchEntry } from '../../lib/searchIndexTypes'
 import { useSearchIndex } from '../../lib/useSearchIndex'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { islandsCopy } from '../../messages/components-islands'
+import { pagesCopy } from '../../messages/reference-pages'
 import { clientSwap } from '../../runtime/clientSwap'
 import { Highlight } from '../atoms/Highlight'
 import { InlineRef } from '../atoms/InlineRef'
 import { HeroSearchStatic } from '../HeroSearch'
-import type { EntityFormModel, LedgerColumn, LedgerRow } from '../index'
-import { Ledger, Pending, Stat } from '../index'
+import type { ContentsRow, EntityFormModel, LedgerColumn, LedgerRow } from '../index'
+import { ContentsChapter, Ledger, Pending, Stat } from '../index'
 import { DocumentLinks } from './DocumentLinks'
 import { IslandErrorBoundary } from './IslandErrorBoundary'
 
@@ -86,8 +87,8 @@ function factOf(model: EntityFormModel, key: string): string {
 }
 
 /**
- * A result as the dropdown's line (r7 E2): its name, a rules term's one-line
- * definition under it (ledger L5), its Tech Level and its reach.
+ * A result as the dropdown's line (r7 E2): its name, one line about it
+ * across the row (ledger L5), its Tech Level and its reach.
  */
 function rowOf(
   result: CompactSearchResult,
@@ -137,6 +138,8 @@ const SECTIONS = {
 type SearchResultsIslandProps = {
   /** The address's search string; defaults to `location.search`. Tests pass their own. */
   search?: string
+  /** The usual lookups, for the page with nothing searched for (`lib/tableLookups.ts`). */
+  lookups?: { atTheTable: ContentsRow[]; browse: ContentsRow[] }
 }
 
 /**
@@ -145,7 +148,7 @@ type SearchResultsIslandProps = {
  * count and its results as link Compacts. It runs the same build-time index
  * as the Union bar's search (`/search-index.json`), on this page alone.
  */
-export function SearchResultsIsland({ search }: SearchResultsIslandProps = {}) {
+export function SearchResultsIsland({ search, lookups }: SearchResultsIslandProps = {}) {
   const query = searchQuery(search ?? (typeof window === 'undefined' ? '' : window.location.search))
   const { ready, index } = useSearchIndex({ defer: !query })
   const results = useMemo(
@@ -157,14 +160,31 @@ export function SearchResultsIsland({ search }: SearchResultsIslandProps = {}) {
     [index]
   )
 
-  if (!query) return <p style={LINE}>{islandsCopy('searchForSomething')}</p>
   // What was searched for stays in a field of its own, to refine (RR6-02);
-  // on a phone the bar's field is that one (r7 E2, `.su-search-refine`).
-  const refine = (
-    <div className="su-search-refine">
-      <HeroSearchStatic query={query} shortcut="" />
-    </div>
-  )
+  // a phone's bar has no field, only its button.
+  const refine = <HeroSearchStatic query={query} shortcut="" />
+  if (!query)
+    return (
+      <div style={SECTIONS}>
+        {refine}
+        {lookups && (
+          <div className="su-grid su-search-lookups">
+            <ContentsChapter
+              id="at-the-table"
+              title={pagesCopy('atTheTable')}
+              tone="ink"
+              rows={lookups.atTheTable}
+            />
+            <ContentsChapter
+              id="browse"
+              title={pagesCopy('browseTheReference')}
+              tone="ink"
+              rows={lookups.browse}
+            />
+          </div>
+        )}
+      </div>
+    )
   if (!ready)
     return (
       <div style={SECTIONS}>

@@ -1,3 +1,8 @@
+import { truncate } from 'salvageunion-reference'
+
+/** One line of a toast, with the die before it. */
+const LANDED_LENGTH = 60
+
 /** A roll as its toast reads it: the table, the die and where it landed. */
 export type AnnouncedRoll = {
   /** The table's name. */
@@ -27,6 +32,21 @@ export function toastRoll({ table, roll, range, label, text }: AnnouncedRoll): v
     toast(range ? `${table}: rolled ${roll} (${range})` : `${table}: rolled ${roll}`, {
       id: rollToastId(table),
       description: label ? `${label}: ${text}` : text,
+      duration: 8000,
+      besideActions: true
+    })
+  )
+}
+
+/**
+ * A roll on a roll table's own page whose row is off screen: one line, the
+ * number and what it landed on ("9 · Butterfly Earrings"), cut where a row is
+ * a paragraph. The page already names the table, and its marked row has the rest.
+ */
+export function toastLanded({ table, roll, label, text }: AnnouncedRoll): void {
+  void import('./toast').then(({ toast }) =>
+    toast(`${roll} · ${label ?? truncate(text, LANDED_LENGTH)}`, {
+      id: rollToastId(table),
       duration: 8000,
       besideActions: true
     })

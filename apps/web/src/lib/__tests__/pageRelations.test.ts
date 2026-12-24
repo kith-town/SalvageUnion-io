@@ -19,7 +19,14 @@ import {
 import { bookHrefs } from '../bookHref'
 import { buildChapters } from '../chapters'
 import { srdHrefFor } from '../entityHref'
-import { guideExplains, relationsFor, sharesABook, tableNames } from '../pageRelations'
+import {
+  FITTED_IN,
+  guideExplains,
+  patternsByChassis,
+  relationsFor,
+  sharesABook,
+  tableNames
+} from '../pageRelations'
 
 const all = (schema: string) =>
   SalvageUnionReference.findAllIn(schema as RefEnumSchemaName, () => true) as RefEntity[]
@@ -134,6 +141,26 @@ describe('E26: a cross-reference goes both ways', () => {
         if (!entity) continue
         expect(listedOn(ref.schemaName, entity as RefEntity, 'tables')).toContain(table.id)
       }
+    }
+  })
+})
+
+describe('a System’s patterns, under the Chassis they build', () => {
+  const fitted = relationsFor('systems', byName('systems', 'Red Laser')).find(
+    relation => relation.key === FITTED_IN
+  )
+  if (!fitted) throw new Error('Red Laser is fitted in nothing')
+  const groups = patternsByChassis(fitted)
+
+  test('each Chassis once, every pattern kept', () => {
+    expect(new Set(groups.map(group => group.chassis.id)).size).toBe(groups.length)
+    expect(groups.flatMap(group => group.patterns)).toHaveLength(fitted.rows.length)
+  })
+
+  test('a pattern is named alone, its Chassis said once above it', () => {
+    for (const { chassis, patterns } of groups) {
+      expect(chassis.name).not.toBe('')
+      for (const pattern of patterns) expect(pattern.name).not.toBe('')
     }
   })
 })

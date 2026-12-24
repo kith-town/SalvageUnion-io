@@ -22,6 +22,24 @@
   );
 }
 
+/* The row under the pointer: the band's colour, deeper than any band. */
+@media (hover: hover) {
+  .su-ledger__table
+    tbody:not(.su-ledger__sizer)
+    > tr:not(
+      [data-picked],
+      .su-ledger__detail,
+      .su-ledger__empty,
+      :has([aria-selected='true'])
+    ):hover {
+    background-color: color-mix(
+      in srgb,
+      var(--su-kind, var(--color-stamp)) 44%,
+      var(--color-surface)
+    );
+  }
+}
+
 /* From `sm` a row stands taller, its fill cells too (`ledger.css` zeroes
    theirs on a phone and in the head). */
 @media (width >= 40rem) {

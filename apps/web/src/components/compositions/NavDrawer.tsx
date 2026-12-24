@@ -49,6 +49,8 @@ export type NavDrawerCategory = Omit<ContentsChapterProps, 'onFollow'>
 type NavDrawerProps = {
   /** Brand lockup shown top-left of the panel (the Union bar's mark). */
   brand: ReactNode
+  /** The light and dark button, before Close: the narrow bar has no room for it. */
+  theme?: ReactNode
   /** Primary nav links, rows under the index. */
   navItems: NavDrawerItem[]
   /** Optional index sections (the SRD's chapters), rendered above navItems. */
@@ -95,6 +97,8 @@ const BRAND_ROW = {
   marginBottom: space[16]
 } satisfies CSSProperties
 
+const BRAND_ACTS = { alignItems: 'center', display: 'flex', gap: space[8] } satisfies CSSProperties
+
 // The blocks under the search, the space between blocks apart (ruleset §4.4).
 const BODY = {
   display: 'flex',
@@ -107,6 +111,7 @@ const BODY = {
 
 export function NavDrawer({
   brand,
+  theme,
   navItems,
   categories,
   search,
@@ -143,10 +148,13 @@ export function NavDrawer({
           <Drawer.Popup className="su-drawer su-nav-drawer__panel" style={PANEL}>
             <Drawer.Title className="su-sr-only">{compositionsCopy('navigationMenu')}</Drawer.Title>
 
-            {/* Brand row: lockup | Close */}
+            {/* Brand row: lockup | light and dark, Close */}
             <div style={BRAND_ROW}>
               {brand}
-              <Drawer.Close render={<CloseButton label={compositionsCopy('closeMenu')} />} />
+              <div style={BRAND_ACTS}>
+                {theme}
+                <Drawer.Close render={<CloseButton label={compositionsCopy('closeMenu')} />} />
+              </div>
             </div>
 
             {search && <div className="su-nav-drawer__search">{search}</div>}

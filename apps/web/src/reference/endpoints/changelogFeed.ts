@@ -1,8 +1,7 @@
 /**
  * `/changelog.xml` — the changelog as an Atom feed (RFC 4287), for a reader
- * that follows the site: one entry a day, as the page sets them
- * (`gitChangelog.ts`), each linking that day's heading on `/changelog/`
- * (its id is its date, `src/lib/headingAnchors.tsx`). The page names it
+ * that follows the site: one entry a day (`gitChangelog.ts`), each linking
+ * its week on `/changelog/` (a week's id is its Monday, `Changelog.tsx`). The page names it
  * in its head (`rel="alternate"`).
  *
  * A day's time is its date at midnight UTC: the history keeps the day
@@ -11,34 +10,37 @@
  */
 
 import { longDay } from 'kithtown'
+import type { ChangelogEntry } from 'kithtown/astro/changelog'
+import { changelogItemHtml } from 'kithtown/astro/changelog'
 import { SITE_URL } from '../../lib/constants'
 import { escapeMarkup, SITE_NAME } from '../../lib/documentHead'
-import { readChangelog } from '../../lib/gitChangelog'
+import { readChangelogDays } from '../../lib/gitChangelog'
 import { pagesCopy } from '../../messages/reference-pages'
-import type { ChangelogEntry, ChangelogItem } from '../Changelog'
 import type { EndpointModule } from '../types'
 
 /** The feed's own address, and the page it stands for. */
 export const CHANGELOG_FEED_PATH = '/changelog.xml'
 const PAGE = `${SITE_URL}/changelog/`
 
-/** One item as HTML: its words escaped, then its PR's link. */
-function itemHtml({ text, pr }: ChangelogItem): string {
-  return pr
-    ? `${escapeMarkup(text)} (<a href="${escapeMarkup(pr.href)}">${escapeMarkup(pr.label)}</a>)`
-    : escapeMarkup(text)
+/** The Monday of a day's week: the id its week carries on the page. */
+function mondayOf(date: string): string {
+  const at = new Date(`${date}T00:00:00Z`)
+  at.setUTCDate(at.getUTCDate() - ((at.getUTCDay() + 6) % 7))
+  return at.toISOString().slice(0, 10)
 }
+
+/** An item opens on a capital, as on the page. */
+const sentence = (item: string) => item.charAt(0).toUpperCase() + item.slice(1)
 
 const stamp = (date: string) => `${date}T00:00:00Z`
 
 function entryXml(entry: ChangelogEntry): string {
-  const url = `${PAGE}#${entry.date}`
-  const content = `<ul>${entry.items.map(item => `<li>${itemHtml(item)}</li>`).join('')}</ul>`
+  const content = `<ul>${entry.items.map(item => `<li>${changelogItemHtml(sentence(item))}</li>`).join('')}</ul>`
   return [
     '<entry>',
     `<title>${longDay(entry.date)}</title>`,
-    `<id>${url}</id>`,
-    `<link href="${url}"/>`,
+    `<id>${PAGE}#${entry.date}</id>`,
+    `<link href="${PAGE}#${mondayOf(entry.date)}"/>`,
     `<updated>${stamp(entry.date)}</updated>`,
     `<content type="html">${escapeMarkup(content)}</content>`,
     '</entry>'
@@ -66,5 +68,5 @@ export function changelogFeed(entries: readonly ChangelogEntry[]): string {
 export const changelogFeedEndpoint: EndpointModule = {
   pattern: CHANGELOG_FEED_PATH.slice(1),
   contentType: 'application/atom+xml; charset=utf-8',
-  body: () => changelogFeed(readChangelog())
+  body: () => changelogFeed(readChangelogDays())
 }

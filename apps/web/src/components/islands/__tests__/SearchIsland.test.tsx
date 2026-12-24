@@ -390,7 +390,7 @@ describe('SearchIsland', () => {
     expect(screen.queryByRole('listbox')).toBeNull()
   })
 
-  test('Escape after the shortcut leaves the focus in the field, to type again (RR7-08)', async () => {
+  test('Escape after the shortcut puts the reader back where they were', async () => {
     render(
       <div>
         <a href="/chassis/mule/">Mule</a>
@@ -409,7 +409,8 @@ describe('SearchIsland', () => {
       fireEvent.keyDown(input, { key: 'Escape' })
     })
     expect(screen.queryByRole('listbox')).toBeNull()
-    expect(document.activeElement).toBe(input)
+    expect(document.activeElement).toBe(link)
+    expect((input as HTMLInputElement).value).toBe('')
   })
 
   test('"/" outside a field focuses the search; inside one it is typed', async () => {

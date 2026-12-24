@@ -40,6 +40,9 @@ const INTENT_EVENTS = ['pointerover', 'pointerdown', 'touchstart', 'focusin', 'k
 /** A press on one of these does nothing until the island listens, so it is held for the replay. */
 const PRESSABLE = 'button, [role="button"], [role="tab"], [role="switch"], summary'
 
+/** A list's row that goes where its name does (`Ledger`); a link inside it goes by itself. */
+const PRESSABLE_ROW = 'tr[data-press-row]'
+
 /** A child-index path from a root down to one element in it. */
 export type ElementPath = readonly number[]
 
@@ -70,6 +73,8 @@ export function elementAt(root: Element, path: ElementPath): Element | null {
 export type PendingInteraction = {
   /** The control they pressed, under the placeholder. */
   press: ElementPath | null
+  /** The keys held with it: a list's row opens a new tab for them, as its link would. */
+  keys: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }
   /** The control that had focus when the island was asked for, under the stand-in. */
   focus: ElementPath | null
   /**
@@ -110,6 +115,7 @@ export function watchInteraction(
 ): InteractionWatch {
   const pending: PendingInteraction = {
     press: null,
+    keys: { ctrlKey: false, metaKey: false, shiftKey: false },
     focus: null,
     changes: [],
     trigger: null,
@@ -158,11 +164,13 @@ export function watchInteraction(
   // Capture, so a press is held before anything else on the page sees it.
   const onClick = (event: Event) => {
     const aimed = aimedAt(event.target)
-    const control = aimed?.closest(PRESSABLE)
-    if (!control || !el.contains(control)) return
+    const control = aimed?.closest(`a, ${PRESSABLE}, ${PRESSABLE_ROW}`)
+    if (!control || control.matches('a:not([role="button"])') || !el.contains(control)) return
     event.preventDefault()
     event.stopPropagation()
     pending.press = pathTo(el, control)
+    const { ctrlKey, metaKey, shiftKey } = event as MouseEvent
+    pending.keys = { ctrlKey, metaKey, shiftKey }
   }
 
   const onChange = (event: Event) => {
@@ -227,7 +235,10 @@ export function replayInteraction(el: HTMLElement, pending: PendingInteraction):
   }
   if (pending.press) {
     const control = elementAt(el, pending.press)
-    if (control instanceof HTMLElement) control.click()
+    if (control instanceof HTMLElement)
+      control.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, ...pending.keys })
+      )
   }
   // A finger's tap, again, as the host hears one: it explains the term in place.
   const tap = pending.tap

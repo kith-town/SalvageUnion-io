@@ -209,7 +209,8 @@ export async function findSiblingHeights(page: Page, within?: string): Promise<F
  * §4.7):
  * on the Tabs' line or in the band that holds them (the nearest ancestor,
  * four levels up at most, that holds a Button too), every Button but a
- * strip's chip is a tab's height. One `tab-size:` line per Button off it.
+ * strip's chip, or one on a listing's status line (its count and tokens, a
+ * Compact line in another box), is a tab's height. One `tab-size:` line per Button off it.
  */
 function scanTabSize(): string[] {
   const visible = (el: Element) => {
@@ -233,7 +234,9 @@ function scanTabSize(): string[] {
         b =>
           visible(b) &&
           !list.contains(b) &&
-          !b.closest('[data-chip-group], [data-chip-class], [role="menu"], [role="dialog"]')
+          !b.closest(
+            '[data-chip-group], [data-chip-class], [role="menu"], [role="dialog"], .su-rail__status'
+          )
       )
     for (let up = 0; band && up < 4 && buttons(band).length === 0; up++) band = band.parentElement
     if (!band) continue

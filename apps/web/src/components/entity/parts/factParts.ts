@@ -1,4 +1,4 @@
-import { damageWords, rangeWords } from '../../../lib/factWords'
+import { damageLed, damageWords, rangeWords } from '../../../lib/factWords'
 import type { EntityFormModel } from '../types'
 import { actionTypeStamps } from './actionStamps'
 import type { TagItem } from './tagItems'
@@ -6,6 +6,9 @@ import { traitTags } from './tagItems'
 
 /** One fact of the line; a trait keeps its entry. */
 export type FactPart = { key: string; text: string; tag?: TagItem | undefined }
+
+/** The facts of an action's own card, in the order a table asks for them (`actionFacts`). */
+export type ActionFacts = { damage: string | undefined; facts: FactPart[]; traits: FactPart[] }
 
 type Facts = Pick<EntityFormModel, 'actionType' | 'mechActionType' | 'facts' | 'traits'>
 
@@ -44,4 +47,20 @@ export function factParts(model: Facts): FactPart[] {
       }
     })
   ]
+}
+
+/**
+ * An action's facts on its own card at reading size: its damage first, then
+ * its range, how long it takes, and its traits as one list ("Damage 3 HP ·
+ * Close Range · Turn action · Ballistic, Unwieldy").
+ */
+export function actionFacts(model: Facts): ActionFacts {
+  const damage = model.facts.find(fact => fact.key === 'damage')
+  const parts = factParts(model).filter(part => part.key !== 'damage')
+  const rank = (part: FactPart) => (part.key === 'range' ? 0 : 1)
+  return {
+    damage: damage && damageLed(String(damage.value)),
+    facts: parts.filter(part => !part.tag).sort((a, b) => rank(a) - rank(b)),
+    traits: parts.filter(part => part.tag)
+  }
 }

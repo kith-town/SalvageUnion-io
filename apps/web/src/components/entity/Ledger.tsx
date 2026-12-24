@@ -7,7 +7,7 @@
 // columns, in the stat order (ruleset 2.6). Its cut-outs are the app's own: the
 // list's title on the Compact head's paper tab, and its sources on the card
 // foot's (`EntityCardIdentityFooter`). Styles: `styles/partials/ledger.css`.
-import type { CSSProperties, ElementType, MouseEvent, ReactNode } from 'react'
+import type { CSSProperties, ElementType, ReactNode } from 'react'
 import { Fragment, useContext, useId } from 'react'
 import type { EntityRef } from 'salvageunion-reference'
 import { cn } from '../../lib/cn'
@@ -28,6 +28,7 @@ import { LedgerFigure } from './LedgerFigure'
 import { LedgerOpen } from './LedgerOpen'
 import { LedgerSizer } from './LedgerSizer'
 import { figureWidths, filledColumns, isEmpty, MARKUP } from './ledgerCell'
+import { pickRow, pressRow } from './ledgerPress'
 import type { LedgerSort } from './ledgerSort'
 import { sortSlot, useSortRove } from './ledgerSort'
 import type { Paint } from './parts/paint'
@@ -312,6 +313,8 @@ function LedgerList({
   reading = false,
   prose = false
 }: LedgerListProps) {
+  // A list that sorts and is read: its whole line goes where its name does.
+  const pressable = reading && onSort !== undefined && !select
   const nameClass = reading ? READING_NAME : NAME
   const figures = figureWidths(columns, [...rows, ...sizer])
   const group = useId()
@@ -470,14 +473,10 @@ function LedgerList({
                   data-blocked={(row.blocked !== undefined && !picked) || undefined}
                   title={row.blocked}
                   {...(select
-                    ? {
-                        // The whole line picks; its own controls (the radio's label, a stepper) act for themselves.
-                        onClick: (event: MouseEvent<HTMLTableRowElement>) => {
-                          if (!(event.target as Element).closest('label,button,a,input'))
-                            select.onSelect(row.id)
-                        }
-                      }
-                    : {})}
+                    ? { onClick: pickRow(() => select.onSelect(row.id)) }
+                    : pressable
+                      ? { onClick: pressRow, 'data-press-row': '' }
+                      : {})}
                 >
                   <th scope="row">
                     {row.lead}

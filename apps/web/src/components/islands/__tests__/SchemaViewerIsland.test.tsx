@@ -120,7 +120,7 @@ describe('SchemaViewerIsland', () => {
     })
     fireEvent.change(nameInput, { target: { value: 'zzzznope' } })
 
-    expect(screen.getByText('No items match the current filters.')).toBeTruthy()
+    expect(screen.getByText('No entry fits all of these filters.')).toBeTruthy()
     cleanup()
   })
 
@@ -142,7 +142,7 @@ describe('SchemaViewerIsland', () => {
     })
     fireEvent.change(nameInput, { target: { value: 'zzzznope' } })
 
-    expect(screen.getByText('No items match the current filters.')).toBeTruthy()
+    expect(screen.getByText('No entry fits all of these filters.')).toBeTruthy()
 
     const clearBtn = screen.getByRole('button', { name: 'Clear filters' })
     fireEvent.click(clearBtn)
@@ -218,7 +218,7 @@ describe('SchemaViewerIsland', () => {
         target: { value: 'Nope' }
       })
 
-      expect(screen.getByText('No items match the current filters.')).toBeTruthy()
+      expect(screen.getByText('No entry fits all of these filters.')).toBeTruthy()
 
       // Clicking "Clear filters" should restore entity cards.
       const clearBtn = screen.getByRole('button', { name: 'Clear filters' })
@@ -537,7 +537,7 @@ describe('SchemaViewerIsland', () => {
       const tally = () => container.querySelector('.su-rail__tally')?.textContent
       const status = required(container.querySelector('.su-rail__status'), 'the status line')
       expect(tally()).toBe(`${all} of ${all} shown`)
-      expect(status.textContent).toBe(`${all} of ${all} shown`)
+      expect(status.textContent).toBe(`${all} of ${all} shownBook order`)
       fireEvent.click(screen.getByRole('button', { name: 'Tech Level 2' }))
       const matching = chassisEntities().filter(e => getTechLevel(e) === 2)
       expect(tally()).toBe(`${matching.length} of ${all} shown`)
@@ -548,7 +548,7 @@ describe('SchemaViewerIsland', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remove Tech Level 2' }))
       expect(tally()).toBe(`${all} of ${all} shown`)
       expect(container.querySelector('.su-rail__status')?.textContent).toBe(
-        `${all} of ${all} shown`
+        `${all} of ${all} shownBook order`
       )
     })
 

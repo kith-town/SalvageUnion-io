@@ -1,6 +1,52 @@
 import { Fragment } from 'react'
-import type { FactPart } from './factParts'
+import type { ActionFacts, FactPart } from './factParts'
 import { ChipLink } from './Tags'
+
+/** Facts and traits, a comma apart; a trait's word opens its entry where it may. */
+function Parts({ parts, linkable }: { parts: readonly FactPart[]; linkable: boolean }) {
+  return parts.map((part, index) => (
+    <Fragment key={part.key}>
+      {index > 0 && ', '}
+      {part.tag ? (
+        <ChipLink tag={part.tag} linkable={linkable}>
+          {part.text}
+        </ChipLink>
+      ) : (
+        part.text
+      )}
+    </Fragment>
+  ))
+}
+
+/**
+ * An action's own line on its card at reading size (`actionFacts`): its damage
+ * in bold, then each fact a middle dot apart, its traits as one list.
+ */
+export function ActionFactLine({
+  facts: { damage, facts, traits },
+  linkable = false
+}: {
+  facts: ActionFacts
+  linkable?: boolean
+}) {
+  const runs = [
+    damage && <b key="damage">{damage}</b>,
+    ...facts.map(part => <Fragment key={part.key}>{part.text}</Fragment>),
+    traits.length > 0 && <Parts key="traits" parts={traits} linkable={linkable} />
+  ].filter(Boolean)
+  if (runs.length === 0) return null
+  return (
+    <span className="su-fact-line">
+      {runs.map((run, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a fixed run of facts, never reordered
+        <Fragment key={index}>
+          {index > 0 && ' · '}
+          {run}
+        </Fragment>
+      ))}
+    </span>
+  )
+}
 
 /**
  * THE QUIET LINE under an ability's name: "Long action, Close Range". Text, not
@@ -21,18 +67,7 @@ export function FactLine({
   if (parts.length === 0) return null
   return (
     <span className="su-fact-line" data-tier={tier ? '' : undefined}>
-      {parts.map((part, index) => (
-        <Fragment key={part.key}>
-          {index > 0 && ', '}
-          {part.tag ? (
-            <ChipLink tag={part.tag} linkable={linkable}>
-              {part.text}
-            </ChipLink>
-          ) : (
-            part.text
-          )}
-        </Fragment>
-      ))}
+      <Parts parts={parts} linkable={linkable} />
     </span>
   )
 }

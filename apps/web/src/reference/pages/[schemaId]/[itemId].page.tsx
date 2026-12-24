@@ -40,7 +40,13 @@ import { ogCardFor, ogImagePath, ogMetaFor } from '../../../lib/ogCard'
 import { relationsFor, sideLinksOf } from '../../../lib/pageRelations'
 import { pageTitle } from '../../../lib/pageTitle'
 import { columnsTablePageData, rollTablePageData } from '../../../lib/rollTablePageData'
-import { isSparse, oneRelatedRules, sparseRailFor, tableRailFor } from '../../../lib/sparseRail'
+import {
+  isSparse,
+  oneRelatedRules,
+  sparseRailFor,
+  tableRailFor,
+  usedByWithout
+} from '../../../lib/sparseRail'
 import { getItemStaticPaths } from '../../../lib/staticPaths'
 import { pagesCopy } from '../../../messages/reference-pages'
 import { Island } from '../../../runtime/Island'
@@ -102,7 +108,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   // Its Related rules and the Page's own are one list.
   // A roll table's is who sends a reader to it (r3 C4); none, no column.
   const tableRail = schemaId === 'roll-tables' ? tableRailFor(item) : null
-  const { rail: sparse, relations } = oneRelatedRules(
+  const { rail, relations } = oneRelatedRules(
     tableRail
       ? tableRail.usedBy.length + tableRail.rules.length > 0
         ? tableRail
@@ -115,6 +121,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
   // The tables it is rolled on stand in the side column, a compact box: a
   // sparse Page's rail, or under the card's art (r7 review).
   const { side: sideLinks, rest: fullWidth } = sideLinksOf(relations)
+  const sparse = usedByWithout(rail, sideLinks?.rows)
   // An ability's Preceding and Next in its tree, at the Page's foot; a
   // guide's Previous and Next in the book's order (r5 E6).
   // A granted item's grantor heads them, "Granted by" (R63).
@@ -189,7 +196,10 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         summary: firstParagraph || itemDescription || undefined
       }),
       componentEmbed: componentEmbedFor(item),
-      crumbs: [{ name: pluralName, url: listingUrl }],
+      crumbs: [
+        { name: chapter.title, url: `${SITE_URL}${chapter.href}` },
+        { name: pluralName, url: listingUrl }
+      ],
       crumb: itemName
     }),
     foot: { printings: pageMeta.printings },

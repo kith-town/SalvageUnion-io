@@ -67,7 +67,7 @@ type BandsTable = {
   rows: RollInstrumentRow[]
   /** The row a roll landed on, and the die. */
   mark?: { key: string; roll: number }
-  /** A long table sets its rows in two halves on a wide screen, ranges outside. */
+  /** A long table sets its rows in two halves on a wide screen, each its range then its text. */
   split?: boolean
 }
 
@@ -193,9 +193,14 @@ export function RollTableInstrument({
           </span>
           <span className={cn(COLS, 'su-roll__cols--end')}>
             {split && (
-              <span className="su-roll__col-text su-roll__col-text--half" aria-hidden="true">
-                {compositionsCopy('result')}
-              </span>
+              <>
+                <span className="su-roll__col-range su-roll__col--half" aria-hidden="true">
+                  {compositionsCopy('d20')}
+                </span>
+                <span className="su-roll__col-text su-roll__col--half" aria-hidden="true">
+                  {compositionsCopy('result')}
+                </span>
+              </>
             )}
             {roll}
           </span>
@@ -309,9 +314,9 @@ function Bands({ id, name, table }: { id?: string; name: string; table: BandsTab
                 className="su-roll__row"
                 data-rolled={marked ? 'true' : undefined}
                 aria-current={marked ? 'true' : undefined}
-                // The second half bands one step off the first, so the rows
-                // side by side never share a fill.
-                style={rowFill(at + side, marked)}
+                // The bands run on from the first half, so 11 and 10 differ
+                // where a phone stacks the two.
+                style={rowFill(at + side * half, marked)}
               >
                 <span className="su-roll__range">
                   {marked ? (

@@ -135,6 +135,22 @@ const CHASSIS_ABILITIES: IndexColumn = {
 /** The row's Tech Level, sorted by its stamp on the head strip: the name's rank, not a column (ledger L4). */
 export const SORT_TECH_LEVEL = 'tl'
 
+/** The listings the book prints in the alphabet's order, or near it: they open A to Z. */
+const NAMED: ReadonlySet<string> = new Set(['abilities', 'traits', 'keywords'])
+
+/**
+ * The order a listing opens in, shown by its column's arrow: Tech Level, then
+ * name, where its entries carry one; A to Z where it is looked up by name;
+ * else none, the book's own order.
+ */
+export function listingOpeningSort(
+  schemaId: string,
+  techLevels: readonly unknown[]
+): LedgerSort | undefined {
+  if (NAMED.has(schemaId)) return { key: 'name', descending: false }
+  return techLevels.length > 1 ? { key: SORT_TECH_LEVEL, descending: false } : undefined
+}
+
 const ACTIONS = names(islandsCopy('actions'), 'actions')
 
 const OWN_TREES = names(islandsCopy('coreTrees'), 'coreTrees')

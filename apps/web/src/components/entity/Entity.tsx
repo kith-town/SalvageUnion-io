@@ -53,8 +53,6 @@ export type EntityProps = EntitySource &
     peek?: boolean
     /** Index Compact only: its art loads at once and first (a listing's opening row). */
     priority?: boolean
-    /** Index Compact only: the catalog has art; this art-less entity's place among its art-less ones (a No illustration plate). */
-    missingArt?: number
     /** Index Compact only: art the site holds for an entity whose data names none (a book's cover). */
     artUrl?: string
     /**
@@ -117,7 +115,7 @@ export type EntityProps = EntitySource &
      * (`FactLine`: "Long action, Close Range"), its cost alone on the head. An
      * ability's on its tree; a list or a picker keeps its chips (E17).
      */
-    factLine?: boolean
+    factLine?: boolean | 'reading'
     /** Mini only: its host's one dim (`SELECT_DIM`), an unchosen toggle or a Play action not on hand. */
     dim?: boolean
     /** Mini only: read-only, a choice's picked option, ringed (R15). */
@@ -148,7 +146,6 @@ function EntityForm(props: EntityProps) {
     priority,
     titleAs,
     wholeName,
-    missingArt,
     artUrl,
     controls,
     labels,
@@ -194,7 +191,6 @@ function EntityForm(props: EntityProps) {
         omit={omit}
         lead={lead}
         priority={priority}
-        missingArt={missingArt}
         artUrl={artUrl}
       />
     )
@@ -210,7 +206,7 @@ function EntityForm(props: EntityProps) {
           lead={lead}
           omit={omit}
           peek={peek}
-          {...(factLine ? { factLine } : {})}
+          {...(factLine ? { factLine: true } : {})}
           slots={
             titleAs ||
             wholeName ||

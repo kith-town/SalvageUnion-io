@@ -97,6 +97,13 @@ function asksApart(asked: readonly string[], nameText: string): boolean {
  */
 export const SEARCH_NAMES_IT = 20
 
+/** A slip of the whole name ("jurry rig" for Jury Rig) names the query too: the kit's tier for one. */
+const SLIP_NAMES_IT = 15
+
+/** Whether a result names the whole query, as typed or one slip away: no term inside it leads then. */
+export const searchNamesQuery = (score: number, usedTypo: boolean): boolean =>
+  score >= (usedTypo ? SLIP_NAMES_IT : SEARCH_NAMES_IT)
+
 /** The kinds a term asked about inside a phrase is: the rules' own words. */
 const TERM_KINDS: ReadonlySet<string> = new Set(['guides', 'keywords', 'traits'])
 

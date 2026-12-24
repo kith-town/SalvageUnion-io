@@ -7,7 +7,8 @@ import { fromFaults } from './_findings'
  * visible `SearchField` (`.su-search-field`) spans its line, edge to edge:
  * the content box of the outermost row it sits in (a search among tools must
  * fill the tools' whole row, on its own line), or, in no row, of its parent
- * (past any `display: contents` box). Returns one line per field that falls short; a
+ * (past any `display: contents` box). A list's name filter (`.su-rail`) shares
+ * its line with Filters and View (L10): its line ends where they begin. Returns one line per field that falls short; a
  * spec asserts none.
  */
 export async function findSearchWidths(page: Page): Promise<Finding[]> {
@@ -36,8 +37,15 @@ export async function findSearchWidths(page: Page): Promise<Finding[]> {
       const cs = getComputedStyle(column)
       const left =
         c.left + Number.parseFloat(cs.borderLeftWidth) + Number.parseFloat(cs.paddingLeft)
-      const right =
+      let right =
         c.right - Number.parseFloat(cs.borderRightWidth) - Number.parseFloat(cs.paddingRight)
+      if (column.matches('.su-rail')) {
+        for (const button of column.querySelectorAll('button')) {
+          const b = button.getBoundingClientRect()
+          const beside = b.width > 0 && b.top < r.bottom && b.bottom > r.top && b.left >= r.right
+          if (beside) right = Math.min(right, b.left - Number.parseFloat(cs.columnGap))
+        }
+      }
       if (r.left - left > 1 || right - r.right > 1) {
         const input = field.querySelector('input')
         const name = input?.getAttribute('aria-label') ?? input?.placeholder ?? 'a search'
