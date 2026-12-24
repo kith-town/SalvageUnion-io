@@ -367,7 +367,7 @@ function ReferenceEntityCardInner({
   // The head's chip group carries the condition and every control, in its
   // state and last slots (C8), and the select seal on the
   // band's right (EDL Modes, R15): nothing rides the frame or sits under it.
-  const slots = cardStripSlots({ controls, status, subject: entityName })
+  const slots = cardStripSlots({ controls, status })
   // A selected Card always wears the "Selected" seal. A Mini (level 2) is ring only.
   const seal = selected === undefined ? undefined : <SelectedSeal shown={selected} />
 

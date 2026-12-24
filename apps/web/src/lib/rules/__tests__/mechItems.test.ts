@@ -8,7 +8,6 @@
 import { describe, expect, test } from 'bun:test'
 import { must } from '../../../components/__tests__/must'
 import {
-  cycleCondition,
   itemEconomy,
   itemUsesRemaining,
   repairScrapCost,
@@ -80,14 +79,6 @@ describe('repairScrapCost', () => {
     expect(repairScrapCost(0)).toBe(1)
     expect(repairScrapCost(1)).toBe(1)
     expect(repairScrapCost(undefined)).toBe(1)
-  })
-})
-
-describe('cycleCondition', () => {
-  test('Intact → Damaged → Destroyed → Intact', () => {
-    expect(cycleCondition('intact')).toBe('damaged')
-    expect(cycleCondition('damaged')).toBe('destroyed')
-    expect(cycleCondition('destroyed')).toBe('intact')
   })
 })
 

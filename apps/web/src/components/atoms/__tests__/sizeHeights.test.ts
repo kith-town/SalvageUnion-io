@@ -6,9 +6,9 @@ import { readPackageStylesheet } from '../../../styles/__tests__/packageStyleshe
 /**
  * One height per Size (hard rule R12, ruleset §4.6–§4.7): a button and a chip
  * at the same Size are the same height, whatever the component, on every
- * pointer and screen. A phone takes a bigger Size where it needs a bigger
- * target; no control carries an invisible hit area, and no pointer query
- * lifts a Size or floors a button.
+ * pointer and screen. The one exception is a mini button, 24px to its chip's
+ * 20 (WCAG 2.5.8). A finger's press reaches 44px through the button's own
+ * `::after` alone; no pointer query lifts a Size or floors a button.
  *
  * `_siblingHeights.ts` holds the rendered lines; this holds the stylesheet's
  * half: each Size class sets its token height, and nothing undoes it.
@@ -45,7 +45,9 @@ describe('one height per Size', () => {
 
   test.each([...SIZES])('a %s button and a %s chip are its token high', size => {
     expect(declarations(pkg, `.su-btn--${size}`)).toMatch(
-      new RegExp(`(?:^|;|\\s)height:\\s*var\\(--size-${size}\\)`)
+      size === 'mini'
+        ? /(?:^|;|\s)height:\s*var\(--space-24\)/
+        : new RegExp(`(?:^|;|\\s)height:\\s*var\\(--size-${size}\\)`)
     )
     expect(declarations(pkg, `.su-stat-cell--${size}`)).toMatch(
       new RegExp(`(?:^|;|\\s)height:\\s*var\\(--size-${size}\\)`)
@@ -60,7 +62,7 @@ describe('one height per Size', () => {
     }
   })
 
-  test('no control carries an invisible hit area', () => {
+  test('only a button’s own press area is larger than it is drawn', () => {
     for (const { file, css } of stylesheets()) {
       expect(css, file).not.toContain('su-hit-area')
       expect(css, file).not.toMatch(/::(?:after|before)\s*\{[^}]*max\(100%,\s*var\(--size-/)

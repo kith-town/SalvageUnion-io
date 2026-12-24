@@ -39,6 +39,7 @@ import { PublicPattern } from '../mech/Pattern/PublicPattern'
 import { NpcSheet } from '../npc/NpcSheet'
 import { PublicSheet } from './PublicSheet'
 import { SheetSkeleton } from './SheetSkeleton'
+import { useTabbedName } from './sheetTab.model'
 
 function NotAvailable({ what = 'sheet' }: { what?: 'sheet' | 'pattern' | 'NPC' }) {
   return (
@@ -85,7 +86,8 @@ function PublicSheetQuery({ kind, appId, onAddress }: QueryProps & { kind: Sheet
   useCanonicalAddress(appId, result, onAddress)
   // The tab is named after the sheet, as a shared pattern's is (r3 L6).
   const name = result ? nameOf(result.body) : undefined
-  useTabTitle(name ? areaTitle(PRODUCT.build, name) : null)
+  const titled = useTabbedName(name ?? '')
+  useTabTitle(name ? areaTitle(PRODUCT.build, titled) : null)
 
   // `undefined` is "still loading"; `null` is a real "no such public
   // sheet". Collapsing them would flash the not-found page on every load.

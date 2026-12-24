@@ -351,6 +351,7 @@
  * floor below `sm` that relaxes at `sm`. A `cell` button is its chip's height
  * and 24px wide at the least (WCAG 2.5.8 spacing). */
 .su-step-btn {
+  cursor: pointer;
   /* Frameless by design: the `button` reset above sets `border: none`. */
   border-radius: var(--radius-card);
   min-height: var(--size-full);
@@ -414,13 +415,13 @@
 /* A spent step (at its min or max) drains like a disabled rust button
  * (`.su-btn--primary:disabled`): a 40% ink fade over a coloured head reads
  * as a tinted live button, not an off one. */
-.su-step-btn:disabled {
+.su-step-btn[aria-disabled='true'] {
   background-color: var(--color-ink-8);
   color: var(--color-ink-50);
-  opacity: 1;
+  cursor: default;
 }
 
-[data-ground='ink'] .su-step-btn:disabled {
+[data-ground='ink'] .su-step-btn[aria-disabled='true'] {
   background-color: var(--color-paper-15);
   color: var(--color-paper-60);
 }

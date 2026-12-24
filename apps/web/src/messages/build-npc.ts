@@ -136,8 +136,7 @@ export const npcCopy = messages({
   giveTheNpcAName: 'Give the NPC a name.',
   holdsThisSlot: 'holds this slot from the book’s crew line ({hitPoints} Hit Points).',
   crawlerCrewKicker: 'Crawler crew · {slot}',
-  deleteBodyCrewing:
-    'This cannot be undone. {name} will be permanently removed, and {slot} on {crawler} goes back to the book’s crew line.',
+  deleteBodyCrewing: 'With {name} gone, {slot} on {crawler} goes back to the book’s crew line.',
   crewsSlotOn: 'Crews {slot} on',
   whoeverRunsThatCrawler: '. Whoever runs that crawler assigns and unassigns its crew.',
   carryToggle: 'Carry',

@@ -14,19 +14,18 @@ const SRD_SURFACE: Partial<EntitySurfaceValue> = { hrefFor: srdHrefFor }
  * them carries only the refs, never the glossary.
  */
 export function MentionProse({ parts }: { parts: RefText }) {
-  // One run is one paragraph: a term's first link is the keyboard's stop, a
-  // later one still a link (`Mention`'s `repeat`).
-  const stops = new Set<string>()
+  // One run is one paragraph: a term links once in it, and is plain words after.
+  const linked = new Set<string>()
   return (
     <EntitySurfaceProvider value={SRD_SURFACE}>
       {parts.map((part, index) => {
         if (typeof part === 'string') return part
         const term = part.ref ? `${part.ref.schemaName}:${part.ref.id}` : ''
-        const repeat = term !== '' && stops.has(term)
-        stops.add(term)
+        if (term !== '' && linked.has(term)) return part.text
+        linked.add(term)
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed run of prose; position is identity
-          <Mention key={index} entityRef={part.ref ?? undefined} repeat={repeat}>
+          <Mention key={index} entityRef={part.ref ?? undefined}>
             {part.text}
           </Mention>
         )

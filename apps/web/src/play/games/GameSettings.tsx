@@ -134,7 +134,7 @@ export function LeaveGameDialog({
           setResetLink(false)
         }
       }}
-      tone="danger"
+      tone="caution"
       title={
         self
           ? playGamesCopy('leaveNamed', { name: gameName })

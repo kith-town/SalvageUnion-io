@@ -195,7 +195,7 @@
   font-size: var(--text-body);
   height: var(--size-full);
   justify-content: center;
-  padding-inline: var(--space-20);
+  padding-inline: 11px; /* design-tokens-ignore(raw-spacing): a pilot's seven tabs, side by side */
   position: relative;
 }
 
@@ -222,14 +222,6 @@
 .su-sheet-tabs .su-sheet-tab:focus-visible {
   box-shadow: var(--focus-ring-shadow);
   outline: 3px solid transparent;
-}
-
-/* On a phone they fill the row, a thumb's target each. */
-@media not (width >= 40rem) {
-  .su-sheet-tabs .su-sheet-tab {
-    flex: 1 1 0;
-    padding-inline: var(--space-4);
-  }
 }
 
 /* The strip's paper runs into the tabs under it: no rule between them. */

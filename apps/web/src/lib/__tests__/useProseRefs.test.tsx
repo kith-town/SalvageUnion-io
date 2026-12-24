@@ -123,7 +123,7 @@ describe('useParseTraitReferences', () => {
     expect(screen.queryByRole('link')).toBeNull()
   })
 
-  test('within one paragraph only the first link to a term is a Tab stop (r4 F9)', () => {
+  test('within one paragraph only the first use of a term is a link', () => {
     const { container } = render(
       <EntitySurfaceProvider value={{ hrefFor: srdHrefFor }}>
         <Prose
@@ -132,10 +132,9 @@ describe('useParseTraitReferences', () => {
       </EntitySurfaceProvider>
     )
     const links = [...container.querySelectorAll('a')]
-    // Every mention is still a link a pointer can follow.
-    expect(links.map(a => a.textContent)).toEqual(['Hot', 'Hot (3)', 'Burn', 'Hot'])
-    // The keyboard stops once a term a paragraph.
-    expect(links.map(a => a.getAttribute('tabindex'))).toEqual([null, '-1', null, null])
+    expect(links.map(a => a.textContent)).toEqual(['Hot', 'Burn', 'Hot'])
+    // The repeat is plain words.
+    expect(container.textContent).toContain('It is Hot and Hot (3), then Burn.')
   })
 })
 

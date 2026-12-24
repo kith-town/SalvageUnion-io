@@ -38,6 +38,8 @@ export function GameStopSign({
     <Afloat>
       <KitStopSign
         data-print="hide"
+        // On a phone or tablet, a strip of its own at the window's foot (`styles/afloat.css`).
+        strip
         game={gameName}
         runs={runs}
         runner={playSafetyCopy('runner')}

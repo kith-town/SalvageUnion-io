@@ -71,7 +71,7 @@ describe('Stat (horizontal)', () => {
       </div>
     )
     const plus = screen.getByRole<HTMLButtonElement>('button', { name: 'Increase Med Kit count' })
-    expect(plus.disabled).toBe(true)
+    expect(plus.getAttribute('aria-disabled')).toBe('true')
     expect(screen.queryByText('/1')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Decrease Med Kit count' }))
     expect(changes).toEqual([0])

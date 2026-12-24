@@ -92,7 +92,7 @@ describe('PilotWizard — happy path (book order, hard enforcement)', () => {
       name: /^Increase .* count$/
     })
     for (const plus of plusButtons) {
-      expect(plus.disabled).toBe(true)
+      expect(plus.getAttribute('aria-disabled')).toBe('true')
     }
     await clickNext()
 
@@ -210,10 +210,10 @@ describe('PilotWizard — hard creation enforcement', () => {
     await clickButton(`Increase ${item.name} count`)
     await clickButton(`Increase ${item.name} count`)
     expect(screen.getByTestId('equipment-count').textContent).toContain('2/2')
-    expect(plus().disabled).toBe(true)
+    expect(plus().getAttribute('aria-disabled')).toBe('true')
     await clickButton(`Decrease ${item.name} count`)
     expect(screen.getByTestId('equipment-count').textContent).toContain('1/2')
-    expect(plus().disabled).toBe(false)
+    expect(plus().getAttribute('aria-disabled')).toBeNull()
   })
 
   it('slot preview uses pilotInventory math, not pick count', async () => {

@@ -37,6 +37,7 @@ import { useMe } from '../../lib/account/accountApi'
 import { useBarMode } from '../../lib/barLinks'
 import type { ServerCrawler, ServerOwnable } from '../../lib/games/gameRoster'
 import { areaTitle } from '../../lib/pageTitle'
+import { useTabTitle } from '../../lib/useTabTitle'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { routesCopy } from '../../messages/routes'
 import { useGameListing } from '../../replica/gameListing'
@@ -48,6 +49,7 @@ import type { GameListing } from './readOnlySheetStore.model'
 import { rowAppId } from './readOnlySheetStore.model'
 import { useSheetInset } from './sheetInset.model'
 import { useSheetModeStore } from './sheetMode.model'
+import { useTabbedName } from './sheetTab.model'
 
 type LocatedStatus = 'yours' | 'listed' | 'missing' | 'offline' | 'loading'
 
@@ -100,10 +102,8 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
       ? routesCopy('mediatorsKit')
       : PRODUCT.build
   useBarMode(inGame && !inset ? 'play' : null)
-  useEffect(() => {
-    if (inset) return
-    document.title = areaTitle(area, name || (kind === 'npc' ? 'NPC' : 'Sheet'))
-  }, [area, name, kind, inset])
+  const titled = useTabbedName(name || (kind === 'npc' ? 'NPC' : 'Sheet'))
+  useTabTitle(inset ? null : areaTitle(area, titled))
 
   const canonical = held === null && located ? located.id : id
   useEffect(() => {

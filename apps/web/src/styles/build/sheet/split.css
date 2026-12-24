@@ -504,6 +504,16 @@
   flex-basis: 100%;
 }
 
+/* One height along the line (§4.7): Condition's, on the uses, their steps and the ✕. */
+.su-rule-card__controls :is(.su-stat-cell, .su-step-btn, .su-sheet-item__remove) {
+  height: var(--size-compact);
+  min-height: var(--size-compact);
+}
+
+.su-rule-card__controls .su-sheet-item__remove {
+  min-width: var(--size-compact);
+}
+
 /* Destroyed: its band goes grey, as every head's does. */
 .su-rule-card[data-dim] > .su-rule-card__head {
   --su-strip: color-mix(in srgb, var(--color-tone-ink) 50%, var(--color-paper));

@@ -57,6 +57,8 @@ type FormSelectors = {
   peek: string
   /** The mech sheet's hero, where a chassis ability is a level-1 Compact (E19). */
   mechHero: string
+  /** A sheet's lines that are words, not an entity's rendering: an act (`ActLine`), an ability not learned. */
+  plainLine: string
   /** A pilot's card, a Campaign's crew, or a box on a split page's side half: its links are its own. */
   ownBox: string
 }
@@ -69,6 +71,7 @@ const FORM_SELECTORS: FormSelectors = {
     '.su-sheet-live-body .su-sheet-items > :not(li, ul, .su-sr-only)',
     '.su-sheet-live-body .su-sheet-pills > *'
   ].join(', '),
+  plainLine: '.su-act, .su-unlearned',
   row: '.su-entity-compact:not(.su-box)',
   tile: '.su-entity-index',
   token: '.su-entity-mini',
@@ -143,7 +146,7 @@ function scanForms({
   }
 
   // E2, on a Live Sheet: every item of its lists is a Mini, a Compact or a rule card.
-  const line = [a.row, a.token, a.ruleCard].join(', ')
+  const line = [a.row, a.token, a.ruleCard, a.plainLine].join(', ')
   for (const item of document.querySelectorAll(a.sheetItem)) {
     if (!visible(item)) continue
     if (item.matches(line) || item.closest(line)) continue

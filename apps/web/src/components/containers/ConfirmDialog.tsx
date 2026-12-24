@@ -13,7 +13,7 @@ import { ModalShell } from './ModalShell'
  * cannot take back.
  *
  * Every confirm is built from the same three parts — a `ModalShell`, a muted
- * paragraph, a ghost Cancel beside the rust confirm — and the parts that are
+ * paragraph, a ghost Cancel beside the confirm — and the parts that are
  * easy to get wrong are decided here, once: whether the buttons lock while the
  * work runs, whether a failure keeps the dialog open, where focus starts, and
  * whether a screen reader is told it is being asked something.
@@ -22,8 +22,8 @@ import { ModalShell } from './ModalShell'
  *   described by the visible body, so the question is announced with its
  *   consequences. A backdrop click does not dismiss it; Escape and the header
  *   × cancel.
- * - **Focus starts on Cancel for `danger`**, so a stray Enter cancels instead
- *   of destroying. A constructive (`default`) confirm starts on the confirm
+ * - **Focus starts on Cancel for `danger` and `caution`**, so a stray Enter
+ *   cancels instead of acting. A constructive (`default`) confirm starts on the confirm
  *   button: there, Enter doing the thing is the point.
  * - **`onConfirm` may return a promise.** While it runs both buttons are
  *   disabled, the confirm shows `pendingLabel`, and nothing closes the dialog
@@ -41,6 +41,11 @@ import { ModalShell } from './ModalShell'
  * has a stateful variant, and the buttons bring their own `.su-btn` classes.
  */
 
+export type ConfirmTone = 'danger' | 'caution' | 'default'
+
+/** What goes for good, and what stays, as the ends of "Deleted for good: …" and "Kept: …". */
+export type Loss = { gone: string; kept?: string | undefined }
+
 type ConfirmDialogProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -51,19 +56,24 @@ type ConfirmDialogProps = {
    * as the dialog's accessible description, so say it here rather than in an
    * sr-only restatement.
    */
-  body: ReactNode
+  body?: ReactNode
+  /**
+   * What a deletion takes and what it leaves, two lines over the body:
+   * "Deleted for good: …" and "Kept: …". Sentences, the lead words given.
+   */
+  loss?: Loss | undefined
   /** The verb on the confirm button: "Delete", "Pick up". */
   confirmLabel: string
   /** The confirm button's label while `onConfirm` is in flight. */
   pendingLabel?: string
   cancelLabel?: string
   /**
-   * `danger` for destructive confirms — the danger header, focus on Cancel.
-   * `default` for constructive ones — ink header, focus on the
-   * confirm. The confirm button is rust either way: no state colour fills a
-   * button (ruleset §3.1).
+   * `danger` for what cannot be undone, and nothing else: the danger header,
+   * the red confirm (`st-danger`), focus on Cancel. `caution` for what is worth
+   * asking but can be put back (a move, handing over): focus on Cancel, the
+   * rust confirm. `default` for constructive ones: focus on the confirm.
    */
-  tone?: 'danger' | 'default'
+  tone?: ConfirmTone
   /** The action. A returned promise holds the dialog in its pending state. */
   onConfirm: () => void | Promise<void>
   /**
@@ -75,7 +85,7 @@ type ConfirmDialogProps = {
   describeError?: (error: unknown) => ReactNode
   /**
    * Where focus starts instead: the one field a dialog exists to fill (a
-   * name), so typing lands in it. Never for a `danger` confirm.
+   * name), so typing lands in it. Never for a `danger` or `caution` confirm.
    */
   initialFocus?: RefObject<HTMLElement | null>
 }
@@ -103,6 +113,9 @@ const bodyStyle = {
   color: themed.wkMuted
 } satisfies CSSProperties
 
+/** The two lines are the question: in ink, the body's rest muted. */
+const lossStyle = { color: themed.ink, margin: 0 } satisfies CSSProperties
+
 /** The one-line fields whose Enter confirms: typed text, never a tick or a choice. */
 const TYPED = new Set(['text', 'search', 'number', 'date', 'email', 'url'])
 
@@ -111,6 +124,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   body,
+  loss,
   confirmLabel,
   pendingLabel = 'Working…',
   cancelLabel = 'Cancel',
@@ -138,6 +152,7 @@ export function ConfirmDialog({
   }
 
   const danger = tone === 'danger'
+  const careful = tone !== 'default'
 
   function handleOpenChange(next: boolean) {
     if (!next && inFlight.current) return
@@ -172,21 +187,33 @@ export function ConfirmDialog({
       title={title}
       description={null}
       tone={danger ? 'danger' : 'ink'}
-      initialFocus={danger ? cancelRef : (initialFocus ?? confirmRef)}
+      initialFocus={careful ? cancelRef : (initialFocus ?? confirmRef)}
     >
       <div style={panelStyle} aria-busy={pending || undefined}>
         <DialogDescription
           as="div"
           style={bodyStyle}
           // Enter in a one-line field is the dialog's yes, as in any form
-          // (MD2-20); a danger confirm is never one keypress away.
+          // (MD2-20); a careful confirm is never one keypress away.
           onKeyDown={event => {
-            if (event.key !== 'Enter' || danger || event.defaultPrevented) return
+            if (event.key !== 'Enter' || careful || event.defaultPrevented) return
             if (!(event.target instanceof HTMLInputElement) || !TYPED.has(event.target.type)) return
             event.preventDefault()
             void handleConfirm()
           }}
         >
+          {loss && (
+            <>
+              <p style={lossStyle}>
+                <strong>{containersCopy('deletedForGood')}</strong> {loss.gone}
+              </p>
+              {loss.kept && (
+                <p style={lossStyle}>
+                  <strong>{containersCopy('kept')}</strong> {loss.kept}
+                </p>
+              )}
+            </>
+          )}
           {body}
         </DialogDescription>
         <FieldError>{error}</FieldError>
@@ -212,7 +239,7 @@ export function ConfirmDialog({
           )}
           <Button
             ref={confirmRef}
-            variant="primary"
+            variant={danger ? 'danger' : 'primary'}
             size="compact"
             disabled={pending}
             onClick={() => void handleConfirm()}

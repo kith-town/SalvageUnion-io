@@ -49,7 +49,11 @@ export function LoadingSplit({
   label?: string | undefined
 }) {
   return (
-    <main aria-busy="true" className="su-sheet-skeleton__split">
+    <main
+      aria-busy="true"
+      className="su-sheet-skeleton__split"
+      data-sheet={band.sheet ? '' : undefined}
+    >
       <div className="su-sheet-skeleton__band">
         <LoadingBand {...band} />
       </div>

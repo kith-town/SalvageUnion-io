@@ -1,7 +1,7 @@
 /**
  * The sheet's row controls (C8, R11): what Edit adds to a line, in place,
  * wherever the line is drawn (a Ledger row on the dashboard, `SheetItemLine`'s
- * chip group on a Mini): the condition's stepper, Uses, a piece of equipment's
+ * chip group on a Mini): the condition's menu, Uses, a piece of equipment's
  * Details and the one remove control. Read draws none of them.
  */
 
@@ -12,36 +12,36 @@ import type { RefMetaEntity } from 'salvageunion-reference'
 import type { ChoiceSelections } from '../../components/index'
 import {
   Button,
+  ConditionMenu,
   EntityDetailDialog,
   ReferenceEntityCard,
   Stat,
-  StatusBadge,
   tokens
 } from '../../components/index'
 import { useEntityChoices } from '../../components/shared/useEntityChoices'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
 
-/** The condition's stepper, its next condition named on it (Intact → Damaged → Destroyed). */
+/** The condition's button and its menu (Intact, Damaged, Destroyed). */
 export function ConditionStep({
   name,
   condition,
-  onCycle,
-  next
+  onSet,
+  conditions
 }: {
   name: string
   condition: ItemCondition
-  onCycle?: (() => void) | undefined
-  /** Where the step goes when it is not the next of three (a bay: Intact ↔ Damaged). */
-  next?: ItemCondition | undefined
+  onSet: (next: ItemCondition) => void
+  /** The ones it can be in, where that is not all three (a bay: Intact, Damaged). */
+  conditions?: readonly ItemCondition[] | undefined
 }) {
   return (
     <span className="su-sheet-item__condition">
-      <StatusBadge
-        status={condition}
-        subject={name}
-        onClick={onCycle}
-        {...(next ? { next } : {})}
+      <ConditionMenu
+        name={name}
+        condition={condition}
+        onSet={onSet}
+        {...(conditions ? { conditions } : {})}
       />
     </span>
   )

@@ -218,8 +218,8 @@ describe('the sheet', () => {
     })
     await waitFor(() => expect(asked).toHaveLength(1))
     expect(asked[0]?.title).toBe('Delete Sergeant Kessler?')
+    expect(asked[0]?.loss?.gone).toBe('Sergeant Kessler, from your NPCs and encounters.')
     expect(asked[0]?.body).toEqual([
-      'This cannot be undone. Sergeant Kessler will be removed from your NPCs and encounters.',
       'Sergeant Kessler is in The Relay, and will be removed from it.'
     ])
     await act(async () => {

@@ -10,20 +10,18 @@ import type { ReferenceEntityControl } from '../referenceEntityControlTypes'
  * (`chips-and-actions.md` C8): nothing rides the frame or sits
  * under the strip.
  *
- * - `state`: the condition (`StatusBadge`, ruleset §2.3: a `status` control
- *   steps it; with none, a read card reports any condition but Intact) and a
+ * - `state`: the condition (`StatusBadge`, ruleset §2.3: a read card
+ *   reports any condition but Intact) and a
  *   count's stepper (`Stat` in edit mode, the one stepper).
  * - `controls`: every other visible control, the strip's last slot (`Head`'s
  *   `controls`), each one chip.
  */
 export function cardStripSlots({
   controls,
-  status,
-  subject
+  status
 }: {
   controls: readonly ReferenceEntityControl[] | undefined
   status: EntityStatus | undefined
-  subject: string
 }): { state: ReactNode[]; controls: ReactNode[] } {
   const visible = (controls ?? []).filter(c => !c.hidden)
   const conditions = visible.filter(c => c.status)
@@ -33,7 +31,7 @@ export function cardStripSlots({
   // read card draws no condition rather than a stamp on every card.
   const read =
     conditions.length === 0 && status && status !== 'intact'
-      ? [<StatusBadge key="condition" status={status} subject={subject} />]
+      ? [<StatusBadge key="condition" status={status} />]
       : []
   const state = [
     ...read,

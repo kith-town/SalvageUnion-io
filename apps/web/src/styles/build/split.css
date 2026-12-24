@@ -98,6 +98,7 @@
     border-block-end: 0;
     overflow-x: auto;
     padding-block-start: var(--space-8);
+    scroll-padding-inline: var(--space-32);
     scrollbar-width: none;
   }
 

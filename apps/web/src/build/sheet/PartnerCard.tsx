@@ -339,13 +339,6 @@ export function PartnerCard({
     void removals.current(partner, kind, index, make => patch(make))
   }
 
-  /** The status badge CYCLES: Intact → Damaged → Destroyed → Intact. */
-  const cycleItemCondition = (kind: 'system' | 'module', itemKey: string): void => {
-    setItemCondition(kind, itemKey, current =>
-      current === 'intact' ? 'damaged' : current === 'damaged' ? 'destroyed' : 'intact'
-    )
-  }
-
   const renderItems = (kind: 'system' | 'module') => {
     const slugs = kind === 'system' ? partner.systems : partner.modules
     // Read shows only what is installed; Edit always offers the Manage control.
@@ -388,14 +381,13 @@ export function PartnerCard({
                     usesRemaining={partner.itemUses?.[itemKey]}
                     scrapPool={null}
                     readOnly={readOnly}
-                    onStatusCycle={() => cycleItemCondition(kind, itemKey)}
+                    onConditionSet={next => setItemCondition(kind, itemKey, () => next)}
                     onUsesChange={next =>
                       patchPart(itemKey, now => ({
                         itemUses: { ...now.itemUses, [itemKey]: next }
                       }))
                     }
-                    // Repair means REPAIR: straight to Intact, not the next step of
-                    // the cycle (which would destroy a Damaged item).
+                    // Repair means REPAIR: straight to Intact.
                     onRepair={() => setItemCondition(kind, itemKey, () => 'intact')}
                     onRemove={editable ? () => removeItem(kind, index) : undefined}
                   />

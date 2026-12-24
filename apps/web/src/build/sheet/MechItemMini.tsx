@@ -64,8 +64,8 @@ type MechItemMiniProps = {
    */
   scrapPoolLocked?: string | null
   readOnly: boolean
-  /** Cycle this item's condition (Intact → Damaged → Destroyed). */
-  onStatusCycle: () => void
+  /** Set this item's condition. */
+  onConditionSet: (next: ItemCondition) => void
   /** Set the uses counter (0..max). */
   onUsesChange: (next: number) => void
   /** Repair to Intact; deductTl = pool bucket to decrement, null = none. */
@@ -90,22 +90,22 @@ export function MechItemMini({
   scrapPool,
   scrapPoolLocked = null,
   readOnly,
-  onStatusCycle,
+  onConditionSet,
   onUsesChange,
   onRepair,
   onRemove,
   choices
 }: MechItemMiniProps) {
   if (!entity) {
-    // Unresolvable slug: plain chit, never a crash. The status badge still
-    // cycles so conditions stay editable for unknown items.
+    // Unresolvable slug: plain chit, never a crash. Its condition still
+    // sets, so conditions stay editable for unknown items.
     return (
       <UnknownItemLine
         slug={slug}
         schemaName="systems"
         condition={condition}
         readOnly={readOnly}
-        onConditionCycle={onStatusCycle}
+        onConditionSet={onConditionSet}
         onRemove={onRemove}
       />
     )
@@ -131,7 +131,7 @@ export function MechItemMini({
       name={entity.name}
       condition={condition}
       readOnly={readOnly}
-      onConditionCycle={onStatusCycle}
+      onConditionSet={onConditionSet}
       uses={maxUses > 0 ? { remaining, max: maxUses, onChange: onUsesChange } : undefined}
       actions={
         <>
@@ -265,7 +265,7 @@ export function MechItemControls({
   usesRemaining,
   scrapPool,
   scrapPoolLocked = null,
-  onStatusCycle,
+  onConditionSet,
   onUsesChange,
   onRepair,
   onRemove,
@@ -285,7 +285,7 @@ export function MechItemControls({
           onRepair={onRepair}
         />
       )}
-      <ConditionStep name={name} condition={condition} onCycle={onStatusCycle} />
+      <ConditionStep name={name} condition={condition} onSet={onConditionSet} />
       {entity && maxUses > 0 && (
         <UsesStep
           name={name}

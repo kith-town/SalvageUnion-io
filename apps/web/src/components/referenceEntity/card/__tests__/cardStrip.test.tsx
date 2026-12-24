@@ -43,7 +43,7 @@ describe("a card's head carries its controls", () => {
         data={equipment()}
         status="damaged"
         controls={[
-          { key: 'status', status: { value: 'damaged', onClick: () => {}, subject: 'Kit' } },
+          { key: 'status', status: { value: 'damaged' } },
           {
             key: 'remove',
             ariaLabel: 'Remove',
@@ -54,29 +54,11 @@ describe("a card's head carries its controls", () => {
         ]}
       />
     )
-    const status = screen.getByRole('button', { name: /^Kit status: Damaged/ })
+    const status = screen.getByText('Damaged')
     const remove = screen.getByRole('button', { name: 'Remove' })
     expect(lane(status)).toBe('state')
     expect(lane(remove)).toBe('menu')
     expect(head(status)).toBe(head(remove))
-  })
-
-  test('a status control names the state its cycle leads to', () => {
-    render(
-      <ReferenceEntityCard
-        data={equipment()}
-        status="damaged"
-        controls={[
-          {
-            key: 'status',
-            status: { value: 'damaged', onClick: () => {}, subject: 'Bay', next: 'intact' }
-          }
-        ]}
-      />
-    )
-    expect(
-      screen.getByRole('button', { name: 'Bay status: Damaged. Activate to mark Intact' })
-    ).toBeTruthy()
   })
 
   test('a stepper is the state slot, a Mini Stat in edit mode', () => {

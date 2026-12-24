@@ -163,7 +163,7 @@ describe('a shared mech on a phone (r5 C18)', () => {
         <PublicSheet appId="m1" answer={answer({ kind: 'mech', body: mech })} />
       )
       const systems = ruleCard('Floodlights')
-      const mast = container.querySelector('.su-mast') as Element
+      const mast = container.querySelector('.su-counters, .su-mast') as Element
       expect(before(mast, systems)).toBe(true)
       unmount()
     }

@@ -61,12 +61,20 @@ st-button[native] {
 
 @media (hover: hover) {
   .su-btn--default:hover:not(:disabled) {
-    background-color: var(--color-wk-bg);
+    background-color: color-mix(
+      in srgb,
+      var(--color-ink) 10%,
+      var(--color-surface)
+    ); /* design-tokens-ignore(ink-mix): opaque, over a coloured band too */
   }
 }
 
 .su-btn--default:active:not(:disabled) {
-  background-color: var(--color-desk);
+  background-color: color-mix(
+    in srgb,
+    var(--color-ink) 20%,
+    var(--color-surface)
+  ); /* design-tokens-ignore(ink-mix): opaque, over a coloured band too */
 }
 
 .su-btn--ghost {
@@ -100,9 +108,34 @@ st-button[native] {
   }
 }
 
+/* Pressed is a step past hovered, so a press answers. */
 .su-btn--primary:active:not(:disabled) {
-  background-color: var(--color-rust-hi); /* design-tokens-ignore(rust-allowlist): Button's rust */
-  border-color: var(--color-rust-hi); /* design-tokens-ignore(rust-allowlist): Button's rust */
+  --su-pressed: color-mix(
+    in srgb,
+    var(--color-tone-ink) 25%,
+    var(--color-rust-hi) /* design-tokens-ignore(rust-allowlist): Button's rust */
+  );
+
+  background-color: var(--su-pressed);
+  border-color: var(--su-pressed);
+}
+
+/* The danger red: the yes of a question about what cannot be undone, and
+   nothing else (`ConfirmDialog`), so rust keeps meaning make and save. */
+.su-btn--danger {
+  background-color: var(--st-danger);
+  border-color: var(--st-danger-edge);
+  color: var(--st-on-danger);
+}
+
+@media (hover: hover) {
+  .su-btn--danger:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-tone-ink) 20%, var(--st-danger));
+  }
+}
+
+.su-btn--danger:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-tone-ink) 35%, var(--st-danger));
 }
 
 /* On a band rust wears an ink keyline (ruleset §3.13): no band's colour
@@ -295,12 +328,20 @@ st-button[native] {
 
 @media (hover: hover) {
   .su-btn.su-btn--default.su-btn--plate:hover:not(:disabled) {
-    background-color: var(--color-wk-bg);
+    background-color: color-mix(
+      in srgb,
+      var(--color-ink) 10%,
+      var(--color-surface)
+    ); /* design-tokens-ignore(ink-mix): opaque, over a coloured band too */
   }
 }
 
 .su-btn.su-btn--default.su-btn--plate:active:not(:disabled) {
-  background-color: var(--color-desk);
+  background-color: color-mix(
+    in srgb,
+    var(--color-ink) 20%,
+    var(--color-surface)
+  ); /* design-tokens-ignore(ink-mix): opaque, over a coloured band too */
 }
 
 /* ── The Sizes (styles/sizing.ts). Each Size's height is exactly its
@@ -325,7 +366,7 @@ st-button[native] {
 .su-btn--mini {
   border-radius: var(--radius-badge);
   gap: var(--space-4);
-  height: var(--size-mini);
+  height: var(--space-24);
   padding: 0 var(--space-8);
 }
 
@@ -347,6 +388,25 @@ st-button[native] {
   line-height: 1;
   padding: 0;
   width: var(--size-compact);
+}
+
+/* A finger's press: each reaches 44px down the page whatever it is drawn at
+   (WCAG 2.5.5), and an icon's across too. */
+@media (pointer: coarse) {
+  :where(.su-btn) {
+    position: relative;
+  }
+
+  .su-btn:is(.su-btn--compact, .su-btn--mini, .su-btn--icon-only)::after {
+    content: '';
+    inset-block: min(0px, calc(50% - var(--size-full) / 2));
+    inset-inline: 0;
+    position: absolute;
+  }
+
+  .su-btn--icon-only::after {
+    inset-inline: min(0px, calc(50% - var(--size-full) / 2));
+  }
 }
 
 /*

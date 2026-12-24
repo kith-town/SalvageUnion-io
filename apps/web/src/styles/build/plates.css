@@ -21,7 +21,7 @@
   font-size: var(--text-body);
   height: var(--size-full);
   justify-content: center;
-  padding-inline: var(--space-20);
+  padding-inline: 11px; /* design-tokens-ignore(raw-spacing): the tabs' own room, as a sheet's */
   position: relative;
 }
 
@@ -44,13 +44,7 @@
   }
 }
 
-/* On a phone they fill the row, a thumb's target each. */
 @media not (width >= 40rem) {
-  .su-game-tabs .su-game-tab {
-    flex: 1 1 0;
-    padding-inline: var(--space-4);
-  }
-
   /* In the tab's corner, where it widens nothing. */
   .su-game-tab__dot {
     inset: var(--space-4) var(--space-4) auto auto;

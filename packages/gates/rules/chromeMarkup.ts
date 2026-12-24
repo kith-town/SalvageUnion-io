@@ -48,7 +48,9 @@ const STAT_ATOMS = [
   // A sheet's written fields, a masthead's traits, the Scrap board (§3.7, its list form).
   'apps/web/src/components/atoms/Facts.tsx',
   // A sheet masthead's fixed figures, label over figure (§3.7, the strip form).
-  'apps/web/src/components/atoms/Strip.tsx'
+  'apps/web/src/components/atoms/Strip.tsx',
+  // Those figures in one column.
+  'apps/web/src/components/atoms/PhoneStrip.tsx'
 ]
 
 /** The description list's elements. */

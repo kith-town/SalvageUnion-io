@@ -569,6 +569,7 @@ function OwnSheetRoll({
     () => ({
       actions,
       start: (from: readonly PlayAction[]) => latest.current.start(from),
+      usesLeft: (action: PlayAction) => latest.current.costOf(action).usesLeft,
       startTable: (table: string) => latest.current.rollTable(table),
       tables: tablesReached(unit),
       atZero: zeroTable(unit),

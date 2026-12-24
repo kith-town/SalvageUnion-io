@@ -54,6 +54,11 @@ describe('shell', () => {
     expect(scan(sheet({}), true)).toEqual([])
   })
 
+  test('in one column the acts stand beside the band and the counters are the strip', () => {
+    const html = `<main data-variant="pilot"><div class="su-sheet-head"><div class="su-chapter-band"></div><div class="su-rail-acts">${EDIT}</div></div><div class="su-counters"></div><div class="su-sheet-live-body">${DASH}</div></main>`
+    expect(scan(html)).toEqual([])
+  })
+
   test('a page that is no Live Sheet is one finding', () => {
     expect(details('<main><h1>Pilot</h1></main>')).toEqual([
       'shell: no LiveSheet (`main[data-variant]`)'

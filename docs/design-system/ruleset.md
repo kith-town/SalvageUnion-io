@@ -18,7 +18,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
 0. **§0 The one law: one kind × one context = one primitive** — geometry is constant; materials, density and interactivity change. A new screen, size or theme reuses the primitive with props, never a sibling.
 1. **§1 The context laws** — every surface is one of seven contexts, which pick materials and interactivity, never the primitive. Automation: `auto` (applied + undo), `confirm` (player confirms + undo), `free` (unguarded, logged override).
    1. **Reference — the book, verbatim** — paper, read-only, no play state: if the printed manual cannot show it, it cannot appear. The only rust is an inline link, the Page's Build With This (E20) and the front door's (§1.8).
-   2. **Live Sheet — the pencil** — `free`; a side half in the unit's colour holds who it is and what is marked, the page beside it what it does, rules printed. Read is typeset (empties omitted unless fillable) and steps session state (vitals, Uses, condition). Edit holds build state: dashed fields, counts and overrides, dashed-ringed and logged; rules show, never gate. The side half is a `Strip`, the same on every tab. On a phone it stands over the tabs.
+   2. **Live Sheet — the pencil** — `free`; a side half in the unit's colour holds who it is and what is marked, the page beside it what it does, rules printed. Read is typeset (empties omitted unless fillable) and steps session state (vitals, Uses, condition). Edit holds build state: dashed fields, counts and overrides, dashed-ringed and logged; rules show, never gate. The side half is a `Strip`, the same on every tab. On a phone its vitals pin under the tabs and the rest follows them; Roll and Stop sit in a bar at the screen's foot.
    3. **Play — the instrument panel** — its lists are Minis; the only transactional surface: bookkeeping `auto`, destruction `confirm`; each mutation logs a Change Log row, each roll a Game log row.
       Its ground wears the phase's band (`PHASE_TONE`). On a phone: tabs under pinned vitals (ADR-051 §10).
    4. **Use opens the action** — a sheet row's Use opens the sheet's Roll on that action, which pays its cost and resolves it (ADR-051 §6). A sheet lists no actions but in its Roll (R8).
@@ -33,12 +33,12 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
 2. **§2 The rendering matrix** — one primitive per role on every surface; the surface picks its skin.
    1. **Vitals** — `VitalGauge`; a `Stat` in listings. TP is a counter, no gauge. In Play a live one's value is 22px over a small max; a read-only one stays at caption size. Below 40rem a pinned vital is the plain row (`PhoneVitals`): a slim meter, the value large, − and + at the Full Size; no stamp, pip track or texture. A Live Sheet's `Strip` keeps its vitals side by side there, each number over its own Full Size − and +.
    2. **Caps and slots** — `Stat`; an override is a dashed, logged control.
-   3. **Condition** — `StatusBadge`: a tri-state control, a glyph in listings, absent from Reference.
+   3. **Condition** — `ConditionMenu`: one menu naming all three, for whoever may write; `StatusBadge`, read-only, elsewhere; absent from Reference.
    4. **Rolls** — `RollTableInstrument` (R8): the number rolled large in the marked row's own range cell, over its range, no row moving (§3.4); Reference toasts it.
    5. **Cargo** — `SlotGrid`; Reference shows the cap only.
    6. **Stat order** — one everywhere; a form drops stats, never moves them: TL, Slots, SV · SP or HP, EP, Bio · SYS, MODS, Heat, Cargo; Upkeep, Upgrade · action type, RNG (Page `Close`, else `C`), DMG · traits A–Z, Uses last · cost, the book's pointy box (`2 EP`), the last read chip; action slots follow it (C8). A Ledger's columns too (L5).
 3. **§3 Cross-cutting laws**
-   1. **§3.1 Rust = action, only action** — painted only by `Button` / `buttonVariants` and `InlineRef` (ink in a list where every name is a link), never aliased; destruction is rust in its `ConfirmDialog`, its opener outlined, or at once with Undo where Undo restores it whole; no state colour fills a button. Focus, selection and chrome accents are ink.
+   1. **§3.1 Rust = action, only action** — painted only by `Button` / `buttonVariants` and `InlineRef` (ink in a list where every name is a link), never aliased; destruction is danger red in its `ConfirmDialog` (`Button`'s `danger`, there alone), its opener outlined, or at once with Undo where Undo restores it whole; no other state colour fills a button. Focus, selection and chrome accents are ink.
    2. **§3.2 Stamps label · slabs section · tags cite** — a section head is a Slab (R1), a related thing a relation chip (C11).
    3. **§3.3 State is a treatment, not a hue** — strike / X / redline ride on the ontology hue; `status-bad` is the one damaged / redline / over-cap colour. Damaged dulls a band toward grey, Destroyed greys it; a Peek wears its trigger's band.
    4. **§3.4 Roll-tier colours are Discord-bot-only** — the web marks every outcome alike.
@@ -65,7 +65,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    4. **§4.4 Radius and spacing** — entity frames and stamps are square; all else that frames or floats is 3px, `calc(3px − frame)` inside; only the ink-banner tail is rounder.
       Spacing inside a block is `{2, 4, 6, 8, 12}px`, 12px the card gutter; between blocks, 16 or 24px. No literal where a token exists; a fit that is no spacing carries `design-tokens-ignore(<rule-id>)` and its reason.
    5. **§4.5 The pip-row split** — at most 6 a row, bottom-heavy (7 → 3/4, 13 → 4/4/5); the redline pip at 70%.
-   6. **§4.6 The floors: type and touch** — nothing under 11px as seen. Touch takes a bigger Size, never a hidden hit area; nothing floats over content.
+   6. **§4.6 The floors: type and touch** — nothing under 11px as seen. Touch takes a bigger Size; only a Mini Button's press area may outgrow its box, never over another control's; nothing floats over content.
    7. **§4.7 The Sizes and sibling height** — Full 44px, Compact 32px, Mini 18px (`--size-*`), every button and chip, every screen.
       A line's controls share one Size. A Button beside Tabs is their Size.
    8. **§4.8 The type ladder** — every font size is a `--text-*` rung: badge 11, chip 12, caption 13, body 14, lede 16, readout 17, title 22, display 31, hero 38, chapter 64; no other size, alias or literal (a link preview's own, K12). Rungs are rem: the reader's text size scales them.
@@ -74,7 +74,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
 5. **§5 The irreducible set** — 12 atoms and one technique.
    1. **Stamp** — ink block, paper text: `Badge shape="stamp"`. 2. **Frame** — `Box`, `TitledBox` (cut-out); a note is a `Callout`. 3. **Badge** — the stamp-chip family.
    4. **Well** — labelled value: `Stat`, label first (steppers when edited). 5. **Gauge** — segmented current/max: `VitalGauge`. 6. **Btn** — the only mutator: `Button`.
-   7. **Slab** — solid section stamp + leader rule, every section head. 8. **RollTable** — banded d20 map: `RollTableInstrument`. 9. **Condition** — tri-state glyph: `StatusBadge`.
+   7. **Slab** — solid section stamp + leader rule, every section head. 8. **RollTable** — banded d20 map: `RollTableInstrument`. 9. **Condition** — `ConditionMenu` to set, `StatusBadge` to read.
    10. **SlotGrid** — dashed addressable cargo cells. 11. **Icons** — `currentColor` `lucide-react` and local glyphs at the line's Size, stroke 2 (K11). 12. **Ledger** — a list's one table: `Ledger` ([ledger.md](ledger.md)). The technique: StampSeam (§7.2), `STAMP_SEAM`.
    - **Actions nest** — no tray: an action is a contentful Mini (N3) showing its effect alone, under an Actions Slab on a Page, never on a sheet (R65).
    - **Nesting** — children stack in the parent's frame under their own titles, one tone each (E6); a child hides prose its parent shows.

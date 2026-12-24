@@ -13,6 +13,9 @@
 import { useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { createContext, useContext, useEffect, useState } from 'react'
+import { create } from 'zustand'
+import { buildSheetCopy } from '../../messages/build-sheet'
+import { useSheetInset } from './sheetInset.model'
 
 /** A page of the unit's own. */
 export type OwnSheetTab = 'sheet' | 'cargo' | 'related' | 'story' | 'log' | 'party'
@@ -31,6 +34,15 @@ export const SHEET_TABS: readonly OwnSheetTab[] = [
   'log',
   'party'
 ]
+
+export const TAB_LABEL: Record<OwnSheetTab, string> = {
+  sheet: buildSheetCopy('sheetTab'),
+  cargo: buildSheetCopy('cargo'),
+  related: buildSheetCopy('relatedUnits'),
+  story: buildSheetCopy('storyTab'),
+  log: buildSheetCopy('logTab'),
+  party: buildSheetCopy('party')
+}
 
 /** Whether a tab shows a linked unit's sheet. */
 export const isLinkedTab = (tab: string): tab is LinkedSheetTab =>
@@ -89,3 +101,33 @@ export const useSheetTab = (): SheetPage => useContext(SheetTabContext)
  * Log tab shows only where there is one.
  */
 export const SheetLogContext = createContext<ReactNode>(null)
+
+const linkedLabel = (tab: LinkedSheetTab): string =>
+  tab === 'mech'
+    ? buildSheetCopy('mech')
+    : tab === 'crawler'
+      ? buildSheetCopy('crawler')
+      : buildSheetCopy('companion')
+
+/**
+ * The browser tab's words for a sheet: the page of it on show first, "Story,
+ * Bonesaw", so two tabs of one sheet tell apart. Its own first page is the name alone.
+ */
+export function useTabbedName(name: string): string {
+  const tab = useShownTab(state => state.tab)
+  if (tab === 'sheet') return name
+  return `${isLinkedTab(tab) ? linkedLabel(tab) : TAB_LABEL[tab]}, ${name}`
+}
+
+/** The tab on show, as the page's own sheet settled it: an address can ask for one it lacks. */
+const useShownTab = create<{ tab: SheetTab }>(() => ({ tab: 'sheet' }))
+
+/** `LiveSheet` says which of its tabs it shows; one inside another's page says nothing. */
+export function useSayShownTab(tab: SheetTab): void {
+  const inset = useSheetInset() !== null
+  useEffect(() => {
+    if (inset) return
+    useShownTab.setState({ tab })
+    return () => useShownTab.setState({ tab: 'sheet' })
+  }, [tab, inset])
+}

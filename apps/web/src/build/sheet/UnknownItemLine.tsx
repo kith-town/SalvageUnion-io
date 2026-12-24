@@ -21,7 +21,7 @@ type UnknownItemLineProps = {
   readOnly: boolean
   /** Its condition, where the item has one (equipment, a system, a module, a bay). */
   condition?: ItemCondition
-  onConditionCycle?: () => void
+  onConditionSet?: (next: ItemCondition) => void
   /** Remove it (Edit only); omitted where it cannot be removed here. */
   onRemove?: () => void
 }
@@ -31,7 +31,7 @@ export function UnknownItemLine({
   schemaName,
   readOnly,
   condition,
-  onConditionCycle,
+  onConditionSet,
   onRemove
 }: UnknownItemLineProps) {
   return (
@@ -54,7 +54,7 @@ export function UnknownItemLine({
       name={slug}
       condition={condition}
       readOnly={readOnly}
-      onConditionCycle={onConditionCycle}
+      onConditionSet={onConditionSet}
       onRemove={readOnly ? undefined : onRemove}
     />
   )

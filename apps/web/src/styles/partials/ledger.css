@@ -408,11 +408,28 @@
   outline-offset: calc(-2 * var(--bw-pill));
 }
 
-/* Keyboard focus is the one ring (K9), on the frame: a row is clipped by it,
-   and the row the keys are on is the selected one. */
-.su-ledger:has(.su-ledger__pick :focus-visible, .su-ledger__sort:focus-visible) {
-  outline: 3px solid transparent;
+/* Keyboard focus is the one ring (K9), on the row that has it. The frame clips
+   a row, so its two lines are drawn inside it, over the cells. */
+.su-ledger__table tbody tr:has(.su-ledger__pick) {
+  position: relative;
+}
+
+.su-ledger__table tbody tr:has(.su-ledger__pick)::after {
+  --focus-ring-shadow: inset 0 0 0 2px var(--color-tone-ink), inset 0 0 0 4px var(--color-paper);
+  content: '';
+  inset: 0;
+  outline-offset: -3px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.su-ledger__table tbody tr:has(.su-ledger__pick :focus-visible)::after {
   box-shadow: var(--focus-ring-shadow);
+  outline: 3px solid transparent;
+}
+
+.su-ledger__pick {
+  --focus-ring-shadow: none;
 }
 
 /* A row that does not fit the budget now: the one select dim (`SELECT_DIM`).
@@ -445,7 +462,7 @@
   background-color: var(--color-wk-bg);
 }
 
-.su-ledger__table tbody tr[data-picked] .su-step-btn:disabled {
+.su-ledger__table tbody tr[data-picked] .su-step-btn[aria-disabled='true'] {
   background-color: color-mix(in srgb, var(--color-on-picked) 15%, transparent);
   color: color-mix(in srgb, var(--color-on-picked) 60%, transparent);
 }

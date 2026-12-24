@@ -547,19 +547,16 @@ html[data-srd-signed-in] .su-sign-in {
   line-height: 1;
   padding: 0 var(--space-6);
 }
-.su-header-menu-trigger--overflow[data-popup-open] {
+/* As heavy as a button's own hover, whose ground would leave the paper dots on paper. */
+.su-btn.su-header-menu-trigger--overflow[data-popup-open]:not(:disabled) {
   background-color: var(--color-stamp);
   color: var(--color-paper);
 }
 
 /* A row that destroys something (Delete…) reads in the danger colour, and
-   highlights to the danger plate rather than the ink one. */
-.su-header-menu-item--danger {
-  color: var(--color-bad-ink);
-}
-.su-header-menu-item--danger[data-highlighted]:not([data-disabled]) {
-  background-color: var(--color-status-bad);
-  color: var(--color-paper);
+   highlights as any row does: red fills only the question it opens. */
+.su-header-menu-item--danger:not([data-highlighted]) {
+  color: var(--st-danger-ink);
 }
 
 /* Rows sit on their strip, as a table's do; a row's text is on the row. A

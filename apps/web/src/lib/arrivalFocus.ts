@@ -62,6 +62,10 @@ function focusHeading(heading: HTMLElement): void {
   heading.focus({ preventScroll: true })
 }
 
+/** Whether the page on show was reached from another page of the app, not opened by the browser. */
+let cameFromAPage = false
+export const arrivedInApp = (): boolean => cameFromAPage
+
 /** Focus the new page placed on purpose (a name selected for typing, a dialog): left there. */
 function focusPlaced(doc: Document): boolean {
   const active = doc.activeElement
@@ -110,7 +114,8 @@ export function announceArrivals(
   const next = schedule ?? ((run: () => void) => window.requestAnimationFrame(run))
   let leaving: { heading: HTMLElement | null; words: string } = { heading: null, words: '' }
   let arrival = 0
-  const stopBefore = router.subscribe('onBeforeNavigate', () => {
+  const stopBefore = router.subscribe('onBeforeNavigate', event => {
+    if (event.fromLocation !== undefined && event.pathChanged) cameFromAPage = true
     const heading = arrivedHeading()
     leaving = { heading, words: heading?.textContent ?? '' }
   })

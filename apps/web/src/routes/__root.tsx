@@ -157,13 +157,14 @@ function RootComponent() {
           {/* What the reader's Games tell them, pinned over every screen:
                 the Stop Sign, a hand over, a Game they are out of. */}
           <TableNoticesMount pathname={pathname} />
+          {/* What floats over the page comes to rest over the shared page foot, and is
+                reached by the keyboard before the page (`afloat.css`). */}
+          <AfloatStrip />
           <div id="main-content" tabIndex={-1}>
             <GameDataReady schemas={routeSchemas(pathname)}>
               <Outlet />
             </GameDataReady>
           </div>
-          {/* What floats over the page comes to rest here, over the shared page foot. */}
-          <AfloatStrip />
           <SiteFooter />
         </EntityPageHost>
         <ToasterMount />

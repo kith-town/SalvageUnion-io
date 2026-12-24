@@ -141,7 +141,7 @@ describe('PilotSheet — per-item uses counters', () => {
     const useBtn = screen.getByRole<HTMLButtonElement>('button', {
       name: 'Decrease First Aid Kit uses'
     })
-    expect(useBtn.disabled).toBe(true)
+    expect(useBtn.getAttribute('aria-disabled')).toBe('true')
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Increase First Aid Kit uses' }))

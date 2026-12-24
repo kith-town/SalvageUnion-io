@@ -118,7 +118,14 @@ describe('a press on a reference term', () => {
       ({ matches: false, media: query }) as MediaQueryList) as typeof window.matchMedia
     try {
       const { link } = renderTerm()
+      // A Tab on a narrow window opens nothing: the sheet would cover the prose.
       focus(link)
+      expect(screen.queryByRole('tooltip')).toBeNull()
+      act(() => {
+        fireEvent.pointerDown(link, { pointerType: 'touch', clientX: 5, clientY: 5 })
+        fireEvent.pointerUp(link, { pointerType: 'touch' })
+        fireEvent.click(link)
+      })
       const peek = await screen.findByRole('tooltip')
       expect(peek.hasAttribute('data-peek-sheet')).toBe(true)
       expect(peek.style.position).toBe('fixed')
@@ -137,6 +144,21 @@ describe('a press on a reference term', () => {
       expect(card.contains(close)).toBe(false)
       fireEvent.click(close)
       await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull())
+    } finally {
+      window.matchMedia = real
+    }
+  })
+
+  test('on a narrow window Enter opens the Peek, and again follows the link', async () => {
+    const real = window.matchMedia
+    window.matchMedia = ((query: string) =>
+      ({ matches: false, media: query }) as MediaQueryList) as typeof window.matchMedia
+    try {
+      const { link } = renderTerm()
+      focus(link)
+      expect(press(link)).toBe(false)
+      await screen.findByRole('tooltip')
+      expect(press(link)).toBe(true)
     } finally {
       window.matchMedia = real
     }

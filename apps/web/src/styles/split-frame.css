@@ -119,6 +119,51 @@
   padding: 0 var(--su-page-gutter-inline) var(--space-16);
 }
 
+/* ── A row of tabs longer than its room fades out where there is more of it, over
+   the part of a tab that shows there. The row's own scroll moves the fade, so a
+   row that fits has none, and no script measures it. ── */
+@property --su-more-before {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@property --su-more-after {
+  inherits: false;
+  initial-value: 0px;
+  syntax: '<length>';
+}
+
+@keyframes su-row-more {
+  /* design-tokens-ignore(loading-mark): follows the scroll, never a wait */
+  0% {
+    --su-more-after: 32px;
+    --su-more-before: 0px;
+  }
+
+  8%,
+  92% {
+    --su-more-after: 32px;
+    --su-more-before: 32px;
+  }
+
+  100% {
+    --su-more-after: 0px;
+    --su-more-before: 32px;
+  }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  :is(.su-page-tabs, .su-sheet-tabs, .su-game-tabs) {
+    animation: su-row-more linear; /* design-tokens-ignore(raw-easing): the scroll's own pace */
+    animation-timeline: scroll(self inline);
+    --su-more-fade:
+      to right, transparent, black var(--su-more-before) calc(100% - var(--su-more-after)),
+      transparent;
+    mask-image: linear-gradient(var(--su-more-fade)); /* design-tokens-ignore(gradient): a mask */
+  }
+}
+
 /* The pages beside this one, the open one its paper: over the page at every width. */
 .su-page-tabs {
   display: flex;
@@ -126,6 +171,7 @@
   overflow-x: auto;
   padding-block-start: var(--space-8);
   padding-inline: var(--su-page-gutter-inline);
+  scroll-padding-inline: var(--space-32);
   scrollbar-width: none;
 }
 
@@ -140,7 +186,7 @@
   font-weight: var(--font-weight-bold);
   gap: var(--space-6);
   min-height: var(--size-full);
-  padding-inline: var(--space-16);
+  padding-inline: 11px; /* design-tokens-ignore(raw-spacing): eight tabs on one line */
   text-decoration: none;
   white-space: nowrap;
 }
@@ -290,9 +336,18 @@
     padding-inline: var(--su-side-gap) 0;
   }
 
-  /* Tabs and acts share the line: the acts at its far end, the tabs in what is left. */
-  .su-halves:has(> .su-halves__acts) > .su-halves__tabs {
-    margin-inline-end: calc(var(--su-page-gutter-inline) + var(--su-acts, 13rem));
+  /* Tabs and acts share the line: the acts take what they need at its far end,
+     the tabs all that is left. */
+  .su-halves:has(> .su-halves__acts):has(> .su-halves__tabs) {
+    grid-template-columns: /* design-tokens-ignore(item-grid): the two halves, then the acts, a layout */
+      calc(var(--su-page-gutter-inline) + var(--su-side) + var(--su-side-gap))
+      minmax(0, 1fr)
+      auto;
+
+    > .su-halves__acts {
+      grid-area: 1 / 3;
+      padding-inline-start: var(--space-12);
+    }
   }
 
   /* A long page's sections stay in view beside it. */
@@ -307,7 +362,7 @@
   }
 
   .su-halves__page {
-    grid-area: 2 / 2;
+    grid-area: 2 / 2 / auto / -1;
     padding: var(--space-24) var(--su-page-gutter-inline) var(--su-page-foot) var(--su-side-gap);
   }
 
@@ -336,7 +391,7 @@
   .su-halves--spans::before {
     background-color: var(--color-wk-bg);
     content: '';
-    grid-area: 2 / 2;
+    grid-area: 2 / 2 / auto / -1;
   }
 
   .su-halves--spans > .su-halves__page {

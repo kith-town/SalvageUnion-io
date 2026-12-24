@@ -19,6 +19,7 @@
 
 import { copyKeys } from 'game-domain/itemCopies'
 import type { Crawler } from 'game-domain/schemas/crawler'
+import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { ComponentProps, ReactNode } from 'react'
 import {
@@ -60,7 +61,9 @@ import { SHEET_VITALS } from '../sheet/sheetVitals.model'
 import { Cost } from './Cost'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { ITEM_COLUMNS, itemRows, stackedRows, USES_AT } from './itemRows'
+import { MechSlots } from './MechSlots'
 import { mechVitalRows } from './mechVitalRows.model'
+import { PhoneActions } from './PhoneActions'
 import { RowRules } from './RowRules'
 import { RuleCards } from './RuleCards'
 import { StripAbility } from './StripAbility'
@@ -151,7 +154,21 @@ export function MechDash({
     ) : undefined
   const lots = cargo.state.carrierLots
   const { used, cap, free, over } = cargo.usage
-  const cells = (
+  const quirk = (edit || (mech.quirk ?? '').trim() !== '') && (
+    <StripNote
+      wide
+      label={buildSheetCopy('quirk')}
+      value={mech.quirk ?? ''}
+      onSave={edit ? actions.saveQuirk : undefined}
+      placeholder={buildSheetCopy('noQuirkRecorded')}
+    />
+  )
+  const cells = phone ? (
+    <>
+      {quirk}
+      <MechSlots capacity={capacity} cargo={{ used, cap, over }} />
+    </>
+  ) : (
     <>
       <StripFigure
         label={STAT_LABELS.systemSlots.short}
@@ -187,15 +204,7 @@ export function MechDash({
         max={cap}
         over={over}
       />
-      {(edit || (mech.quirk ?? '').trim() !== '') && (
-        <StripNote
-          wide
-          label={buildSheetCopy('quirk')}
-          value={mech.quirk ?? ''}
-          onSave={edit ? actions.saveQuirk : undefined}
-          placeholder={buildSheetCopy('noQuirkRecorded')}
-        />
-      )}
+      {quirk}
     </>
   )
   const art = (
@@ -237,7 +246,8 @@ export function MechDash({
   const slugsOf = (kind: ItemKind) => (kind === 'system' ? mech.systems : mech.modules)
   /** Read steps a part's condition from its line; paper hides buttons, so there it prints as its stamp. */
   const rowsOf = (kind: ItemKind): LedgerRow[] => {
-    const step = (itemKey: string) => runWrite(() => actions.cycleItemCondition(kind, itemKey))
+    const step = (itemKey: string, next: ItemCondition) =>
+      runWrite(() => actions.setItemCondition(kind, itemKey, next))
     const steps = live && !edit && !printing ? step : undefined
     return itemRows(mech, kind, true, spendEP, steps, printing ? undefined : shortcut)
   }
@@ -264,7 +274,7 @@ export function MechDash({
             usesRemaining={mech.itemUses?.[itemKey]}
             scrapPool={model.scrapPool}
             scrapPoolLocked={cargo.crawlerLocked}
-            onStatusCycle={() => runWrite(() => actions.cycleItemCondition(kind, itemKey))}
+            onConditionSet={next => runWrite(() => actions.setItemCondition(kind, itemKey, next))}
             onUsesChange={next => runWrite(() => actions.setItemUses(itemKey, next))}
             onRepair={(deductTl, cost) =>
               runWrite(() => actions.repairItem(kind, itemKey, deductTl, cost))
@@ -467,6 +477,7 @@ export function MechDash({
       vitals={vitals}
       cells={cells}
       foot={foot}
+      actions={phone && !edit && <PhoneActions techLevel={crawler?.techLevel} />}
       aside={chassisAbilities.length > 0 ? aside : undefined}
     />
   )

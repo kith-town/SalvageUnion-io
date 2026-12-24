@@ -3,6 +3,8 @@
 import { messages } from './define'
 
 export const containersCopy = messages({
+  deletedForGood: 'Deleted for good:',
+  kept: 'Kept:',
   thatDidNotWork: 'That did not work. Try again.',
   signInDidNotFinish: 'Sign-in did not finish. Try again.',
   signInKithAway:

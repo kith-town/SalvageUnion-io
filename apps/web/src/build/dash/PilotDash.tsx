@@ -38,7 +38,6 @@ import { cn } from '../../lib/cn'
 import { classArt } from '../../lib/photos/defaultArt'
 import { copiesOf, copyCondition } from '../../lib/rules/equipmentCopies'
 import { injuryLines } from '../../lib/rules/injuries'
-import { cycleCondition } from '../../lib/rules/mechItems'
 import { isPartnerEquipment } from '../../lib/rules/partnerGrants'
 import {
   equipmentMaxUses,
@@ -59,6 +58,7 @@ import type { PilotSheetActions } from '../sheet/pilotSheetActions.model'
 import { usePrinting } from '../sheet/printing.model'
 import { ConditionStep, EquipmentDetails, SheetRemoveButton, UsesStep } from '../sheet/rowControls'
 import { isLinkedTab, useSheetTab } from '../sheet/sheetTab.model'
+import { UnlearnedAbility } from '../sheet/UnlearnedAbility'
 import type { UsedTraitKey } from '../sheet/UsedChip'
 import { UsedChip } from '../sheet/UsedChip'
 import { unmadeChoiceChip } from '../wizard/pickColumns'
@@ -66,6 +66,7 @@ import { Cost } from './Cost'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { actionWord, gearLine } from './gearLine'
 import { itemFact } from './itemFact.model'
+import { PhoneActions } from './PhoneActions'
 import { AilmentsEditor, PilotAilments } from './PilotAilments'
 import { pilotVitalRows } from './pilotVitalRows.model'
 import { RowRules } from './RowRules'
@@ -103,7 +104,7 @@ const GEAR_CARD_COLUMNS: readonly LedgerColumn[] = [
 /**
  * One tree on its track under a slab naming it, as the class page draws it
  * (`ClassAbilityTree`, R48): each ability its Mini, the taken ones in ink with
- * their rules, the rest greyed, header-only, in Read and Edit alike.
+ * their rules, the rest outlined rows, in Read and Edit alike.
  */
 function TreeTrack({
   group,
@@ -190,21 +191,22 @@ export function PilotDash({
   }
   const art = <EntityPhoto {...portrait} />
 
-  /** A taken ability, in ink with its rules; an untaken one greyed, no controls (R48). */
-  const renderAbility = ({ slug, ability, unlearned }: AbilityEntry) => (
-    <div key={slug} className={unlearned ? 'su-pilot-ability--unlearned' : undefined}>
+  /** A taken ability, in ink with its rules; an untaken one outlined, saying so (R48). */
+  const renderAbility = ({ slug, ability, unlearned }: AbilityEntry) =>
+    unlearned ? (
+      <UnlearnedAbility key={slug} ability={ability} />
+    ) : (
       <PilotAbilityItem
+        key={slug}
         ability={ability}
         currentAP={model.ap}
         used={used.includes(slug)}
         onSpend={actions.handleSpendAP}
         onToggleUsed={next => actions.handleAbilityUsedChange(slug, next)}
-        readOnly={!edit || !!unlearned}
-        full={!unlearned}
-        act={unlearned ? undefined : shortcut({ slug })}
+        readOnly={!edit}
+        act={shortcut({ slug })}
       />
-    </div>
-  )
+    )
   const takenAny =
     model.classTrees.some(group => group.abilities.some(entry => !entry.unlearned)) ||
     model.unresolvedAbilities.length > 0
@@ -293,15 +295,8 @@ export function PilotDash({
             <ConditionStep
               name={name}
               condition={condition}
-              onCycle={() =>
-                runWrite(() =>
-                  actions.handleEquipmentConditionChange(
-                    slug,
-                    cycleCondition(condition),
-                    copy,
-                    count
-                  )
-                )
+              onSet={next =>
+                runWrite(() => actions.handleEquipmentConditionChange(slug, next, copy, count))
               }
             />
             {maxUses !== null && (
@@ -443,8 +438,10 @@ export function PilotDash({
         vitals={vitals}
         cells={notes.length > 0 ? notes : undefined}
         foot={foot}
+        actions={phone && !edit && <PhoneActions techLevel={model.effectiveCrawlerLevel} />}
         aside={
-          pilot.description ? (
+          // In one column it is the Story tab's.
+          pilot.description && !phone ? (
             <div
               className={cn(
                 'su-mast__words su-mast__about',

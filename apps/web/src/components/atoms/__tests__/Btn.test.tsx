@@ -69,10 +69,10 @@ describe('Button', () => {
     )
   })
 
-  test('there is no danger variant: no state colour fills a button (§3.1)', () => {
-    // @ts-expect-error a destructive act is rust (`primary`) behind ConfirmDialog
+  test('danger is a fill of its own, never rust (§3.1)', () => {
     const cls = buttonVariants({ variant: 'danger' })
-    expect(cls).not.toContain('su-btn--danger')
+    expect(cls).toContain('su-btn--danger')
+    expect(cls).not.toContain('su-btn--primary')
   })
 
   test('compact and full rungs adjust padding/type scale', () => {

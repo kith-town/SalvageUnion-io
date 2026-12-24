@@ -35,9 +35,10 @@ import { capsLabel } from './capsLabel'
 import { FieldEditor } from './FieldEditor'
 import { FOCUS_RING } from './interaction'
 import { NumeralField } from './NumeralField'
+import { PhoneStrip } from './PhoneStrip'
 import { RuleBreakMark } from './RuleBreakMark'
 import { StatMeaningContext } from './statMeaning'
-import { StripWho, useStripSlot } from './stripSlot'
+import { StripPhone, StripWho, useStripSlot } from './stripSlot'
 import { VitalMax } from './VitalMax'
 import type { PhoneVital } from './vitalControl'
 import { meterColumns, useVitalControl } from './vitalControl'
@@ -130,7 +131,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
             <button
               type="button"
               aria-label={atomsCopy('decrease2', { label: name })}
-              disabled={control.atFloor}
+              aria-disabled={control.atFloor || undefined}
               className={FOCUS_RING}
               {...control.press(-1)}
             >
@@ -139,7 +140,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
             <button
               type="button"
               aria-label={atomsCopy('increase2', { label: name })}
-              disabled={control.atCeiling}
+              aria-disabled={control.atCeiling || undefined}
               className={FOCUS_RING}
               {...control.press(1)}
             >
@@ -326,16 +327,15 @@ export function StripRow({
  *   who    what it is built as, beside the art, on a Live Sheet (`StripWho`).
  *   aside  what it does by nature: a mech's chassis abilities, a crawler's type
  *          ability; a pilot's About.
+ *
+ * On a sheet of one column (`StripPhone`) it is `PhoneStrip`.
  */
-export function Strip({
-  label,
-  art,
-  vitals,
-  cells,
-  row,
-  foot,
-  aside
-}: {
+export function Strip(props: StripProps) {
+  const { actions: _, ...whole } = props
+  return useContext(StripPhone) === null ? <WholeStrip {...whole} /> : <PhoneStrip {...props} />
+}
+
+type StripProps = {
   /** Names the strip: "Mazona vitals". */
   label: string
   art?: ReactNode
@@ -347,7 +347,11 @@ export function Strip({
   /** Conditions and injuries, as marks. */
   foot?: ReactNode
   aside?: ReactNode
-}) {
+  /** What it can do, as rows (`PhoneActions`): in one column alone. */
+  actions?: ReactNode
+}
+
+function WholeStrip({ label, art, vitals, cells, row, foot, aside }: Omit<StripProps, 'actions'>) {
   // On a Live Sheet the strip is the shared layout's stats row (`LiveSheet`).
   const slot = useStripSlot()
   const who = useContext(StripWho)

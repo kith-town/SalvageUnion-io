@@ -66,12 +66,17 @@ async function settle(page: Page): Promise<void> {
     null,
     { timeout: 15_000 }
   )
-  // Transitions and one-shot animations end; a spinner's infinite one never does.
+  // Transitions and one-shot animations end. A spinner's infinite one never does, nor
+  // does one the scroll drives (a tab row's fade), which no clock moves.
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
-        .filter(a => a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY)
+        .filter(
+          a =>
+            a.timeline instanceof DocumentTimeline &&
+            a.effect?.getComputedTiming().endTime !== Number.POSITIVE_INFINITY
+        )
         .map(a => a.finished.catch(() => undefined))
     ).then(() => undefined)
   )

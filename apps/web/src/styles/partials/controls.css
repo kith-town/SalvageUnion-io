@@ -595,10 +595,11 @@
   min-width: 38px;
   padding: 0 var(--space-8);
 }
-/* The one ring (K9), on the frame: `.su-seg` scrolls a long row, so it cuts
-   an option's own ring down to the sliver between two options. */
-.su-seg:has(.su-seg__option:focus-visible) {
-  box-shadow: var(--focus-ring-shadow);
+/* The one ring (K9), on the option that has it: `.su-seg` scrolls a long row
+   and cuts what stands outside it, so both lines are drawn inside. */
+.su-seg__option {
+  --focus-ring-shadow: inset 0 0 0 2px var(--color-tone-ink), inset 0 0 0 4px var(--color-paper);
+  outline-offset: -3px;
 }
 @media (hover: hover) {
   .su-seg__option:hover {

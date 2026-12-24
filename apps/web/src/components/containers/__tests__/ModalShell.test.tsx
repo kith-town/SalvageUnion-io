@@ -220,4 +220,27 @@ describe('ModalShell', () => {
     expect(changes).toEqual([false])
     expect(dialog.open).toBe(true)
   })
+
+  test('opened from a menu’s row, it gives the focus back to the menu’s button', () => {
+    const opener = render(
+      <>
+        <button type="button" id="more">
+          More actions
+        </button>
+        <div role="menu" aria-labelledby="more" tabIndex={-1}>
+          <button type="button" role="menuitem">
+            Delete
+          </button>
+        </div>
+      </>
+    )
+    opener.getByRole('menuitem').focus()
+    render(
+      <ModalShell open={true} onOpenChange={() => {}} title="Delete it?">
+        <p>Content</p>
+      </ModalShell>
+    )
+    const host = document.querySelector('st-dialog') as HTMLElement & { returnFocus?: Element }
+    expect(host.returnFocus).toBe(opener.getByRole('button', { name: 'More actions' }))
+  })
 })

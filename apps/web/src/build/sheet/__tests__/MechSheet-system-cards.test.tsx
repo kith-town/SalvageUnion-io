@@ -2,12 +2,12 @@
  * MechSheet — system/module entity cards on the LiveSheet body.
  *
  * Systems and modules render as full ReferenceEntityCard cards with
- * a status badge (Intact → Damaged → Destroyed cycle persists through the
+ * a condition menu (Intact, Damaged, Destroyed; a pick persists through the
  * store) — the per-item conditions vocabulary.
  *
  * Asserts:
  *   1. A real system resolves and renders as a card (name + a stat).
- *   2. The status badge cycle persists via store.update (intact → damaged).
+ *   2. A condition picked from the menu persists via store.update.
  *   3. An unresolvable slug falls back to plain text (no crash) and its
  *      status badge still persists.
  *
@@ -16,8 +16,9 @@
  */
 
 import { describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import type { Mech } from 'game-domain/schemas/mech'
+import { chooseCondition } from '../../../components/__tests__/chooseCondition'
 import { expandCards } from '../../../components/__tests__/expandCards'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
@@ -78,15 +79,13 @@ describe('MechSheet — system/module entity cards', () => {
     expect(screen.getAllByText('Slots').length).toBeGreaterThan(0)
   })
 
-  test('the status badge cycle persists via store.update (intact → damaged)', async () => {
+  test('a condition picked from the menu persists via store.update', async () => {
     const mech = makeMech({ systems: [REAL_SYSTEM] })
     const updateSpy = mock(async () => mech)
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStubStore(mech, updateSpy)} />)
 
     const badge = screen.getByRole('button', { name: /status: intact/i })
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Damaged')
 
     expect(updateSpy).toHaveBeenCalledWith(
       'mech',
@@ -98,7 +97,7 @@ describe('MechSheet — system/module entity cards', () => {
     )
   })
 
-  test('an unresolvable module slug falls back to plain text and still cycles', async () => {
+  test('an unresolvable module slug falls back to plain text and still takes a condition', async () => {
     const mech = makeMech({ modules: ['totally-not-a-real-module'] })
     const updateSpy = mock(async () => mech)
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStubStore(mech, updateSpy)} />)
@@ -107,9 +106,7 @@ describe('MechSheet — system/module entity cards', () => {
     expect(screen.getByText('totally-not-a-real-module')).toBeTruthy()
 
     const badge = screen.getByRole('button', { name: /status: intact/i })
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Damaged')
 
     expect(updateSpy).toHaveBeenCalledWith(
       'mech',
@@ -132,9 +129,7 @@ describe('MechSheet — system/module entity cards', () => {
       <MechSheet mech={mech} chassis={fakeChassis} store={store} readOnly live />
     )
     expect(screen.getAllByRole('button', { name: /status:/i })).toHaveLength(2)
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /status: damaged/i }))
-    })
+    await chooseCondition(/status: damaged/i, 'Destroyed')
     expect(updateSpy).toHaveBeenCalledWith(
       'mech',
       mech.id,
@@ -146,7 +141,7 @@ describe('MechSheet — system/module entity cards', () => {
     expect(screen.queryAllByRole('button', { name: /status:/i })).toHaveLength(0)
   })
 
-  test('a damaged status badge cycles on to destroyed', async () => {
+  test('a damaged one is marked destroyed', async () => {
     const mech = makeMech({
       systems: [REAL_SYSTEM],
       systemConditions: { [REAL_SYSTEM]: 'damaged' }
@@ -155,9 +150,7 @@ describe('MechSheet — system/module entity cards', () => {
     render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStubStore(mech, updateSpy)} />)
 
     const badge = screen.getByRole('button', { name: /status: damaged/i })
-    await act(async () => {
-      fireEvent.click(badge)
-    })
+    await chooseCondition(badge, 'Destroyed')
 
     expect(updateSpy).toHaveBeenCalledWith(
       'mech',
@@ -171,8 +164,8 @@ describe('MechSheet — system/module entity cards', () => {
 })
 
 describe('MechSheet — a refused item write is handled', () => {
-  test('a refused status cycle is not left as an unhandled rejection (CANTINA-D)', async () => {
-    // The cycle awaits its write so the destroyed-undo toast never fires off a
+  test('a refused condition is not left as an unhandled rejection (CANTINA-D)', async () => {
+    // The pick awaits its write so the destroyed-undo toast never fires off a
     // write that did not land. Before it ran through `runWrite`, that await's
     // rejection — `WritesBlockedOffline` mid-handshake, or a record the backend
     // no longer has — escaped the `void` at the call site with nothing said.
@@ -187,9 +180,7 @@ describe('MechSheet — a refused item write is handled', () => {
     process.on('unhandledRejection', onUnhandled)
     try {
       render(<MechSheet mech={mech} chassis={fakeChassis} store={makeStubStore(mech, updateSpy)} />)
-      await act(async () => {
-        fireEvent.click(screen.getByRole('button', { name: /status: intact/i }))
-      })
+      await chooseCondition(/status: intact/i, 'Damaged')
       // One macrotask, so a rejection with no handler has been reported.
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 0))

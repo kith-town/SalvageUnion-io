@@ -382,7 +382,7 @@ function HorizontalValue({
         fit="cell"
         aria-label={atomsCopy('decrease', { stepName })}
         onClick={press(Math.max(min, numericValue - step))}
-        disabled={atMin}
+        spent={atMin}
         style={stepStyle}
       >
         −
@@ -390,15 +390,8 @@ function HorizontalValue({
       <StepButton
         fit="cell"
         aria-label={atomsCopy('increase', { stepName })}
-        onClick={event => {
-          const next = Math.min(top, numericValue + step)
-          press(next)(event)
-          // At the ceiling the + turns off: the focus steps to its − rather
-          // than dropping to the page (r5 C6).
-          const minus = event.currentTarget.previousElementSibling
-          if (next >= top && minus instanceof HTMLElement) minus.focus()
-        }}
-        disabled={atMax}
+        onClick={press(Math.min(top, numericValue + step))}
+        spent={atMax}
         style={stepStyle}
       >
         +

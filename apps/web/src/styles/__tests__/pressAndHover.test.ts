@@ -112,10 +112,9 @@ describe('hover and pressed', () => {
     expect(controls.filter(control => !has(`${control}:active`))).toEqual([])
   })
 
-  test('a Segmented shows keyboard focus on its frame, which clips an option’s own ring', () => {
-    const frame = everyRule.find(
-      rule => rule.selector === '.su-seg:has(.su-seg__option:focus-visible)'
-    )
-    expect(frame).toBeDefined()
+  test('a Segmented’s frame clips its options, so each draws its ring inside itself', () => {
+    const css = readFileSync(join(STYLES, 'partials/controls.css'), 'utf8')
+    expect(css).toMatch(/\.su-seg__option \{\s*--focus-ring-shadow: inset/)
+    expect(everyRule.some(rule => /^\.su-seg:has\(.*focus-visible/.test(rule.selector))).toBe(false)
   })
 })

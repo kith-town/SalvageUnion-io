@@ -161,6 +161,17 @@ const SUBTITLE_CAPS = capsLabel()
  */
 const CONTROL_SLOT = { display: 'contents' } satisfies CSSProperties
 
+/** What Tab stops at in a shell. */
+const TABBABLE =
+  'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'
+
+/** The button whose menu holds `row`, where one does. */
+function buttonOfMenu(row: Element | null): HTMLElement | null {
+  // The menu is named by its button, which stops naming the menu as it closes.
+  const named = row?.closest('[role="menu"]')?.getAttribute('aria-labelledby')
+  return named ? document.getElementById(named) : null
+}
+
 export function ModalShell({
   open,
   onOpenChange,
@@ -188,8 +199,12 @@ export function ModalShell({
   // The host element as state too: the close listener follows it when React
   // makes a new one (a contained shell's container arriving).
   const [hostElement, setHostElement] = useState<StDialogLike | null>(null)
+  // Opened from a menu's row: the row goes with its menu, so the focus goes
+  // back to the button that opened it (WCAG 2.4.3).
+  const menuButton = useRef<HTMLElement | null>(null)
   const hostRef = useCallback((element: StDialogLike | null) => {
     host.current = element
+    menuButton.current = element === null ? null : buttonOfMenu(document.activeElement)
     setHostElement(element)
   }, [])
   const [ready, setReady] = useState(dialogDefined)
@@ -206,8 +221,22 @@ export function ModalShell({
     const element = host.current
     if (element === null) return
     element.initialFocus = initialFocus?.current ?? undefined
-    element.returnFocus = finalFocus?.current ?? undefined
+    element.returnFocus = finalFocus?.current ?? menuButton.current ?? undefined
   })
+
+  // The kit moves the focus before its buttons have drawn (each `st-button`
+  // draws in an update of its own), so the start it was given cannot take it yet
+  // and the dialog itself does. Given again once they have.
+  useEffect(() => {
+    if (!open || hostElement === null) return
+    const frame = requestAnimationFrame(() => {
+      const shown = hostElement.querySelector(':scope > dialog')
+      if (shown === null || document.activeElement !== shown) return
+      const start = initialFocus?.current ?? shown.querySelector<HTMLElement>(TABBABLE)
+      start?.focus()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [open, hostElement, initialFocus])
 
   // The kit's dialog loads as the first shell mounts (closed, mostly, so it is
   // there by the time one opens); a shell renders nothing until it is

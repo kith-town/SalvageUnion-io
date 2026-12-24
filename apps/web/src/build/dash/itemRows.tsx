@@ -5,6 +5,7 @@
  */
 
 import { copyKeys, slugOfCopy } from 'game-domain/itemCopies'
+import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { Mech } from 'game-domain/schemas/mech'
 import { CONDITION_LABELS, STAT_LABELS, toEntityModel } from 'salvageunion-reference'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
@@ -70,8 +71,8 @@ export function itemRows(
    * the item to the write. Absent, the cost only reads.
    */
   spend?: (name: string, ep: number) => void,
-  /** Step an item's condition from its row, for whoever may write it; absent, its stamp only reads. */
-  onCondition?: (itemKey: string) => void,
+  /** Set an item's condition from its row, for whoever may write it; absent, its stamp only reads. */
+  onCondition?: (itemKey: string, next: ItemCondition) => void,
   /** An item's way into the sheet's Roll (`useRollShortcut`); absent, its row has none. */
   shortcut?: RollShortcut
 ): LedgerRow[] {
@@ -104,7 +105,7 @@ export function itemRows(
         key="condition"
         name={entity?.name ?? slug}
         condition={condition}
-        onCycle={() => onCondition(itemKey)}
+        onSet={next => onCondition(itemKey, next)}
       />
     ) : null
     return {

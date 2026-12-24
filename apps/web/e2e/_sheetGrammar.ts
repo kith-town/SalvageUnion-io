@@ -9,7 +9,8 @@ import type { Finding } from './_findings'
  *   band's corner holds the sheet's actions, and on a sheet the viewer may
  *   write the band offers Edit (Done while it writes).
  * - `hero` — every kind is its dashboard (`.su-dash`) on the page, in Read and
- *   Edit alike, beside the `Strip` on the side half.
+ *   Edit alike, beside the `Strip` on the side half, or in one column under
+ *   its row of counters (`PhoneStrip`).
  * - `read` — Read is typeset: no field, slider or stepper in the body but
  *   session state's (a vital's, `[data-vital]`), and no empty section's
  *   "nothing here" line.
@@ -47,7 +48,10 @@ export function scanSheetGrammar({ edit, emptyLines }: SheetGrammarArgs): SheetG
   if (!main) return [{ rule: 'shell', detail: 'no LiveSheet (`main[data-variant]`)' }]
   const kind = main.dataset.variant ?? '?'
   const band = main.querySelector('.su-chapter-band')
-  const corner = band?.querySelector('.su-chapter-band__corner')
+  // In one column the acts stand beside the name, in the head but not the band.
+  const corner =
+    band?.querySelector('.su-chapter-band__corner') ??
+    main.querySelector('.su-sheet-head > .su-rail-acts')
   if (!corner) found.push({ rule: 'shell', detail: `${kind}: the band has no corner` })
   // One button: Edit, and Done while the sheet is in Edit.
   const toggle = [...(corner?.querySelectorAll('button') ?? [])].some(button =>
@@ -67,7 +71,10 @@ export function scanSheetGrammar({ edit, emptyLines }: SheetGrammarArgs): SheetG
     }
   }
 
-  if (!body.querySelector('.su-dash') || !main.querySelector('.su-sheet-stats .su-mast')) {
+  if (
+    !body.querySelector('.su-dash') ||
+    !main.querySelector('.su-sheet-stats .su-mast, .su-counters')
+  ) {
     found.push({ rule: 'hero', detail: `${kind}: no dashboard beside its strip` })
   }
   for (const held of main.querySelectorAll(

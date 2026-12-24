@@ -57,6 +57,7 @@ export function useConfirm(): { confirm: Confirm; dialog: ReactNode } {
         open={open}
         onOpenChange={setOpen}
         title={request.title}
+        loss={request.loss}
         body={request.body.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
         confirmLabel={request.confirmLabel}
         pendingLabel={request.pendingLabel}

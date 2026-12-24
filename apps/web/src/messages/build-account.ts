@@ -62,8 +62,10 @@ export const buildAccountCopy = messages({
   cannotBeUndone: 'This cannot be undone.',
   deleteMyAccount: 'Delete my account',
   deleteYourAccount: 'Delete your account?',
-  everythingYouOwnIsDeleted:
-    'Deleted for good: your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. They go from this browser and from your seats on Kith.town too. The Campaigns you are in carry on without you, and your Kith.town and Duality.town accounts stay. This cannot be undone.',
+  yourAccountTakes:
+    'your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. They go from this browser and from your seats on Kith.town too.',
+  yourAccountLeaves:
+    'the Campaigns you are in carry on without you, and your Kith.town and Duality.town accounts stay.',
   permanentlyDelete: 'Permanently delete',
   deleting: 'Deleting…',
   yourAccountIsUnreachableRight:

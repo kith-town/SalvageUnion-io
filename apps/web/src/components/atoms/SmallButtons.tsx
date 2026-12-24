@@ -1,9 +1,11 @@
 import type { ComponentPropsWithRef, CSSProperties } from 'react'
 import { font, fontSize, space, weight } from '../../design/tokens'
 import { cn } from '../../lib/cn'
-import { DISABLED, FOCUS_RING } from './interaction'
+import { FOCUS_RING } from './interaction'
 
-type StepButtonProps = ComponentPropsWithRef<'button'> & {
+type StepButtonProps = Omit<ComponentPropsWithRef<'button'>, 'disabled'> & {
+  /** At its end: it does nothing, and keeps its place in the tab order and any focus on it. */
+  spent?: boolean
   /**
    * `square` (default) is the 24×24 button; `cell` takes the height of the
    * cell it stands beside (an editable `Stat`), its width from the caller.
@@ -18,7 +20,6 @@ type StepButtonProps = ComponentPropsWithRef<'button'> & {
  */
 const STEP_BUTTON = {
   alignItems: 'center',
-  cursor: 'pointer',
   display: 'inline-flex',
   fontFamily: font.body,
   fontSize: fontSize.lede,
@@ -44,6 +45,8 @@ export function StepButton({
   style,
   type = 'button',
   fit = 'square',
+  spent = false,
+  onClick,
   ref,
   ...props
 }: StepButtonProps) {
@@ -55,11 +58,12 @@ export function StepButton({
         'su-step-btn',
         fit === 'cell' && 'su-step-btn--cell su-stat-step',
         FOCUS_RING,
-        DISABLED,
         className
       )}
       style={{ ...(fit === 'square' ? SQUARE : STEP_BUTTON), ...style }}
       {...props}
+      aria-disabled={spent || undefined}
+      onClick={spent ? event => event.stopPropagation() : onClick}
     />
   )
 }

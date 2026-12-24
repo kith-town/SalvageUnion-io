@@ -569,7 +569,7 @@ function Steppers(p: {
     <span style={STEPPERS_STYLE[p.rung]}>
       <StepButton
         aria-label={atomsCopy('decrease2', { label: p.label })}
-        disabled={p.shown <= 0}
+        spent={p.shown <= 0}
         onClick={() => p.set(p.shown - 1)}
         style={step}
       >
@@ -577,7 +577,7 @@ function Steppers(p: {
       </StepButton>
       <StepButton
         aria-label={atomsCopy('increase2', { label: p.label })}
-        disabled={p.shown >= p.max}
+        spent={p.shown >= p.max}
         onClick={() => p.set(p.shown + 1)}
         style={step}
       >

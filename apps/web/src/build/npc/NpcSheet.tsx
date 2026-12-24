@@ -207,7 +207,7 @@ export function NpcSheet({
               slot: slotPhrase(crewing.slot),
               crawler: crewing.crawlerName
             }),
-            ...asked.body.slice(1)
+            ...asked.body
           ]
         : asked.body,
       onConfirm: async () => {

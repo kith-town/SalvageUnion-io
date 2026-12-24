@@ -43,6 +43,7 @@ const KIT_VARIANT = {
   default: 'secondary',
   primary: 'primary',
   ghost: 'quiet',
+  danger: 'danger',
   ink: 'secondary',
   quiet: 'quiet',
   pencil: 'secondary'

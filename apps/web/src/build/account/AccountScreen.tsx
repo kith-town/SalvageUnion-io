@@ -212,7 +212,10 @@ function SignedInAccount() {
           }}
           title={buildAccountCopy('deleteYourAccount')}
           tone="danger"
-          body={buildAccountCopy('everythingYouOwnIsDeleted')}
+          loss={{
+            gone: buildAccountCopy('yourAccountTakes'),
+            kept: buildAccountCopy('yourAccountLeaves')
+          }}
           confirmLabel={buildAccountCopy('permanentlyDelete')}
           pendingLabel={buildAccountCopy('deleting')}
           onConfirm={async () => {

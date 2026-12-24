@@ -205,6 +205,12 @@ function scanPaperMix(root: string): Finding[] {
 
 /** The two declarations a focus rule may make. */
 const RING = new Set(['box-shadow: var(--focus-ring-shadow)', 'outline: 3px solid transparent'])
+/**
+ * A heading or a region the page puts the focus on for a reader is no control:
+ * a rule for those alone (`[tabindex='-1']`) may say it draws none.
+ */
+const NO_RING = new Set(['box-shadow: none', 'outline: 0'])
+const PLACED = /\[tabindex=['"]-1['"]\]/
 /** What paints an indicator: a plain `:focus` rule may set none of these but the ring. */
 const INDICATOR =
   /^(?:color|background|border|outline|text-decoration|text-underline|box-shadow|fill|stroke)/
@@ -245,12 +251,13 @@ function scanFocusRing(root: string): Finding[] {
       const states = splitTop(selectorText, /,/).map(subjectFocus)
       if (!states.some(Boolean)) continue
       const strict = states.includes('visible')
+      const placed = splitTop(selectorText, /,/).every(sel => PLACED.test(sel))
       // The selector's own line, past the whitespace the match starts with.
       const lead = (m[1] ?? '').length - (m[1] ?? '').trimStart().length
       const line = css.slice(0, (m.index ?? 0) + lead).split('\n').length
       for (const raw of (m[2] ?? '').split(';')) {
         const decl = raw.trim().replace(/\s+/g, ' ')
-        if (!decl || RING.has(decl)) continue
+        if (!decl || RING.has(decl) || (placed && NO_RING.has(decl))) continue
         if (strict || INDICATOR.test(decl)) {
           out.push({
             file: rel,

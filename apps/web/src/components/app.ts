@@ -4,6 +4,8 @@
  * their code stays out of the chunk the islands share with the app
  * (`astro/build/appGraph.ts`); the app imports them from here.
  */
+
+export { ActLine } from './atoms/ActLine'
 export { Conditions } from './atoms/Conditions'
 export { CopiedIcon, CopiedStatus } from './atoms/Copied'
 export { Facts, Prose } from './atoms/Facts'
@@ -21,7 +23,7 @@ export { SkipLink } from './atoms/SkipLink'
 export { SlotGrid } from './atoms/SlotGrid'
 export { STRIP_ART, Strip, StripFigure, StripNote, StripRow } from './atoms/Strip'
 export { Switch } from './atoms/Switch'
-export { StripSlot, StripWho } from './atoms/stripSlot'
+export { StripPhone, StripSlot, StripWho } from './atoms/stripSlot'
 export { Tab, TabList, TabPanel, Tabs } from './atoms/Tabs'
 export { TrackStep } from './atoms/TrackStep'
 export { useCopied } from './atoms/useCopied'

@@ -474,8 +474,8 @@ export function CardPage({
               <div className="su-entity-page__prose">
                 {bodyLabel && <Slab as={sectionAs} label={bodyLabel} flush />}
                 {subLine}
-                {/* A guide's opening is a section of it: a term links once (`ProseSection`). */}
-                {guide ? <ProseSection>{body}</ProseSection> : body}
+                {/* The opening is a section: a term links once (`ProseSection`). */}
+                <ProseSection>{body}</ProseSection>
               </div>
             )}
             {leadActions.length > 0 && (

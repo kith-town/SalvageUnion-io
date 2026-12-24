@@ -7,8 +7,8 @@ const PIP = {
   borderRadius: tokens.radius.badge,
   display: 'inline-block',
   flexShrink: 0,
-  height: '12px',
-  width: '16px'
+  height: 'var(--su-pip-height,12px)',
+  width: 'var(--su-pip-width,16px)'
 } satisfies CSSProperties
 
 /** Set: the pip fills with the sheet's tone. */

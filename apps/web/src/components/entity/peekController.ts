@@ -25,6 +25,7 @@
  * A trigger inside the popup never peeks (E16: a Peek is terminal).
  */
 
+import { widthAtLeast } from '../../design/breakpoint'
 import { PEEK_ATTRIBUTE, PEEK_PRESS_ATTRIBUTE } from './peekContext'
 
 /** The attribute the popup carries, so the controller can tell inside from out. */
@@ -62,8 +63,10 @@ function triggerOf(target: EventTarget | null): HTMLElement | null {
   return trigger instanceof HTMLElement ? trigger : null
 }
 
-/** A list's row (a Ledger's): on a phone its name opens its page (r8 G4). */
-const LIST_ROW = '.su-ledger__table tr'
+/** One column, where a Peek has no room beside what it explains. */
+function narrow(): boolean {
+  return window.matchMedia?.(widthAtLeast('sm')).matches === false
+}
 
 /** A screen read by touch alone, with no hover. */
 function noHover(): boolean {
@@ -176,7 +179,8 @@ export function installPeekController(doc: Document, callbacks: PeekControllerCa
     if (!trigger) return
     if (performance.now() - lastPress < POINTER_FOCUS_WINDOW) return
     // A tap the controller never saw (it mounted under the finger) still opens the page.
-    if (trigger.closest(LIST_ROW) && noHover()) return
+    // On a narrow window the Peek would cover the prose: a press or Enter opens it there, never a Tab.
+    if (noHover() || narrow()) return
     openNow(trigger, 'focus')
   }
 
@@ -236,7 +240,9 @@ export function installPeekController(doc: Document, callbacks: PeekControllerCa
       // A finger's tap explains the term in place instead, Open page on its
       // Peek (r5 E4): touch has no hover to Peek it by.
       if (trigger instanceof HTMLAnchorElement && trigger.hasAttribute('href')) {
-        if (!touched) {
+        // On a narrow window a Tab opened nothing, so its first Enter does; the next follows.
+        const keyed = event.detail === 0 && narrow() && current !== trigger
+        if (!touched && !keyed) {
           closeNow()
           return
         }

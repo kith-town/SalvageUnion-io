@@ -31,12 +31,16 @@ import { fromFaults } from './_findings'
  */
 
 type Context = { context: DesignContext; phone: boolean }
+type Rungs = { ladder: number[]; sheetName: number }
 
 /** The ladder (`--text-*`, ruleset §4.8), in px. */
 const LADDER = [11, 12, 13, 14, 16, 17, 22, 31, 38, 64]
 
+/** A Live Sheet's name in one column (`--su-phone-name`), off the ladder there alone. */
+const SHEET_NAME = 24
+
 /** Runs in the page; returns plain data. */
-function scan({ ladder, context, phone }: Context & { ladder: number[] }): string[] {
+function scan({ ladder, sheetName, context, phone }: Context & Rungs): string[] {
   const out: string[] = []
   const px = (el: Element) => Number.parseFloat(getComputedStyle(el).fontSize)
   const near = (a: number, b: number) => Math.abs(a - b) < 0.3
@@ -62,6 +66,8 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
     seen.add(el)
     if (!drawn(el) || inPreview(el)) continue
     const size = px(el)
+    if (phone && near(size, sheetName) && el.closest('.su-sheet-head .su-chapter-band__title'))
+      continue
     if (!ladder.some(r => near(r, size))) out.push(`type-ladder: ${size}px ${name(el)}`)
   }
 
@@ -69,7 +75,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
   const titles: [string, number[]][] = [
     ['.su-chapter-band__title:not([data-on-band] *)', phone ? [38] : [64]],
     // A split sheet's name is sized to its side half (`sideNameSize`).
-    ['[data-on-band] .su-chapter-band__title', phone ? [31, 38] : [31, 38, 64]],
+    ['[data-on-band] .su-chapter-band__title', phone ? [sheetName, 31, 38] : [31, 38, 64]],
     ['.su-entity-compact__title', [22, 31]],
     ['.su-entity-index__name', [22]],
     ['.su-entity-mini__name', [13]]
@@ -119,7 +125,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
       srOnly(h) ||
       h.closest('[data-slab]') ||
       h.matches(
-        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-rule-card__name, .su-side-box__title, .su-listing-key__title'
+        '.su-chapter-band__title, .su-contents__heading, .su-entity-compact__title, .su-entity-index__name, .su-entity-mini__name, .su-rule-card__name, .su-side-box__title, .su-listing-key__title, .su-acts__title'
       )
     if (!known && drawn(h)) out.push(`stray-head: ${name(h)}`)
   }
@@ -153,7 +159,7 @@ function scan({ ladder, context, phone }: Context & { ladder: number[] }): strin
   // "Use the Starter Kit" goes to a page: it uses nothing.
   const isUse = (c: Element) =>
     !c.hasAttribute('aria-pressed') &&
-    !c.matches('.su-steps-act, a[href]') &&
+    !c.matches('.su-steps-act, .su-act__go, a[href]') &&
     /^Use\b/.test(label(c))
   // A band whose cut-out is a hole paints nothing itself: its cut-out draws
   // its paint (`--su-strip`) round the hole (`partials/cutout.css`).
@@ -309,7 +315,7 @@ type Look = { act: string; variant: string }
 function readActsIn(): Look[] {
   const out: Look[] = []
   for (const el of document.querySelectorAll(
-    '.su-btn:not([aria-pressed], [aria-current], [data-role-door], .su-page-action, .su-steps-act)'
+    '.su-btn:not([aria-pressed], [aria-current], [data-role-door], .su-page-action, .su-steps-act, .su-act__go)'
   )) {
     const r = el.getBoundingClientRect()
     const s = getComputedStyle(el)
@@ -361,5 +367,5 @@ export function actTwins<F extends string>(
 
 /** Every hierarchy fault on the page as it stands (§4.8). */
 export async function findHierarchy(page: Page, at: Context): Promise<Finding[]> {
-  return fromFaults(await page.evaluate(scan, { ...at, ladder: LADDER }))
+  return fromFaults(await page.evaluate(scan, { ...at, ladder: LADDER, sheetName: SHEET_NAME }))
 }
