@@ -65,6 +65,8 @@ type FormSelectors = {
   mechHero: string
   /** One of Play's lists, each line a Mini (E3). */
   playList: string
+  /** A pilot's card, a Campaign's crew, or a box on a split page's side half: its links are its own. */
+  ownBox: string
   /** A Compact or a TitledBox, which shares its class: never a line of a Play list. */
   anyRow: string
 }
@@ -82,6 +84,7 @@ const FORM_SELECTORS: FormSelectors = {
   token: '.su-entity-mini',
   card: '.su-ec-outer',
   unitLink: sheetHref(),
+  ownBox: '.su-pilot-cards, .su-side-box, .su-crew-plates, .su-campaign-crew',
   head: NESTING_SELECTORS.head,
   frame: NESTING_SELECTORS.frame,
   title: NESTING_SELECTORS.title,
@@ -148,6 +151,7 @@ function scanForms({
     for (const el of outermost) {
       if (el.matches(a.row) || el.matches(a.tile) || el.matches(a.token)) continue
       if (el.closest(a.token) || el.closest(a.row) || el.closest(a.tile)) continue
+      if (el.matches(a.unitLink) && el.closest(a.ownBox)) continue
       const what = el.matches(a.card) ? 'a Card' : 'a bare unit link'
       found.push({ rule: 'E2', detail: `${what} (${nameOf(el)}) in a list item` })
     }

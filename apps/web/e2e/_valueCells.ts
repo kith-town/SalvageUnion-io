@@ -15,6 +15,8 @@ import { fromFaults } from './_findings'
  *   cell is light: a chip that drops off an ink band onto a paper strip, a
  *   phone's Compact head, is held to ink again), and a state (`good`, `caution`,
  *   `critical`) recolours it, as `Stat`'s one lever does.
+ * - `side`: on a split page's coloured half a value cell is a cream box with no
+ *   frame, its value transparent over it.
  * - `seam` (§7.2): a border-riding stamp (`STAMP_SEAM`, `.su-stamp-seam`)
  *   centres on its frame's top border line within 1px. Its frame is the box it
  *   is placed in, or, where that box draws no border (a `Field`, whose control
@@ -45,6 +47,7 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
   }
   const ink = tokenColour('--color-ink')
   const paper = tokenColour('--color-paper')
+  const cream = tokenColour('--color-wk-bg')
   const states: Record<string, string> = {
     'su-stat-cell--good': tokenColour('--color-mech'),
     'su-stat-cell--caution': tokenColour('--color-status-warn'),
@@ -108,6 +111,8 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
   const text = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)
 
   const out: string[] = []
+  const SIDE_FIGURE =
+    '.su-wiz-figures .su-stat-cell, .su-halves--spans .su-manual__stats .su-stat-cell'
   let cells = 0
   let seams = 0
 
@@ -119,6 +124,14 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
     const what = `"${text(cell)}"`
     const fill = getComputedStyle(value).backgroundColor
     const ground = groundOf(value)
+    // The coloured half's numbers: cream boxes with no frame (a phone's keep theirs).
+    if (
+      cell.matches(SIDE_FIGURE) &&
+      Number.parseFloat(getComputedStyle(cell).borderTopWidth) === 0
+    ) {
+      if (!transparent(fill) || ground !== cream) out.push(`side: ${what} is on no cream box`)
+      continue
+    }
     if (!(fill === paper || (transparent(fill) && ground === paper))) {
       out.push(`fill: ${what} value is ${fill} on ${transparent(fill) ? ground : 'its cell'}`)
     }

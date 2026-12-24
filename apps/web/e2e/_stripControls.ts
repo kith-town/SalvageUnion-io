@@ -53,7 +53,7 @@ export type StripControlSelectors = {
   group: string
   /** A select Compact's check, the mode's own control (N7). */
   check: string
-  /** A contentful Mini's body: its host's content and, in Edit, its fields. */
+  /** A contentful Mini's body (its host's content and, in Edit, its fields), or a Training Bay pilot card's, whose doors it holds. */
   body: string
   /** A Mention in an entity's text: its prose, not a control. */
   mention: string
@@ -70,6 +70,8 @@ export type StripControlSelectors = {
   tokenGroup: string
   /** A sectioning wrapper: a slot ends at it, so the sibling scan never climbs past it. */
   section: string
+  /** A crew list's empty place, with the ways to fill it. */
+  slot: string
   /** A prep list row's open card (ruleset §1.5): its entity's card under it, read-only. */
   prepCard: string
   /**
@@ -101,13 +103,14 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
   head: '.su-entity-compact__head, .su-entity-mini__pill, .su-entity-index__band',
   group: '[data-chip-group], [data-chip-overflow]',
   check: '.su-entity-compact__head input[type="checkbox"]',
-  body: '.su-entity-mini[data-contentful] > .su-entity-mini__body',
+  body: '.su-entity-mini[data-contentful] > .su-entity-mini__body, .su-pilot-card',
   mention: '.su-inline-ref',
   card: '.su-ec-frame, .su-rule-card',
   tokenGroup: '.su-mini-group, .su-rule-card',
   section:
     'section, article, aside, nav, main, header, footer, form, dialog, fieldset, [role="group"], [role="region"], [role="tabpanel"], [role="dialog"]',
   prepCard: '[data-prep-card]',
+  slot: '.su-crew-slot',
   ledger: '.su-ledger'
 }
 
@@ -120,7 +123,8 @@ export function scanStripControls(a: StripControlSelectors): string[] {
   const visible = (el: Element) => {
     if (el.closest('[aria-hidden="true"], [inert]')) return false
     const r = el.getBoundingClientRect()
-    if (r.width < 1 || r.height < 1) return false
+    // One pixel is a screen-reader's (a wizard's Skip to Next, until it is focused).
+    if (r.width < 2 || r.height < 2) return false
     const s = getComputedStyle(el)
     return s.visibility !== 'hidden' && s.display !== 'none'
   }
@@ -207,6 +211,8 @@ export function scanStripControls(a: StripControlSelectors): string[] {
       if (!sibling) continue
       // Another entity (or its item): the next line of the list.
       if (sibling.matches(a.entity) || sibling.querySelector(a.entity) !== null) continue
+      // The crew's empty place, a line of its own.
+      if (sibling.querySelector(a.slot) !== null) continue
       const controls = [
         ...(sibling.matches(a.control) ? [sibling] : []),
         ...sibling.querySelectorAll(a.control)
