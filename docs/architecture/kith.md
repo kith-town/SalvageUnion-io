@@ -136,7 +136,7 @@ numbered copy of them, whole (`kith_copies`, `migrations/0031_kith_copies.sql`,
       member Kith takes, or lets it go there; while Kith is away the deletion is refused and
       nothing of it has gone.
     - **Ended there**, a campaign's roster on Kith is its record: a player leaves the Game here
-      alone, and a copy seats nobody new.
+      alone (`kith_seat_removals`), and no later copy has them back.
     - **Nightly** (`worker/shared/kithNight.ts`) each copy is held against Kith's own. What
       differs is put right and reported as an error, since there should be nothing to find.
     - `renamed`, `adopt` and `provision` stay for a Kith that still asks them

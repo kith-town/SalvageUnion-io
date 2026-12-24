@@ -254,8 +254,9 @@ describe('a change to a Campaign on Kith.town', () => {
     await change.leave()
     expect(kith.state.changes).toHaveLength(asked)
     expect((await here(gameId))?.players).toEqual([])
-    await send({ state: 'ended' })
-    expect((await here(gameId))?.players).toEqual([])
+    // The copy still has them on it, with somebody who joined as it ended.
+    await send({ state: 'ended', players: [person(RAE.discordId), person(KIT.discordId)] })
+    expect((await here(gameId))?.players).toEqual([KIT.person])
   })
 
   test('never shows the link it just ended', async () => {
