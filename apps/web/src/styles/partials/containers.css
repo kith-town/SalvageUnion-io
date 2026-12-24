@@ -248,21 +248,24 @@
 /* Skeleton (`components/containers/Skeleton.tsx`): the ghost bar, and the pulse
    every loading placeholder breathes with — only for a reader who has not
    asked for reduced motion. */
-.su-ghost {
-  border-radius: var(--radius-badge);
-  background-color: var(--color-ink-10);
+/* A plate ghosts stand on comes with them (`SkeletonFrame`), never empty first. */
+.su-ghost-plate {
+  animation: su-comes 0s var(--st-ghost-delay, 500ms) both; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
 }
 
-@keyframes su-pulse {
-  50% {
-    opacity: 0.5;
-  }
+/* SideGhosts: the side half's boxes, on the page's colour. */
+.su-side-ghosts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .su-pulse {
-    animation: su-pulse var(--dur-loop) var(--ease) infinite;
-  }
+.su-side-ghosts__box {
+  background-color: var(--color-wk-bg);
+  border-radius: var(--space-8);
+  color: var(--color-ink);
+  min-height: 7.5rem;
+  padding: var(--space-12);
 }
 
 /* Pending (`components/containers/Pending.tsx`): the loading line keeps its
@@ -282,9 +285,7 @@
 }
 
 /* Together (`components/shared/Together.tsx`): a page's parts held unseen until
-   they can all be shown, and the line that stands at their head meanwhile. Out
-   of the flow, so it moves nothing as it goes; it comes late, as Pending's does,
-   and later, so a page that is nearly in never says it. */
+   they can all be shown, under the ghosts that stand in their place. */
 .su-together {
   display: contents;
 }
@@ -293,11 +294,16 @@
   visibility: hidden;
 }
 
-.su-together__line {
-  animation: su-comes 0s 1s both; /* design-tokens-ignore(raw-duration, raw-easing): a wait, not a motion */
-  color: var(--color-ink-60);
-  margin: 0;
-  position: absolute;
+/* The side half's ghosts take no room (nor its gap): on a phone the page is
+   under them, and would jump up as they go. */
+.su-together__side {
+  height: 0;
+  margin-block-end: calc(-1 * var(--space-8));
+}
+
+/* There a page's side boxes end the page, under rows that are ghosts already. */
+.su-split-page__page .su-together__side {
+  display: none;
 }
 
 @keyframes su-comes {

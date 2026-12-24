@@ -188,7 +188,7 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
       sideLabel={playCopy('yourPilots')}
       foot={<Tagline />}
       side={
-        <Together>
+        <Together ghosts="side">
           {/* A pilot's line names its Campaign, so it waits for the list too. */}
           {connected && <CampaignsAwaited />}
           <YourPilots games={games} />

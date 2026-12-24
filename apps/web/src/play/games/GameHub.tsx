@@ -29,7 +29,7 @@ import { useRouter } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
 import { useEffect, useState } from 'react'
 import { SplitPage } from '../../components/app'
-import { Button, Pending, SlabSection, Stack, Text } from '../../components/index'
+import { Button, Skeleton, SlabSection, Stack, Text } from '../../components/index'
 import { Together } from '../../components/shared/Together'
 import { readLastGame, writeLastGame } from '../../lib/accountHint'
 import { areaTitle } from '../../lib/pageTitle'
@@ -95,7 +95,7 @@ function NotInGame() {
 /** The page's place until the Game answers, which holds what follows it. */
 function GameUnread() {
   useAwaited(true)
-  return <Pending label={playGamesCopy('thisGame')} />
+  return <Skeleton shape="rows" label={playGamesCopy('thisGame')} />
 }
 
 /** The side half's boxes: the table's people, the invite, and the reader's own old notes. */
@@ -261,9 +261,11 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
       sideLabel={playGamesCopy('theGame')}
       facts={game !== null && <GameFacts gameId={gameId} mediator={shown?.mediator} />}
       side={
-        game && (
-          <Together>
-            <GameSide game={game} kithDay={kithDay} onDelete={() => setConfirmingDelete(true)} />
+        game !== null && (
+          <Together ghosts="side" waiting={game === undefined}>
+            {game && (
+              <GameSide game={game} kithDay={kithDay} onDelete={() => setConfirmingDelete(true)} />
+            )}
           </Together>
         )
       }

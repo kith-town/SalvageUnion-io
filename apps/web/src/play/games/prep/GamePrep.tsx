@@ -21,7 +21,8 @@ import { undoToast } from '../../../build/sheet/undoToast.model'
 import { ShelfLedger } from '../../../build/shelves/ShelfLedger'
 import { SplitPage } from '../../../components/app'
 import type { HeaderMenuItem } from '../../../components/index'
-import { Button, Callout, Field, Pending, Select, Text, tokens } from '../../../components/index'
+import { Button, Callout, Field, Select, Skeleton, Text, tokens } from '../../../components/index'
+import { Together } from '../../../components/shared/Together'
 import { useConfirm } from '../../../components/shared/useConfirm'
 import { useGo } from '../../../components/shared/useGo'
 import { useHydrateEntities, useOwnUnits } from '../../../lib/entities'
@@ -73,24 +74,26 @@ export function GamePrep({ gameId }: { gameId: string }) {
         </Button>
       }
     >
-      {game === undefined ? (
-        <Pending label={playGamesCopy('thisGame')} />
-      ) : !runs ? (
-        <Callout role="note">
-          <Text>{playGamesCopy('prepIsTheMediators')}</Text>
-          <div>
-            <Button
-              href={game === null ? '/campaigns' : gameTabPath(gameId, 'table')}
-              back
-              size="compact"
-            >
-              {game === null ? playGamesCopy('play') : playGamesCopy('game')}
-            </Button>
-          </div>
-        </Callout>
-      ) : (
-        <PrepSections gameId={gameId} />
-      )}
+      <Together waiting={game === undefined}>
+        {game === undefined ? (
+          <Skeleton shape="rows" label={playGamesCopy('thisGame')} />
+        ) : !runs ? (
+          <Callout role="note">
+            <Text>{playGamesCopy('prepIsTheMediators')}</Text>
+            <div>
+              <Button
+                href={game === null ? '/campaigns' : gameTabPath(gameId, 'table')}
+                back
+                size="compact"
+              >
+                {game === null ? playGamesCopy('play') : playGamesCopy('game')}
+              </Button>
+            </div>
+          </Callout>
+        ) : (
+          <PrepSections gameId={gameId} />
+        )}
+      </Together>
     </SplitPage>
   )
 }

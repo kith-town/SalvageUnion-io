@@ -154,7 +154,7 @@ describe('the profile', () => {
   test('while it loads it says so', () => {
     withQueries(profileQueries(undefined))
     wrap()
-    expect(screen.getByText(/Loading your account/i)).toBeTruthy()
+    expect(screen.getByRole('status', { name: /Loading your account/i })).toBeTruthy()
   })
 
   test('a signed-in session with no row says so plainly', () => {

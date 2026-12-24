@@ -6,7 +6,7 @@
 
 import type { EntityKind } from 'game-domain/entityKinds'
 import type { ComponentProps } from 'react'
-import { Callout, Pending } from '../../components/index'
+import { Callout, Skeleton } from '../../components/index'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { SignInControl } from '../account/SignInControl'
@@ -59,7 +59,11 @@ export function SheetFallback({
   const Panel = inset ? InsetNote : NotFoundPanel
   switch (status) {
     case 'loading':
-      return inset ? <Pending label={buildSheetCopy('theSheet')} /> : <SheetSkeleton />
+      return inset ? (
+        <Skeleton shape="rows" label={buildSheetCopy('theSheet')} />
+      ) : (
+        <SheetSkeleton />
+      )
     case 'missing':
       // Signed out, nothing on an account opens, a visitor's own sheet
       // included (a lapsed session, a bookmark on another device): "may have

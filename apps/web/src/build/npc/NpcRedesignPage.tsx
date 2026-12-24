@@ -11,7 +11,7 @@
 
 import { SplitPage } from '../../components/app'
 import { GameDataGate } from '../../components/GameDataGate'
-import { Button, Callout, Pending, Text } from '../../components/index'
+import { Button, Callout, Skeleton, Text } from '../../components/index'
 import { isRedesignable } from '../../lib/npcs/npcModel'
 import { areaTitle } from '../../lib/pageTitle'
 import { useTabTitle } from '../../lib/useTabTitle'
@@ -64,7 +64,7 @@ export function NpcRedesignPage({
   }
   return (
     <GameDataGate
-      fallback={<Pending label={sharedCopy('referenceData')} />}
+      fallback={<Skeleton shape="rows" label={sharedCopy('referenceData')} />}
       frame={body => (
         <SplitPage tone="adversary" name={name} sideLabel={name} acts={back}>
           {body}

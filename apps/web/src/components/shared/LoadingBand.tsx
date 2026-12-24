@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { ChapterBand } from '../atoms/ChapterBand'
+import { Ghost } from '../atoms/Ghost'
+import { SideGhosts, SkeletonFrame } from '../containers/Skeleton'
 import type { LoadingBandShape } from './loadingBand.model'
 
 /**
@@ -21,20 +22,42 @@ export function LoadingBand({ tone, acts, split }: LoadingBandShape) {
   )
 }
 
+/** The page half on its way: panels headed in the page's own colour. */
+export function PanelGhosts({ label }: { label?: string | undefined }) {
+  return (
+    <SkeletonFrame label={label} className="su-sheet-skeleton__body">
+      {[0, 1].map(key => (
+        <div key={key} className="su-sheet-skeleton__panel su-ghost-plate">
+          <div className="su-sheet-skeleton__head" />
+          <Ghost lines={4} />
+        </div>
+      ))}
+    </SkeletonFrame>
+  )
+}
+
 /**
- * A split page on its way: its band, and the colour running on down beside the
- * page as the page's own will (`SplitPage`, a unit's sheet). The app's shell
- * draws it with nothing in it yet.
+ * A split page on its way: its band, the colour running on down beside the page
+ * as the page's own will (`SplitPage`, a unit's sheet), and ghosts in both
+ * halves. The app's shell draws it too, before a script runs.
  */
-export function LoadingSplit({ band, children }: { band: LoadingBandShape; children?: ReactNode }) {
+export function LoadingSplit({
+  band,
+  label
+}: {
+  band: LoadingBandShape
+  label?: string | undefined
+}) {
   return (
     <main aria-busy="true" className="su-sheet-skeleton__split">
       <div className="su-sheet-skeleton__band">
         <LoadingBand {...band} />
       </div>
       <div className="su-page-gutters su-sheet-skeleton__halves">
-        <div className="su-sheet-skeleton__side" />
-        <div className="su-sheet-skeleton__body">{children}</div>
+        <div className="su-sheet-skeleton__side">
+          <SideGhosts />
+        </div>
+        <PanelGhosts label={label} />
       </div>
     </main>
   )

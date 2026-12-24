@@ -34,7 +34,7 @@ describe('Together', () => {
   test('holds every part until the last one’s read has answered', () => {
     const view = render(page({ crew: true, invite: true }))
     expect(held(view.container)).toBe(true)
-    expect(view.getByRole('status').textContent).toBe('Loading…')
+    expect(view.getByRole('status', { name: 'Loading…' }).querySelector('st-ghost')).not.toBeNull()
     view.rerender(page({ crew: false, invite: true }))
     expect(held(view.container)).toBe(true)
     view.rerender(page({ crew: false, invite: false }))

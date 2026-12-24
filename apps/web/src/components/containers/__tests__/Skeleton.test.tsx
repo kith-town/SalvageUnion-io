@@ -10,7 +10,7 @@ describe('Skeleton', () => {
 
   test('mirrors the compact card density: the medium card’s band height', () => {
     const { container } = render(<Skeleton />)
-    const band = container.querySelector<HTMLElement>('[role="status"] > div')
+    const band = container.querySelector<HTMLElement>('.su-ghost-plate > div')
     expect(band?.style.minHeight).toBe('60px')
   })
 

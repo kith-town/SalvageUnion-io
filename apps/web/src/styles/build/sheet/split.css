@@ -534,12 +534,6 @@
   padding: var(--space-8) var(--su-page-gutter-inline) var(--space-20);
 }
 
-.su-sheet-skeleton__box {
-  background-color: var(--color-wk-bg);
-  border-radius: var(--space-8);
-  height: 7.5rem;
-}
-
 .su-sheet-skeleton__split .su-sheet-skeleton__body {
   align-content: flex-start;
   background-color: var(--color-wk-bg);

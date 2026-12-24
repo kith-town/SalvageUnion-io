@@ -14,8 +14,8 @@ import { useMemo } from 'react'
 import {
   Entity,
   MiniGrid,
-  Pending,
   relation,
+  Skeleton,
   SlabSection,
   Stat,
   Text
@@ -54,7 +54,7 @@ export function CrewParty({
   }, [listing, members, viewerId, pilotId, hrefFor])
   if (party === null && status === 'offline')
     return <Text variant="hint">{buildSheetCopy('partyIsOffline')}</Text>
-  if (party === null) return <Pending label={buildSheetCopy('theParty')} />
+  if (party === null) return <Skeleton shape="rows" label={buildSheetCopy('theParty')} />
   if (party.length === 0) return <Text variant="hint">{buildSheetCopy('partyIsEmpty')}</Text>
   return (
     <SlabSection id="crew-party" title={buildSheetCopy('party')} count={party.length}>
