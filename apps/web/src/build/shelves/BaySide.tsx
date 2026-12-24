@@ -40,7 +40,7 @@ export function BaySide({
           {game && <p className="su-side-box__line">{game}</p>}
           <Button
             href={`/pilots/${pilot.id}`}
-            variant="primary"
+            variant="default"
             size="full"
             aria-label={buildShelvesCopy('sheetOf', { name })}
           >
