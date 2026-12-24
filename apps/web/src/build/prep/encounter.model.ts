@@ -16,6 +16,7 @@ import {
   ENCOUNTER_MAX_TABLES,
   ENCOUNTER_MAX_WAVE
 } from 'game-domain/schemas/encounter'
+import { resolvePool } from 'salvageunion-reference/rules'
 import type { HeaderMenuItem } from '../../components/index'
 import { copyName } from '../../lib/copyEntity'
 import { buildPrepCopy } from '../../messages/build-prep'
@@ -36,14 +37,19 @@ export function blankEncounter(name = buildPrepCopy('newEncounter')): EncounterC
 
 /**
  * Make a copy: everything but its name, which is numbered past the names
- * `taken` on the shelf (`Ambush 2`) and still fits.
+ * `taken` on the shelf (`Ambush 2`) and still fits, and its opposition's HP,
+ * which starts full.
  */
 export function encounterCopy(
   encounter: Encounter,
   taken: readonly string[] = []
 ): EncounterCreateInput {
   const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = encounter
-  return { ...rest, name: copyName(encounter.name, taken).slice(0, ENCOUNTER_MAX_NAME) }
+  return {
+    ...rest,
+    name: copyName(encounter.name, taken).slice(0, ENCOUNTER_MAX_NAME),
+    opposition: rest.opposition.map(o => atHp(o, o.maxHp))
+  }
 }
 
 /**
@@ -96,8 +102,10 @@ export function duplicateOpponent(
   const at = encounter.opposition.findIndex(o => o.id === opponentId)
   const source = encounter.opposition[at]
   if (source === undefined || !hasRoomFor(encounter)) return [...encounter.opposition]
+  // The copy is a fresh one: what was counted off the first is not off it.
+  const { currentHp: _counted, ...fresh } = source
   const copy = {
-    ...source,
+    ...fresh,
     id,
     name: instanceName(
       source.name,
@@ -173,7 +181,11 @@ export function redesignedOpposition(
   const next = opposition.map(opponent => {
     if (opponent.built?.npcId !== npcId) return opponent
     const renamed = opponent.name === opponent.built.name ? design.built.name : opponent.name
-    const updated = { ...opponent, ...design, name: renamed }
+    const redrawn = { ...opponent, ...design, name: renamed }
+    const { currentHp: left, ...fresh } = redrawn
+    // HP counted off says nothing about SP, so a changed kind starts full.
+    const updated =
+      left === undefined || design.statKind !== opponent.statKind ? fresh : atHp(fresh, left)
     if (JSON.stringify(updated) !== JSON.stringify(opponent)) changed = true
     return updated
   })
@@ -206,9 +218,45 @@ export function hasRoomFor(encounter: Pick<Encounter, 'opposition'>): boolean {
   return encounter.opposition.length < ENCOUNTER_MAX_OPPOSITION
 }
 
-/** An opponent read the way the Opposition reads a tray row, at full HP or SP. */
+/** What an opponent has left: its full HP or SP until any is counted off. */
+export function hpOf(opponent: Pick<EncounterOpponent, 'currentHp' | 'maxHp'>): number {
+  return resolvePool(opponent.currentHp, opponent.maxHp)
+}
+
+/** The opponent with `hp` left; at full, nothing is kept. */
+export function atHp(opponent: EncounterOpponent, hp: number): EncounterOpponent {
+  const { currentHp: _was, ...rest } = opponent
+  return hp >= opponent.maxHp ? rest : { ...rest, currentHp: Math.max(0, hp) }
+}
+
+/** What opponents have left, by id. */
+export type HpLeft = Readonly<Record<string, number>>
+
+/** The opposition with each opponent named in `left` at that HP. */
+export function withHp(
+  opposition: readonly EncounterOpponent[],
+  left: HpLeft
+): EncounterOpponent[] {
+  return opposition.map(o => {
+    const hp = left[o.id]
+    return hp === undefined ? o : atHp(o, hp)
+  })
+}
+
+/** What each opponent has left, to put back later. */
+export function hpLeft(opposition: readonly EncounterOpponent[]): HpLeft {
+  return Object.fromEntries(opposition.map(o => [o.id, hpOf(o)]))
+}
+
+/** What Undo of All to full counts: `had` again, but for anyone counted down since. */
+export function hpPutBack(opposition: readonly EncounterOpponent[], had: HpLeft): HpLeft {
+  const full = new Set(opposition.filter(o => hpOf(o) >= o.maxHp).map(o => o.id))
+  return Object.fromEntries(Object.entries(had).filter(([id]) => full.has(id)))
+}
+
+/** An opponent read the way the Opposition reads a tray row, with what it has left. */
 export function opponentAsTray(opponent: EncounterOpponent): TrayNpc {
-  return readTrayNpc({ _id: opponent.id, body: { ...opponent, currentHp: opponent.maxHp } })
+  return readTrayNpc({ _id: opponent.id, body: { ...opponent, currentHp: hpOf(opponent) } })
 }
 
 /**

@@ -186,6 +186,57 @@ describe("an encounter's groups", () => {
   })
 })
 
+describe('the HP of each opponent', () => {
+  const counter = (name: string) => within(screen.getByRole('group', { name }))
+  const step = (name: string, which: 'Decrease HP' | 'Increase HP') =>
+    click(counter(name).getByRole('button', { name: which }))
+  const sniperLeft = () => current()?.opposition.find(o => o.name === 'Sniper')?.currentHp
+
+  test('counts down on its own row while reading, says Down at 0, and All to full undoes it', async () => {
+    useSheetModeStore.setState({ editing: false })
+    await renderPage()
+    expect(screen.queryByRole('button', { name: 'All to full' })).toBeNull()
+    const max = current()?.opposition.find(o => o.name === 'Sniper')?.maxHp ?? 0
+    // Each tap counts, however quick: none waits for the one before to save.
+    for (let tap = 0; tap < max; tap++) await step('Sniper', 'Decrease HP')
+    await settle(() => sniperLeft() === 0)
+    expect(sniperLeft()).toBe(0)
+    expect(screen.getAllByText('Down')).toHaveLength(1)
+    // The others keep theirs.
+    expect(current()?.opposition.filter(o => o.currentHp !== undefined)).toHaveLength(1)
+
+    await click(screen.getByRole('button', { name: 'All to full' }))
+    await settle(() => sniperLeft() === undefined)
+    expect(screen.queryByText('Down')).toBeNull()
+    await click(await screen.findByRole('button', { name: 'Undo' }))
+    await settle(() => sniperLeft() === 0)
+    expect(sniperLeft()).toBe(0)
+  })
+
+  test('a tap right after Undo goes on from what Undo put back', async () => {
+    await renderPage()
+    await step('Sniper', 'Decrease HP')
+    await step('Sniper', 'Decrease HP')
+    await click(screen.getByRole('button', { name: 'All to full' }))
+    const max = current()?.opposition.find(o => o.name === 'Sniper')?.maxHp ?? 0
+    await click(await screen.findByRole('button', { name: 'Undo' }))
+    await step('Sniper', 'Increase HP')
+    await settle(() => sniperLeft() === max - 1)
+    expect(sniperLeft()).toBe(max - 1)
+  })
+
+  test('comes back with a removed opponent, also when its count was still saving', async () => {
+    await renderPage()
+    await step('Sniper', 'Decrease HP')
+    await choose('Sniper', 'Remove')
+    await settle(() => current()?.opposition.length === 2)
+    await click(await screen.findByRole('button', { name: 'Undo' }))
+    await settle(() => current()?.opposition.length === 3)
+    const back = current()?.opposition.find(o => o.name === 'Sniper')
+    expect(back?.currentHp).toBe((back?.maxHp ?? 0) - 1)
+  })
+})
+
 describe("an encounter's briefing", () => {
   test('saves what the Pilots see, apart from the notes', async () => {
     await renderPage()

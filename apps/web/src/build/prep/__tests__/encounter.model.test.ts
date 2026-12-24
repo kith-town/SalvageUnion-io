@@ -6,12 +6,16 @@ import {
   ENCOUNTER_MAX_TABLES
 } from 'game-domain/schemas/encounter'
 import {
+  atHp,
   blankEncounter,
   duplicateOpponent,
   encounterCopy,
   encounterHref,
   encountersFielding,
   hasRoomFor,
+  hpLeft,
+  hpOf,
+  hpPutBack,
   opponentAsTray,
   opponentFrom,
   opponentNote,
@@ -20,6 +24,7 @@ import {
   redesignedOpposition,
   restoredOpponent,
   unpinTable,
+  withHp,
   withoutDesign
 } from '../encounter.model'
 
@@ -67,6 +72,41 @@ describe('an encounter on the shelf', () => {
     expect(copy.name).toBe('Ambush 2')
     const long = encounterCopy({ ...ambush, name: 'X'.repeat(ENCOUNTER_MAX_NAME) })
     expect(long.name.length).toBeLessThanOrEqual(ENCOUNTER_MAX_NAME)
+  })
+})
+
+describe('what an opponent has left', () => {
+  test('is its full HP until some is counted off, and full keeps nothing', () => {
+    expect(hpOf(band)).toBe(6)
+    const hurt = atHp(band, 2)
+    expect(hpOf(hurt)).toBe(2)
+    expect(atHp(hurt, 6)).toEqual(band)
+    expect(hpOf(atHp(band, -3))).toBe(0)
+    expect(withHp([band, { ...band, id: 'o2' }], { o2: 1 }).map(hpOf)).toEqual([6, 1])
+  })
+
+  test('is not carried into a copy, of the opponent or of the encounter', () => {
+    const hurt = { ...ambush, opposition: [atHp(band, 2)] }
+    expect(duplicateOpponent(hurt, 'o1', 'o2').map(hpOf)).toEqual([2, 6])
+    expect(encounterCopy(hurt).opposition).toEqual([band])
+  })
+
+  test('stays when its design changes, within the new HP', () => {
+    const built = { npcId: 'n1', name: 'Kessler', actions: [], traits: [] }
+    const drawn = atHp({ ...band, built, maxHp: 10 }, 7)
+    const to = (maxHp: number) =>
+      redesignedOpposition([drawn], 'n1', { built, maxHp, statKind: 'hp' })?.map(hpOf)
+    expect(to(12)).toEqual([7])
+    expect(to(4)).toEqual([4])
+    // HP counted off says nothing about SP.
+    const asSp = redesignedOpposition([drawn], 'n1', { built, maxHp: 20, statKind: 'sp' })
+    expect(asSp?.map(hpOf)).toEqual([20])
+  })
+
+  test('comes back by Undo, but not over a count made since', () => {
+    const pair = [atHp(band, 1), atHp({ ...band, id: 'o2' }, 2)]
+    const had = hpLeft(pair)
+    expect(hpPutBack([atHp(band, 4), { ...band, id: 'o2' }], had)).toEqual({ o2: 2 })
   })
 })
 

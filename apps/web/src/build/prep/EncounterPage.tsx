@@ -8,7 +8,7 @@
  * against a crew the Mediator picks. Read is the printed encounter, its empty sections left out; Edit
  * gives the name field, the + buttons and every row's "⋯" back. Then
  *
- *  - **Opposition**: what it fields, each a Compact with its HP or SP and a
+ *  - **Opposition**: what it fields, each a Compact with its HP or SP to count down (`OpponentRow`) and a
  *    "⋯" menu (Rename…, Remove), drawn with + Add from the same picker
  *    Play's Opposition uses (`OppositionPicker`), the Mediator's own saved
  *    patterns included;
@@ -32,8 +32,8 @@ import {
   ENCOUNTER_MAX_NAME,
   ENCOUNTER_MAX_NOTES
 } from 'game-domain/schemas/encounter'
-import type { CSSProperties, ReactNode } from 'react'
-import { useEffect, useId, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Grid, Strip, StripFigure } from '../../components/app'
 import type { HeaderMenuItem } from '../../components/index'
 import {
@@ -41,7 +41,6 @@ import {
   EmptyState,
   Field,
   HeaderMenu,
-  ReferenceEntityCard,
   SlabSection,
   Stack,
   Stat,
@@ -50,7 +49,6 @@ import {
   tokens
 } from '../../components/index'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
-import { UnitRow } from '../../components/shared/UnitRow'
 import { useGo } from '../../components/shared/useGo'
 import { useOwnUnits } from '../../lib/entities/entities'
 import { flagOn } from '../../lib/flags'
@@ -86,10 +84,12 @@ import {
   groupsOf,
   hasRoomFor,
   hasRoomForGroup,
+  hpLeft,
+  hpOf,
+  hpPutBack,
   moveMenu,
   moveToGroup,
   opponentAsTray,
-  opponentNote,
   oppositionBlocks,
   pinTable,
   removeGroup,
@@ -97,10 +97,13 @@ import {
   restoredOpponent,
   setGroupWave,
   unpinTable,
-  withCopies
+  withCopies,
+  withHp
 } from './encounter.model'
+import { OpponentRow } from './OpponentRow'
 import { crawlerTech } from './threat.model'
 import { useEncounterGame, useRunGames } from './useEncounterGame'
+import { useHpCounts } from './useHpCounts'
 
 const LIST = {
   display: 'flex',
@@ -139,53 +142,11 @@ export function EncounterPage({ id }: { id: string }) {
   return <EncounterBody encounter={encounter} />
 }
 
-/** The open card sits under its row, one list gap below it. */
-const OPEN_CARD = { marginTop: tokens.space[8] } satisfies CSSProperties
-
-/**
- * One opponent in the list: its name opens its card under it (MD3-10), the
- * book's or the Mediator's own design, so what it does is read where it is
- * prepped; a second press shuts it. The one place a Compact expands in place
- * (ruleset §1.5, C8): the card is read-only, and the name says whether it is
- * open (`aria-expanded`). Its chip says what it is, so no kind follows its name.
- */
-function OpponentRow({ opponent, menu }: { opponent: EncounterOpponent; menu: ReactNode }) {
-  const { entity, pattern } = opponentAsTray(opponent)
-  const [open, setOpen] = useState(false)
-  const cardId = useId()
-  return (
-    <>
-      <UnitRow
-        kind="npc"
-        name={opponent.name}
-        note={opponentNote(opponent)}
-        unkinded
-        readings={[{ label: opponent.statKind === 'sp' ? 'SP' : 'HP', value: opponent.maxHp }]}
-        trailing={menu}
-        {...(entity !== null
-          ? {
-              mode: {
-                kind: 'link',
-                onOpen: () => setOpen(was => !was),
-                attrs: { 'aria-expanded': open, 'aria-controls': cardId }
-              }
-            }
-          : {})}
-      />
-      {entity !== null && open && (
-        <div id={cardId} data-prep-card style={OPEN_CARD}>
-          <ReferenceEntityCard data={entity} pattern={pattern ?? undefined} disabled={false} />
-        </div>
-      )}
-    </>
-  )
-}
-
 function EncounterBody({ encounter }: { encounter: Encounter }) {
   // The tab names the encounter, in NPCs & Encounters (MD-02); the route's head cannot.
   useTabTitle(areaTitle(routesCopy('mediatorsKit'), encounter.name || routesCopy('encounter')))
   const { canWrite: connected } = useSync()
-  // Read until Edit is pressed, as on every sheet (R11); nothing writes in Read.
+  // Read until Edit is pressed, as on every sheet (R11); only each opponent's HP writes in Read.
   const mode = useSheetModeStore()
   const canWrite = connected && mode.editing
   const go = useGo()
@@ -226,6 +187,9 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
     write(change).catch(() => undefined)
   }
 
+  const { counting, count, latest } = useHpCounts(encounter.id, write)
+  const shown = withHp(encounter.opposition, counting)
+
   // The picker fields the Mediator's own saved patterns: an encounter is on
   // their shelf, in no Game whose crew could have shared one.
   const saved: SavedPattern[] = patterns.map(p => ({
@@ -242,12 +206,14 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   // where it stood, unless it is back already.
   const remove = (opponent: EncounterOpponent) => {
     const at = encounter.opposition.findIndex(o => o.id === opponent.id)
+    // With the HP its row shows, saved yet or not.
+    const removed = latest().find(o => o.id === opponent.id) ?? opponent
     fire(current => ({
       opposition: current.opposition.filter(o => o.id !== opponent.id)
     }))
     undoToast(
       buildPrepCopy('removedOpponent', { name: opponent.name }),
-      () => fire(current => ({ opposition: restoredOpponent(current, opponent, at) })),
+      () => fire(current => ({ opposition: restoredOpponent(current, removed, at) })),
       encounter.id
     )
   }
@@ -285,7 +251,8 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
 
   const opponentRow = (opponent: EncounterOpponent) => (
     <OpponentRow
-      opponent={opponent}
+      opponent={withHp([opponent], counting)[0] ?? opponent}
+      onHp={connected ? hp => count({ [opponent.id]: hp }) : undefined}
       menu={
         canWrite ? (
           <HeaderMenu
@@ -298,6 +265,14 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
       }
     />
   )
+
+  // Anyone counted down, back to full for the next fight, with the way back.
+  const worn = shown.filter(o => hpOf(o) < o.maxHp)
+  const allToFull = () => {
+    const had = hpLeft(worn)
+    count(Object.fromEntries(worn.map(o => [o.id, o.maxHp])))
+    undoToast(buildPrepCopy('allBackToFull'), () => count(hpPutBack(latest(), had)), encounter.id)
+  }
 
   const saveGroupName = async (name: string) => {
     if (naming === undefined) return
@@ -315,12 +290,13 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
     ? { href: inGame.href, label: buildPrepCopy('gamePrep') }
     : { href: KIT_PATH, label: buildPrepCopy('mediatorsKit') }
 
-  // At once: its notice's Undo is the way back (`deleteEncounterNow`).
-  const deleteEncounter = () =>
-    void deleteEncounterNow(encounter.id).then(
-      () => go(home.href),
-      (err: unknown) => reportWriteFailure(err)
-    )
+  // At once: its notice's Undo is the way back (`deleteEncounterNow`). In its
+  // turn: a save still on its way would otherwise land after it and put the row back.
+  const deleteEncounter = () => {
+    queue.current = queue.current
+      .then(() => deleteEncounterNow(encounter.id))
+      .then(() => go(home.href), reportWriteFailure)
+  }
 
   return (
     <>
@@ -422,18 +398,23 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                     title={buildPrepCopy('opposition')}
                     count={String(encounter.opposition.length)}
                     actions={
-                      canWrite ? (
-                        <>
-                          {grouping && (
-                            <Button
-                              size="mini"
-                              disabled={!hasRoomForGroup(encounter)}
-                              aria-label={buildPrepCopy('addAGroup')}
-                              onClick={() => setNaming(null)}
-                            >
-                              {buildPrepCopy('addGroup')}
-                            </Button>
-                          )}
+                      <>
+                        {connected && worn.length > 0 && (
+                          <Button size="mini" onClick={allToFull}>
+                            {buildPrepCopy('allToFull')}
+                          </Button>
+                        )}
+                        {canWrite && grouping && (
+                          <Button
+                            size="mini"
+                            disabled={!hasRoomForGroup(encounter)}
+                            aria-label={buildPrepCopy('addAGroup')}
+                            onClick={() => setNaming(null)}
+                          >
+                            {buildPrepCopy('addGroup')}
+                          </Button>
+                        )}
+                        {canWrite && (
                           <Button
                             size="mini"
                             disabled={!hasRoomFor(encounter)}
@@ -442,8 +423,8 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                           >
                             {buildPrepCopy('add')}
                           </Button>
-                        </>
-                      ) : undefined
+                        )}
+                      </>
                     }
                   >
                     {grouping && groups.length > 0 ? (
