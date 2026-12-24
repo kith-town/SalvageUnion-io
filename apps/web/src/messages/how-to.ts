@@ -54,7 +54,7 @@ export const HOW_TO: HowTo = {
     {
       slug: 'build-your-pilot-and-mech',
       title: 'Build your Pilot and Mech',
-      summary: 'Step by step, or copy a ready-made crew.',
+      summary: 'Step by step, or start from a ready-made one.',
       group: 'playing',
       lede: 'Build a Pilot, then a Mech, and assign the Mech to its Pilot.',
       steps: [
@@ -72,6 +72,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
+        '**Want to play sooner?** “Use the Starter Kit” in Build gives you a premade Pilot with their Mech, or a whole crew, to play and change as your own.',
         '**Not signed in?** Press “Create a Pilot” in Build to try the guided build. Saving it, or starting from a blank sheet, needs a free account.'
       ],
       action: { label: 'Go to Build', href: BUILD }
@@ -104,7 +105,7 @@ export const HOW_TO: HowTo = {
       title: 'Play from your sheet',
       summary: 'Roll, take damage and track Heat.',
       group: 'playing',
-      lede: 'Open your Pilot from Build, or from your Campaign’s page. Their Mech and Crawler have tabs on the same sheet.',
+      lede: 'Open your Pilot from Build, or from your Campaign’s page. Their Mech, their Crawler and each companion have a tab on the same sheet, so you can play from one page.',
       steps: [
         {
           title: 'Press Roll.',
@@ -134,7 +135,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Send the invite link.',
-          text: 'It’s on the Campaign’s page. Anyone who has it can sign in and join, so make a new link if it gets out.'
+          text: 'It’s on the Campaign’s page, whichever tab is open. Anyone who has it can sign in and join, so make a new link if it gets out.'
         },
         {
           title: 'Add a Union Crawler.',
@@ -161,7 +162,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Add a session plan.',
-          text: 'Give it a day and your crew sees when the table next meets. Its title and note stay yours.'
+          text: 'Give it a day and your crew sees when the table next meets. Its title and note stay yours. Once Kith.town has a next session, your crew sees that day instead.'
         }
       ],
       notes: [
@@ -181,7 +182,8 @@ export const HOW_TO: HowTo = {
           items: [
             'Each other’s sheets and vitals',
             'The Union Crawler',
-            'The days of the sessions you’ve planned'
+            'The day you next meet',
+            'Lines and veils, and your code of conduct, on the Safety tab'
           ]
         },
         {
@@ -243,6 +245,7 @@ export const HOW_TO: HowTo = {
         '**In Discord?** Type **/su stop-sign** and only you see the answer. Kith.town’s bot has it too, as **/stop-sign**, for anybody with the Campaign’s Discord role.',
         '**No Discord?** Somebody who doesn’t have the Campaign open won’t see it, so say out loud that you’re stopping.',
         '**Offline?** The Stop Sign can’t reach the others without a connection, so say it out loud.',
+        '**Before you play,** the Campaign’s Safety tab has its lines and veils, for what stays out of the game or out of view. Anybody in the Campaign can add one, and nobody is told who did.',
         'Based on the [X-Card](https://tinyurl.com/x-card-rpg) by John Stavropoulos.'
       ]
     }
