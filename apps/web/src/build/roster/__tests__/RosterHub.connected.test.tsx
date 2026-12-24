@@ -2,18 +2,18 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } fr
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 
 /**
- * The Training Bay at `/`, signed in, end to end through the real `Roster`.
+ * The Builder at `/`, signed in, end to end through the real `Roster`.
  *
  * What these pin:
  *
- *  - the Training Bay lists everything you own and nothing else: a unit in a
+ *  - the Builder lists everything you own and nothing else: a unit in a
  *    Game stays in it, a `GAME | name` relation chip (its tag, never a filter)
  *    opening the Game's page in Play; a unit in no Game has no Game chip at all
  *  - a crawler in a Game you mediate says so
  *  - "Move to a Game…" moves the same record into a Game, and back out again
  *    behind a confirm; it never copies
  *  - a pattern's chips say who can see it and how often it has been built
- *  - the Training Bay is never a Game's page, and has no New Game: both are Play's
+ *  - the Builder is never a Game's page, and has no New Game: both are Play's
  *
  * The finer rules each have their own file: `GameRoster.connected` (rows and
  * their verbs), `GameHub.connected` (sections by role), `NewGameControl.connected`
@@ -103,7 +103,7 @@ beforeEach(async () => {
   // The server's first answer is in.
   useUnits.getState().markArrived(['pilot', 'mech', 'crawler', 'npc', 'softLink'])
   usePatterns.getState().markArrived()
-  // In the Training Bay: a pilot and a crawler, adopted as the server sends them.
+  // In the Builder: a pilot and a crawler, adopted as the server sends them.
   setSyncStatus('live')
   await useUnits
     .getState()
@@ -145,7 +145,7 @@ async function settle(done: () => boolean): Promise<void> {
   }
 }
 
-describe('Training Bay: everything you own', () => {
+describe('Builder: everything you own', () => {
   test('there is no Showing filter: a unit’s Campaign is its tag', async () => {
     await renderHub()
     expect(screen.queryByLabelText('Showing')).toBeNull()
@@ -220,7 +220,7 @@ describe('Move to a Campaign…', () => {
     })
   }
 
-  test('moves the same pilot into a Campaign, with no confirm — and it stays in the Training Bay', async () => {
+  test('moves the same pilot into a Campaign, with no confirm — and it stays in the Builder', async () => {
     await renderHub()
     await moveMira('Union Crawler #430')
     await settle(() => useUnits.getState().get('pilot', 'p-shelf')?.gameId === 'g1')
@@ -233,7 +233,7 @@ describe('Move to a Campaign…', () => {
       appId: 'p-shelf',
       gameId: 'g1'
     })
-    // Still in the Training Bay, now named by its Game.
+    // Still in the Builder, now named by its Game.
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     expect(within(pilots).getByText('Mira Cole')).toBeTruthy()
     expect(within(pilots).getByText('Union Crawler #430')).toBeTruthy()
@@ -258,9 +258,9 @@ describe('Move to a Campaign…', () => {
 })
 
 describe('a Campaign’s page is Play’s, not Build’s (ADR-052 §5)', () => {
-  test('the Training Bay never shows a Campaign, and offers no New Campaign', async () => {
+  test('the Builder never shows a Campaign, and offers no New Campaign', async () => {
     await renderHub()
-    expect(screen.getByRole('heading', { level: 1, name: 'Training Bay' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Builder' })).toBeTruthy()
     expect(screen.queryByRole('region', { name: 'Crew & seats' })).toBeNull()
     expect(screen.queryByRole('button', { name: '+ New Campaign' })).toBeNull()
   })

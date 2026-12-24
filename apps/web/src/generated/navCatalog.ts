@@ -12,7 +12,7 @@ import type { NavDrawerCategory } from '../components/index'
 export const NAV_CATALOG: readonly NavDrawerCategory[] = [
   {
     "id": "pilot-bay",
-    "title": "Pilot Bay",
+    "title": "Pilots",
     "tone": "pilot",
     "rows": [
       {
@@ -31,7 +31,7 @@ export const NAV_CATALOG: readonly NavDrawerCategory[] = [
   },
   {
     "id": "mech-workshop",
-    "title": "Mech Workshop",
+    "title": "Mechs",
     "tone": "mech",
     "rows": [
       {
@@ -69,7 +69,7 @@ export const NAV_CATALOG: readonly NavDrawerCategory[] = [
   },
   {
     "id": "denizens",
-    "title": "Denizens of the Wasteland",
+    "title": "NPCs & Creatures",
     "tone": "adversary",
     "rows": [
       {

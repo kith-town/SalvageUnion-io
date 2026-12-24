@@ -214,7 +214,7 @@
 }
 
 /* `asideAt="notch"` (a show page's stamps and action) and `asideAt="controls"`
-   (a page's controls: an index's search and filters, the Training Bay's and a
+   (a page's controls: an index's search and filters, the Builder's and a
    Game's buttons): the bottom-right fill (`[data-chip-fill]`,
    `entity-forms.css`; ruleset §4.7). The aside and
    any strip in it draw no box, so every stamp and control is an item of the

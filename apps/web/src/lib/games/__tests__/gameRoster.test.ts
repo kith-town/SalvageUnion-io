@@ -278,39 +278,39 @@ describe('moveDestinations — the move control lists only what the server accep
 
   test('a pilot or mech may go to your shelves or any Campaign I belong to', () => {
     expect(labels(moveDestinations({ kind: 'pilot', current: { kind: 'shelf' }, games }))).toEqual([
-      'Training Bay',
+      'Builder',
       'Run by me',
       'Run by someone else'
     ])
     expect(
       labels(moveDestinations({ kind: 'mech', current: { kind: 'game', gameId: 'g2' }, games }))
-    ).toEqual(['Run by someone else', 'Training Bay', 'Run by me'])
+    ).toEqual(['Run by someone else', 'Builder', 'Run by me'])
   })
 
-  test('a Training Bay crawler may go only into a Campaign I run', () => {
+  test('a Builder crawler may go only into a Campaign I run', () => {
     expect(
       labels(moveDestinations({ kind: 'crawler', current: { kind: 'shelf' }, games }))
-    ).toEqual(['Training Bay', 'Run by me'])
+    ).toEqual(['Builder', 'Run by me'])
   })
 
   test('a Campaign crawler may come out to my shelf only if I run that Campaign — never Campaign to Campaign', () => {
     expect(
       labels(moveDestinations({ kind: 'crawler', current: { kind: 'game', gameId: 'g1' }, games }))
-    ).toEqual(['Run by me', 'Training Bay'])
+    ).toEqual(['Run by me', 'Builder'])
     expect(
       labels(moveDestinations({ kind: 'crawler', current: { kind: 'game', gameId: 'g2' }, games }))
     ).toEqual(['Run by someone else'])
   })
 
-  test('an NPC in no Campaign is in the Mediator’s Kit, never the Training Bay (r3 K7)', () => {
+  test('an NPC in no Campaign is in NPCs & Encounters, never the Builder (r3 K7)', () => {
     expect(labels(moveDestinations({ kind: 'npc', current: { kind: 'shelf' }, games }))).toEqual([
-      'Mediator’s Kit',
+      'NPCs & Encounters',
       'Run by me',
       'Run by someone else'
     ])
   })
 
-  test('a Campaign I am not in is named, not passed off as Training Bay', () => {
+  test('a Campaign I am not in is named, not passed off as Builder', () => {
     const [here] = moveDestinations({
       kind: 'pilot',
       current: { kind: 'game', gameId: 'phantom' },

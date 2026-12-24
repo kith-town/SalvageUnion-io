@@ -15,7 +15,7 @@ import { parseUnitBody } from './units'
  * Starting a Game from a template (ADR-030): a pre-built crew whose units
  * **arrive unassigned**, for the table runner to hand out as players join.
  * Each unit takes a fresh id, so two Games started from one template never share
- * a unit's id when they end and hand their units to the same Training Bay.
+ * a unit's id when they end and hand their units to the same Builder.
  */
 
 /** The templates a Game can start from, as the new-Game control lists them. */

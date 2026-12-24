@@ -4,7 +4,7 @@ import type { SheetKind } from 'game-domain/entityKinds'
  * draftExportBundle — a wizard's finished build as a one-unit export bundle,
  * for a reader with no account to keep as a file (the Review step's
  * Download). It is the shape a single unit's Export writes (`ExportBundle`,
- * which `parseImportBundle` holds it to), so the Training Bay's Import… reads
+ * which `parseImportBundle` holds it to), so the Builder's Import… reads
  * it back once there is an account to hold it. The unit
  * gets an id of its own; Import mints a fresh one anyway.
  */

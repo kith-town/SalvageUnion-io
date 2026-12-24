@@ -94,7 +94,7 @@ describe('/sign-in', () => {
     expect(serverMocks.navigations).toEqual([])
   })
 
-  test('a player already signed in goes straight to the Training Bay', async () => {
+  test('a player already signed in goes straight to the Builder', async () => {
     await act(async () => {
       render(
         <SyncContext.Provider value={sync('live')}>

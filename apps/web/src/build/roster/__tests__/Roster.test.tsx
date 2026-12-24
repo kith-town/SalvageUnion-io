@@ -94,8 +94,8 @@ async function renderShelves() {
   await settle(() => screen.queryByRole('region', { name: 'Pilots' }) !== null)
 }
 
-/** The Mediator's Kit, the Games front's half of the shelves (NPCs, Encounters). */
-/** Open one of the Training Bay's tabs, by the address its link goes to. */
+/** NPCs & Encounters, the Games front's half of the shelves (NPCs, Encounters). */
+/** Open one of the Builder's tabs, by the address its link goes to. */
 async function openTab(part: string) {
   await act(async () => {
     window.location.hash = `#shelf-${part}`
@@ -172,7 +172,7 @@ describe('Roster — signed out, it is the front door', () => {
       render(<Roster />)
     })
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Training Bay' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Builder' })).toBeTruthy()
     // The intro band is gone: signing in is the header's.
     expect(screen.queryByRole('region', { name: 'Welcome' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Sign in to build' })).toBeNull()
@@ -222,11 +222,11 @@ describe('Roster — signed out, it is the front door', () => {
 // Signed in: Shelves
 // ---------------------------------------------------------------------------
 
-describe('Training Bay — the band', () => {
+describe('Builder — the band', () => {
   test('the notched title, the backups menu, and no Showing filter', async () => {
     await renderShelves()
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Training Bay' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Builder' })).toBeTruthy()
     expect(screen.queryByText(/Units in a Campaign stay on your shelf too\./)).toBeNull()
     // A unit's Game is its chip, never a filter (chips-and-actions C13).
     expect(screen.queryByLabelText('Showing')).toBeNull()
@@ -246,10 +246,10 @@ describe('Training Bay — the band', () => {
   })
 })
 
-describe('Training Bay — one shelf per kind', () => {
+describe('Builder — one shelf per kind', () => {
   test('Pilots, Mechs, Crawlers and Patterns are its tabs, one open at a time', async () => {
     await renderShelves()
-    const tabs = within(screen.getByRole('navigation', { name: 'Your Training Bay' }))
+    const tabs = within(screen.getByRole('navigation', { name: 'Your Builder' }))
     expect(tabs.getAllByRole('link').map(tab => tab.getAttribute('href'))).toEqual(
       ['pilots', 'mechs', 'crawlers', 'patterns'].map(part => `/#shelf-${part}`)
     )
@@ -266,7 +266,7 @@ describe('Training Bay — one shelf per kind', () => {
       )
     }
     expect(screen.queryByRole('region', { name: 'Mechs' })).toBeNull()
-    // The Mediator's Kit is on the Games front (ADR-066), never the Training Bay.
+    // NPCs & Encounters is on the Games front (ADR-066), never the Builder.
     expect(screen.queryByRole('region', { name: 'NPCs' })).toBeNull()
   })
 
@@ -338,7 +338,7 @@ describe('Training Bay — one shelf per kind', () => {
   })
 })
 
-describe('Training Bay — items', () => {
+describe('Builder — items', () => {
   test('a pilot is a card whose name opens its sheet; in no Campaign, it names none', async () => {
     const id = await seedEntity('pilot', 'Nia Vale')
     await renderShelves()
@@ -469,7 +469,7 @@ describe('Training Bay — items', () => {
   })
 })
 
-describe('Training Bay — Make a copy', () => {
+describe('Builder — Make a copy', () => {
   test('it copies at once, with no confirm, and puts a separate copy on the shelf', async () => {
     await seedEntity('pilot', 'Fen Oya')
     await renderShelves()
@@ -491,8 +491,8 @@ describe('Training Bay — Make a copy', () => {
   })
 })
 
-describe('Training Bay — delete flow', () => {
-  // A Training Bay unit's Delete asks nothing: its notice's Undo is the way back (r6 E3).
+describe('Builder — delete flow', () => {
+  // A Builder unit's Delete asks nothing: its notice's Undo is the way back (r6 E3).
   test('Delete takes it off the shelf at once, behind no confirm', async () => {
     await seedEntity('pilot', 'Tov Heln')
     await renderShelves()

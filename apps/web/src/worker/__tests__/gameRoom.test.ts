@@ -238,7 +238,7 @@ describe('the Campaign room Durable Object', () => {
     expect(await to.unit(PLAYER, 'p1')).not.toBeNull()
   })
 
-  test('ending a Campaign hands everything to a Training Bay and wipes the room', async () => {
+  test('ending a Campaign hands everything to a Builder and wipes the room', async () => {
     const { game } = await seeded('g-end')
     game.act(CREATOR, 'mediator.addNpc', { body: { name: 'Raider' } })
     expect(await game.disband(PLAYER)).toEqual({
@@ -295,7 +295,7 @@ describe('the Campaign room Durable Object', () => {
     }
     expect(game.act(PLAYER, 'drawLink', { link: pairing })).toMatchObject({ ok: true })
     expect(await game.dismiss(PLAYER, PLAYER)).toEqual({ ok: true, value: null })
-    // Both parcels carry the pairing, so the Training Bay keeps it once it
+    // Both parcels carry the pairing, so the Builder keeps it once it
     // holds both ends (the second to arrive: `AccountTransit.accept`).
     const pairings = (p: UnitParcel) => p.links.filter(l => l.type === 'mech-to-pilot').length
     const home = shelves.get(PLAYER)?.parcels.map(p => [p.unit.id, pairings(p)])
@@ -343,9 +343,9 @@ describe('the Campaign room Durable Object', () => {
     expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
   })
 
-  test('a removal the Training Bay refuses is answered in its words', async () => {
+  test('a removal the Builder refuses is answered in its words', async () => {
     const { game } = await seeded('g-refused')
-    refusing = 'That is already in your Training Bay'
+    refusing = 'That is already in your Builder'
     try {
       expect(await game.dismiss(CREATOR, PLAYER)).toEqual({ ok: false, refusal: refusing })
     } finally {
@@ -528,7 +528,7 @@ describe('the Campaign room Durable Object', () => {
     game.act(PLAYER, 'createUnit', { id: 'p-own', kind: 'pilot', body: own })
 
     expect(await game.dismiss(CREATOR, PLAYER)).toEqual({ ok: true, value: null })
-    // Only what they brought went to their Training Bay.
+    // Only what they brought went to their Builder.
     expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p-own'])
     // The Game's own are all still here, and nobody holds them.
     expect(units()).toEqual(before)
@@ -563,7 +563,7 @@ describe('the Campaign room Durable Object', () => {
   })
 
   // LG4-20: spare pre-gens stayed in the crew list and in the seats for good.
-  test('the Organiser takes an unused pre-gen and its mech off the roster, to their Training Bay', async () => {
+  test('the Organiser takes an unused pre-gen and its mech off the roster, to their Builder', async () => {
     shelves.clear()
     const { game, read, units, pilots } = await fromTemplate('g-shelve')
     const [spare, taken] = pilots as [string, string]

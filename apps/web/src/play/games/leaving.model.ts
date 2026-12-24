@@ -10,7 +10,7 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import type { ServerOwnable } from '../../lib/games/gameRoster'
 
 export type HeldByMember = {
-  /** Names of what goes back to their Training Bay. */
+  /** Names of what goes back to their Builder. */
   home: string[]
   /** Names of the Game's own, which stay here unassigned. */
   staying: string[]

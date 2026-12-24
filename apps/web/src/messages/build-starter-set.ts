@@ -9,7 +9,7 @@ export const buildStarterSetCopy = messages({
   copyUndone: '{name}: the copy is deleted again.',
   undo: 'Undo',
   pilotAndMech: '{name} and {mech}',
-  yourTrainingBay: 'your Training Bay',
+  yourTrainingBay: 'your Builder',
   signInToMakeA: 'Sign in to make a copy',
   starterKit: 'Starter Kit',
   thatIsntInTheStarter: 'That isn’t in the Starter Kit',

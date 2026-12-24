@@ -27,7 +27,7 @@ describe('soleMechlessPilot (LG-07)', () => {
     expect(soleMechlessPilot(pilots, links, 'g1')).toBeNull()
   })
 
-  test('a pilot in another Campaign, or in the Training Bay, is not this Campaign’s', () => {
+  test('a pilot in another Campaign, or in the Builder, is not this Campaign’s', () => {
     expect(soleMechlessPilot([pilot('razor', 'g2'), pilot('solo', null)], [], 'g1')).toBeNull()
   })
 })

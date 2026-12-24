@@ -28,7 +28,7 @@ export const playCopy = messages({
   atTheTable: 'In a Campaign',
   runYourPilot: 'Bring your Pilot',
   runYourPilotBody:
-    'Your Pilot and Mech keep their own sheets in your Training Bay: roll, spend AP and EP, take damage. The Campaign links to them.',
+    'Your Pilot and Mech keep their own sheets in your Builder: roll, spend AP and EP, take damage. The Campaign links to them.',
   shareOneTable: 'See the whole crew',
   shareOneTableBody:
     'A Campaign lists every Pilot, Mech and the Union Crawler. Anyone in it can open and read each other’s sheets.',
@@ -65,7 +65,7 @@ export const playCopy = messages({
   newPilot: '+ New Pilot',
   noPilotsYet: 'No Pilots yet. Build one: you need no Campaign to use its sheet.',
   gamesListOffline: 'Your Campaigns list once the connection returns.',
-  mediatorsKit: 'Mediator’s Kit',
+  mediatorsKit: 'NPCs & Encounters',
   youPropose: 'You propose {what}',
   feedYou: 'You',
   youBoard: 'You board {mech}',
@@ -79,7 +79,7 @@ export const playCopy = messages({
   feedMediator: 'Mediator',
   noLongerIn: 'You are no longer in {game}',
   noLongerInBody:
-    'You left it on Kith.town, or its Mediator removed you or deleted it. Your Pilots and Mechs from it are in your Training Bay.',
+    'You left it on Kith.town, or its Mediator removed you or deleted it. Your Pilots and Mechs from it are in your Builder.',
   dismiss: 'Dismiss',
   dismissWhat: 'Dismiss: {what}',
   dismissAll: 'Dismiss all',

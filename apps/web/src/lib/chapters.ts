@@ -1,8 +1,8 @@
 /**
- * The SRD as the Workshop Manual's chapters ("the manual's contents page"):
- * Pilot Bay, Mech Workshop, Union Crawler, Denizens of the Wasteland,
- * and Rules & Reference. Each chapter is one or more of the dataset's catalog
- * categories (`catalog-categories.json`) under the book's own chapter name and
+ * The SRD as the Workshop Manual's chapters ("the manual's contents page"),
+ * under plain names (glossary §16): Pilots, Mechs, Union Crawler,
+ * NPCs & Creatures, and Rules & Reference. Each chapter is one or more of the dataset's catalog
+ * categories (`catalog-categories.json`) under the book's own chapter
  * colour (ruleset, "The book's colour map").
  *
  * One source for three surfaces: the home page's index, the nav drawer
@@ -32,8 +32,10 @@ type ChapterDefinition = {
   id: string
   /** The chapter's own page (`/mechs/`): its band, then its every listing. */
   path: string
-  /** The book's chapter name. */
+  /** The chapter's plain name, never the book's flavored one. */
   title: string
+  /** The book's own title for the chapter where the plain name differs: search finds it by either. */
+  bookTitle?: string
   /** The chapter band's colour (ruleset, "The book's colour map"). */
   tone: ChapterTone
   /** The dataset's catalog categories this chapter gathers, in order. */
@@ -49,14 +51,16 @@ const CHAPTER_DEFINITIONS: readonly ChapterDefinition[] = [
   {
     id: 'pilot-bay',
     path: 'pilots',
-    title: libCopy('pilotBay'),
+    title: libCopy('pilots'),
+    bookTitle: libCopy('bookPilotBay'),
     tone: 'pilot',
     categories: ['pilot']
   },
   {
     id: 'mech-workshop',
     path: 'mechs',
-    title: libCopy('mechWorkshop'),
+    title: libCopy('mechs'),
+    bookTitle: libCopy('bookMechWorkshop'),
     tone: 'mech',
     categories: ['mech']
   },
@@ -70,7 +74,8 @@ const CHAPTER_DEFINITIONS: readonly ChapterDefinition[] = [
   {
     id: 'denizens',
     path: 'wasteland',
-    title: libCopy('denizensOfTheWasteland'),
+    title: libCopy('npcsAndCreatures'),
+    bookTitle: libCopy('bookDenizens'),
     // The adversary brown its entities' cards wear.
     tone: 'adversary',
     categories: ['denizens']
@@ -95,6 +100,7 @@ type ChapterRow = {
 export type SrdChapter = {
   id: string
   title: string
+  bookTitle?: string
   tone: ChapterTone
   /** The chapter's own page (`/mechs/`). */
   href: string
@@ -129,6 +135,7 @@ export function buildChapters(): SrdChapter[] {
     return {
       id: definition.id,
       title: definition.title,
+      ...(definition.bookTitle ? { bookTitle: definition.bookTitle } : {}),
       tone: definition.tone,
       href: chapterHref(definition.path),
       rows
@@ -183,7 +190,7 @@ export function chapterForSchema(schemaId: string): ChapterRef {
 /**
  * The sub-navigation entry (`sections`, its hrefs) a Reference page sits
  * under: the entry its address starts in (a guide under Guides), else its
- * kind's chapter (a chassis under Mech Workshop). None for a page in no
+ * kind's chapter (a chassis under Mechs). None for a page in no
  * section (the home, the changelog).
  */
 export function sectionHrefFor(pathname: string, sections: readonly string[]): string | undefined {

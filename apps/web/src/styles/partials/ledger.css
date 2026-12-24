@@ -688,7 +688,7 @@
   }
 }
 
-/* The Training Bay's shelves as Ledgers. Units and Games in one column, what
+/* The Builder's shelves as Ledgers. Units and Games in one column, what
    you made in the other where both fit; the columns wrap and grow to fill. */
 .su-shelf-ledgers {
   align-items: flex-start;

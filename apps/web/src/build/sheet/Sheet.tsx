@@ -299,7 +299,7 @@ export function Sheet({
   // Read | Edit is the band's (`sheetMode.model.ts`): Read withdraws every write
   // affordance; Edit gives back the unified edit language (in-place fields,
   // collection add/remove, live pips).
-  // The sheet's "⋯" is the Training Bay's menu for the same unit (R62: a
+  // The sheet's "⋯" is the Builder's menu for the same unit (R62: a
   // unit's acts ride its ⋯): rows, not stacked buttons. Print is the print
   // stylesheet's paper layout (`styles/build/print.css`; "Save as PDF" in the
   // browser's dialog covers the PDF ask). The reads (Print, the exports, the

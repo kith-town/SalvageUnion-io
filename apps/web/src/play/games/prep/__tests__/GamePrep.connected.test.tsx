@@ -1,7 +1,7 @@
 /**
  * A Game's Prep (`/campaigns/<gameId>/prep`, ADR-067 §3-4): who may open it, the
  * Game's encounters in their planned order with the moves that reorder them,
- * taking one in from the Mediator's Kit and out again, the NPCs designed for
+ * taking one in from NPCs & Encounters and out again, the NPCs designed for
  * the Game, and the plan (notes and dated sessions) saved to the Game's room.
  *
  * Reads are answered by name (`serverMock.ts`); `plan.set` is recorded.
@@ -264,7 +264,7 @@ describe('a Campaign’s encounters', () => {
     expect(stored('e-two')?.order).toBeUndefined()
     expect(encounterRows()).toEqual(['Toll Gate', 'Crusher'])
 
-    const kit = screen.getByLabelText('From your Mediator’s Kit') as HTMLSelectElement
+    const kit = screen.getByLabelText('From your encounters') as HTMLSelectElement
     expect([...kit.options].map(o => o.textContent)).toEqual([
       'Ambush',
       'Loose Raid',
@@ -278,9 +278,7 @@ describe('a Campaign’s encounters', () => {
     expect(stored('e-loose-2')).toMatchObject({ gameId: 'g1', order: 4 })
     expect(encounterRows()).toEqual(['Toll Gate', 'Crusher', 'Loose Storm'])
     // The choice falls back to the first one still loose.
-    expect((screen.getByLabelText('From your Mediator’s Kit') as HTMLSelectElement).value).toBe(
-      'e-two'
-    )
+    expect((screen.getByLabelText('From your encounters') as HTMLSelectElement).value).toBe('e-two')
   })
 
   test('Open goes to the encounter, in Edit (r7 C13)', async () => {
@@ -302,7 +300,7 @@ describe('a Campaign’s encounters', () => {
   test('read-only, nothing is offered that would write', async () => {
     await renderPrep(false)
     expect(screen.queryByRole('button', { name: '+ New encounter' })).toBeNull()
-    expect(screen.queryByLabelText('From your Mediator’s Kit')).toBeNull()
+    expect(screen.queryByLabelText('From your encounters')).toBeNull()
     await click(screen.getByRole('button', { name: 'More for Ambush' }))
     const menu = within(screen.getByRole('menu'))
     for (const name of ['Move up', 'Move down', 'Take out of this Campaign']) {

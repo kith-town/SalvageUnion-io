@@ -14,7 +14,7 @@ export const buildGamesCopy = messages({
   kithSite: 'SalvageUnion.io',
   kithSiteKeeps:
     'Your account, your Pilots, Mechs and Crawlers, and everything that happens in play.',
-  kithCharactersReturn: 'Pilots and Mechs go back to each owner’s Training Bay',
+  kithCharactersReturn: 'Pilots and Mechs go back to each owner’s Builder',
   startNotAsked: 'Could not check with Kith.town. Try again.',
   joiningAFriendsGameOpen: 'Joining a friend’s Campaign? Open the invite link they sent you.',
   newGame2: '+ New Campaign',

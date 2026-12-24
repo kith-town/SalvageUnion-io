@@ -14,7 +14,7 @@ import { cardText, cardUrl } from './cardText'
  * fresh pilot and a bare Mule.
  */
 
-/** The Training Bay's links, under the base; Play's are at the site's root. */
+/** The Builder's links, under the base; Play's are at the site's root. */
 const WEB = 'https://salvageunion.io/build'
 const CRITICAL = DISCORD_ROLL_ACCENT.cascade
 

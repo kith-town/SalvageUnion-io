@@ -164,7 +164,7 @@ describe('AssignPicker — through the store', () => {
     expect(live()).toEqual([`mech-to-pilot:${fist.id}>${yara.id}`])
   })
 
-  test('a Training Bay mech follows the Campaign pilot it is given to, and takes their seat', async () => {
+  test('a Builder mech follows the Campaign pilot it is given to, and takes their seat', async () => {
     const store = useUnits.getState()
     const yara = await store.create('pilot', pilotInput)
     const premade = await store.create('mech', mechInput)
@@ -189,7 +189,7 @@ describe('AssignPicker — through the store', () => {
     expect(live()).toEqual([`mech-to-pilot:${built.id}>${yara.id}`])
   })
 
-  test('a Training Bay pilot follows the Campaign mech they are given, and says what the move clears', async () => {
+  test('a Builder pilot follows the Campaign mech they are given, and says what the move clears', async () => {
     const store = useUnits.getState()
     const fist = await store.create('mech', mechInput)
     const nia = await store.create('pilot', { ...pilotInput, name: 'Nia', gameId: null })
@@ -209,7 +209,7 @@ describe('AssignPicker — through the store', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: /assign mech to pilot/i }))
     fireEvent.click(await screen.findByRole('radio', { name: /Iron Fist/ }))
-    // The move takes the pilot off their Training Bay crawler: said before the confirm.
+    // The move takes the pilot off their Builder crawler: said before the confirm.
     expect(screen.getByText(/Home/)).toBeTruthy()
     await confirmAndSettle(/confirm mech assignment/i)
 

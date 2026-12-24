@@ -1,5 +1,5 @@
 /**
- * WizardDrafts — the Training Bay's lines for the builds this browser keeps as
+ * WizardDrafts — the Builder's lines for the builds this browser keeps as
  * drafts ("Draft: Hacker pilot · Resume"), signed in or out: a build left
  * mid-wizard is said where the reader lands, not only behind + New again.
  * Nothing with no draft. A draft is the browser's (`wizardDraft.ts`),

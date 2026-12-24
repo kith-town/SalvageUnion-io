@@ -12,7 +12,7 @@
  *    the one switch is "Public" (`publicSheet.setPublic`). An NPC is the
  *    exception: in a Game it is its Mediator's alone until it is put on the
  *    field (`rooms/game/readers.ts`), so its answer there is Only the
- *    Mediator, as the Mediator's Kit lists it; one that crews the Union
+ *    Mediator, as NPCs & Encounters lists it; one that crews the Union
  *    Crawler is the crew's like any sheet.
  *  - **A pattern** never moves into a Game, so its crew answer is its own
  *    choice of Game (`shelf.setPatternVisibility`).

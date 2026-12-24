@@ -203,7 +203,7 @@ export const pagesCopy = messages({
   homebrewDescription:
     'Mech patterns the Salvage Union community designed and shared: homebrew, not from the book.',
   homebrewLede:
-    'Mech patterns players built in the Training Bay and shared with everyone on the Reference. They are homebrew, not the book’s: check with your Mediator before you bring one to the table. To add one of yours, make it Public, then share it with everyone on the Reference, from its Share settings.',
+    'Mech patterns players made in the Builder and shared with everyone on the Reference. They are homebrew, not the book’s: check with your Mediator before you bring one to the table. To add one of yours, make it Public, then share it with everyone on the Reference, from its Share settings.',
   homebrewBookPatterns: 'The book’s own patterns are on each chassis page: see',
   chassisLink: 'Chassis',
   tl: 'TL',
@@ -386,7 +386,7 @@ export const pagesCopy = messages({
   sitePrivacyBackups:
     'Every night a backup of the stored sheets and Campaigns is written to a private store, kept so that a loss can be recovered.',
   whoCanSeeIt: 'Who can see it',
-  sitePrivacySeeShelfLabel: 'A sheet on your own shelf:',
+  sitePrivacySeeShelfLabel: 'A sheet in your Builder:',
   sitePrivacySeeShelf: 'only you.',
   sitePrivacySeeGameLabel: 'A sheet in a Campaign:',
   sitePrivacySeeGame: 'the members of that Campaign.',

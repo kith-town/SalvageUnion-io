@@ -7,14 +7,12 @@ export const unionBarCopy = messages({
   createAccount: 'Create account',
   buyTheGame: 'Buy the game',
   navReference: 'Reference',
-  navBuilder: 'Build',
+  navBuilder: 'Builder',
   navCampaigns: 'Campaigns',
   navPilots: 'Pilots',
   navMechs: 'Mechs',
   navUnionCrawler: 'Union Crawler',
-  navPilotBay: 'Pilot Bay',
-  navMechWorkshop: 'Mech Workshop',
-  navDenizens: 'Denizens of the Wasteland',
+  navNpcsAndCreatures: 'NPCs & Creatures',
   navRulesReference: 'Rules & Reference',
   navGuides: 'Guides',
   navRollTables: 'Roll Tables',
@@ -22,5 +20,5 @@ export const unionBarCopy = messages({
   navPatterns: 'Patterns',
   navYourGames: 'Your Campaigns',
   navJoin: 'Join with a link',
-  navKit: 'Mediator’s Kit'
+  navKit: 'NPCs & Encounters'
 })

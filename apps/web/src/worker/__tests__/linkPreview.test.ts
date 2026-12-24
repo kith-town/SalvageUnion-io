@@ -318,7 +318,7 @@ describe('a Discordbot fetch of an invite', () => {
 
   it('keeps the sitewide defaults for a dead code', async () => {
     expect(meta(await unfurl('/campaigns/invite/DEADCODE'), 'og:title')).toBe(
-      'Training Bay · SalvageUnion.io'
+      'Builder · SalvageUnion.io'
     )
   })
 })
@@ -344,7 +344,7 @@ describe('when the shared database does not answer', () => {
       for (const e of [env({ SHARED: down }), env({ SHARED: undefined })]) {
         const res = await worker.fetch(discordbot('/p/pilot/p-1'), e)
         expect(res.status).toBe(200)
-        expect(meta(await res.text(), 'og:title')).toBe('Training Bay · SalvageUnion.io')
+        expect(meta(await res.text(), 'og:title')).toBe('Builder · SalvageUnion.io')
       }
     } finally {
       errors.mockRestore()

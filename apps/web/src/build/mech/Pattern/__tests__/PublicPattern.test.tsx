@@ -161,7 +161,7 @@ describe('a shared pattern reads like the book and says a player made it', () =>
     expect(hrefs.filter(href => href?.startsWith('/chassis/'))).toEqual([])
   })
 
-  test('its trail matches the top nav: Training Bay // Patterns, for a reader too (r7 G7)', () => {
+  test('its trail matches the top nav: Builder // Patterns, for a reader too (r7 G7)', () => {
     answerRoutes({ [STATUS]: NOT_LISTED, [PAGE]: answer() })
     const { container } = renderAs(SIGNED_OUT)
 
@@ -171,7 +171,7 @@ describe('a shared pattern reads like the book and says a player made it', () =>
       a.getAttribute('href')
     ])
     expect(links).toEqual([
-      ['Training Bay', '/'],
+      ['Builder', '/'],
       ['Patterns', '/patterns']
     ])
   })
@@ -210,7 +210,7 @@ async function fromMenu(item: string) {
 }
 
 describe('signed in', () => {
-  test('its maker’s own page leads back to Training Bay // Patterns, and private it credits no one in its band (r6 E11)', () => {
+  test('its maker’s own page leads back to Builder // Patterns, and private it credits no one in its band (r6 E11)', () => {
     answerRoutes({
       [STATUS]: NOT_LISTED,
       [PAGE]: answer({ mine: true, visibility: 'private' })
@@ -224,7 +224,7 @@ describe('signed in', () => {
         a.getAttribute('href')
       ])
     ).toEqual([
-      ['Training Bay', '/'],
+      ['Builder', '/'],
       ['Patterns', '/patterns']
     ])
     expect(container.querySelector('.su-entity-stamps')?.textContent).not.toContain('Made by')

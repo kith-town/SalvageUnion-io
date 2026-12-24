@@ -151,11 +151,11 @@ describe('Button', () => {
     test('back draws BackLabel at the Size: read "Back to <place>"', () => {
       render(
         <Button href="/" back size="compact">
-          Training Bay
+          Builder
         </Button>
       )
-      const link = screen.getByRole('link', { name: 'Back to Training Bay' })
-      expect(link.textContent).toBe('Back to Training Bay')
+      const link = screen.getByRole('link', { name: 'Back to Builder' })
+      expect(link.textContent).toBe('Back to Builder')
       expect(link.querySelector('svg')?.getAttribute('width')).toBe('14')
     })
   })

@@ -123,7 +123,7 @@ const AREA = {
 } as const
 
 /**
- * The shell opens titled for the Training Bay; on a Games route its tab says
+ * The shell opens titled for the Builder; on a Games route its tab says
  * Games from the start (MD3-17), until the page names itself, and its link
  * preview names the Games and their address. Only the area's own title is
  * swapped: a shell built with a page's title keeps it, and its preview.

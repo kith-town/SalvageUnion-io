@@ -95,7 +95,7 @@ const SCHEMA_TONE: Partial<Record<RefEnumSchemaName, string>> = {
  * every rules entry (keyword, trait, distance, source, roll table) wear rules
  * blue (`wk-line`); gear but pilot equipment (pilot orange) rides the
  * tech-level ramp (`tl-1`…`tl-6`, `tl-b`, `tl-n`) — systems and modules included, as the book heads each entry and
- * index row in its tech level's blue under the green Mech Workshop band
+ * index row in its tech level's blue under the green Mechs band
  * (Core Book pp. 162–164, 188–190); black-market goods are `ink-2`; abilities
  * take their tier tone; everything else its schema's hue.
  */

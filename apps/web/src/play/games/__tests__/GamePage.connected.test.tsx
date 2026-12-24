@@ -5,7 +5,7 @@ import { createElement } from 'react'
 /**
  * Who may open a Game's page (`/campaigns/$gameId`, ADR-052 §5), in each
  * storage status: signed out, sign in; connecting, a beat; offline, a line and
- * the way to the Training Bay; connected, the page itself (`GameHub`, stubbed: its
+ * the way to the Builder; connected, the page itself (`GameHub`, stubbed: its
  * own file pins what it shows).
  *
  * Queries are answered by name (`serverMock.ts`).
@@ -58,15 +58,13 @@ describe('GamePage', () => {
     expect(screen.getByText(/your session/)).toBeTruthy()
   })
 
-  test('offline, it says so and points at the Training Bay', () => {
+  test('offline, it says so and points at the Builder', () => {
     setQueryAnswers({ 'games.get': undefined })
     renderAs('offline')
     expect(
       screen.getByRole('heading', { name: 'This Campaign opens once you are back online' })
     ).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Back to Training Bay' }).getAttribute('href')).toBe(
-      '/'
-    )
+    expect(screen.getByRole('link', { name: 'Back to Builder' }).getAttribute('href')).toBe('/')
   })
 
   test('open when the line drops, it stays, with whatever is being typed on it', () => {

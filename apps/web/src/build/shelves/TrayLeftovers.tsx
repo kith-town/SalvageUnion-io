@@ -1,5 +1,5 @@
 /**
- * What an earlier Game delete left in the Mediator's Kit (MD3-03, ADR-030):
+ * What an earlier Game delete left in NPCs & Encounters (MD3-03, ADR-030):
  * its field, filed as loose Tray rows. A Game's field now ends with it, so
  * these are only ever offered for removal: one line under the NPC shelf with
  * one act, and nothing goes without the confirm, which names every row.

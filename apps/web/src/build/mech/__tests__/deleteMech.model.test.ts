@@ -89,7 +89,7 @@ describe('deleteMech', () => {
 })
 
 describe('deleteUnitNow', () => {
-  test('a Training Bay Pilot goes at once, and its Undo brings back the same Pilot and its Mech link', async () => {
+  test('a Builder Pilot goes at once, and its Undo brings back the same Pilot and its Mech link', async () => {
     const units = useUnits.getState()
     await Promise.all(['pilot', 'mech', 'softLink'].map(t => units.hydrate(t as never)))
     const pilot = await units.create(
@@ -124,7 +124,7 @@ describe('deleteUnitNow', () => {
 })
 
 describe('undoesDelete', () => {
-  test('only where the Undo truly restores: the Training Bay, and an NPC nothing else holds', async () => {
+  test('only where the Undo truly restores: the Builder, and an NPC nothing else holds', async () => {
     const units = useUnits.getState()
     await Promise.all(['crawler', 'npc', 'softLink'].map(t => units.hydrate(t as never)))
     expect(undoesDelete('pilot', { id: 'p', gameId: null })).toBe(true)

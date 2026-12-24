@@ -74,7 +74,7 @@ export function UnionDrawer({
   ]
 
   // The drawer is the site's whole map, the three areas
-  // in the bar's order. Your own things lead (the Training Bay, then Games);
+  // in the bar's order. Your own things lead (the Builder, then Games);
   // the Reference follows as the book's chapters, as before. A reader with no
   // account has no things of their own yet: on a Reference page the chapters lead.
   const area = (id: string, tone: NavDrawerCategory['tone'], { name, links }: AreaNav) => ({

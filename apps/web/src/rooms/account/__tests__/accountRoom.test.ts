@@ -89,7 +89,7 @@ describe('the Shelf is its player’s', () => {
     expect(room.shelf.list(STRANGER)).toEqual([])
     expect(room.shelf.records(STRANGER, 'patterns')).toEqual([])
     expect(room.shelf.submit.bind(room.shelf, STRANGER, [op('p1', { currentHP: 1 })])).toThrow(
-      /not your Training Bay/
+      /not your Builder/
     )
     expect(room.shelf.list(PLAYER).map(u => u.id)).toEqual(['m1', 'p1'])
   })
@@ -151,7 +151,7 @@ describe('solo crawler crew', () => {
       to: { type: 'crawler' as const, id: 'c1' },
       slot: { kind: 'bay' as const, bayRef: 'med-bay' }
     }
-    expect(() => room.shelf.drawLink(STRANGER, crew)).toThrow(/not your Training Bay/)
+    expect(() => room.shelf.drawLink(STRANGER, crew)).toThrow(/not your Builder/)
     expect(() =>
       room.shelf.drawLink(PLAYER, { ...crew, slot: { kind: 'bay', bayRef: 'no-such-bay' } })
     ).toThrow('no such crew slot')
@@ -229,7 +229,7 @@ describe('moving between the Shelf and a Campaign', () => {
         to: toG1,
         at: AT
       })
-    await expect(move(STRANGER)).rejects.toThrow(/not your Training Bay/)
+    await expect(move(STRANGER)).rejects.toThrow(/not your Builder/)
     game.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT })
     await expect(move(PLAYER)).rejects.toThrow(/already in this Campaign/)
     expect(room.shelf.store.unit('p1')?.leaseId).toBeNull()
@@ -268,7 +268,7 @@ describe('a unit handed to the Shelf', () => {
     ).toThrow('You can only move your own build')
     expect(() =>
       room.transit.accept(parcel(PLAYER, 'pilot', 'p1', bodies.pilot('p1')), PLAYER, AT)
-    ).toThrow('That is already in your Training Bay')
+    ).toThrow('That is already in your Builder')
     expect(
       room.shelf
         .list(PLAYER)
@@ -444,7 +444,7 @@ describe('the player’s profile and export', () => {
     expect(s.profile(PLAYER)).toEqual({ displayName: null, avatarUrl: 'https://cdn/a.png' })
     expect(s.profile(STRANGER)).toBeNull()
     expect(() => s.setProfile(STRANGER, { displayName: 'Mine now' })).toThrow(
-      'That is not your Training Bay'
+      'That is not your Builder'
     )
   })
 

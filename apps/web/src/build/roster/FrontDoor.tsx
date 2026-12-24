@@ -109,15 +109,15 @@ const BUILD_STEPS = {
 
 /**
  * Where Build's sub-nav lands signed out: each kind's step here wears the id
- * its shelf has on the Training Bay (`Shelves`, `AREA_NAV.build`).
+ * its shelf has on the Builder (`Shelves`, `AREA_NAV.build`).
  */
 const BUILD_ANCHORS = { pilot: 'shelf-pilots', mech: 'shelf-mechs', crawler: 'shelf-crawlers' }
 
 /**
  * Build's steps as doors: Create a Pilot, Create a Mech, Join or make a
  * Crawler. Unnumbered, since none needs the one before it. The front door
- * shows them, and so does a Training Bay with nothing in it yet. Only the
- * front door's wear the sub-nav's ids: the Training Bay's shelves have them.
+ * shows them, and so does a Builder with nothing in it yet. Only the
+ * front door's wear the sub-nav's ids: the Builder's shelves have them.
  */
 function BuildStartHere({ id, anchored = false }: { id: string; anchored?: boolean }) {
   return (
@@ -138,7 +138,7 @@ function BuildStartHere({ id, anchored = false }: { id: string; anchored?: boole
 }
 
 /**
- * What the Training Bay leads with: this tab's drafts (a build left
+ * What the Builder leads with: this tab's drafts (a build left
  * mid-wizard, and Resume), then the way in while it holds nothing yet.
  */
 export function ShelfLead({ empty }: { empty: boolean }) {

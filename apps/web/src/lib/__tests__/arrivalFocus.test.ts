@@ -73,7 +73,7 @@ describe('announceArrivals', () => {
     const router = fakeRouter()
     const f = frames()
     const stop = announceArrivals(router, { schedule: f.schedule })
-    document.body.innerHTML = '<main><h1>Training Bay</h1></main>'
+    document.body.innerHTML = '<main><h1>Builder</h1></main>'
     router.navigate()
     router.resolve({ fromLocation: { pathname: '/' }, pathChanged: true })
     // The old page is still drawn: nothing yet.
@@ -91,7 +91,7 @@ describe('announceArrivals', () => {
     const router = fakeRouter()
     const f = frames()
     const stop = announceArrivals(router, { schedule: f.schedule })
-    document.body.innerHTML = '<main><h1>Training Bay</h1></main>'
+    document.body.innerHTML = '<main><h1>Builder</h1></main>'
     router.resolve({ pathChanged: true })
     router.resolve({ fromLocation: { pathname: '/' }, pathChanged: false })
     // Opened at `/campaigns/?q`: the router drops the slash from the address.

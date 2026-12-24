@@ -3,7 +3,7 @@
 import { messages } from './define'
 
 export const shellCopy = messages({
-  trainingBay: 'Training Bay',
+  trainingBay: 'Builder',
   description:
     'SalvageUnion.io’s character manager for the Salvage Union TTRPG: build Pilots, Mechs and Union Crawlers in the {build} and play them in your {play}, with character sheets, rosters and shareable live sheets.',
   previewDescription:

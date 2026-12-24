@@ -209,7 +209,7 @@ describe('an account room', () => {
       { type: 'answered', id: 'a-4' }
     ])
     expect(received(wren).filter(m => m.type !== 'snapshot')).toEqual([
-      { type: 'refused', id: 'a-3', reason: 'That is not your Training Bay' }
+      { type: 'refused', id: 'a-3', reason: 'That is not your Builder' }
     ])
   })
 })

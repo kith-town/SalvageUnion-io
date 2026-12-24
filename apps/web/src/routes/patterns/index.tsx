@@ -28,7 +28,7 @@ function MechPatternsPage() {
         <SignedOutPatterns />
       ) : (
         <>
-          {/* The Training Bay's own Patterns shelf: its rows, menu and "+ From a Mech". */}
+          {/* The Builder's own Patterns shelf: its rows, menu and "+ From a Mech". */}
           <ShelvesPart.Provider value="patterns">
             <Shelves />
           </ShelvesPart.Provider>

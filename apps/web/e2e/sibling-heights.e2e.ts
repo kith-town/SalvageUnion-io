@@ -34,11 +34,11 @@ test.describe('signed out', { tag: '@pr' }, () => {
 
   /**
    * The Union bar in each of the app's areas (ruleset §3.11, §4.7): Reference |
-   * Training Bay | Games stays one switch at one Size, with no second nav
+   * Builder | Games stays one switch at one Size, with no second nav
    * (ADR-066), and every control on the bar shares the switch's height. The
    * bar's tabs are links the page scan does not count as controls, so the bar
    * is held whole here, and each route is checked to wear its area: the
-   * Training Bay on its front door and Patterns, Games on the hub.
+   * Builder on its front door and Patterns, Games on the hub.
    */
   const BAR_ROUTES = [
     { path: at('/'), mode: 'build' },

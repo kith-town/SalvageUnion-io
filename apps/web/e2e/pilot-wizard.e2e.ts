@@ -82,7 +82,7 @@ test('build a pilot from scratch, then edit to add a second ability', async ({ p
   // The live sheet is the Free Edit surface (ADR-021): you edit in place
   // rather than replaying Guided Creation. What matters is that an ability
   // beyond the creation budget can be added, and that it persists.
-  // The Training Bay lists the pilot by its callsign (r8 F1).
+  // The Builder lists the pilot by its callsign (r8 F1).
   await openSheetFor(page, 'Sparks')
 
   // The Abilities section's Manage Abilities opens the one shared picker.
@@ -188,9 +188,9 @@ test('switching class moves the selection', async ({ page }) => {
  * The gates (class + ability, the 1/2 budgets, the callsign) are unit-tested
  * in PilotWizard.test.tsx; here a cancel mid-wizard leaves no pilot behind.
  */
-test('cancel mid-wizard leaves the Training Bay with no new pilot', async ({ page }) => {
+test('cancel mid-wizard leaves the Builder with no new pilot', async ({ page }) => {
   await openTrainingBay(page)
-  // Count pilots already in the Training Bay (0 for the fresh account, but count
+  // Count pilots already in the Builder (0 for the fresh account, but count
   // rather than assume), by their sheet links: an item's link is named for
   // the pilot, so only its href says what it is.
   const sheets = shelf(page).locator(sheetHref('pilot'))

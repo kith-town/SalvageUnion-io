@@ -37,7 +37,7 @@
   gap: var(--space-16);
 }
 
-/* ── The Training Bay's pilots, a card each (`PilotCards`) ── */
+/* ── The Builder's pilots, a card each (`PilotCards`) ── */
 .su-pilot-cards {
   display: flex;
   flex-direction: column;

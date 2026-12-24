@@ -17,7 +17,7 @@ import { parseSlugParam } from './wizard/preselect'
 export type NewUnitSearch<K extends string = never> = {
   mode: CreateMode
   game?: string | undefined
-  /** `/mechs/new`: the pilot the new mech is assigned to (a Training Bay pilot line's "+ Add a mech"). `/crawlers/new`: the pilot whose "+ Create" it was. */
+  /** `/mechs/new`: the pilot the new mech is assigned to (a Builder pilot line's "+ Add a mech"). `/crawlers/new`: the pilot whose "+ Create" it was. */
   pilot?: string | undefined
   /** `/pilots/new`: the mech the new pilot is assigned to (that mech's "No Pilot" + Create). `/crawlers/new`: the mech whose "+ Create" it was. */
   mech?: string | undefined

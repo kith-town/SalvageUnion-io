@@ -8,8 +8,8 @@ export const libSharingCopy = messages({
   publicLink: 'Public (anyone with the link)',
   itsGame: 'its Campaign',
   sheetPrivateInGame:
-    'It is in {game}, so its crew can see it. Move it to your Training Bay to keep it to yourself.',
-  sheetPrivateOnShelf: 'Kept in your Training Bay. Nobody else can open it.',
+    'It is in {game}, so its crew can see it. Move it to your Builder to keep it to yourself.',
+  sheetPrivateOnShelf: 'Kept in your Builder. Nobody else can open it.',
   sheetGameInGame: 'Everyone in {game} can see it, because it is there.',
   // An NPC in a Game is its Mediator's (r3 A3), on the field too: the Opposition
   // is never shown to players. The crew sees one that crews its crawler (r5 B12).
@@ -22,7 +22,7 @@ export const libSharingCopy = messages({
   sheetGameOnShelf: 'Move it into a Campaign to share it with that Campaign’s crew.',
   sheetLink:
     'One live, read-only page anyone can open with no account. It follows every edit, and everything on it goes too, bio and appearance text included.',
-  patternPrivate: 'Kept in your Training Bay. Build Mechs from it any time.',
+  patternPrivate: 'Kept in your Builder. Build Mechs from it any time.',
   patternNoGame: 'Join or start a Campaign to share with its crew.',
   patternGame: 'Everyone in {game} can see it and build from it.',
   patternLink: 'A public pattern page, like a reference page, that anyone can read and copy.',

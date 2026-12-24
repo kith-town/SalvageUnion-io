@@ -13,7 +13,7 @@ import { color } from '../../design/tokens'
  * own bands, on their pages that are neither a chapter nor the player's
  * shelves, so they stop wearing the SRD's rules-blue, and the Union bar wears
  * the same colour on their routes (`styles/partials/shell.css`). `build`, the
- * Training Bay's, is the pilot chapter's orange and carries ink text (its
+ * Builder's, is the pilot chapter's orange and carries ink text (its
  * front door, Settings, sign-in, invites, the Starter Set); `play`, the
  * Cantina's, is the deeper crawler pink, `crawlerBand`, which carries paper
  * text (the book's crawler pink carries neither at 4.5:1).

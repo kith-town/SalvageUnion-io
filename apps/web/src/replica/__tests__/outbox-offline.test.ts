@@ -164,7 +164,7 @@ describe('back live', () => {
     expect(sent()).toEqual([])
   })
 
-  test('an op for a hidden Campaign waits, and follows its unit once that is in the Training Bay (kith.md §9)', async () => {
+  test('an op for a hidden Campaign waits, and follows its unit once that is in the Builder (kith.md §9)', async () => {
     const units = useUnits.getState()
     await units.adopt('pilot', pilotFixture({ id: 'p2', callsign: 'Away', gameId: 'g-hid' }))
     await units.update('pilot', 'p2', { callsign: 'Kept' }, TXN)
@@ -180,14 +180,14 @@ describe('back live', () => {
     expect(sent().map(op => op.patch.callsign)).toEqual(['Kept'])
   })
 
-  test('an op made in the Training Bay follows its unit back to a Campaign shown again', async () => {
+  test('an op made in the Builder follows its unit back to a Campaign shown again', async () => {
     const pilot = pilotFixture({ id: 'p3', callsign: 'Home' })
     const served = [{ table: 'pilot', row: pilot, version: 1, headSeq: 0 }] as never
     serve('account', ['pilot'], served)
     await useUnits.getState().update('pilot', 'p3', { callsign: 'Kept' }, TXN)
     roomAnswer.open = gameId => gameId === null
     setSyncStatus('live')
-    // Back online: the Training Bay has let it go, and its Campaign has not said it holds it.
+    // Back online: the Builder has let it go, and its Campaign has not said it holds it.
     serve('account', ['pilot'], [])
     holdGames(['g-back'])
     expect(await flushOutbox()).toEqual([])

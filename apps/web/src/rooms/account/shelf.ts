@@ -17,7 +17,7 @@ import type { RoomSql } from '../sql'
  * is who may act, which here is one person.
  */
 
-const NOT_YOURS = 'That is not your Training Bay'
+const NOT_YOURS = 'That is not your Builder'
 
 /** The op-less tables an account room keeps. */
 export const SHELF_RECORDS = ['patterns', 'encounters', 'npcTray'] as const
@@ -146,7 +146,7 @@ export class AccountShelf {
   writable(actor: string, unitId: string): UnitRow {
     this.requireOwner(actor)
     const unit = this.store.unit(unitId)
-    if (unit === null) throw new RoomRefusal('That is not in your Training Bay')
+    if (unit === null) throw new RoomRefusal('That is not in your Builder')
     if (unit.leaseId !== null) throw new RoomRefusal(LEAVING)
     return unit
   }

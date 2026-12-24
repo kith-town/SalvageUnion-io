@@ -1,11 +1,11 @@
 /**
- * "Move to a Game…" from a Training Bay item's ⋯ menu (Shelves).
+ * "Move to a Game…" from a Builder item's ⋯ menu (Shelves).
  *
  * A short dialog that lists only where the server would accept this build
  * (`moveDestinations`, the client mirror of ADR-037): a pilot or mech into any
  * Game you are in, or out of one; a crawler only into a Game you run, or back
- * out of it. Out of a Game reads "Not in a Game", because in the Training Bay a
- * unit in a Game is still in your Training Bay — the move only changes where it
+ * out of it. Out of a Game reads "Not in a Game", because in the Builder a
+ * unit in a Game is still in your Builder — the move only changes where it
  * plays.
  *
  * Picking a destination closes the dialog and hands the move to `requestMove`,
@@ -37,7 +37,7 @@ import { ContainerPicker } from '../entityContainer/ContainerPicker'
 import { requestMove } from '../entityContainer/requestMove.model'
 import { NewGameControl } from '../games/NewGameControl'
 
-/** What "out of a Game" is called in the Training Bay. */
+/** What "out of a Game" is called in the Builder. */
 const NOT_IN_A_GAME = buildShelvesCopy('notInAGame')
 
 const BODY = {
@@ -95,7 +95,7 @@ export function MoveToGameDialog({ subject, onClose, games, confirm }: MoveToGam
     const { type, id, entity } = subject
     onClose()
     // Into a Game a pilot's mech comes with them and stays assigned (LG-08),
-    // as "Add from Training Bay" brings the pair.
+    // as "Add from Builder" brings the pair.
     const store = useUnits.getState()
     const mech = type === 'pilot' && next.kind === 'game' ? mechThatFollows(store, id) : null
     const { moves, keep } = bringPlan(

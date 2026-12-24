@@ -27,7 +27,7 @@ export type PairSide = {
 
 /**
  * One side of the pair as a Mini of its own kind, with no relation: where the
- * item it hangs on already is the other side (a Training Bay pilot's mech).
+ * item it hangs on already is the other side (a Builder pilot's mech).
  */
 export function pairSide(kind: 'pilot' | 'mech', side: PairSide): LinkedUnit {
   return {

@@ -24,4 +24,4 @@ Encounters, designed NPCs and a Game's plan ([prep](../ARCHITECTURE.md#prep)). R
    - **Sessions are the Game's; notes are their author's.** A hand over passes the days and titles, never `notes` or a session's `note`, and no client receives another author's. A former Mediator reads theirs back on the Game's page (`plan.mine`).
    - Members are told the coming days (`sessionDays`) and nothing else of the plan.
    - Ending the group session marks the plan it played: the latest unplayed one whose day has come, else the first with no day.
-7. **§7 The Mediator's Kit** (ADR-067 §5) — A section of the Games hub (`/campaigns/#mediators-kit`) listing every encounter and NPC across Games. Their sheets sit under Campaigns and lead back to the Game's Prep, or to the Kit.
+7. **§7 NPCs & Encounters** (ADR-067 §5) — A section of the Games hub (`/campaigns/#mediators-kit`) listing every encounter and NPC across Games. Their sheets sit under Campaigns and lead back to the Game's Prep, or to the Kit.

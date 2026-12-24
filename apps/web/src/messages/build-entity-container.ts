@@ -5,6 +5,6 @@ import { messages } from './define'
 export const entityContainerCopy = messages({
   games: 'Campaigns',
   in: 'In',
-  moveToAGameOr: 'Move to a Campaign or your Training Bay',
+  moveToAGameOr: 'Move to a Campaign or your Builder',
   buildNotMoved: 'This build could not be moved. Try again.'
 })

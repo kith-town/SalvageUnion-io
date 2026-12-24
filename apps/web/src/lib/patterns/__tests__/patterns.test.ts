@@ -81,7 +81,7 @@ describe('building a mech from a pattern', () => {
   })
 })
 
-describe('copying a pattern to your Training Bay', () => {
+describe('copying a pattern to your Builder', () => {
   test('is the same pattern under a new id, minted on create', () => {
     const copy = patternCopy(towRig)
     expect('id' in copy).toBe(false)

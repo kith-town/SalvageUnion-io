@@ -1,8 +1,8 @@
 /**
- * Shelves — the Training Bay: everything you own, on your account (ADR-052 §1–2).
+ * Shelves — the Builder: everything you own, on your account (ADR-052 §1–2).
  * The page at `/` once you are signed in; signed out, `/` is the front door.
  *
- * A unit in a Game stays in your Training Bay too — it is one record whichever table
+ * A unit in a Game stays in your Builder too — it is one record whichever table
  * it plays at — so the page lists every pilot, mech and crawler of yours this
  * browser holds, wherever it is, and a relation chip on each names its Game
  * (`GAME | Rust Run`), opening that Game's page in Play. A Game is a tag here,
@@ -17,7 +17,7 @@
  *  - **The tabs** (`PartTabs`), one shelf each: Pilots, a card each with the
  *    Mech they fly beside them (`PilotCards`); Mechs; Crawlers; and the
  *    user-made, dashed Patterns (where a mech is planned). NPCs and Encounters (ruleset
- *    §3.9, `EncounterShelf`) stand in the Mediator's Kit, on the Campaigns page.
+ *    §3.9, `EncounterShelf`) stand in NPCs & Encounters, on the Campaigns page.
  *
  * Each item has its chips and a ⋯ menu: Open, Move
  * to a Game…, Make a copy, Save as pattern (mechs), Export and Delete
@@ -160,7 +160,7 @@ const ShareStatusDialog = lazy(() =>
   import('../sharing/ShareStatusDialog').then(m => ({ default: m.ShareStatusDialog }))
 )
 
-/** The Training Bay's tabs, by the ids the header's links point at (`AREA_NAV.build`). */
+/** The Builder's tabs, by the ids the header's links point at (`AREA_NAV.build`). */
 const BAY_PARTS = ['shelf-pilots', 'shelf-mechs', 'shelf-crawlers', 'shelf-patterns'] as const
 
 function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
@@ -189,7 +189,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   const hydratedTray = useHydrateOnMount(() => useTray.getState().hydrate())
   const pilots = useOwnUnits('pilot')
   const mechs = useOwnUnits('mech')
-  // A Game's crawler is the crew's: in your Training Bay only where you run the table.
+  // A Game's crawler is the crew's: in your Builder only where you run the table.
   const crawlers = useKeptCrawlers((games ?? []).filter(g => g.tableRunner).map(g => g._id))
   const npcs = useOwnUnits('npc')
   const softLinks = useSoftLinkList()
@@ -212,7 +212,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   const spareMechs = mechs.filter(m => !flown.has(m.id))
   /** A pilot line's "+ Add a mech": the mech wizard, its mech assigned to that pilot. */
   const newMechFor = (pilotId: string) => `/mechs/new?pilot=${encodeURIComponent(pilotId)}`
-  // The personal tray is in the Training Bay alone.
+  // The personal tray is in the Builder alone.
   const tray = trayNpcs.filter(n => typeof n.gameId !== 'string')
 
   // -- the verbs ------------------------------------------------------------
@@ -285,7 +285,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
 
   // + New Mech asks who it is for while a pilot of yours is in a Game: built
   // for them it lands in their Game, theirs to fly; built here it would stand
-  // in the Training Bay, a move away from them.
+  // in the Builder, a move away from them.
   const gamePilots = pilots.filter(p => typeof p.gameId === 'string')
   const newMech =
     gamePilots.length === 0 || !canWrite ? (
@@ -331,7 +331,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   /** This browser's own copy is read. */
   const ready = hydratedUnits && hydratedPatterns && hydratedTray
 
-  // The Patterns shelf: the Training Bay's panel, and the Patterns page whole.
+  // The Patterns shelf: the Builder's panel, and the Patterns page whole.
   const patternShelf = (
     <PatternShelf
       patterns={patterns}
@@ -398,7 +398,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
     )
   }
 
-  // The Mediator's Kit (NPCs, Encounters) on the Games front (`ShelvesPart`):
+  // NPCs & Encounters (NPCs, Encounters) on the Games front (`ShelvesPart`):
   // its two columns stand straight in the Kit's section, which lays them out.
   if (part === 'kit') {
     return (

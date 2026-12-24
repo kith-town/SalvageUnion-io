@@ -3,14 +3,14 @@ import { expect } from '@playwright/test'
 import { openApp, unitNamed } from './_helpers'
 
 /**
- * The Training Bay (`/`, ADR-052 §1): everything an account owns, on shelves
+ * The Builder (`/`, ADR-052 §1): everything an account owns, on shelves
  * by kind. What the specs that read or change a shelf share.
  */
 
-/** Open the Training Bay and wait for its band. */
+/** Open the Builder and wait for its band. */
 export async function openTrainingBay(page: Page): Promise<void> {
   await openApp(page, '/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Training Bay' })).toBeVisible({
+  await expect(page.getByRole('heading', { level: 1, name: 'Builder' })).toBeVisible({
     timeout: 15_000
   })
 }

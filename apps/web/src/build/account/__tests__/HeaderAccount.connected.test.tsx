@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
  *
  * - **Signed in, Connected** — the trigger is a menu button carrying the
  *   player's display name and avatar circle; its menu holds the player's own
- *   places (Your Games, Training Bay), then Your account (to `/account`) and
+ *   places (Your Games, Builder), then Your account (to `/account`) and
  *   Sign out, then About, What’s new and Suggest or report. The slot itself
  *   carries no Games button: Play is a tab of the bar (ADR-066).
  * - **Signed in, offline** — the identity stays and Sign out still works.
@@ -146,7 +146,7 @@ describe('signed in and connected', () => {
     }
   })
 
-  test('its menu holds Your Campaigns and Training Bay, Your account and Sign out, then the site’s pages', async () => {
+  test('its menu holds Your Campaigns and Builder, Your account and Sign out, then the site’s pages', async () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
 
@@ -157,7 +157,7 @@ describe('signed in and connected', () => {
         .map(item => item.textContent)
     ).toEqual([
       'Your Campaigns',
-      'Training Bay',
+      'Builder',
       'Your account',
       'Sign out',
       'About',
@@ -166,10 +166,10 @@ describe('signed in and connected', () => {
     ])
   })
 
-  test('Your Campaigns and Training Bay route in the app', async () => {
+  test('Your Campaigns and Builder route in the app', async () => {
     serve(QUERIES)
     wrap(<HeaderActions />)
-    for (const name of ['Your Campaigns', 'Training Bay']) {
+    for (const name of ['Your Campaigns', 'Builder']) {
       const menu = await openMenu(screen.getByRole('button', { name: 'Account menu for Beefcake' }))
       await choose(menu, name)
     }

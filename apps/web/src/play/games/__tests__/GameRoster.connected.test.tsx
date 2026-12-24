@@ -637,7 +637,7 @@ describe('every verb that changes who has a build asks first', () => {
     ])
     expect(
       // Where they went, said plainly (r5 B15).
-      await screen.findByText('Pre-gen and Mazona are back in your Training Bay.')
+      await screen.findByText('Pre-gen and Mazona are back in your Builder.')
     ).toBeTruthy()
     mutations.length = 0
     await act(async () => {
@@ -680,13 +680,11 @@ describe('every verb that changes who has a build asks first', () => {
   test('a refusal stays on the dialog, in the words the server chose', async () => {
     await renderAs(ME, listing({ pilots: [MY_PILOT] }))
     await press('Roach-Boy', 'Unassign')
-    mutationError = new RoomDeclined('A build in your Training Bay is already yours')
+    mutationError = new RoomDeclined('A build in your Builder is already yours')
 
     await confirmWith('Unassign')
     expect(screen.getByRole('alertdialog')).toBeTruthy()
-    expect(screen.getByRole('alert').textContent).toBe(
-      'A build in your Training Bay is already yours'
-    )
+    expect(screen.getByRole('alert').textContent).toBe('A build in your Builder is already yours')
   })
 
   test('any other failure stays on the dialog with a plain reason, never the raw error', async () => {
@@ -716,21 +714,21 @@ describe('remove from game', () => {
     await renderAs(ME, listing({ pilots: [MY_PILOT, THEIR_PILOT, PRE_GEN] }))
     const pilots = ['Roach-Boy', 'Ash', 'Pre-gen']
     // Not yet in this browser: nothing to move from here.
-    expect(await rowsOffering(pilots, 'Move to your Training Bay')).toEqual([])
+    expect(await rowsOffering(pilots, 'Move to your Builder')).toEqual([])
 
     cleanup()
     await holdLocally()
     await renderAs(ME, listing({ pilots: [MY_PILOT, THEIR_PILOT, PRE_GEN] }))
-    expect(await rowsOffering(pilots, 'Move to your Training Bay')).toEqual(['Roach-Boy'])
+    expect(await rowsOffering(pilots, 'Move to your Builder')).toEqual(['Roach-Boy'])
   })
 
   test('asks first — naming the game and the assignments it clears — and moves nothing until confirmed', async () => {
     await holdLocally()
     await renderAs(ME, listing({ pilots: [MY_PILOT] }))
-    const dialog = await press('Roach-Boy', 'Move to your Training Bay')
+    const dialog = await press('Roach-Boy', 'Move to your Builder')
 
     expect(dialog.textContent).toContain('Move Roach-Boy out of Tenacity?')
-    expect(dialog.textContent).toContain('goes back to your Training Bay')
+    expect(dialog.textContent).toContain('goes back to your Builder')
     expect(dialog.textContent).toContain('Their crawler assignment in Tenacity is cleared')
     expect(gameIdOf('a-mine')).toBe('g1')
 
@@ -741,9 +739,9 @@ describe('remove from game', () => {
   test('confirming moves the same record to your shelves', async () => {
     await holdLocally()
     await renderAs(ME, listing({ pilots: [MY_PILOT] }))
-    await press('Roach-Boy', 'Move to your Training Bay')
+    await press('Roach-Boy', 'Move to your Builder')
 
-    await confirmWith('Move to your Training Bay')
+    await confirmWith('Move to your Builder')
     // The move commits to the (stubbed) server first, which outlasts one act() scope.
     await settle(() => screen.queryByRole('alertdialog') === null)
     expect(screen.queryByRole('alertdialog')).toBeNull()
@@ -758,11 +756,11 @@ describe('remove from game', () => {
       .adopt('crawler', crawlerFixture({ id: 'a-crawler', name: '#430 Tenacity', gameId: 'g1' }))
 
     await renderAs(ME, listing({ crawlers: [CRAWLER] }))
-    expect(await verbsOf('#430 Tenacity')).not.toContain('Move to your Training Bay')
+    expect(await verbsOf('#430 Tenacity')).not.toContain('Move to your Builder')
 
     cleanup()
     await renderAs({ ...ME, _id: 'u-med' }, listing({ crawlers: [CRAWLER] }))
-    const dialog = await press('#430 Tenacity', 'Move to your Training Bay')
+    const dialog = await press('#430 Tenacity', 'Move to your Builder')
     expect(dialog.textContent).toContain('Everyone in Tenacity assigned to it is unassigned')
   })
 })
@@ -796,11 +794,11 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
   }
 
   const openBring = async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Add from Training Bay' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add from Builder' }))
     return await screen.findByRole('dialog', { name: 'Bring into this Campaign' })
   }
 
-  test('Add from Training Bay brings one of your own in: the same record moves', async () => {
+  test('Add from Builder brings one of your own in: the same record moves', async () => {
     setSyncStatus('live')
     await useUnits.getState().adopt('mech', mechFixture({ id: 'm-bay', name: 'Rust Bucket' }))
     await renderAs(ME, listing())

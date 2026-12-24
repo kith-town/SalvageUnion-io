@@ -56,7 +56,7 @@ describe('UnionBarSlots', () => {
     ).toEqual(['Phone search', 'Avatar', 'Open menu'])
   })
 
-  test('marks the tab you are under: Campaigns on Your Campaigns and every Campaign route, Training Bay everywhere else', () => {
+  test('marks the tab you are under: Campaigns on Your Campaigns and every Campaign route, Builder everywhere else', () => {
     const tools = () => within(screen.getByRole('navigation', { name: 'Salvage Union tools' }))
     const current = () =>
       tools()
@@ -68,12 +68,12 @@ describe('UnionBarSlots', () => {
       tools()
         .getAllByRole('link')
         .map(tab => tab.textContent)
-    ).toEqual(['Reference', 'Build', 'Campaigns', 'Buy the game (opens in a new tab)'])
+    ).toEqual(['Reference', 'Builder', 'Campaigns', 'Buy the game (opens in a new tab)'])
     expect(current()).toEqual(['Campaigns'])
     rerender(<UnionBarSlots pathname="/starter/" />)
-    expect(current()).toEqual(['Build'])
+    expect(current()).toEqual(['Builder'])
     rerender(<UnionBarSlots pathname="/pilots/p1/play" />)
-    expect(current()).toEqual(['Build'])
+    expect(current()).toEqual(['Builder'])
     rerender(<UnionBarSlots pathname="/campaigns/g1" />)
     expect(current()).toEqual(['Campaigns'])
   })
@@ -98,10 +98,10 @@ describe('UnionBarSlots', () => {
     const { rerender } = render(page(true))
     expect(current()).toEqual(['Campaigns'])
     rerender(page(false))
-    expect(current()).toEqual(['Build'])
+    expect(current()).toEqual(['Builder'])
     rerender(page(true))
     rerender(page(null))
-    expect(current()).toEqual(['Build'])
+    expect(current()).toEqual(['Builder'])
   })
 
   test('the bar wears its tab’s colour as you route', () => {
@@ -165,7 +165,7 @@ describe('UnionBarSlots', () => {
       '_blank'
     )
     // The book's chapter index, as on a reference page.
-    expect(drawer.getByRole('heading', { name: /^Mech Workshop/ })).toBeTruthy()
+    expect(drawer.getByRole('heading', { name: /^Mechs/ })).toBeTruthy()
     fireEvent.click(drawer.getByRole('button', { name: 'Sign in' }))
     expect(screen.queryByRole('dialog')).toBeNull()
   })
@@ -179,7 +179,7 @@ describe('the bar’s rules', () => {
     expect(hidesUnionBar('/campaigns/g1')).toBe(false)
   })
 
-  test('which tab a route is under: the Campaigns for /campaigns and below, the Training Bay for the rest', () => {
+  test('which tab a route is under: the Campaigns for /campaigns and below, the Builder for the rest', () => {
     expect(unionHere('/')).toBe('build')
     expect(unionHere('/patterns/')).toBe('build')
     expect(unionHere('/starter/pilot/x')).toBe('build')
@@ -190,7 +190,7 @@ describe('the bar’s rules', () => {
     expect(unionHere('/campaigns/g1')).toBe('play')
     expect(unionHere('/campaigns/invite/abc')).toBe('play')
     expect(unionHere('/gamesroom')).toBe('build')
-    // The Mediator's Kit's sheets are the Campaigns', where the Kit lists them (MD-02).
+    // NPCs & Encounters's sheets are the Campaigns', where the Kit lists them (MD-02).
     expect(unionHere('/npcs/n1')).toBe('play')
     expect(unionHere('/npcs/new')).toBe('play')
     expect(unionHere('/encounters/e1')).toBe('play')

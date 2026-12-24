@@ -1,5 +1,5 @@
 /**
- * The owner's rulings on round six's Training Bay choices, each in one place
+ * The owner's rulings on round six's Builder choices, each in one place
  * (r6 E2, E3, E7, E11). Each constant is the Recommended choice; flipping one
  * switches the behaviour it names wherever it is read.
  */

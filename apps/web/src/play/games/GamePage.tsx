@@ -7,7 +7,7 @@
  *  - **Connected:** the page (`GameHub`), which `games.get` answers live: a
  *    Game you are not in reads as an explanation.
  *  - **Disconnected:** a Game is the server's record, so its page waits for the
- *    connection; your own builds stay in the Training Bay. One already open
+ *    connection; your own builds stay in the Builder. One already open
  *    stays open, as last read, so a dropped line takes nothing being typed.
  */
 

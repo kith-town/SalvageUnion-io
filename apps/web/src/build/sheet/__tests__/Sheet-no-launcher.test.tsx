@@ -31,7 +31,7 @@ function expectNoLauncher(): void {
 
 const cases = [
   {
-    label: 'a Training Bay pilot',
+    label: 'a Builder pilot',
     kind: 'pilot',
     entity: pilotFixture({ id: 'p-shelf', name: 'Yara' })
   },
@@ -41,7 +41,7 @@ const cases = [
     entity: pilotFixture({ id: 'p-game', name: 'Yara', gameId: 'game-a' })
   },
   {
-    label: 'a Training Bay mech',
+    label: 'a Builder mech',
     kind: 'mech',
     entity: mechFixture({ id: 'm-shelf', name: 'Rig', chassisRef: 'iron-mongrel' })
   },

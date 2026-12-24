@@ -1,6 +1,6 @@
 /**
  * KeepAsFile — what a signed-out builder can keep without an account: the
- * build as a file (`draftExportBundle`, which the Training Bay's Backups
+ * build as a file (`draftExportBundle`, which the Builder's Backups
  * reads back) and on paper. At the head of the Review step, and beside the
  * sign-in ask Save raises (`SaveSignInDialog`).
  *

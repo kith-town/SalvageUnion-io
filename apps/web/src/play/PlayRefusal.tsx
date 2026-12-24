@@ -21,7 +21,7 @@ const PANEL = { maxWidth: '36rem', width: '100%' } satisfies CSSProperties
 const PANEL_BODY = { alignItems: 'flex-start', gap: tokens.space[16] } satisfies CSSProperties
 
 type PlayRefusalProps = {
-  /** Whose band it wears: a pilot's Play is a mode of its Training Bay page
+  /** Whose band it wears: a pilot's Play is a mode of its Builder page
    *  (ADR-066); a Game's screens are the Games'. */
   area?: 'build' | 'play'
   /** What is missing, as the heading under the band. */

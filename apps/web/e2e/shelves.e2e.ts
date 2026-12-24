@@ -4,7 +4,7 @@ import { fromShelfMenu, moveToGame, openTrainingBay, shelf } from './_trainingBa
 import { expect, test } from './fixtures'
 
 /**
- * The Training Bay — everything you own (ADR-052 §1).
+ * The Builder — everything you own (ADR-052 §1).
  *
  * Signed in (the default `test` from `fixtures.ts`), so each spec SKIPS with a
  * stated reason in a build with no test sign-in seam and runs for real in the
@@ -12,7 +12,7 @@ import { expect, test } from './fixtures'
  * writes.
  */
 
-test('move a unit into a Campaign and back: it never leaves the Training Bay', async ({ page }) => {
+test('move a unit into a Campaign and back: it never leaves the Builder', async ({ page }) => {
   await buildPilot(page, 'Runner', 'Shelf Runner')
 
   // A Game to move it into, started on the Games hub.
@@ -31,7 +31,7 @@ test('move a unit into a Campaign and back: it never leaves the Training Bay', a
   await expect(chip).toBeAttached({ timeout: 15_000 })
   await expect(chip).toHaveAttribute('href', new RegExp(`/campaigns/${gameId}$`))
 
-  // Still in the Training Bay, its Game its tag: there is no Showing filter (C13).
+  // Still in the Builder, its Game its tag: there is no Showing filter (C13).
   await expect(pilots.getByText('Shelf Runner')).toBeVisible()
   await expect(page.getByLabel('Showing')).toHaveCount(0)
 
@@ -74,7 +74,7 @@ test('export the shelf, and import it back', async ({ page }) => {
   expect(backup.suggestedFilename()).toMatch(/^salvageunion-backup-\d{4}-\d{2}-\d{2}\.json$/)
   const file = await backup.path()
 
-  // Lose it… A Training Bay unit goes at once, its notice's Undo the way back
+  // Lose it… A Builder unit goes at once, its notice's Undo the way back
   // (r6 E3). The notice is posted once the delete has also left this device's
   // cache; importing before then counts the cached row as a duplicate and
   // skips it.
@@ -89,10 +89,10 @@ test('export the shelf, and import it back', async ({ page }) => {
 
 /**
  * Delete is in each item's ⋯ menu ("More for <name>", then "Delete"). A
- * Training Bay unit goes at once, with no confirm: its notice ("Deleted
+ * Builder unit goes at once, with no confirm: its notice ("Deleted
  * <name>.") carries the Undo that puts it back (r6 E3).
  */
-test('delete a pilot from the Training Bay, and undo a delete', async ({ page }) => {
+test('delete a pilot from the Builder, and undo a delete', async ({ page }) => {
   await buildPilot(page, 'TBD', 'Delete Me')
   await buildPilot(page, 'OK', 'Keep Me')
   await openTrainingBay(page)

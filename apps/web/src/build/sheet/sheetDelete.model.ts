@@ -1,5 +1,5 @@
 /**
- * The sheet ⋯ menu's Delete. A Training Bay unit asks nothing: its notice
+ * The sheet ⋯ menu's Delete. A Builder unit asks nothing: its notice
  * undoes it (r5 D9, r6 E3, `undoesDelete`). One in a Game asks first through
  * the page's one confirm, which names the Game it leaves for everyone (why no
  * Undo could put it back) and a pilot's Mech.

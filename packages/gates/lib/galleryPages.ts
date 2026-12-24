@@ -3,7 +3,7 @@
  * reviewer's look, grouped the way the gallery prints them. Every path is on
  * the one site, the app's under `APP_BASE`; `signedIn` pages are
  * reached through a seeded test account (`tools/gallery.ts` copies three
- * Starter Set characters to its Training Bay), and their `path` may name a seeded
+ * Starter Set characters to its Builder), and their `path` may name a seeded
  * entity by kind (`:pilot`, `:mech`, `:crawler`, `:game`), resolved once the
  * seed has run.
  */
@@ -152,7 +152,7 @@ export const GALLERY_SECTIONS: readonly GallerySection[] = [
     intro:
       'A fresh test account with Bonesaw, the Mazona and Tenacity copied from the Starter Set, Bonesaw moved into a Campaign.',
     pages: [
-      app('/', 'Training Bay', 'The roster of what the account keeps.', { signedIn: true }),
+      app('/', 'Builder', 'The roster of what the account keeps.', { signedIn: true }),
       app(':pilot', 'Bonesaw, editing', 'A pilot sheet in Edit.', {
         signedIn: true,
         edit: true

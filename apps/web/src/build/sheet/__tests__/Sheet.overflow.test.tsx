@@ -75,7 +75,7 @@ describe('the sheet’s ⋯ writes', () => {
     expect(copy?.callsign).toBe('Ghost 2')
   })
 
-  test('Delete takes a Training Bay pilot at once: its notice undoes it, so nothing asks', async () => {
+  test('Delete takes a Builder pilot at once: its notice undoes it, so nothing asks', async () => {
     const pilot = await useUnits.getState().create('pilot', PILOT)
     render(<Sheet kind="pilot" id={pilot.id} />)
 

@@ -1,12 +1,12 @@
 /**
  * AddFromTrainingBay — beside the Game page's "+ New…" buttons: bring units of
  * your own already built into this Game, rather than only making new ones. The
- * pick dialog lists your pilots and mechs still in your Training Bay, and, for
+ * pick dialog lists your pilots and mechs still in your Builder, and, for
  * the table runner of a Game with no crawler, your crawlers. Several may be
  * picked at once, and a pilot's line carries the mech assigned to them: the
  * pair moves together and stays assigned (`addFromTrainingBay.model.ts`).
  *
- * Each one makes the Training Bay's own move (ADR-037): the same record
+ * Each one makes the Builder's own move (ADR-037): the same record
  * changes container, and nothing is copied. An assignment to something left
  * behind is cleared, so the dialog asks first, naming each.
  *

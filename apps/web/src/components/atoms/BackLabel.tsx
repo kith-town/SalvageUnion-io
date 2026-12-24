@@ -5,7 +5,7 @@ import { atomsCopy } from '../../messages/components-atoms'
 
 /**
  * BackLabel — what a back control says (chrome K11): the
- * `ChevronLeft` glyph at the line's Size and the place's name ("Training Bay",
+ * `ChevronLeft` glyph at the line's Size and the place's name ("Builder",
  * "Play", "Game"), never an arrow character or a sentence. Its accessible name
  * reads "Back to <place>", the visible name inside it (WCAG 2.5.3).
  *

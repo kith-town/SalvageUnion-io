@@ -297,7 +297,7 @@ export async function clickNext(page: Page): Promise<void> {
 
 // ---------------------------------------------------------------------------
 // Entity builders — drive the WizShell wizards end to end.
-// Each returns once the redirect to the Training Bay lands (the server write is
+// Each returns once the redirect to the Builder lands (the server write is
 // complete), so subsequent steps can rely on the entity existing.
 // ---------------------------------------------------------------------------
 
@@ -325,7 +325,7 @@ function isLandingPage(pathname: string): boolean {
 
 /**
  * Drive a `/new` wizard to completion and return once the redirect lands: the
- * new unit's sheet (then back to the Training Bay, where callers go on), or
+ * new unit's sheet (then back to the Builder, where callers go on), or
  * `/campaigns/<id>` for a wizard started from a Game's page (`?game=`), so a pilot
  * built in a Game finishes too.
  *
@@ -370,7 +370,7 @@ export async function runWizard(page: Page, kind: WizardKind, walk: WizardWalk):
         }
         await create.click()
         await page.waitForURL(url => isLandingPage(url.pathname), { timeout: 30_000 })
-        // Callers go on from the Training Bay, not the new sheet.
+        // Callers go on from the Builder, not the new sheet.
         if (!isGamePage(new URL(page.url()).pathname)) await openApp(page, '/')
         return
       }
@@ -519,7 +519,7 @@ export async function buildCrawler(page: Page, name: string): Promise<void> {
 }
 
 /**
- * Open the live sheet for the named entity from the Training Bay, by its
+ * Open the live sheet for the named entity from the Builder, by its
  * shelf item's sheet link (`sheetLink`, `gates/lib/appPage.ts`): the href
  * is the contract, and it survives a copy change that would otherwise leave
  * the helper waiting until the job's ceiling.

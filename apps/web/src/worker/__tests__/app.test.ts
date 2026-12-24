@@ -237,9 +237,9 @@ describe('a route that draws no Union bar', () => {
 })
 
 /**
- * One shell answers every route, rendered on the Training Bay's front door;
+ * One shell answers every route, rendered on the Builder's front door;
  * the Worker marks its Union bar for the route it serves, so the tab is right
- * from the first paint and the Games never flash the Training Bay's.
+ * from the first paint and the Games never flash the Builder's.
  */
 describe('the shell’s Union bar is marked for the route', () => {
   const BAR_SHELL = `<!doctype html><html lang="en"><body>${renderUnionBar()}</body></html>`
@@ -262,13 +262,13 @@ describe('the shell’s Union bar is marked for the route', () => {
     })
   })
 
-  it('wears the Training Bay on its pages, its tab current', async () => {
+  it('wears the Builder on its pages, its tab current', async () => {
     expect(await served('/patterns/')).toEqual({
       mode: 'build',
-      current: ['Build'],
+      current: ['Builder'],
       hidden: false
     })
-    expect(await served('/')).toEqual({ mode: 'build', current: ['Build'], hidden: false })
+    expect(await served('/')).toEqual({ mode: 'build', current: ['Builder'], hidden: false })
   })
 
   it('marks the retired Play addresses for the page they open', async () => {
@@ -279,7 +279,7 @@ describe('the shell’s Union bar is marked for the route', () => {
     })
     expect(await served('/pilots/p1/play')).toEqual({
       mode: 'build',
-      current: ['Build'],
+      current: ['Builder'],
       hidden: false
     })
   })

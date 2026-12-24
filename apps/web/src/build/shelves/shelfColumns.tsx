@@ -1,5 +1,5 @@
 /**
- * The Training Bay shelves' columns and cells, in the Ledger form: a shelf's
+ * The Builder shelves' columns and cells, in the Ledger form: a shelf's
  * columns in the one order (ruleset §2.6), and what a cell reads from a unit.
  */
 import type { ReactNode } from 'react'

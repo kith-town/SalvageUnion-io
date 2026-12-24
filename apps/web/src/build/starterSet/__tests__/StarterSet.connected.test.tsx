@@ -66,7 +66,7 @@ function renderBonesaw() {
 }
 
 describe('Make a copy', () => {
-  test('one press copies to the Training Bay with Undo; the pilot arrives with their mech assigned, and you land on the copy in Sheet mode (r5 B18, C13)', async () => {
+  test('one press copies to the Builder with Undo; the pilot arrives with their mech assigned, and you land on the copy in Sheet mode (r5 B18, C13)', async () => {
     // In no Game there is one place to copy to, so the button copies at once.
     setQueryAnswers({ 'games.listMine': [] })
     useSheetModeStore.getState().setEditing(true)
@@ -90,7 +90,7 @@ describe('Make a copy', () => {
     // No confirm: nothing is lost by copying, and the notice takes it back.
     expect(screen.queryByRole('alertdialog')).toBeNull()
     const [notice] = said
-    expect(notice?.text).toBe('Copied Bonesaw and Scrapper to your Training Bay.')
+    expect(notice?.text).toBe('Copied Bonesaw and Scrapper to your Builder.')
     const options = notice?.options as {
       description: string
       action: { label: string; onClick: () => void }
@@ -132,7 +132,7 @@ describe('Make a copy', () => {
     const options = within(screen.getByRole('menu'))
       .getAllByRole('menuitem')
       .map(o => o.textContent)
-    expect(options).toEqual(['Training Bay', 'The Long Haul'])
+    expect(options).toEqual(['Builder', 'The Long Haul'])
   })
 })
 
@@ -179,7 +179,7 @@ describe('the Starter Kit', () => {
     expect(serverMocks.navigations).toEqual([{ to: `/pilots/${copy?.id}` }])
   })
 
-  test('the whole crew lands in the Training Bay, linked as the book has them', async () => {
+  test('the whole crew lands in the Builder, linked as the book has them', async () => {
     renderKit({ crew: 'starter-set', who: WHOLE_CREW, step: 3 })
     // A Crawler goes only to a table its owner runs (ADR-037), and this one is not theirs.
     expect(screen.queryByRole('radio', { name: 'The Long Haul' })).toBeNull()

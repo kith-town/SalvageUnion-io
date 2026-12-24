@@ -20,7 +20,7 @@ describe('the shell’s Union bar', () => {
     expect(header?.getAttribute('style')).toContain('view-transition-name:nav')
   })
 
-  test('links its lockup and the Training Bay tab home under the base, Reference to the root, Campaigns to Your Campaigns', () => {
+  test('links its lockup and the Builder tab home under the base, Reference to the root, Campaigns to Your Campaigns', () => {
     const doc = bar()
     expect(doc.querySelector('.su-union-bar__brand')?.getAttribute('href')).toBe('/')
     // Vite puts the base in front of it.
@@ -30,7 +30,7 @@ describe('the shell’s Union bar', () => {
     const tabs = Array.from(doc.querySelectorAll('.su-union-bar__switch .su-union-bar__tab'))
     expect(tabs.map(tab => [tab.textContent, tab.getAttribute('href')])).toEqual([
       ['Reference', '/reference/'],
-      ['Build', '/build/'],
+      ['Builder', '/build/'],
       ['Campaigns', '/campaigns/']
     ])
     expect(tabs.map(tab => tab.getAttribute('data-tool'))).toEqual(['reference', 'build', 'play'])
@@ -41,7 +41,7 @@ describe('the shell’s Union bar', () => {
     expect(bar().querySelector('.su-union-bar__nav')).toBeNull()
   })
 
-  test('is served on the Training Bay’s front door, its tab current', () => {
+  test('is served on the Builder’s front door, its tab current', () => {
     const doc = bar()
     expect(doc.querySelector('.su-union-bar')?.getAttribute('data-mode')).toBe('build')
     expect(
@@ -49,7 +49,7 @@ describe('the shell’s Union bar', () => {
         el.textContent,
         el.getAttribute('aria-current')
       ])
-    ).toEqual([['Build', 'true']])
+    ).toEqual([['Builder', 'true']])
   })
 
   test('carries every slot, empty, Buy the game right after the areas and How to use at the right', () => {
@@ -100,18 +100,18 @@ describe('the shell’s Union bar, marked for its route', () => {
     })
   })
 
-  test('on the Training Bay’s pages: its tab', () => {
+  test('on the Builder’s pages: its tab', () => {
     expect(hereIn(markUnionRoute(renderUnionBar(), '/patterns/'))).toEqual({
       mode: 'build',
-      current: ['Build=true']
+      current: ['Builder=true']
     })
     expect(hereIn(markUnionRoute(renderUnionBar(), '/starter/pilot/x'))).toEqual({
       mode: 'build',
-      current: ['Build=true']
+      current: ['Builder=true']
     })
     expect(hereIn(markUnionRoute(renderUnionBar(), '/account'))).toEqual({
       mode: 'build',
-      current: ['Build=true']
+      current: ['Builder=true']
     })
   })
 
@@ -137,19 +137,19 @@ describe('the shell’s Union bar, marked for its route', () => {
     expect(hereIn(marked).mode).toBe('play')
     expect(markUnionRoute(marked, '/')).toBe(shell)
   })
-  // MD3-17: the Games page loaded under the Training Bay's tab title.
+  // MD3-17: the Games page loaded under the Builder's tab title.
   test('titles the shell for the Campaigns on a Campaigns route, and leaves the rest', () => {
     const titleOf = (html: string) => /<title>([^<]*)<\/title>/.exec(html)?.[1]
     const shell = renderShell()
     expect(titleOf(markUnionRoute(shell, '/campaigns/'))).toBe('Campaigns · SalvageUnion.io')
     expect(titleOf(markUnionRoute(shell, '/campaigns/g1/prep'))).toBe('Campaigns · SalvageUnion.io')
     expect(titleOf(markUnionRoute(shell, '/'))).toBe(titleOf(shell))
-    expect(titleOf(markUnionRoute(shell, '/pilots/p1'))).toBe('Training Bay · SalvageUnion.io')
+    expect(titleOf(markUnionRoute(shell, '/pilots/p1'))).toBe('Builder · SalvageUnion.io')
     // Its link preview says the same, at the Campaigns' address.
     const games = markUnionRoute(shell, '/campaigns/')
     expect(games).toContain('property="og:title" content="Campaigns · SalvageUnion.io"')
     expect(games).toMatch(/property="og:url" content="[^"]*\/campaigns\/"/)
-    expect(games).not.toContain('content="Training Bay ·')
+    expect(games).not.toContain('content="Builder ·')
     // A shell built with a page's own title keeps it.
     const starter = shell.replace(/<title>[^<]*<\/title>/, '<title>Starter Set</title>')
     expect(titleOf(markUnionRoute(starter, '/campaigns/'))).toBe('Starter Set')

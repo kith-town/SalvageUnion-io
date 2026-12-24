@@ -95,11 +95,11 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
     inlineCrewBefore
   )
 
-  // The NPC is still in the Mediator's Kit, on Campaigns.
+  // The NPC is still in NPCs & Encounters, on Campaigns.
   await openApp(page, '/campaigns/#mediators-kit')
   await expect(
     page
-      .getByRole('region', { name: 'Mediator’s Kit' })
+      .getByRole('region', { name: 'NPCs & Encounters' })
       .getByRole('region', { name: 'NPCs' })
       .getByRole('link', { name: 'Sergeant Kessler', exact: true })
   ).toBeVisible({ timeout: 15_000 })

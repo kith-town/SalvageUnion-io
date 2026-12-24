@@ -1,5 +1,5 @@
 /**
- * "Add from Training Bay", the pure half: what is on offer, what a pick of
+ * "Add from Builder", the pure half: what is on offer, what a pick of
  * several moves, and which assignments come through the move.
  *
  * A pilot and the mech assigned to them are offered as one line and move as
@@ -25,7 +25,7 @@ export type BringChoice = Movable & { mech: Movable | null }
 type LinkEnds = Pick<SoftLink, 'type' | 'from' | 'to'>
 
 /**
- * What the Training Bay offers this Game: its pilots (each with the mech
+ * What the Builder offers this Game: its pilots (each with the mech
  * assigned to them), the mechs no pilot of the bay flies, and its crawlers
  * when the viewer may bring one. `owned` counts every pilot and mech the
  * player has anywhere, so an empty dialog can tell "you have built nothing"

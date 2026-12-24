@@ -8,11 +8,11 @@ import { test } from './fixtures'
  * WCAG 2.2 AA on the pages only an account reaches, at desktop and as a
  * Pixel 7 (`packages/gates/lib/a11yScan.ts`). Fails on any violation.
  *
- * `app-a11y.e2e.ts` scans signed out, where the app is read-only: the Training Bay, the
+ * `app-a11y.e2e.ts` scans signed out, where the app is read-only: the Builder, the
  * wizards, the live sheets and the Game never render there. This spec
  * signs in through the fixtures account (`fixtures.ts`), seeds it as the
  * layout gates' walk does (`gates/lib/seedAccount.ts`), and scans with that
- * session the Training Bay, each wizard's first step, and every page the
+ * session the Builder, each wizard's first step, and every page the
  * seed made: each kind's sheet, the Game and its invite, and the Games
  * hub.
  *
@@ -34,7 +34,7 @@ test('no accessibility violations signed in', async ({ page, browser, baseURL },
     browser,
     baseURL: baseURL ?? '',
     pages: [
-      // The Training Bay, with the account's Game and units on it.
+      // The Builder, with the account's Game and units on it.
       at('/'),
       // Each wizard's first step.
       at('/pilots/new?mode=guided'),

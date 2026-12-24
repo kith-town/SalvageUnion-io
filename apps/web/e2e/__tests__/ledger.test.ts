@@ -55,7 +55,7 @@ describe('the Ledger at render', () => {
     expect(faults({ sorts: true }, true)).toEqual([])
   })
 
-  test('sort: the Training Bay holds two sorting shelves, its Mechs and its Patterns', () => {
+  test('sort: the Builder holds two sorting shelves, its Mechs and its Patterns', () => {
     const shelf = (label: string) =>
       findLedgerFaults([{ ...GOOD, label, sorts: true }], { index: false, shelves: true })
     expect(shelf('Mechs')).toEqual([])

@@ -251,7 +251,7 @@ export const BANNED: readonly Banned[] = [
   {
     // Hard rule R16: one verb per act. A unit leaving a Game moves.
     pattern: /(?<![\w-])Remove from (?:the )?[Cc]ampaign(?![\w-])/g,
-    say: 'Move to your Training Bay',
+    say: 'Move to your Builder',
     why: 'moving a unit is one verb, Move (ruleset §3.12, hard rule R16); Remove reads as Delete'
   },
   {
@@ -262,16 +262,29 @@ export const BANNED: readonly Banned[] = [
   },
   {
     // …and a unit joining one moves too.
-    pattern: /(?<![\w-])Add from your Training Bay(?![\w-])/g,
-    say: 'Move in from your Training Bay',
+    pattern: /(?<![\w-])Add from your Builder(?![\w-])/g,
+    say: 'Move in from your Builder',
     why: 'moving a unit is one verb, Move (ruleset §3.12, hard rule R16)'
   },
   {
-    // The account's page is the Training Bay, never the Hangar it once was;
-    // a lower-case "hangar" is Play's, where spare mechs wait ("In hangar").
-    pattern: /(?<![\w-])Hangar(?![\w-])/g,
-    say: 'Training Bay',
-    why: "the account's page is the Training Bay (glossary §2, §9)"
+    // The site's own places go by plain names (Jrvs 2026-12-24), never the ones
+    // they once had; a lower-case "hangar" is Play's, where spare mechs wait
+    // ("In hangar"). The SRD's Training Bay is a crawler bay, in the dataset.
+    pattern: /(?<![\w-])(?:Hangar|Training Bay)(?![\w-])/g,
+    say: 'Builder',
+    why: "the account's page is the Builder (glossary §2, §9, §16)"
+  },
+  {
+    pattern: /(?<![\w-])Mediator['’]s Kit(?![\w-])/g,
+    say: 'NPCs & Encounters',
+    why: "a Mediator's own NPCs and encounters go by what they are (glossary §16)"
+  },
+  {
+    pattern: /(?<![\w-])(?:Mech Workshop|Denizens of the Wasteland)(?![\w-])/g,
+    say: 'Mechs, or NPCs & Creatures',
+    why: 'a Reference section goes by a plain name, not the book’s chapter title (glossary §16)',
+    // The book's titles, kept so search still finds a section by them.
+    allowIn: 'apps/web/src/messages/lib.ts'
   },
   {
     // The tool is Reference, as the header's switch names it. The site's own
@@ -486,7 +499,7 @@ const RULES: readonly Rule[] = [
   {
     id: 'glyph',
     rule: "chrome K11 — back is ChevronLeft and the place's name, never ←, ‹ or &larr;; next is ChevronRight and the place's name, never ›, → or &rsaquo; drawn as JSX text; ⋯ is lucide's Ellipsis, never a text ⋯; and R12's one stepper — no Button whose whole text is − or +",
-    fix: 'draw back as `<BackLabel to="Training Bay" />` and next as `<NextLabel to="Stats" />` inside the link or button (`Button back` for a way back); a value\'s change (6 → 4) is lucide\'s `ArrowRight` at the line\'s Size; draw ⋯ as `<Ellipsis size={iconSize…} />` (a menu: HeaderMenu `variant="overflow"`); step a count with `<Stat mode="edit" onChange={…} />`, a vital with `<VitalGauge steppers onChange={…} />`',
+    fix: 'draw back as `<BackLabel to="Builder" />` and next as `<NextLabel to="Stats" />` inside the link or button (`Button back` for a way back); a value\'s change (6 → 4) is lucide\'s `ArrowRight` at the line\'s Size; draw ⋯ as `<Ellipsis size={iconSize…} />` (a menu: HeaderMenu `variant="overflow"`); step a count with `<Stat mode="edit" onChange={…} />`, a vital with `<VitalGauge steppers onChange={…} />`',
     mode: 'zero'
   },
   {

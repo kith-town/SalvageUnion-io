@@ -89,11 +89,11 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
   // read a player entity (`.claude/rules/tanstack-router.md`). One this browser
   // does not hold (a crewmate's) keeps the generic title.
   // A pilot in a Game is that Game's: titled with it, under the Games tab
-  // (glossary §9). Every other sheet is the Training Bay's.
+  // (glossary §9). Every other sheet is the Builder's.
   const name = held === null ? null : kind === 'pilot' ? pilotLabel(held) : held.name
   const inGame = kind === 'pilot' && gameId !== null
   const game = useGamesQuery('games.get', inGame && online ? { gameId } : 'skip')
-  // An NPC is the Mediator's prep: its tab says so, not the Training Bay (MD-02).
+  // An NPC is the Mediator's prep: its tab says so, not the Builder (MD-02).
   const area = inGame
     ? (game?.name ?? PRODUCT.play)
     : kind === 'npc'

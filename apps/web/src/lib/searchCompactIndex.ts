@@ -80,20 +80,24 @@ export function searchCompactIndex(
     const haystack = haystackOf(entry)
     const { matches, usedTypo } = matchSearchTokens(
       tokens,
-      searchNameWords(nameText),
+      [...searchNameWords(nameText), ...searchNameWords(entry.alsoNamed?.toLowerCase() ?? '')],
       token => entry.text.includes(token) || haystack.includes(token)
     )
     if (!matches) continue
 
     // A pattern is ranked as itself, never lifted by its host's kind; a rule
     // told inside a guide is a rule.
-    const score = scoreSearchMatch({
-      ...parsed,
-      nameText,
-      usedTypo,
-      ...(entry.pattern && !entry.rule ? {} : { schemaName: entry.schemaName }),
-      ...(entry.embedded ? { embedded: true } : {})
-    })
+    const scoreAs = (name: string) =>
+      scoreSearchMatch({
+        ...parsed,
+        nameText: name,
+        usedTypo,
+        ...(entry.pattern && !entry.rule ? {} : { schemaName: entry.schemaName }),
+        ...(entry.embedded ? { embedded: true } : {})
+      })
+    const score = entry.alsoNamed
+      ? Math.max(scoreAs(nameText), scoreAs(entry.alsoNamed.toLowerCase()))
+      : scoreAs(nameText)
 
     results.push({
       schemaName: entry.schemaName,

@@ -37,7 +37,7 @@ async function game(gameId: string) {
   return room
 }
 
-/** Pilot `id`, `PLAYER`'s, as a handoff from their Training Bay brings it in. */
+/** Pilot `id`, `PLAYER`'s, as a handoff from their Builder brings it in. */
 function handedIn(id: string, body: Record<string, unknown>, over: { publicRead?: boolean } = {}) {
   return {
     leaseId: `seed:${id}`,

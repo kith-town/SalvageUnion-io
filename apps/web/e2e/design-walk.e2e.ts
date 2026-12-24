@@ -81,7 +81,7 @@ function designGates(page: Page): Gate[] {
       /**
        * The chip-strip law (ruleset §4.7, `_chipStrips.ts`). A fault's rule is
        * its kind: `size`, `gap`, `flush`, `cost`, `clip` or `lines`. The seeded
-       * Game's long name holds a Training Bay Compact's Game chip inside its
+       * Game's long name holds a Builder Compact's Game chip inside its
        * Compact at a page's three columns (C5).
        */
       gate: 'chip-strips',
@@ -228,7 +228,7 @@ function designGates(page: Page): Gate[] {
        *   computed size times every scale above it.
        * - `tab-size`: a Button beside Tabs is the Tabs' Size (§4.7).
        * Then, under a coarse pointer (a touch phone), every menu item the
-       * seeded Training Bay's ⋯ opens is on the 44px floor (§4.6).
+       * seeded Builder's ⋯ opens is on the 44px floor (§4.6).
        */
       gate: 'sibling-heights',
       scan: async ({ where }) =>
@@ -319,7 +319,7 @@ function designGates(page: Page): Gate[] {
 /** A touch phone (`pointer: coarse`): a Pixel 7's viewport with touch on. */
 const PHONE_TOUCH = { viewport: { width: 412, height: 839 }, hasTouch: true, isMobile: true }
 
-/** Every menu item the seeded Training Bay's ⋯ opens is 44px tall or more. */
+/** Every menu item the seeded Builder's ⋯ opens is 44px tall or more. */
 async function expectTouchMenus(browser: Browser, page: Page): Promise<void> {
   const touch = await browser.newContext({
     storageState: await page.context().storageState({ indexedDB: true }),

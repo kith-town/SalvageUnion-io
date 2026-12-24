@@ -1,4 +1,4 @@
-# build — the Training Bay
+# build — the Builder
 
 - **Sheet layers:** route → `SheetView` | `PublicSheetView` |
   `StarterSheetView` → `Sheet` → `<Kind>LiveSheet` (rail, band) → `LiveSheet`

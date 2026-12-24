@@ -148,7 +148,7 @@ describe('MoveToContainerControl', () => {
       </>
     )
 
-    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Training Bay'), {
+    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Builder'), {
       target: { value: 'game:g1' }
     })
 
@@ -189,11 +189,9 @@ describe('MoveToContainerControl', () => {
       />
     )
 
-    const select = screen.getByLabelText(
-      'Move to a Campaign or your Training Bay'
-    ) as HTMLSelectElement
+    const select = screen.getByLabelText('Move to a Campaign or your Builder') as HTMLSelectElement
     // Only a Game this user runs is on offer for a crawler (ADR-037).
-    expect([...select.options].map(o => o.textContent)).toEqual(['Training Bay', 'Run by me'])
+    expect([...select.options].map(o => o.textContent)).toEqual(['Builder', 'Run by me'])
 
     fireEvent.change(select, { target: { value: 'game:g1' } })
 
@@ -214,14 +212,12 @@ describe('MoveToContainerControl', () => {
         entity={crawlerFixture({ id: 'c1', gameId: 'g2' })}
       />
     )
-    const select = screen.getByLabelText(
-      'Move to a Campaign or your Training Bay'
-    ) as HTMLSelectElement
+    const select = screen.getByLabelText('Move to a Campaign or your Builder') as HTMLSelectElement
     expect([...select.options].map(o => o.textContent)).toEqual(['Not mine'])
     expect(select.disabled).toBe(true)
   })
 
-  test('a container the account cannot reach is named, not passed off as Training Bay', () => {
+  test('a container the account cannot reach is named, not passed off as Builder', () => {
     wrap(
       <MoveHarness
         entityType="pilot"
@@ -229,9 +225,7 @@ describe('MoveToContainerControl', () => {
         entity={{ name: 'Mira Cole', gameId: 'phantom' }}
       />
     )
-    const select = screen.getByLabelText(
-      'Move to a Campaign or your Training Bay'
-    ) as HTMLSelectElement
+    const select = screen.getByLabelText('Move to a Campaign or your Builder') as HTMLSelectElement
     expect(select.value).toBe('game:phantom')
     expect(select.selectedOptions[0]?.textContent).toBe('Unknown Campaign')
   })
@@ -239,7 +233,7 @@ describe('MoveToContainerControl', () => {
 
 describe('MoveToContainerControl — moving into a Campaign clears an assignment', () => {
   const select = () =>
-    screen.getByLabelText('Move to a Campaign or your Training Bay') as HTMLSelectElement
+    screen.getByLabelText('Move to a Campaign or your Builder') as HTMLSelectElement
 
   test('asks first, naming what is cleared, and writes nothing until confirmed', async () => {
     const pilot = await heldPilot(null)
@@ -251,7 +245,7 @@ describe('MoveToContainerControl — moving into a Campaign clears an assignment
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain('Move Mira Cole into Union Crawler #430?')
     expect(dialog.textContent).toContain(
-      'Their pairing with Thresher (still in your Training Bay) is cleared.'
+      'Their pairing with Thresher (still in your Builder) is cleared.'
     )
     expect(gameIdOf()).toBeNull()
     expect(linkIds()).toEqual(['link-pairing'])
@@ -302,13 +296,13 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
     const pilot = await heldPilot('g1')
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
-    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Training Bay'), {
+    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Builder'), {
       target: { value: 'shelf' }
     })
 
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain('Move Mira Cole out of Union Crawler #430?')
-    expect(dialog.textContent).toContain('goes back to your Training Bay')
+    expect(dialog.textContent).toContain('goes back to your Builder')
     // A move prunes what it would leave straddling two containers (ADR-037).
     expect(dialog.textContent).toContain(
       'Their crawler assignment in Union Crawler #430 is cleared'
@@ -321,7 +315,7 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
     const pilot = await heldPilot('g1')
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
-    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Training Bay'), {
+    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Builder'), {
       target: { value: 'shelf' }
     })
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -331,7 +325,7 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
     expect(serverWrites).toHaveLength(0)
     // The select still says where the build actually is.
     expect(
-      (screen.getByLabelText('Move to a Campaign or your Training Bay') as HTMLSelectElement).value
+      (screen.getByLabelText('Move to a Campaign or your Builder') as HTMLSelectElement).value
     ).toBe('game:g1')
   })
 
@@ -339,11 +333,11 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
     const pilot = await heldPilot('g1')
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
-    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Training Bay'), {
+    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Builder'), {
       target: { value: 'shelf' }
     })
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Move to your Training Bay' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Move to your Builder' }))
     })
 
     await waitFor(() => expect(gameIdOf()).toBeNull())
@@ -359,7 +353,7 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
     const pilot = await heldPilot('g1')
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
-    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Training Bay'), {
+    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Builder'), {
       target: { value: 'game:g2' }
     })
 
@@ -373,12 +367,12 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
     const pilot = await heldPilot('g1')
     wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
-    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Training Bay'), {
+    fireEvent.change(screen.getByLabelText('Move to a Campaign or your Builder'), {
       target: { value: 'shelf' }
     })
     failWrites = true
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Move to your Training Bay' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Move to your Builder' }))
     })
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy())
@@ -405,7 +399,7 @@ function DialogHarness(props: DialogProps) {
 /** `GAMES`, with who runs each — the shape the move rules read. */
 const GAMES_RUN = GAMES.map(g => ({ ...g, tableRunner: false }))
 
-describe('MoveToGameDialog — "Move to a Campaign…" in a Training Bay item', () => {
+describe('MoveToGameDialog — "Move to a Campaign…" in a Builder item', () => {
   const RUN_AND_NOT = [
     { _id: 'g1', name: 'Run by me', tableRunner: true },
     { _id: 'g2', name: 'Not mine to run', tableRunner: false }

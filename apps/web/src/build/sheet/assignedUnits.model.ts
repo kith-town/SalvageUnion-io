@@ -117,7 +117,7 @@ const KIND_WORD = {
 
 /**
  * The wizard that makes a `kind` in the subject's container (ADR-052 §3). A
- * pilot's mech is made for that pilot (`?pilot=`, as the Training Bay's
+ * pilot's mech is made for that pilot (`?pilot=`, as the Builder's
  * "+ Add a Mech" is) and a mech's pilot for that mech (`?mech=`): the wizard
  * assigns the pair and comes back here. A crawler names the pilot or mech it
  * was made from the same way, and takes that unit and its pair (r4 E19).

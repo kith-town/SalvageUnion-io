@@ -217,7 +217,7 @@ export class GameRoster {
    * Who may take `userId` out of the Game, and what leaves with them: a
    * member leaves on their own word, the Mediator removes anyone else, and
    * the last Mediator stays (the Game is theirs to hand over or delete). Answers the ids of the
-   * pilots and mechs the member brought, which go back to their Training Bay
+   * pilots and mechs the member brought, which go back to their Builder
    * before they are forgotten (`forgetMember`); never deleted (ADR-007).
    *
    * A pilot or mech the Game came with is the Game's own (LG4-03): it is
@@ -256,7 +256,7 @@ export class GameRoster {
     })
   }
 
-  /** What goes to each member's Training Bay while the Game is hidden (`./hiding.ts`). */
+  /** What goes to each member's Builder while the Game is hidden (`./hiding.ts`). */
   goingHome(at: number): Map<string, string[]> {
     return goingHome(this.store, cameWithGame, at)
   }
@@ -270,7 +270,7 @@ export class GameRoster {
    * Take an unused pre-generated pilot off the roster (LG4-20): the
    * Mediator's, for a pilot the Game came with that nobody is assigned. It
    * is assigned to the Mediator, its unassigned mech with it, and the ids
-   * answered are what the Worker then hands to their Training Bay; nothing
+   * answered are what the Worker then hands to their Builder; nothing
    * is deleted (ADR-007).
    */
   shelving(actor: string, pilotId: string, at: number): string[] {
@@ -499,7 +499,7 @@ export class GameRoster {
   /**
    * End the Game. Mediator only (ADR-030 §3, the Organiser's before it was
    * retired). Nothing anybody built is
-   * destroyed: a held pilot, mech or NPC goes to its holder's Training Bay;
+   * destroyed: a held pilot, mech or NPC goes to its holder's Builder;
    * an unassigned one and every crawler go to the Mediator's. Links, invites,
    * seats, Downtime, the running encounter and the Opposition on the field go
    * with the Game (ADR-030, MD3-03): a fielded unit is a copy made for the

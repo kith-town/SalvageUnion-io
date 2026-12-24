@@ -10,7 +10,7 @@
  *    yours, in a Game or not, its name the link to its sheet.
  *  - **Your Games** (`games.listMine`), the first tab: a card a Game
  *    (`CampaignCard`) and its crew's pictures.
- *  - **The Mediator's Kit**, the second: the NPCs and Encounters of whoever
+ *  - **NPCs & Encounters**, the second: the NPCs and Encounters of whoever
  *    runs a table.
  *
  * Signed out there is nothing to play, so it is Play's front door

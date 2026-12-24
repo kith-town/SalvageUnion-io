@@ -2,7 +2,7 @@
  * Rejoining brings your units back (r6 C7, ADR-063 §7): when the Mediator
  * removes a member, the room notes in its change log (a `left` row, the
  * member as its actor) which of their units left with them (`moved`, handed to
- * their Training Bay) and which the Game came with and kept, unassigned
+ * their Builder) and which the Game came with and kept, unassigned
  * (`kept`). When they join again, the Worker hands the moved ones back
  * (`worker/shared/rejoin.ts`), the room assigns them the kept ones still free,
  * and a `returned` row closes the note. No table or column of its own:

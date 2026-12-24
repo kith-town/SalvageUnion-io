@@ -90,7 +90,7 @@ describe('starting a Campaign from a template', () => {
     expect(room.store.unit(pair.from.id)?.ownerId).toBe(CREATOR)
   })
 
-  // LG4-20's Undo: back from the Organiser's Training Bay, it is the Game's own again.
+  // LG4-20's Undo: back from the Organiser's Builder, it is the Game's own again.
   test('a pre-gen put back on the roster is unassigned and one the Campaign came with again', () => {
     const { room } = started()
     const pilot = room.store.units('pilot')[0]

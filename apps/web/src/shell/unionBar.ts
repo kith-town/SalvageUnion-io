@@ -4,7 +4,7 @@
  * build time, so the bar is in the document before any JavaScript runs, as
  * the reference pages' is.
  *
- * It is rendered on the Training Bay's front door. One shell answers every
+ * It is rendered on the Builder's front door. One shell answers every
  * route, so whoever serves it marks it for the route it is served on before it
  * leaves (`markUnionRoute`, `worker/shellMeta.ts`: the Worker and the dev
  * server): the right tab from the first paint, never fixed up after boot.

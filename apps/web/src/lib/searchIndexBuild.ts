@@ -130,13 +130,14 @@ function ruleEntries(): CompactSearchEntry[] {
   })
 }
 
-/** A search result's kind for one of the Reference's chapters (its sections: Pilot Bay, Mech Workshop…). */
+/** A search result's kind for one of the Reference's chapters (its sections: Pilots, Mechs…). */
 const SECTION_KIND = libCopy('referenceSection')
 
 /**
  * The Reference's chapters as rows of their own, each opening its page
- * (`/pilots/`): "pilot bay" names both a Crawler Bay and the section that
- * holds Classes, Abilities and Equipment (RR7-16), and both are offered.
+ * (`/pilots/`) and found by its book title too: "pilot bay" names both a
+ * Crawler Bay and the section that holds Classes, Abilities and Equipment
+ * (RR7-16), and both are offered.
  */
 function sectionEntries(): CompactSearchEntry[] {
   return buildChapters().flatMap(chapter => {
@@ -150,7 +151,10 @@ function sectionEntries(): CompactSearchEntry[] {
         slug: chapter.id,
         schemaName: first,
         schemaTitle: schema?.title ?? first,
-        text: [chapter.title, ...chapter.rows.map(row => row.label)].join(' ').toLowerCase(),
+        text: [chapter.title, chapter.bookTitle ?? '', ...chapter.rows.map(row => row.label)]
+          .join(' ')
+          .toLowerCase(),
+        ...(chapter.bookTitle ? { alsoNamed: chapter.bookTitle } : {}),
         pattern: { href: chapter.href, kind: SECTION_KIND }
       }
     ]

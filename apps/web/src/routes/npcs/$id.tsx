@@ -15,7 +15,7 @@ export const Route = createFileRoute('/npcs/$id')({
   loader: loadSheet,
   // From a Game's Prep it opens in Edit (r7 C13).
   validateSearch: editSearch,
-  // The NPC's own name follows from the store (`useLocatedSheet`); it is the Mediator's Kit's.
+  // The NPC's own name follows from the store (`useLocatedSheet`); it is NPCs & Encounters's.
   head: () => ({ meta: [{ title: areaTitle(routesCopy('mediatorsKit'), routesCopy('npc')) }] }),
   component: NpcSheetPage,
   pendingComponent: SheetSkeleton

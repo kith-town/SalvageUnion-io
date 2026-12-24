@@ -173,17 +173,17 @@ describe('an encounter page', () => {
     expect(list.textContent).not.toContain('(NPC)')
   })
 
-  test('an unknown encounter says so and leads back to the Mediator’s Kit', async () => {
+  test('an unknown encounter says so and leads back to NPCs & Encounters', async () => {
     await renderPage('missing')
     expect(screen.getByText('Encounter not found')).toBeTruthy()
     // The back button says "Back to" itself: once (MD2-19).
-    expect(screen.getByRole('link', { name: 'Back to Mediator’s Kit' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to NPCs & Encounters' })).toBeTruthy()
   })
 
-  // MD-02: every encounter's tab read "Encounter · Training Bay".
-  test('its tab names the encounter, in the Mediator’s Kit', async () => {
+  // MD-02: every encounter's tab read "Encounter · Builder".
+  test('its tab names the encounter, in NPCs & Encounters', async () => {
     await renderPage()
-    expect(document.title).toBe('Ambush · Mediator’s Kit · SalvageUnion.io')
+    expect(document.title).toBe('Ambush · NPCs & Encounters · SalvageUnion.io')
   })
 
   test('it shows the opposition, the pinned tables and the private notes', async () => {
@@ -370,7 +370,7 @@ describe('an encounter page', () => {
     }
   })
 
-  test('Delete, under the corner ⋯, goes at once (its notice undoes it), then returns to the Mediator’s Kit', async () => {
+  test('Delete, under the corner ⋯, goes at once (its notice undoes it), then returns to NPCs & Encounters', async () => {
     await renderPage()
     await click(screen.getByRole('button', { name: 'More actions' }))
     await click(screen.getByRole('button', { name: 'Delete Ambush' }))

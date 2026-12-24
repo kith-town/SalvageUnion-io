@@ -32,6 +32,8 @@ export type CompactSearchEntry = {
    * abbreviation, a table's famous result. Lowered; also in `text`.
    */
   aliases?: string[]
+  /** A second name it is ranked by as if its own: a Reference section's title in the book ("Pilot Bay"). */
+  alsoNamed?: string
   /**
    * A PATTERN's row: it has no schema of its own, so `schemaName` is its
    * host's and these say what it is ("Pattern · Mule": pattern names repeat

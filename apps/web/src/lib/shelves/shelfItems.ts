@@ -1,9 +1,9 @@
 /**
- * What each item in the Training Bay says — pure, so the page only lays
+ * What each item in the Builder says — pure, so the page only lays
  * it out.
  *
- * The Training Bay is everything a player owns, on their account (ADR-052 §1–2): a
- * unit in a Game stays in their Training Bay too, so the page lists every pilot,
+ * The Builder is everything a player owns, on their account (ADR-052 §1–2): a
+ * unit in a Game stays in their Builder too, so the page lists every pilot,
  * mech and crawler of theirs this browser holds, wherever it is, and names its
  * Game in a relation chip: a tag, never a filter. Nothing here is another
  * player's: the page reads its units through `useOwnUnits`.
@@ -228,7 +228,7 @@ export function linkChip(sharedByLink: readonly string[] | undefined, id: string
 /**
  * Who can see an NPC, always said, so the column never comes and goes (r3
  * A3): anyone with the link once its owner shares it so; nobody but you while
- * it is in your Training Bay; in a Game only its Mediator (the room withholds
+ * it is in your Builder; in a Game only its Mediator (the room withholds
  * it from the players, `rooms/game/readers.ts`), unless it crews a crawler,
  * whose sheet shows it to the table.
  */
@@ -243,7 +243,7 @@ export function npcChips(args: {
   return [{ key: 'who', label: args.crews ? WHO.table : WHO.mediator }]
 }
 
-/** The personal tray's NPCs live in the Training Bay alone, so only the owner sees them. */
+/** The personal tray's NPCs live in the Builder alone, so only the owner sees them. */
 export function encounterNpcChips(): ShelfChip[] {
   return [{ key: 'who', label: WHO.me }]
 }

@@ -27,10 +27,10 @@ export const npcCopy = messages({
   clear: 'Clear',
   replace: 'Replace',
   findATemplate: 'Find a template',
-  mediatorsKit: 'Mediator’s Kit',
+  mediatorsKit: 'NPCs & Encounters',
   gamePrep: 'Campaign Prep',
-  templateKind: 'Kind of denizen',
-  findAnNpcInThe: 'Find a denizen in the reference',
+  templateKind: 'Kind of NPC or creature',
+  findAnNpcInThe: 'Find an NPC or creature in the reference',
   templates: 'Templates',
   startBlank2: 'Start blank',
   noTemplateSetTheStats: 'No template. Set the stats and pick the actions yourself.',
@@ -58,7 +58,7 @@ export const npcCopy = messages({
   thatCrawlerIsNotOne:
     'That crawler is not one this browser holds. Open it from its sheet’s Crew… link.',
   youHaveNoCrawlerTo:
-    'You have no crawler to crew here. A crawler in your Training Bay is yours to crew; in a Campaign, only the Mediator assigns crawler crew. Design an NPC under Any NPC and move it into the Campaign to offer it.',
+    'You have no crawler to crew here. A crawler in your Builder is yours to crew; in a Campaign, only the Mediator assigns crawler crew. Design an NPC under Any NPC and move it into the Campaign to offer it.',
   crawler: 'Crawler',
   chooseACrawler: 'Choose a crawler…',
   chooseASlotToDesign: 'Choose a slot to design its crew, or to see who fills it.',
@@ -69,7 +69,7 @@ export const npcCopy = messages({
   anEmptySlotUses:
     'An empty slot uses the book’s crew line; assigning a designed NPC replaces it, and unassigning brings the book’s line back.',
   onlyTheMediatorAssignsCrawler:
-    'Only the Mediator assigns crawler crew. Design an NPC in your Training Bay and move it into this Campaign to offer it.',
+    'Only the Mediator assigns crawler crew. Design an NPC in your Builder and move it into this Campaign to offer it.',
   crewSlots2: '{name} crew slots',
   crewSlot: 'Crew slot',
   role: 'Role',
@@ -113,21 +113,21 @@ export const npcCopy = messages({
   npcSheet: '{name} NPC sheet',
   actions: 'Actions',
   introTemplate:
-    'Start from anything in the reference’s denizens (an NPC, a Squad, a Creature, a Vehicle, a Drone, a Meld, a Bio-Titan): it fills the stats, actions and traits, and you change what you like. Or start blank.',
+    'Start from anything in the reference’s NPCs & Creatures (an NPC, a Squad, a Creature, a Vehicle, a Drone, a Meld, a Bio-Titan): it fills the stats, actions and traits, and you change what you like. Or start blank.',
   introStats: 'Hit Points, whether they are HP or SP, and what the NPC is worth as bio-salvage.',
   introActions:
     'Actions and traits come from the reference, so the rules text is always the book’s. You choose which ones this NPC carries.',
   introIdentity: 'Who they are. Only the name is required.',
   introDesign:
-    'Name them, change what you like of the template’s stats, actions and traits, and save the NPC to your Mediator’s Kit.',
+    'Name them, change what you like of the template’s stats, actions and traits, and save the NPC to your account.',
   introDesignRedesign:
     'Change what you like, then save your changes. Every encounter of yours that fields this NPC takes them.',
   aDesignedNpcKeeps:
-    'A designed NPC keeps its template’s link to the reference, but wears the user-made frame and your name. It is kept in your Mediator’s Kit, and can go into a Campaign or a crawler’s crew.',
+    'A designed NPC keeps its template’s link to the reference, but wears the user-made frame and your name. It is kept in your account, and can go into a Campaign or a crawler’s crew.',
   startAgainFrom: 'Start again from {name}?',
   thisTemplate: 'this template',
   gameRule:
-    'In a Campaign, only the Mediator assigns crawler crew, because the crawler is theirs. Players design an NPC in their Training Bay and offer it by moving it into the Campaign.',
+    'In a Campaign, only the Mediator assigns crawler crew, because the crawler is theirs. Players design an NPC in their Builder and offer it by moving it into the Campaign.',
   npcNotSaved: 'The NPC could not be saved. Try again.',
   npcNotAssignedTo: 'That NPC could not be assigned to the {slot}. Try again.',
   theAssignedNpc: 'the assigned NPC',

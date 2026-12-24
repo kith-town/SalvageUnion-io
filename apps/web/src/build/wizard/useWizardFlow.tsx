@@ -267,7 +267,7 @@ export function useWizardFlow<
 
   /**
    * The build as a file, for a reader with no account (`draftExportBundle`):
-   * validated as Save validates it, and the Training Bay's Import… reads it.
+   * validated as Save validates it, and the Builder's Import… reads it.
    */
   // A pilot's file and its Saved toast go by its callsign (r8 F1).
   const shownName = unitDisplayName(form).trim() || noun

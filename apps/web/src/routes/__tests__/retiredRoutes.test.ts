@@ -88,7 +88,7 @@ describe('the retired app addresses', () => {
     }
   })
 
-  test('/ is the Training Bay', async () => {
+  test('/ is the Builder', async () => {
     expect(await land('/')).toEqual({ pathname: '/', leaf: '/' })
   })
 })

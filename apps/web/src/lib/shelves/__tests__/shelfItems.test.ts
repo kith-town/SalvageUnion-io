@@ -15,7 +15,7 @@ import {
 } from '../shelfItems'
 
 /**
- * What an item in the Training Bay says: the Game it is in, what is
+ * What an item in the Builder says: the Game it is in, what is
  * linked to it, and for a pattern or NPC who can see it.
  */
 

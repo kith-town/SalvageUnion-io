@@ -53,7 +53,7 @@ export const buildAccountCopy = messages({
   everythingYouOwnCrewmatesCharacters:
     'Everything you own. Crewmates’ characters and shared crawlers are theirs.',
   dataIsNotABackup:
-    'It is a copy to keep, and cannot be imported. For sheets you can bring back, use Backups in Build.',
+    'It is a copy to keep, and cannot be imported. For sheets you can bring back, use Backups in the Builder.',
   downloadMyData: 'Download my data',
   deleteAccount: 'Delete account',
   // One list, said by the section and its dialog alike (r5 C13).
@@ -104,7 +104,7 @@ export const buildAccountCopy = messages({
   buildAndRunYourSalvage:
     'Build and run your Salvage Union crew — Pilots, Mechs and Union Crawlers. Everything you build is kept in your account, saved as you go, and ready to share with a Campaign, so building needs you signed in.',
   buildYourNpcs:
-    'Design NPCs and the encounters you run them in. Signed in, they are kept in your Mediator’s Kit, saved as you go and ready to bring into a Campaign, so designing needs you signed in.',
+    'Design NPCs and the encounters you run them in. Signed in, they are saved to your account as you go, ready to bring into a Campaign, so designing needs you signed in.',
   displayNameNotSaved: 'Your display name could not be saved. Try again.',
   accountNotDeleted: 'Your account could not be deleted. Try again.',
   signInToDownload: 'Sign in again to download your data.',

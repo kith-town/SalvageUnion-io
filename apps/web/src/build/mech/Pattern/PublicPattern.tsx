@@ -132,8 +132,8 @@ function pagePattern(pattern: MechPattern): RefObjectPattern {
 }
 
 /**
- * The way back (r6 E11): Training Bay // Patterns // the pattern, for every
- * reader, as the top nav marks the page Training Bay's (r7 G7, over r5 E11's
+ * The way back (r6 E11): Builder // Patterns // the pattern, for every
+ * reader, as the top nav marks the page Builder's (r7 G7, over r5 E11's
  * Reference trail for a reader not its maker). Its PATTERN OF chip still
  * opens its chassis's page.
  */
@@ -233,7 +233,7 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
       <ChapterBandTrail.Provider
         value={
           chassis ? (
-            // The trail matches the top nav: Training Bay // Patterns (r7 G7).
+            // The trail matches the top nav: Builder // Patterns (r7 G7).
             <BreadcrumbTrail
               breadcrumbs={patternsTrail(pattern.name)}
               placement="band"

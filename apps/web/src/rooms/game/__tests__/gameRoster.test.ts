@@ -345,7 +345,7 @@ describe('the invite URL', () => {
 })
 
 describe('ending a Campaign', () => {
-  test('everything somebody built goes to a Training Bay, and the Campaign refuses all else', () => {
+  test('everything somebody built goes to a Builder, and the Campaign refuses all else', () => {
     const { room } = table()
     room.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT })
     room.units.create(PLAYER, { id: 'p2', kind: 'pilot', body: bodies.pilot('p2'), at: AT })

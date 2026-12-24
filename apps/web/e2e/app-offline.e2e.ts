@@ -122,7 +122,7 @@ test.describe('the one install', { tag: '@pr' }, () => {
     try {
       await page.goto(at('/'))
       await expect(page.locator('#root')).not.toBeEmpty()
-      await expect(page).toHaveTitle(/Training Bay/i)
+      await expect(page).toHaveTitle(/Builder/i)
 
       await page.goto('/')
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -160,7 +160,7 @@ test.describe('signed out: the shell', { tag: '@pr' }, () => {
     // The shell renders from cache. This is the whole promise: an installed app
     // opens with no network.
     await expect(page).toHaveTitle(/SalvageUnion\.io/)
-    await expect(page.getByRole('heading', { level: 1, name: /^Training Bay$/i })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /^Builder$/i })).toBeVisible()
 
     await context.setOffline(false)
   })
@@ -281,7 +281,7 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
         await expectVital(page, 'Outbox Mule', 'Energy Points', ep)
         await expectVital(page, 'Kept On This Device', 'Hit Points', hp)
 
-        // The Training Bay lists it too: the copy is the roster, not one page.
+        // The Builder lists it too: the copy is the roster, not one page.
         await page.goto(at('/'))
         await waitForReady(page)
         await expect(sheetLink(page, 'Kept On This Device')).toBeVisible()

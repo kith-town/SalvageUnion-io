@@ -3,6 +3,7 @@ import { scoreSearchMatch } from 'salvageunion-reference'
 import { aboveFloor, searchCompactIndex } from '../searchCompactIndex'
 import { buildSearchIndexEntries } from '../searchIndexBuild'
 import type { CompactSearchEntry } from '../searchIndexTypes'
+import { namesIndex, searchNames } from '../searchNames'
 
 function entry(name: string, text = name.toLowerCase()): CompactSearchEntry {
   return {
@@ -136,5 +137,16 @@ describe("'pilot bay' offers the Crawler Bay and the Reference's section (RR7-16
       'crawler-bays',
       '/pilots/'
     ])
+  })
+
+  test('a section is found by its book title too, misspelled or not', () => {
+    const whole = buildSearchIndexEntries()
+    // The names alone answer first on a slow line, so they carry it too.
+    for (const index of [whole, namesIndex(searchNames(whole))]) {
+      for (const query of ['denizens of the wasteland', 'denizns']) {
+        const [first] = searchCompactIndex(index, { query })
+        expect(first?.pattern?.href).toBe('/wasteland/')
+      }
+    }
   })
 })

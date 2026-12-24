@@ -26,7 +26,7 @@ const TAB_CAPS = capsLabel({ tracking: 'inherit' })
  * one preset, `unionBar/UnionBar.tsx`.
  *
  * One lockup (the SU mark alone, no wordmark), then the areas as plain
- * header links, **Reference | Training Bay | Games** (a phone reads REF for the
+ * header links, **Reference | Builder | Games** (a phone reads REF for the
  * first), "Buy the game" after them (off-site: a new tab, its arrow), then at
  * the right "How to use" (from `lg`), the search slot and the app's account controls; under the bar, the open area's
  * rail. A page's own modes (a pilot's Read | Edit | Play) live on that page.
@@ -86,7 +86,7 @@ type AppBarProps = {
   railCurrent?: { href: string; page: boolean }
   /** Where "Reference" goes — the SRD's home. */
   referenceHref: string
-  /** Where "Training Bay" goes — the app's home. */
+  /** Where "Builder" goes — the app's home. */
   buildHref: string
   /** Where "Games" goes — Your Games. */
   playHref: string

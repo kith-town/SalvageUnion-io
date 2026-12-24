@@ -28,8 +28,7 @@ export const playGamesCopy = messages({
     'The crew, its invite link and the assignments between everyone’s builds go with the Campaign.',
   notesPlansAndLogGo:
     'Your Campaign notes, session plans and the session log are deleted for good.',
-  whatWasPreparedStays:
-    'The NPCs and encounters prepared for it stay in the Mediator’s Kit of whoever made them.',
+  whatWasPreparedStays: 'The NPCs and encounters prepared for it stay with whoever made them.',
   theRestGoesHome:
     'Anything somebody built, was handed or changed is kept: it goes back to whoever holds it, in their {build}.',
   alsoDeleteTemplateUnits: 'Also delete the {count} it came with?',
@@ -69,13 +68,13 @@ export const playGamesCopy = messages({
   newPilot: '+ New Pilot',
   newMech: '+ New Mech',
   newCrawler: '+ New Crawler',
-  addFromTrainingBay: 'Add from Training Bay',
+  addFromTrainingBay: 'Add from Builder',
   bringIntoThisGame: 'Bring into this Campaign',
   bringPilots: 'Pilots',
   bringMechs: 'Mechs',
   bringCrawlers: 'Crawlers',
   nothingInYourTrainingBay:
-    'Nothing in your Training Bay to bring in: every Pilot and Mech of yours is already in a Campaign. Build another here.',
+    'Nothing in your Builder to bring in: every Pilot and Mech of yours is already in a Campaign. Build another here.',
   nothingBuiltYet: 'You have no Pilots or Mechs yet. Build one for this Campaign.',
   bringNote:
     'The same unit moves into this Campaign; nothing is copied. A Pilot brings their Mech, still assigned. You can move them back later.',
@@ -97,7 +96,7 @@ export const playGamesCopy = messages({
   couldNotBringInMany: 'Not everything could be moved. Try again.',
   moveTheseIn: 'Move these into {game}?',
   moveTheseBack:
-    'You can move them back to your Training Bay later, but you’ll need to make those assignments again.',
+    'You can move them back to your Builder later, but you’ll need to make those assignments again.',
   theCrew: 'the crew',
   nobodyHasBroughtAUnit: 'Nobody has brought a unit to this Campaign yet.',
   checkingThatInvite: 'Checking that invite…',
@@ -160,9 +159,9 @@ export const playGamesCopy = messages({
   leaveThisGame: 'Leave this Campaign…',
   leaveNamed: 'Leave {name}?',
   leaveBody:
-    'The Pilots and Mechs you brought go back to your Training Bay, and any this Campaign came with go back to its spares; nothing is deleted. You can join again with an invite.',
-  goesBackToYours: 'Goes back to your Training Bay: {names}.',
-  goesBackToTheirs: 'Goes back to their Training Bay: {names}.',
+    'The Pilots and Mechs you brought go back to your Builder, and any this Campaign came with go back to its spares; nothing is deleted. You can join again with an invite.',
+  goesBackToYours: 'Goes back to your Builder: {names}.',
+  goesBackToTheirs: 'Goes back to their Builder: {names}.',
   staysUnassigned: 'Back to this Campaign’s spares: {names}.',
   staysUnassignedForRejoin:
     'Back to this Campaign’s spares, and offered back if they rejoin: {names}.',
@@ -179,7 +178,7 @@ export const playGamesCopy = messages({
   removeWho: 'Remove {name}',
   nameAndPilots: '{name} ({pilots})',
   removeBody:
-    'The Pilots and Mechs they brought go back to their Training Bay, and any this Campaign came with go back to its spares; nothing is deleted. They are told, and can join again with an invite. The link they already have still works unless you make a new one.',
+    'The Pilots and Mechs they brought go back to their Builder, and any this Campaign came with go back to its spares; nothing is deleted. They are told, and can join again with an invite. The link they already have still works unless you make a new one.',
   resetInviteLinkToo: 'Make a new invite link too',
   removedFrom: 'Removed {name} from {game}.',
   removedAndReset:
@@ -195,7 +194,7 @@ export const playGamesCopy = messages({
   handOverGoes:
     'Goes across: the Campaign and its crew, and the session plans with their days and titles.',
   handOverStays:
-    'Stays with you: your Campaign notes and private session notes, which you can still read on the Campaign’s page, and the encounters and NPCs in your Mediator’s Kit. The new Mediator starts with empty notes.',
+    'Stays with you: your Campaign notes and private session notes, which you can still read on the Campaign’s page, and your NPCs and encounters. The new Mediator starts with empty notes.',
   formerNotes: 'Your notes from when you ran it',
   formerNotesLede:
     'The Campaign notes and private session notes you wrote as Mediator. Only you see them, and they are read-only until the table is yours again.',
@@ -223,8 +222,8 @@ export const playGamesCopy = messages({
   tookOutOfThisGame: 'Took {name} out of this Campaign.',
   newEncounterForThisGame: '+ New encounter',
   noEncountersForThisGame:
-    'No encounters for this Campaign yet. Make one here, or add one from your Mediator’s Kit.',
-  fromYourKit: 'From your Mediator’s Kit',
+    'No encounters for this Campaign yet. Make one here, or add one you already have.',
+  fromYourKit: 'From your encounters',
   addToThisGame: 'Add to this Campaign',
   designAnNpc: '+ Design an NPC',
   noNpcsForThisGame:
@@ -293,7 +292,7 @@ export const playGamesCopy = messages({
   noPilotYet: 'No Pilot yet',
   mediatorAddsTheCrawler: 'No Union Crawler yet: your Mediator adds it.',
   waitingForAPlayer: 'Waiting for a player',
-  kitOffline: 'The Mediator’s Kit opens once the connection returns.',
+  kitOffline: 'Your NPCs and encounters open once the connection returns.',
   kitIsTheMediators:
     'NPCs and encounters for a table you run. Design an NPC now and it is kept here; start a Campaign as its Mediator to prepare encounters.',
   gameTabs: 'This Campaign',

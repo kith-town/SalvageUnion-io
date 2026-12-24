@@ -18,7 +18,7 @@ export const routesCopy = messages({
   designAnNpc: 'Design an NPC',
   editDesign: 'Redesign',
   /** The area an NPC's and an encounter's pages are titled with (ADR-067 §5). */
-  mediatorsKit: 'Mediator’s Kit',
+  mediatorsKit: 'NPCs & Encounters',
   newPilot: 'New Pilot',
   newMech: 'New Mech',
   newCrawler: 'New Crawler',

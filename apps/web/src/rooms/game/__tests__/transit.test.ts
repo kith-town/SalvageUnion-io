@@ -92,20 +92,20 @@ describe('moving a unit between Campaigns', () => {
     )
   })
 
-  test('only its holder moves it, and only to their own Training Bay', () => {
+  test('only its holder moves it, and only to their own Builder', () => {
     const { a } = twoGames()
     const args = { leaseId: 'L1', unitId: 'p1', at: AT }
     expect(() => a.transit.offer({ ...args, actor: CREATOR, to: toG2 })).toThrow('another player’s')
     expect(() =>
       a.transit.offer({ ...args, actor: PLAYER, to: { kind: 'account', userId: STRANGER } })
-    ).toThrow('your own Training Bay')
+    ).toThrow('your own Builder')
     a.transit.offer({ ...args, actor: PLAYER, to: { kind: 'account', userId: PLAYER } })
     expect(() => a.units.submit(PLAYER, [op('p1', { currentHP: 1 }, { baseSeq: 1 })])).toThrow(
       'on its way'
     )
   })
 
-  test('a crawler moves only between the Campaign and its table runner’s Training Bay', () => {
+  test('a crawler moves only between the Campaign and its table runner’s Builder', () => {
     const { a } = twoGames()
     a.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
     const args = { leaseId: 'L1', unitId: 'c1', at: AT }
@@ -143,7 +143,7 @@ describe('moving a unit between Campaigns', () => {
     expect(a.units.list(PLAYER).find(u => u.id === 'p1')?.leaseId).toBeNull()
   })
 
-  test('a pilot from a Training Bay keeps its seat, aboard only a free mech of theirs here', () => {
+  test('a pilot from a Builder keeps its seat, aboard only a free mech of theirs here', () => {
     const { b } = twoGames()
     b.units.create(PLAYER, { id: 'm2', kind: 'mech', body: bodies.mech('m2'), at: AT })
     const parcel: UnitParcel = {

@@ -37,7 +37,7 @@ export const FEEDBACK_REFUSAL = {
 /** The app's own doors, retired ones too: what follows can be a private id or an invite's token. */
 const APP_DOORS = /^\/(build|campaigns|dashboard|games|invite|join|mediator|p|play|s|sheet)(?=\/|$)/
 
-/** The Training Bay's shelves, which are safe to name. */
+/** The Builder's shelves, which are safe to name. */
 const SHELF = /^\/build\/(crawlers|encounters|mechs|npcs|patterns|pilots|starter)(?=\/|$)/
 
 /**

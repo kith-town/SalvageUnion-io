@@ -4,7 +4,7 @@
  * its own through its route's `head()` (rendered by `<HeadContent />` in
  * `routes/__root.tsx`), so a player with a pilot, a mech and a Game open in
  * separate tabs can tell them apart. A page in one of the app's named areas
- * names its area too (`areaTitle`): `Patterns · Training Bay · SalvageUnion.io`.
+ * names its area too (`areaTitle`): `Patterns · Builder · SalvageUnion.io`.
  * The account's own pages (sign-in, sign-out, settings) belong to the whole
  * app, not an area (glossary.md §9), so they take `pageTitle` alone.
  *

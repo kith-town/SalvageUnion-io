@@ -44,7 +44,7 @@ function world() {
           if (broken.bay !== null) throw broken.bay
           return { leaseId: 'lease', unit: { id: unitId } }
         },
-        release: async () => void log.push(['left the Training Bay', person]),
+        release: async () => void log.push(['left the Builder', person]),
         cancel: async () => undefined,
         gamesChanged: async () => void log.push(['told', person])
       }) as never,
@@ -129,7 +129,7 @@ describe('a Kith.town campaign hidden and shown', () => {
     expect(await shown({ kithCampaignId: 'k1', shown: true }, deps)).toEqual({ ok: true })
     expect(log).toEqual([
       ['accept', 'p1'],
-      ['left the Training Bay', PLAYER],
+      ['left the Builder', PLAYER],
       ['returned', PLAYER, { moved: ['p1'], quiet: true }],
       ['shownAgain', 'g1'],
       // Their pilots may have changed meanwhile.
@@ -171,8 +171,8 @@ describe('a Kith.town campaign hidden and shown', () => {
     // Still settling from that try: asked again later.
     broken.bay = new RoomRefusal(LEAVING)
     await expect(shown({ kithCampaignId: 'k1', shown: true }, deps)).rejects.toThrow(LEAVING)
-    // Deleted from the Training Bay meanwhile: nothing to wait for.
-    broken.bay = new RoomRefusal('That is not in your Training Bay')
+    // Deleted from the Builder meanwhile: nothing to wait for.
+    broken.bay = new RoomRefusal('That is not in your Builder')
     expect(await shown({ kithCampaignId: 'k1', shown: true }, deps)).toEqual({ ok: true })
     expect(await isAway(db, 'g1')).toBe(false)
   })

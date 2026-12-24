@@ -10,7 +10,7 @@ import { originOf } from './site'
  * deletes its entry and every `flagOn` that read it.
  */
 export const FLAGS = {
-  encounterSheet: 'An encounter’s groups, waves and briefing in the Training Bay'
+  encounterSheet: 'An encounter’s groups, waves and briefing in the Builder'
 } as const satisfies Record<string, string>
 
 export type Flag = keyof typeof FLAGS

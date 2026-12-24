@@ -59,7 +59,7 @@ const SERVER_ONLY = 'That change can only come from the Campaign itself'
 const SERVER_SOURCES: ReadonlySet<string> = new Set([PROPOSAL_SOURCE, 'ownership', 'ledger'])
 const ONLINE_ONLY = 'That changes the whole table, so it needs a connection: try it again now'
 const CREW_REFUSAL =
-  'Only whoever runs the table assigns crawler crew — design an NPC in your Training Bay and move it into this Campaign to offer it.'
+  'Only whoever runs the table assigns crawler crew — design an NPC in your Builder and move it into this Campaign to offer it.'
 const PAIRED_ELSEWHERE =
   'That Pilot already flies another Mech — whoever holds that Mech or that Pilot has to unassign it first'
 

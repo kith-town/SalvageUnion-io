@@ -6,7 +6,7 @@
  * loader flashes a blank page.
  *
  * An unmatched URL is the site's own 404 (`NotFound`, as the static `/404`
- * draws it) with a way back to the Training Bay. `NotFoundPanel` is the missing
+ * draws it) with a way back to the Builder. `NotFoundPanel` is the missing
  * record's: `Sheet`'s missing-entity state and the sheet routes'
  * unknown-kind state compose it. Neither is the UI library's `RecoveryPanel`:
  * that panel carries `role="alert"` and centres its content, which is right for
@@ -60,7 +60,7 @@ export function FullPageShell({ children, ...rest }: ComponentPropsWithoutRef<'m
 }
 
 type NotFoundPanelProps = {
-  /** The area the missing thing belongs to: its band. Defaults to the Training Bay's. */
+  /** The area the missing thing belongs to: its band. Defaults to the Builder's. */
   tone?: ChapterTone
   /** The band's title, e.g. 'Page not found' / 'Pilot not found'. */
   title: string
@@ -102,7 +102,7 @@ export function NotFoundPanel({
 
 /**
  * Any unmatched URL (router defaultNotFoundComponent): the site's 404, its
- * search and "did you mean" rendered live, and the way back to the Training Bay.
+ * search and "did you mean" rendered live, and the way back to the Builder.
  */
 export function RouteNotFound() {
   return (

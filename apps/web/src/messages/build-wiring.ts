@@ -4,10 +4,10 @@ import { messages } from './define'
 
 export const wiringCopy = messages({
   inThisGame: 'In this Campaign',
-  fromYourTrainingBay: 'From your Training Bay',
+  fromYourTrainingBay: 'From your Builder',
   movesIntoThisGame: '{name} moves into this Campaign, then is assigned.',
   moveInAndAssign: 'Move into this Campaign and assign',
-  inYourTrainingBay: 'In your Training Bay',
+  inYourTrainingBay: 'In your Builder',
   inYourGames: 'In your Campaigns',
   followsIntoTheirGame: '{name} moves into their Campaign, then is assigned.',
   moveIntoTheirGameAndAssign: 'Move into their Campaign and assign',
@@ -54,7 +54,7 @@ export const wiringCopy = messages({
   noneYetCreateOneFirst: 'No {many} yet — create one first.',
   noOtherInThisGame: 'No other {many} in this Campaign.',
   noneInThisGameYet: 'No {many} in this Campaign yet.',
-  noOtherInYourTrainingBay: 'No other {many} in your Training Bay.',
-  noneInYourTrainingBay: 'No {many} in your Training Bay.',
+  noOtherInYourTrainingBay: 'No other {many} in your Builder.',
+  noneInYourTrainingBay: 'No {many} in your Builder.',
   assignmentNotSaved: 'That assignment could not be saved. Try again.'
 })

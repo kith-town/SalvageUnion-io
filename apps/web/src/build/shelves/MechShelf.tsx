@@ -1,5 +1,5 @@
 /**
- * The Training Bay's Mechs shelf: every mech of yours (one a pilot flies is on
+ * The Builder's Mechs shelf: every mech of yours (one a pilot flies is on
  * that pilot's row too, and names them under its name here, r4 E20), each
  * line saying what tells two builds on one chassis apart (Tech Level, slots filled, Scrap), and any column sorting it.
  * A build over its chassis's slots wears the rule-breaking mark under its name,
@@ -79,7 +79,7 @@ export function MechShelf({
   /** What the page knows of a mech: its labels, its Game, its menu. */
   line: (mech: Mech) => MechLine
   empty: string
-  /** Select's `Delete N` (r6 E3): the Training Bay's Mechs, one notice for all. */
+  /** Select's `Delete N` (r6 E3): the Builder's Mechs, one notice for all. */
   remove?: ((mechs: Mech[]) => void) | undefined
 }) {
   // The sort is kept for the next visit (this browser's storage, a convenience).
