@@ -82,6 +82,18 @@ describe('what a Campaign room tells a socket', () => {
     expect(snapshot.type === 'snapshot' && snapshot.links.some(l => l.from.id === 'n1')).toBe(true)
   })
 
+  test('a mech stored with the retired `patternName` is served with its starting pattern instead', () => {
+    const { room } = wired()
+    const stored = room.store.requireUnit('m1')
+    const old = { ...stored.body, chassisRef: 'mule', patternName: 'Hauler Pattern' }
+    room.store.putUnit({ ...stored, body: old })
+    const snapshot = gameSnapshot(room, PLAYER, 'g1')
+    if (snapshot.type !== 'snapshot') throw new Error(snapshot.type)
+    const body = snapshot.units.find(u => u.appId === 'm1')?.body
+    expect(body).toMatchObject({ startingPatternRef: 'hauler' })
+    expect(body).not.toHaveProperty('patternName')
+  })
+
   test('the primary crawler rides as the `game` record', () => {
     const { room } = wired()
     room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
