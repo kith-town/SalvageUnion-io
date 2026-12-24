@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import { FEEDBACK_DAILY_LIMIT, FEEDBACK_MAX } from 'game-domain/feedback'
-import type { FeedbackNote } from '../feedback'
+import type { FeedbackMailBinding, FeedbackNote } from '../feedback'
 import { acceptFeedback, dropFeedbackOf, sweepFeedback } from '../feedback'
 import { testDb } from './d1'
 
-/** Feedback waits in the shared database, then the hourly cron files it (ADR-057). */
+/** Feedback waits in the shared database, then the hourly cron emails it (ADR-057). */
 
 const DAY = 86_400_000
 const NOW = Date.UTC(2026, 9, 25, 12)
@@ -18,16 +18,16 @@ const note = (over: Partial<FeedbackNote> = {}): FeedbackNote => ({
   ...over
 })
 
-/** A stand-in GitHub that numbers each issue it opens upward from a hundred, or refuses every one. */
-function github(ok = true) {
-  const posted: { url: string; body: { title: string; labels: string[] } }[] = []
-  const fetchImpl = async (url: string, init?: RequestInit) => {
-    posted.push({ url, body: JSON.parse(String(init?.body)) })
-    return ok
-      ? Response.json({ number: 99 + posted.length }, { status: 201 })
-      : new Response('no', { status: 403 })
+/** A stand-in email binding that keeps what it sends, or refuses every one. */
+function mailbox(ok = true) {
+  const sent: { to: string; subject: string; text: string }[] = []
+  const mail: FeedbackMailBinding = {
+    send: async message => {
+      if (!ok) throw new Error('no')
+      sent.push(message)
+    }
   }
-  return { fetchImpl, posted }
+  return { mail, sent }
 }
 
 const rows = (db: ReturnType<typeof testDb>) =>
@@ -49,58 +49,57 @@ describe('acceptFeedback', () => {
 })
 
 describe('sweepFeedback', () => {
-  it('files each waiting note once, then drops its text', async () => {
+  it('emails each waiting note once with no name on it, then drops its text', async () => {
     const db = testDb()
     await acceptFeedback(db, note(), NOW)
     await acceptFeedback(db, note({ kind: 'suggestion', text: 'Add a dark theme please.' }), NOW)
-    const gh = github()
-    expect(await sweepFeedback(db, 'token', gh.fetchImpl, NOW + 1)).toEqual({
-      filed: 2,
+    const box = mailbox()
+    expect(await sweepFeedback(db, box.mail, { now: NOW + 1 })).toEqual({
+      sent: 2,
       failed: 0,
       dropped: 0
     })
-    expect(gh.posted.map(p => [p.url, p.body.labels])).toEqual([
-      ['https://api.github.com/repos/kith-town/SalvageUnion-io/issues', ['feedback', 'bug']],
-      ['https://api.github.com/repos/kith-town/SalvageUnion-io/issues', ['feedback', 'enhancement']]
+    expect(box.sent.map(m => [m.to, m.subject])).toEqual([
+      ['feedback@salvageunion.io', 'Report: The Mule page lists no systems.'],
+      ['feedback@salvageunion.io', 'Suggestion: Add a dark theme please.']
     ])
+    expect(JSON.stringify(box.sent)).not.toContain('u-1')
     expect(rows(db)).toEqual([
-      { id: 1, text: null, issue: 100, attempts: 0 },
-      { id: 2, text: null, issue: 101, attempts: 0 }
+      { id: 1, text: null, issue: 0, attempts: 0 },
+      { id: 2, text: null, issue: 0, attempts: 0 }
     ])
-    await sweepFeedback(db, 'token', gh.fetchImpl, NOW + 2)
-    expect(gh.posted).toHaveLength(2)
+    await sweepFeedback(db, box.mail, { now: NOW + 2 })
+    expect(box.sent).toHaveLength(2)
   })
 
-  it('without a token files nothing, and a refusal counts an attempt and waits', async () => {
+  it('without the binding sends nothing, and a refusal counts an attempt and waits', async () => {
     const db = testDb()
     await acceptFeedback(db, note(), NOW)
-    const gh = github(false)
-    expect((await sweepFeedback(db, undefined, gh.fetchImpl, NOW)).filed).toBe(0)
-    expect(gh.posted).toHaveLength(0)
-    expect(await sweepFeedback(db, 'token', gh.fetchImpl, NOW)).toMatchObject({ failed: 1 })
+    expect((await sweepFeedback(db, undefined, { now: NOW })).sent).toBe(0)
+    expect(await sweepFeedback(db, mailbox(false).mail, { now: NOW })).toMatchObject({ failed: 1 })
     expect(rows(db)).toEqual([
       { id: 1, text: 'The Mule page lists no systems.', issue: null, attempts: 1 }
     ])
   })
 
-  it('never files a note another sweep holds', async () => {
+  it('never sends a note another sweep holds', async () => {
     const db = testDb()
     await acceptFeedback(db, note(), NOW)
     db.sqlite.query('update feedback set filing_since = ?1').run(NOW)
-    const gh = github()
-    await sweepFeedback(db, 'token', gh.fetchImpl, NOW + 60_000)
-    expect(gh.posted).toHaveLength(0)
-    await sweepFeedback(db, 'token', gh.fetchImpl, NOW + 16 * 60_000)
-    expect(gh.posted).toHaveLength(1)
+    const box = mailbox()
+    await sweepFeedback(db, box.mail, { now: NOW + 60_000 })
+    expect(box.sent).toHaveLength(0)
+    await sweepFeedback(db, box.mail, { now: NOW + 16 * 60_000 })
+    expect(box.sent).toHaveLength(1)
   })
 
-  it('deletes a filed row a day old and a note a week unfiled', async () => {
+  it('deletes a sent row a day old and a note a week unsent', async () => {
     const db = testDb()
     await acceptFeedback(db, note(), NOW)
-    await sweepFeedback(db, 'token', github().fetchImpl, NOW)
+    await sweepFeedback(db, mailbox().mail, { now: NOW })
     await acceptFeedback(db, note({ sender: 'user:u-2' }), NOW)
-    expect((await sweepFeedback(db, undefined, fetch, NOW + DAY + 1)).dropped).toBe(1)
-    expect((await sweepFeedback(db, undefined, fetch, NOW + 7 * DAY + 1)).dropped).toBe(1)
+    expect((await sweepFeedback(db, undefined, { now: NOW + DAY + 1 })).dropped).toBe(1)
+    expect((await sweepFeedback(db, undefined, { now: NOW + 7 * DAY + 1 })).dropped).toBe(1)
     expect(rows(db)).toEqual([])
   })
 

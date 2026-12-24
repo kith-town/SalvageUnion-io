@@ -1,6 +1,6 @@
 /**
- * Feedback's words and its GitHub issue (ADR-057): what "Suggest or report"
- * and `/su feedback` hold a note to, and the issue a note becomes. The desk
+ * Feedback's words and where it goes (ADR-057): what "Suggest or report"
+ * and `/su feedback` hold a note to, and the address a note is emailed to. The desk
  * itself is the kit's (`kithtown/worker/feedback`); these are SU's settings
  * and words for it.
  */
@@ -13,9 +13,6 @@ export type { FeedbackKind }
 
 /** Where a piece of feedback came from: the app's "Suggest or report", or `/su feedback`. */
 export type FeedbackSource = 'app' | 'bot'
-
-/** Where the issues go. Public: the form says so. */
-export const FEEDBACK_REPO = 'kith-town/SalvageUnion-io'
 
 /** The note's length bounds, in characters. */
 export const FEEDBACK_MIN = 10
@@ -41,9 +38,9 @@ const APP_DOORS = /^\/(build|campaigns|dashboard|games|invite|join|mediator|p|pl
 const SHELF = /^\/build\/(crawlers|encounters|mechs|npcs|patterns|pilots|starter)(?=\/|$)/
 
 /**
- * The page a note was sent from, as its public issue names it: a site path
+ * The page a note was sent from, as its email names it: a site path
  * without its query, and inside the app only the door or the shelf
- * (`/campaigns/`, `/build/pilots/`), so nobody's sheet or invite is published.
+ * (`/campaigns/`, `/build/pilots/`), so nobody's sheet or invite is given away.
  */
 export function pagePath(raw: string | undefined): string | null {
   const path = feedbackPage(raw)?.split('?')[0]
@@ -52,7 +49,7 @@ export function pagePath(raw: string | undefined): string | null {
   return door ? `${door}/` : path
 }
 
-/** Each source's "Sent from …" words on the issue. */
+/** Each source's "Sent from …" words in the email. */
 export const FEEDBACK_SOURCES: Readonly<Record<FeedbackSource, string>> = {
   app: 'the app’s Suggest or report',
   bot: 'the Discord bot (/su feedback)'

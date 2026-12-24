@@ -6,7 +6,6 @@ import {
   Button,
   EmptyState,
   Field,
-  InlineRef,
   Pending,
   Segmented,
   SegmentedOption,
@@ -18,15 +17,14 @@ import { CharactersLeft } from '../../components/shared/CharactersLeft'
 import { useSubmitFeedback } from '../../lib/account/accountApi'
 import { appPath } from '../../lib/appBase'
 import { useServerAction } from '../../lib/connection/useServerAction'
-import { ISSUES_URL } from '../../lib/reportIssue'
 import { buildAccountCopy } from '../../messages/build-account'
 import { readsHeld, useSync } from '../../replica/syncContext'
 import { SignInControl } from './SignInControl'
 
 /**
  * "Suggest or report" (ADR-057), at `/feedback/`, as on every Kith.town site:
- * a player's note, filed as a labelled issue on the public repository with no
- * name on it (`worker/shared/feedback.ts`). The page says so above the box,
+ * a player's note, emailed to feedback@salvageunion.io with no name on it
+ * (`worker/shared/feedback.ts`). The page says so above the box,
  * before anybody types. Every page's foot and the account menu link here;
  * signed out, it asks for sign-in and comes back.
  */
@@ -77,15 +75,7 @@ function cameFrom(left: string | undefined): string {
 
 /** Where a note goes, on the colour beside the form. */
 function NoteGoes() {
-  return (
-    <p className="su-split-page__lede">
-      {buildAccountCopy('yourNoteBecomesAPublic')}{' '}
-      <InlineRef href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
-        {buildAccountCopy('githubIssue')}
-      </InlineRef>
-      {buildAccountCopy('withoutYourNamePlease')}
-    </p>
-  )
+  return <p className="su-split-page__lede">{buildAccountCopy('yourNoteIsEmailed')}</p>
 }
 
 function FeedbackForm({ page }: { page: string }) {

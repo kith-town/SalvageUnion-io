@@ -44,7 +44,7 @@ export const suCommand = {
     .addSubcommand(sub => unbindCommand.subcommand(sub))
     // The Stop Sign, from Discord.
     .addSubcommand(sub => stopSignCommand.subcommand(sub))
-    // Suggest or report, filed as a GitHub issue (ADR-057).
+    // Suggest or report, emailed to us (ADR-057).
     .addSubcommand(sub => feedbackCommand.subcommand(sub)),
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {

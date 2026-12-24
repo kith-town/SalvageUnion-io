@@ -266,7 +266,7 @@ export async function exportedRows(
       text: f.text,
       page: f.page,
       sentAt: f.created_at,
-      issue: f.issue
+      emailed: f.issue !== null
     })),
     kithProvisions: provisions.map(k => ({
       kithTable: k.kith_campaign_id,

@@ -17,7 +17,7 @@ const BODY = proseColumn(space[16])
 const LIST = bulletList(space[4], 'padding')
 const AFTER_LIST = { marginTop: space[8] }
 
-const LAST_UPDATED = '22 December 2026'
+const LAST_UPDATED = '24 December 2026'
 
 function page(): PageResult {
   return {
@@ -84,6 +84,9 @@ function page(): PageResult {
               </li>
               <li>
                 <strong>{pagesCopy('kithTownParty')}</strong> {pagesCopy('isAskedWhoseADiscord')}
+              </li>
+              <li>
+                <strong>{pagesCopy('google')}</strong> {pagesCopy('holdsOurInbox')}
               </li>
               <li>
                 <strong>{pagesCopy('github')}</strong> {pagesCopy('hostsThePublicIssues')}

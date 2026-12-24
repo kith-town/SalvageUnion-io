@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 /**
  * `/feedback/`, linked from every page's foot: signed out it asks for sign-in;
- * signed in it says the note is public before anybody types, holds a note too
+ * signed in it says where the note goes before anybody types, holds a note too
  * short to act on, and files the rest with the page it came from.
  */
 
@@ -66,9 +66,9 @@ describe('Suggest or report', () => {
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
-  test('says the note is public before anybody types', () => {
+  test('says where the note goes before anybody types', () => {
     show()
-    expect(screen.getByText(/Your note becomes a public/)).toBeTruthy()
+    expect(screen.getByText(/Your note is emailed to us/)).toBeTruthy()
   })
 
   test('a note too short is held, never sent', () => {
