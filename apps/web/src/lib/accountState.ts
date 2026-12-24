@@ -8,6 +8,13 @@
 /** Set on `<html>` while somebody is signed in. */
 export const SIGNED_IN_ATTRIBUTE = 'data-srd-signed-in'
 
+/**
+ * Set on `<html>` before the first paint where a session is stored, its
+ * account named yet or not: a landing page then has its own tabs, and no rail
+ * (`barLinks.ts`).
+ */
+export const SESSION_ATTRIBUTE = 'data-su-session'
+
 /** This origin's `localStorage`, or null where there is none or it is blocked. */
 export function browserStorage(): Storage | null {
   try {

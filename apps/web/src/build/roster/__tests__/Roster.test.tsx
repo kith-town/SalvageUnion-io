@@ -95,6 +95,14 @@ async function renderShelves() {
 }
 
 /** The Mediator's Kit, the Games front's half of the shelves (NPCs, Encounters). */
+/** Open one of the Training Bay's tabs, by the address its link goes to. */
+async function openTab(part: string) {
+  await act(async () => {
+    window.location.hash = `#shelf-${part}`
+    window.dispatchEvent(new Event('hashchange'))
+  })
+}
+
 async function renderKit() {
   await act(async () => {
     render(
@@ -144,6 +152,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  window.location.hash = ''
   // Unmount before the reset: this hook runs before the preload's cleanup, and a
   // mounted Roster answers the reset by starting hydrations that resolve after act().
   cleanup()
@@ -250,23 +259,37 @@ describe('Training Bay — the band', () => {
 })
 
 describe('Training Bay — one shelf per kind', () => {
-  test('Pilots, Mechs, Crawlers and Patterns, then the Starter crews; NPCs are the Campaigns front kit', async () => {
+  test('Pilots, Mechs, Crawlers, Patterns and the Starter Set are its tabs, one open at a time', async () => {
     await renderShelves()
-
-    for (const name of ['Pilots', 'Mechs', 'Crawlers', 'Patterns', 'Starter crews']) {
+    const tabs = within(screen.getByRole('navigation', { name: 'Your Training Bay' }))
+    expect(tabs.getAllByRole('link').map(tab => tab.getAttribute('href'))).toEqual(
+      ['pilots', 'mechs', 'crawlers', 'patterns', 'starter'].map(part => `/#shelf-${part}`)
+    )
+    for (const [part, name] of [
+      ['mechs', 'Mechs'],
+      ['crawlers', 'Crawlers'],
+      ['patterns', 'Patterns'],
+      ['pilots', 'Pilots']
+    ] as const) {
+      await openTab(part)
       expect(screen.getByRole('region', { name })).toBeTruthy()
+      expect(tabs.getByRole('link', { current: 'page' }).getAttribute('href')).toBe(
+        `/#shelf-${part}`
+      )
     }
+    expect(screen.queryByRole('region', { name: 'Mechs' })).toBeNull()
     // The Mediator's Kit is on the Games front (ADR-066), never the Training Bay.
     expect(screen.queryByRole('region', { name: 'NPCs' })).toBeNull()
   })
 
-  test('each unit shelf builds a new one onto the shelf', async () => {
+  test('the side builds a new one of each, whichever tab is open', async () => {
     await renderShelves()
 
     const hrefOf = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
     expect(hrefOf('+ New Pilot')).toBe('/pilots/new')
     expect(hrefOf('+ New Mech')).toBe('/mechs/new')
     expect(hrefOf('+ New Crawler')).toBe('/crawlers/new')
+    await openTab('patterns')
     expect(screen.getByRole('button', { name: '+ From a Mech' })).toBeTruthy()
   })
 
@@ -325,26 +348,15 @@ describe('Training Bay — one shelf per kind', () => {
     expect(within(npcs).getByRole('button', { name: 'More for Doc Marrow' })).toBeTruthy()
   })
 
-  test('the Starter crews are one shelf folded under your builds, and open to the front door’s Ledgers (r6 E12)', async () => {
+  test('the Starter Set’s tab holds the front door’s Ledgers (r6 E12)', async () => {
     await renderShelves()
     expect(screen.queryByRole('region', { name: 'Quickstart crew' })).toBeNull()
+    await openTab('starter')
     const shelf = screen.getByRole('region', { name: 'Starter crews' })
-    expect(within(shelf).getByText('read-only')).toBeTruthy()
-    const toggle = within(shelf).getByRole('button', { name: 'Expand Starter crews' })
-    expect(toggle.getAttribute('aria-expanded')).toBe('false')
-    expect(within(shelf).queryByRole('link', { name: 'Bonesaw' })).toBeNull()
-
-    fireEvent.click(toggle)
     // One line says which to try first.
     expect(within(shelf).getByText(/Try the Quickstart crew/)).toBeTruthy()
     expect(within(shelf).getByRole('region', { name: 'Quickstart crew' })).toBeTruthy()
     const starter = within(shelf).getByRole('region', { name: 'Starter Set' })
-
-    expect(
-      within(shelf)
-        .getByRole('button', { name: 'Collapse Starter crews' })
-        .getAttribute('aria-expanded')
-    ).toBe('true')
     const crew = within(starter).getByRole('table', { name: 'Pilots & their Mechs' })
     expect(within(crew).getByRole('link', { name: 'Bonesaw' }).getAttribute('href')).toBe(
       '/starter/pilot/starter-pilot-bonesaw'
@@ -354,14 +366,14 @@ describe('Training Bay — one shelf per kind', () => {
 })
 
 describe('Training Bay — items', () => {
-  test('an item is one line that opens its sheet; in no Campaign, its Campaign lane is empty', async () => {
+  test('a pilot is a card whose name opens its sheet; in no Campaign, it names none', async () => {
     const id = await seedEntity('pilot', 'Nia Vale')
     await renderShelves()
 
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     const link = within(pilots).getByRole('link', { name: 'Ghost' })
     expect(link.getAttribute('href')).toBe(`/pilots/${id}`)
-    const line = link.closest('tr')
+    const line = link.closest('li')
     // What it is built as, never its kind (EDL E9: screen readers hear that).
     expect(line?.textContent).toContain('Engineer')
     expect(line?.textContent).not.toContain('Pilot ·')
@@ -370,7 +382,7 @@ describe('Training Bay — items', () => {
     expect(line?.textContent).not.toContain('Unassigned')
   })
 
-  test('a pilot’s line carries the mech it flies, a link to its sheet; the Mechs ledger holds the rest', async () => {
+  test('a pilot’s card carries the mech it flies, a link to its sheet; the Mechs ledger holds the rest', async () => {
     const store = useUnits.getState()
     await Promise.all([store.hydrate('pilot'), store.hydrate('mech'), store.hydrate('softLink')])
     const pilot = await store.create('pilot', { ...basePilotInput, name: 'Mara Vex' })
@@ -383,17 +395,14 @@ describe('Training Bay — items', () => {
 
     await renderShelves()
 
-    // The pilot's line names its Mech (ADR-066 §4): its column, and under the
-    // name for a phone, where the column is hidden.
+    // The pilot's card has its Mech beside it (ADR-066 §4).
     const pilots = screen.getByRole('region', { name: 'Pilots' })
     const itsMech = within(
-      within(pilots).getByRole('link', { name: 'Ghost' }).closest('tr') as HTMLElement
+      within(pilots).getByRole('link', { name: 'Ghost' }).closest('li') as HTMLElement
     ).getAllByRole('link', { name: 'Iron Fist' })
-    expect(itsMech.map(a => a.getAttribute('href'))).toEqual([
-      `/mechs/${mech.id}`,
-      `/mechs/${mech.id}`
-    ])
+    expect(itsMech.map(a => a.getAttribute('href'))).toEqual([`/mechs/${mech.id}`])
     // The Mechs ledger lists it too, as a line that names its pilot (r4 E20): never "None".
+    await openTab('mechs')
     const mechs = screen.getByRole('region', { name: 'Mechs' })
     const line = within(mechs).getByRole('link', { name: 'Iron Fist' }).closest('tr') as HTMLElement
     expect(within(line).getByRole('link', { name: 'Ghost' })).toBeTruthy()
@@ -405,6 +414,7 @@ describe('Training Bay — items', () => {
     await seedEntity('mech', 'Iron Jaw')
     await renderShelves()
 
+    await openTab('mechs')
     const menu = await openMenu('Iron Jaw')
     expect(
       within(menu)
@@ -424,6 +434,7 @@ describe('Training Bay — items', () => {
   test('Rename… changes a mech’s name from the list', async () => {
     const mech = await seedEntity('mech', 'Iron Jaw')
     await renderShelves()
+    await openTab('mechs')
     fireEvent.click(within(await openMenu('Iron Jaw')).getByRole('menuitem', { name: 'Rename…' }))
     const field = (await screen.findByRole('textbox', { name: 'Mech name' })) as HTMLInputElement
     // It opens with the old name selected, so typing replaces it (r3 J2).
@@ -439,6 +450,7 @@ describe('Training Bay — items', () => {
     await seedEntity('mech', 'Bravo')
     await seedEntity('mech', 'Charlie')
     await renderShelves()
+    await openTab('mechs')
     const mechs = screen.getByRole('region', { name: 'Mechs' })
     fireEvent.click(within(mechs).getByRole('button', { name: 'Select' }))
     const check = (name: string) => within(mechs).getByRole('checkbox', { name: `Select ${name}` })
@@ -460,6 +472,7 @@ describe('Training Bay — items', () => {
       .getState()
       .create('mech', { ...baseMechInput, name: 'Alpha', chassisRef: 'mule' })
     await renderShelves()
+    await openTab('mechs')
     const mechs = screen.getByRole('region', { name: 'Mechs' })
     const names = () =>
       within(mechs)
@@ -492,10 +505,11 @@ describe('Training Bay — Make a copy', () => {
     await act(async () => {
       fireEvent.click(within(menu).getByRole('menuitem', { name: 'Make a copy' }))
     })
-    await settle(() => screen.queryByText('Ghost 2') !== null)
+    await settle(() => screen.queryAllByText('Ghost 2').length > 0)
 
-    expect(screen.getByText('Ghost 2')).toBeTruthy()
-    expect(screen.getByText('Ghost')).toBeTruthy()
+    const pilots = within(screen.getByRole('region', { name: 'Pilots' }))
+    expect(pilots.getByRole('link', { name: 'Ghost 2' })).toBeTruthy()
+    expect(pilots.getByRole('link', { name: 'Ghost' })).toBeTruthy()
     const names = useUnits
       .getState()
       .list('pilot')

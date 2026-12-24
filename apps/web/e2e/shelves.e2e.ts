@@ -26,7 +26,7 @@ test('move a unit into a Campaign and back: it never leaves the Training Bay', a
 
   // In: one pick, no confirm (nothing is linked to it).
   await moveToGame(page, 'Shelf Runner', 'Dustbowl Run')
-  // Its Game is its line's Game column, a link to the Game's page in Play.
+  // Its Game is a line on its card, a link to the Game's page in Play.
   const chip = pilots.getByRole('link', { name: 'Dustbowl Run', exact: true })
   await expect(chip).toBeAttached({ timeout: 15_000 })
   await expect(chip).toHaveAttribute('href', new RegExp(`/campaigns/${gameId}$`))
@@ -44,8 +44,7 @@ test('move a unit into a Campaign and back: it never leaves the Training Bay', a
 test('copy a pilot from the Starter Set onto the shelf', async ({ page }) => {
   await openTrainingBay(page)
 
-  // The Starter crews are folded under their Slab until its fold opens it (r6 E12).
-  await page.getByRole('button', { name: 'Expand Starter crews' }).click()
+  await page.getByRole('link', { name: 'Starter Set', exact: true }).click()
   await page
     .getByRole('region', { name: 'Starter crews' })
     .getByRole('region', { name: 'Starter Set' })

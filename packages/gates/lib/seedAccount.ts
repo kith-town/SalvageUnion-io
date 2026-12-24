@@ -68,7 +68,7 @@ const LONG = { timeout: 20_000 }
 /** A Training Bay item's sheet, by kind and (when the shelf holds several) name. */
 async function sheetPath(page: Page, kind: string, name?: string): Promise<string> {
   const link = name ? sheetLink(page, name, kind) : page.locator(sheetHref(kind)).first()
-  await link.waitFor(LONG)
+  await link.waitFor({ ...LONG, state: 'attached' })
   const href = await link.getAttribute('href')
   if (!href) throw new Error(`the Training Bay's ${kind}${name ? ` ${name}` : ''} has no href`)
   return new URL(href, page.url()).pathname

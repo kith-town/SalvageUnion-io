@@ -4,61 +4,6 @@
  * header (`GameTabs`). The invite URL sits in a framed well.
  */
 
-/* The tabs: folder tabs in the header, as a sheet's are; the open one is the
-   page's own white (`split.css`). */
-.su-game-tabs {
-  display: flex;
-  gap: var(--space-6);
-  padding-inline: var(--su-page-gutter-inline);
-}
-
-.su-game-tabs .su-game-tab {
-  background-color: var(--color-surface);
-  border: var(--bw-pill) solid var(--color-ink);
-  border-block-end: 0;
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  box-shadow: none;
-  color: var(--color-ink);
-  font-size: var(--text-body);
-  height: var(--size-full);
-  justify-content: center;
-  padding-inline: var(--space-20);
-  position: relative;
-}
-
-/* The next session wants the reader's answer (its words are for a screen reader). */
-.su-game-tab__dot {
-  background-color: currentcolor;
-  block-size: var(--space-8);
-  border-radius: 50%;
-  inline-size: var(--space-8);
-}
-
-/* The one focus ring (K9) the tab's look takes off it. */
-.su-game-tabs .su-game-tab:focus-visible {
-  box-shadow: var(--focus-ring-shadow);
-}
-
-@media (hover: hover) {
-  .su-game-tabs .su-game-tab:not([aria-current]):hover {
-    background-color: var(--color-ink-10);
-  }
-}
-
-/* On a phone they fill the row, a thumb's target each. */
-@media not (width >= 40rem) {
-  .su-game-tabs .su-game-tab {
-    flex: 1 1 0;
-    padding-inline: var(--space-4);
-  }
-
-  /* In the tab's corner, where it widens nothing. */
-  .su-game-tab__dot {
-    inset: var(--space-4) var(--space-4) auto auto;
-    position: absolute;
-  }
-}
-
 /* The invite URL: one framed well on the panel's paper, selected whole. */
 .su-play-invite__url {
   background-color: var(--color-wk-bg);
@@ -102,22 +47,6 @@
   min-height: 7.5rem;
 }
 
-.su-pilot-portrait {
-  border-inline-end: var(--bw-hairline) solid var(--color-ink-20);
-  flex: 0 0 6.5rem;
-  overflow: hidden;
-  position: relative;
-}
-
-.su-pilot-portrait > img {
-  height: 100%;
-  inset: 0;
-  object-fit: cover;
-  object-position: top;
-  position: absolute;
-  width: 100%;
-}
-
 /* The owner's chip: a long account name is cut with an ellipsis (the whole
    name is its tooltip), so it never squeezes the pilot's name off the band. */
 .su-crew-plate__who {
@@ -146,25 +75,6 @@
   display: flex;
   gap: var(--space-8);
   justify-content: space-between;
-}
-
-.su-crew-plate__vitals {
-  --su-grid-gap: var(--space-16);
-  --su-grid-max: 2;
-  --su-grid-min: 4.5rem;
-  --su-grid-row-gap: var(--space-8);
-}
-
-/* An empty slot is dashed (ruleset §3.9). */
-.su-crew-slot {
-  align-items: center;
-  border: var(--bw-chrome) dashed var(--color-ink-40);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-16);
-  justify-content: center;
-  padding: var(--space-16) var(--space-12);
-  text-align: center;
 }
 
 /* The crew's Member cell: an account name is one line at most 14rem, cut

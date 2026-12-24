@@ -1,5 +1,5 @@
 import { advanceUntilVisible, buildPilot, openSheetFor, openWizard, pickByName } from './_helpers'
-import { openTrainingBay } from './_trainingBay'
+import { openTrainingBay, shelf } from './_trainingBay'
 import { expect, test } from './fixtures'
 
 // Signed in (the fixture's default): building needs an account, so a
@@ -61,7 +61,7 @@ test.describe('The Training Bay surfaces created entities with their identity', 
     // screen-reader user can tell which unit each opens (WCAG 2.4.4). A pilot
     // goes by its callsign there; the optional Name is its sheet's (r8 F1).
     await openTrainingBay(page)
-    const line = page.getByRole('link', { name: 'DTP', exact: true })
+    const line = shelf(page).getByRole('link', { name: 'DTP', exact: true })
     await expect(line).toBeVisible({ timeout: 15_000 })
     await expect(line).toHaveAttribute('href', /\/build\/pilots\/(?!new)/)
   })

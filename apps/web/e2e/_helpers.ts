@@ -1,6 +1,13 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
-import { editSheet, forgetSheetMode, sheetLink, visit, waitForReady } from 'gates/lib/appPage'
+import {
+  editSheet,
+  forgetSheetMode,
+  sheetLink,
+  showItsPart,
+  visit,
+  waitForReady
+} from 'gates/lib/appPage'
 import { at } from './_base'
 
 /**
@@ -520,6 +527,7 @@ export async function buildCrawler(page: Page, name: string): Promise<void> {
 export async function openSheetFor(page: Page, name: string): Promise<void> {
   await openApp(page, '/')
   const line = sheetLink(page, name)
+  await showItsPart(page, line)
   await expect(line, `shelf item for "${name}" should render`).toBeVisible({
     timeout: 15_000
   })

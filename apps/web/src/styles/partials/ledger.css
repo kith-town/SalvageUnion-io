@@ -776,11 +776,6 @@
   min-width: 7rem;
 }
 
-/* A pilot's mech under its name, where the Mech column is hidden: a phone. */
-.su-shelf-ledger__flown {
-  display: none;
-}
-
 /* On a phone the make's cut-out is the widest thing on the strip: the cells
    after the name sit closer and a word column wraps, so a long name's menu
    stays inside the frame. */
@@ -797,10 +792,6 @@
 
   .su-shelf-ledger .su-ledger__table td[data-kind='text']:has(.su-inline-ref) {
     min-width: 0;
-  }
-
-  .su-shelf-ledger__flown {
-    display: inline;
   }
 
   /* A door and its ⋯ stack before a long door runs them past the frame. */

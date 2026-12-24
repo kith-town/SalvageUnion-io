@@ -33,8 +33,8 @@ function scriptDraws(pathname: string, signedOutView = false): string | null {
 
 const PAGES = [
   ['/', null],
-  ['/build', 'build-true-split'],
-  ['/build/', 'build-true-split'],
+  ['/build', 'build-false-split'],
+  ['/build/', 'build-false-split'],
   ['/build/starter', 'build-true-split'],
   ['/build/pilots/a1', 'pilot-true-split'],
   ['/build/pilots/new', 'pilot-false-split'],
@@ -56,7 +56,7 @@ const PAGES = [
   ['/build/p/npc/a1', 'adversary-false-split'],
   ['/build/encounters/a1', 'denizen-true-split'],
   ['/build/encounters/add', 'adversary-false-split'],
-  ['/campaigns/', 'play-true-split'],
+  ['/campaigns/', 'play-false-split'],
   ['/campaigns/a1', 'play-false-split'],
   ['/campaigns/invite/t0', 'play-false-split'],
   ['/campaigns/a1/mediate', null],

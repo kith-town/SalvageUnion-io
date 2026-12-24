@@ -47,8 +47,9 @@ export function AppLink({ href, children, ref, resetScroll = true, ...rest }: Ap
       ref={ref}
       to={path as LinkProps['to']}
       resetScroll={resetScroll}
+      hashScrollIntoView={resetScroll}
       {...(query === '' ? {} : { search: router.options.parseSearch(query) as never })}
-      {...(hash === '' ? {} : { hash })}
+      {...(hash === '' ? {} : { hash, activeOptions: { includeHash: true } })}
       {...rest}
     >
       {children}

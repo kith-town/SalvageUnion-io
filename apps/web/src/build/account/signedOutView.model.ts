@@ -15,6 +15,7 @@
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
 import { routeInApp } from '../../lib/appBase'
+import { storedSessionAccount } from '../../lib/auth/storedSession'
 import type { SchemaList } from '../../lib/useGameData'
 import type { SyncStatus } from '../../replica/sync'
 import { FRONT_DOOR_SCHEMAS } from '../roster/frontDoor.model'
@@ -75,3 +76,11 @@ export const SIGNED_OUT_VIEW_ATTRIBUTE = 'data-signed-out-view'
 
 /** The class of each view the build draws into the shell, shown by `SIGNED_OUT_VIEW_ATTRIBUTE` (`styles/build/screens.css`). */
 export const SIGNED_OUT_STATIC_CLASS = 'su-signed-out-static'
+
+/**
+ * Whether the app's landing pages are front doors, with no tabs of their own to
+ * stand in for the area rail: signed out, or settling with no session stored.
+ */
+export function isFrontDoor(status: SyncStatus, storage = browserStorage()): boolean {
+  return status === 'signedOut' || (status === 'syncing' && storedSessionAccount(storage) === null)
+}

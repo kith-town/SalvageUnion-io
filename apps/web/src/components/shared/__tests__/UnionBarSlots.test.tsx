@@ -113,6 +113,16 @@ describe('UnionBarSlots', () => {
     expect(mode()).toBe('build')
   })
 
+  test('the area rail gives way to a landing page’s tabs, and stays over a front door', () => {
+    const landing = () => document.querySelector('.su-union-bar')?.getAttribute('data-landing')
+    const { rerender } = render(<UnionBarSlots pathname="/campaigns/" />)
+    expect(landing()).toBe('true')
+    rerender(<UnionBarSlots pathname="/campaigns/" frontDoor />)
+    expect(landing()).toBeNull()
+    rerender(<UnionBarSlots pathname="/pilots/p1" />)
+    expect(landing()).toBeNull()
+  })
+
   test('fills nothing while the route draws no bar', () => {
     render(<UnionBarSlots pathname="/play/x" barHidden search={button('Search')} />)
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull()

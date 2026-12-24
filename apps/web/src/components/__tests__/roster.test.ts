@@ -128,6 +128,8 @@ const ROSTER = {
     'ToneStrip',
     'Speckle', // §3.5.1 the speckle on a band or an ink ground
     'SplitPage', // the split view every app page wears
+    'PartTabs', // an app page's own parts, as tabs in its header
+    'Part',
     'SplitFrame', // the split view a static page wears
     'sideNameSize', // its name's size, by how much of it there is
     'KofiButton',

@@ -17,8 +17,6 @@ type ShelvesTogetherProps = {
   /** Your Games, whose rooms bring their units; left out where no unit is shown. */
   games?: readonly { _id: string }[] | undefined
   sharing: readonly unknown[] | undefined
-  /** What stands here until `ready`: a table's rows, or nothing in the side half. */
-  skeleton?: ReactNode
   children: ReactNode
 }
 
@@ -27,13 +25,7 @@ type ShelvesTogetherProps = {
  * their Game's name with your Games' list, and who can see each pattern with
  * your account's room. Each half of the page has its own, waiting on the same.
  */
-export function ShelvesTogether({
-  ready,
-  games,
-  sharing,
-  skeleton = <RosterSkeleton />,
-  children
-}: ShelvesTogetherProps) {
+export function ShelvesTogether({ ready, games, sharing, children }: ShelvesTogetherProps) {
   const live = useSync().status === 'live'
   return (
     <Together waiting={!ready || (live && sharing === undefined)}>
@@ -41,7 +33,7 @@ export function ShelvesTogether({
       {games?.map(game => (
         <GameAwaited key={game._id} gameId={game._id} />
       ))}
-      {ready ? children : skeleton}
+      {ready ? children : <RosterSkeleton />}
     </Together>
   )
 }

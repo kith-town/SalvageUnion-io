@@ -10,7 +10,6 @@
 
 import { PhotoSchema } from 'game-domain/schemas/photo'
 import type { ReactNode } from 'react'
-import { heatDangerFrom } from '../../components/app'
 import { UnitDown } from '../../components/entity/UnitDown'
 import type { HeaderMenuItem } from '../../components/index'
 import { HeaderMenu, InlineRef, Stat, TechLevel, Text, TitledBox } from '../../components/index'
@@ -19,8 +18,8 @@ import type { RosterRow } from '../../lib/games/gameRoster'
 import { rosterSheetHref } from '../../lib/games/gameRoster'
 import type { UnitReading } from '../../lib/units/unitModel'
 import { playGamesCopy } from '../../messages/play-games'
-import { PlayVital } from '../PlayVital'
 import { OwnerSeal } from './OwnerSeal'
+import { UnitVitals } from './UnitVitals'
 
 type CrewPlateProps = {
   row: RosterRow
@@ -31,23 +30,6 @@ type CrewPlateProps = {
   menu: HeaderMenuItem[][]
   disabled: boolean
   onAssign: () => void
-}
-
-const VITALS = [
-  ['HP', 'pilot'],
-  ['SP', 'mech'],
-  ['EP', 'mech'],
-  ['Heat', 'mech']
-] as const
-
-/** A reading's `value/max`, as numbers; null for one that is not a pool. */
-function poolOf(readings: readonly UnitReading[], label: string) {
-  const reading = readings.find(r => r.label === label)
-  const [value, max] = String(reading?.value ?? '')
-    .split('/')
-    .map(Number)
-  if (!Number.isFinite(value) || !Number.isFinite(max) || !max) return null
-  return { value: value ?? 0, max }
 }
 
 export function CrewPlate({ row, wears, readings, menu, disabled, onAssign }: CrewPlateProps) {
@@ -106,22 +88,7 @@ export function CrewPlate({ row, wears, readings, menu, disabled, onAssign }: Cr
           <Text variant="note">{wears}</Text>
           {tl !== undefined && <TechLevel level={String(tl)} />}
         </div>
-        <div className="su-grid su-crew-plate__vitals">
-          {VITALS.map(([label, tone]) => {
-            const pool = poolOf(readings, label)
-            return (
-              pool !== null && (
-                <PlayVital
-                  key={label}
-                  label={label}
-                  {...pool}
-                  tone={tone}
-                  {...(label === 'Heat' ? { danger: heatDangerFrom(pool.max) } : {})}
-                />
-              )
-            )
-          })}
-        </div>
+        <UnitVitals readings={readings} without={['AP']} />
       </div>
     </TitledBox>
   )

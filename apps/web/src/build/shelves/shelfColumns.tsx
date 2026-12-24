@@ -27,13 +27,6 @@ const word = (key: string, label: string, phone = false): LedgerColumn => ({
 const GAME = word('game', buildShelvesCopy('game'))
 // The one column order (ruleset §2.6): the words that place a row (its class,
 // its crew, its Game) follow its name, then its figures in the stat order.
-export const PILOT_COLUMNS = [
-  word('class', buildShelvesCopy('class'), true),
-  word('mech', buildShelvesCopy('mech')),
-  GAME,
-  fig(VITAL.hp, buildShelvesCopy('hitPoints'), true),
-  fig(VITAL.ap, buildShelvesCopy('abilityPoints'))
-]
 // A mech a pilot flies is on that pilot's line; this shelf holds the rest.
 // Its build figures (Tech Level, slots filled, Scrap) tell two mechs on one
 // chassis apart; they and its live ones stand in the one stat order (§2.6).
@@ -90,16 +83,6 @@ export const scrapCell = (scrap: string | number | undefined): ReactNode =>
 export const read = (readings: readonly UnitReading[] | undefined, label: string): string =>
   String(readings?.find(r => String(r.label) === label)?.value ?? '')
 
-/**
- * A pilot's mech, as a link to its sheet; with none, the way to add one
- * (`add`, where a write could land: `AddAMech`), else the dash.
- */
-export const paired = (
-  linked: readonly { name: string; href?: string | undefined }[],
-  add?: ReactNode
-): ReactNode =>
-  linked[0] ? <ShelfLink href={linked[0].href}>{linked[0].name}</ShelfLink> : (add ?? '')
-
 /** The Game it is in, as a link to that Game's page. */
 export const inGame = (relations: readonly { value: string; href: string }[]): ReactNode =>
   relations[0] ? <ShelfLink href={relations[0].href}>{relations[0].value}</ShelfLink> : ''
@@ -111,27 +94,6 @@ export const who = (chips: readonly { label: string }[]): string =>
 /** A unit's own labels (`Shared by link`), under its name. */
 export const under = (chips: readonly { label: string }[]): string | undefined =>
   chips.length > 0 ? chips.map(c => c.label).join(' · ') : undefined
-
-/**
- * A row's labels under its name, and a pilot's mech (`flown`) as a link there
- * on a phone, where the Mech column is hidden: the mech is never out of reach.
- */
-export const underWith = (
-  chips: readonly { label: string }[],
-  flown: readonly { name: string; href?: string | undefined }[]
-): ReactNode => {
-  const labels = under(chips)
-  const mech = flown[0]
-  if (!mech) return labels
-  return (
-    <>
-      {labels && <span>{labels}</span>}
-      <span className="su-shelf-ledger__flown">
-        {buildShelvesCopy('mech')} <ShelfLink href={mech.href}>{mech.name}</ShelfLink>
-      </span>
-    </>
-  )
-}
 
 /**
  * A mech's labels under its name, and the pilot who flies it as a link there

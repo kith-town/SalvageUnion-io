@@ -318,6 +318,7 @@ export const playGamesCopy = messages({
   removedFromGame: 'You are no longer in {game}',
   removedFromGameBody:
     'You left it on Kith.town, or its Mediator removed you. What you brought to it is back in your Training Bay. A Pilot the Campaign came with stays with it; if you were removed, it is yours again if you rejoin while it is free.',
+  kitOffline: 'The Mediator’s Kit opens once the connection returns.',
   kitIsTheMediators:
     'NPCs and encounters for a table you run. Design an NPC now and it is kept here; start a Campaign as its Mediator to prepare encounters.',
   sessionEnded: 'The group session has ended.',

@@ -8,7 +8,7 @@ import {
   HeaderMobileActions
 } from '../build/account/HeaderAccount'
 import { RefusedEdits } from '../build/account/RefusedEdits'
-import { firstPaintSchemas, routeSchemas } from '../build/account/signedOutView.model'
+import { firstPaintSchemas, isFrontDoor, routeSchemas } from '../build/account/signedOutView.model'
 import { TestAuthBridge } from '../build/account/TestAuthBridge'
 import type { EntitySurfaceValue } from '../components/index'
 import { EntitySurfaceProvider, ToasterMount } from '../components/index'
@@ -25,6 +25,7 @@ import { preloadGameData } from '../lib/useGameData'
 import { ReplicaSync } from '../replica/ReplicaSync'
 import { useViewerId } from '../replica/roomCalls'
 import { SyncProvider } from '../replica/SyncProvider'
+import { useSync } from '../replica/syncContext'
 import { AfloatStrip } from '../shell/Afloat'
 import { BAR_HIDDEN_ATTRIBUTE, hidesUnionBar, pageShowsBar } from '../shell/unionSlots'
 import '../styles/app.css'
@@ -75,9 +76,11 @@ export const Route = createRootRoute({
  * exists inside `SyncProvider`.
  */
 function RootHeader({ pathname, barHidden }: { pathname: string; barHidden: boolean }) {
+  const { status } = useSync()
   return (
     <UnionBarSlots
       pathname={pathname}
+      frontDoor={isFrontDoor(status)}
       barHidden={barHidden}
       search={<SearchIsland />}
       mobileSearch={<MobileSearchIsland />}

@@ -14,6 +14,7 @@ import { buildShelvesCopy } from '../../messages/build-shelves'
 import { sessionDoor, sessionDoorAs } from '../../play/sessionDoor.model'
 import { useSessionLive } from '../../play/useSessionLive'
 import type { ShelfSelect } from './ShelfSelect'
+import { withCopy } from './shelfMenu.model'
 
 type ShelfLedgerRow = {
   id: string
@@ -80,16 +81,18 @@ export function ShelfLink({ href, children }: { href: string | undefined; childr
 }
 
 /** A pilot's door into Play, under the door's one name (glossary §9, r3 H3): Join session while its Game's is live, else Open table; Play solo in no Game. */
-function PlayDoor({
+export function PlayDoor({
   href,
   name,
   gameId,
-  yields = false
+  yields = false,
+  size = 'compact'
 }: {
   href: string
   name: string
   gameId: string | null | undefined
   yields?: boolean
+  size?: 'compact' | 'full'
 }) {
   const live = useSessionLive(gameId)
   const solo = gameId == null
@@ -98,7 +101,7 @@ function PlayDoor({
     <Button
       href={href}
       variant="primary"
-      size="compact"
+      size={size}
       aria-label={sessionDoorAs(live, name, null, solo)}
     >
       {sessionDoor(live, solo)}
@@ -106,17 +109,9 @@ function PlayDoor({
   )
 }
 
-/** A row's ⋯ menu, its Make a copy the second row, after Open. */
-function menuOf(row: ShelfLedgerRow): HeaderMenuItem[][] {
-  if (!row.copy) return row.menu
-  const [first = [], ...rest] = row.menu
-  const copy = { id: 'copy', label: buildShelvesCopy('makeACopy'), onSelect: row.copy }
-  return [[...first.slice(0, 1), copy, ...first.slice(1)], ...rest]
-}
-
 /** A line's end: its act or its Play door, then its ⋯ menu; none draws nothing. */
 function trailingOf(row: ShelfLedgerRow): ReactNode {
-  const menu = menuOf(row)
+  const menu = withCopy(row.menu, row.copy)
   const some = menu.some(section => section.length > 0)
   if (!row.play && !row.act && !some) return undefined
   return (

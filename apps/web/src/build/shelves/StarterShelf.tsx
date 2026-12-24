@@ -1,15 +1,9 @@
 /**
- * StarterShelf — the book crews at the foot of the Training Bay, one
- * "Starter crews" shelf (r6 E12): a line on which to try first, then the
- * Quickstart's crew and the Starter Set's, each the same Ledger the signed-out
- * front door shows (`StarterCrewLedger`), folded under its Slab until its
- * fold opens it. Your own
- * builds come first; the book's are reference, read-only, and kept by making a
- * copy from a build's sheet (`/starter/:kind/:id`), never by editing the
- * book's.
- *
- * Its head is every shelf's `Slab`, "read-only" beside the stamp where a
- * shelf of yours says "Yours", and `SlabSection`'s fold at the rule's end.
+ * StarterShelf — the book crews, the Training Bay's last tab (r6 E12): a line
+ * on which to try first, then the Quickstart's crew and the Starter Set's,
+ * each the same Ledger the signed-out front door shows (`StarterCrewLedger`).
+ * They are reference, read-only, and kept by making a copy from a build's
+ * sheet (`/starter/:kind/:id`), never by editing the book's.
  */
 
 import type { CSSProperties } from 'react'
@@ -46,7 +40,6 @@ export function StarterShelf() {
       title={buildShelvesCopy('starterCrews')}
       count="read-only"
       countAt="label"
-      fold="closed"
       bodyStyle={PANEL}
     >
       {/* One line on which to try first (r6 E12). */}

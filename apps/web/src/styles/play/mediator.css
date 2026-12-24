@@ -109,11 +109,6 @@
   min-width: 0;
 }
 
-/* The Mediator's Kit's lists stand clear of their section's strip. */
-.su-mediator-kit-section .su-mediator-kit {
-  margin-top: var(--space-12);
-}
-
 /* The Kit's two shelves (NPCs, Encounters) are peers: equal halves of the
    row, not the Training Bay's wide-first split. */
 .su-mediator-kit > .su-shelf-ledgers__col,
