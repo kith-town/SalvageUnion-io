@@ -296,11 +296,12 @@ describe('the Campaign room Durable Object', () => {
     const members = () => {
       const answer = game.act(PLAYER, 'members', undefined as never)
       if (!answer.ok) throw new Error(answer.refusal)
-      return answer.value.map(one => [one.userId, one.mediator])
+      // Joined within one millisecond, they are listed by id: the order says nothing.
+      return answer.value.map(one => [one.userId, one.mediator]).sort()
     }
     expect(members()).toEqual([
-      [PLAYER, true],
-      [NEW, false]
+      [NEW, false],
+      [PLAYER, true]
     ])
     expect(shelves.get(CREATOR)?.left).toEqual(['g-kept'])
     // Come late, the copy before it: nobody goes, and nothing is renamed.
