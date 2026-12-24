@@ -28,6 +28,7 @@ import {
   pickRadio,
   withWizardStore
 } from '../../__tests__/wizardHarness'
+import { isOff } from '../../wizard/__tests__/isOff'
 import { leftoverLine } from '../leftoverLine.model'
 import { MechWizard } from '../MechWizard'
 
@@ -120,13 +121,13 @@ describe('MechWizard — book-order happy path (custom build)', () => {
 
     // --- Step 3: Quirk + Appearance (flavor — never gates) ---
     await fillIdentity('quirk', 'Rattles at speed')
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
     await clickNext()
 
     // --- Step 4: Pattern Name (required; name IS pattern), over the review ---
-    expect(getCreateButton().disabled).toBe(true)
+    expect(isOff(getCreateButton())).toBe(true)
     await fillIdentity('mech name', 'Iron Fist')
-    expect(getCreateButton().disabled).toBe(false)
+    expect(isOff(getCreateButton())).toBe(false)
 
     // The leftover Scrap is said, and goes into the hold on Create (r2 E7).
     const leftover =
@@ -186,24 +187,24 @@ describe('MechWizard — hard creation enforcement', () => {
     renderWizard()
 
     // Chassis required.
-    expect(getNextButton().disabled).toBe(true)
-    expect(screen.getByText('Craft your Chassis to continue')).toBeTruthy()
+    expect(isOff(getNextButton())).toBe(true)
+    expect(screen.getByText('Craft your Chassis')).toBeTruthy()
     await pickRadio('Mule')
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
     await clickNext() // → Systems & Modules
 
     // ZERO systems and modules does not block.
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
     await clickNext() // → Quirk & Look
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
     await clickNext() // → Name & Review
 
     // Name required — nothing persisted while blocked.
-    expect(getCreateButton().disabled).toBe(true)
-    expect(screen.getByText('Name your Mech to continue')).toBeTruthy()
+    expect(isOff(getCreateButton())).toBe(true)
+    expect(screen.getByText('Name your Mech')).toBeTruthy()
     expect(useUnits.getState().list('mech').length).toBe(0)
     await fillIdentity('mech name', 'Iron Fist')
-    expect(getCreateButton().disabled).toBe(false)
+    expect(isOff(getCreateButton())).toBe(false)
   })
 
   it('changing the chassis refunds its scrap and wipes the loadout with a toast', async () => {
@@ -337,7 +338,7 @@ describe('MechWizard — legalStarting pattern strip', () => {
     )
     // A whole build: the pick opens Name & Review, the name prefilled (r7 F9).
     expect(await screen.findByRole('button', { name: /Create Mech/i })).toBeTruthy()
-    expect(getCreateButton().disabled).toBe(false)
+    expect(isOff(getCreateButton())).toBe(false)
     // Quirk & Look was skipped empty: open on the rail, never ticked (r8 E10).
     const rail = screen.getByRole('navigation', { name: /steps/i })
     const look = within(rail).getByRole('button', { name: /Quirk & Look/ })
@@ -354,7 +355,7 @@ describe('MechWizard — legalStarting pattern strip', () => {
     }
     await clickNext() // → Quirk & Look
     await clickNext() // → Name & Review
-    expect(getCreateButton().disabled).toBe(false)
+    expect(isOff(getCreateButton())).toBe(false)
     // Enter in the name field creates the Mech (r8 E8).
     const nameField = screen.getByRole('textbox', { name: /^mech name/i })
     await act(async () => {
@@ -381,7 +382,7 @@ describe('MechWizard — preselected chassis', () => {
 
     expect(screen.getByTestId('scrap-spent').textContent).toContain(`${mule().salvageValue}/`)
     expect(isPicked('Mule')).toBe(true)
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
 
     // The preselection is the baseline: cancelling asks nothing.
     await clickButton('Cancel')

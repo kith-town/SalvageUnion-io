@@ -118,11 +118,7 @@ export function CrawlerTypeSelectStep({
             )}
           </>
         ) : (
-          <EmptyState
-            variant="quiet"
-            body={buildWizardCopy('pickATypeToPreview')}
-            bodyInk="inherit"
-          />
+          <EmptyState variant="inline" body={buildWizardCopy('pickATypeToPreview')} />
         )}
       </div>
     </div>

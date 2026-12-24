@@ -275,7 +275,7 @@ const base = {
   statusWarn: 'rgb(192, 122, 47)',
   statusBad: 'rgb(176, 67, 43)',
   /** `statusBad` where it is TEXT on the page's ground, not a fill. */
-  badInk: 'rgb(176, 67, 43)',
+  badInk: 'rgb(156, 31, 31)',
 
   // — Ink / paper / action —
   ink: 'rgb(40, 32, 25)',

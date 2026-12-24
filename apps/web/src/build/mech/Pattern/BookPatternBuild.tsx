@@ -13,7 +13,7 @@
 
 import { moveTo } from 'game-domain/container'
 import type { CSSProperties } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { nameToSlug } from 'salvageunion-reference'
 import { isLegalCreationChassis } from 'salvageunion-reference/rules'
 import { Button, Field, Select, Stat, Text, tokens } from '../../../components/index'
@@ -70,6 +70,7 @@ type BookPatternBuildProps = {
 export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatternBuildProps) {
   const { status, canWrite } = useSync()
   const every = chassisWithPatterns()
+  const id = useId()
   const [chassisSlug, setChassisSlug] = useState(chassis ?? '')
   // Starting-level chassis first; every Tech Level on a press, or where the link names one past it.
   const [allLevels, setAllLevels] = useState(
@@ -127,9 +128,9 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
     <section aria-label={mechCopy('bookPatterns')} style={STACK}>
       <div style={ROW}>
         <div style={PICK}>
-          <Field label={mechCopy('bookChassis')}>
+          <Field label={mechCopy('bookChassis')} htmlFor={`${id}-chassis`}>
             <Select
-              aria-label={mechCopy('bookChassis')}
+              id={`${id}-chassis`}
               value={chassisSlug}
               onChange={e => {
                 setChassisSlug(e.target.value)
@@ -147,9 +148,9 @@ export function BookPatternBuild({ chassis, pattern, onBuilt, gameId }: BookPatt
           </Field>
         </div>
         <div style={PICK}>
-          <Field label={mechCopy('bookPattern')}>
+          <Field label={mechCopy('bookPattern')} htmlFor={`${id}-pattern`}>
             <Select
-              aria-label={mechCopy('bookPattern')}
+              id={`${id}-pattern`}
               value={patternSlug}
               onChange={e => setPatternSlug(e.target.value)}
               disabled={!picked}

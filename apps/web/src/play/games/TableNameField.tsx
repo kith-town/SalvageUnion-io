@@ -1,5 +1,6 @@
 /** The Display name a door that makes or joins a Game asks for (r7 C1, `useTableName`). */
 
+import { useId } from 'react'
 import { Field, Input, Text } from '../../components/index'
 import { playGamesCopy } from '../../messages/play-games'
 import type { TableName } from './useTableName'
@@ -16,10 +17,11 @@ export function TableNameField({
   /** The line under it; off where the field's own words are enough (New Campaign). */
   hint?: boolean
 }) {
+  const id = useId()
   return (
-    <Field label={playGamesCopy('displayName')}>
+    <Field label={playGamesCopy('displayName')} htmlFor={id}>
       <Input
-        aria-label={playGamesCopy('displayName')}
+        id={id}
         // Empty, the account's name is used (r8 C1): it shows here first.
         placeholder={name.fallback === '' ? playGamesCopy('displayNameExample') : name.fallback}
         value={name.value}

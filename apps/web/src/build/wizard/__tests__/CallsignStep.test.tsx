@@ -25,10 +25,10 @@ describe('CallsignStep', () => {
   test('the Callsign is required and comes first; the Name is optional; each has a Roll', () => {
     render(<CallsignStep name="" callsign="" onChange={() => {}} _rollDeps={DEPS} />)
     const boxes = screen.getAllByRole('textbox')
-    expect(boxes[0]?.id).toBe('pilot-callsign')
+    expect(boxes[0]).toBe(screen.getByRole('textbox', { name: 'Callsign' }))
     expect((boxes[0] as HTMLInputElement).required).toBe(true)
     expect((boxes[1] as HTMLInputElement).required).toBe(false)
-    expect(screen.getByText('Name (optional)')).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Name (optional)' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Roll callsign' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Roll name' })).toBeTruthy()
   })

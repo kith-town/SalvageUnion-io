@@ -1,10 +1,11 @@
 import { useRouter } from '@tanstack/react-router'
 import type { CSSProperties } from 'react'
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Cluster, FieldError, SplitPage } from '../../components/app'
 import {
   Button,
   EmptyState,
+  Field,
   InlineRef,
   Pending,
   Segmented,
@@ -96,9 +97,15 @@ function FeedbackForm({ page }: { page: string }) {
   const [text, setText] = useState('')
   const [short, setShort] = useState(false)
   const [sent, setSent] = useState(false)
+  const id = useId()
+  const box = useRef<HTMLTextAreaElement>(null)
 
   async function send() {
-    if (text.trim().length < MIN) return setShort(true)
+    if (text.trim().length < MIN) {
+      setShort(true)
+      box.current?.focus()
+      return
+    }
     setSent(false)
     const answer = await submit.run({ kind, text, page })
     if (!answer.ok) return
@@ -116,31 +123,36 @@ function FeedbackForm({ page }: { page: string }) {
           {buildAccountCopy('reportAProblem')}
         </SegmentedOption>
       </Segmented>
-      <Textarea
-        aria-label={
+      <Field
+        label={
           kind === 'report'
             ? buildAccountCopy('whatWentWrongAndWhere')
             : buildAccountCopy('yourIdea')
         }
-        placeholder={
-          kind === 'report'
-            ? buildAccountCopy('whatWentWrongAndOnWhichPage')
-            : buildAccountCopy('whatWouldYouLike')
-        }
-        rows={6}
-        maxLength={MAX}
-        style={BOX}
-        value={text}
-        onChange={e => {
-          setShort(false)
-          setSent(false)
-          setText(e.target.value)
-        }}
-      />
+        htmlFor={id}
+        error={short ? buildAccountCopy('sayALittleMore', { min: MIN }) : undefined}
+      >
+        <Textarea
+          ref={box}
+          id={id}
+          placeholder={
+            kind === 'report'
+              ? buildAccountCopy('whatWentWrongAndOnWhichPage')
+              : buildAccountCopy('whatWouldYouLike')
+          }
+          rows={6}
+          maxLength={MAX}
+          style={BOX}
+          value={text}
+          onChange={e => {
+            setShort(false)
+            setSent(false)
+            setText(e.target.value)
+          }}
+        />
+      </Field>
       <CharactersLeft length={text.length} max={MAX} />
-      <FieldError>
-        {short ? buildAccountCopy('sayALittleMore', { min: MIN }) : submit.error}
-      </FieldError>
+      <FieldError>{submit.error}</FieldError>
       <Cluster gap={8}>
         <Button
           variant="primary"
@@ -169,7 +181,6 @@ function FeedbackBody({ page }: { page: string }) {
   if (status === 'syncing') return <Pending label={buildAccountCopy('yourAccount')} />
   return (
     <EmptyState
-      variant="quiet"
       body={buildAccountCopy('signInToSuggestOrReport')}
       action={<SignInControl redirectTo={`/feedback?${new URLSearchParams({ [FROM]: page })}`} />}
     />

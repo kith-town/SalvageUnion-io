@@ -1,6 +1,6 @@
 /**
- * The action bar's prompt (r2 H1): the one line over the Next that says what
- * the step still asks for, or offers out of sight. A press brings that thing
+ * The action bar's prompt (r2 H1): the words beside the Next that say what the
+ * step offers out of sight. A press brings that thing
  * to the reader, its top first where it is too tall to centre (centring a
  * long list opens on its middle, past its heading); and the line leaves once
  * pressed, and while the thing it points at is already on screen.

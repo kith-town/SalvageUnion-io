@@ -162,7 +162,7 @@ export function MechChassisStep({
       {/* Past the card's links to Next (r5 C6). */}
       <SkipToNext />
       {selectedChassis === undefined ? (
-        <EmptyState variant="quiet" body={mechCopy('pickAChassisToReveal')} bodyInk="inherit" />
+        <EmptyState variant="inline" body={mechCopy('pickAChassisToReveal')} />
       ) : (
         <ReferenceEntityCard
           data={selectedChassis}

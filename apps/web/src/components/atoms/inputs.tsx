@@ -22,6 +22,7 @@
 
 import type { ComponentPropsWithRef } from 'react'
 import { cn } from '../../lib/cn'
+import { useFieldState } from './fieldState'
 import { INPUT_FOCUS } from './interaction'
 
 type InputProps = Omit<ComponentPropsWithRef<'input'>, 'size'> & {
@@ -47,6 +48,7 @@ const NUMERIC_KEYPAD = { inputMode: 'numeric', pattern: '[0-9]*', enterKeyHint: 
  * radius, the focus ring (no outline).
  */
 export function Input({ className, numeric = false, size = 'full', ref, ...props }: InputProps) {
+  const state = useFieldState()
   return (
     <input
       ref={ref}
@@ -58,6 +60,7 @@ export function Input({ className, numeric = false, size = 'full', ref, ...props
       )}
       // Before `props`, so an explicit inputMode/pattern/enterKeyHint wins.
       {...(numeric ? NUMERIC_KEYPAD : {})}
+      {...state}
       {...props}
     />
   )
@@ -72,11 +75,13 @@ type TextareaProps = ComponentPropsWithRef<'textarea'>
  * opens into one.
  */
 export function Textarea({ className, rows = 3, ref, ...props }: TextareaProps) {
+  const state = useFieldState()
   return (
     <textarea
       ref={ref}
       rows={rows}
       className={cn('su-text-input su-textarea', INPUT_FOCUS, className)}
+      {...state}
       {...props}
     />
   )

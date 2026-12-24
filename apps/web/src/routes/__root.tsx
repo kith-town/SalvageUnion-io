@@ -19,6 +19,7 @@ import { EntityPageHost } from '../components/shared/EntityPageHost'
 import { GameDataReady } from '../components/shared/GameDataReady'
 import { RootErrorComponent } from '../components/shared/RouteErrors'
 import { SiteFooter } from '../components/shared/SiteFooter'
+import { SyncLine } from '../components/shared/SyncLine'
 import { UnionBarSlots } from '../components/shared/UnionBarSlots'
 import { areaTitle } from '../lib/pageTitle'
 import { preloadGameData } from '../lib/useGameData'
@@ -149,6 +150,7 @@ function RootComponent() {
         {/* The Page opener every Mention and Tag reads, and the app's Peek. */}
         <EntityPageHost>
           <RootHeader pathname={pathname} />
+          <SyncLine />
           {/* The skip link's target. A plain block, not a `<main>`: each
                 route draws its own `<main>` (a sheet's is `LiveSheet`), and a
                 second one would be a duplicate landmark. `tabIndex={-1}` makes

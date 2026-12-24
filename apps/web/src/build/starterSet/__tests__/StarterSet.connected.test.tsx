@@ -14,6 +14,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { useState } from 'react'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import type { SyncState } from '../../../replica/syncContext'
+import { isOff } from '../../wizard/__tests__/isOff'
 import type { StarterKitSearch } from '../starterKitSearch.model'
 import { WHOLE_CREW } from '../starterKitSearch.model'
 
@@ -159,10 +160,10 @@ describe('the Starter Kit', () => {
   test('a crew, one Pilot of it, and a Campaign: the pilot and their mech arrive there', async () => {
     renderKit()
     // Nothing is picked for the player, and no step is passed without a pick.
-    expect(next().hasAttribute('disabled')).toBe(true)
+    expect(isOff(next())).toBe(true)
     await press('Starter Set', 'radio')
     await press(/^Next/)
-    expect(next().hasAttribute('disabled')).toBe(true)
+    expect(isOff(next())).toBe(true)
     await press('Bonesaw', 'radio')
     // Their sheets are there to read before taking them.
     expect(screen.getByRole('link', { name: 'Scrapper' }).getAttribute('href')).toMatch(
@@ -203,7 +204,7 @@ describe('the Starter Kit', () => {
     renderKit({ crew: 'starter-set', who: 'starter-pilot-bonesaw' })
     await press('Quickstart', 'radio')
     await press(/^Next/)
-    expect(next().hasAttribute('disabled')).toBe(true)
+    expect(isOff(next())).toBe(true)
   })
 
   test('signed out, finishing asks for the sign-in and copies nothing', async () => {
@@ -221,7 +222,7 @@ describe('the Starter Kit', () => {
       { crew: 'starter-set', who: WHOLE_CREW, step: 3 },
       { status: 'offline', canWrite: false, outdated: false }
     )
-    expect(screen.getByRole('button', { name: 'Add the crew' }).hasAttribute('disabled')).toBe(true)
-    expect(screen.getByText('Reconnect to the internet to continue')).toBeTruthy()
+    expect(isOff(screen.getByRole('button', { name: 'Add the crew' }))).toBe(true)
+    expect(screen.getByText('Reconnect to the internet')).toBeTruthy()
   })
 })

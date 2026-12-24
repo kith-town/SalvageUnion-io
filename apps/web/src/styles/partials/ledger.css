@@ -277,7 +277,7 @@
 
 /* A counted row's name wraps rather than push its count past the frame: the
    longest name (and its SUGGESTED stamp) no longer sets the column. */
-.su-ledger__table tbody tr:has(.su-stat-stepper) > th {
+.su-ledger__table tbody tr:has(.su-stat-stepper) > :is(th, [data-kind='quiet']) {
   white-space: normal;
 }
 
@@ -436,11 +436,8 @@
   opacity: 0.45;
 }
 
-/* A picked row is an ink ground: its count's stepper (`Stat` in edit) takes
-   the on-ink plate, as under `[data-ground='ink']` (chrome K1). */
-.su-ledger__table tbody tr[data-picked] .su-stat-cell {
-  border-color: var(--color-on-picked);
-}
+/* A picked row is an ink ground: its count's steps take the on-ink plate, as
+   under `[data-ground='ink']` (chrome K1). */
 
 .su-ledger__table tbody tr[data-picked] .su-step-btn {
   background-color: var(--color-surface);
@@ -462,15 +459,29 @@
   color: color-mix(in srgb, var(--color-on-picked) 60%, transparent);
 }
 
-/* A count's steps (a wizard's pick) are a pointer's target too: each draws
-   24px square at the least, the count at its chip's height between them
-   (WCAG 2.5.8, r4 E22). A phone's are larger, below. */
+/* A count's steps (a wizard's pick) each draw 32px square; a phone's are 44px,
+   below. The count beside them is a plain numeral, no chip: only what is
+   pressed has a face. */
 .su-ledger__table tbody [data-kind='trailing'] .su-step-btn--cell {
-  min-height: var(--space-24);
+  min-height: var(--space-32);
+  min-width: var(--space-32);
 }
 
 .su-ledger__table tbody [data-kind='trailing'] .su-stat-stepper > .su-stat-cell {
   align-self: center;
+  background: none;
+  border-color: transparent;
+}
+
+.su-ledger__table
+  tbody
+  [data-kind='trailing']
+  .su-stat-stepper
+  > .su-stat-cell
+  > .su-stat-plate--value {
+  background: none;
+  color: inherit;
+  font-size: var(--text-lede);
 }
 
 /* The selected row's card under its line: where no column stands beside the
@@ -629,30 +640,10 @@
     padding-inline: var(--space-4);
   }
 
-  /* A count's steps are a fingertip's on a phone, each its own (SB-17, r3 I4):
-     a step draws 40px square in a 44px row (R12), the count at its chip's
-     height between them, and its hit area reaches the 44px, the − over the
-     count's edge and the + over the cell's padding, so neither passes the
-     frame (R44). */
+  /* A count's steps are a fingertip's on a phone: each 44px square (R12). */
   .su-ledger__table tbody [data-kind='trailing'] .su-step-btn--cell {
-    min-height: var(--space-40);
-    min-width: var(--space-40);
-  }
-
-  .su-ledger__table tbody [data-kind='trailing'] .su-stat-stepper > .su-stat-cell {
-    align-self: center;
-  }
-
-  .su-ledger__table tbody [data-kind='trailing'] .su-step-btn--cell::after {
-    inset-block: min(0px, calc(50% - var(--size-full) / 2));
-  }
-
-  .su-ledger__table tbody [data-kind='trailing'] .su-step-btn--cell:first-of-type::after {
-    inset-inline-start: calc(var(--space-40) - var(--size-full));
-  }
-
-  .su-ledger__table tbody [data-kind='trailing'] .su-step-btn--cell:last-of-type::after {
-    inset-inline-end: calc(var(--space-40) - var(--size-full));
+    min-height: var(--size-full);
+    min-width: var(--size-full);
   }
 
   .su-ledger__table tbody tr:has(.su-stat-stepper) > * {

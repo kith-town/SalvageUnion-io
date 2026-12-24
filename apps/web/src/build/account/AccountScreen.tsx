@@ -107,8 +107,7 @@ function SignedInAccount() {
   const leave = useSignOut({ accountGone: true })
 
   if (me === undefined) return <Skeleton shape="rows" label={buildAccountCopy('yourAccount')} />
-  if (me === null)
-    return <EmptyState variant="quiet" body={buildAccountCopy('noAccountIsHeldFor')} />
+  if (me === null) return <EmptyState body={buildAccountCopy('noAccountIsHeldFor')} />
 
   const value = name ?? me.displayName ?? ''
   const saveName = () => {
@@ -118,9 +117,7 @@ function SignedInAccount() {
 
   return (
     <Stack gap={32}>
-      {away && (
-        <EmptyState variant="quiet" body={buildAccountCopy('yourAccountIsUnreachableRight')} />
-      )}
+      {away && <EmptyState body={buildAccountCopy('yourAccountIsUnreachableRight')} />}
       <Section id="account-name" title={buildAccountCopy('displayName')}>
         <Text variant="body" style={NOTE}>
           {buildAccountCopy('displayNameHint')}
@@ -249,18 +246,12 @@ function AccountBody() {
   if (status === 'live' || (status === 'offline' && me != null)) return <SignedInAccount />
 
   if (status === 'offline') {
-    return <EmptyState variant="quiet" body={buildAccountCopy('yourAccountIsUnreachableRight')} />
+    return <EmptyState body={buildAccountCopy('yourAccountIsUnreachableRight')} />
   }
 
   if (status === 'syncing') return <AccountUnread />
 
-  return (
-    <EmptyState
-      variant="quiet"
-      body={buildAccountCopy('youAreNotSignedIn')}
-      action={<SignInControl />}
-    />
-  )
+  return <EmptyState body={buildAccountCopy('youAreNotSignedIn')} action={<SignInControl />} />
 }
 
 /** The page's sections, for its side half: each a jump to one, once there are any. */

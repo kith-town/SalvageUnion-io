@@ -20,7 +20,7 @@ function Step({ start }: { start: string }) {
   )
 }
 
-const field = () => screen.getByLabelText<HTMLTextAreaElement>('Background')
+const field = () => screen.getByLabelText<HTMLTextAreaElement>('Background (optional)')
 const roll = () =>
   act(async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Roll background' }))

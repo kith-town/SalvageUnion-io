@@ -88,7 +88,10 @@ export async function removeOne(name: string): Promise<void> {
  * the field is live, so the draft has the value as it is typed.
  */
 export async function fillIdentity(label: string, value: string): Promise<void> {
-  const name = new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\\s*\\*?$`, 'i')
+  const name = new RegExp(
+    `^${label.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}( \\(optional\\))?$`,
+    'i'
+  )
   const input = screen.getByRole<HTMLInputElement>('textbox', { name })
   await act(async () => {
     fireEvent.change(input, { target: { value } })

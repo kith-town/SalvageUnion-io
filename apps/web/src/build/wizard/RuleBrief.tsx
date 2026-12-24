@@ -2,7 +2,14 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useContext, useId, useState } from 'react'
 import type { BookCite } from 'salvageunion-reference'
 import { formatCite } from 'salvageunion-reference'
-import { Box, Button, EntityCardIdentityFooter, Eyebrow, tokens } from '../../components/index'
+import {
+  Box,
+  Button,
+  EntityCardIdentityFooter,
+  Eyebrow,
+  InlineRef,
+  tokens
+} from '../../components/index'
 import { cn } from '../../lib/cn'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { WizTaughtContext } from './wizTaught.model'
@@ -21,10 +28,12 @@ type RuleBriefProps = StepRule & {
    * A wizard step's brief: on a phone a long rule shows its first two lines
    * and a `Read the rule` toggle, so the step's picks start on the first
    * screen. The cite always shows. Once the wizard has taught (a finished
-   * build of the player's own, `WizTaughtContext`), a long rule shows as one
-   * "Rules for this step" line at every width, opening in place (r7 F10).
+   * build of the player's own, `WizTaughtContext`), a long rule waits behind a
+   * small link (`about`) at every width, opening in place (r7 F10).
    */
   fold?: boolean
+  /** What the rule is about, in a word or two: the link that opens it once taught ("About callsigns"). */
+  about?: string
   /**
    * What the rule asks for, over it in the same frame (a
    * field with its Roll). The step's part is then one box: the ask, the
@@ -64,7 +73,14 @@ const citeStyle = { margin: 0 } satisfies CSSProperties
  * box carries no title of its own, only the
  * landmark's name for a screen reader.
  */
-export function RuleBrief({ rule, cite, className, fold = false, children }: RuleBriefProps) {
+export function RuleBrief({
+  rule,
+  cite,
+  className,
+  fold = false,
+  about,
+  children
+}: RuleBriefProps) {
   const [open, setOpen] = useState(false)
   const [shown, setShown] = useState(false)
   const taught = useContext(WizTaughtContext)
@@ -73,9 +89,9 @@ export function RuleBrief({ rule, cite, className, fold = false, children }: Rul
   // Taught: the rule waits behind one line, its ask (a field) still in reach.
   if (folds && taught && !shown) {
     const toggle = (
-      <Button size="mini" variant="ghost" aria-expanded={false} onClick={() => setShown(true)}>
-        {buildWizardCopy('rulesForThisStep')}
-      </Button>
+      <InlineRef className="su-wiz-about" aria-expanded={false} onOpen={() => setShown(true)}>
+        {buildWizardCopy('about', { topic: about ?? '' })}
+      </InlineRef>
     )
     if (!children) return <div className={className}>{toggle}</div>
     return (

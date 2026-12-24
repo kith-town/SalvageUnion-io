@@ -64,6 +64,12 @@ select.su-text-input--compact {
   }
 }
 
+/* Wrong, or left empty where it can't be: framed in the danger ink, its line under it. */
+.su-text-input[aria-invalid='true'] {
+  border-color: var(--color-bad-ink);
+  border-width: var(--bw-pill);
+}
+
 .su-text-input::placeholder {
   color: var(--color-wk-muted);
 }

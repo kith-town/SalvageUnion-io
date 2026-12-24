@@ -116,11 +116,10 @@ const BUILD_ANCHORS = { pilot: 'shelf-pilots', mech: 'shelf-mechs', crawler: 'sh
 
 /**
  * Build's steps as doors: Create a Pilot, Create a Mech, Join or make a
- * Crawler. Unnumbered, since none needs the one before it. The front door
- * shows them, and so does a Builder with nothing in it yet. Only the
- * front door's wear the sub-nav's ids: the Builder's shelves have them.
+ * Crawler. Unnumbered, since none needs the one before it. Only the front
+ * door shows them; a Builder with nothing in it says how to start on each tab.
  */
-function BuildStartHere({ id, anchored = false }: { id: string; anchored?: boolean }) {
+function BuildStartHere({ id }: { id: string }) {
   return (
     <StartHere
       id={id}
@@ -133,23 +132,15 @@ function BuildStartHere({ id, anchored = false }: { id: string; anchored?: boole
         ])
       )}
       numbered={false}
-      anchors={anchored ? BUILD_ANCHORS : undefined}
+      anchors={BUILD_ANCHORS}
     />
   )
 }
 
-/**
- * What the Builder leads with: this tab's drafts (a build left
- * mid-wizard, and Resume), then the way in while it holds nothing yet.
- */
-export function ShelfLead({ empty }: { empty: boolean }) {
+/** What the Builder leads with: this tab's drafts (a build left mid-wizard, and Resume). */
+export function ShelfLead() {
   const [, redraw] = useReducer((n: number) => n + 1, 0)
-  return (
-    <>
-      <WizardDrafts onDiscard={redraw} />
-      {empty && <BuildStartHere id="shelf-start" />}
-    </>
-  )
+  return <WizardDrafts onDiscard={redraw} />
 }
 
 /** Build's front door: its pitch, its steps. */
@@ -159,7 +150,7 @@ export function BuildFrontDoor() {
     <FrontDoor
       area="build"
       lead={<WizardDrafts onDiscard={redraw} />}
-      steps={<BuildStartHere id="front-door-start" anchored />}
+      steps={<BuildStartHere id="front-door-start" />}
     />
   )
 }

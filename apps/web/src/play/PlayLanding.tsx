@@ -214,7 +214,6 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
             <section id="play-games" aria-label={playCopy('yourGames')} style={BODY}>
               {games === undefined || games.length === 0 ? (
                 <EmptyState
-                  variant="quiet"
                   body={
                     games !== undefined ? (
                       playCopy('noGamesYet')

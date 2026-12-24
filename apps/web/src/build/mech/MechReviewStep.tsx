@@ -10,7 +10,7 @@ import type { MechWizardFormState } from '../../lib/wizard/mechFormState'
 import { mechCopy } from '../../messages/build-mech'
 import { loadoutColumns } from '../wizard/pickColumns'
 import { ReviewLedger } from '../wizard/ReviewLedger'
-import { Recap, RecapStat } from '../wizard/ReviewRecap'
+import { ReviewGroup } from '../wizard/ReviewRecap'
 import { leftoverLine } from './leftoverLine.model'
 import { SavePatternButton } from './Pattern/SavePatternButton'
 
@@ -20,6 +20,8 @@ const NOTE = { display: 'block', fontFamily: tokens.font.body } satisfies CSSPro
 type MechReviewStepProps = {
   form: MechWizardFormState
   submitError: string | null
+  /** Back to the step a group was filled in on. */
+  onEdit: (step: 'loadout' | 'look') => void
   /**
    * Unspent Tech 1 Scrap, as Create will place it (`leftoverScrapSplit`):
    * what fits goes in the new mech's hold as one carried line, and the review
@@ -42,15 +44,16 @@ type MechReviewStepProps = {
 
 /**
  * Step 4 · Name and review (Workshop Manual p.94). The name's part leads;
- * under it the build reads as it will on the sheet: the Systems and the
- * Modules a Ledger each (the picker's own columns, a copy count, each made
+ * under it the look in rows, then the build as it will read on the sheet: the
+ * Systems and the Modules a Ledger each (the picker's own columns, a copy count, each made
  * choice under its name, the slots and Scrap summed on an ink line), and
- * beside them the chassis as its contentful card, the look as Stats, and the
+ * beside them the chassis as its contentful card, and the
  * Scrap left over: into the hold as far as it fits, the rest the crawler's.
  */
 export function MechReviewStep({
   form,
   submitError,
+  onEdit,
   leftoverScrap,
   capacity,
   namePart,
@@ -98,6 +101,16 @@ export function MechReviewStep({
         )}
         {namePart}
         {submitError && <FieldError>{submitError}</FieldError>}
+        {(form.quirk || form.appearance) && (
+          <ReviewGroup
+            title={mechCopy('quirkLook')}
+            onEdit={() => onEdit('look')}
+            rows={[
+              { label: mechCopy('quirk'), value: form.quirk },
+              { label: mechCopy('appearance'), value: form.appearance }
+            ]}
+          />
+        )}
         <div className="su-wiz-ledgers">
           <ReviewLedger
             title={mechCopy('systems')}
@@ -105,6 +118,7 @@ export function MechReviewStep({
             columns={columns}
             choices={form.itemChoices}
             empty={mechCopy('noSystemsInstalled')}
+            onEdit={() => onEdit('loadout')}
             total={sums(capacity.systemSlotsUsed, capacity.systemSlotsMax)}
           />
           <ReviewLedger
@@ -113,6 +127,7 @@ export function MechReviewStep({
             columns={columns}
             choices={form.itemChoices}
             empty={mechCopy('noModulesInstalled')}
+            onEdit={() => onEdit('loadout')}
             total={sums(capacity.moduleSlotsUsed, capacity.moduleSlotsMax)}
           />
         </div>
@@ -126,12 +141,6 @@ export function MechReviewStep({
             hide={{ actions: true, choices: true, patterns: true }}
             showChassisAbility
           />
-        )}
-        {(form.quirk || form.appearance) && (
-          <Recap>
-            <RecapStat label={mechCopy('quirk')} value={form.quirk} />
-            <RecapStat label={mechCopy('appearance')} value={form.appearance} />
-          </Recap>
         )}
         {/* An unlabelled note (ruleset §5, N5), as the crawler review's reminder:
             only where there is Scrap left. */}

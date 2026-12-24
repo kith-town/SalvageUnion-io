@@ -1,5 +1,3 @@
-import type { CSSProperties } from 'react'
-import { SyncBadge } from '../../components/shared/SyncBadge'
 import { CreateAccountLink } from '../../components/unionBar/CreateAccountLink'
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
@@ -23,9 +21,6 @@ import { SignInControl } from './SignInControl'
  * control and no more: Sign in, and once signed in the avatar in its place.
  */
 
-/** The avatar, the sync badge's dot pinned to its corner. */
-const AVATAR = { display: 'inline-flex', position: 'relative' } satisfies CSSProperties
-
 /**
  * Whether the bar shows the account: signed in, or connecting on a browser
  * that remembers who was (`readAccountHint`), so Sign in never flashes up on a
@@ -40,15 +35,10 @@ function useShowsAccount(): boolean {
   )
 }
 
-/** Desktop, at the bar's end: the sync badge and the account menu (or sign-in). */
+/** Desktop, at the bar's end: the account menu (or sign-in). */
 export function HeaderActions() {
   if (useShowsAccount()) {
-    return (
-      <>
-        <SyncBadge />
-        <AppAccountMenu />
-      </>
-    )
+    return <AppAccountMenu />
   }
   return (
     <>
@@ -58,15 +48,10 @@ export function HeaderActions() {
   )
 }
 
-/** Mobile header row: the avatar-only account menu, the sync badge a dot on it; signed out, Sign in. */
+/** Mobile header row: the avatar-only account menu; signed out, Sign in. */
 export function HeaderMobileActions() {
   if (!useShowsAccount()) return <SignInControl inBar returnHere />
-  return (
-    <span style={AVATAR}>
-      <AppAccountMenu compact />
-      <SyncBadge dot />
-    </span>
-  )
+  return <AppAccountMenu compact />
 }
 
 /** Mobile drawer: Create account while nobody is signed in; the header row has Sign in. */

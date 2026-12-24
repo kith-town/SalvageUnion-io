@@ -1,6 +1,6 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, CircleAlert } from 'lucide-react'
 import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
-import { createElement } from 'react'
+import { createElement, useId } from 'react'
 import {
   borderWidth,
   font,
@@ -17,19 +17,19 @@ import { atomsCopy } from '../../messages/components-atoms'
 import { Eyebrow } from './Eyebrow'
 import { EDIT_CUE_HOVER_CLASS } from './editLanguage'
 import { FieldEditor } from './FieldEditor'
+import { FieldError } from './FieldError'
+import { FieldStateContext, useFieldState } from './fieldState'
 import { FOCUS_RING, INPUT_FOCUS } from './interaction'
 
 type FieldCommon = {
   /**
-   * The label: the small caps `Eyebrow` over the control or value, in every
-   * shape (hard rule R16: one label treatment).
+   * The label over the control or value: in a form, the words in their own
+   * case; on a sheet, the small caps `Eyebrow` (hard rule R16).
    */
   label: ReactNode
-  /** Required asterisk after the label. */
-  required?: boolean
   /**
-   * Optional control on the label's line, after it: a once-per-Downtime USED
-   * chip or a d20 Roll assist button.
+   * Optional control on the label's line: a once-per-Downtime USED chip after
+   * it, or a form's d20 Roll assist at the line's end.
    */
   labelAction?: ReactNode
   className?: string
@@ -38,6 +38,12 @@ type FieldCommon = {
 /** Static field: the caller supplies the bordered control (Input/Textarea/Select). */
 type FieldStaticProps = FieldCommon & {
   htmlFor?: string
+  /** The field may be left empty, and its label says so: a needed one carries no mark. */
+  optional?: boolean
+  /** A line under the control: what to write, or what comes of it. */
+  hint?: ReactNode
+  /** What is wrong with what is in it, under the control: the control is framed and marked invalid. */
+  error?: ReactNode
   children: ReactNode
 }
 
@@ -105,7 +111,7 @@ type FieldProps = FieldStaticProps | FieldEditableProps
 
 /**
  * The label's line: the `Eyebrow` (badge rung, bold, caps, muted), then the
- * required mark and the label's action. Placement only; the type is Eyebrow's.
+ * label's action. Placement only; the type is Eyebrow's.
  */
 const LABEL_LINE = {
   alignItems: 'center',
@@ -116,6 +122,40 @@ const LABEL_LINE = {
 
 /** Over a control or a value box: a step of air between them. */
 const LABEL_LINE_OVER_BOX = { ...LABEL_LINE, marginBottom: space[4] } satisfies CSSProperties
+
+/** A form's label line: the label, and the Roll at the line's end. */
+const FORM_LINE = {
+  alignItems: 'center',
+  display: 'flex',
+  gap: space[8],
+  justifyContent: 'space-between',
+  marginBottom: space[8]
+} satisfies CSSProperties
+
+const FORM_LABEL = {
+  color: themed.ink,
+  fontFamily: font.body,
+  fontSize: fontSize.body,
+  fontWeight: weight.semibold,
+  lineHeight: 'calc(20 / 14)'
+} satisfies CSSProperties
+
+const FORM_OPTIONAL = { fontWeight: weight.normal } satisfies CSSProperties
+
+const FORM_HINT = {
+  color: themed.ink2,
+  fontFamily: font.body,
+  fontSize: fontSize.body,
+  lineHeight: 'calc(20 / 14)',
+  margin: `${space[8]} 0 0`
+} satisfies CSSProperties
+
+const FORM_ERROR = {
+  alignItems: 'center',
+  display: 'flex',
+  fontWeight: weight.semibold,
+  gap: space[6]
+} satisfies CSSProperties
 
 const TYPESET_VALUE = {
   color: themed.ink,
@@ -185,30 +225,23 @@ const VALUE_FILLED = { ...VALUE_TEXT, fontWeight: weight.medium } satisfies CSSP
 const VALUE_EMPTY = { ...VALUE_TEXT, color: themed.wkMuted } satisfies CSSProperties
 
 /**
- * The ONE label (hard rule R16): the `Eyebrow` over its control or value, the
- * required mark and the label's action after it on the same line. A static
+ * A sheet's label (hard rule R16): the `Eyebrow` over its control or value, and
+ * the label's action after it on the same line. A static
  * field's label is a real `<label for>`; the other shapes name their control
  * themselves (`Edit …`, `Change …`), so theirs is a caption.
  */
 function FieldLabel({
   label,
-  htmlFor,
-  required,
   action,
   overBox
 }: {
   label: ReactNode
-  htmlFor?: string | undefined
-  required: boolean
   action: ReactNode
   overBox: boolean
 }) {
   return (
     <div style={overBox ? LABEL_LINE_OVER_BOX : LABEL_LINE}>
-      <Eyebrow tone="muted" as={htmlFor ? 'label' : 'span'} htmlFor={htmlFor}>
-        {label}
-        {required && <span aria-hidden="true"> *</span>}
-      </Eyebrow>
+      <Eyebrow tone="muted">{label}</Eyebrow>
       {action}
     </div>
   )
@@ -235,9 +268,10 @@ function KitField({
 }
 
 /**
- * Form field block (design-spec §2.5 `.field`) — the ONE labelled control, its
- * label the small caps `Eyebrow` over the control in every shape (R16; Edit
- * looks like Read):
+ * Form field block (design-spec §2.5 `.field`) — the ONE labelled control. On a
+ * sheet its label is the small caps `Eyebrow` (R16; Edit looks like Read); in a
+ * form it is a line of words in their own case, "(optional)" after it where
+ * that is so, the hint or the error under the control:
  *
  * 1. **static** — caller passes `children` (an `Input`/`Textarea`/`Select`);
  *    the label is its `<label for>`. Used by the wizard steps and forms.
@@ -254,20 +288,48 @@ function KitField({
  *    sheet omits what was never filled in.
  */
 export function Field(props: FieldProps) {
-  const { label, required = false, labelAction, className } = props
+  const { label, labelAction, className } = props
+  const lineId = useId()
 
   // ---- Static: the label wires to a caller-supplied control. -----------------
   if ('children' in props) {
+    const { htmlFor, optional = false, hint, error, children } = props
     return (
       <KitField className={className} style={FIELD_ROOT}>
-        <FieldLabel
-          label={label}
-          htmlFor={props.htmlFor}
-          required={required}
-          action={labelAction}
-          overBox
-        />
-        {props.children}
+        {/* Without a control of its own (a filter's chips) the label is a caption. */}
+        {htmlFor === undefined ? (
+          <FieldLabel label={label} action={labelAction} overBox />
+        ) : (
+          <div style={FORM_LINE}>
+            <label htmlFor={htmlFor} style={FORM_LABEL}>
+              {label}
+              {optional && <span style={FORM_OPTIONAL}> {atomsCopy('optional')}</span>}
+            </label>
+            {labelAction}
+          </div>
+        )}
+        <FieldStateContext.Provider
+          value={{
+            describedBy: error || hint ? lineId : undefined,
+            invalid: Boolean(error)
+          }}
+        >
+          {children}
+        </FieldStateContext.Provider>
+        {error ? (
+          <FieldError id={lineId} spaceAbove={8}>
+            <span style={FORM_ERROR}>
+              <CircleAlert aria-hidden="true" size={iconSize.compact} />
+              {error}
+            </span>
+          </FieldError>
+        ) : (
+          hint && (
+            <p id={lineId} style={FORM_HINT}>
+              {hint}
+            </p>
+          )
+        )}
       </KitField>
     )
   }
@@ -293,7 +355,7 @@ export function Field(props: FieldProps) {
     if (value.trim() === '' && readValue == null) return null
     return (
       <div className={className}>
-        <FieldLabel label={label} required={false} action={labelAction} overBox={false} />
+        <FieldLabel label={label} action={labelAction} overBox={false} />
         {readValue != null ? (
           <div style={TYPESET_NODE}>{readValue}</div>
         ) : (
@@ -307,7 +369,7 @@ export function Field(props: FieldProps) {
 
   // Edit sets the label as Read does, over the value, so a sheet reads the same
   // in both modes; only the dashed box says "write here".
-  const typesetLabel = <FieldLabel label={label} required={required} action={labelAction} overBox />
+  const typesetLabel = <FieldLabel label={label} action={labelAction} overBox />
   const valueSpan = <span style={value ? VALUE_FILLED : VALUE_EMPTY}>{value || placeholder}</span>
 
   // ---- Picker: a value box that opens a modal. -------------------------------
@@ -406,6 +468,7 @@ const CHEVRON = {
  * is `display: contents`, or with `chevron` the chevron's positioned wrapper.
  */
 export function Select({ className, chevron = false, ref, ...props }: SelectProps) {
+  const state = useFieldState()
   const select = (
     <select
       ref={ref}
@@ -415,6 +478,7 @@ export function Select({ className, chevron = false, ref, ...props }: SelectProp
         chevron && 'su-select--chevron',
         className
       )}
+      {...state}
       {...props}
     />
   )

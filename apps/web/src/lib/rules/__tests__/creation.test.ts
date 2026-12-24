@@ -72,14 +72,14 @@ describe('pilotCreationStepGate', () => {
   it('classAbility: blocks without a class, then without the first ability', () => {
     const noClass = pilotCreationStepGate('classAbility', EMPTY_PILOT_FORM_STATE)
     expect(noClass.ok).toBe(false)
-    expect(noClass.reason).toBe('Choose your class to continue')
+    expect(noClass.reason).toBe('Choose your class')
 
     const noAbility = pilotCreationStepGate('classAbility', {
       ...legalForm(),
       abilities: []
     })
     expect(noAbility.ok).toBe(false)
-    expect(noAbility.reason).toBe('Choose your first Ability to continue')
+    expect(noAbility.reason).toBe('Choose your first Ability')
 
     expect(pilotCreationStepGate('classAbility', legalForm()).ok).toBe(true)
   })
@@ -90,7 +90,7 @@ describe('pilotCreationStepGate', () => {
       classId: idOf('Cyborg', SalvageUnionReference.Classes)
     })
     expect(result.ok).toBe(false)
-    expect(result.reason).toBe('Choose your class to continue')
+    expect(result.reason).toBe('Choose your class')
   })
 
   it("classAbility: an ability outside the class's core trees never passes", () => {
@@ -99,20 +99,20 @@ describe('pilotCreationStepGate', () => {
       abilities: [slugOf('Charge', SalvageUnionReference.Abilities)] // Soldier tree
     })
     expect(result.ok).toBe(false)
-    expect(result.reason).toBe('Choose your first Ability to continue')
+    expect(result.reason).toBe('Choose your first Ability')
   })
 
   it('equipment: counts down the 2-pick budget in the reason copy', () => {
     const zero = pilotCreationStepGate('equipment', { ...legalForm(), equipment: [] })
     expect(zero.ok).toBe(false)
-    expect(zero.reason).toBe('Choose 2 more equipment items to continue')
+    expect(zero.reason).toBe('Choose 2 more equipment items')
 
     const one = pilotCreationStepGate('equipment', {
       ...legalForm(),
       equipment: [tech1EquipmentSlug()]
     })
     expect(one.ok).toBe(false)
-    expect(one.reason).toBe('Choose 1 more equipment item to continue')
+    expect(one.reason).toBe('Choose 1 more equipment item')
 
     expect(pilotCreationStepGate('equipment', legalForm()).ok).toBe(true)
   })
@@ -142,7 +142,7 @@ describe('pilotCreationStepGate', () => {
   it('callsign: only the Callsign is needed; the Name is optional (r7 F7)', () => {
     const missing = pilotCreationStepGate('callsign', { ...legalForm(), callsign: '  ' })
     expect(missing.ok).toBe(false)
-    expect(missing.reason).toBe('Enter a Callsign to continue')
+    expect(missing.reason).toBe('Enter a Callsign')
     expect(pilotCreationStepGate('callsign', { ...legalForm(), name: '  ' }).ok).toBe(true)
     expect(pilotCreationStepGate('callsign', legalForm()).ok).toBe(true)
   })
@@ -151,7 +151,7 @@ describe('pilotCreationStepGate', () => {
     expect(pilotCreationStepGate('review', legalForm()).ok).toBe(true)
     const broken = pilotCreationStepGate('review', { ...legalForm(), equipment: [] })
     expect(broken.ok).toBe(false)
-    expect(broken.reason).toBe('Choose 2 more equipment items to continue')
+    expect(broken.reason).toBe('Choose 2 more equipment items')
   })
 })
 
@@ -265,14 +265,14 @@ describe('mechCreationStepGate', () => {
   it('chassis: blocks while unchosen and for a non-Tech-1 chassis (hard boundary)', () => {
     const missing = mechCreationStepGate('chassis', EMPTY_MECH_FORM_STATE)
     expect(missing.ok).toBe(false)
-    expect(missing.reason).toBe('Craft your Chassis to continue')
+    expect(missing.reason).toBe('Craft your Chassis')
 
     const illegal = mechCreationStepGate('chassis', {
       ...legalMechForm(),
       chassisName: higherTlChassisSlug()
     })
     expect(illegal.ok).toBe(false)
-    expect(illegal.reason).toBe('Craft your Chassis to continue')
+    expect(illegal.reason).toBe('Craft your Chassis')
 
     expect(mechCreationStepGate('chassis', legalMechForm()).ok).toBe(true)
   })
@@ -280,7 +280,7 @@ describe('mechCreationStepGate', () => {
   it('pattern: the name is required (a mech’s name IS its pattern)', () => {
     const blocked = mechCreationStepGate('pattern', { ...legalMechForm(), name: '  ' })
     expect(blocked.ok).toBe(false)
-    expect(blocked.reason).toBe('Name your Mech to continue')
+    expect(blocked.reason).toBe('Name your Mech')
     expect(mechCreationStepGate('pattern', legalMechForm()).ok).toBe(true)
   })
 
@@ -617,12 +617,12 @@ describe('the gates a restored or hand-edited draft can still trip', () => {
       ...legalForm(),
       equipment: [item, item, item]
     })
-    expect(three).toEqual({ ok: false, reason: 'Remove 1 equipment item to continue' })
+    expect(three).toEqual({ ok: false, reason: 'Remove 1 equipment item' })
     const five = pilotCreationStepGate('equipment', {
       ...legalForm(),
       equipment: [item, item, item, item, item]
     })
-    expect(five).toEqual({ ok: false, reason: 'Remove 3 equipment items to continue' })
+    expect(five).toEqual({ ok: false, reason: 'Remove 3 equipment items' })
   })
 
   it('review: a loadout inside the Scrap budget but over a slot budget names the slots', () => {

@@ -6,7 +6,6 @@ export const buildWizardCopy = messages({
   describeYourPilotsBackgroundRoll:
     'Describe your Pilot’s background. Roll for a random prompt or write your own story.',
   background: 'Background',
-  rollBackground: 'Roll background',
   whereDidYouComeFrom: 'Where did you come from? What drives you?',
   bio: 'Bio',
   theirStorySoFarHistory: 'Their story so far — history, motivations, notable deeds.',
@@ -15,12 +14,11 @@ export const buildWizardCopy = messages({
   anEmptySheetNoSteps: 'An empty sheet — no steps, no limits. Fill in the rest on the live sheet.',
   name: 'Name',
   callsign: 'Callsign',
-  classOptional: 'Class (optional)',
+  class: 'Class',
   chassis: 'Chassis',
   searchChassis: 'Search chassis',
   nothingFound: 'Nothing found.',
   optionalDecideOnTheSheet: 'Optional: decide on the sheet',
-  nameOptional: 'Name (optional)',
   nameItLaterOnTheSheet: 'Name it later on the sheet.',
   noneDecideOnTheSheet: 'None — decide on the sheet',
   techLevel: 'Tech Level',
@@ -104,7 +102,6 @@ export const buildWizardCopy = messages({
     'A blank sheet is saved at once, so it needs an account. The guided build works without one, for a starting Pilot, Mech or Crawler.',
   blankChassisNeedsSignIn:
     'Sign in and you come back here to build the {chassis}. A blank sheet is saved at once, so it needs an account; a guided build of a starting Mech works without one.',
-  nextReason: 'First: {reason}',
   forPilot: 'For {name}: the Mech is assigned to them once it is made.',
   forMech: 'For {name}: the Pilot is assigned to it once they are made.',
   forCrewPilot: 'For {name}: they and their Mech are assigned to the crawler once it is made.',
@@ -121,7 +118,11 @@ export const buildWizardCopy = messages({
   theMech: 'the Mech',
   undo: 'Undo',
   couldNotUndo: 'The assignment could not be undone. Unassign it from the Mech’s sheet.',
+  next: 'Next',
   qty: 'Qty',
+  required: 'Required',
+  edit: 'Edit',
+  editWhat: 'Edit {what}',
   noEquipment: 'No Equipment',
   noTechLevel1Equipment: 'No Tech Level 1 equipment found.',
   roll: 'Roll {lowerCase}',
@@ -152,9 +153,9 @@ export const buildWizardCopy = messages({
   steps: 'Steps',
   yourBuild: 'Your build',
   budget: 'Budget',
-  stepOf: 'Step {value} of {count} ·',
+  stepOf: 'Step {value} of {count}',
   saved: 'Saved {value}.',
-  rulesForThisStep: 'Rules for this step',
+  about: 'About {topic}',
   readTheRule: 'Read the rule',
   foldTheRule: 'Fold the rule',
   moreActions: 'More actions',
@@ -203,3 +204,24 @@ export const buildWizardCopy = messages({
   draftTrimmed: 'Draft trimmed to the starting rules — removed {removed}.',
   validationError: 'Validation error: {messages}'
 })
+
+/** What each book step's rule is about, as its link says it: "About callsigns". */
+export const RULE_TOPIC = {
+  classAbility: 'classes',
+  equipment: 'equipment',
+  callsign: 'callsigns',
+  background: 'backgrounds',
+  motto: 'mottos',
+  keepsake: 'keepsakes',
+  appearance: 'appearance',
+  scrap: 'starting Scrap',
+  systems: 'Systems and Modules',
+  modules: 'Systems and Modules',
+  quirk: 'quirks',
+  pattern: 'Pattern Names',
+  type: 'Crawler types',
+  stats: 'Crawler stats',
+  weapons: 'Weapons Systems',
+  crew: 'the crew',
+  identity: 'Crawler names'
+} as const

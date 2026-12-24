@@ -278,22 +278,20 @@ describe('Builder — one shelf per kind', () => {
     expect(hrefOf('+ New Mech')).toBe('/mechs/new')
     expect(hrefOf('+ New Crawler')).toBe('/crawlers/new')
     expect(hrefOf('Use the Starter Kit')).toBe('/starter')
-    await openTab('patterns')
-    expect(screen.getByRole('button', { name: '+ From a Mech' })).toBeTruthy()
   })
 
-  test('an empty shelf says so', async () => {
+  test('an empty tab says so once, with the way to its first', async () => {
     await renderShelves()
-    const pilots = screen.getByRole('region', { name: 'Pilots' })
-    expect(within(pilots).getByText('No Pilots yet.')).toBeTruthy()
-  })
-
-  test('a signed-in bay with nothing in it keeps Start here; one unit and it is gone', async () => {
-    await renderShelves()
-    expect(screen.getByRole('region', { name: 'Start here' })).toBeTruthy()
-    cleanup()
-    await seedEntity('mech', 'Iron Jaw')
-    await renderShelves()
+    const first = async (part: string, name: string, act: string) => {
+      await openTab(part)
+      const tab = within(screen.getByRole('region', { name }))
+      expect(tab.getByText(`No ${name} yet`)).toBeTruthy()
+      return tab.getByRole('link', { name: act }).getAttribute('href')
+    }
+    expect(await first('pilots', 'Pilots', 'Create your first Pilot')).toBe('/pilots/new')
+    expect(await first('mechs', 'Mechs', 'Create your first Mech')).toBe('/mechs/new')
+    expect(await first('crawlers', 'Crawlers', 'Create your first Crawler')).toBe('/crawlers/new')
+    expect(await first('patterns', 'Patterns', 'Build a Mech first')).toBe('/mechs/new')
     expect(screen.queryByRole('region', { name: 'Start here' })).toBeNull()
   })
 

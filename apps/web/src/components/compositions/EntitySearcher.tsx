@@ -452,7 +452,7 @@ export function EntitySearcher({
   ) : wide && !browse ? (
     // Nothing open yet: a note in the middle saying what goes there.
     <div className="su-searcher__empty">
-      <EmptyState variant="quiet" body={compositionsCopy('openAnyEntryInThe')} />
+      <EmptyState variant="inline" body={compositionsCopy('openAnyEntryInThe')} />
     </div>
   ) : null
 

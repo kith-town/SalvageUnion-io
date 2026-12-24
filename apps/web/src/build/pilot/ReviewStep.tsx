@@ -1,14 +1,14 @@
 import type { RefAbility, RefClass, RefEquipment } from 'salvageunion-reference'
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
 import { FieldError } from '../../components/app'
-import { Box, ReferenceEntityCard } from '../../components/index'
+import { ReferenceEntityCard } from '../../components/index'
 import { pilotInventoryUsed } from '../../lib/rules/pilotInventory'
 import type { PilotWizardFormState } from '../../lib/wizard/pilotFormState'
 import { storedPilotNames } from '../../lib/wizard/pilotFormState'
 import { pilotCopy } from '../../messages/build-pilot'
 import { abilityColumns, equipmentColumns } from '../wizard/pickColumns'
 import { ReviewLedger } from '../wizard/ReviewLedger'
-import { Recap, RecapEntity, RecapStat } from '../wizard/ReviewRecap'
+import { ReviewGroup } from '../wizard/ReviewRecap'
 import { WizFigures } from '../wizard/WizBuild'
 import { PilotStats } from './PilotStats'
 
@@ -22,6 +22,8 @@ type SURFind<T> = { find: (fn: (x: T) => boolean) => T | undefined }
 type ReviewStepProps = {
   form: PilotWizardFormState
   submitError: string | null
+  /** Back to the step a group was filled in on. */
+  onEdit: (step: 'classAbility' | 'equipment' | 'identity') => void
   /** Injectable SUR for testing. */
   _sur?: {
     Classes: SURFind<RefClass>
@@ -33,12 +35,12 @@ type ReviewStepProps = {
 const ABILITY_COLUMNS = abilityColumns<RefAbility>()
 
 /**
- * Step 4 · Review. The pilot as the sheet will read: who they are as Stats,
+ * Step 4 · Review. The pilot as the sheet will read: who they are in rows,
  * their starting numbers, their ability and their equipment a Ledger each
  * (the pickers' own columns, each made choice a chip under its line, hard
  * rule R60), and their class beside it as its contentful card.
  */
-export function ReviewStep({ form, submitError, _sur }: ReviewStepProps) {
+export function ReviewStep({ form, submitError, onEdit, _sur }: ReviewStepProps) {
   const choices = form.equipmentChoices
   const stored = storedPilotNames(form)
   const surClasses = _sur?.Classes ?? SalvageUnionReference.Classes
@@ -57,19 +59,24 @@ export function ReviewStep({ form, submitError, _sur }: ReviewStepProps) {
   return (
     <div className="su-wiz-compare-layout su-wiz-compare-layout--wide">
       <div className="su-wiz-compare-main">
-        <Box bodyClassName="su-wiz-review-panel">
-          <Recap>
-            {/* As stored: the optional name, left blank, is the required one (r7 F7). */}
-            <RecapStat label={pilotCopy('callsign')} value={stored.callsign} required />
-            <RecapStat label={pilotCopy('name')} value={stored.name} required />
-            <RecapEntity label={pilotCopy('class')} entity={selectedClass} required />
-            <RecapStat label={pilotCopy('motto')} value={form.motto} />
-            <RecapStat label={pilotCopy('keepsake')} value={form.keepsake} />
-            <RecapStat label={pilotCopy('appearance')} value={form.appearance} />
-            <RecapStat label={pilotCopy('background')} value={form.background} />
-          </Recap>
-          {submitError && <FieldError>{submitError}</FieldError>}
-        </Box>
+        <ReviewGroup
+          title={pilotCopy('whoTheyAre')}
+          onEdit={() => onEdit('identity')}
+          rows={[
+            // As stored: the optional name, left blank, is the required one (r7 F7).
+
+            { label: pilotCopy('callsign'), value: stored.callsign, required: true },
+            { label: pilotCopy('name'), value: stored.name, required: true },
+            // Chosen, it is the card beside these.
+
+            ...(selectedClass ? [] : [{ label: pilotCopy('class'), value: null, required: true }]),
+            { label: pilotCopy('motto'), value: form.motto },
+            { label: pilotCopy('keepsake'), value: form.keepsake },
+            { label: pilotCopy('appearance'), value: form.appearance },
+            { label: pilotCopy('background'), value: form.background }
+          ]}
+        />
+        {submitError && <FieldError>{submitError}</FieldError>}
         {/* On screen the side half has them. */}
         <div className="su-wiz-printed">
           <WizFigures>
@@ -82,6 +89,7 @@ export function ReviewStep({ form, submitError, _sur }: ReviewStepProps) {
             entities={chosenAbilities}
             columns={ABILITY_COLUMNS}
             empty={pilotCopy('noAbilityChosen')}
+            onEdit={() => onEdit('classAbility')}
           />
           <ReviewLedger
             title={pilotCopy('equipment')}
@@ -89,6 +97,7 @@ export function ReviewStep({ form, submitError, _sur }: ReviewStepProps) {
             columns={equipmentCols}
             choices={choices}
             empty={pilotCopy('noEquipmentChosen')}
+            onEdit={() => onEdit('equipment')}
           />
         </div>
       </div>

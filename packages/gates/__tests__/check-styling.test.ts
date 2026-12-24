@@ -772,17 +772,17 @@ describe('chrome rule set', () => {
     expect(none['one-toaster']).toHaveLength(1)
   })
 
-  test('offline-copy: the offline wording outside SyncBadge is found (K5)', () => {
+  test('offline-copy: the offline wording outside SyncLine is found (K5)', () => {
     const found = chromeLaws.scan(
       fixture({
         ...CHROME_BASE,
-        'apps/web/src/components/shared/SyncBadge.tsx':
-          "const M = 'Not connected — your Campaigns are read-only until the connection returns'\n",
+        'apps/web/src/components/shared/SyncLine.tsx':
+          "const M = 'Offline. Crawlers and Campaigns are read-only; the rest still saves.'\n",
         'apps/web/src/components/shared/Lozenge.tsx': "const L = 'Read-only — not connected'\n",
         'apps/web/src/stores/backend.ts':
           "// prose may say not connected\nconst C = 'Your Campaigns are read-only until the connection returns'\n",
         'apps/web/src/stores/fine.ts':
-          "const F = 'Read-only for now'\nimport { SyncBadge } from 'x'\n"
+          "const F = 'Read-only for now'\nimport { SyncLine } from 'x'\n"
       })
     )
     expect(found['offline-copy']?.map(f => `${f.file}:${f.line}`)).toEqual([

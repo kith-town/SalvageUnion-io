@@ -75,17 +75,7 @@ import { RollTableButton } from '../wizard/RollTableButton'
 import { assignedCrewControls, unassignCrew } from './assignedCrewControls.model'
 import { CrewSlotRow } from './CrewSlotRow'
 import { NpcCard } from './NpcCard'
-import {
-  CAPS,
-  CAPS_LABEL,
-  COLUMN,
-  FIELD_ROW,
-  HINT,
-  LIST,
-  NOTE,
-  PENCIL,
-  ROW
-} from './npcStyles.model'
+import { CAPS, CAPS_LABEL, COLUMN, HINT, LIST, NOTE, ROW } from './npcStyles.model'
 
 /** The Game rule, said where an assignment would be made (D7). */
 const GAME_RULE = npcCopy('gameRule')
@@ -145,9 +135,9 @@ export function CrewBoard({ crawlerId, slot: slotArg, madeBy, onSelect, tabs }: 
       >
         <SlabSection as="h2" id="crew-pick" title={npcCopy('whichCrawler')} bodyStyle={COLUMN}>
           {crawlerId !== undefined ? (
-            <EmptyState variant="quiet" body={npcCopy('thatCrawlerIsNotOne')} />
+            <EmptyState variant="inline" body={npcCopy('thatCrawlerIsNotOne')} />
           ) : candidates.length === 0 ? (
-            <EmptyState variant="quiet" body={npcCopy('youHaveNoCrawlerTo')} />
+            <EmptyState variant="inline" body={npcCopy('youHaveNoCrawlerTo')} />
           ) : (
             <Field label={npcCopy('crawler')} htmlFor="crew-crawler">
               <Select
@@ -492,27 +482,9 @@ function SlotPanel({
             key={choice.id}
             label={choice.name}
             htmlFor={id}
-            required={crewChoiceField(choice.name) === 'name'}
-          >
-            <div style={FIELD_ROW}>
-              {multiline ? (
-                <Textarea
-                  id={id}
-                  rows={2}
-                  value={value}
-                  onChange={e => set(e.target.value)}
-                  style={{ ...PENCIL, flex: 1 }}
-                />
-              ) : (
-                <Input
-                  id={id}
-                  value={value}
-                  readOnly={!ownAllowed}
-                  onChange={e => set(e.target.value)}
-                  style={{ ...PENCIL, flex: 1 }}
-                />
-              )}
-              {table && (
+            optional={crewChoiceField(choice.name) !== 'name'}
+            labelAction={
+              table && (
                 <RollTableButton
                   table={table}
                   replaces={value}
@@ -523,8 +495,19 @@ function SlotPanel({
                   }}
                   onRestore={set}
                 />
-              )}
-            </div>
+              )
+            }
+          >
+            {multiline ? (
+              <Textarea id={id} rows={2} value={value} onChange={e => set(e.target.value)} />
+            ) : (
+              <Input
+                id={id}
+                value={value}
+                readOnly={!ownAllowed}
+                onChange={e => set(e.target.value)}
+              />
+            )}
           </Field>
         )
       })}

@@ -138,7 +138,8 @@ function actionColumns<T extends RefMetaEntity>(selected?: Selected<T>): PickCol
       label: 'DMG',
       title: 'Damage',
       kind: 'text',
-      value: row => dataValue(row, 'Damage', selected)
+      // Its figure and its unit are one word: they never part at a line's end.
+      value: row => dataValue(row, 'Damage', selected).replaceAll(' ', '\u00a0')
     },
     { key: 'traits', label: 'Traits', kind: 'quiet', value: row => traitLine(row, selected) }
   ]

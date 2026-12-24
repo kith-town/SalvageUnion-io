@@ -64,7 +64,7 @@ const BAND = {
  */
 export function Changelog({ entries }: ChangelogProps) {
   if (entries.length === 0) {
-    return <EmptyState variant="quiet" body={referenceCopy('noChangelogEntriesYet')} />
+    return <EmptyState body={referenceCopy('noChangelogEntriesYet')} />
   }
 
   return (

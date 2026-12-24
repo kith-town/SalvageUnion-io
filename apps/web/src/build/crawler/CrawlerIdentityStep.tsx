@@ -53,6 +53,7 @@ export function CrawlerIdentityStep({
     <div className="su-wiz-stack su-wiz-stack--20" style={COLUMN}>
       <WizTextField
         label={crawlerCopy('crawlerName')}
+        required
         value={name}
         onChange={next => onChange({ name: next })}
         placeholder={crawlerCopy('eGCrawler132Aka')}
@@ -68,6 +69,7 @@ export function CrawlerIdentityStep({
 
       <WizTextField
         label={crawlerCopy('description')}
+        optional
         value={description}
         multiline
         onChange={next => onChange({ description: next })}

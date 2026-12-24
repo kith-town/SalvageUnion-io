@@ -1,157 +1,108 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { borderWidth, font, fontSize, radius, space, themed } from '../../design/tokens'
-import { Badge } from '../atoms/Badge'
+import { borderWidth, font, fontSize, radius, space, themed, weight } from '../../design/tokens'
 import { State } from './State'
 
-type StampEmptyStateProps = {
-  /** Default 'stamp' — the dashed, stamp-headlined empty slot. */
-  variant?: 'stamp'
-  /** The stamp headline (ruleset: "stamp voice"). */
-  headline: string
-  /** Explainer line under the headline. */
+type EmptyBlockProps = {
+  /** Default 'block': a place with nothing in it, said once in its dashed box. */
+  variant?: 'block'
+  /** What is not here yet ("No Pilots yet"). */
+  headline?: string
+  /** What it is, or how to make one, under the headline. */
   body?: ReactNode
-  /** A single rust action (usually a primary Button). */
+  /** The one way on (usually a primary Button). */
   action?: ReactNode
-  icon?: never
-  /** The stamp variant prints on its own paper, where `wkMuted` clears AA. */
-  bodyInk?: never
   className?: string
 }
 
-type QuietEmptyStateProps = {
-  /**
-   * 'quiet' — the muted app-chrome placeholder: centered, faint dashed frame,
-   * decorative glyph, no stamp headline.
-   */
-  variant: 'quiet'
-  headline?: never
-  /** The muted message line. */
-  body: ReactNode
-  /** Decorative glyph above the message (e.g. an entity-tone lucide icon). */
-  icon?: ReactNode
-  /** CTA slot (usually a primary sm Button). */
-  action?: ReactNode
-  /**
-   * The message's ink. The quiet frame has no ground of its own, so 'muted'
-   * (default, `wkMuted`) holds AA only on paper and the workshop grounds.
-   * 'inherit' prints it in the surrounding ink (`currentcolor`), for a quiet
-   * state on a tinted ground such as the app's wizard step card, where `wkMuted`
-   * measures 3.78:1 on pilot.
-   */
-  bodyInk?: 'muted' | 'inherit'
-  className?: string
-}
-
-type InlineEmptyStateProps = {
-  /**
-   * 'inline' — one unframed muted line, for an empty list inside a section
-   * that already frames it (a menu, a strip, a list under its heading): the
-   * quiet variant's message without its frame, glyph or action.
-   */
+type EmptyLineProps = {
+  /** 'inline': one plain line, for an empty list inside a section that names it. */
   variant: 'inline'
   headline?: never
-  /** The muted message line. */
   body: ReactNode
-  icon?: never
-  action?: never
-  /** As the quiet variant's: 'inherit' prints it in the surrounding ink. */
-  bodyInk?: 'muted' | 'inherit'
+  /** The section's one act on it, under the line. */
+  action?: ReactNode
   className?: string
 }
 
-type EmptyStateProps = StampEmptyStateProps | QuietEmptyStateProps | InlineEmptyStateProps
+type EmptyStateProps = EmptyBlockProps | EmptyLineProps
 
-const FRAME = {
-  display: 'flex',
-  flexDirection: 'column',
+const BLOCK = {
+  alignItems: 'flex-start',
+  borderColor: themed.ink40,
   borderRadius: radius.card,
   borderStyle: 'dashed',
-  borderWidth: borderWidth.chrome
-} satisfies CSSProperties
-
-const QUIET = {
-  ...FRAME,
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: space[14],
-  borderColor: themed.wkFaint,
+  borderWidth: borderWidth.chrome,
+  color: 'currentcolor',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space[16],
   padding: space[24],
-  textAlign: 'center'
-} satisfies CSSProperties
-
-const STAMP = {
-  ...FRAME,
-  alignItems: 'flex-start',
-  gap: space[12],
-  borderColor: themed.ink40,
-  backgroundColor: themed.surface,
-  padding: space[16],
   textAlign: 'left'
 } satisfies CSSProperties
 
-const GLYPH = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center'
+const WORDS = { display: 'flex', flexDirection: 'column', gap: space[6] } satisfies CSSProperties
+
+const HEADLINE = {
+  fontFamily: font.cond,
+  fontSize: fontSize.readout,
+  fontWeight: weight.extrabold,
+  lineHeight: 1.2,
+  margin: 0
 } satisfies CSSProperties
 
 const BODY = {
   fontFamily: font.body,
   fontSize: fontSize.body,
-  color: themed.wkMuted
+  lineHeight: 1.45,
+  margin: 0
 } satisfies CSSProperties
 
-/** `bodyInk="inherit"`: the message takes the ground's ink. */
-const BODY_INHERIT = { ...BODY, color: 'currentcolor' } satisfies CSSProperties
+const LINE = {
+  alignItems: 'flex-start',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: space[12]
+} satisfies CSSProperties
 
 /**
- * EmptyState — the one empty state, its variant chosen by its place
- * (chrome K8), its copy "No <things> yet.":
+ * EmptyState — the one empty state (chrome K8), in two looks chosen by place,
+ * its copy "No <things> yet":
  *
- * - 'stamp' (default), on a Page or a sheet section: a **dashed** off-white
- *   panel (`dashed = fillable`), a **Stamp** headline, an explainer and **one
- *   rust action**, left-aligned. An unfilled unit slot is one (`EmptyUnitSlot`).
- * - 'quiet', in app chrome (a dialog, a menu's panel, a screen's state): a
- *   1.5px dashed faint frame, centred muted message and CTA, an optional
- *   decorative glyph on top.
- * - 'inline', in a list that is already framed: the quiet message alone, one
- *   unframed line.
+ * - a block (the default), where the page or its tab holds nothing: a dashed
+ *   box (`dashed = fillable`) with what is missing, how to make one, and one
+ *   act. It is the kit's `st-state` (`State`), in this look.
+ * - 'inline', where a named section or a framed list does: one plain line.
  *
- * 'stamp' and 'quiet' are the kit's `st-state` (`State`), in this look.
- *
- * A search that matched nothing says `NO_RESULTS` (`compositions/searchCopy`).
+ * Both print in the ground's own ink. A search that matched nothing says
+ * `NO_RESULTS` (`compositions/searchCopy`).
  */
 export function EmptyState({
-  variant = 'stamp',
+  variant = 'block',
   headline,
   body,
-  icon,
   action,
-  bodyInk = 'muted',
   className
 }: EmptyStateProps) {
   if (variant === 'inline') {
-    return (
-      <p className={className} style={bodyInk === 'inherit' ? BODY_INHERIT : BODY}>
+    const line = (
+      <p className={action ? undefined : className} style={BODY}>
         {body}
       </p>
     )
+    if (!action) return line
+    return (
+      <div className={className} style={LINE}>
+        {line}
+        {action}
+      </div>
+    )
   }
-  const quiet = variant === 'quiet'
   return (
-    <State kind="empty" className={className} style={quiet ? QUIET : STAMP} actions={action}>
-      {quiet ? (
-        icon && (
-          <span aria-hidden="true" style={GLYPH}>
-            {icon}
-          </span>
-        )
-      ) : (
-        <Badge shape="stamp" size="mini">
-          {headline}
-        </Badge>
-      )}
-      {body && <p style={bodyInk === 'inherit' ? BODY_INHERIT : BODY}>{body}</p>}
+    <State kind="empty" className={className} style={BLOCK} actions={action}>
+      <div style={WORDS}>
+        {headline && <p style={HEADLINE}>{headline}</p>}
+        {body && <p style={BODY}>{body}</p>}
+      </div>
     </State>
   )
 }

@@ -161,6 +161,17 @@ const SUBTITLE_CAPS = capsLabel()
  */
 const CONTROL_SLOT = { display: 'contents' } satisfies CSSProperties
 
+/** Whether a control holds words a player would lose: a text field, never a search. */
+function isWritten(target: EventTarget): boolean {
+  if (target instanceof HTMLTextAreaElement) return true
+  return (
+    target instanceof HTMLInputElement &&
+    !target.closest('.su-search-field') &&
+    !['search', 'radio', 'checkbox', 'range', 'file'].includes(target.type) &&
+    !['combobox', 'searchbox'].includes(target.getAttribute('role') ?? '')
+  )
+}
+
 /** What Tab stops at in a shell. */
 const TABBABLE =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'
@@ -212,6 +223,10 @@ export function ModalShell({
   const outerRoot = useContext(OverlayRootContext)
   // The open <dialog>, for overlays opened inside a modal one (`useOverlayRoot`).
   const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
+  // Once something is typed, a press outside does nothing and Escape asks first
+  // (the kit's `guard`); a search and a choice are nothing to lose.
+  const [typed, setTyped] = useState(false)
+  if (!open && typed) setTyped(false)
   const ask = useRef(onOpenChange)
   ask.current = onOpenChange
 
@@ -311,6 +326,7 @@ export function ModalShell({
         native: true,
         open: true,
         alert: role === 'alertdialog' || undefined,
+        guard: typed || undefined,
         contained: container ? true : undefined
       },
       container ? <div className="su-backdrop" style={CONTAINED_BACKDROP} /> : null,
@@ -326,6 +342,11 @@ export function ModalShell({
         aria-labelledby={titleId}
         aria-describedby={description === undefined ? undefined : descriptionId}
         style={container ? CONTAINED_POPUP : popupStyle}
+        onInput={event => {
+          // A dialog opened over this one is React's child, not the page's.
+          if (event.currentTarget.contains(event.target as Node) && isWritten(event.target))
+            setTyped(true)
+        }}
       >
         <DialogPartsContext value={{ titleId, descriptionId, close: () => ask.current(false) }}>
           <OverlayRootContext value={container ? outerRoot : dialog}>

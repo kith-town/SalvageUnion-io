@@ -44,7 +44,7 @@ describe('a list count’s steps on a phone', () => {
     /\/\*[\s\S]*?\*\//g,
     ''
   )
-  // Two rules: the pointer's 24px floor (r4 E22), then the phone's, which this reads.
+  // Two rules: the pointer's, then the phone's.
   const steps = [
     ...ledger.matchAll(
       /\.su-ledger__table tbody \[data-kind='trailing'\] \.su-step-btn--cell\s*\{([^}]*)\}/g
@@ -52,20 +52,14 @@ describe('a list count’s steps on a phone', () => {
   ].map(found => found[1] ?? '')
   const step = steps[1] ?? ''
 
-  test('draw 24px square at the least off the phone', () => {
-    expect(steps[0]).toContain('min-height: var(--space-24)')
+  test('draw 32px square off the phone', () => {
+    expect(steps[0]).toContain('min-height: var(--space-32)')
+    expect(steps[0]).toContain('min-width: var(--space-32)')
   })
 
-  test('draw 40px square', () => {
-    expect(step).toContain('min-height: var(--space-40)')
-    expect(step).toContain('min-width: var(--space-40)')
-  })
-
-  test('and still reach the 44px target', () => {
-    expect(ledger).toContain(
-      ".su-ledger__table tbody [data-kind='trailing'] .su-step-btn--cell::after"
-    )
-    expect(ledger).toContain('inset-block: min(0px, calc(50% - var(--size-full) / 2))')
+  test('draw 44px square on a phone', () => {
+    expect(step).toContain('min-height: var(--size-full)')
+    expect(step).toContain('min-width: var(--size-full)')
   })
 })
 

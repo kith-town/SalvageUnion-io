@@ -177,7 +177,7 @@ describe('designing a slot', () => {
     await renderBoard('c1', 'med-bay')
     await click(screen.getByRole('button', { name: 'Save and assign to Med Bay' }))
     expect(useUnits.getState().npcs).toHaveLength(0)
-    expect(screen.getByText('Give the NPC a name.')).toBeTruthy()
+    expect(screen.getByText('Give the NPC a name')).toBeTruthy()
   })
 
   test('Roll fills the choice from its table and says what it rolled', async () => {
@@ -186,10 +186,7 @@ describe('designing a slot', () => {
       name: 'Roll A.I. Personality on the A.I. Personality table'
     })
     await click(roll)
-    // The field the button sits beside (the button is wrapped in the kit's st-button).
-    const field = (roll.closest('st-button') ?? roll).parentElement?.querySelector(
-      'input, textarea'
-    ) as HTMLInputElement
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: /^A\.I\. Personality/ })
     await waitFor(() => expect(field.value).not.toBe(''))
     expect(screen.getByText(`Rolled: ${field.value}`)).toBeTruthy()
   })

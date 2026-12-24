@@ -34,6 +34,7 @@ import {
   removeOne,
   withWizardStore
 } from '../../__tests__/wizardHarness'
+import { isOff } from '../../wizard/__tests__/isOff'
 import { CrawlerWizard } from '../CrawlerWizard'
 
 withWizardStore('crawler')
@@ -135,10 +136,9 @@ describe('CrawlerWizard — create mode', () => {
     }
 
     // No selection yet — Next is gated with a reason.
-    expect(getNextButton().disabled).toBe(true)
-    // Said on the step, and on the action bar where the Next is (U8).
+    expect(isOff(getNextButton())).toBe(true)
+    // Said beside the Next it locks (U8).
     expect(screen.getByRole('status').textContent).toMatch(/Choose your Crawler type/i)
-    expect(screen.getByRole('button', { name: /^First: Choose your Crawler type/ })).toBeTruthy()
 
     // Selecting Battle shows its full detail card: the unique Ability + NPC.
     await pickRadio('Battle')
@@ -146,7 +146,7 @@ describe('CrawlerWizard — create mode', () => {
       expect(screen.getAllByText('Improved Armour and Armaments').length).toBeGreaterThan(0)
       expect(screen.getAllByText('Grizzled Veteran').length).toBeGreaterThan(0)
     })
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
   })
 
   it('step 1’s type table takes the pane and wraps its Ability, kept on a phone over Weapons (r5 C16)', async () => {
@@ -180,7 +180,7 @@ describe('CrawlerWizard — create mode', () => {
     expect(breakdown.textContent).toContain('25')
     // Display-only: no Tech Level input exists, Next is never gated here.
     expect(screen.queryByLabelText(/Tech Level/i)).toBeNull()
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
   })
 
   it('TL-filters the Armament step to Tech 1 weapons only (non-weapons excluded)', async () => {
@@ -203,12 +203,12 @@ describe('CrawlerWizard — create mode', () => {
     await walkToArmament('Engineering')
 
     // Nothing mounted — Next is locked with the reason in the footer.
-    expect(getNextButton().disabled).toBe(true)
+    expect(isOff(getNextButton())).toBe(true)
     expect(screen.getByRole('status').textContent).toMatch(/Mount at least one Weapons System/i)
 
     const weapon = weaponSystemAtTL(1)
     await addOne(weapon.name)
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
   })
 
   it('hard-caps installs at the mutations-derived type allowance (Engineering = 1)', async () => {
@@ -345,8 +345,8 @@ describe('CrawlerWizard — create mode', () => {
     await clickNext() // Name & Crew Leads
 
     // Name left empty — Next stays disabled, Review/Create is unreachable.
-    expect(getNextButton().disabled).toBe(true)
-    expect(screen.getByText(/Name your Crawler to continue/i)).toBeTruthy()
+    expect(isOff(getNextButton())).toBe(true)
+    expect(screen.getByRole('status').textContent).toBe('Name your Crawler')
     expect(useUnits.getState().list('crawler').length).toBe(0)
   })
 
@@ -381,6 +381,6 @@ describe('CrawlerWizard — preselected type', () => {
     )
     await waitFor(() => screen.getByRole('radio', { name: 'Battle' }))
     expect(isPicked('Battle')).toBe(true)
-    expect(getNextButton().disabled).toBe(false)
+    expect(isOff(getNextButton())).toBe(false)
   }, 30000)
 })

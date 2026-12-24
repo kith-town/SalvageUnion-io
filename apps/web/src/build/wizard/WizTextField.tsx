@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useId } from 'react'
 import { Field, Input, Textarea } from '../../components/index'
+import { useAskedError } from './wizAsked.model'
 
 type WizTextFieldProps = {
   label: string
@@ -10,6 +11,8 @@ type WizTextFieldProps = {
   placeholder?: string | undefined
   multiline?: boolean
   required?: boolean
+  /** It may be left empty, and its label says so. */
+  optional?: boolean
   /** The control's name when the label alone is ambiguous ("Pilot name"). */
   ariaLabel?: string
   /** A control on the label's line: the d20 Roll assist. */
@@ -31,13 +34,21 @@ export function WizTextField({
   placeholder,
   multiline = false,
   required = false,
+  optional = false,
   ariaLabel,
   labelAction,
   onEnter
 }: WizTextFieldProps) {
   const id = useId()
+  const error = useAskedError(value)
   return (
-    <Field label={label} required={required} htmlFor={id} labelAction={labelAction}>
+    <Field
+      label={label}
+      optional={optional}
+      error={required && error}
+      htmlFor={id}
+      labelAction={labelAction}
+    >
       {multiline ? (
         <Textarea
           id={id}

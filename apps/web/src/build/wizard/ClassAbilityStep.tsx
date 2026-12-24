@@ -182,11 +182,7 @@ export function ClassAbilityStep({
       <SkipToNext />
       <div className="su-wiz-compare-detail">
         {selectedClass === undefined ? (
-          <EmptyState
-            variant="quiet"
-            body={buildWizardCopy('pickAClassToReveal')}
-            bodyInk="inherit"
-          />
+          <EmptyState variant="inline" body={buildWizardCopy('pickAClassToReveal')} />
         ) : (
           <ReferenceEntityCard
             data={selectedClass as RefClass}

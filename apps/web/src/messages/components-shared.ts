@@ -16,9 +16,7 @@ export const sharedCopy = messages({
   removing: 'Removing…',
   remove: 'Remove',
   referenceData: 'reference data',
-  offline: 'Offline',
-  notConnectedYourGamesAre:
-    'Not connected — your Campaigns are read-only until the connection returns',
+  offlineLine: 'Offline. Crawlers and Campaigns are read-only; the rest still saves.',
   signInLapsed: 'You’ve been signed out. Sign in again to carry on.',
   signInAgain: 'Sign in',
   offlineGameGone: 'its Campaign has ended, or you are no longer in it',
@@ -43,7 +41,7 @@ export const sharedCopy = messages({
   view2: 'View {name}',
   unassign: 'Unassign',
   unassign2: 'Unassign {name}',
-  readOnlyUpdating: 'Read-only — updating',
+  readOnlyUpdating: 'Updating. Everything is read-only until it is done.',
 
   writeBlockedSettling: 'Still signing in — that change was not saved. Try again in a moment.',
   writeUnanswered:

@@ -42,7 +42,7 @@ import {
 import type { DenizenTemplate } from '../../lib/npcs/npcModel'
 import { DENIZEN_KIND_LABEL, denizenTemplate, isDenizenKind } from '../../lib/npcs/npcModel'
 import { readReference } from '../../lib/readReference'
-import { npcCreationStepGate } from '../../lib/rules/creation'
+import { npcCreationStepGate, npcHitPointsGate } from '../../lib/rules/creation'
 import type { NpcFormState, NpcStepId } from '../../lib/wizard/npcFormState'
 import {
   applyBlankStart,
@@ -69,7 +69,17 @@ import {
   NpcNameField,
   NpcStatsFields
 } from './NpcDesignFields'
-import { CAPS, CAPS_LABEL, COLUMN, HINT, LIST, NOTE, NPC_NAME_ID, ROW } from './npcStyles.model'
+import {
+  CAPS,
+  CAPS_LABEL,
+  COLUMN,
+  HINT,
+  LIST,
+  NOTE,
+  NPC_HP_ID,
+  NPC_NAME_ID,
+  ROW
+} from './npcStyles.model'
 import { saveNpcRedesign } from './redesign.model'
 
 const STEP_INTRO: Record<NpcStepId, string> = {
@@ -247,6 +257,11 @@ function NpcDesignerSteps({
         nextDisabled={shell.nextDisabled || writesBlocked}
         title={NPC_STEP_LABELS[step]}
         footerNote={!gate.ok ? gate.reason : undefined}
+        noteTargetId={
+          (step === 'stats' || step === 'design') && !npcHitPointsGate(form.hitPoints).ok
+            ? NPC_HP_ID
+            : undefined
+        }
         // The template is chosen: the name is what is left to ask (r6 B3).
         focusId={step === 'design' ? NPC_NAME_ID : undefined}
         submitLabel={existing ? npcCopy('saveChanges') : npcCopy('saveNpc')}

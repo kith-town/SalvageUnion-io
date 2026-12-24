@@ -111,7 +111,7 @@ function ChangeLogEntries({ entityType, entityId, onRestore, defaults }: ChangeL
   if (entries.length === 0) {
     return (
       <EmptyState
-        variant="quiet"
+        variant="inline"
         body={buildSheetCopy('noChangesRecordedYetEdits', { entityType })}
       />
     )

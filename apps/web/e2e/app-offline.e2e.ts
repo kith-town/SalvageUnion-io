@@ -22,7 +22,7 @@ import { expect, test } from './fixtures'
  * them offline. So offline promises three things, and this spec pins them:
  *
  *  - **Mid-session**, a signed-in player's open sheet stays on screen under
- *    the bar's sync badge, and still edits. No worker is involved.
+ *    the header's offline line, and still edits. No worker is involved.
  *  - **After a reload**, the shell boots from the worker's precache and the
  *    player's own sheets come back from the device copy, with the edits still
  *    waiting folded over them.
@@ -226,14 +226,14 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
     dropped.resolve()
     await failed
 
-    await expect(page.getByRole('status', { name: /Not connected/ })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'Offline.' })).toBeVisible()
     await expect(page.getByText('Offline Keeper').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible()
 
     await page.unroute('**/*.js')
     await context.setOffline(false)
 
-    await expect(page.getByRole('status', { name: /Not connected/ })).toHaveCount(0)
+    await expect(page.getByRole('status').filter({ hasText: 'Offline.' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible()
   })
 
@@ -270,14 +270,14 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
       let hp = 0
       let ep = 0
       try {
-        await expect(page.getByRole('status', { name: /Not connected/ })).toBeVisible()
+        await expect(page.getByRole('status').filter({ hasText: 'Offline.' })).toBeVisible()
         hp = (await stepDown(page, 'Kept On This Device', 'Hit Points')) - 1
         ep = (await stepDown(page, 'Outbox Mule', 'Energy Points')) - 1
 
         await page.reload()
         await waitForReady(page)
         await expect(page).toHaveTitle(/SalvageUnion\.io/)
-        await expect(page.getByRole('status', { name: /Not connected/ })).toBeVisible()
+        await expect(page.getByRole('status').filter({ hasText: 'Offline.' })).toBeVisible()
         await expectVital(page, 'Outbox Mule', 'Energy Points', ep)
         await expectVital(page, 'Kept On This Device', 'Hit Points', hp)
 
@@ -292,7 +292,7 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
 
       await page.reload()
       await waitForReady(page)
-      await expect(page.getByRole('status', { name: /Not connected/ })).toHaveCount(0)
+      await expect(page.getByRole('status').filter({ hasText: 'Offline.' })).toHaveCount(0)
       // Sent: the outbox empties once the server has answered every op…
       await expect.poll(() => outboxLength(page), { timeout: 20_000 }).toBe(0)
       // …so what the sheets show now is the server's.

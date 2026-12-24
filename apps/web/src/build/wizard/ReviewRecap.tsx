@@ -1,71 +1,80 @@
 /**
- * A wizard's Review recap, in the shared primitives (ruleset §3.7, EDL E3):
- * each `label | value` a horizontal Stat, the unit's class, chassis or type a
- * relation chip that opens and Peeks it (`Tag`), and every list of entities a
- * Slab over its Minis, one a line — never names joined with commas.
+ * A wizard's Review, in groups (ruleset §3.7, EDL E3): each under its heading
+ * with an Edit that goes back to the step it was filled in on, its facts as
+ * label and value rows in the words as they were typed. Lists of entities are
+ * `ReviewLedger`s beside them; `RecapMinis` is the pickers' own "Your picks".
  */
 
 import type { CSSProperties, ReactNode } from 'react'
-import { useMemo } from 'react'
+import { useId } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
-import { toEntityModel } from 'salvageunion-reference'
+import { Facts } from '../../components/app'
 import type { EntityFormModel } from '../../components/index'
-import { Entity, relation, SlabSection, Stat, Tag, tokens } from '../../components/index'
-
-/** The recap: its facts, then its lists, down one column. */
-const RECAP = {
-  alignItems: 'flex-start',
-  display: 'flex',
-  flexDirection: 'column',
-  gap: tokens.space[8],
-  minWidth: 0
-} satisfies CSSProperties
+import { capsLabel, Entity, InlineRef, SlabSection, tokens } from '../../components/index'
+import { cn } from '../../lib/cn'
+import { buildWizardCopy } from '../../messages/build-wizard'
 
 /** A list under its Slab, the full column wide. */
 const SECTION = { alignSelf: 'stretch', marginTop: tokens.space[8] } satisfies CSSProperties
 
-export function Recap({ children }: { children: ReactNode }) {
-  return <div style={RECAP}>{children}</div>
-}
+const TITLE = cn('su-wiz-review__title', capsLabel({ weight: 'bold' }))
 
-/**
- * One fact. A required one left empty reads "Required", its frame the caution
- * state; an optional empty one is left out, as a read sheet leaves it.
- */
-export function RecapStat({
-  label,
-  value,
-  required = false
-}: {
-  label: string
-  value: string | number | null | undefined
-  required?: boolean
-}) {
-  const empty = value === null || value === undefined || value === ''
-  if (empty && !required) return null
+/** Back to the step a group was filled in on, named for what it edits. */
+export function EditStep({ what, onEdit }: { what: string; onEdit: () => void }) {
   return (
-    <Stat
-      label={label}
-      value={empty ? 'Required' : value}
-      state={empty ? 'caution' : 'default'}
-      wrap
-    />
+    <InlineRef
+      className="su-wiz-review__edit"
+      aria-label={buildWizardCopy('editWhat', { what })}
+      data-print="hide"
+      onOpen={onEdit}
+    >
+      {buildWizardCopy('edit')}
+    </InlineRef>
   )
 }
 
-/** What the unit is built as (`CLASS | Engineer`): opens and Peeks it. */
-export function RecapEntity({
-  label,
-  entity,
-  required = false
+/** One fact: what it is, and what was chosen or typed. */
+type ReviewRow = { label: string; value: ReactNode; required?: boolean }
+
+/**
+ * One step's facts under its heading. A required one left empty reads
+ * "Required" in the danger ink; an optional empty one is left out, as a read
+ * sheet leaves it.
+ */
+export function ReviewGroup({
+  title,
+  onEdit,
+  rows
 }: {
-  label: string
-  entity: RefMetaEntity | undefined
-  required?: boolean
+  title: string
+  onEdit: () => void
+  rows: readonly ReviewRow[]
 }) {
-  const entityRef = useMemo(() => (entity ? toEntityModel(entity).ref : undefined), [entity])
-  if (!entityRef) return <RecapStat label={label} value={null} required={required} />
-  return <Tag tag={relation(label, label, entityRef.name, { ref: entityRef })} linkable wrap />
+  const id = useId()
+  return (
+    <section aria-labelledby={id}>
+      <div className="su-wiz-review__head">
+        <h3 id={id} className={TITLE}>
+          {title}
+        </h3>
+        <EditStep what={title} onEdit={onEdit} />
+      </div>
+      <Facts
+        caps={false}
+        className="su-wiz-review__rows"
+        itemClassName="su-wiz-review__row"
+        facts={rows.map(({ label, value, required }) => {
+          const missing = required && (value === null || value === undefined || value === '')
+          return {
+            key: label,
+            label,
+            value: missing ? buildWizardCopy('required') : value,
+            empty: missing
+          }
+        })}
+      />
+    </section>
+  )
 }
 
 /**
