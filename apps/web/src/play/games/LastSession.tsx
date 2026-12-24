@@ -45,7 +45,7 @@ export function LastSession({
   gameId: string
   /**
    * Where the page stands it (r6 C1): `lead`, its first section, holds an
-   * ended session's recap; `after`, under the Crew, the one still running.
+   * ended session's recap; `after`, after everything else on Overview, the one still running.
    * Each draws nothing when the other is the one to show.
    */
   place: 'lead' | 'after'

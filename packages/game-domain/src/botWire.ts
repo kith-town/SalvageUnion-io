@@ -153,7 +153,7 @@ export type PilotDerived = {
   maxHP: number | null
   maxAP: number | null
   status: PilotCrewStatus
-  /** Whether the Crew tab flags this pilot: dead, injured or ejected. */
+  /** Whether the Party tab flags this pilot: dead, injured or ejected. */
   attention: boolean
 }
 
@@ -163,7 +163,7 @@ export type MechDerived = {
   maxEP: number | null
   maxHeat: number | null
   status: MechCrewStatus | null
-  /** Whether the Crew tab flags this mech: destroyed, overheating, or an item destroyed. */
+  /** Whether the Party tab flags this mech: destroyed, overheating, or an item destroyed. */
   attention: boolean
 }
 

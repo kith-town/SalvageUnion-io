@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 /**
  * `/campaigns/invite/$token` — a Game's invite URL, in Play (ADR-052 §4).
@@ -95,6 +95,16 @@ describe('a live invite', () => {
     expect(screen.getByText(/Vex/)).toBeTruthy()
     expect(screen.getByText('Union Crawler #430')).toBeTruthy()
     expect(screen.getByText('Join this Campaign')).toBeTruthy()
+  })
+
+  test('is headed by the Campaign, says who asked, and shows the Pilots in it', () => {
+    renderJoin(preview({ party: [{ name: 'Pumpkin', classRef: 'hacker' }, { name: 'Pickle' }] }))
+    expect(screen.getByRole('heading', { level: 1, name: 'Union Crawler #430' })).toBeTruthy()
+    expect(screen.getByText('Vex asked you to play.')).toBeTruthy()
+    const party = within(screen.getByRole('list', { name: 'Party' })).getAllByRole('listitem')
+    expect(party.map(li => li.textContent)).toEqual(['PumpkinHacker', 'Pickle'])
+    // A link that works needs no lesson in links.
+    expect(screen.queryByText(/there is no code to type/i)).toBeNull()
   })
 
   test('warns that a table reads each other’s sheets', () => {

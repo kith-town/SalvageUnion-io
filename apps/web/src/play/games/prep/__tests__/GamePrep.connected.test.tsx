@@ -1,5 +1,5 @@
 /**
- * A Game's Prep (`/campaigns/<gameId>/prep`, ADR-067 §3-4): who may open it, the
+ * A Game's Prep, a tab of its page (ADR-067 §3-4; who has it is `GameHub`'s): the
  * Game's encounters in their planned order with the moves that reorder them,
  * taking one in from NPCs & Encounters and out again, the NPCs designed for
  * the Game, and the plan (notes and dated sessions) saved to the Game's room.
@@ -175,42 +175,6 @@ async function choose(encounterName: string, item: string) {
   await click(screen.getByRole('button', { name: `More for ${encounterName}` }))
   await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: item }))
 }
-
-describe('who may open a Campaign’s Prep', () => {
-  test('while the Campaign loads it waits, with the way back to the Campaign', async () => {
-    setQueryAnswers({ 'games.get': undefined })
-    await renderPrep()
-    expect(screen.getByRole('heading', { level: 1, name: 'Prep' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: 'Back to Campaign' }).getAttribute('href')).toBe(
-      '/campaigns/g1?tab=table'
-    )
-    expect(screen.queryByRole('link', { name: 'Mediate' })).toBeNull()
-    expect(screen.queryByText('Campaign notes')).toBeNull()
-  })
-
-  test('a member who does not run the table is sent back to the Campaign', async () => {
-    setQueryAnswers({ 'games.get': { ...GAME, mediator: false, tableRunner: false } })
-    await renderPrep()
-    expect(screen.getByText(/A Campaign’s Prep is its Mediator’s/)).toBeTruthy()
-    const back = screen.getAllByRole('link', { name: 'Back to Campaign' })
-    expect(back.every(a => a.getAttribute('href') === '/campaigns/g1?tab=table')).toBe(true)
-    expect(screen.queryByText('Campaign notes')).toBeNull()
-  })
-
-  test('a Campaign that is gone sends its reader back to Campaigns', async () => {
-    setQueryAnswers({ 'games.get': null })
-    await renderPrep()
-    expect(screen.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href')).toBe(
-      '/campaigns'
-    )
-  })
-
-  test('its Mediator gets the page, named for the Campaign', async () => {
-    await renderPrep()
-    expect(screen.getByRole('heading', { level: 1, name: 'Rust Road · Prep' })).toBeTruthy()
-    expect(document.querySelector('st-campaign')?.getAttribute('rail-label')).toBe('The plan')
-  })
-})
 
 describe('a Campaign’s encounters', () => {
   test('are this Campaign’s only, in their planned order', async () => {

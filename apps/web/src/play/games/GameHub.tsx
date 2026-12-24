@@ -2,19 +2,16 @@
  * GameHub — a Game's own page, `/campaigns/$gameId` (ADR-052 §5), in the
  * split view every sheet and campaign page wears (`SplitPage`; Jrvs, Dec 23).
  *
- *  - **The header**: the Game's name on Play's colour, the page's tabs
- *    (`GameTabs`) and the Mediator's way into its Prep (`GameDoors`).
+ *  - **The header**: the Game's name on Play's colour and the page's tabs
+ *    (`GameTabs`).
  *  - **The side half**, the same on every tab: who runs it
  *    (`GameFacts`), then The Game (`TheGame`), the table's people, with
- *    the Mediator's Hand over, which the server refuses anyone else
- *    (`requireMediator`), and the Mediator's Invite link. On a phone those two
- *    follow the page.
- *  - **The page**, one tab of it. Overview: an ended session's recap, the
- *    proposals awaiting an answer, then the Crew (`GameRoster`): one list, the
- *    crawler first, each pilot's seat (its HP, its mech) on its row; it links
- *    out to each one's sheet in Build (ADR-052 §3).
- *    Crew: that list alone. Table: the Mediator's prep (`MediatorPrep`) and the
- *    proposals both ways. Safety. Kith.town: everything of Kith.town's
+ *    the Mediator's Invite and their menu. On a phone it follows the page.
+ *  - **The page**, one tab of it. Overview (`GameOverview`): what is going on,
+ *    the proposals both ways among it. Party (`GameRoster`): a plate for each
+ *    pilot with its seat (its HP, its mech), then the mechs and the crawler,
+ *    each linking out to its sheet in Build (ADR-052 §3). Prep (`GamePrep`),
+ *    the Mediator's alone. Safety. Kith.town: everything of Kith.town's
  *    (`GameKith`, ADR-070), and nothing of it anywhere else on the page.
  *
  * Moving between Games is the hub's, and joining one is an invite link
@@ -29,7 +26,7 @@ import { useRouter } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
 import { useEffect, useState } from 'react'
 import { SideGhosts, SplitPage } from '../../components/app'
-import { Button, Skeleton, SlabSection, Stack, Text } from '../../components/index'
+import { Button, Skeleton, Stack, Text } from '../../components/index'
 import { Together } from '../../components/shared/Together'
 import { readLastGame, writeLastGame } from '../../lib/accountHint'
 import { areaTitle } from '../../lib/pageTitle'
@@ -40,25 +37,23 @@ import { routesCopy } from '../../messages/routes'
 import { useAwaited } from '../../replica/awaited'
 import type { GameCallResult } from '../../replica/roomCalls'
 import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
-import { InviteLink } from './CopyInviteLink'
 import { DeleteGameDialog } from './DeleteGameDialog'
 import { FormerNotes } from './FormerNotes'
-import { GameDoors, GameFacts } from './GameHead'
+import { GameFacts } from './GameHead'
 import { GameKith } from './GameKith'
+import { GameOverview } from './GameOverview'
 import { GameRoster } from './GameRoster'
 import { GameSafety } from './GameSafety'
 import { GameTabs } from './GameTabs'
 import { GameTitle } from './GameTitle'
 import type { GameTab } from './gameTabs.model'
-import { HUB_BODY, HUB_MAIN } from './hubStyles.model'
-import { LastSession } from './LastSession'
-import { MediatorPrep } from './MediatorPrep'
-import { ProposalInbox } from './ProposalInbox'
-import { ProposalsSent } from './ProposalsSent'
+import { tabLabel } from './gameTabs.model'
+import { HUB_MAIN } from './hubStyles.model'
+import { GamePrep } from './prep/GamePrep'
 import { TheGame } from './TheGame'
 import type { KithSide } from './useKithSide'
 import { useKithSide } from './useKithSide'
-import { kithDayOf, useNextSession } from './useNextSession'
+import { kithDayOf } from './useNextSession'
 
 type Game = NonNullable<GameCallResult<'games.get'>>
 
@@ -98,23 +93,13 @@ function GameUnread() {
   return <Skeleton shape="rows" label={playGamesCopy('thisGame')} />
 }
 
-/** The side half's boxes: the table's people, the invite, and the reader's own old notes. */
-function GameSide({
-  game,
-  kithDay,
-  onDelete
-}: {
-  game: Game
-  kithDay: string | undefined
-  onDelete: () => void
-}) {
+/** The side half's boxes: the table's people, and the reader's own old notes. */
+function GameSide({ game, onDelete }: { game: Game; onDelete: () => void }) {
   const gameId = game._id
   // Probed rather than required: component tests render the page without a
   // RouterProvider, and `AppLink` degrades the same way.
   const router = useRouter({ warn: false })
   const viewerId = useViewerId()
-  // A link reset with a member's removal is read again by the box that shows it.
-  const [linkResets, setLinkResets] = useState(0)
   return (
     <>
       <TheGame
@@ -122,26 +107,11 @@ function GameSide({
         viewerId={viewerId}
         mediates={game.mediator}
         game={game}
-        kithDay={kithDay}
         onDelete={onDelete}
-        onLinkReset={() => setLinkResets(n => n + 1)}
         onLeft={() => {
           if (router) void router.navigate({ to: '/campaigns' })
         }}
       />
-      {/* The invite URL is the Mediator's, the Game's GM (ADR-030 §3); the server
-          refuses `invites.link` to anyone else. */}
-      {game.mediator && (
-        <SlabSection
-          as="h2"
-          id="invite-link-heading"
-          title={playGamesCopy('inviteLink')}
-          panel
-          bodyStyle={HUB_BODY}
-        >
-          <InviteLink key={linkResets} gameId={gameId} />
-        </SlabSection>
-      )}
       {/* A former Mediator's own notes, read-only; nothing for anyone who wrote none. */}
       {!game.tableRunner && <FormerNotes gameId={gameId} />}
     </>
@@ -161,49 +131,19 @@ function GameSections({
   kith: readonly [KithSide | null | undefined, (side: KithSide | null | undefined) => void]
 }) {
   const gameId = game._id
-  const plans = useNextSession(game, kithDay)
-  const crew = (
-    <GameRoster
-      gameId={gameId}
-      gameName={game.name}
-      pregens={game.mediator ? game.templateUnitIds : undefined}
-    />
-  )
   return (
     <div style={HUB_MAIN}>
       {/* A tab opened later waits for its own reads, beside a side half that stands. */}
       <Together key={tab}>
-        {tab === 'overview' && (
-          <>
-            {/* An ended session's recap leads the page until the next one starts (r6 C1). */}
-            <LastSession gameId={gameId} place="lead" plans={plans} />
-            {/* Renders nothing until the Mediator has asked something. */}
-            <ProposalInbox gameId={gameId} />
-            {/* The crew manifest: what the table is made of. */}
-            {crew}
-            {/* The table's record: nothing until the Game has been played. */}
-            <LastSession gameId={gameId} place="after" />
-          </>
+        {tab === 'overview' && <GameOverview game={game} kithDay={kithDay} />}
+        {tab === 'party' && (
+          <GameRoster
+            gameId={gameId}
+            gameName={game.name}
+            pregens={game.mediator ? game.templateUnitIds : undefined}
+          />
         )}
-        {tab === 'crew' && crew}
-        {tab === 'table' && (
-          <>
-            {/* The table runner's door to this Game's Prep (ADR-067 §3); a
-              player is told what lands here. */}
-            {game.tableRunner ? (
-              <MediatorPrep gameId={gameId} />
-            ) : (
-              <Text>{playGamesCopy('tableForPlayers')}</Text>
-            )}
-            <ProposalInbox
-              gameId={gameId}
-              // A Mediator reads the same of the ones they sent, below.
-              empty={game.mediator ? null : <Text>{playGamesCopy('noProposalsWaiting')}</Text>}
-            />
-            {/* `ops.sent` is the Mediator's alone (`requireMediator`). */}
-            {game.mediator && <ProposalsSent gameId={gameId} />}
-          </>
-        )}
+        {tab === 'prep' && <GamePrep gameId={gameId} />}
         {tab === 'safety' && <GameSafety gameId={gameId} mediator={game.mediator} />}
         {tab === 'kith' && <GameKith gameId={gameId} mediator={game.mediator} kith={kith} />}
       </Together>
@@ -219,9 +159,8 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   // Read on every tab, shown on its own: a seated player's Kith seat is kept wherever they land.
   const kith = useKithSide(game ? gameId : null)
-  // The one next session this page names, in the side box and in the recap.
+  // The one next session this page names, on Overview and in the recap.
   const kithDay = kithDayOf(kith[0])
-  useTabTitle(game ? areaTitle(PRODUCT.play, `${game.name} · ${routesCopy('game')}`) : null)
   // The home's welcome-back strip names the Game last opened (`accountHint`).
   const gameName = game?.name
   const mediates = game?.mediator
@@ -239,7 +178,7 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
       )
   }, [gameId, gameName, mediates, kithHidden])
   // Until it answers, what the Games' list or this browser says of it, so the
-  // page's top is drawn whole at once: its name, its doors and its tabs.
+  // page's top is drawn whole at once: its name and its tabs.
   const listed = useGamesQuery('games.listMine', {})?.find(g => g._id === gameId)
   const [last] = useState(() => readLastGame(localStore()))
   const known = game ?? listed ?? (last?.id === gameId ? last : undefined)
@@ -248,7 +187,20 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
   // Until it is read, or unread, it is as it last stood here.
   const noKith =
     (kithHidden ?? (last?.id === gameId && last.kithHidden === true)) && shown?.mediator !== true
-  const tab = asked === 'kith' && noKith ? 'overview' : asked
+  // Prep is its Mediator's; anyone else who opens a link to it lands on Overview.
+  const without: GameTab[] = [
+    ...(shown?.mediator === true ? [] : (['prep'] as const)),
+    ...(noKith ? (['kith'] as const) : [])
+  ]
+  const tab = without.includes(asked) ? 'overview' : asked
+  useTabTitle(
+    game
+      ? areaTitle(
+          PRODUCT.play,
+          `${game.name} · ${tab === 'overview' ? routesCopy('game') : tabLabel(tab)}`
+        )
+      : null
+  )
   const name = game === null ? playGamesCopy('notYourCampaign') : (shown?.name ?? 'Campaign')
 
   return (
@@ -265,7 +217,7 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
           // Its own wait starts once the Game is in: a new one, by the key.
           <Together key={game ? 'in' : 'unread'} ghosts="side" waiting={game === undefined}>
             {game ? (
-              <GameSide game={game} kithDay={kithDay} onDelete={() => setConfirmingDelete(true)} />
+              <GameSide game={game} onDelete={() => setConfirmingDelete(true)} />
             ) : (
               <SideGhosts />
             )}
@@ -273,11 +225,7 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
         )
       }
       // Drawn before the sections they switch answer.
-      tabs={shown && <GameTabs gameId={gameId} tab={tab} kith={kith[0]} noKith={noKith} />}
-      acts={
-        // The Game's Prep (ADR-067 §3): any control on a pink band is ink (R44).
-        shown?.mediator && <GameDoors gameId={gameId} />
-      }
+      tabs={shown && <GameTabs gameId={gameId} tab={tab} kith={kith[0]} without={without} />}
     >
       <Together>
         {game === undefined ? (

@@ -19,7 +19,7 @@ Encounters, designed NPCs and a Game's plan ([prep](../ARCHITECTURE.md#prep)). R
    - A redesign (`/npcs/:id/design`, every step reached) rewrites the snapshot in every encounter of its maker's, and the name where the opponent still wore the design's. Deleting one names those encounters and takes it out of them. A fight already on the field keeps its copy.
    - A copy of an NPC kept in a Game stays in that Game.
    - An encounter is fielded in its page's order: those alone, then each group by wave.
-5. **§5 A Game's Prep** (ADR-067 §3) — `/campaigns/:id/prep`, the Mediator's: the Game's encounters in order, the NPCs moved to it, and the plan.
+5. **§5 A Game's Prep** (ADR-067 §3) — the Prep tab of the Game's page (`/campaigns/:id?tab=prep`; `…/:id/prep` opens it), its Mediator's alone: the Game's encounters in order, the NPCs moved to it, and the plan.
 6. **§6 The plan** (ADR-067 §4) — One row per Game room (`GamePlan`: `notes`, and `sessions` of `{ id, date?, title?, note, scenes?, played? }`), saved whole. A save names the versions it may replace (`planVersion`, a hash of what was written), and one made over a newer plan is refused: the typed draft stays on screen and the Mediator keeps one of the two. A kept save tells its author's other screens. The page calls the list Session plans; starting a group session never adds one. `scenes` is in the schema and has no editor.
    - **Sessions are the Game's; notes are their author's.** A hand over passes the days and titles, never `notes` or a session's `note`, and no client receives another author's. A former Mediator reads theirs back on the Game's page (`plan.mine`).
    - Members are told the coming days (`sessionDays`) and nothing else of the plan.

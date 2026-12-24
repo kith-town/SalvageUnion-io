@@ -189,7 +189,7 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
         ...ROW_ACTION_COPY.unassign(row.name, row.kind, row.owner?.mine === true),
         onConfirm: async () => {
           // The copy here stays (MD-10): the room serves it again as
-          // unassigned, and dropping it took its line off the Crew list until
+          // unassigned, and dropping it took its line off the Party list until
           // a reload. A sheet nobody holds opens read-only.
           await ownDoing(row, () => unassign({ entityId: row.serverId }))
         }

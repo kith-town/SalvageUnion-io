@@ -313,7 +313,8 @@ describe('/npcs/new', () => {
     expect(at(router).search).toEqual({ view: 'crew', game: 'g1' })
     await press('Any NPC')
     await press('Cancel design')
-    expect(at(router).pathname).toBe('/campaigns/g1/prep')
+    expect(at(router).pathname).toBe('/campaigns/g1')
+    expect(at(router).search).toEqual({ tab: 'prep' })
   })
 
   test('the screen around the designer can also open a created NPC', async () => {
@@ -357,6 +358,7 @@ describe('a wizard started from a Campaign’s page (`?game=`, ADR-052 §3)', ()
       expect(screen.getByText('blank lands in g1')).toBeTruthy()
       await press(`${name}: complete`)
       expect(at(router).pathname).toBe('/campaigns/g1')
+      expect(at(router).search).toEqual({ tab: 'party' })
     })
   }
 

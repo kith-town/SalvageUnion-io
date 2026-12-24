@@ -5,9 +5,11 @@ import { useEffect, useRef } from 'react'
 import { SignInControl } from '../../build/account/SignInControl'
 import { FieldError, SplitPage } from '../../components/app'
 import { Button, Callout, Text, TitledBox, tokens } from '../../components/index'
+import { PilotFace } from '../../components/shared/PilotFace'
 import { Together } from '../../components/shared/Together'
 import { readAccountHint } from '../../lib/accountHint'
 import { browserStorage } from '../../lib/accountState'
+import { resolveClass } from '../../lib/classRef'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import type { InvitePreviewAnswer } from '../../lib/linkPreview/previewSummary'
 import { useInvitePreview } from '../../lib/sharing/reads'
@@ -17,6 +19,7 @@ import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { TableNameField } from './TableNameField'
 import { useTableName } from './useTableName'
+import '../../styles/play/play.css'
 
 /**
  * `/play/invite/$token` — a Game's invite URL, in Play (ADR-052 §4): Play's band
@@ -51,9 +54,6 @@ const ACTIONS = { display: 'flex', flexWrap: 'wrap', gap: tokens.space[8] } sati
 /** The invite's words, a step up from the body's. */
 const WORDS = { fontSize: 'var(--text-readout)' } satisfies CSSProperties
 
-/** The Game's own description, a paragraph under the invitation. */
-const DESCRIPTION = { display: 'block', marginTop: tokens.space[8] } satisfies CSSProperties
-
 /**
  * The page column: an invitation is a short read, so it does not span the
  * hub's width. It stands in the middle of the room under the band, a size up,
@@ -68,7 +68,7 @@ const COLUMN = {
   width: '100%'
 } satisfies CSSProperties
 
-/** How invites work, beside whatever the link turns out to be. */
+/** How invites work, beside a link that does not. */
 const HOW_INVITES_WORK = playGamesCopy('howInvitesWork')
 
 const DEAD_HEADLINE = playGamesCopy('inviteLinkDoesNotWork')
@@ -117,18 +117,34 @@ function DeadLink({
 }
 
 /**
- * What the link is for, in the words its unfurl uses (`inviteCard`): the
- * Game and who mediates it, from the one preview a stranger may read.
+ * What the link is for, from the one preview a stranger may read: who asked
+ * them, what the Game says of itself (ADR-067 §3), in its Mediator's words, and
+ * the Pilots already in it, each with their Class's picture. The Game's name
+ * is the page's own.
  */
 function InviteWords({ preview }: { preview: InvitePreviewAnswer }) {
+  const { mediatedBy, description, party = [] } = preview
   return (
-    <Text style={WORDS}>
-      {playGamesCopy('youreInvitedTo')}
-      <strong>{preview.gameName}</strong>
-      {preview.mediatedBy ? playGamesCopy('mediatedBy', { name: preview.mediatedBy }) : ''}.
-      {/* What the Game says of itself (ADR-067 §3), in its Mediator's words. */}
-      {preview.description ? <span style={DESCRIPTION}>{preview.description}</span> : null}
-    </Text>
+    <>
+      {mediatedBy && <Text style={WORDS}>{playGamesCopy('invitedYou', { name: mediatedBy })}</Text>}
+      {description && <Text style={WORDS}>{description}</Text>}
+      {party.length > 0 && (
+        <ul className="su-grid su-invite-party" aria-label={playGamesCopy('party')}>
+          {party.map((pilot, at) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: two Pilots may share a name, and the list is read once
+            <li key={at} className="su-invite-party__pilot">
+              <PilotFace photo={undefined} classRef={pilot.classRef} />
+              <span className="su-invite-party__name">{pilot.name}</span>
+              {pilot.classRef !== undefined && (
+                <Text as="span" variant="note">
+                  {resolveClass(pilot.classRef)?.name}
+                </Text>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   )
 }
 
@@ -176,7 +192,7 @@ function ConnectedInvite({ token, joinOnArrival = false }: InviteProps) {
   if (preview === null) return <DeadLink headline={DEAD_HEADLINE} ask={DEAD_ASK} />
 
   return (
-    <TitledBox title={playGamesCopy('youHaveBeenInvited')}>
+    <TitledBox title={playGamesCopy('youHaveBeenInvited')} tone="crawler">
       <InviteWords preview={preview} />
       <Text variant="hint" style={WORDS}>
         {playGamesCopy('everyoneAtATableCan')}
@@ -209,7 +225,7 @@ function SignedOutInvite({ token }: { token: string }) {
   if (preview === null) return <DeadLink headline={DEAD_HEADLINE} ask={DEAD_ASK} signIn />
 
   return (
-    <TitledBox title={playGamesCopy('youHaveBeenInvited')}>
+    <TitledBox title={playGamesCopy('youHaveBeenInvited')} tone="crawler">
       <InviteWords preview={preview} />
       <Text variant="hint" style={WORDS}>
         {playGamesCopy('signInToJoinYour')}
@@ -255,9 +271,10 @@ export function InviteScreen({ token, joinOnArrival = false }: InviteProps) {
   return (
     <SplitPage
       tone="play"
-      name={playGamesCopy('joinAGame')}
+      name={preview?.gameName ?? playGamesCopy('joinAGame')}
       sideLabel={playGamesCopy('joinAGame')}
-      facts={<p className="su-split-page__lede">{HOW_INVITES_WORK}</p>}
+      // A link that works needs no lesson in links.
+      facts={preview === null && <p className="su-split-page__lede">{HOW_INVITES_WORK}</p>}
     >
       <div style={COLUMN}>
         <Together>{body()}</Together>

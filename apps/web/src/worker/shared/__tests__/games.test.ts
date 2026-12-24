@@ -38,7 +38,25 @@ describe('memberships', () => {
 })
 
 describe('invites', () => {
-  it('names the Campaign and its Mediator, never the crew', async () => {
+  it('names the Pilots in it by name and Class, once its room has said them', async () => {
+    const db = testDb()
+    const party = [{ name: 'Pumpkin', classRef: 'hacker' }, { name: 'Pickle' }]
+    const roster = {
+      name: 'Reclamation',
+      mediatedBy: 'Jrvs',
+      members: [{ discordId: 'u-1', mediator: true }],
+      invite: 'K7QR2XA'
+    }
+    await publishGame(db, 'g-1', { ...roster, party })
+    expect((await invitePreview(db, 'K7QR2XA'))?.party).toEqual(party)
+    await publishGame(db, 'g-1', { ...roster, party: [] })
+    expect(await invitePreview(db, 'K7QR2XA')).toEqual({
+      gameName: 'Reclamation',
+      mediatedBy: 'Jrvs'
+    })
+  })
+
+  it('names the Campaign and its Mediator, never the players', async () => {
     const db = await table()
     expect(await invitePreview(db, ' k7qr2xa ')).toEqual({
       gameName: 'Reclamation',

@@ -4,8 +4,6 @@
  * The shell's bar is marked for the route it is served on by the same decision
  * (`markUnionRoute`, `worker/shellMeta.ts`), so the right tab paints first.
  */
-import { useEffect } from 'react'
-import { create } from 'zustand'
 import { routeInApp } from './appBase'
 import { pageOrigin } from './site'
 
@@ -17,8 +15,7 @@ export type UnionMode = 'build' | 'play'
  * Games, a Game's page, its Prep and its Mediator's Cockpit, an invite (which
  * joins a Game), and NPCs & Encounters's own sheets (an NPC, an encounter:
  * the Kit lists them under Play, ADR-067 §5); the Builder for everything
- * else, a pilot's Play mode among it (ADR-066). A page may know better than
- * its path: see `useBarMode`.
+ * else, a pilot in a Game among it: every Builder page lights Builder.
  */
 export function unionHere(path: string): UnionMode {
   return PLAY_ROOTS.some(root => path === root || path.startsWith(`${root}/`)) ? 'play' : 'build'
@@ -47,23 +44,6 @@ export const LANDING_ATTRIBUTE = 'data-landing'
 
 /** The routes under the Games tab. */
 const PLAY_ROOTS = ['/campaigns', '/npcs', '/encounters'] as const
-
-/**
- * A page that knows better than its path: a pilot in a Game is that Game's, so
- * its sheet and its Play mode sit under the Games tab (glossary §9) though they
- * live at `/pilots/…`. The page says so while it is on screen (`useBarMode`);
- * `UnionBarSlots` reads it ahead of `unionHere`.
- */
-export const useBarModeStore = create<{ mode: UnionMode | null }>(() => ({ mode: null }))
-
-/** Hold the bar's tab at `mode` while this page is mounted; `null` leaves the path to decide. */
-export function useBarMode(mode: UnionMode | null): void {
-  useEffect(() => {
-    if (mode === null) return
-    useBarModeStore.setState({ mode })
-    return () => useBarModeStore.setState({ mode: null })
-  }, [mode])
-}
 
 /**
  * Mark the bar where you are, in place: the mark `markUnionRoute` gives the

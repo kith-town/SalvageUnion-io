@@ -1,5 +1,5 @@
 /**
- * AssignToPilot — a Crew mech row's "Assign to a Pilot…": pair one of your
+ * AssignToPilot — a Party mech row's "Assign to a Pilot…": pair one of your
  * mechs with one of your pilots in this Game without leaving its page.
  *
  * The pick dialog lists your pilots here, each with the mech they have now (an

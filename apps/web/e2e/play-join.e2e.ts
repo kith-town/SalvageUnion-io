@@ -13,7 +13,7 @@ import { expect, test } from './fixtures'
  *     joining lands on the same Game's page.
  *  3. They move the pilot in from their Builder (its ⋯ menu's Move to a
  *     Game…, one press away on the header's Builder tab), and the Game's
- *     Crew lists it.
+ *     Party lists it.
  *  4. His name there opens his sheet, which names the Game.
  *
  * Two accounts, so it SKIPS without the test sign-in seam (`fixtures.ts`); it
@@ -57,16 +57,16 @@ test(
       ).toBeVisible({
         timeout: 20_000
       })
-      await openApp(player.page, `/campaigns/${gameId}`)
+      await openApp(player.page, `/campaigns/${gameId}?tab=party`)
       await expect(
         player.page
-          .getByRole('region', { name: 'Crew', exact: true })
+          .getByRole('region', { name: 'Party', exact: true })
           .getByRole('link', { name: PILOT })
       ).toBeVisible({ timeout: 20_000 })
 
-      // --- 4. The Crew's link is his one sheet, and the sheet links back ---
+      // --- 4. Party's link is his one sheet, and the sheet links back ---
       await player.page
-        .getByRole('region', { name: 'Crew', exact: true })
+        .getByRole('region', { name: 'Party', exact: true })
         .getByRole('link', { name: PILOT })
         .first()
         .click()

@@ -7,12 +7,12 @@
  *
  * The Mediator never edits a player's sheet (ADR-030 §4); this is the record
  * of what they asked, and the players' answers. With none sent there is no
- * section, only a line that none waits.
+ * section.
  */
 
 import { PROPOSALS_PAGE } from 'game-domain/games/proposals'
 import { useState } from 'react'
-import { SlabSection, Text } from '../../components/index'
+import { SlabSection } from '../../components/index'
 import { playGamesCopy } from '../../messages/play-games'
 import { useSync } from '../../replica/syncContext'
 import { useTableRead } from '../../replica/useTable'
@@ -25,8 +25,6 @@ import { currentProposals } from './proposalsSent.model'
 export function ProposalsSent({ gameId }: { gameId: string }) {
   const [limit, setLimit] = useState(PROPOSALS_PAGE)
   const all = useTableRead('ops.sent', { gameId, limit })
-  // One another Mediator sent the viewer waits in their own inbox, above.
-  const pending = useTableRead('ops.pending', { gameId })
   const events = useTableRead('changeLog.events', { gameId })
   const withdraw = useWithdrawProposal(gameId)
   const { canWrite } = useSync()
@@ -34,13 +32,8 @@ export function ProposalsSent({ gameId }: { gameId: string }) {
     all === undefined || events === undefined
       ? undefined
       : currentProposals(all, lastSession(events))
-  if (sent !== undefined && sent.length === 0) {
-    // Said only of the whole list: an open one may be older than the page read.
-    const whole = all !== undefined && all.length < limit
-    return whole && pending?.length === 0 ? (
-      <Text>{playGamesCopy('noProposalsWaiting')}</Text>
-    ) : null
-  }
+  // Unread, nothing stands here either: most Games have none, and Overview is no place to wait for it.
+  if (sent === undefined || sent.length === 0) return null
   return (
     <SlabSection
       as="h2"
@@ -49,7 +42,7 @@ export function ProposalsSent({ gameId }: { gameId: string }) {
       title={playGamesCopy('proposalsYouSent')}
     >
       <ProposalsList
-        proposals={sent ?? null}
+        proposals={sent}
         limit={limit}
         now={Date.now()}
         onMore={() => setLimit(n => n + PROPOSALS_PAGE)}

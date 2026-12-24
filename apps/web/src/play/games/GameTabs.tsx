@@ -8,8 +8,9 @@
  * page stays where it is scrolled.
  *
  * What a role may do changes inside the tabs, never which tabs there are, but
- * for Kith.town's: hidden by the Mediator, a player has none. It wears a dot
- * while the next session still wants the reader's answer.
+ * for two: Prep is the Mediator's alone, and Kith.town's, hidden by the
+ * Mediator, is no player's (`without`). Kith.town's wears a dot while the next
+ * session still wants the reader's answer.
  */
 
 import type { ComponentProps } from 'react'
@@ -19,17 +20,8 @@ import { AppLink } from '../../components/shared/AppLink'
 import { playGamesCopy } from '../../messages/play-games'
 import { playKithCopy } from '../../messages/play-kith'
 import type { GameTab } from './gameTabs.model'
-import { GAME_TABS, gameTabPath } from './gameTabs.model'
+import { GAME_TABS, gameTabPath, tabLabel } from './gameTabs.model'
 import type { KithSide } from './useKithSide'
-
-/** A tab's words, each key said whole so the copy catalogue sees it. */
-function tabLabel(tab: GameTab): string {
-  if (tab === 'crew') return playGamesCopy('tabCrew')
-  if (tab === 'table') return playGamesCopy('tabTable')
-  if (tab === 'safety') return playGamesCopy('tabSafety')
-  if (tab === 'kith') return playKithCopy('kith')
-  return playGamesCopy('tabOverview')
-}
 
 /** A tab changes the sections under it, so the page stays where it is scrolled. */
 function TabLink(props: ComponentProps<typeof AppLink>) {
@@ -40,14 +32,14 @@ export function GameTabs({
   gameId,
   tab,
   kith,
-  noKith = false
+  without = []
 }: {
   gameId: string
   tab: GameTab
   /** The Game's Kith.town side; undefined until read, null when it could not be. */
   kith: KithSide | null | undefined
-  /** Kith.town's tab is left out. */
-  noKith?: boolean
+  /** The tabs this reader has none of. */
+  without?: readonly GameTab[]
 }) {
   const next = kith?.table?.next
   const wanted = next?.canAnswer === true && next.myIntent === null
@@ -64,7 +56,7 @@ export function GameTabs({
   }, [tab])
   return (
     <nav ref={row} aria-label={playGamesCopy('gameTabs')} className="su-game-tabs">
-      {GAME_TABS.filter(name => name !== 'kith' || !noKith).map(name => (
+      {GAME_TABS.filter(name => !without.includes(name)).map(name => (
         <Button
           key={name}
           href={gameTabPath(gameId, name)}

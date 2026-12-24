@@ -51,7 +51,12 @@ export type InvitePreviewAnswer = {
   mediatedBy: string | null
   /** What the Game says of itself (ADR-067 §3); absent when it says nothing. */
   description?: string
+  /** The Pilots its players have in it; absent when there are none. */
+  party?: InvitePilot[]
 }
+
+/** A Pilot as an invite names them: what they are called and their Class, never whose they are. */
+export type InvitePilot = { name: string; classRef?: string }
 
 /** Names a reference slug: a class, a chassis, a crawler type. */
 export type NameOf = (schema: 'classes' | 'chassis' | 'crawlers', slug: string) => string

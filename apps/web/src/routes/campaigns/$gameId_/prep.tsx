@@ -1,24 +1,18 @@
 /**
- * Play route, the Mediator's — /campaigns/:gameId/prep
+ * A Game's Prep before it was a tab — /campaigns/:gameId/prep
  *
- * A Game's Prep (ADR-067): its encounters in order, its NPCs, its notes and
- * sessions. Who may open it is asked live in the component (`GamePrep` reads
- * `games.get`), not here: loaders never read player entities
- * (`.claude/rules/tanstack-router.md`).
+ * Its address, kept in old links, opens the Game page's Prep tab (ADR-067 §3).
  */
 
-import { createFileRoute } from '@tanstack/react-router'
-import { PRODUCT } from 'game-domain/product'
-import { areaTitle } from '../../../lib/pageTitle'
-import { routesCopy } from '../../../messages/routes'
-import { GamePrep } from '../../../play/games/prep/GamePrep'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/campaigns/$gameId_/prep')({
-  head: () => ({ meta: [{ title: areaTitle(PRODUCT.play, routesCopy('prep')) }] }),
-  component: GamePrepPage
+  beforeLoad: ({ params }) => {
+    throw redirect({
+      to: '/campaigns/$gameId',
+      params: { gameId: params.gameId },
+      search: { tab: 'prep' },
+      replace: true
+    })
+  }
 })
-
-function GamePrepPage() {
-  const { gameId } = Route.useParams()
-  return <GamePrep gameId={gameId} />
-}

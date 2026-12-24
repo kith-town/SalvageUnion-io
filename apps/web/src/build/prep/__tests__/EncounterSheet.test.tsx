@@ -377,7 +377,7 @@ describe('the Campaign an encounter is prepared for', () => {
     expect(current()?.gameId).toBe('g2')
     // Its way back is now that Game's Prep.
     expect(screen.getByRole('link', { name: /Campaign Prep/ }).getAttribute('href')).toBe(
-      '/campaigns/g2/prep'
+      '/campaigns/g2?tab=prep'
     )
     await act(async () => {
       fireEvent.change(screen.getByLabelText('For'), { target: { value: '' } })

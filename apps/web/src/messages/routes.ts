@@ -23,6 +23,5 @@ export const routesCopy = messages({
   newMech: 'New Mech',
   newCrawler: 'New Crawler',
   game: 'Campaign',
-  prep: 'Prep',
   joinAGame: 'Join a Campaign'
 })

@@ -1,16 +1,16 @@
 /**
- * GamePrep — a Game's Prep, `/campaigns/<gameId>/prep` (ADR-067 §3-4): the one
+ * GamePrep — a Game's Prep, a tab of its page (ADR-067 §3-4): the one
  * home for what its Mediator prepares for this Game. Its encounters in the
  * order they are planned, the NPCs designed for it, the Game's notes and its
- * sessions. Opened from the Game's band and its page's Prep section.
+ * sessions.
  *
  * Encounters and NPCs are still the Mediator's own records (their Kit lists
  * them across every Game, ADR-059); this page shows the ones marked for this
  * Game and is where they are ordered. The plan (`GamePlanSections`) is kept
- * in the Game's room. It is the table runner's page: anyone else is sent back.
+ * in the Game's room. It is the table runner's
+ * tab: nobody else has it (`GameHub`).
  */
 
-import { PRODUCT } from 'game-domain/product'
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { CSSProperties } from 'react'
 import { useId, useState } from 'react'
@@ -19,15 +19,12 @@ import { inEdit } from '../../../build/prep/useOpenInEdit'
 import { typeNameOnArrival } from '../../../build/sheet/nameOnArrival.model'
 import { undoToast } from '../../../build/sheet/undoToast.model'
 import { ShelfLedger } from '../../../build/shelves/ShelfLedger'
-import { SplitPage } from '../../../components/app'
 import type { HeaderMenuItem } from '../../../components/index'
-import { Button, Callout, Field, Select, Skeleton, Text, tokens } from '../../../components/index'
-import { Together } from '../../../components/shared/Together'
+import { Button, Field, Select, tokens } from '../../../components/index'
 import { useConfirm } from '../../../components/shared/useConfirm'
 import { useGo } from '../../../components/shared/useGo'
 import { useHydrateEntities, useOwnUnits } from '../../../lib/entities'
 import { useHydrateOnMount } from '../../../lib/entities/useHydrateEntities'
-import { areaTitle } from '../../../lib/pageTitle'
 import { runWrite } from '../../../lib/runWrite'
 import {
   encounterReading,
@@ -35,13 +32,9 @@ import {
   hpColumnCell,
   npcReading
 } from '../../../lib/shelves/shelfItems'
-import { useTabTitle } from '../../../lib/useTabTitle'
 import { playGamesCopy } from '../../../messages/play-games'
 import { useEncounters } from '../../../replica/collections'
-import { useGamesQuery } from '../../../replica/roomCalls'
 import { useSync } from '../../../replica/syncContext'
-import { gameTabPath } from '../gameTabs.model'
-import { HUB_MAIN } from '../hubStyles.model'
 import { GamePlanSections } from './GamePlanSections'
 import { gameEncounters, lastOrder, looseEncounters, moveEncounter } from './gamePrep.model'
 
@@ -56,63 +49,9 @@ const TAKE_IN = {
 const TAKE_IN_FIELD = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
 
 export function GamePrep({ gameId }: { gameId: string }) {
-  const game = useGamesQuery('games.get', { gameId })
-  useTabTitle(game ? areaTitle(PRODUCT.play, `${game.name} · ${playGamesCopy('prep')}`) : null)
-  const name = game ? playGamesCopy('prepFor', { name: game.name }) : playGamesCopy('prep')
-  const runs = game?.tableRunner === true
-  return (
-    <SplitPage
-      tone="play"
-      titleId="game-band-heading"
-      name={name}
-      sideLabel={playGamesCopy('thePlan')}
-      side={runs && <PrepPlan gameId={gameId} />}
-      acts={
-        // Back to the Game's Table tab, where Prep's door is.
-        <Button href={gameTabPath(gameId, 'table')} back variant="ink" size="compact">
-          {playGamesCopy('game')}
-        </Button>
-      }
-    >
-      <Together waiting={game === undefined}>
-        {game === undefined ? (
-          <Skeleton shape="rows" label={playGamesCopy('thisGame')} />
-        ) : !runs ? (
-          <Callout role="note">
-            <Text>{playGamesCopy('prepIsTheMediators')}</Text>
-            <div>
-              <Button
-                href={game === null ? '/campaigns' : gameTabPath(gameId, 'table')}
-                back
-                size="compact"
-              >
-                {game === null ? playGamesCopy('play') : playGamesCopy('game')}
-              </Button>
-            </div>
-          </Callout>
-        ) : (
-          <PrepSections gameId={gameId} />
-        )}
-      </Together>
-    </SplitPage>
-  )
-}
-
-/** The plan, beside the encounters and NPCs it is for: the Campaign's notes and its session plans. */
-function PrepPlan({ gameId }: { gameId: string }) {
-  const { canWrite } = useSync()
-  const { confirm, dialog } = useConfirm()
-  return (
-    <>
-      <GamePlanSections gameId={gameId} canWrite={canWrite} confirm={confirm} />
-      {dialog}
-    </>
-  )
-}
-
-function PrepSections({ gameId }: { gameId: string }) {
   const id = useId()
   const { canWrite } = useSync()
+  const { confirm, dialog } = useConfirm()
   const go = useGo()
   useHydrateEntities(['npc'])
   const hydrated = useHydrateOnMount(() => useEncounters.getState().hydrate())
@@ -181,7 +120,7 @@ function PrepSections({ gameId }: { gameId: string }) {
   }
 
   return (
-    <div style={HUB_MAIN}>
+    <>
       <ShelfLedger
         id="prep-encounters"
         title={playGamesCopy('encounters')}
@@ -262,6 +201,9 @@ function PrepSections({ gameId }: { gameId: string }) {
           menu: []
         }))}
       />
-    </div>
+      {/* The plan: the Campaign's notes and its session plans. */}
+      <GamePlanSections gameId={gameId} canWrite={canWrite} confirm={confirm} />
+      {dialog}
+    </>
   )
 }

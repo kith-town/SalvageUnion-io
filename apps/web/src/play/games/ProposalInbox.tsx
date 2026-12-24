@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { FeedLine, FeedList } from '../../components/app'
 import { Button, SlabSection, tokens } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -31,14 +31,8 @@ const REASON = { display: 'block', color: themed.wkMuted } satisfies CSSProperti
 
 const ACTIONS = { display: 'flex', gap: space[6] } satisfies CSSProperties
 
-export function ProposalInbox({
-  gameId,
-  empty = null
-}: {
-  gameId: string
-  /** What stands here while nothing waits for an answer: nothing, unless the page says. */
-  empty?: ReactNode
-}) {
+/** Draws nothing while nothing waits for an answer. */
+export function ProposalInbox({ gameId }: { gameId: string }) {
   const pending = useTableRead('ops.pending', { gameId })
   const apply = useTableAct('ops.accept', gameId)
   const decline = useTableAct('ops.decline', gameId)
@@ -48,8 +42,7 @@ export function ProposalInbox({
     toastId: 'proposal-answer'
   })
 
-  if (pending === undefined) return null
-  if (pending.length === 0) return empty
+  if (pending === undefined || pending.length === 0) return null
 
   const answer = (send: () => Promise<unknown>) => void reply.run(send)
 

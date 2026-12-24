@@ -6,7 +6,6 @@ import { isDenizenKind } from '../../lib/npcs/npcModel'
 import { areaTitle } from '../../lib/pageTitle'
 import { parseGameParam } from '../../lib/wizard/fromGame'
 import { routesCopy } from '../../messages/routes'
-import { gamePrepPath } from '../../play/games/prep/gamePrep.model'
 
 type NpcsNewSearch = {
   view: NpcDesignerView
@@ -45,8 +44,10 @@ function NpcsNewPage() {
   // Kept through the designer's own navigation, so the NPC still lands in its Game.
   const inGame = game ? { game } : {}
   // Saved from a Game's Prep, it goes back there, where it is now listed (r7 C13).
+  const toPrep = (gameId: string) =>
+    void navigate({ to: '/campaigns/$gameId', params: { gameId }, search: { tab: 'prep' } })
   const created = (id: string) =>
-    void navigate(game ? { to: gamePrepPath(game) } : { to: '/npcs/$id', params: { id } })
+    game ? toPrep(game) : void navigate({ to: '/npcs/$id', params: { id } })
   const [fromSchema, fromSlug] = (from ?? '').split(':')
   const startFrom =
     fromSchema && fromSlug && isDenizenKind(fromSchema)
@@ -88,7 +89,7 @@ function NpcsNewPage() {
           }
           onCreated={created}
           // From a Game's Prep, cancelling goes back there.
-          onCancel={() => void navigate({ to: game ? gamePrepPath(game) : '/' })}
+          onCancel={() => (game ? toPrep(game) : void navigate({ to: '/' }))}
         />
       }
       onModeChange={() => undefined}

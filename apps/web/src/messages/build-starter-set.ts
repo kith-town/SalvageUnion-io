@@ -45,7 +45,7 @@ export const buildStarterSetCopy = messages({
   kitOffline: 'Reconnect to the internet',
   kitPilotLands: 'This puts {name} and their Mech {mech} in {label}, as builds of your own.',
   kitOrACampaign:
-    'Or start a new Campaign with this crew. Everyone in it arrives unassigned, and you hand them out from its Crew tab.',
+    'Or start a new Campaign with this crew. Everyone in it arrives unassigned, and you hand them out from its Party tab.',
   kitAddCrew: 'Add the crew',
   kitAddPilot: 'Add this Pilot',
   kitSignIn: 'Sign in to keep them. Your picks are waiting when you come back.',

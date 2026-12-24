@@ -140,12 +140,12 @@ export function mechStatus(mech: Mech, maxHeat: number): MechStatus {
   }
 }
 
-/** Whether the Crew tab flags this pilot: dead, injured or ejected. */
+/** Whether the Party tab flags this pilot: dead, injured or ejected. */
 export function pilotNeedsAttention(status: PilotStatus): boolean {
   return status.dead || status.injured || status.ejected
 }
 
-/** Whether the Crew tab flags this mech: destroyed, overheating, or an item destroyed. */
+/** Whether the Party tab flags this mech: destroyed, overheating, or an item destroyed. */
 export function mechNeedsAttention(status: MechStatus): boolean {
   return (
     status.destroyed ||
