@@ -1,5 +1,5 @@
 /**
- * Deleting a unit of the Training Bay (r5 D9, r6 E3): no confirm, a notice
+ * Deleting a unit of the Builder (r5 D9, r6 E3): no confirm, a notice
  * whose Undo brings back the same unit, under its own id with its body and
  * links (a Mech's Pilot and crawler, a Pilot's Mech), not a copy. Several
  * Mechs deleted at once (the shelf's Select) share one notice and one Undo.
@@ -26,7 +26,7 @@ function nameOf(kind: EntityKind, record: { name?: string; callsign?: string }):
 
 /**
  * Whether deleting a `kind` is undone by its notice, not asked first: one on
- * the Training Bay, never in a Game (gone for the whole table), and an NPC
+ * the Builder, never in a Game (gone for the whole table), and an NPC
  * only while no encounter fields it (`fielded`) and no crawler crews it: it
  * leaves those, which the Undo could not put back as they were.
  */

@@ -9,7 +9,7 @@ import { requireSeam, seamIsPresent, signInFresh } from './fixtures'
  * These are the steps the Games' specs share.
  */
 
-/** A Starter Set build copied to the Training Bay, the seed's own step (`gates/lib/appPage.ts`). */
+/** A Starter Set build copied to the Builder, the seed's own step (`gates/lib/appPage.ts`). */
 export { copyStarter } from 'gates/lib/appPage'
 /**
  * "+ New Game" and the invite link: the seeded account's own steps

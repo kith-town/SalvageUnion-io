@@ -23,15 +23,15 @@
  * `exclude` drops the slot's current occupants, so "Change" never offers the
  * thing already there and "Add Crew" never offers someone already aboard.
  *
- * In a Game, your own pilots and mechs still in your Training Bay are offered
+ * In a Game, your own pilots and mechs still in your Builder are offered
  * too, under their own Slab: picking one moves it into the Game (the Training
  * Bay's move, ADR-037) and then assigns it, so an empty Game is never a dead
  * end. What the move clears is said before the player commits.
  *
- * And the other way round: in the Training Bay, a pilot or mech is offered
+ * And the other way round: in the Builder, a pilot or mech is offered
  * your own of the other kind in your Games ("In your Games"); picking one moves
  * this sheet's unit into that Game and then assigns it, so a mech built in the
- * Training Bay is never cut off from the pilot it was built for.
+ * Builder is never cut off from the pilot it was built for.
  *
  * ## Which way the link points
  *

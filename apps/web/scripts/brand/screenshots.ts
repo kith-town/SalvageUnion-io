@@ -10,8 +10,8 @@
  * beside the icons `bun run brand` writes.
  *
  * It reads this checkout's dev server (`bun run dev`, on `portFor()`), signed
- * out, and fails when none answers. Rerun it when the Reference contents or
- * the Training Bay's front door changes its look; `__tests__/pwa.test.ts`
+ * out, and fails when none answers. Rerun it when the Reference contents
+ * change their look; `__tests__/pwa.test.ts`
  * holds every file to the size the manifest declares.
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -28,11 +28,8 @@ const FORM_FACTORS = {
   narrow: { width: 390, height: 844, scale: 2 }
 } as const
 
-/** The pages shown, the Reference first: [file stem, path]. */
-const PAGES = [
-  ['reference', '/reference/'],
-  ['training-bay', '/build/']
-] as const
+/** The pages shown: [file stem, path]. The Builder's front door draws artwork, so it is not one. */
+const PAGES = [['reference', '/reference/']] as const
 
 function log(message: string) {
   // biome-ignore lint/suspicious/noConsole: CLI script — progress on stdout is the point

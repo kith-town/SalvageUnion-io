@@ -94,7 +94,7 @@ describe('CrawlerWizard — create mode', () => {
   it('in a Campaign, step 1 counts the Campaign’s pilots and mechs, not your own (r3 L4)', async () => {
     const view = render(<CrawlerWizard gameId="g1" onComplete={() => {}} onCancel={() => {}} />)
     await waitFor(() => screen.getByRole('radio', { name: 'Battle' }))
-    // Before the Game's room answers, no count at all: never your Training Bay's.
+    // Before the Game's room answers, no count at all: never your Builder's.
     expect(view.container.textContent).not.toContain('so far')
     const unit = (kind: 'pilot' | 'mech', body: { id: string }) => ({
       kind,

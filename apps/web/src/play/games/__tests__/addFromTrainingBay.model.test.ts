@@ -23,7 +23,7 @@ describe('bringChoices', () => {
     expect(offer.crawlers).toEqual([])
   })
 
-  test('only what is still in the Training Bay, and a crawler only when one may be brought', () => {
+  test('only what is still in the Builder, and a crawler only when one may be brought', () => {
     const offer = bringChoices({
       pilots: [unit('razor', 'g1'), unit('mara')],
       mechs: [unit('thresher', 'g1')],

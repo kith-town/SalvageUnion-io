@@ -129,7 +129,7 @@ export const keptMech = (type: EntityKind, id: string, units?: Units): string | 
   type === 'pilot' ? mechFlownBy(id, units)?.name : undefined
 
 /**
- * Copy one of your units onto the Training Bay (an NPC, into the Game its
+ * Copy one of your units onto the Builder (an NPC, into the Game its
  * original is in), its name numbered past the names taken (`Mara Voss 2`). A
  * pilot's copy takes a callsign of its own too
  * (`GHOST 2`): the list leads with the callsign, so two alike read as one

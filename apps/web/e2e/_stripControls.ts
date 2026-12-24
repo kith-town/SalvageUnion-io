@@ -53,7 +53,7 @@ export type StripControlSelectors = {
   group: string
   /** A select Compact's check, the mode's own control (N7). */
   check: string
-  /** A contentful Mini's body (its host's content and, in Edit, its fields), or a Training Bay pilot card's, whose doors it holds. */
+  /** A contentful Mini's body (its host's content and, in Edit, its fields), or a Builder pilot card's, whose doors it holds. */
   body: string
   /** A Mention in an entity's text: its prose, not a control. */
   mention: string

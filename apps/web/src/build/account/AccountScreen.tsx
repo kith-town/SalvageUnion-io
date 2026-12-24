@@ -32,7 +32,7 @@ const KITH = kithAccountSettings('SalvageUnion.io')
  * `/settings` redirects here, so old links and the Discord bot's still land. Your Games are their own tab, `/campaigns/`, each
  * opening a Game's page (ADR-066).
  *
- * It wears the Training Bay's clothes (`build/shelves/Shelves.tsx`): the ink
+ * It wears the Builder's clothes (`build/shelves/Shelves.tsx`): the ink
  * band on the workshop ground, the 75rem column, and each concern a section
  * under a solid Slab stamp, one full-width row each: what it does, then the
  * button that does it, under the words, so you read before you press.
@@ -57,7 +57,7 @@ const FINAL = { ...NOTE, fontWeight: tokens.weight.bold } satisfies CSSPropertie
 
 const GROW = { flex: '1 1 12rem', maxWidth: '24rem', minWidth: 0 } satisfies CSSProperties
 
-/** The Training Bay's action type: uppercase display face at page-action height. */
+/** The Builder's action type: uppercase display face at page-action height. */
 const ACTION = 'su-shelves-action'
 
 /** Save `file` as `filename`, from the page: the export is fetched first, so a refusal is said, never saved. */

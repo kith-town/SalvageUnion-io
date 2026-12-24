@@ -63,25 +63,11 @@
       "label": "The Reference: every chapter of the book"
     },
     {
-      "src": "/screenshots/training-bay-wide.png",
-      "sizes": "2560x1440",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "The Training Bay: build a Pilot, a Mech and a Union Crawler"
-    },
-    {
       "src": "/screenshots/reference-narrow.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
       "label": "The Reference: every chapter of the book"
-    },
-    {
-      "src": "/screenshots/training-bay-narrow.png",
-      "sizes": "780x1688",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "The Training Bay: build a Pilot, a Mech and a Union Crawler"
     }
   ]
 }

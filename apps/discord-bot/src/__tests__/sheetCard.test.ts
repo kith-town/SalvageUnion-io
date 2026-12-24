@@ -11,7 +11,7 @@ import { sheetCard } from '../gameCards'
 import type { EntityBody, SheetResult, SheetTable } from '../play/types'
 import { blockStarting, cardHeading, cardText, cardTexts, cardUrl } from './cardText'
 
-/** The Training Bay's links, under the base; Play's are at the site's root. */
+/** The Builder's links, under the base; Play's are at the site's root. */
 const WEB = 'https://salvageunion.io/build'
 
 function sheet(table: SheetTable, body: EntityBody, overrides: Partial<SheetResult> = {}) {

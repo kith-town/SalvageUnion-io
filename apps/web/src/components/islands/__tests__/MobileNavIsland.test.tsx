@@ -33,24 +33,24 @@ async function openMenu() {
 }
 
 describe('MobileNavIsland', () => {
-  test('signed out, the book leads: the chapter index, then the Training Bay and Campaigns', async () => {
+  test('signed out, the book leads: the chapter index, then the Builder and Campaigns', async () => {
     render(<MobileNavIsland />)
     const menu = await openMenu()
     expect(chapterHeadings(menu)).toEqual([
       ...NAV_CATALOG.map(chapter => chapter.title),
-      'Build',
+      'Builder',
       'Campaigns'
     ])
   })
 
-  test('signed in, opens on your own areas (Training Bay, Campaigns), then the chapter index, every schema a row, no counts', async () => {
+  test('signed in, opens on your own areas (Builder, Campaigns), then the chapter index, every schema a row, no counts', async () => {
     localStorage.setItem(STORED_SESSION_KEY, '1')
     localStorage.setItem(ACCOUNT_HINT_KEY, JSON.stringify({ name: 'Ada', avatarUrl: null }))
     render(<MobileNavIsland />)
     const menu = await openMenu()
     // Your own things lead, named as the bar's links are; then the book's chapters.
     expect(chapterHeadings(menu)).toEqual([
-      'Build',
+      'Builder',
       'Campaigns',
       ...NAV_CATALOG.map(chapter => chapter.title)
     ])

@@ -17,7 +17,7 @@ export function parseGameParam(value: unknown): string | undefined {
 
 /**
  * New Mech for a Pilot who has no working Mech (r5 B17): the Pilot and their
- * Game carried, as the Training Bay's "+ Add a Mech" carries the Pilot.
+ * Game carried, as the Builder's "+ Add a Mech" carries the Pilot.
  */
 export function newMechForPilotHref(pilotId: string, gameId: string | null) {
   const search = new URLSearchParams({

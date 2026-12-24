@@ -1,4 +1,4 @@
-// A Training Bay shelf as a Ledger (`components/entity/Ledger.tsx`), one
+// A Builder shelf as a Ledger (`components/entity/Ledger.tsx`), one
 // framed list a kind in that kind's band paint: the shelf's name on the head
 // strip's paper cut-out, its columns as mini ink stamps, its one make
 // (`+ New pilot`, rust) on a second cut-out at the strip's end, then a

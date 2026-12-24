@@ -13,7 +13,7 @@ import { APP_BASE, appPath } from 'game-domain/appAddress'
  * `page.goto`, again when a client navigation aborts it.
  *
  * A builder ends on a client-side redirect (the create flow pushes the
- * Training Bay's route), and a `goto` issued right after can race the tail of
+ * Builder's route), and a `goto` issued right after can race the tail of
  * it: the browser aborts the superseded load with `net::ERR_ABORTED; maybe
  * frame was detached?`. The abort is transient, so the `goto` is retried here
  * rather than the whole test. Any other navigation error rethrows.
@@ -78,7 +78,7 @@ export function sheetHref(kind = ''): string {
 }
 
 /**
- * The link to a Training Bay item's sheet, by kind (`pilot`, or any) and name.
+ * The link to a Builder item's sheet, by kind (`pilot`, or any) and name.
  * Matched by its sheet href (`sheetHref`) and the name, never the row around it: an
  * item's chips name the units linked to it ("Linked: Stomper"), so the first
  * row mentioning a name may be somebody else's. A shelf item with a menu draws
@@ -94,7 +94,7 @@ export function sheetLink(page: Page, name: string, kind = '') {
 }
 
 /**
- * Open the Training Bay's tab that lists `line` (`sheetLink`), where another
+ * Open the Builder's tab that lists `line` (`sheetLink`), where another
  * one is open: every tab's list is drawn, the others hidden (`PartTabs`).
  */
 export async function showItsPart(page: Page, line: Locator, timeout = 15_000): Promise<void> {
@@ -122,10 +122,10 @@ export async function forgetSheetMode(page: Page): Promise<void> {
 }
 
 /**
- * Copy a Starter Set build (`pilot/starter-pilot-bonesaw`) to the Training Bay
+ * Copy a Starter Set build (`pilot/starter-pilot-bonesaw`) to the Builder
  * from its sheet's "Make a copy", which copies at once, its notice carrying
  * the Undo (r5 B18). A pilot brings their mech, assigned, and the page lands
- * on the copy. An account already in a Game picks the Training Bay from the
+ * on the copy. An account already in a Game picks the Builder from the
  * control's menu first.
  */
 export async function copyStarter(
@@ -137,8 +137,8 @@ export async function copyStarter(
   await openApp(page, `/starter/${sheet}`, base)
   await page.getByRole('button', { name: 'Make a copy', exact: true }).first().click()
   // A crawler's name is its number and name ("Crawler #430 'Tenacity'").
-  const copied = page.getByText(new RegExp(`^Copied .*${name}.* to your Training Bay`)).first()
-  const toBay = page.getByRole('menuitem', { name: 'Training Bay', exact: true })
+  const copied = page.getByText(new RegExp(`^Copied .*${name}.* to your Builder`)).first()
+  const toBay = page.getByRole('menuitem', { name: 'Builder', exact: true })
   await copied.or(toBay).first().waitFor({ timeout: 20_000 })
   if (await toBay.isVisible()) await toBay.click()
   await copied.waitFor({ timeout: 20_000 })

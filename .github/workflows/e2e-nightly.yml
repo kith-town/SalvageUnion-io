@@ -51,7 +51,7 @@ jobs:
     # secrets at all.
     #
     # `a11y-signed-in.e2e.ts` runs here too: the axe scan of the pages only an
-    # account reaches (the Training Bay, the wizards, and every page the one
+    # account reaches (the Builder, the wizards, and every page the one
     # seeded account has: the sheets, the Game and the Games' hub), which the
     # PR tier's signed-out scan cannot. The Games' flow and the layout gates
     # (`play-join.e2e.ts`, `design-walk.e2e.ts`) run here again: the PR tier

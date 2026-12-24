@@ -4,7 +4,7 @@
  * F1). The optional Name is shown only on the pilot's own sheet, beside the
  * callsign; nothing else joins the two.
  *
- * The one place a pilot is named: the Training Bay, the wizards, menus,
+ * The one place a pilot is named: the Builder, the wizards, menus,
  * toasts, downloads, a Game's Crew, Play, the rooms' rosters and proposals and
  * the bot's cards all read it, so a pilot never goes by one name in a list and
  * another on a seat. The `noInlinePilotName` lint rule holds the app to it.

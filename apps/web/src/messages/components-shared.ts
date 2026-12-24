@@ -32,7 +32,7 @@ export const sharedCopy = messages({
   crashIssueBody: 'What I was doing:\n\n\n{details}',
   thisPageHitAnError: 'This page hit an error',
   somethingOnThisPageDid: 'Something on this page did not load. {savedWorkCopy}',
-  trainingBay: 'Training Bay',
+  trainingBay: 'Builder',
   checkThisEdit: 'Check this edit?',
   advisoryRuleWarningsForThis: 'Advisory rule warnings for this edit. Saving is always allowed.',
   thisEditIsLegalTo:

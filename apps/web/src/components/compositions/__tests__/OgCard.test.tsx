@@ -227,7 +227,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['Mech', 'Scrapper']
       ],
       lines: ["Pilot · Engineer · Rosa's pilot · Reclamation of the Wastes"],
-      wordmark: 'Training Bay',
+      wordmark: 'Builder',
       address: 'salvageunion.io/build/p/pilot/0a1b'
     }
   ],
@@ -244,7 +244,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['SYS', '12/12']
       ],
       lines: ['Mech Pattern · Scrapper · Made by alxjrvs'],
-      wordmark: 'Training Bay',
+      wordmark: 'Builder',
       address: 'salvageunion.io/build/p/pattern/0a1b'
     }
   ],
@@ -261,7 +261,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['Actions', '2']
       ],
       lines: ['NPC · From Veteran · Made by alxjrvs'],
-      wordmark: 'Training Bay',
+      wordmark: 'Builder',
       address: 'salvageunion.io/build'
     }
   ],
@@ -295,7 +295,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['Actions', '2']
       ],
       lines: ['NPC · From Veteran · Made by alxjrvs'],
-      wordmark: 'Training Bay',
+      wordmark: 'Builder',
       address: 'salvageunion.io/build'
     }
   ],
@@ -312,7 +312,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
         ['SYS', '12/12']
       ],
       lines: ['Mech Pattern · Scrapper · Made by alxjrvs'],
-      wordmark: 'Training Bay',
+      wordmark: 'Builder',
       address: 'salvageunion.io/build/p/pattern/0a1b'
     }
   ],
@@ -343,7 +343,7 @@ const SEEN: [string, OgCardProps, Seen][] = [
       tone: color.inkDeep,
       cells: [],
       lines: ['Its owner hasn’t shared this.'],
-      wordmark: 'Training Bay',
+      wordmark: 'Builder',
       address: 'salvageunion.io/build'
     }
   ]
@@ -403,9 +403,9 @@ describe('OgCard', () => {
     expect(ogCardDescription(PRIVATE)).toBe('Its owner hasn’t shared this.')
   })
 
-  test('the reference cards say SalvageUnion.io; a built thing says the Training Bay', () => {
+  test('the reference cards say SalvageUnion.io; a built thing says the Builder', () => {
     expect(renderToStaticMarkup(<OgCard {...THING} />)).toContain('SalvageUnion.io')
-    expect(renderToStaticMarkup(<OgCard {...SHEET} />)).toContain('Training Bay')
+    expect(renderToStaticMarkup(<OgCard {...SHEET} />)).toContain('Builder')
   })
 
   test('theme-color is the band: the tone, resolved to a literal', () => {

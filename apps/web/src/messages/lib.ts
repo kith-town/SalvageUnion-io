@@ -4,10 +4,14 @@ import { messages } from './define'
 
 /** The words of the loose modules of `lib/`: one that belongs to an area's folder says its words from that area's module. */
 export const libCopy = messages({
-  pilotBay: 'Pilot Bay',
-  mechWorkshop: 'Mech Workshop',
+  pilots: 'Pilots',
+  mechs: 'Mechs',
   unionCrawler: 'Union Crawler',
-  denizensOfTheWasteland: 'Denizens of the Wasteland',
+  npcsAndCreatures: 'NPCs & Creatures',
+  // The book's titles for those sections: search finds them by either.
+  bookPilotBay: 'Pilot Bay',
+  bookMechWorkshop: 'Mech Workshop',
+  bookDenizens: 'Denizens of the Wasteland',
   previewTitle: '{name} · {kind}',
   referenceSection: 'Reference section',
   defaultDescription:

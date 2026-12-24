@@ -10,7 +10,7 @@ export const compositionsCopy = messages({
   accountMenuFor: 'Account menu for {name}',
   account: 'Account',
   yourGames: 'Your Campaigns',
-  trainingBay: 'Training Bay',
+  trainingBay: 'Builder',
   yourAccount: 'Your account',
   signOut: 'Sign out',
   reference: 'Reference',

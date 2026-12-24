@@ -169,7 +169,7 @@ async function settle(done: () => boolean): Promise<void> {
 }
 
 /**
- * The Training Bay's shelves (`bay`), or the Mediator's Kit the Games front
+ * The Builder's shelves (`bay`), or NPCs & Encounters the Games front
  * draws from the same page (`kit`: NPCs and Encounters, ADR-066).
  */
 async function renderShelves(
@@ -190,7 +190,7 @@ async function renderShelves(
   return { to: (at: SyncState['status']) => act(async () => view.rerender(page(at))) }
 }
 
-/** Open one of the Training Bay's tabs, by the address its link goes to. */
+/** Open one of the Builder's tabs, by the address its link goes to. */
 async function openTab(part: 'mechs' | 'crawlers' | 'patterns' | 'starter' | 'pilots') {
   await act(async () => {
     window.location.hash = `#shelf-${part}`
@@ -236,7 +236,7 @@ describe('only what is yours', () => {
     await openTab('mechs')
     const mechs = screen.getByRole('region', { name: 'Mechs' })
     expect(within(mechs).queryByText('Spare Mech')).toBeNull()
-    // The encounter tray is the Mediator's Kit, on the Games front.
+    // The encounter tray is NPCs & Encounters, on the Games front.
     expect(screen.queryByText(/Tray Grunt/)).toBeNull()
   })
 
@@ -260,14 +260,14 @@ describe('a unit’s Campaign', () => {
 })
 
 describe('Campaigns on the shelf', () => {
-  test('the Training Bay lists no Campaigns: they are the Campaigns tab’s (ADR-066)', async () => {
+  test('the Builder lists no Campaigns: they are the Campaigns tab’s (ADR-066)', async () => {
     await renderShelves()
     expect(screen.queryByRole('region', { name: 'Campaigns' })).toBeNull()
   })
 })
 
 describe('Crawlers', () => {
-  test('a Campaign’s crawler is in your Training Bay only where you run the table', async () => {
+  test('a Campaign’s crawler is in your Builder only where you run the table', async () => {
     await renderShelves()
     await openTab('crawlers')
     const crawlers = screen.getByRole('region', { name: 'Crawlers' })
@@ -322,7 +322,7 @@ describe('+ New Mech', () => {
       .getAllByRole('menuitem')
       .map(item => item.textContent)
     // Rook is in Tenacity: built for them it lands there, theirs to fly.
-    expect(items).toEqual(['For Rook in Tenacity', 'For the Training Bay'])
+    expect(items).toEqual(['For Rook in Tenacity', 'For the Builder'])
   })
 })
 
@@ -445,7 +445,7 @@ describe('Disconnected', () => {
     const menu = await openMenu('Nia Vale')
     // No row offers a Copy it could not write (r6 E9).
     expect(within(menu).queryByRole('menuitem', { name: 'Make a copy' })).toBeNull()
-    // A Training Bay pilot's Delete asks nothing (its notice undoes it), so it wears no ellipsis.
+    // A Builder pilot's Delete asks nothing (its notice undoes it), so it wears no ellipsis.
     for (const verb of ['Move to a Campaign…', 'Delete']) {
       expect(within(menu).getByRole('menuitem', { name: verb }).hasAttribute('data-disabled')).toBe(
         true
@@ -836,7 +836,7 @@ describe('deleting an NPC from the Kit', () => {
   })
 })
 
-// SB-07: every in-page link in Build's sub-nav has its target on the Training Bay.
+// SB-07: every in-page link in Build's sub-nav has its target on the Builder.
 describe('Build’s sub-nav', () => {
   test('each in-page link lands on a shelf', async () => {
     await renderShelves()

@@ -121,7 +121,7 @@ export function useOwnUnits<T extends UnitType>(type: T): EntityForType<T>[] {
 /**
  * The crawlers a player keeps in Build: their own, and the crawler of each Game
  * they run (`runs`, those Games' ids). A Game's crawler has no owner, it is the
- * crew's, but the table runner keeps it, so their Training Bay lists it; no
+ * crew's, but the table runner keeps it, so their Builder lists it; no
  * other Game's crawler is read.
  */
 export function useKeptCrawlers(runs: readonly string[]): Crawler[] {

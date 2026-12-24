@@ -276,7 +276,7 @@ const CALLS = {
   },
   /**
    * Take an unused pre-generated Pilot, with its Mech, off the roster to the
-   * Mediator's Training Bay (LG4-20); answers the ids that left. `games.putBack`
+   * Mediator's Builder (LG4-20); answers the ids that left. `games.putBack`
    * is its Undo.
    */
   'games.takeOffRoster': async (
@@ -413,7 +413,7 @@ const CALLS = {
       mayEdit: found.mayEdit
     }
   },
-  /** A unit to another Game or the player's Training Bay (`gameId` null), as one handoff. */
+  /** A unit to another Game or the player's Builder (`gameId` null), as one handoff. */
   'entities.move': async (
     who: Caller,
     a: { kind: EntityKind; appId: string; gameId: string | null },

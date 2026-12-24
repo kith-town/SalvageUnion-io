@@ -57,9 +57,9 @@ export const libGamesCopy = messages({
   removeLeftoversOne: 'Remove {names}?',
   removeLeftoversMany: 'Remove {count} units?',
   removeLeftoversBody:
-    'This cannot be undone. {names} will be removed from your Mediator’s Kit. The NPCs you designed are not touched.',
+    'This cannot be undone. {names} will be removed from your NPCs and encounters. The NPCs you designed are not touched.',
   removeLeftoversFailed: 'They could not all be removed. Try again.',
-  deleteNpcBody: 'This cannot be undone. {name} will be removed from your Mediator’s Kit.',
+  deleteNpcBody: 'This cannot be undone. {name} will be removed from your NPCs and encounters.',
   deleteNpcFromOne: '{name} is in {encounters}, and will be removed from it.',
   deleteNpcFromMany: '{name} is in {encounters}, and will be removed from them.',
   mechIsKept: 'Their Mech, {mech}, is kept, with no Pilot.',
@@ -68,6 +68,9 @@ export const libGamesCopy = messages({
   moveOutTitle: 'Move {name} out of {from}?',
   moveOutBody:
     '{name} leaves the Campaign’s roster and goes back to your {bay}, so the rest of the table won’t see {it} any more.',
+  moveNpcOutBody:
+    '{name} leaves the Campaign and goes back to the NPCs you keep yourself, so the rest of the table won’t see {it} any more.',
+  moveOut: 'Move out',
   moveBackIntoGame: 'You can move {it} back into the Campaign later.',
   moveToYourBay: 'Move to your {bay}',
   anotherGame: 'another Campaign',
@@ -80,6 +83,6 @@ export const libGamesCopy = messages({
     'You can move {them} back to your {bay} later, but you’ll need to make those assignments again.',
   onlyMembersCanBring: 'Only members of this Campaign can bring builds into it.',
   unknownGame: 'Unknown Campaign',
-  mediatorsKit: 'Mediator’s Kit',
+  mediatorsKit: 'NPCs & Encounters',
   unionCrawler: 'Union Crawler'
 })

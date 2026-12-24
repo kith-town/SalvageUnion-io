@@ -40,7 +40,7 @@ export async function copyStarterTo(
   const mech = kind === 'pilot' ? starterMechOf(templateId) : null
   const what = mech === null ? name : buildStarterSetCopy('pilotAndMech', { name, mech: mech.name })
   const to = target.container
-  // "your Training Bay" in a sentence (glossary §2); a Game by its name.
+  // "your Builder" in a sentence (glossary §2); a Game by its name.
   const where = to.kind === 'shelf' ? buildStarterSetCopy('yourTrainingBay') : target.label
   try {
     const copy =

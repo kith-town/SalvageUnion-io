@@ -1,5 +1,5 @@
 /**
- * Deleting an encounter (r5 D9's way, as a Training Bay unit's): no confirm,
+ * Deleting an encounter (r5 D9's way, as a Builder unit's): no confirm,
  * a notice whose Undo sends back the same encounter, under its own id with
  * its opposition, groups and notes. Nothing else is written by its delete: a
  * fight already on a Game's field keeps the copy it was run with, so the

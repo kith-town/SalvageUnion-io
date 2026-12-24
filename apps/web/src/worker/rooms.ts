@@ -452,7 +452,7 @@ export class GameRoom extends Room {
   /**
    * A member leaves, or the Mediator removes them (ADR-067 §3): each pilot
    * and mech they brought (one the Game came with stays, unassigned: `leaving`,
-   * LG4-03) is handed back to their Training Bay first, by a player's own
+   * LG4-03) is handed back to their Builder first, by a player's own
    * handoff, so nothing is ever deleted; then the roster forgets them and their
    * room drops the Game. One cut off midway is settled by the alarm; a retry
    * then moves only what had not landed.

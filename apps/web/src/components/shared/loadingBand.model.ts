@@ -46,7 +46,7 @@ export const LOADING_BANDS = [
   ['^/encounters/', { tone: 'denizen', acts: true, split: true }],
   // The hub's New and Join stand in its side; a Campaign's own acts are for its Mediator alone.
   ['^/campaigns(?:/|$)', { tone: 'play', acts: false, split: true }],
-  // The Training Bay's stand in its side too, and the Starter Kit is a builder.
+  // The Builder's stand in its side too, and the Starter Kit is a builder.
   ['^/$', { tone: 'build', acts: false, split: true }],
   ['^/starter/?$', { tone: 'pilot', acts: false, split: true }]
 ] as const satisfies readonly (readonly [pattern: string, band: Band | null])[]

@@ -8,18 +8,18 @@ test.use({ account: 'anonymous' })
  * The site's one search and one 404, inside the app: the Union bar's
  * search is the reference pages' own (the compact index, a result opening the
  * reference page in the same tab), and an unknown route draws the site's 404
- * with its search and "did you mean", plus the way back to the Training Bay.
+ * with its search and "did you mean", plus the way back to the Builder.
  */
-test('an unknown route shows the site 404 and leads back to the Training Bay', async ({ page }) => {
+test('an unknown route shows the site 404 and leads back to the Builder', async ({ page }) => {
   await page.goto(at('/no-such-route'))
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()
   await expect(main.getByRole('combobox', { name: 'Search the Reference' })).toBeVisible()
   await expect(main.getByRole('heading', { name: 'Did you mean' })).toBeVisible()
 
-  await main.getByRole('link', { name: /Back to Training Bay/ }).click()
+  await main.getByRole('link', { name: /Back to Builder/ }).click()
   await expect(page).toHaveURL(at('/'))
-  await expect(page.getByRole('heading', { level: 1, name: /^Training Bay$/i })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Builder$/i })).toBeVisible()
 })
 
 test('the bar search opens a reference page in the same tab', async ({ page, context }) => {

@@ -182,7 +182,7 @@ function OpponentRow({ opponent, menu }: { opponent: EncounterOpponent; menu: Re
 }
 
 function EncounterBody({ encounter }: { encounter: Encounter }) {
-  // The tab names the encounter, in the Mediator's Kit (MD-02); the route's head cannot.
+  // The tab names the encounter, in NPCs & Encounters (MD-02); the route's head cannot.
   useTabTitle(areaTitle(routesCopy('mediatorsKit'), encounter.name || routesCopy('encounter')))
   const { canWrite: connected } = useSync()
   // Read until Edit is pressed, as on every sheet (R11); nothing writes in Read.
@@ -310,7 +310,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   }
 
   const inGame = useEncounterGame(encounter, connected)
-  // Where it is kept: its Game's Prep, else the Mediator's Kit.
+  // Where it is kept: its Game's Prep, else NPCs & Encounters.
   const home = inGame
     ? { href: inGame.href, label: buildPrepCopy('gamePrep') }
     : { href: KIT_PATH, label: buildPrepCopy('mediatorsKit') }

@@ -23,7 +23,7 @@ import type { EntityBody, SheetResult } from '../play/types'
 import { blockStarting, cardText, cardTexts } from './cardText'
 import { fakeExecute } from './fakeInteraction'
 
-/** The Training Bay's links, under the base; Play's are at the site's root. */
+/** The Builder's links, under the base; Play's are at the site's root. */
 const WEB = 'https://salvageunion.io/build'
 
 function sheetResult(overrides: Partial<SheetResult> = {}): SheetResult {

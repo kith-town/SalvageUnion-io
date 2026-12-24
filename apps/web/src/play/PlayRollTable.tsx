@@ -66,7 +66,7 @@ export function PlayRollTable({
 
   /**
    * One roll on the table (`rollOnTable` owns the flat-vs-columns branch, as
-   * the Training Bay and the bot read it): a banded row, a column's entry, or
+   * the Builder and the bot read it): a banded row, a column's entry, or
    * a roll that lands on no row (`NO_EFFECT`), which is still a roll.
    */
   const inTheAir = useRef(false)

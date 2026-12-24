@@ -1,6 +1,6 @@
 /**
- * PartTabs — an app page's tabs whose parts are its own (the Training Bay's
- * Pilots, Mechs, Crawlers; the Campaigns' list and the Mediator's Kit), in a
+ * PartTabs — an app page's tabs whose parts are its own (the Builder's
+ * Pilots, Mechs, Crawlers; the Campaigns' list and NPCs & Encounters), in a
  * `SplitPage`'s header. Each is a link to its part's address on the page
  * (`#shelf-mechs`), so Back walks them; the page shows the one its address
  * names (`useHashPart`) and stays where it is scrolled. They wear a

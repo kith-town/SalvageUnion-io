@@ -42,7 +42,7 @@ type Gate = CorpusHold & {
 
 /**
  * An entity's, a pattern's or a guide's Page, where an entity one level deep
- * is a Compact drawn open (N8): not an index, a table, the Training Bay or a sheet.
+ * is a Compact drawn open (N8): not an index, a table, the Builder or a sheet.
  */
 const ONE_DEEP = /^\/(?!build\/|roll-tables\/)[a-z-]+\/[a-z0-9-]+\/(?:pattern\/[a-z0-9-]+\/)?$/
 

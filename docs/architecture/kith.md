@@ -123,13 +123,13 @@ none of the individual accounts"). Kith tells this site (`KithSite.shown`,
 asked again until it answers) and the Games linked to that campaign are hidden
 here too (`kith_away`, `migrations/0023_kith_away.sql`;
 `worker/shared/kithAway.ts`): no list, page, invite, socket or bot answer
-shows them, and each player's own pilots and mechs go to their Training Bay,
+shows them, and each player's own pilots and mechs go to their Builder,
 by the handoff every move makes. Nothing is erased: the crawler, NPCs, a
 template's own units, the log and the roster wait in the room, exports and backups still hold
-them, and when the campaign shows again the units still in the Training Bay go
+them, and when the campaign shows again the units still in the Builder go
 back, linked and seated as they were, without a line in the feed; one that can't come
 just then keeps the Game hidden until Kith asks again. What a player wrote
-offline follows its unit to the Training Bay and back, or waits until it is
+offline follows its unit to the Builder and back, or waits until it is
 known where that is. Its Mediator is told on Campaigns how many are hidden, and
 where to sign in, and may still delete one.
 And the other way: a Game its Mediator deletes here is told to Kith

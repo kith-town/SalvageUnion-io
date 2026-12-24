@@ -41,7 +41,7 @@ import { USER_MADE_HATCH } from './userMadeHatch'
  * `aside` sits at the right of the same row, on the band, bottom-aligned with
  * the notch. Below `sm` it stacks above the notch, where the band has room
  * for it. A show page passes `asideAt="notch"`, a page whose aside is its
- * controls (an index's search and filters, the app's Training Bay and Game
+ * controls (an index's search and filters, the app's Builder and Game
  * pages) `asideAt="controls"`: both fill the title's line from the band's
  * bottom right (ruleset §4.7, the head's bottom-right fill, `chipFill.ts`).
  * Every stamp and control is its own item: the last (the cost, the action)
@@ -76,7 +76,7 @@ import { USER_MADE_HATCH } from './userMadeHatch'
  * chapters; `denizen` is the navy of Play's Scene and an encounter. `ink` is the
  * dark band of a page that is the player's own (Build's Shelves): it
  * wears paper flecks instead of ink speckle (ruleset §3.5). `build` and `play`
- * are the app's two areas' own bands: the Training Bay's pilot orange and the
+ * are the app's two areas' own bands: the Builder's pilot orange and the
  * Cantina's deep crawler pink. Content in `aside` and `eyebrow` is ink on
  * `rules`, `pilot`, `mech`, `crawler` and `build`; the `adversary` brown and the `denizen` navy,
  * the `play` band deep pink and the `ink` band ink, and all three carry paper

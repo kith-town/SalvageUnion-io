@@ -5,7 +5,7 @@
  * tech-level blue (`--color-tl-1`…`-6`, `-b`, `-n`) is the badge's ramp; no
  * header band, and so no title, sits on one. An audit found systems and
  * modules wearing TL-1 sky blue as their header fill, with ink titles, under the
- * green Mech Workshop band: on the mech sheet they read as a second product.
+ * green Mechs band: on the mech sheet they read as a second product.
  *
  * ## Why it reads the dataset, not the source
  *
@@ -19,7 +19,7 @@
  * ## The book's own TL grounds
  *
  * Systems and modules are headed in their tech level's blue in the book
- * itself: every entry and every index row, under the green Mech Workshop band
+ * itself: every entry and every index row, under the green Mechs band
  * (Core Book pp. 162–164, 188–190). The owner ruled they follow the book, so
  * they are exempt by design, not pending (`BOOK_TL_GROUNDS`).
  *

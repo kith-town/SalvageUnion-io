@@ -97,7 +97,7 @@ describe('adding a Reference denizen to an encounter', () => {
   test('a page that is not a denizen has nothing to add, and leads back to the Kit', async () => {
     await renderPage('chassis', 'mule')
     expect(screen.getByText('Nothing to add')).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Mediator’s Kit/ }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: /NPCs & Encounters/ }).getAttribute('href')).toBe(
       '/campaigns/#mediators-kit'
     )
   })

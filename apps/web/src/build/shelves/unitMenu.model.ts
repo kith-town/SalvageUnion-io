@@ -1,9 +1,9 @@
 /**
- * A unit row's ⋯ menu on the Training Bay (pilot, mech, crawler, NPC): Open,
+ * A unit row's ⋯ menu on the Builder (pilot, mech, crawler, NPC): Open,
  * Move to a Game…, Rename…, Save as pattern, Export and Delete; its Copy is
  * the row's own button (`copyNow`, r6 E9).
  * A verb that takes something away asks first through the page's one confirm,
- * except a Training Bay unit's delete, whose notice undoes it (r6 E3,
+ * except a Builder unit's delete, whose notice undoes it (r6 E3,
  * `undoesDelete`).
  */
 import type { EntityKind } from 'game-domain/entityKinds'
@@ -61,7 +61,7 @@ const pilotRename = (pilot: Pilot): RenameSubject => ({
       .update('pilot', pilot.id, { callsign, name: name ?? pilot.name }, LIVE_SHEET_MANUAL)
 })
 
-/** Delete these Training Bay Mechs at once: one notice, one Undo (r6 E3). */
+/** Delete these Builder Mechs at once: one notice, one Undo (r6 E3). */
 export function deleteMechsNow(mechs: readonly { id: string; name: string }[]): void {
   deleteMechs(mechs.map(m => m.id)).catch(err => {
     // Those already gone are said by the notice; Try again takes the rest.
@@ -84,7 +84,7 @@ function exportItem(type: EntityKind, unit: Unit, host: UnitMenuHost): HeaderMen
   }
 }
 
-/** Delete this Training Bay unit now; its notice undoes it, a failure says so. */
+/** Delete this Builder unit now; its notice undoes it, a failure says so. */
 function deleteNow(type: EntityKind, unit: Unit): void {
   deleteUnitNow(type, unit.id).catch(err => {
     failedToast(err, buildShelvesCopy('mechNotDeleted', { name: unit.name }), () =>
@@ -94,7 +94,7 @@ function deleteNow(type: EntityKind, unit: Unit): void {
 }
 
 /**
- * The delete: a Training Bay unit at once, its notice's Undo the way back
+ * The delete: a Builder unit at once, its notice's Undo the way back
  * (`undoesDelete`); a unit in a Game, or an NPC an encounter fields, asks
  * first, saying what it takes with it.
  */

@@ -56,7 +56,7 @@ describe('ChapterBand', () => {
     expect(band.style.getPropertyValue('--su-strip')).toBe(color.wkLine)
   })
 
-  test('the ink band (Training Bay) wears paper flecks, not ink speckle', () => {
+  test('the ink band (Builder) wears paper flecks, not ink speckle', () => {
     const html = renderToStaticMarkup(<ChapterBand tone="ink">Shelves</ChapterBand>)
     expect(html).toContain(`--su-strip:${themed.stamp}`)
     // The paper flecks (`grain/paper.svg`, drawn by the cut-out); no ink speckle.
@@ -222,7 +222,7 @@ describe('ChapterBand', () => {
       <>
         <ChapterBand scale="og">Rules</ChapterBand>
         <ChapterBand scale="og" tone="pilot">
-          Pilot Bay
+          Pilots
         </ChapterBand>
       </>
     )

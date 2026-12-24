@@ -11,7 +11,7 @@ describe('SheetFallback: a sheet that is not there', () => {
     missing('live')
     expect(screen.getByRole('heading', { level: 1, name: 'pilot not found' })).toBeTruthy()
     expect(screen.getByText(/may have been deleted/)).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Training Bay/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Builder/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
   })
 
@@ -23,7 +23,7 @@ describe('SheetFallback: a sheet that is not there', () => {
     expect(screen.queryByText(/deleted/)).toBeNull()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
     // The exit stays, second to the act.
-    expect(screen.getByRole('link', { name: /Training Bay/ })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /Builder/ })).toBeTruthy()
   })
 
   test('signed out, an NPC reads the same way', () => {

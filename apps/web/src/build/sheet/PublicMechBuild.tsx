@@ -3,7 +3,7 @@
  * shared pattern's page has, under its one name (r7 G7): signed out, "Sign in
  * to build with this", coming back to this page; signed in, "Build With This"
  * makes a fresh mech on the
- * same chassis and loadout in your Training Bay and opens it. Damage, Heat and
+ * same chassis and loadout in your Builder and opens it. Damage, Heat and
  * cargo stay on the mech it was read from.
  */
 

@@ -2,7 +2,7 @@
  * A container as a Compact draws it (ruleset §1.9: a Game is a Compact that links),
  * wherever one is listed: the Play hub's Your Games, and the places a unit can
  * move to (`ContainerPicker`'s `list`). Synthetic models: a Game and the
- * Training Bay are no reference entities, so neither Peeks.
+ * Builder are no reference entities, so neither Peeks.
  */
 
 import { PRODUCT } from 'game-domain/product'
@@ -24,7 +24,7 @@ export function gameRowModel(name: string): EntityFormModel {
 }
 
 /**
- * The Training Bay, a unit's place out of every Game, in ink, under the name
+ * The Builder, a unit's place out of every Game, in ink, under the name
  * its list gives it ("Not in a Game"). Its id is `hangar/` plus that name.
  */
 export function hangarRowModel(name: string): EntityFormModel {

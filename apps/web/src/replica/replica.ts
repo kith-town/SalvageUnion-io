@@ -368,7 +368,7 @@ export function holderOf(table: Table, id: string): string | null | undefined {
   return h.owner
 }
 
-/** Whether the account room serves this row: in the Training Bay, whatever Game it was in. */
+/** Whether the account room serves this row: in the Builder, whatever Game it was in. */
 export function inTrainingBay(table: Table, id: string): boolean {
   return tableOf(table).get(id)?.scopes.has('account') === true
 }

@@ -26,10 +26,10 @@ describe('starterPageTitle', () => {
 
   test("falls back to the Starter Kit's own title for a build it does not hold", () => {
     expect(starterPageTitle('pilot', 'starter-pilot-nobody')).toBe(
-      'Starter Kit · Training Bay · SalvageUnion.io'
+      'Starter Kit · Builder · SalvageUnion.io'
     )
     expect(starterPageTitle('npc', 'starter-pilot-bonesaw')).toBe(
-      'Starter Kit · Training Bay · SalvageUnion.io'
+      'Starter Kit · Builder · SalvageUnion.io'
     )
   })
 

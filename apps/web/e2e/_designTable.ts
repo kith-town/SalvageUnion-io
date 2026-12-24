@@ -105,7 +105,7 @@ export const designRoutes: readonly DesignRoute[] = [
   { family: 'wizard-mech', path: at('/mechs/new?mode=guided'), widths: BOTH },
   { family: 'wizard-crawler', path: at('/crawlers/new'), widths: BOTH },
   { family: 'wizard-crawler', path: at('/crawlers/new?mode=guided'), widths: BOTH },
-  // Manage: the Training Bay, the Games hub, a Game's page, the invite screen.
+  // Manage: the Builder, the Games hub, a Game's page, the invite screen.
   { family: 'training-bay', path: at('/'), widths: BOTH },
   { family: 'play-hub', path: at('/campaigns/'), widths: BOTH },
   { family: 'game-page', path: ':game', widths: BOTH },
@@ -203,7 +203,7 @@ const index = (path: string, ...traits: CorpusTrait[]): CorpusPage => ({
  * rule R0's one route list, signed out): the outliers among the SRD's Pages
  * and indexes (long names, many chips, deep nesting, every kind of entity
  * once), the guides and roll tables, and the app's signed-out screens: the
- * Training Bay, the Starter Set and every one of its sheets, the Games hub.
+ * Builder, the Starter Set and every one of its sheets, the Games hub.
  * A gate walks it whole, or the pages with the trait it reads
  * (`corpusRoutes`), at the widths it names.
  */

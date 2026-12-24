@@ -1,5 +1,5 @@
 /**
- * AddAMech — a mech-less pilot line's "+ Add a Mech" in the Training Bay.
+ * AddAMech — a mech-less pilot line's "+ Add a Mech" in the Builder.
  *
  * A pilot with a mech of yours standing unassigned beside them is offered
  * that mech first: the pick dialog lists your unassigned mechs in the pilot's

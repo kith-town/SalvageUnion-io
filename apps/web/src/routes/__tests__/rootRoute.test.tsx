@@ -73,7 +73,7 @@ describe('the root route', () => {
 
   test('the tab gets the default title', async () => {
     await mountAt('/')
-    expect(document.title).toBe(pageTitle('Training Bay'))
+    expect(document.title).toBe(pageTitle('Builder'))
   })
 
   test('a link preview is the card alone: no bar, skip target or footer', async () => {

@@ -1,6 +1,6 @@
 /**
  * Bringing back what a removal took (`bringBack`, r6 C7): the Worker moves
- * the owed units from the player's Training Bay into the Game, together
+ * the owed units from the player's Builder into the Game, together
  * where it can, else each on its own, and tells the room which came back.
  */
 import { describe, expect, test } from 'bun:test'
@@ -12,7 +12,7 @@ import { bringBack } from '../rejoin'
 
 type Owed = { moved: string[]; kept: string[] }
 
-/** A Training Bay and a Game room, the room refusing the units in `refuse`. */
+/** A Builder and a Game room, the room refusing the units in `refuse`. */
 function homes(owed: Owed, refuse: string[] = []) {
   const acts: [string, unknown][] = []
   const accepted: string[] = []
@@ -67,7 +67,7 @@ describe('bringBack', () => {
     const leased = new Map<string, string>()
     const account = {
       offer: ({ leaseId, unitId }: { leaseId: string; unitId: string }) => {
-        if (unitId === 'm1') throw new RoomRefusal('That is not in your Training Bay')
+        if (unitId === 'm1') throw new RoomRefusal('That is not in your Builder')
         if ([...leased.values()].includes(unitId)) throw new RoomRefusal(LEAVING)
         leased.set(leaseId, unitId)
         return { leaseId, unit: { id: unitId } } as unknown as UnitParcel

@@ -3,7 +3,7 @@
  * The Game (`TheGame`): Game settings (the Mediator says what it is, which
  * its invite then shows), Remove a member (the Mediator's) and
  * Leave (a member's own). Whoever goes, their pilots and mechs return to
- * their Training Bay first: nothing is deleted (ADR-007).
+ * their Builder first: nothing is deleted (ADR-007).
  */
 
 import { GAME_MAX_DESCRIPTION } from 'game-domain/schemas/gamePlan'

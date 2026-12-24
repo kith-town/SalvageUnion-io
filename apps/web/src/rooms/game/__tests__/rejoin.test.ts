@@ -28,7 +28,7 @@ describe('rejoining after a removal', () => {
     room.roster.forgetMember(PLAYER)
     act(PLAYER, 'redeem', { code, profile: profile('Player') }, AT + 2)
     expect(act(PLAYER, 'returning', undefined as never).value).toEqual({ moved: ['p1'], kept: [] })
-    // The Worker hands it back from their Training Bay (`worker/shared/rejoin.ts`).
+    // The Worker hands it back from their Builder (`worker/shared/rejoin.ts`).
     if (room.store.unit('p1') === null)
       room.units.create(PLAYER, { id: 'p1', kind: 'pilot', body: bodies.pilot('p1'), at: AT + 2 })
     const { value, events } = act(PLAYER, 'returned', { moved: ['p1'] }, AT + 3)

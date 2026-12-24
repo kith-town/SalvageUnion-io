@@ -12,7 +12,7 @@
  * "are you sure?" makes the reader work out the consequence themselves, which
  * is the one job the dialog exists to do for them.
  *
- * The personal container is called **"your Training Bay"** (`PRODUCT.build`)
+ * The personal container is called **"your Builder"** (`PRODUCT.build`)
  * in anything a player reads.
  *
  * The tone is part of the copy because it is part of the message: `danger` for
@@ -152,7 +152,7 @@ export const ROW_ACTION_COPY = {
   },
 
   /**
-   * "Make a copy" in the Training Bay: a second build of something already on
+   * "Make a copy" in the Builder: a second build of something already on
    * your shelf, in no Game. It names the copy and says
    * the two will not stay in step — for a reader who is already on the shelf.
    */
@@ -209,7 +209,7 @@ export const ROW_ACTION_COPY = {
   },
 
   /**
-   * Deleting a Mech of the Training Bay (r5 D9), where a confirm is still
+   * Deleting a Mech of the Builder (r5 D9), where a confirm is still
    * asked: its own notice undoes it, so the confirm says no `done` of its own
    * (one notice, r6 E3).
    */
@@ -305,11 +305,16 @@ export const ROW_ACTION_COPY = {
       return {
         title: libGamesCopy('moveOutTitle', { name: args.name, from }),
         body: [
-          libGamesCopy('moveOutBody', { name: args.name, bay: homeName(args.kind), it }),
+          args.kind === 'npc'
+            ? libGamesCopy('moveNpcOutBody', { name: args.name, it })
+            : libGamesCopy('moveOutBody', { name: args.name, bay: homeName(args.kind), it }),
           clearedAssignments(args.kind, from),
           libGamesCopy('moveBackIntoGame', { it })
         ],
-        confirmLabel: libGamesCopy('moveToYourBay', { bay: homeName(args.kind) }),
+        confirmLabel:
+          args.kind === 'npc'
+            ? libGamesCopy('moveOut')
+            : libGamesCopy('moveToYourBay', { bay: homeName(args.kind) }),
         pendingLabel: 'Moving…',
         tone: 'danger',
         failure

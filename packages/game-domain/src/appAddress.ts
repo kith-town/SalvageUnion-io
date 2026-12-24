@@ -1,5 +1,5 @@
 /**
- * The app's addresses on salvageunion.io (ADR-048, ADR-062): the Training Bay
+ * The app's addresses on salvageunion.io (ADR-048, ADR-062): the Builder
  * under {@link APP_BASE}, the Games, the account and the feedback form at {@link SITE_ROOTS}; every other path is the
  * reference pages'. Shared by the web app (`apps/web/src/lib/appBase.ts`), its
  * Worker and the Discord bot, so a link either builds lands in one request.
@@ -14,7 +14,7 @@ export const APP_BASE = '/build'
 /**
  * The Games' root on the site (ADR-066): Your Games, each Game's page, its
  * Mediator's Cockpit and invites are the app too, but served at their own
- * path, `/campaigns/…`, beside the Training Bay's `/build/…` rather than under it.
+ * path, `/campaigns/…`, beside the Builder's `/build/…` rather than under it.
  * The route inside the app and the path on the site are the same string.
  */
 export const GAMES_ROOT = '/campaigns'

@@ -4,7 +4,7 @@
  *
  * ## Play lists the crew; Build keeps it
  *
- * Play only plays (ADR-052 §3), so the crew here is not a second Training Bay.
+ * Play only plays (ADR-052 §3), so the crew here is not a second Builder.
  * There is no pattern and no copy: a unit's name opens its sheet in Build, and
  * the ways to grow the crew are links to Build's wizards, started for this Game
  * (`/pilots/new?game=<id>`): **+ New Pilot** in the empty slot after the last
@@ -24,7 +24,7 @@
  * The verbs about a unit's place at this table, in a row's ⋯ menu: Unassign
  * (its holder's, or the table runner's), Assign to each member (the table
  * runner's), Take off the roster (the Mediator's, an unused pre-gen), Make
- * primary (the table runner's crawler), Move to your Training Bay and Delete…
+ * primary (the table runner's crawler), Move to your Builder and Delete…
  * (your own, or the table runner's crawler). Assign to … and Take off the
  * roster land at once with Undo in the toast; the rest ask first through one
  * shared confirm (`useConfirm`). Their words live in `useRowActions` and
@@ -276,7 +276,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     // Pair your mech with a pilot of yours here: the link is the mech's to
     // draw, so only on one this browser holds (ADR-037).
     // And from the pilot's side: the Mech they fly, changed without opening
-    // their sheet (`AssignPicker`, which also offers your Training Bay's).
+    // their sheet (`AssignPicker`, which also offers your Builder's).
     if (row.kind === 'pilot' && row.owner?.mine === true && row.localId !== null) {
       const pilotId = row.localId
       const flies = softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === pilotId)
@@ -307,7 +307,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
         )
       })
     }
-    // An unused pre-gen leaves the roster for the Mediator's Training Bay,
+    // An unused pre-gen leaves the roster for the Mediator's Builder,
     // its mech with it (LG4-20): at once, with Undo in the toast.
     if (row.kind === 'pilot' && row.owner?.unassigned && pregens?.includes(row.serverId)) {
       const pilotId = row.appId ?? bodyIdOf(row.body) ?? row.serverId

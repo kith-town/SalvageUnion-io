@@ -66,7 +66,7 @@ export function NewUnitRoute({
   const ownPilots = useOwnUnits('pilot')
   const game = search.game ?? (typeof paired?.gameId === 'string' ? paired.gameId : undefined)
   // Cancelling goes back to the page the build was started from: the Game's
-  // page (`?game=`), or the Training Bay.
+  // page (`?game=`), or the Builder.
   const goBack = useWizardReturn(search.game)
   // A mech built in a Game by a member with one mech-less pilot there is that
   // pilot's: assigned at once, with the way back in the notice. Two such

@@ -19,11 +19,11 @@ test('the roster loads and asks a signed-out visitor to sign in', { tag: '@pr' }
   await openApp(page, '/')
 
   // App title is present
-  await expect(page).toHaveTitle(/Training Bay/i)
+  await expect(page).toHaveTitle(/Builder/i)
 
   // The front door's chapter band and Start here, and nothing to build with
   // until they sign in (the header's control; a phone's is in the menu).
-  await expect(page.getByRole('heading', { level: 1, name: /^Training Bay$/i })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: /^Builder$/i })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Start here' })).toBeVisible()
   await expect(
     page.getByRole('link', { name: /Build your first pilot|Create Pilot/i })

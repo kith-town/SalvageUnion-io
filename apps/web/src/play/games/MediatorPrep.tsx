@@ -2,7 +2,7 @@
  * MediatorPrep — the door to a Game's Prep, on its page (ADR-067 §3): what is
  * ready for THIS Game (its encounters, the NPCs moved into it) and the way
  * into its Prep page, where they are ordered beside the Game's notes and
- * sessions. The Mediator's Kit on the Games front lists the same records
+ * sessions. NPCs & Encounters on the Games front lists the same records
  * across every Game.
  */
 

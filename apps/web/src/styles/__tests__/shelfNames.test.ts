@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
- * R56 on the Training Bay: a shelf's word cells (its Game, its mech, its
+ * R56 on the Builder: a shelf's word cells (its Game, its mech, its
  * class) wrap, never cut to "…", at every width. This reads the stylesheet's
  * every rule on them (`ledger.css`).
  */

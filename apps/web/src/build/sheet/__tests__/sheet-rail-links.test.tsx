@@ -146,7 +146,7 @@ describe('Sheet — entity not found', () => {
     )
     expect(screen.getByRole('heading', { name: /pilot not found/i })).toBeTruthy()
 
-    const back = screen.getByRole('link', { name: /back to training bay/i })
+    const back = screen.getByRole('link', { name: /back to builder/i })
     expect(back.getAttribute('href')).toBe('/')
   })
 

@@ -12,7 +12,7 @@ import { ThemeButton } from './ThemeButton'
  * reference pages (`TopNavigation`, its live parts islands) and the app's
  * shell (`shell/unionBar.ts`, its live parts portals filling slots). Everything
  * that makes it the same bar is here: the switcher's targets (Reference, the
- * Training Bay and the Games, ADR-066), the mark, "Buy the game", the light and
+ * Builder and the Games, ADR-066), the mark, "Buy the game", the light and
  * dark button and the view-transition name. The render mode
  * hands in only what it makes live: the search, the account controls and the
  * phone cluster (`UnionDrawer` with its triggers).

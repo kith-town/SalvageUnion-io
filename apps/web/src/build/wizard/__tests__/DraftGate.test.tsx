@@ -1,7 +1,7 @@
 /**
  * A "Build with this" link never reopens an old draft silently (r2 D1): with
  * a draft on another pick it asks once, and Resume and Start new both work
- * from the question. The Training Bay names a kept draft and resumes it.
+ * from the question. The Builder names a kept draft and resumes it.
  */
 
 import { afterEach, describe, expect, test } from 'bun:test'

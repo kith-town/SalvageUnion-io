@@ -1,7 +1,7 @@
 /**
  * A Game hidden with its Kith.town campaign (`./shared/kithAway.ts`):
  * `GameRoom.sendHome`, in its own module so `rooms.ts` keeps its room. Each
- * member's own pilots and mechs go to their Training Bay by the handoff every
+ * member's own pilots and mechs go to their Builder by the handoff every
  * move makes, noted so they come back; the room keeps everything else.
  */
 import type { GameRoomLogic } from '../rooms/game/gameRoomLogic'
@@ -9,7 +9,7 @@ import type { UnitHome } from '../rooms/handoff'
 import { handOffTogether } from '../rooms/handoff'
 import { accountHome } from './roomStubs'
 
-/** A member's units leave `room` for their Training Bay together, so a pilot and their mech arrive paired. */
+/** A member's units leave `room` for their Builder together, so a pilot and their mech arrive paired. */
 export async function handedHome(
   room: UnitHome,
   userId: string,

@@ -149,7 +149,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     expect(offered()).toEqual(['Campaign Crawler'])
   })
 
-  test('signed in, a pilot in your shelves is offered only the Training Bay’s crawlers', async () => {
+  test('signed in, a pilot in your shelves is offered only the Builder’s crawlers', async () => {
     inMode(
       CONNECTED,
       <AssignPicker
@@ -213,9 +213,9 @@ describe('AssignPicker — candidates share the subject’s container', () => {
       />
     )
     await open(/assign mech to pilot/i)
-    // In a Game, your own Training Bay mech is offered too, to move in first.
+    // In a Game, your own Builder mech is offered too, to move in first.
     expect(offered()).toEqual(['Iron Fist', 'Rust Bucket'])
-    expect(screen.getByText('From your Training Bay')).toBeTruthy()
+    expect(screen.getByText('From your Builder')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'Rust Bucket' }))
     expect(screen.getByText('Move into this Campaign and assign')).toBeTruthy()
     fireEvent.click(screen.getByRole('radio', { name: 'Iron Fist' }))
@@ -232,7 +232,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
       />
     )
     await open(/assign pilot to mech/i)
-    // In the Training Bay, your own pilot in a Game is offered too: the mech
+    // In the Builder, your own pilot in a Game is offered too: the mech
     // follows them into it.
     expect(offered()).toEqual(['p-shelf-callsign', 'p-game-callsign'])
     expect(screen.getByText('In your Campaigns')).toBeTruthy()
@@ -242,7 +242,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     expect(screen.queryByText('Move into their Campaign and assign')).toBeNull()
   })
 
-  test('a Training Bay Mech is not offered a crewmate’s Pilot, nor a crawler in a Campaign', async () => {
+  test('a Builder Mech is not offered a crewmate’s Pilot, nor a crawler in a Campaign', async () => {
     const held: Record<string, string | null> = { 'p-theirs': 'u-other', 'p-mine': 'u-me' }
     const store = makeStore({
       pilots: [pilot('p-theirs', 'Razor', 'g1'), pilot('p-mine', 'Hotdog', 'g1')],
@@ -345,7 +345,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     )
     await open(/assign crawler to mech/i)
     // "your shelf", never "My Stuff", in anything a player reads.
-    expect(screen.getByText('No crawlers in your Training Bay.')).toBeTruthy()
+    expect(screen.getByText('No crawlers in your Builder.')).toBeTruthy()
   })
 
   test('the slot’s occupant is not offered back, and the trigger says Change', async () => {

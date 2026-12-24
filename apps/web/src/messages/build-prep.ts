@@ -4,10 +4,10 @@ import { messages } from './define'
 
 export const buildPrepCopy = messages({
   notFound: 'Encounter not found',
-  notFoundBody: 'This encounter may have been deleted, or it is on another account’s shelf.',
+  notFoundBody: 'This encounter may have been deleted, or it is in another account.',
   // The back button says "Back to" itself.
-  backToTheTrainingBay: 'Mediator’s Kit',
-  mediatorsKit: 'Mediator’s Kit',
+  backToTheTrainingBay: 'NPCs & Encounters',
+  mediatorsKit: 'NPCs & Encounters',
   gamePrep: 'Campaign Prep',
   removedOpponent: 'Removed {name}.',
   forGame: 'For',

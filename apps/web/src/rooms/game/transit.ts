@@ -13,7 +13,7 @@ import type { GameUnits } from './units'
  *
  * A move's rules: a pilot, mech or NPC is moved by its holder,
  * into a Game they are a member of; a crawler only by the table runner,
- * between the Game and their own Training Bay, never Game to Game. A link
+ * between the Game and their own Builder, never Game to Game. A link
  * whose other end is not where the unit lands is dropped (ADR-037).
  */
 
@@ -51,11 +51,11 @@ export class GameTransit {
       if (unit.kind === 'crawler') {
         if (args.to.kind !== 'account' || args.to.userId !== args.actor) {
           throw new RoomRefusal(
-            'A crawler moves between a Campaign and its table runner’s Training Bay: move it out first'
+            'A crawler moves between a Campaign and its table runner’s Builder: move it out first'
           )
         }
       } else if (args.to.kind === 'account' && args.to.userId !== args.actor) {
-        throw new RoomRefusal('You can only move your own build to your own Training Bay')
+        throw new RoomRefusal('You can only move your own build to your own Builder')
       }
       this.store.putUnit({ ...unit, leaseId: args.leaseId })
       this.leases.put(args.leaseId, unit.id, 'out', 'offered', args.to, args.at)

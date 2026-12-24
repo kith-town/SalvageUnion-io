@@ -16,7 +16,7 @@ import { TRIGGER, TRIGGER_CAPS } from '../atoms/menuLook'
  * The trigger shows the player's display name beside their Discord avatar on
  * a square chip (two initials when there is no avatar, or it will not load); it
  * opens a menu holding the player's own places, **Your Games** and
- * **Training Bay** (their pilots, mechs and crawlers; glossary §2), then **Your account** and
+ * **Builder** (their pilots, mechs and crawlers; glossary §2), then **Your account** and
  * **Sign out**, then **About**, **What’s new** and **Suggest or report** (ADR-057). The `compact` form is the avatar alone, for the phone's header
  * row, which has no room for a name.
  *
@@ -39,7 +39,7 @@ type AccountMenuProps = {
   avatarUrl: string | null
   /** Avatar only — the phone's header row. */
   compact?: boolean
-  /** Your Games and the Training Bay: each app routes there its own way. */
+  /** Your Games and the Builder: each app routes there its own way. */
   onGames: () => void
   onTrainingBay: () => void
   onAccount: () => void

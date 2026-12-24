@@ -59,7 +59,7 @@ export const HOW_TO: HowTo = {
       lede: 'Build a Pilot, then a Mech, and assign the Mech to its Pilot.',
       steps: [
         {
-          title: 'Start in Build.',
+          title: 'Start in the Builder.',
           text: 'Choose “+ New Pilot” or “+ New Mech”. The guided build goes one choice at a time and shows the rules for each. You can also start from a blank sheet.'
         },
         {
@@ -72,10 +72,10 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Want to play sooner?** “Use the Starter Kit” in Build gives you a premade Pilot with their Mech, or a whole crew, to play and change as your own.',
-        '**Not signed in?** Press “Create a Pilot” in Build to try the guided build. Saving it, or starting from a blank sheet, needs a free account.'
+        '**Want to play sooner?** “Use the Starter Kit” in the Builder gives you a premade Pilot with their Mech, or a whole crew, to play and change as your own.',
+        '**Not signed in?** Press “Create a Pilot” in the Builder to try the guided build. Saving it, or starting from a blank sheet, needs a free account.'
       ],
-      action: { label: 'Go to Build', href: BUILD }
+      action: { label: 'Go to the Builder', href: BUILD }
     },
     {
       slug: 'join-a-campaign',
@@ -91,12 +91,12 @@ export const HOW_TO: HowTo = {
         { title: 'Sign in and join.', text: 'With Discord, Google or an email address.' },
         {
           title: 'Bring a Pilot.',
-          text: 'On the Campaign’s page, press “Add from Training Bay” to move in one of yours with their Mech, or “Assign to me” on a free one.'
+          text: 'On the Campaign’s page, press “Add from Builder” to move in one of yours with their Mech, or “Assign to me” on a free one.'
         }
       ],
       notes: [
         '**Your sheet stays yours.** Your crew and your Mediator can read it, but not change it.',
-        '**If you leave,** what you brought goes back to your Training Bay.'
+        '**If you leave,** what you brought goes back to your Builder.'
       ],
       action: { label: 'Open your Campaigns', href: CAMPAIGNS }
     },
@@ -105,7 +105,7 @@ export const HOW_TO: HowTo = {
       title: 'Play from your sheet',
       summary: 'Roll, take damage and track Heat.',
       group: 'playing',
-      lede: 'Open your Pilot from Build, or from your Campaign’s page. Their Mech, their Crawler and each companion have a tab on the same sheet, so you can play from one page.',
+      lede: 'Open your Pilot from the Builder, or from your Campaign’s page. Their Mech, their Crawler and each companion have a tab on the same sheet, so you can play from one page.',
       steps: [
         {
           title: 'Press Roll.',
@@ -120,7 +120,7 @@ export const HOW_TO: HowTo = {
         '**No Campaign?** Your sheet works the same way without one.',
         '**On Discord?** The [Discord bot](/bot/) rolls and looks things up there.'
       ],
-      action: { label: 'Go to Build', href: BUILD }
+      action: { label: 'Go to the Builder', href: BUILD }
     },
     {
       slug: 'start-a-campaign',
@@ -158,7 +158,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Design an NPC of your own.',
-          text: 'It’s kept in your Mediator’s Kit, ready to add to any encounter.'
+          text: 'It’s kept under NPCs & Encounters on the Campaigns page, ready to add to any encounter.'
         },
         {
           title: 'Add a session plan.',
@@ -202,7 +202,7 @@ export const HOW_TO: HowTo = {
       title: 'Where your builds are kept',
       summary: 'In your account, on every device you sign in on.',
       group: 'everyone',
-      lede: 'Every sheet is saved to your account as you change it. Your Pilots, Mechs and Crawlers are all in Build, in your Training Bay.',
+      lede: 'Every sheet is saved to your account as you change it. Your Pilots, Mechs and Crawlers are all in the Builder.',
       steps: [
         { title: 'To use another device, sign in there.', text: 'There’s nothing to move.' },
         {
@@ -211,7 +211,7 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'To keep a copy of your own, export it.',
-          text: 'Backups in Build saves a file, and Import brings it back.'
+          text: 'Backups in the Builder saves a file, and Import brings it back.'
         }
       ],
       notes: [
@@ -219,7 +219,7 @@ export const HOW_TO: HowTo = {
         '**Lost your connection?** You can keep changing your own Pilots and Mechs, and it saves when you’re back.',
         '**Signing out** clears your builds from that browser. They stay in your account.'
       ],
-      action: { label: 'Go to Build', href: BUILD }
+      action: { label: 'Go to the Builder', href: BUILD }
     },
     kithTopic({
       site: 'SalvageUnion.io',

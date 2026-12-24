@@ -78,7 +78,7 @@ export function buildLinkFor(schemaId: string, item: RefEntity): BuildLink | nul
         label: BUILD_WITH_THIS,
         ariaLabel: `${BUILD_WITH_THIS}: a crawler`
       }
-    // A denizen's page leads into the Mediator's Kit, signed in or out (r5 B19):
+    // A denizen's page leads into NPCs & Encounters, signed in or out (r5 B19):
     // static markup, so the Reference page loads no script for it.
     case 'npcs':
     case 'squads':

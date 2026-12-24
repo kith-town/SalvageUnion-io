@@ -4,7 +4,7 @@
  */
 
 /* ON A PHONE, A PAGE'S CONTROLS ABOVE THE TITLE (ruleset §4.7, C2b): a band's
-   controls (the Training Bay's and a Game's buttons,
+   controls (the Builder's and a Game's buttons,
    an index's search) are laid by CSS alone, never by the fill's measure, so
    nothing moves when the script lands. They read in source order on lines
    over the title, flush right; the title takes the bottom line, all of it.
@@ -488,7 +488,7 @@
 
 /* A breath between the area rail and the page's
    head (its crumbs and title plate). An eyebrow with nothing in it (the
-   Training Bay's status line, waiting) is no eyebrow: Games, Reference and
+   Builder's status line, waiting) is no eyebrow: Games, Reference and
    Build stand at one height. */
 @media (width >= 64rem) {
   .su-chapter-band:not([role='dialog'] *):not(:has(> .su-chapter-band__eyebrow :not(:empty)))

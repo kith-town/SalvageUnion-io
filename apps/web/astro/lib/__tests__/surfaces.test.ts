@@ -63,9 +63,9 @@ describe('home: the front door, the parts of the site as tabs', () => {
     expect(side).toContain('<figure class="su-tagline"')
   })
 
-  it('serves a signed-in reader the doors to their Training Bay and Campaigns, out of the page until then (MD-28)', () => {
+  it('serves a signed-in reader the doors to their Builder and Campaigns, out of the page until then (MD-28)', () => {
     const yours = side.slice(side.indexOf('su-home-yours'))
-    expect(yours).toMatch(/href="\/build\/"[^>]*>(?:<[^>]+>)*Training Bay</)
+    expect(yours).toMatch(/href="\/build\/"[^>]*>(?:<[^>]+>)*Builder</)
     expect(yours).toMatch(/href="\/campaigns\/"[^>]*>(?:<[^>]+>)*Campaigns</)
     // The last Campaign's link stays hidden until the script names one.
     expect(yours).toMatch(
@@ -134,10 +134,10 @@ describe('the Reference’s home: the manual’s Contents', () => {
 
   it('indexes the book’s five chapters, with counts', () => {
     for (const chapter of [
-      'Pilot Bay',
-      'Mech Workshop',
+      'Pilots',
+      'Mechs',
       'Union Crawler',
-      'Denizens of the Wasteland',
+      'NPCs &amp; Creatures',
       'Rules &amp; Reference'
     ]) {
       expect(html).toContain(`<span>${chapter}</span>`)
@@ -160,10 +160,10 @@ describe('the Reference’s home: the manual’s Contents', () => {
 
 describe('a chapter’s own page: its band, then its every listing', () => {
   const chapters = [
-    ['/pilots', 'Pilot Bay', '/classes/'],
-    ['/mechs', 'Mech Workshop', '/chassis/'],
+    ['/pilots', 'Pilots', '/classes/'],
+    ['/mechs', 'Mechs', '/chassis/'],
     ['/union-crawler', 'Union Crawler', '/crawlers/'],
-    ['/wasteland', 'Denizens of the Wasteland', '/creatures/'],
+    ['/wasteland', 'NPCs & Creatures', '/creatures/'],
     ['/rules', 'Rules & Reference', '/guides/']
   ] as const
 
@@ -507,8 +507,8 @@ function firstUnder(prefix: string): string {
 
 describe('every page ends on one footer', () => {
   const book = [
-    ['a Pilot Bay entity', firstUnder('/classes/')],
-    ['a Mech Workshop entity', '/chassis/gopher'],
+    ['a Pilots entity', firstUnder('/classes/')],
+    ['a Mechs entity', '/chassis/gopher'],
     ['a pattern', firstUnder('/chassis/gopher/pattern/')],
     ['a Union Crawler entity', firstUnder('/crawlers/')],
     ['a Denizens entity', firstUnder('/bio-titans/')],
@@ -516,7 +516,7 @@ describe('every page ends on one footer', () => {
     ['a guide', firstUnder('/guides/')]
   ] as const
   const listings = [
-    ['a Mech Workshop listing', '/chassis'],
+    ['a Mechs listing', '/chassis'],
     ['a Union Crawler listing', '/crawlers']
   ] as const
   const site = [

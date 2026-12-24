@@ -12,7 +12,8 @@ export const mediatorCopy = messages({
   noPattern: 'No pattern',
   yours: 'Yours',
   nothingOfThisKind: 'Nothing of this kind matches. The counts above say where your search does.',
-  noNpcsOfYourOwn: 'You have designed no NPCs yet. Design one from the Mediator’s Kit.',
+  noNpcsOfYourOwn:
+    'You have designed no NPCs yet. Design one under NPCs & Encounters, on the Campaigns page.',
   itLeavesTheOppositionFor:
     'It leaves the Opposition for good, with its HP and its last Morale roll.',
   delete: 'Delete',

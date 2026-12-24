@@ -384,7 +384,7 @@ describe('the Campaign an encounter is prepared for', () => {
     })
     await settle(() => current()?.gameId === undefined)
     expect(current()?.gameId).toBeUndefined()
-    expect(screen.getByRole('link', { name: /Mediator’s Kit/ }).getAttribute('href')).toBe(
+    expect(screen.getByRole('link', { name: /NPCs & Encounters/ }).getAttribute('href')).toBe(
       '/campaigns/#mediators-kit'
     )
   })

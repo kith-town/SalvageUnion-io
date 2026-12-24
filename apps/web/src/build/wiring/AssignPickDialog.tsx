@@ -189,7 +189,7 @@ export function AssignPickDialog({
         ? offer(store?.mechs ?? liveMechs, mechCandidate)
         : offer(store?.crawlers ?? liveCrawlers, crawlerCandidate)
 
-  // In a Game, your own pilots and mechs still in the Training Bay: picked,
+  // In a Game, your own pilots and mechs still in the Builder: picked,
   // each moves in first. A crawler moves only into a Game its owner runs, so it
   // is never offered here.
   const shelf =
@@ -204,7 +204,7 @@ export function AssignPickDialog({
   const shelfIds = new Set(shelf.map(row => row.id))
   const movesIn = shelfIds.has(selectedId) && scope?.kind === 'game' ? scope : null
 
-  // In the Training Bay, a Pilot or Mech is offered your own of the other kind
+  // In the Builder, a Pilot or Mech is offered your own of the other kind
   // in your Games too: picked, this sheet's unit moves into that Game first, so
   // a Mech built here is never cut off from the Pilot it was built for.
   const pairsUp =
@@ -261,7 +261,7 @@ export function AssignPickDialog({
     setPending(true)
     setError(null)
     try {
-      // From the Training Bay: the same record moves into the Game first (a
+      // From the Builder: the same record moves into the Game first (a
       // link never crosses containers), then is assigned.
       if (shelfIds.has(pickedId) && scope?.kind === 'game') {
         await useUnits.getState().update(pick, pickedId, moveTo(scope), CONTAINER_MOVE)

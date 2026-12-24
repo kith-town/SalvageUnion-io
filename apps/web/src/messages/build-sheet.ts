@@ -430,7 +430,7 @@ export const buildSheetCopy = messages({
   aPlayer: 'a player',
   theLinkMayBeWrong: 'The link may be wrong, or its owner may have stopped sharing it.',
   aSharedNpcReadOnly: 'A shared NPC, read-only. Only whoever made it can change it.',
-  trainingBay: 'Training Bay',
+  trainingBay: 'Builder',
   print: 'Print',
   saveAsPattern: 'Save as pattern',
   share: 'Share',

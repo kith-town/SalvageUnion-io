@@ -4,16 +4,15 @@
  * replies — imports these rather than typing its own spelling, so a name
  * cannot drift between screens again.
  *
- * The site has three areas, the header's nouns (ADR-066), read on every SRD
- * site as Reference, Build and Campaigns. Two of them carry a name on their pages:
+ * The site has three areas, the header's nouns (ADR-066), read as
+ * Reference, Builder and Campaigns. Two of them carry a name on their pages:
  *
- * - `build` — the Training Bay, the bay where a pilot trains (the book's VR
- *   Tubes call it a Training Bay): everything you own, built and kept, each
+ * - `build` — the Builder: everything you own, built and kept, each
  *   unit on one page whose modes are Read | Edit | Play.
  * - `play` — Campaigns: the tables you run or sit at, their crews and invites.
  *
- * The Training Bay is also a crawler bay in the SRD; the reference pages and
- * search keep treating that entry as a bay. The whole app has no name of its own: copy
+ * The names are plain on purpose (Jrvs 2026-12-24): never a flavorful one from
+ * the book. The whole app has no name of its own: copy
  * says "the app", or the site's `wordmark` where a proper noun is needed (the
  * account is a salvageunion.io account).
  *
@@ -29,7 +28,7 @@
  * card draws it too.
  */
 export const PRODUCT = {
-  build: 'Training Bay',
+  build: 'Builder',
   play: 'Campaigns',
   descriptor: 'The Salvage Union Character Builder',
   playDescriptor: 'The Salvage Union Table Manager',

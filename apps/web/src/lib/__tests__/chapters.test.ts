@@ -20,10 +20,10 @@ describe('buildChapters', () => {
 
   test('the book’s five chapters, in its order, each in its colour', () => {
     expect(chapters.map(c => [c.title, c.tone])).toEqual([
-      ['Pilot Bay', 'pilot'],
-      ['Mech Workshop', 'mech'],
+      ['Pilots', 'pilot'],
+      ['Mechs', 'mech'],
       ['Union Crawler', 'crawler'],
-      ['Denizens of the Wasteland', 'adversary'],
+      ['NPCs & Creatures', 'adversary'],
       ['Rules & Reference', 'rules']
     ])
   })
@@ -50,7 +50,7 @@ describe('buildChapters', () => {
 describe('chapterForSchema', () => {
   test('a schema wears its chapter’s band', () => {
     expect(chapterForSchema('chassis').tone).toBe('mech')
-    expect(chapterForSchema('abilities').title).toBe('Pilot Bay')
+    expect(chapterForSchema('abilities').title).toBe('Pilots')
     expect(chapterForSchema('npcs').tone).toBe('adversary')
     expect(chapterForSchema('roll-tables').title).toBe('Rules & Reference')
     expect(chapterForSchema('guides').tone).toBe('rules')

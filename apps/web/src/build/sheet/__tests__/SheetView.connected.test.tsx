@@ -464,14 +464,14 @@ describe('the tab title', () => {
     expect(document.title).toBe('Roach-Man · Tenacity · SalvageUnion.io')
   })
 
-  test('a pilot in no Campaign is the Training Bay’s', async () => {
+  test('a pilot in no Campaign is the Builder’s', async () => {
     useUnits.setState({ pilots: [{ ...MY_PILOT, gameId: null }] })
     setQueryAnswers({
       'entities.locate': { id: MY_PILOT.id, gameId: null, mayEdit: true },
       'account.me': ME
     })
     await view('pilot', MY_PILOT.id)
-    expect(document.title).toBe('Roach-Boy · Training Bay · SalvageUnion.io')
+    expect(document.title).toBe('Roach-Boy · Builder · SalvageUnion.io')
   })
 
   test("a crewmate's sheet, not held here, keeps the generic title", async () => {

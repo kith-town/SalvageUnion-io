@@ -1,5 +1,5 @@
 /**
- * The Patterns shelf: the Training Bay's panel, and the Patterns page whole.
+ * The Patterns shelf: the Builder's panel, and the Patterns page whole.
  * Each line says what tells two patterns of one name apart (its chassis, who
  * sees it, Tech Level, slots filled, Scrap, how many Mechs use it, when it
  * was saved, its description's first line), and any column

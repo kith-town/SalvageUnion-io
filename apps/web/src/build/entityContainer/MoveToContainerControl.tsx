@@ -6,7 +6,7 @@
  * one tap unless it clears an
  * assignment; moving OUT of one — back to your shelves, or on to another Game —
  * always asks first. The hub's rows offer the same moves (`MoveToGameSelect`,
- * and "Move to your Training Bay" on a Game's rows).
+ * and "Move to your Builder" on a Game's rows).
  *
  * ## When a move asks
  *
@@ -53,7 +53,7 @@
  *
  * ## Solo renders nothing
  *
- * With no account there is only the Training Bay, so there is nowhere to move to,
+ * With no account there is only the Builder, so there is nowhere to move to,
  * and no Games to read.
  */
 

@@ -71,8 +71,8 @@ export const buildWizardCopy = messages({
     'You have a build in progress. Resuming keeps it; starting new discards it.',
   resumeDraft: 'Resume {draft} draft',
   startNew: 'Start new {fresh}',
-  draftKept: 'Your {label} draft is kept in this tab. Resume it from the Training Bay.',
-  draftKeptBrowser: 'Your {label} draft is kept in this browser. Resume it from the Training Bay.',
+  draftKept: 'Your {label} draft is kept in this tab. Resume it from the Builder.',
+  draftKeptBrowser: 'Your {label} draft is kept in this browser. Resume it from the Builder.',
   tryItNow: 'Saving needs a free sign-in.',
   tryItNowTab: 'Saving needs a free sign-in; until then the draft is kept in this tab only.',
   signInToBuildThis:
@@ -82,7 +82,7 @@ export const buildWizardCopy = messages({
   print: 'Print',
   keepWithoutAnAccount: 'Keep it without an account',
   downloadIsADataFile:
-    'Download saves {file}: the build as a data file, not a sheet to read. Once you sign in, Backups in the Training Bay loads it. Print is the copy you can read.',
+    'Download saves {file}: the build as a data file, not a sheet to read. Once you sign in, Backups in the Builder loads it. Print is the copy you can read.',
   downloadedFile: 'Downloaded {file}.',
   blank2: 'Blank',
   anEmptySheetNoSteps2: 'An empty sheet. No steps, no limits. Fill it in on the live sheet.',

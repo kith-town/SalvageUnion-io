@@ -2,7 +2,7 @@
  * Games that come and go with Kith.town (kith.md §9). Deleting a Kith.town
  * account hides the campaigns only that person runs, there and here, until
  * they sign in to Kith.town again (`KithSite.shown`); every player's own
- * pilots and mechs wait in their Training Bay meanwhile. And a Game deleted
+ * pilots and mechs wait in their Builder meanwhile. And a Game deleted
  * here is told to Kith.town, which drops its campaign if it never met or asks
  * its GM about it (`tellKithGone`).
  */
@@ -179,7 +179,7 @@ async function membersOf(db: SharedDb, gameId: string): Promise<string[]> {
   return results.map(row => row.discord_id)
 }
 
-/** Every member's units back from their Training Bay, those still there. */
+/** Every member's units back from their Builder, those still there. */
 async function returnAll(
   room: GameRoomStub,
   gameId: string,

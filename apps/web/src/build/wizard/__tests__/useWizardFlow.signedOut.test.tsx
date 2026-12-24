@@ -204,7 +204,7 @@ describe('useWizardFlow — signed out', () => {
       await Promise.resolve()
       expect(said).toHaveBeenCalledTimes(1)
       expect(said.mock.calls[0]?.[0]).toBe(
-        'Your Mule mech draft is kept in this browser. Resume it from the Training Bay.'
+        'Your Mule mech draft is kept in this browser. Resume it from the Builder.'
       )
     } finally {
       said.mockRestore()

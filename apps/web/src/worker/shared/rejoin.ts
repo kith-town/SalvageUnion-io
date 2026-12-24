@@ -1,6 +1,6 @@
 /**
  * Rejoining a Game brings back what a removal took (r6 C7, `rooms/game/rejoin.ts`):
- * the units handed to the player's Training Bay go back to the Game, together
+ * the units handed to the player's Builder go back to the Game, together
  * where they can (a pilot and their mech arrive still assigned), else each on
  * its own, and one no longer there (deleted, moved) stays where it is. The
  * room then gives back the pre-gens it kept and tells the table.
@@ -45,7 +45,7 @@ export async function bringBack(
         moved.push(unitId)
       } catch (error) {
         if (opts.quiet && !refused(error)) throw error
-        // Gone from the Training Bay, or refused: it stays where it is.
+        // Gone from the Builder, or refused: it stays where it is.
       }
     }
   }

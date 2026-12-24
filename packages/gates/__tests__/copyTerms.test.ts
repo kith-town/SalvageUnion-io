@@ -232,16 +232,19 @@ describe('lintCopy', () => {
     ])
   })
 
-  test('bans a unit move worded other than Move, SRD for the Reference and the Hangar (R16)', () => {
+  test('bans a unit move worded other than Move, SRD for the Reference and the retired place names (R16)', () => {
     const r = lintCopy(
       [
         ...at('Remove from Campaign'),
-        ...at('+ Add from your Training Bay'),
+        ...at('+ Add from your Builder'),
         ...at('Search the SRD'),
         ...at('View in SRD'),
-        ...at('Move to your Training Bay'),
-        ...at('Move in from your Training Bay'),
+        ...at('Move to your Builder'),
+        ...at('Move in from your Builder'),
         ...at('Back to Hangar'),
+        ...at('Back to Training Bay'),
+        ...at('From your Mediator’s Kit'),
+        ...at('Open the Mech Workshop'),
         ...at('In hangar'),
         ...at('Salvage Union SRD and Character Manager'),
         ...at('This is a System Reference Document (SRD) for the game.'),
@@ -252,10 +255,13 @@ describe('lintCopy', () => {
     )
     expect(r['banned-variant']?.map(f => f.detail.split(':')[0])).toEqual([
       '"Remove from Campaign"',
-      '"Add from your Training Bay"',
+      '"Add from your Builder"',
       '"SRD"',
       '"SRD"',
-      '"Hangar"'
+      '"Hangar"',
+      '"Training Bay"',
+      '"Mediator’s Kit"',
+      '"Mech Workshop"'
     ])
   })
 
@@ -290,9 +296,10 @@ describe('lintCopy', () => {
 
 describe('the rule set', () => {
   test('a one-word area name is a common noun too: its casing is not policed', () => {
-    expect(productBans({ build: 'Training Bay', play: 'Campaigns' }).map(b => b.say)).toEqual([
-      'Training Bay'
+    expect(productBans({ build: 'Good Bay', play: 'Campaigns' }).map(b => b.say)).toEqual([
+      'Good Bay'
     ])
+    expect(productBans({ build: 'Builder', play: 'Campaigns' })).toEqual([])
   })
 
   test('reads the area names from game-domain, not a copy of them', () => {
@@ -307,7 +314,7 @@ describe('the rule set', () => {
     const root = fixture({
       [`${DATA_DIR}/keywords.json`]: JSON.stringify([{ name: 'mech' }]),
       [`${DATA_DIR}/chassis.json`]: JSON.stringify([{ text: 'The Mech '.repeat(MIN_USES) }]),
-      [PRODUCT_FILE]: "export const PRODUCT = { build: 'Training Bay', play: 'The Cantina' }",
+      [PRODUCT_FILE]: "export const PRODUCT = { build: 'Builder', play: 'The Cantina' }",
       'apps/web/src/routes/A.tsx': 'export const A = () => <p>Build a mech in cantina</p>',
       'apps/web/src/routes/__tests__/A.test.tsx': 'export const B = () => <p>a mech</p>'
     })
@@ -316,7 +323,7 @@ describe('the rule set', () => {
     expect(r['banned-variant']).toHaveLength(1)
     expect(copyTerms.summary?.(root)).toBe(
       // product.ts is shipped copy too
-      '3 copy strings in 2 files, 1 terms from keywords.json'
+      '2 copy strings in 2 files, 1 terms from keywords.json'
     )
   })
 
@@ -326,7 +333,7 @@ describe('the rule set', () => {
     const root = fixture({
       [`${DATA_DIR}/keywords.json`]: JSON.stringify([{ name: 'mech' }]),
       [`${DATA_DIR}/chassis.json`]: JSON.stringify([{ text: 'The Mech '.repeat(MIN_USES) }]),
-      [PRODUCT_FILE]: "export const PRODUCT = { build: 'Training Bay', play: 'The Cantina' }",
+      [PRODUCT_FILE]: "export const PRODUCT = { build: 'Builder', play: 'The Cantina' }",
       [first.file]: "export const quoted = 'a merc mech pilot'",
       'apps/web/src/routes/A.tsx': 'export const A = () => <p>Build a mech</p>'
     })

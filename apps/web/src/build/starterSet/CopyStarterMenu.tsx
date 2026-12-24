@@ -3,8 +3,8 @@
  * for one act, and it copies at once (r5 B18): nothing is lost by copying, so
  * its notice carries an Undo rather than a confirm asking first.
  *
- * A player with nowhere to copy to but the Training Bay gets a button; one in a
- * Game gets the same words as a menu of where (the Training Bay, or one of
+ * A player with nowhere to copy to but the Builder gets a button; one in a
+ * Game gets the same words as a menu of where (the Builder, or one of
  * their Games). A pilot brings the mech their book pairs them with, already
  * assigned (`copyStarterPilot`), and the notice names both. The player lands
  * on the copy, in Sheet mode: a fresh copy is read before it is edited (r5 C13).

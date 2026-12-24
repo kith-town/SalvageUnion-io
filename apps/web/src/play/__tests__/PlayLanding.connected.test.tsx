@@ -171,7 +171,7 @@ describe('the Play landing', () => {
     expect(doors.filter(href => /\/(play|mediate)$/.test(href))).toEqual([])
   })
 
-  // MD-03: "Join with a link" and "Mediator's Kit" in Play's sub-nav went to
+  // MD-03: "Join with a link" and "NPCs & Encounters" in Play's sub-nav went to
   // ids no element had, signed in or out.
   test('every in-page link of Play’s sub-nav has its target, signed out and signed in', async () => {
     const { areaAnchors } = await import('../../components/unionBar/areaNav.model')
@@ -422,7 +422,7 @@ describe('the Play landing', () => {
   })
 
   // r8 C8 (LG8-19): the Kit is a Mediator's.
-  test('the Mediator’s Kit shows to whoever runs a table; a plain player reads one line', async () => {
+  test('NPCs & Encounters shows to whoever runs a table; a plain player reads one line', async () => {
     window.location.hash = '#mediators-kit'
     answerReads({ 'games.listMine': [TENACITY], ...QUIET })
     await renderAs('live')
@@ -613,7 +613,9 @@ describe('the Play landing', () => {
     expect(screen.queryByRole('button', { name: 'Join with a link' })).toBeNull()
     expect(queryCalls()).toHaveLength(0)
     // Nor does the Kit say its Mediator has nothing in it.
-    expect(screen.getByText('The Mediator’s Kit opens once the connection returns.')).toBeTruthy()
+    expect(
+      screen.getByText('Your NPCs and encounters open once the connection returns.')
+    ).toBeTruthy()
   })
 })
 

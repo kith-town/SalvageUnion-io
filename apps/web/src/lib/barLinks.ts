@@ -9,14 +9,14 @@ import { create } from 'zustand'
 import { routeInApp } from './appBase'
 import { pageOrigin } from './site'
 
-/** The app's two tabs (ruleset §3.11), by their `data-tool` key: the Training Bay (`build`) and the Games (`play`). */
+/** The app's two tabs (ruleset §3.11), by their `data-tool` key: the Builder (`build`) and the Games (`play`). */
 export type UnionMode = 'build' | 'play'
 
 /**
  * Which tab a route (a path inside the app) is under: the Games for Your
  * Games, a Game's page, its Prep and its Mediator's Cockpit, an invite (which
- * joins a Game), and the Mediator's Kit's own sheets (an NPC, an encounter:
- * the Kit lists them under Play, ADR-067 §5); the Training Bay for everything
+ * joins a Game), and NPCs & Encounters's own sheets (an NPC, an encounter:
+ * the Kit lists them under Play, ADR-067 §5); the Builder for everything
  * else, a pilot's Play mode among it (ADR-066). A page may know better than
  * its path: see `useBarMode`.
  */
@@ -26,7 +26,7 @@ export function unionHere(path: string): UnionMode {
 
 /**
  * An area's landing page, whose own tabs name what the area rail would (its
- * shelves, the Mediator's Kit): the bar draws no rail over it.
+ * shelves, NPCs & Encounters): the bar draws no rail over it.
  */
 export function isLanding(path: string): boolean {
   return path === '/' || path === '/campaigns' || path === '/campaigns/'

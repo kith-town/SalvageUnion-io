@@ -32,9 +32,9 @@
  * A Game made from a template arrives with units nobody built. Where any is
  * still as it came (unassigned, unchanged), the dialog asks "Also delete the
  * 13 units it came with?". It arrives unticked, the safe side (MD4-11), and
- * says that left unticked they move to the Mediator's Training Bay (MD4-10).
+ * says that left unticked they move to the Mediator's Builder (MD4-10).
  * One somebody was handed or changed is theirs: it is never among those
- * counted, and goes to a Training Bay as before.
+ * counted, and goes to a Builder as before.
  *
  * What moves to the Mediator is reported once, in the toast that says the
  * Game is deleted, never as a line per unit: their arrival is the Mediator's

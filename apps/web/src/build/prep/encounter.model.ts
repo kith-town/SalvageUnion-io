@@ -24,7 +24,7 @@ import type { TrayNpc } from '../../play/mediator/opposition.model'
 import { newTrayNpc, readTrayNpc } from '../../play/mediator/opposition.model'
 import type { EncounterCreateInput } from '../../replica/collections'
 
-/** An encounter's page, in the Training Bay. */
+/** An encounter's page, in the Builder. */
 export function encounterHref(encounterId: string): string {
   return `/encounters/${encounterId}`
 }

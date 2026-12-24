@@ -32,7 +32,7 @@ describe('the public sheet route', () => {
       }
     })
     render(<PublicSheetView kind="mech" appId="mech-1" />)
-    expect(document.title).toBe('Stefanus · Training Bay · SalvageUnion.io')
+    expect(document.title).toBe('Stefanus · Builder · SalvageUnion.io')
   })
 
   test('a built NPC shared by link is its own read-only page, credited to its maker', () => {
@@ -52,7 +52,7 @@ describe('the public sheet route', () => {
     expect(screen.getByText('Rosa')).toBeTruthy() // MADE BY | Rosa, on the band
     expect(screen.getByText(/a shared NPC, read-only/i)).toBeTruthy()
     // The tab is the NPC's name, not "Shared sheet" (r5 B14).
-    expect(document.title).toBe('Old Mags · Training Bay · SalvageUnion.io')
+    expect(document.title).toBe('Old Mags · Builder · SalvageUnion.io')
     // Read-only: no Share, no Delete.
     expect(screen.queryByRole('button', { name: /share old mags/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /delete old mags/i })).toBeNull()

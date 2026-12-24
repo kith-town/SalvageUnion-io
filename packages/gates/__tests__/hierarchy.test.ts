@@ -77,7 +77,7 @@ describe('hierarchy/bare-applink', () => {
     const source = [
       'export const A = () => (',
       '  <div>',
-      '    <AppLink href="/">Training Bay</AppLink>',
+      '    <AppLink href="/">Builder</AppLink>',
       '    <AppLink href="/">{copy("go")}</AppLink>',
       '  </div>',
       ')'

@@ -163,10 +163,10 @@ export function tableCapabilities(args: {
   }
 }
 
-/** The Game page's crew add controls (+ New…, Add from Training Bay), which the Mediator's screen links to. */
+/** The Game page's crew add controls (+ New…, Add from Builder), which the Mediator's screen links to. */
 export const ADD_CREW_ANCHOR = 'add-crew'
 
-/** The Games page's Mediator's Kit (its Encounters and NPCs), which the sub-nav and a Game's prep door open. */
+/** The Games page's NPCs & Encounters (its Encounters and NPCs), which the sub-nav and a Game's prep door open. */
 export const MEDIATORS_KIT_ANCHOR = 'mediators-kit'
 
 /** A Game as `games.listMine` returns it, as far as moving goes. */
@@ -174,7 +174,7 @@ export type MoveTargetGame = { _id: string; name: string; tableRunner: boolean }
 
 /**
  * What "in no Game" is called for a kind: an NPC is kept in the Mediator's
- * Kit (on the Games page), everything else in the Training Bay (glossary §2).
+ * Kit (on the Games page), everything else in the Builder (glossary §2).
  */
 export function homeName(kind: EntityKind): string {
   return kind === 'npc' ? libGamesCopy('mediatorsKit') : PRODUCT.build

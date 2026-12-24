@@ -9,10 +9,10 @@ import { expect, test } from './fixtures'
  *
  *  1. The Mediator makes a Game on the Games hub (+ New Game) and lands on its
  *     page, `/campaigns/<id>`, and copies its invite link.
- *  2. A player, with a pilot already in their Training Bay, opens the link and joins:
+ *  2. A player, with a pilot already in their Builder, opens the link and joins:
  *     joining lands on the same Game's page.
- *  3. They move the pilot in from their Training Bay (its ⋯ menu's Move to a
- *     Game…, one press away on the header's Training Bay tab), and the Game's
+ *  3. They move the pilot in from their Builder (its ⋯ menu's Move to a
+ *     Game…, one press away on the header's Builder tab), and the Game's
  *     Crew lists it.
  *  4. His name there opens his sheet, which names the Game.
  *
@@ -36,7 +36,7 @@ test(
 
     const player = await secondAccount(browser, info)
     try {
-      // A pilot in the player's Training Bay: Bonesaw, copied from the Starter Set.
+      // A pilot in the player's Builder: Bonesaw, copied from the Starter Set.
       await copyStarter(player.page, `pilot/starter-pilot-${PILOT.toLowerCase()}`, PILOT)
 
       // --- 2. Invite → join: joining lands on the Game's page ---
@@ -45,11 +45,9 @@ test(
         timeout: 20_000
       })
 
-      // --- 3. Move the pilot in from the Training Bay, in Build ---
+      // --- 3. Move the pilot in from the Builder, in Build ---
       await openApp(player.page, '/')
-      await expect(
-        player.page.getByRole('heading', { level: 1, name: 'Training Bay' })
-      ).toBeVisible({
+      await expect(player.page.getByRole('heading', { level: 1, name: 'Builder' })).toBeVisible({
         timeout: 20_000
       })
       await moveToGame(player.page, PILOT, GAME)

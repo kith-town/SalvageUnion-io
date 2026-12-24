@@ -6,7 +6,7 @@ import { ROW_ACTION_COPY } from '../rowActionCopy'
 const said = (copy: ConfirmCopy) => [copy.title, ...copy.body, copy.confirmLabel].join(' ')
 
 describe('rowActionCopy', () => {
-  test('the personal shelf is "your Training Bay" in the confirms that mention it', () => {
+  test('the personal shelf is "your Builder" in the confirms that mention it', () => {
     const mentions = [
       ROW_ACTION_COPY.copyOnShelf('Vex Arlo'),
       ROW_ACTION_COPY.leaveGame({
@@ -17,9 +17,20 @@ describe('rowActionCopy', () => {
       })
     ]
     for (const copy of mentions) {
-      expect(said(copy)).toContain('your Training Bay')
+      expect(said(copy)).toContain('your Builder')
       expect(said(copy)).not.toContain('My Stuff')
     }
+  })
+
+  test('an NPC moves out to the NPCs you keep, never to "your NPCs & Encounters"', () => {
+    const copy = ROW_ACTION_COPY.leaveGame({
+      name: 'Vex',
+      kind: 'npc',
+      from: 'Tenacity',
+      to: { kind: 'shelf' }
+    })
+    expect(said(copy)).toContain('goes back to the NPCs you keep yourself')
+    expect(copy.confirmLabel).toBe('Move out')
   })
 
   test('a move out of a game says which assignments it clears there (ADR-037)', () => {
@@ -57,9 +68,9 @@ describe('rowActionCopy', () => {
     // The pairing first, then the crew, whatever order the links came in.
     expect(copy.body).toEqual([
       'Mira Cole joins Union Crawler #430’s roster.',
-      'Their pairing with Thresher (still in your Training Bay) is cleared.',
+      'Their pairing with Thresher (still in your Builder) is cleared.',
       'They leave Big Sal’s crew.',
-      'You can move them back to your Training Bay later, but you’ll need to make those assignments again.'
+      'You can move them back to your Builder later, but you’ll need to make those assignments again.'
     ])
     expect(copy.confirmLabel).toBe('Move')
 
@@ -82,10 +93,10 @@ describe('rowActionCopy', () => {
         { type: 'pilot-to-crawler', other: { kind: 'pilot', name: 'Vex Arlo' } },
         { type: 'mech-to-crawler', other: { kind: 'mech', name: 'Thresher' } }
       ]).body[1]
-    ).toBe('Mira Cole, Vex Arlo and Thresher (still in your Training Bay) leave its crew.')
+    ).toBe('Mira Cole, Vex Arlo and Thresher (still in your Builder) leave its crew.')
     expect(
       enter([{ type: 'mech-to-crawler', other: { kind: 'mech', name: 'Thresher' } }]).body[1]
-    ).toBe('Thresher (still in your Training Bay) leaves its crew.')
+    ).toBe('Thresher (still in your Builder) leaves its crew.')
   })
 
   test('a move into a game still reads as sentences when it cannot name an end or the game', () => {
@@ -113,7 +124,7 @@ describe('rowActionCopy', () => {
           { type: 'mech-to-crawler', other: { kind: 'mech', name: null } }
         ]
       }).body[1]
-    ).toBe('Mira Cole (still in your Training Bay) and 1 more leave its crew.')
+    ).toBe('Mira Cole (still in your Builder) and 1 more leave its crew.')
   })
 
   test('a copy names the build it will make', () => {
@@ -142,7 +153,7 @@ describe('rowActionCopy', () => {
     expect(alone.title).toBe('Delete Warlord Vex?')
     expect(alone.tone).toBe('danger')
     expect(alone.body).toEqual([
-      'This cannot be undone. Warlord Vex will be removed from your Mediator’s Kit.'
+      'This cannot be undone. Warlord Vex will be removed from your NPCs and encounters.'
     ])
     const one = ROW_ACTION_COPY.deleteNpc('Warlord Vex', ['The Relay'])
     expect(one.body[1]).toBe('Warlord Vex is in The Relay, and will be removed from it.')

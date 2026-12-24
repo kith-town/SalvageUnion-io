@@ -93,7 +93,7 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
   const tabs = page.getByRole('navigation', { name: 'Parts of the site' })
   for (const [tab, title, act, href] of [
     ['Reference', 'Know the rules', 'Open the Reference', '/reference/'],
-    ['Build', 'Build your crew', 'Open the Training Bay', '/build/'],
+    ['Builder', 'Build your crew', 'Open the Builder', '/build/'],
     ['Campaigns', 'Bring your crew together', 'See Campaigns', '/campaigns/'],
     ['Discord', 'Roll in Discord', /^Add the bot/, /discord\.com/],
     ['The books', 'Get the books', /^Buy the game/, /./]
@@ -108,10 +108,10 @@ test('the home page opens every way in; the Reference indexes the book’s chapt
   await page.goto('/reference/')
   await expect(page.getByRole('heading', { level: 1, name: 'Reference' })).toBeVisible()
   for (const chapter of [
-    'Pilot Bay',
-    'Mech Workshop',
+    'Pilots',
+    'Mechs',
     'Union Crawler',
-    'Denizens of the Wasteland',
+    'NPCs & Creatures',
     'Rules & Reference'
   ]) {
     // The heading is the chapter's name alone: no count.

@@ -123,7 +123,7 @@ describe('yours', () => {
     expect(madeBy('you')).toBeTruthy()
   })
 
-  test('deleting it goes back to the Training Bay', async () => {
+  test('deleting it goes back to the Builder', async () => {
     await renderView('n-mine')
     await openMenu()
     await act(async () => {

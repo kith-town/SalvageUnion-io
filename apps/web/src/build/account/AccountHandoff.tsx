@@ -20,7 +20,7 @@ import { useSignOut } from './useSignOut'
  * backend, so its Sign in and its account menu's Sign out cannot touch the
  * session themselves: they link here, and these act once the session is known.
  *
- * - `/sign-in` starts Discord's round trip, which lands in the Training Bay; a player
+ * - `/sign-in` starts Discord's round trip, which lands in the Builder; a player
  *   already signed in goes straight there.
  * - `/sign-out?to=…` ends the session, then goes back to the SRD page the menu
  *   was opened on (`returnTo` keeps that to this site or the SRD).

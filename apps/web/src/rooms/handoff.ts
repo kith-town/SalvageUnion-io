@@ -3,7 +3,7 @@ import type { LinkShape } from 'game-domain/links/linkRules'
 import type { Op } from './ops'
 
 /**
- * Moving a unit between two rooms: an account room (a player's Training Bay)
+ * Moving a unit between two rooms: an account room (a player's Builder)
  * and a Game room, or two Game rooms.
  *
  * No transaction spans two Durable Objects, so a move is a two-step handoff

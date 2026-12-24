@@ -21,7 +21,7 @@ test.describe('sheet print preview', () => {
     await buildPilot(page, 'PT', 'Print Test')
     await openSheetFor(page, 'Print Test')
     // The sheet route titles the tab with the pilot's callsign (its `head`, r8 F1).
-    await expect(page).toHaveTitle(/^Print Test · Training Bay · SalvageUnion\.io$/)
+    await expect(page).toHaveTitle(/^Print Test · Builder · SalvageUnion\.io$/)
   })
 
   test('renders critical content under print @ A4', async ({ page }) => {

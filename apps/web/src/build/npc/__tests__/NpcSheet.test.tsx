@@ -114,12 +114,12 @@ describe('an NPC kept in a Campaign (MD2-14)', () => {
     expect(screen.getByRole('link', { name: 'Back to Campaign Prep' }).getAttribute('href')).toBe(
       '/campaigns/g1/prep'
     )
-    expect(screen.queryByRole('link', { name: 'Back to Mediator’s Kit' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Back to NPCs & Encounters' })).toBeNull()
   })
 
-  test('in no Campaign, the way back is the Mediator’s Kit', async () => {
+  test('in no Campaign, the way back is NPCs & Encounters', async () => {
     await renderInMode()
-    expect(screen.getByRole('link', { name: 'Back to Mediator’s Kit' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Back to NPCs & Encounters' })).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'Back to Campaign Prep' })).toBeNull()
   })
 })
@@ -148,7 +148,7 @@ describe('the sheet', () => {
     await renderSheet()
     await openMenu()
     expect(screen.getByRole('button', { name: 'Delete Sergeant Kessler' })).toBeTruthy()
-    expect(screen.getByLabelText(/Move to a Campaign or your Training Bay/)).toBeTruthy()
+    expect(screen.getByLabelText(/Move to a Campaign or your Builder/)).toBeTruthy()
   })
 
   // MD3-08: the confirm spoke of nothing the NPC was in, and its encounters kept it.
@@ -189,7 +189,7 @@ describe('the sheet', () => {
     await waitFor(() => expect(asked).toHaveLength(1))
     expect(asked[0]?.title).toBe('Delete Sergeant Kessler?')
     expect(asked[0]?.body).toEqual([
-      'This cannot be undone. Sergeant Kessler will be removed from your Mediator’s Kit.',
+      'This cannot be undone. Sergeant Kessler will be removed from your NPCs and encounters.',
       'Sergeant Kessler is in The Relay, and will be removed from it.'
     ])
     await act(async () => {

@@ -39,7 +39,7 @@ export type LedgerRead = {
   unpicked: number
 }
 
-/** The Ledgers off an SRD index whose head stamps sort (L2): the Training Bay's Mechs and Patterns shelves (r4 E13). */
+/** The Ledgers off an SRD index whose head stamps sort (L2): the Builder's Mechs and Patterns shelves (r4 E13). */
 const SORTING_SHELVES: readonly string[] = ['Mechs', 'Patterns']
 
 export function findLedgerFaults(

@@ -2,7 +2,7 @@
  * The home page (`/`) in the split view: what the site is and the two things a
  * visit is for on the dark half, and beside it the parts of the site as tabs,
  * each a painting from the books with a line on it and one way in. A signed-in
- * reader gets the doors to their own Training Bay and Campaigns in place of the
+ * reader gets the doors to their own Builder and Campaigns in place of the
  * two actions.
  *
  * Every part is in the page, one shown at a time (`styles/home-front.css`):

@@ -21,7 +21,7 @@ export function gameGone(gameId: string | null): boolean {
   return gameId !== null && games !== null && !games.has(gameId)
 }
 
-/** Whether `gameId` is a Game of theirs that is hidden: their own units there went to the Training Bay. */
+/** Whether `gameId` is a Game of theirs that is hidden: their own units there went to the Builder. */
 export function gameHidden(gameId: string | null): boolean {
   return gameId !== null && hidden.has(gameId)
 }

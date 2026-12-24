@@ -3,7 +3,7 @@
 How a player's things are stored, changed and kept ([rooms](../ARCHITECTURE.md#rooms), [device copy](../ARCHITECTURE.md#device-copy)). Who may write what is [games.md](games.md). A code comment's `ADR-063 §7` is the entry below that names it.
 
 1. **§1 The rooms** (ADR-064 §1, ADR-064 §2) — One SQLite Durable Object per container, so a unit is in exactly one room.
-   - An **account room**, named by the account, holds the Shelf: units with their op logs, patterns, the NPC tray, encounters and solo seats. All the player's devices hold a socket to it. It keeps no summary of units they hold in Games: those reach the Training Bay from each Game's socket.
+   - An **account room**, named by the account, holds the Shelf: units with their op logs, patterns, the NPC tray, encounters and solo seats. All the player's devices hold a socket to it. It keeps no summary of units they hold in Games: those reach the Builder from each Game's socket.
    - A **Game room**, named by the Game, holds members and roles, the invite, units with their op logs, links, seats, the feed, Downtime, proposals, the plan and the Opposition (the Mediator's alone). Presence is who holds a socket, in memory, never stored (ADR-064 decision 2).
 2. **§2 What crosses rooms** — D1 holds accounts, memberships, invites, public sheets, Homebrew, usage counts and feedback. A room writes these rows when the fact changes. D1 is an index, never a second home for a unit, and no query spans rooms: a new cross-player read needs a row written by the room that owns the fact.
    - R2 holds photos, artwork and a nightly dump of every room (ADR-064 decision 4): [room backups](../ops/room-backups.md).

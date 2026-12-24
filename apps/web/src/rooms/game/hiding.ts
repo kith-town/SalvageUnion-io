@@ -25,7 +25,7 @@ function keptHere(store: GameStore): Kept {
 }
 
 /**
- * What goes to each member's Training Bay: the pilots and mechs they brought.
+ * What goes to each member's Builder: the pilots and mechs they brought.
  * One the Game came with (`own`) is its own and waits here, theirs. Asked
  * again, it answers what is still here and forgets nothing it noted before.
  */
@@ -81,7 +81,7 @@ export function goingHome(
 /**
  * Everybody's units are back: draw again each link that was dropped, both
  * ends here, and answer the seats to give back (`GameTransit.reseat`). A link the
- * player drew otherwise in their Training Bay meanwhile holds; only the crawler
+ * player drew otherwise in their Builder meanwhile holds; only the crawler
  * a returning unit boards by itself gives way.
  */
 export function relinked(store: GameStore, units: GameUnits): Kept['seats'] {

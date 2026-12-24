@@ -2,7 +2,7 @@
  * StarterKit — `/starter`, the builder for a player who would rather not build:
  * pick a book's premade crew, take all of it or one Pilot with their Mech, and
  * say where it goes. It is a builder like the others (`WizShell`), reached from
- * the Training Bay's "Use the Starter Kit", and the one place the site offers
+ * the Builder's "Use the Starter Kit", and the one place the site offers
  * the premade crews (Jrvs, Dec 24).
  *
  * The templates are Leyline Press's and are never edited: finishing copies them
@@ -243,7 +243,7 @@ export function StarterKit({ search, onSearch }: StarterKitProps) {
     games: games ?? []
   })
   const place = places.find(p => serializeContainer(p.container) === picked) ?? places[0]
-  // "your Training Bay" in a sentence (glossary §2); a Campaign by its name.
+  // "your Builder" in a sentence (glossary §2); a Campaign by its name.
   const label =
     place === undefined || place.container.kind === 'shelf'
       ? buildStarterSetCopy('yourTrainingBay')

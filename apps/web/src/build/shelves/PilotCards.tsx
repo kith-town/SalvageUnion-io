@@ -1,5 +1,5 @@
 /**
- * The Training Bay's pilots, a card each: their picture, their Class and live
+ * The Builder's pilots, a card each: their picture, their Class and live
  * HP and AP, the Campaign they are in and the doors (Play, their sheet), and
  * beside them the Mech they fly with its own readings. A pilot with no Mech
  * has the way to add one there. The name on the band's cut-out opens the

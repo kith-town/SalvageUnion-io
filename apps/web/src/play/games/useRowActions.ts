@@ -7,7 +7,7 @@
  *
  * Every other verb here changes who has a build or whether it exists — taking
  * it, unassigning it, moving it out, deleting it, scrapping the crawler — so
- * none of them runs on the press. Copying is Build's (the Training Bay's ⋯ menu):
+ * none of them runs on the press. Copying is Build's (the Builder's ⋯ menu):
  * Play only plays. Each opens the surface's confirm (`useConfirm`) with
  * its words from `lib/games/rowActionCopy.ts`, and does the work only when the
  * player confirms. A failure stays on the dialog with its reason.
@@ -45,7 +45,7 @@ export type RowActions = {
   /**
    * The Mediator's: take an unused pre-generated pilot, and the mech it came
    * with (`mech`, for the toast and its notice), off the roster to their
-   * Training Bay. At once, with Undo in the toast.
+   * Builder. At once, with Undo in the toast.
    */
   takeOffRoster: (row: RosterRow, mech: { id: string; name: string } | null) => void
   /** Hand a character back to the crew: its holder's, or the table runner's. */
@@ -214,7 +214,7 @@ export function useRowActions(confirm: Confirm, gameId: string): RowActions {
           // Unreachable from the hub, which offers this only once the copy has
           // arrived — so reaching it is a defect, and the confirm reports it.
           if (row.localId === null)
-            throw new Error('Move to your Training Bay offered with no local copy')
+            throw new Error('Move to your Builder offered with no local copy')
           await useUnits.getState().update(row.kind, row.localId, moveTo(SHELF), CONTAINER_MOVE)
         }
       }),

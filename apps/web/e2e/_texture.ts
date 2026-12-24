@@ -3,7 +3,7 @@ import type { Finding } from './_findings'
 
 /**
  * Hard rule R10, "A surface sets its texture once" (ruleset §1.3, §3.5.1; EDL
- * E13), on the rendered page: Manage (the Training Bay, the Games hub, a
+ * E13), on the rendered page: Manage (the Builder, the Games hub, a
  * Game's page, the invite screen) is paper under its area's band, and the band
  * keeps its speckle (`ChapterBand`'s `[data-band-grain]`, which its cut-out
  * paints).

@@ -1,6 +1,6 @@
 /**
- * BackupMenu — the Training Bay band's **Backups** menu, named in words (the
- * wizard says "Backups in the Training Bay loads it", r4 E20): **Import…** (a JSON export
+ * BackupMenu — the Builder band's **Backups** menu, named in words (the
+ * wizard says "Backups in the Builder loads it", r4 E20): **Import…** (a JSON export
  * bundle, merged into the store under fresh ids) and **Export all** (your own
  * units, `ownUnits`, never a crewmate's the device holds for Play, as one
  * dated backup file). Two rare acts behind one control, so the band's line

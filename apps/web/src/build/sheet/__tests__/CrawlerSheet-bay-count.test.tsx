@@ -1,7 +1,7 @@
 /**
  * No crawler counts its bays (R46): the rendered sheet, Read and Edit, has no
  * Bays figure on its strip and no "n/m Intact" tally on its Bays head, the
- * Training Bay shelf no Bays column, and a crawler's rail reading no bay
+ * Builder shelf no Bays column, and a crawler's rail reading no bay
  * count. A damaged bay says so on its own line.
  */
 

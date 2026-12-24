@@ -6,7 +6,7 @@
  * `seedAccount` takes a page already signed in (`signInThroughSeam`,
  * `testSignIn.ts`) and gives the account one of everything a screen draws:
  * Bonesaw, Driftwood, the Mazona and Tenacity copied from the Starter Set to
- * the Training Bay, each carrying something the reference does not hold; a
+ * the Builder, each carrying something the reference does not hold; a
  * Game with its creator as its Mediator, an invite link, and Bonesaw
  * moved in; an NPC from the Veteran. It resolves to every page it made, by the
  * `:key` a route or a gallery page names it with (`SEED_KEYS`).
@@ -37,13 +37,13 @@ export type SeedKey = (typeof SEED_KEYS)[number]
 export type Seed = Record<SeedKey, string>
 
 /**
- * The seeded Game's name, made long: its Training Bay chip is wider than a
+ * The seeded Game's name, made long: its Builder chip is wider than a
  * Compact's room beside the name at a page's three columns (C5), so the
  * chip-strip gate holds it inside the Compact.
  */
 const SEED_GAME = 'The Long Haul Across the Glass Wastes'
 
-/** The player in the Game (moved in from the Training Bay) and the one left on the shelf. */
+/** The player in the Game (moved in from the Builder) and the one left on the shelf. */
 const SEED_IN_GAME = 'Bonesaw'
 const SEED_SOLO = 'Driftwood'
 
@@ -55,12 +55,12 @@ export function resolveSeedPath(path: string, seed: Partial<Seed>): string | und
 
 const LONG = { timeout: 20_000 }
 
-/** A Training Bay item's sheet, by kind and (when the shelf holds several) name. */
+/** A Builder item's sheet, by kind and (when the shelf holds several) name. */
 async function sheetPath(page: Page, kind: string, name?: string): Promise<string> {
   const link = name ? sheetLink(page, name, kind) : page.locator(sheetHref(kind)).first()
   await link.waitFor({ ...LONG, state: 'attached' })
   const href = await link.getAttribute('href')
-  if (!href) throw new Error(`the Training Bay's ${kind}${name ? ` ${name}` : ''} has no href`)
+  if (!href) throw new Error(`the Builder's ${kind}${name ? ` ${name}` : ''} has no href`)
   return new URL(href, page.url()).pathname
 }
 
@@ -159,7 +159,7 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
   const game = new URL(page.url()).pathname
   const token = await makeInviteLink(page)
 
-  // Bonesaw moves in from the Training Bay's ⋯ menu.
+  // Bonesaw moves in from the Builder's ⋯ menu.
   await openApp(page, '/', base)
   await page.getByRole('button', { name: `More for ${SEED_IN_GAME}` }).click()
   await page.getByRole('menuitem', { name: 'Move to a Campaign…' }).first().click()

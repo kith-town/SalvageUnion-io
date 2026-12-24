@@ -2,7 +2,7 @@
 
 The living spec: what is true now, one Area per subject; cite an Area by its anchor (`#ci`).
 An Area's headline names the ADRs folded into it; its detail is the spec doc it links, whose sections name the ADR section a code comment cites (grep `ADR-030 §2`); a spec folded from one ADR keeps its section numbers.
-**Names:** one app, `apps/web` ([one app](architecture/one-app.md)); areas `src/reference/`, `src/build/` (**Training Bay**), `src/play/` (**The Cantina**).
+**Names:** one app, `apps/web` ([one app](architecture/one-app.md)); areas `src/reference/`, `src/build/` (**Builder**), `src/play/` (**The Cantina**).
 
 ## Areas
 
@@ -123,13 +123,13 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     Every word the app draws is a key in `apps/web/src/messages/`, values as `{name}` placeholders; English only.
     The `ui-strings` rule set allows no string typed at the call site.
 40. **Addresses** · ADR-048, ADR-062 · [spec](architecture/addresses.md) <a id="addresses"></a>
-    Reference `/`, Training Bay `/build/`, Campaigns `/campaigns/`, one app mapped by `appPath` / `routeInApp`; sheets `/build/<kind>s/:id`.
+    Reference `/`, Builder `/build/`, Campaigns `/campaigns/`, one app mapped by `appPath` / `routeInApp`; sheets `/build/<kind>s/:id`.
     Every retired address 301s once (`retiredTarget`).
 41. **Kith** · ADR-070 · [spec](architecture/kith.md) <a id="kith"></a>
     A Game links to a table on kith.town (`KITH` binding), which keeps its schedule, answers, recaps and Discord channel; the Game keeps its crew and play.
-42. **Accounts, Games and the Training Bay** · ADR-030, ADR-037, ADR-052, ADR-055, ADR-066 · [spec](architecture/games.md) <a id="games"></a>
+42. **Accounts, Games and the Builder** · ADR-030, ADR-037, ADR-052, ADR-055, ADR-066 · [spec](architecture/games.md) <a id="games"></a>
     A unit is in one Game or on one Shelf; in a Game its assigned member edits it, the crew reads it, and the Mediator proposes, never writes.
-    A Game has one Mediator and players. The Training Bay lists what you own; Games live under `/campaigns/` and link to each character's sheet.
+    A Game has one Mediator and players. The Builder lists what you own; Games live under `/campaigns/` and link to each character's sheet.
 43. **Play** · ADR-038, ADR-051, ADR-068 · [rules](architecture/table.md), [as built](architecture/play.md) <a id="play"></a>
     Its live screens and every online display are away for now; the rooms keep what they held, and a Campaign links to its characters' sheets.
     What the players may not read never leaves the room; play state is the seat's, never a sheet's.

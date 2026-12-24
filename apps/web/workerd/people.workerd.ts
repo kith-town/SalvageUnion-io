@@ -104,7 +104,7 @@ describe('people named by their account id', () => {
       gameId,
       mayEdit: true
     })
-    // Home from the Game to the Training Bay their account id names.
+    // Home from the Game to the Builder their account id names.
     await call(TAM, 'entities.move', { kind: 'pilot', appId: 'p-tam', gameId: null })
     expect(await shelfOf('a-tam')).toEqual(['p-tam'])
   })

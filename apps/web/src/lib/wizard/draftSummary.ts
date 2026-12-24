@@ -2,7 +2,7 @@
  * What a kept wizard draft is, in words (`wizardDraft.ts` keeps it): the name
  * typed for it ("MARA · Mara Quill"), or before one the pick it was built on
  * ("Hacker pilot", r7 F8), said wherever the draft is offered back — the
- * Training Bay's "Draft: Hacker pilot · Resume" line, the note on leaving a
+ * Builder's "Draft: Hacker pilot · Resume" line, the note on leaving a
  * wizard — and the question a "Build with this" link asks when it names a
  * different pick than the draft's (`draftConflict`): a link never reopens an
  * old draft silently, and never discards one.
