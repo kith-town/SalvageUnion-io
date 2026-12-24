@@ -205,7 +205,11 @@ jobs:
   # hundred bytes inside their ~20% headroom.
   #
   # The specs are most of CI's time, so four runners share them, each with a
-  # build of its own (about as quick as handing one build round).
+  # build of its own (about as quick as handing one build round). Playwright's
+  # `--shard` deals tests out by number, not by time, so the few that walk many
+  # pages are named here (`only`) and the rest are sharded by number: a new
+  # spec lands in the rest, whatever it is called. Keep the parts level: time
+  # them by the job's e2e step when one stands out.
   build-web:
     needs: [changes]
     if: needs.changes.outputs.web == 'true'
@@ -215,7 +219,20 @@ jobs:
       # Every shard reports, so one push shows every failing spec.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - part: rest-1
+            shard: 1/2
+            # The one build with everything a deploy's has, for the two checks below.
+            whole-build: true
+          - part: rest-2
+            shard: 2/2
+          - part: corpus-walk
+            only: corpus-walk
+          - part: long-walks
+            only: design-walk|needless-scroll|peek-terminal
+    env:
+      # Every `only` above, together: what the `rest` parts leave out.
+      LONG_SPECS: corpus-walk|design-walk|needless-scroll|peek-terminal
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -232,14 +249,16 @@ jobs:
         uses: ./.github/actions/test-build
         with:
           test-auth: 'true'
+          # No spec asks for a link preview's picture.
+          link-previews: ${{ matrix.whole-build && 'true' || 'false' }}
 
       - name: Check printed examples against the built site
-        if: matrix.shard == 1
+        if: matrix.whole-build
         run: bun --filter web check:examples
 
       # What a deploy would send, checked without sending it.
       - name: Check the Worker that the build made
-        if: matrix.shard == 1
+        if: matrix.whole-build
         run: bun --filter web worker:bundle
 
       - name: Set up Playwright
@@ -256,8 +275,8 @@ jobs:
       # and the app both open offline.
       # `design-walk.e2e.ts` is the layout gates over R0's routes, signed in on
       # one seeded account: here only those `E2E_DESIGN_GATES` names, to fit the
-      # job's time; nightly, every gate. `sibling-heights`, `chip-strips`, `nesting-depth`,
-      # `fill-grid`, `token-cutout` and `search-width` walk the signed-out reference corpus.
+      # job's time; nightly, every gate. `corpus-walk.e2e.ts` is the layout gates
+      # over the signed-out reference corpus.
       # The build carries the seam, so the signed-in tests in these specs run
       # signed in (`play-*`, `design-walk.e2e.ts`, the Play lines of
       # `sibling-heights.e2e.ts`, `nesting-depth.e2e.ts`'s wizards and sheet), and
@@ -267,15 +286,21 @@ jobs:
         working-directory: apps/web
         env:
           E2E_EXPECT_AUTH_SEAM: '1'
-          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          ONLY: ${{ matrix.only }}
+          SHARD: ${{ matrix.shard }}
           E2E_DESIGN_GATES: chip-strips,nesting-depth,sibling-heights,ledger,fill-grid,act-twin,needless-scroll
-        run: bunx playwright test --grep @pr --shard="$SHARD"
+        run: |
+          if [ -n "$ONLY" ]; then
+            bunx playwright test "/($ONLY)\.e2e\.ts" --grep @pr
+          else
+            bunx playwright test --grep @pr --grep-invert "($LONG_SPECS)\.e2e\.ts" --shard="$SHARD"
+          fi
 
       - name: Upload Playwright reports on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-e2e-web-${{ matrix.shard }}
+          name: playwright-report-e2e-web-${{ matrix.part }}
           path: apps/web/playwright-report/
           retention-days: 7
 

@@ -11,6 +11,7 @@ import { describe, expect, test } from 'bun:test'
 import type { DesignWidth } from 'gates/lib/designViewports'
 import { SEED_KEYS } from 'gates/lib/seedAccount'
 import type {
+  CorpusHold,
   CorpusTrait,
   DesignContext,
   DesignDebt,
@@ -20,6 +21,7 @@ import type {
 import {
   againstBaseline,
   corpusRoutes,
+  corpusVisits,
   DESIGN_FAMILIES,
   designRoutes,
   ONE_WIDTH,
@@ -94,6 +96,41 @@ describe('REFERENCE_CORPUS', () => {
 
   test('a walk holds every page at page and phone unless it names its widths', () => {
     for (const route of corpusRoutes()) expect([...route.widths]).toEqual([...WIDTHS])
+  })
+})
+
+describe('corpusVisits', () => {
+  type Named = CorpusHold & { gate: string }
+  const everywhere: Named = { gate: 'everywhere' }
+  const wide: Named = { gate: 'wide', widths: ['page', 1024] }
+  const trees: Named = { gate: 'trees', trait: 'dash-trees', widths: [1024, 'phone'] }
+  const visits = corpusVisits([everywhere, wide, trees])
+  const read = (gate: Named) =>
+    visits.flatMap(({ route, views }) =>
+      [...views].filter(([, gates]) => gates.some(g => g === gate)).map(([w]) => [route.path, w])
+    )
+
+  test('opens each page once, with every gate that reads it at a width', () => {
+    expect(visits.map(v => v.route.path)).toEqual(REFERENCE_CORPUS.map(p => p.path))
+    expect([...(visits[0]?.views ?? [])]).toEqual([
+      ['page', [everywhere, wide]],
+      ['phone', [everywhere]],
+      [1024, [wide]]
+    ])
+  })
+
+  test('a gate reads every page it did in a walk of its own', () => {
+    expect(read(everywhere)).toHaveLength(REFERENCE_CORPUS.length * 2)
+    expect(read(wide)).toHaveLength(REFERENCE_CORPUS.length * 2)
+  })
+
+  test('a gate with a trait reads its pages alone, off the phone where the trait does not hold there', () => {
+    expect(read(trees)).toEqual(corpusRoutes('dash-trees').map(r => [r.path, 1024]))
+  })
+
+  test('a page no gate reads is not opened', () => {
+    const paths = corpusVisits([trees]).map(v => v.route.path)
+    expect(paths).toEqual(corpusRoutes('dash-trees').map(r => r.path))
   })
 })
 

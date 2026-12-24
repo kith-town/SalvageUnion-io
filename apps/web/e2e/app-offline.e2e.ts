@@ -197,6 +197,10 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
    * and their own sheet keeps its Read | Edit toggle: its edits wait in the
    * outbox (ADR-063). No worker is involved, so this runs with service
    * workers blocked, on the dev server too.
+   *
+   * The drop catches a script on its way (Edit fetches its menus' as it
+   * opens): that once reloaded the page into the browser's own error page
+   * (`installChunkRecovery`, `src/lib/observability.ts`).
    */
   test('the open sheet stays up, and editable, when the network drops mid-session', async ({
     page,
@@ -204,14 +208,29 @@ test.describe('signed in: what a player keeps', { tag: '@pr' }, () => {
   }) => {
     await buildPilot(page, 'Lantern', 'Offline Keeper')
     await openSheetFor(page, 'Offline Keeper')
+    // Scripts asked for from here on are still on their way when the network drops.
+    const dropped = Promise.withResolvers<void>()
+    let held = 0
+    await page.route('**/*.js', async route => {
+      held++
+      await dropped.promise
+      await route.abort('internetdisconnected')
+    })
     await editSheet(page)
+    // The dev server names its modules otherwise.
+    if (process.env.CI) await expect.poll(() => held, 'Edit fetches a script').toBeGreaterThan(0)
 
     await context.setOffline(true)
+    const failed =
+      held > 0 ? page.waitForEvent('requestfailed', r => r.url().endsWith('.js')) : null
+    dropped.resolve()
+    await failed
 
     await expect(page.getByRole('status', { name: /Not connected/ })).toBeVisible()
     await expect(page.getByText('Offline Keeper').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Done', exact: true })).toBeVisible()
 
+    await page.unroute('**/*.js')
     await context.setOffline(false)
 
     await expect(page.getByRole('status', { name: /Not connected/ })).toHaveCount(0)

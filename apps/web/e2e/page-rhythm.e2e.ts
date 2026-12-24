@@ -1,6 +1,4 @@
 import { DESIGN_VIEWPORTS } from 'gates/lib/designViewports'
-import { expectCorpusClean } from './_designRoutes'
-import { corpusRoutes } from './_designTable'
 import { place } from './_findings'
 import { openApp } from './_helpers'
 import { findRhythm } from './_pageRhythm'
@@ -12,10 +10,9 @@ import { expect, test } from './fixtures'
  * every level-1 block and the Slab heading one sits one 12px gap from the next, and the stat column's value
  * cells wear a 1px frame and its labels 14px type.
  *
- * The reference corpus's `rhythm` Pages (`_designTable.ts`: short and long SRD
- * Pages, a class page, a guide) and the app's Page (the detail dialog) opened
- * from a Starter Set sheet, each at R0's page and phone widths
- * (`DESIGN_VIEWPORTS`). There is no allowlist: every finding fails.
+ * The app's Page (the detail dialog) opened from a Starter Set sheet, at R0's
+ * page and phone widths (`DESIGN_VIEWPORTS`); the SRD's Pages are
+ * `corpus-walk.e2e.ts`'s. There is no allowlist: every finding fails.
  */
 
 /** The app's Page: a sheet's Mini or Ledger row opens its entity's Page in the detail dialog. */
@@ -23,15 +20,6 @@ const APP_PAGE = { sheet: '/starter/mech/starter-mech-mazona', token: 'Mini Mort
 
 test.use({ account: 'anonymous' })
 test.describe.configure({ retries: 0 })
-
-test('each kind of SRD Page keeps one rhythm', { tag: '@pr' }, async ({ page }) => {
-  test.setTimeout(5 * 60_000)
-  await expectCorpusClean(page, 'page-rhythm', () => findRhythm(page), {
-    routes: corpusRoutes('rhythm'),
-    draws: '.su-halves--spans > .su-halves__page .su-entity-page',
-    message: 'a Page off its rhythm'
-  })
-})
 
 for (const [width, viewport] of Object.entries(DESIGN_VIEWPORTS)) {
   test.describe(`at ${width} width`, () => {

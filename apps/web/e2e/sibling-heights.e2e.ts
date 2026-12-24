@@ -1,25 +1,18 @@
 import type { Locator, Page } from '@playwright/test'
 import { DESIGN_VIEWPORTS } from 'gates/lib/designViewports'
 import { at } from './_base'
-import { expectCorpusClean } from './_designRoutes'
 import { actionsOnHand, board, moreMenu, openPlay, PHONE, pilotPlayPath, WIDE } from './_play'
-import {
-  describeMismatch,
-  findSiblingHeights,
-  findSiblingMismatches,
-  findTabSizes
-} from './_siblingHeights'
+import { describeMismatch, findSiblingMismatches } from './_siblingHeights'
 import { setUpTable } from './_table'
 import { expect, test } from './fixtures'
 
 /**
- * The sibling-height law (ruleset §4.7) on the signed-out reference corpus
- * (`REFERENCE_CORPUS`, `_designTable.ts`) at page and phone widths: no line of
- * controls whose heights differ. A failure names the page, the line and every
- * control on it with its height; give the odd one the line's Size
- * (`styles/sizing.ts`), never a height of its own. Every signed-in context
- * (`designRoutes`, R12's whole-page pass and touch menus) is
- * `design-walk.e2e.ts`'s.
+ * The sibling-height law (ruleset §4.7) on the Union bar and on Play: no line
+ * of controls whose heights differ. A failure names the page, the line and
+ * every control on it with its height; give the odd one the line's Size
+ * (`styles/sizing.ts`), never a height of its own. The signed-out reference
+ * corpus is `corpus-walk.e2e.ts`'s; every signed-in context (`designRoutes`,
+ * R12's whole-page pass and touch menus) `design-walk.e2e.ts`'s.
  */
 
 test.describe.configure({ retries: 0 })
@@ -40,16 +33,6 @@ function heightsOf(within: Locator, selector: string): Promise<{ height: number;
 
 test.describe('signed out', { tag: '@pr' }, () => {
   test.use({ account: 'anonymous' })
-
-  test('siblings on one line share one height', async ({ page }) => {
-    test.setTimeout(15 * 60_000)
-    await expectCorpusClean(
-      page,
-      'sibling-heights',
-      async () => [...(await findSiblingHeights(page)), ...(await findTabSizes(page))],
-      { message: 'controls on one line at different heights' }
-    )
-  })
 
   /**
    * The Union bar in each of the app's areas (ruleset §3.11, §4.7): Reference |

@@ -25,6 +25,7 @@ import { ArrowUpRight, ClipboardCopy } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { useState } from 'react'
 import { fontSize, iconSize, space, themed } from '../../design/tokens'
+import { isChunkError } from '../../lib/observability'
 import { crashDetails, newIssueUrl } from '../../lib/reportIssue'
 import { savedWorkCopy } from '../../lib/routeErrorCopy'
 import { sharedCopy } from '../../messages/components-shared'
@@ -142,6 +143,7 @@ export function RootErrorComponent({ error }: ErrorComponentProps) {
  *
  * "Try again" re-renders the route and re-runs its loader — `reset` clears
  * this boundary, `invalidate` discards the failed match — without a reload.
+ * A script that failed to load needs one (`isChunkError`), once back online.
  */
 export function RouteErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter()
@@ -156,6 +158,7 @@ export function RouteErrorComponent({ error, reset }: ErrorComponentProps) {
         action={{
           label: sharedCopy('tryAgain'),
           onClick: () => {
+            if (isChunkError(error) && navigator.onLine) return window.location.reload()
             reset()
             void router.invalidate()
           }
