@@ -372,7 +372,20 @@
 .su-crumbs--band .su-crumbs__list {
   column-gap: var(--space-2);
   flex-wrap: wrap;
-  row-gap: var(--space-4);
+  /* A trail in two lines on a phone leaves each its 24px (WCAG 2.5.8). */
+  row-gap: var(--space-8);
+}
+
+/* From the split, one line: longer than the side half, it runs on over the band. */
+@media (width >= 64rem) {
+  .su-crumbs--band .su-crumbs__list {
+    flex-wrap: nowrap;
+  }
+
+  /* On the items: the foundation's `text-wrap` for a list item resets it. */
+  .su-crumbs--band .su-crumbs__list > li {
+    white-space: nowrap;
+  }
 }
 
 .su-crumbs--band .su-crumbs__link {

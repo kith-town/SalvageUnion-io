@@ -15,18 +15,19 @@ test('landing page loads and search returns results', { tag: '@pr' }, async ({ p
   await page.goto('/')
   await expect(page).toHaveTitle(/Salvage Union/i)
 
-  // The bar's field is on every width: on a phone, a row of its own under
-  // the bar.
-  const nav = page
+  // On a phone the bar's search is a button, its field in the sheet it opens.
+  const button = page.locator('.su-union-bar .su-mobile-search__trigger')
+  if (await button.isVisible()) await button.click()
 
   // The field is served as plain HTML (the home page's is a GET form) and
   // becomes the combobox when a reader reaches for it; what they type before
   // it mounts is carried over. It loads the search index on first intent,
   // then renders result options.
   const name = /search the reference/i
-  const search = nav
+  const search = page
     .getByRole('combobox', { name })
-    .or(nav.getByRole('searchbox', { name }))
+    .or(page.getByRole('searchbox', { name }))
+    .filter({ visible: true })
     .first()
   await search.click()
   await search.fill('Mule')
