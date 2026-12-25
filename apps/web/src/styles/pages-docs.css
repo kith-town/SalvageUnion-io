@@ -346,3 +346,10 @@
     color: var(--color-rust-ink); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
   }
 }
+
+/* Under the page on a narrow screen, the topic list stands clear of its half's edge. */
+@media not (width >= 64rem) {
+  .su-how-to-topics {
+    padding-block-start: var(--space-16);
+  }
+}

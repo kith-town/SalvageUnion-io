@@ -1,7 +1,7 @@
 /** `/how-to-use/<topic>`: one topic, with the others beside it (`messages/how-to.ts`). */
 
 import type { HowToTopic } from 'kithtown/core/how-to'
-import { howToHref, howToTopicHtml } from 'kithtown/core/how-to'
+import { howToArticleHtml, howToHref, howToNavHtml } from 'kithtown/core/how-to'
 import { space } from '../../../design/tokens'
 import { SITE_URL } from '../../../lib/constants'
 import { pageTitle } from '../../../lib/pageTitle'
@@ -13,7 +13,8 @@ type Params = { topic: string }
 type Props = { topic: HowToTopic }
 
 function page({ props: { topic } }: RouteContext<Params, Props>): PageResult {
-  const html = { __html: howToTopicHtml(HOW_TO, topic.slug) }
+  const article = { __html: howToArticleHtml(HOW_TO, topic.slug) }
+  const topics = { __html: howToNavHtml(HOW_TO, topic.slug) }
   return {
     meta: {
       title: pageTitle(topic.title),
@@ -24,9 +25,17 @@ function page({ props: { topic } }: RouteContext<Params, Props>): PageResult {
       ]
     },
     children: (
-      <DocPage title={topic.title} measure="full" gap={space[24]}>
+      <DocPage
+        title={topic.title}
+        measure="full"
+        gap={space[24]}
+        sidebar={
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: as below
+          <div className="su-how-to-topics" dangerouslySetInnerHTML={topics} />
+        }
+      >
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: the kit's markup of this repo's own words, escaped there */}
-        <div className="su-how-to" dangerouslySetInnerHTML={html} />
+        <div className="su-how-to" dangerouslySetInnerHTML={article} />
       </DocPage>
     )
   }

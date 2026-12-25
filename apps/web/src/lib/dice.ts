@@ -22,7 +22,7 @@ import type { Roll } from 'salvageunion-reference/rules'
 import { diceInTheAir } from './rollSuspense'
 
 /** One die of `sides` faces, from 1 to `sides`, rolled by @randsum/roller. */
-export const rollDie: Roll = sides => roll({ sides }).total
+export const rollDie: Roll = sides => roll(sides).total
 
 /** One d20, rolled by @randsum/roller. */
 export function rollD20(): number {

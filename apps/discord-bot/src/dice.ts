@@ -15,7 +15,7 @@ import { d20ForTable, SalvageUnionReference } from 'salvageunion-reference'
 
 /** One d20, rolled by @randsum/roller. */
 export function rollD20(): number {
-  return roll({ sides: 20 }).total
+  return roll(20).total
 }
 
 /**
