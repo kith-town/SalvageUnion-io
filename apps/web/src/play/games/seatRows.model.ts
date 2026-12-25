@@ -17,6 +17,17 @@ type Members = ReadAnswer<'games.members'>
 /** `crew.vitals`: the server's derived maxima, which the seats' HP reads. */
 type Vitals = CrewVitals | null
 
+/** A member as the reader knows them: "Sam", "Sam (you)", or "You" for a reader with no name (never "Player 2 (you)"). */
+export const memberName = (
+  m: { userId: string; displayName: string; unnamed?: true },
+  viewerId: string | null
+): string =>
+  m.userId !== viewerId
+    ? m.displayName
+    : m.unnamed
+      ? playGamesCopy('you')
+      : playGamesCopy('nameYou', { name: m.displayName })
+
 /** One row of the seat list. */
 export type SeatRow = {
   key: string
@@ -87,7 +98,7 @@ export function pilotMechIds({ pilots, mechs, softLinks }: CrewLinks): Map<strin
 
 /**
  * The rows, in join order: each member's pilots (or one "Runs the table" /
- * "No pilot yet" row), then the open seats.
+ * "No character yet" row), then the open seats.
  */
 export function seatRows(
   listing: Listing,

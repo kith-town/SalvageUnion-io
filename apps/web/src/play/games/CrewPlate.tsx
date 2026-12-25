@@ -1,6 +1,6 @@
 /**
  * CrewPlate — a pilot on a Campaign's page (play.md §3): a pilot-toned box
- * holding their picture, their Mech, who plays them, and the four numbers
+ * holding who plays them, their picture, their Mech, and the four numbers
  * the table watches, their HP and their Mech's SP, EP and Heat. Read-only: the
  * name opens the sheet, and every act is the ⋯ menu's.
  *
@@ -12,7 +12,7 @@ import { PhotoSchema } from 'game-domain/schemas/photo'
 import type { ReactNode } from 'react'
 import { UnitDown } from '../../components/entity/UnitDown'
 import type { HeaderMenuItem } from '../../components/index'
-import { HeaderMenu, InlineRef, Stat, TechLevel, Text, TitledBox } from '../../components/index'
+import { HeaderMenu, InlineRef, TechLevel, Text, TitledBox } from '../../components/index'
 import { PilotPortrait } from '../../components/shared/PilotFace'
 import { curlyQuotes } from '../../lib/curlyQuotes'
 import type { RosterRow } from '../../lib/games/gameRoster'
@@ -24,6 +24,8 @@ import { UnitVitals } from './UnitVitals'
 
 type CrewPlateProps = {
   row: RosterRow
+  /** Who plays them, under their name; null while nobody does. */
+  player: string | null
   /** Their Class, then their Mech. */
   wears: string
   /** The pilot's readings, then their Mech's. */
@@ -33,7 +35,15 @@ type CrewPlateProps = {
   onAssign: () => void
 }
 
-export function CrewPlate({ row, wears, readings, menu, disabled, onAssign }: CrewPlateProps) {
+export function CrewPlate({
+  row,
+  player,
+  wears,
+  readings,
+  menu,
+  disabled,
+  onAssign
+}: CrewPlateProps) {
   const tl = readings.find(r => r.label === 'TL')?.value
   return (
     <TitledBox
@@ -46,18 +56,8 @@ export function CrewPlate({ row, wears, readings, menu, disabled, onAssign }: Cr
       body="flush"
       bodyClassName="su-crew-plate__body"
       chips={
-        <>
-          {/* A pilot at 0 HP, or in a Mech at 0 SP, says Down and what it needs (r6 C6). */}
-          <UnitDown readings={readings} />
-          {row.owner !== null && row.owner !== undefined && !row.owner.unassigned && (
-            <Stat
-              label={row.owner.label}
-              size="mini"
-              className="su-crew-plate__who"
-              hoverText={row.owner.label}
-            />
-          )}
-        </>
+        // A pilot at 0 HP, or in a Mech at 0 SP, says Down and what it needs (r6 C6).
+        <UnitDown readings={readings} />
       }
       controls={
         <>
@@ -85,9 +85,12 @@ export function CrewPlate({ row, wears, readings, menu, disabled, onAssign }: Cr
         classRef={typeof row.body.classRef === 'string' ? row.body.classRef : undefined}
       />
       <div className="su-crew-plate__facts">
-        <div className="su-crew-plate__line">
-          <Text variant="note">{wears}</Text>
-          {tl !== undefined && <TechLevel level={String(tl)} />}
+        <div>
+          {player !== null && <p className="su-crew-plate__who">{player}</p>}
+          <div className="su-crew-plate__line">
+            <Text variant="note">{wears}</Text>
+            {tl !== undefined && <TechLevel level={String(tl)} />}
+          </div>
         </div>
         <UnitVitals readings={readings} without={['AP']} />
       </div>

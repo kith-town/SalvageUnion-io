@@ -272,7 +272,7 @@ export const playGamesCopy = messages({
   tableHandOverFailed: 'Couldn’t hand over the Campaign. Try again.',
   onFootUnit: 'on foot',
   runsTheTable: 'Runs the table',
-  noPilotYet: 'No Pilot yet',
+  noPilotYet: 'No character yet',
   mediatorAddsTheCrawler: 'No Union Crawler yet. Your Mediator adds it.',
   waitingForAPlayer: 'Waiting for a player',
   kitOffline: 'You’re offline. Your NPCs and encounters will show when you’re back.',
