@@ -10,11 +10,11 @@ export const pilotCopy = messages({
   missing: 'Missing',
   class: 'Class',
   whereDidTheyComeFrom: 'Where did they come from?',
-  eachAnswerSealsADifferent: 'the answer only records where this Pilot came from.',
+  eachAnswerSealsADifferent: 'This just notes where your Pilot came from.',
   originClass: 'Origin class',
   cameFrom: 'Came from {name}',
   thePilotCouldNotBe: 'The Pilot could not be saved. Try again.',
-  clearedNotALevel1: 'Cleared {join} — not a Level-1 ability of the new class.',
+  clearedNotALevel1: 'Removed {join}. Not a Level 1 Ability of the new class.',
   pilotClasses: 'Pilot Classes',
   pilotEquipment: 'Pilot Equipment',
   callsignTable: 'Callsign Table',
@@ -49,10 +49,8 @@ export const pilotCopy = messages({
   reviewYourPilot: 'Review your Pilot',
   noAbilityChosen: 'No Ability chosen.',
   noEquipmentChosen: 'No Equipment chosen.',
-  reachedFrom:
-    'A {title} is reached from {origins}. This Pilot is neither, so the sheet needs to know which —',
-  youCanLeaveItUnanswered:
-    'You can leave it unanswered. Either way, trees outside the new Class close to new picks.',
+  reachedFrom: '{title} comes from {origins}. This Pilot is neither, so pick one.',
+  youCanLeaveItUnanswered: 'You can skip this. Trees outside the new Class close either way.',
   recordedAs: 'Recorded as',
-  theClassItComesFrom: '— the Class this Pilot comes from.'
+  theClassItComesFrom: 'as the Class this Pilot comes from.'
 })

@@ -262,7 +262,7 @@ describe('an encounter page', () => {
     await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
     await settle(() => current()?.opposition.length === 0)
     expect(current()?.opposition).toEqual([])
-    expect(screen.getByText(/No opposition yet/)).toBeTruthy()
+    expect(screen.getByText(/No enemies yet/)).toBeTruthy()
   })
 
   // MD2-20: it went at once, with no word and no way back.
@@ -462,7 +462,7 @@ describe('the Encounters shelf', () => {
     await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => useEncounters.getState().encounters.length === 0)
-    expect(screen.getByText('No encounters yet. Prep one before the session.')).toBeTruthy()
+    expect(screen.getByText('No encounters yet.')).toBeTruthy()
     expect(await screen.findByText('Deleted Ambush.')).toBeTruthy()
     await click(screen.getByRole('button', { name: 'Undo' }))
     await settle(() => useEncounters.getState().encounters.length === 1)

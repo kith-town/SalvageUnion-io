@@ -119,6 +119,8 @@ describe('Smoke — the top-bar Share control opens the share dialog', () => {
       fireEvent.click(share)
     })
     // Solo here (no provider), so the dialog says what sharing needs.
-    expect(await screen.findByText(/sharing needs an account/i)).toBeTruthy()
+    expect(
+      await screen.findByText(/You need an account to share\. Nobody needs one to read it\./)
+    ).toBeTruthy()
   })
 })

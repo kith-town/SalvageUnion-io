@@ -37,8 +37,8 @@ describe('a vehicle page draws every item it lists as a card', () => {
       expect([title, at >= 0]).toEqual([title, true])
       from = at + title.length
     }
-    // The vehicle's own Rigging Arm keeps its rules text: damage, melee, Load.
-    expect(text).toContain('swung as an improvised melee weapon for 1 SP')
+    // The vehicle's own Rigging Arm keeps its rules text: the Load Action.
+    expect(text).toContain('has the Rigging Trait')
   })
 
   test('the Tombstone Trackbox and the E-Boat keep their own items’ prose, no ACTIONS slab', () => {

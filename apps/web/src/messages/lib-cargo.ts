@@ -4,10 +4,10 @@ import { messages } from './define'
 
 export const libCargoCopy = messages({
   lotNotInMechHold: 'Cargo lot "{id}" is not in the Mech hold.',
-  lotNotInStorageBay: 'Cargo lot "{id}" is not in the crawler Storage Bay.',
-  cannotBreakDown: '{name} is not a part of a known Tech Level, so it cannot be broken down.',
-  scrapAlreadySpent: 'The Scrap from {name} has been spent, so it cannot be put back together.',
-  lotNotInCrawlerHold: 'Cargo lot "{id}" is not in the crawler hold.',
+  lotNotInStorageBay: 'That cargo isn’t in the Storage Bay.',
+  cannotBreakDown: '{name} has no Tech Level, so you can’t break it down.',
+  scrapAlreadySpent: 'You’ve already spent the Scrap from {name}.',
+  lotNotInCrawlerHold: 'That cargo isn’t on the crawler.',
   mechHoldHasNoFreeSlots: 'The Mech hold has no free cargo slots.',
   needsSlots: '"{name}" needs {units} slots but only {free} are free.',
   needsSlotsPerUnit: '"{name}" needs {per} slots per unit but only {free} are free.',
@@ -16,15 +16,15 @@ export const libCargoCopy = messages({
   partIsGone: 'That part is no longer there.',
   partIsBack: '{name} is back in the hold already.',
   partIsMounted: '{name} is back on the Mech already.',
-  damagedCannotBeFitted: '{name} cannot be fitted until it is repaired.',
+  damagedCannotBeFitted: 'Repair {name} first.',
   nothingToWithdraw: 'Nothing to withdraw.',
   scrapBucketIsEmpty: 'The Tech {tl} scrap bucket is empty.',
-  mediatorKeepsTheCrawler: 'The Mediator keeps the crawler. Ask at the table.',
+  mediatorKeepsTheCrawler: 'Only the Mediator can change the crawler.',
   changeNotSaved: 'That change could not be saved. Try again.',
   sheetIsReadOnly: 'This sheet is read-only.',
-  noMechToTransfer: 'No Mech is assigned — nothing to transfer to or from.',
-  noCrawlerToTransfer: 'No crawler is assigned — nothing to transfer to or from.',
-  noMechToStoreCargoIn: 'No Mech is assigned — nothing to store cargo in.',
-  noCrawlerToStoreCargoIn: 'No crawler is assigned — nothing to store cargo in.',
-  companionIsGone: 'That companion is no longer here, so its cargo was left as it is.'
+  noMechToTransfer: 'No Mech assigned.',
+  noCrawlerToTransfer: 'No crawler assigned.',
+  noMechToStoreCargoIn: 'No Mech assigned.',
+  noCrawlerToStoreCargoIn: 'No crawler assigned.',
+  companionIsGone: 'That companion is gone. Its cargo didn’t move.'
 })

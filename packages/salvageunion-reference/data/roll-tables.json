@@ -387,23 +387,23 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Harvesting from Bio-Salvage spots: When harvesting Chimerium from an area marked as a Bio-Salvage spot, standard Area Salvaging rules apply. For each Bio-Salvage harvested, a d20 is rolled. A roll of 20 means that Bio-Salvage counts as 1 Chimerium."
+        "value": "When harvesting Chimerium from an area marked as a Bio-Salvage spot, use the Area Salvaging rules as normal. For each Bio-Salvage harvested from the area roll a d20. On a roll of 20 that Bio-Salvage counts as 1 Chimerium."
       },
       {
         "type": "paragraph",
-        "value": "Cargo Slot: 1 Chimerium occupies 1 Cargo Slot."
+        "value": "1 Chimerium takes up 1 Cargo Slot."
       },
       {
         "type": "paragraph",
-        "value": "Trading: Chimerium can be traded as Tech 6 Scrap on the Union Crawler. Some factions may offer double this value or more."
+        "value": "Chimerium can be traded as Tech 6 Scrap on the Union Crawler. Some factions may pay x 2 as much as this or more."
       },
       {
         "type": "paragraph",
-        "value": "Harvesting from a Chimerid Meteor (Actions): Harvesting Chimerium from a Chimerid Meteor requires a Mech to spend a Short Action and a Pilot to spend a Long Action."
+        "value": "When harvesting from a Chimerid Meteor, you gain Chimerium. It takes a Mech a Short Action to harvest from one and a Pilot a Long Action."
       },
       {
         "type": "paragraph",
-        "value": "Harvesting from a Chimerid Meteor (Costs & Traits): It costs 1 EP (Energy Point) or 1 AP (Action Point) to harvest from a Chimerid Meteor. The Mech or Pilot must possess an item or ability with the \"Salvaging Trait.\" Each Chimerium Meteor can only be harvested once."
+        "value": "It costs 1 EP or 1 AP to harvest from a Chimerid Meteor and your Mech or Pilot must have something with the Salvaging Trait. Each Chimerium Meteor may only be harvested once."
       }
     ],
     "indexable": true
@@ -1553,7 +1553,7 @@
       },
       "5-6": {
         "label": "Chimeric Exoskeleton",
-        "value": "Hardened Chimerium plates form on the subject's body. Increases HP by 4 and no longer suffer from the effects of Radiation."
+        "value": "Hardened Chimerium plates form on the subject's body. They increase their HP by 4 and no longer suffer from the effects of Radiation."
       },
       "7-8": {
         "label": "Chimeric Vision",
@@ -1565,30 +1565,30 @@
       },
       "11-12": {
         "label": "Chimeric Camouflage",
-        "value": "The subject can lower their body temperature to make them appear as inert matter. Cannot be detected or seen by Scanners or Optics, or targeted by Targeters."
+        "value": "The subject can lower their body temperature to make them appear as inert matter. The subject cannot be detected or seen by Scanners or Optics, or targeted by Targeters."
       },
       "13-14": {
         "label": "Chimeric Regeneration",
-        "value": "The subject's blood can rapidly clot. Recovers 2 HP at the start of each turn if they have been injured."
+        "value": "The subject's blood can rapidly clot. They recover 2 HP at the start of each turn if they have been injured."
       },
       "15-16": {
         "label": "Chimeric Neuropathy",
-        "value": "The subject's brain mass expands and evolves. Can communicate telepathically. Communication is one-way unless someone has a similar mutation or equivalent, such as a Neuralink Module."
+        "value": "The subject's brain mass expands and evolves. They can communicate telepathically. Communication is one-way unless someone has a similar mutation or equivalent, such as a Neuralink Module."
       },
       "17-18": {
         "label": "Chimeric Tunnelling",
-        "value": "The subject's body elongates and they grow sharpened tunnelling claws. Gains the Burrower Trait."
+        "value": "The subject's body elongates and they grow sharpened tunnelling claws. They gain the Burrower Trait."
       },
       "19-20": {
         "label": "Chimeric Wings",
-        "value": "The subject sprouts wings. Gains the Fly Trait."
+        "value": "The subject sprouts wings. They gain the Fly Trait."
       }
     },
     "page": 59,
     "content": [
       {
         "type": "paragraph",
-        "value": "Roll on this table to determine what Chimerium Mutation a subject gains. Abilities rolled twice may double their effects. If not applicable, re-roll."
+        "value": "Abilities rolled twice may double their effects. If not applicable, re-roll."
       }
     ]
   },
@@ -1790,83 +1790,83 @@
     "table": {
       "1": {
         "label": "MELD DUST SWARM",
-        "value": "Inert Meld dust swarms are carried by the wind. They are harmless. Harvesting a swarm yields 10 Inert Meld. There is a 1 in 20 chance for an 'Active' swarm containing 10 Active Meld Nanites, which can infect Mechs, Vehicles, Creatures, and water."
+        "value": "Dust swarms are inert Meld that have bound together and are usually harmless. They are carried by the wind towards reactor sources, anomalies, and areas with many biological signatures (such as settlements or even mass graves). If harvested, a Dust Swarm provides 10 Inert Meld. There is a 1 in 20 chance that a Meld Dust Swarm is 'Active' this means that it instead contains 10 Active Meld Nanites and will infect Mechs, Vehicles, Creatures, and pools of water."
       },
       "2": {
         "label": "PIERCER",
-        "value": "These creatures create horrendous echoes. Any creature within their Far Range suffers a Minor Injury and is deaf for an hour, including Pilots in Mechs. Piercers are often found emanating from hollow scrap, pipes, barrels, empty cockpits, or cargo holds."
+        "value": "Piercers create horrendous echoes which reverberate through the skulls of anyone who hears them. Any creature that can hear within the Far Range of a Piercer will suffer a Minor Injury and be deaf for the next hour. This also affects Pilots in Mechs. Piercers tend to emanate from hollow forms of scrap, such as pipes, barrels, empty cockpits, or cargo holds."
       },
       "3": {
         "label": "SLUDGER",
-        "value": "Sludge from the Nanite Sea coats wide areas and is dangerous due to Active Meld Nanites. Biological or mechanical entities entering it become infected. Harvesting and refining a spill yields Active Meld Nanites, but requires specific tools or a clever approach to avoid infection."
+        "value": "Sludge from the Nanite Sea can coat a wide area and is dangerous to cross, as it contains Active Meld Nanites. Any biological or mechanical entity that enters the sludge will be infected. If harvested and refined, a sludge spill will produce a single lot of Active Meld Nanites. However, this requires specific tools, such as anything with the 'Nanite Salvaging' trait (or a clever approach to avoid infection)."
       },
       "4": {
         "label": "GRAVITY MUSHER",
-        "value": "An invisible anomaly that drastically increases gravity, crushing Mechs and biological creatures. It can be detected by scanners, probing, or careful searching, and by throwing small items. It can usually be pushed through with one Mech movement, but some are larger. Exposed Pilots are reduced to 0 HP, must roll on the Critical Injury Table, and die if they remain for over a minute. Mechs must roll on the Critical Damage Table each turn spent in the anomaly."
+        "value": "This invisible anomaly causes drastically increased gravity within the area, crushing Mechs and biological creatures. It can be spotted with scanners, by probing, or by searching the area carefully. Throwing small items at it will also reveal its whereabouts. They can typically be pushed through with one Mech movement, but some anomalies may be larger than others. Exposed Pilots within the anomaly are reduced to 0 HP and must roll on the Critical Injury Table. If they remain there for longer than a minute, they will be killed. Mechs must roll on the Critical Damage Table for each turn they spend within the gravitational anomaly."
       },
       "5": {
         "label": "MELD DRONE SWARM",
-        "value": "These swarms are composed of fallen and infected corpses, rising zombie-like from the ground. They seek to crush and infect biological and mechanical entities. A d20 roll determines the number of active Meld Drones, which can be run individually or as one squad per multiple of 5."
+        "value": "These swarms are made of the corpses of the fallen and infected, rising zombie-like from the ground. They will seek biological and mechanical entities to crush and infect. Roll a d20 to find out how many Meld Drones are active within the area. You can run them as individual Meld Drones or as one Meld Drone Squad for each multiple of 5."
       },
       "6": {
         "label": "FLITTER",
-        "value": "A relatively harmless anomaly that causes objects and creatures to float a few inches off the ground, making it visible. Anything in motion when entering continues at half speed, and the area counts as Difficult Terrain."
+        "value": "This relatively harmless anomaly causes objects and creatures to float a few inches off the ground, making it visible to anyone entering the area. Anything that was in motion when it entered the anomaly will continue in the direction it was heading at half speed, since a Flitter counts as Difficult Terrain."
       },
       "7": {
         "label": "ZAPPER",
-        "value": "This anomaly generates a field of dangerously charged electricity. Movement through it causes 4 SP damage. Mechs or Vehicles regain 2 Energy Points and become statically charged. The next time they use an Energy Point ability, they deal 2 SP damage to a random Mech or Vehicle (including themselves), and the target gains 1 EP. The anomaly then discharges harmlessly."
+        "value": "This anomaly produces a field of dangerously charged electricity. Anything that moves through it will take 4 SP damage. Mechs or Vehicles will also regain 2 Energy Points and become statically charged. The next time they activate an Energy Point ability, they will deal 2 SP damage to a random Mech or Vehicle within Medium Range (including themselves). The target will also gain 1 EP. After this the anomaly will discharge, harmlessly ending the effect."
       },
       "8": {
         "label": "HEAT HAZE",
-        "value": "This anomaly superheats the area. Each hour, a Mech's Heat increases by 2, forcing a Heat Check. Heat-generating effects (like pushing) generate twice as much heat. Exposed creatures suffer a Major Injury each hour. Meld-infected entities in the area become permanently heated, suffering these effects hourly in any area."
+        "value": "This anomaly causes the area to be superheated. Each hour a Mech spends within it will increase its Heat by 2 and force a Heat Check. Any effects that generate Heat, including pushing, will generate twice as much heat. Exposed creatures will suffer a Major Injury for each hour they spend in the area. Additionally, anything infected by Meld in the area will become permanently heated, suffering these effects every hour in any area they are in."
       },
       "9": {
         "label": "SLIMER",
-        "value": "This anomaly causes highly corrosive, clear slime to coat the area, which is difficult to spot. It wells up from the earth and accumulates in holes and ditches. Anything caught in it takes 2 SP damage per turn (1 minute) until removed or it deals 6 SP total damage. Water worsens the slime (2 SP additional damage), while fire and freezing can remove it."
+        "value": "This anomaly causes highly corrosive, clear slime to coat the area, and is difficult to spot. It wells up from the earth itself and accumulates in holes and ditches. Anything that is caught in an area of slime will take 2 SP damage per turn (1 minute) until the slime is removed or it deals a total of 6 SP damage. Water makes the slime worse, dealing 2 SP additional damage. Fire can remove the slime, as can freezing it."
       },
       "10": {
         "label": "MELD NANOID",
-        "value": "Groups of d20 Meld Nanoids emerge from the ground or small pools, forming creatures that target anything with a Reactor source before attacking."
+        "value": "A group of d20 Meld Nanoids emerge from the ground or collect in small pools and form into creatures. They target anything with a Reactor source before attacking creatures."
       },
       "11": {
         "label": "LAUNCH PAD",
-        "value": "This anomaly creates a sudden gravitational thrust, propelling a Mech, Vehicle, or Pilot into the air in a random direction, allowing them to clear terrain or obstacles. Landing deals 3 SP damage to Mechs or Vehicles, and 2 HP damage to Pilots (unless a smoother landing method is found)."
+        "value": "This anomaly produces a sudden gravitational thrust within the area. This can propel a Mech, Vehicle, or Pilot into the air in a random direction, allowing them to clear any terrain or obstacles in the vicinity. However, landing will deal 3 SP damage to Mechs or Vehicles, and 2 HP damage to Pilots (unless a smoother way to land is found)."
       },
       "12": {
         "label": "VORTEX",
-        "value": "This anomaly creates a gravitational field around large metallic objects (mech chassis, scrap piles, metal rebars), drawing other objects into a vortex-like pattern. Pilots drawn in take 2 HP damage and suffer a Major Injury from being slammed. Mechs can usually avoid the force, but passing through it risks a random Scrap, System, or Module in their cargo bay being sucked in and damaged. Retrieving it risks 1 SP damage from debris."
+        "value": "This anomaly creates a gravitational field around large metallic objects (such as mech chassis, scrap piles, or metal rebars), drawing other objects in and swirling them into a vortex-like pattern. Pilots drawn into the Vortex take 2 HP damage and suffer a Major Injury from being slammed against other objects. Mechs are typically strong enough to avoid the gravitational force of the Vortex; however, when passing through it, a random Scrap, System, or Module within their cargo bay will be sucked in and damaged. Retrieving it risks being hit by debris for 1 SP damage."
       },
       "13": {
         "label": "NANITE SPORE",
-        "value": "A bulbous, spore-like black mushroom grows from fertile earth. Anything within Medium Range causes it to disperse a Meld Dust Swarm, which acts like a regular Dust Swarm but deals 3 SP damage and causes Meld Infection."
+        "value": "This bulbous spore-like anomaly looks like a large black mushroom and grows from fertile patches of earth. When anything comes within Medium Range, the anomaly disperses a Meld Dust Swarm. This acts like a regular Dust Swarm, except anything within the swarm takes 3 SP damage and suffers Meld Infection."
       },
       "14": {
         "label": "IRRADIATED ANOMALY",
-        "value": "This anomaly causes radiation to spike to dangerous levels, making the area count as Irradiated. Anything Meld-infected in the area also becomes irradiated."
+        "value": "This anomaly causes radiation to spike to dangerous levels. The area this anomaly is present in counts as Irradiated as per the Salvage Union Core Rules. Further to this anything infected by Meld in the area becomes irradiated."
       },
       "15": {
         "label": "MELD SPLITTER",
-        "value": "A Meld Splitter emerges from pools of Meld, seeking to convert Mechs into Behemoths or creatures into drones."
+        "value": "A Meld Splitter emerges from pools of Meld and seeks to convert any Mechs into a Behemoth or any creatures into drones."
       },
       "16": {
         "label": "GROUNDSWELL",
-        "value": "This anomaly causes black veins to criss-cross and split the earth, creating dangerous fissures that creatures can fall into and Mechs can get stuck in."
+        "value": "This anomaly causes black veins to criss-cross the earth and split it apart, creating dangerous fissures that creatures can fall into and Mechs can get stuck in."
       },
       "17": {
         "label": "TIME DILATION",
-        "value": "This anomaly slows down time in the area. Every hour spent there counts as 24 hours of normal time. For example, 3 hours spent equals 3 days outside. Contracts and other time-critical events progress, and the Union Crawler requires additional Upkeep per week."
+        "value": "This anomaly causes time to slow down within the area. Every hour spent there counts as 24 hours of normal time. For example, if a group spends 3 hours in the area, 3 days will pass outside it. Contracts and other time critical events within the campaign will progress during this time. The Union Crawler will also need additional Upkeep per week."
       },
       "18": {
         "label": "TRANSMOGRIFICATION",
-        "value": "This anomaly transforms the molecular structure of mechanical and electronic entities. When a Mech or Vehicle enters, a random System or Module transforms into another random System or Module of its Tech Level or lower over the next hour. If this exceeds System Slots, it destroys the previous system, damages the mech, and potentially harms the pilot. It's identifiable by distorted or shifting Mech Systems, Modules, and scrap."
+        "value": "This anomaly transforms the molecular structure of mechanical and electronic entities within its vicinity into similar structures. When a Mech or Vehicle enters the area, choose a random System or Module on it. Over the next hour, it becomes transformed into another random System or Module of its Tech Level or lower. If this takes up too many System Slots, it will destroy the previous system, damage the mech, and potentially harm the pilot. This anomaly can be identified by spotting the numerous distorted or shifting Mech Systems, Modules, and scrap within the area."
       },
       "19": {
         "label": "RED DEATH",
-        "value": "This anomaly rapidly rusts metallic objects, visible as numerous objects in varying states of extreme rusting. Each hour, Mechs or Vehicles take 3 SP damage, and a random System becomes damaged. Exposed metallic Pilot Equipment is destroyed."
+        "value": "This anomaly causes metallic objects to rapidly rust, and can be spotted due to the area being covered in numerous objects in varying states of extreme rusting. For every hour spent there, Mechs or Vehicles take 3 SP damage and a random System becomes damaged. Exposed metallic Pilot Equipment is destroyed."
       },
       "20": {
         "label": "MELD BEHEMOTH",
-        "value": "A Meld Behemoth rises from the ground. The anomaly is strewn with rotting, kelp-covered carcasses of broken mechs. It infects Mechs, Vehicles, Pilots, Creatures, and pools of water."
+        "value": "A Meld Behemoth rises from the ground. This anomaly is strewn with the rotting, kelp-covered carcasses of broken mechs. It will infect Mechs, Vehicles, Pilots, Creatures, and pools of water."
       },
       "type": "flat"
     },
@@ -3376,7 +3376,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Your Pilot's Callsign is the name everyone on the Union Crawler refers to them as. It's how you are known to the world. You might pick your own Callsign or you might earn one through some memorable act. Roll on the Column first (d20 to select a column), then roll within that column (d20 to select a Callsign), or pick any Callsign you like."
+        "value": "Your Pilot's Callsign is the name everyone on the Union Crawler refers to them as. It is typically a nickname, but can be their actual name. Pick or roll on the Callsign Table, or have everyone else at the table choose one for your Pilot based on their impression of them. Callsigns may also change in play in this manner. Roll the die to pick a column, and roll again for your callsign."
       }
     ],
     "additionalSources": [
@@ -3518,22 +3518,22 @@
     "name": "Relics of a Time Gone By Salvage Table",
     "table": {
       "1": {
-        "value": "Silicon Dust (1 Tech 1 Scrap)"
+        "value": "Silicon Dust (1x Tech 1 Scrap)"
       },
       "2": {
-        "value": "Circuitry (1 Tech 2 Scrap)"
+        "value": "Circuitry (1x Tech 2 Scrap)"
       },
       "3": {
-        "value": "Superconductors (1 Tech 3 Scrap)"
+        "value": "Superconductors (1x Tech 3 Scrap)"
       },
       "4": {
-        "value": "Tungsten (1 Tech 4 Scrap)"
+        "value": "Tungsten (1x Tech 4 Scrap)"
       },
       "5": {
-        "value": "Boron Nitride (1 Tech 5 Scrap)"
+        "value": "Boron Nitride (1x Tech 5 Scrap)"
       },
       "6": {
-        "value": "Rare Earth Metals (1 Tech 6 Scrap)"
+        "value": "Rare Earth Metals (1x Tech 6 Scrap)"
       },
       "7": {
         "value": "Coolant Flow Manifold (Module)"
@@ -3594,19 +3594,19 @@
     "name": "Summon Bio-Fauna",
     "table": {
       "1": {
-        "value": "1 x Chimeripede"
+        "value": "1x Chimeripede"
       },
       "20": {
-        "value": "2 x Hunters"
+        "value": "2x Hunters"
       },
       "2-5": {
         "value": "4 x Irradiated Scorpions"
       },
       "6-10": {
-        "value": "4 x Scrap Termites"
+        "value": "4x Scrap Termites"
       },
       "11-19": {
-        "value": "4 x Artls"
+        "value": "4x Artls"
       },
       "type": "standard"
     }
@@ -3912,7 +3912,7 @@
         "value": "Data Cache - Pilots ask the Mediator 3 questions about the Region."
       },
       "20": {
-        "value": "Random Intact Tech 3 Chassis (Mediator's choice or roll from the Chassis listings)"
+        "value": "Random Intact Tech 3 Chassis"
       },
       "type": "salvage-cache",
       "18-19": {
@@ -3928,7 +3928,7 @@
         "value": "Random Intact Tech 2 Module"
       },
       "10-11": {
-        "value": "5 x T2 Scrap"
+        "value": "5x Tech 2 Scrap"
       },
       "8-9": {
         "value": "Random Intact Tech 1 Chassis"
@@ -3940,7 +3940,7 @@
         "value": "Random Intact Tech 1 Module"
       },
       "2-3": {
-        "value": "5 x T1 Scrap"
+        "value": "5x Tech 1 Scrap"
       }
     }
   },
@@ -3997,22 +3997,22 @@
       },
       "type": "octet",
       "17-19": {
-        "value": "2 x Hunters"
+        "value": "2x Hunters"
       },
       "14-16": {
-        "value": "2 x Chimeripedes"
+        "value": "2x Chimeripedes"
       },
       "11-13": {
         "value": "6 x Irradiated Scorpions"
       },
       "8-10": {
-        "value": "6 x Artls"
+        "value": "6x Artls"
       },
       "5-7": {
         "value": "2 x Mole Bears, a mating pair"
       },
       "2-4": {
-        "value": "6 x Salt Termites"
+        "value": "6x Salt Termites"
       }
     },
     "content": [

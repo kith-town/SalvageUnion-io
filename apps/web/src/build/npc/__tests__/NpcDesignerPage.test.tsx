@@ -156,6 +156,8 @@ describe('Crawler crew', () => {
 
   test('with no crawler named, the page says so plainly', async () => {
     await renderPage({ view: 'crew', crawlerId: 'gone' })
-    expect(screen.getByText(/That crawler is not one this browser holds/)).toBeTruthy()
+    expect(
+      screen.getByText(/Can’t find that crawler\. Open this from the crawler’s sheet\./)
+    ).toBeTruthy()
   })
 })

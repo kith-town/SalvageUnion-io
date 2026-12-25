@@ -251,11 +251,11 @@ describe('the sheet', () => {
       readOnly: true,
       confirm: undefined,
       madeBy: 'Sam',
-      readOnlyNote: 'You are reading a crewmate’s NPC.'
+      readOnlyNote: 'This is a crewmate’s NPC. You can’t change it.'
     })
     expect(screen.queryByRole('button', { name: 'Delete Sergeant Kessler' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Share Sergeant Kessler' })).toBeNull()
-    expect(screen.getByText(/You are reading a crewmate’s NPC/)).toBeTruthy()
+    expect(screen.getByText(/This is a crewmate’s NPC\. You can’t change it\./)).toBeTruthy()
     expect(madeBy('Sam')).toBeTruthy()
   })
 

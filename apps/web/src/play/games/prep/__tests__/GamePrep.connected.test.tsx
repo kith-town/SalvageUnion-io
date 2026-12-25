@@ -349,7 +349,7 @@ describe('the plan', () => {
     setQueryAnswers({ 'games.get': GAME, 'plan.get': null })
     await renderPrep()
     expect(screen.getByRole('heading', { name: /Session plans/ })).toBeTruthy()
-    expect(screen.getByText('No plans yet. Keep one for each time you meet.')).toBeTruthy()
+    expect(screen.getByText('No plans yet.')).toBeTruthy()
   })
 
   // MD4-01: a note typed and not clicked out of was lost to a refresh.
@@ -863,7 +863,7 @@ describe('the plan', () => {
     await click(screen.getByRole('button', { name: 'Remove The Crusher' }))
     const dialog = within(screen.getByRole('alertdialog'))
     expect(dialog.getAllByText('Remove The Crusher?').length).toBeGreaterThan(0)
-    expect(dialog.getByText(/removed for good/)).toBeTruthy()
+    expect(dialog.getByText(/This deletes the plan and its note for good\./)).toBeTruthy()
     await click(dialog.getByRole('button', { name: 'Cancel' }))
     expect(saves).toEqual([])
     expect(sessionDays()).toEqual(['2026-11-28', '2026-12-05'])

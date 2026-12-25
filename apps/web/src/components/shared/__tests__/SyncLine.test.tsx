@@ -28,13 +28,13 @@ describe('SyncLine', () => {
 
   test('offline, it says what still works and what does not', () => {
     expect(lineIn({ status: 'offline' })?.textContent).toBe(
-      'Offline. Crawlers and Campaigns are read-only; the rest still saves.'
+      'Offline. You can’t change Crawlers or Campaigns. Everything else still saves.'
     )
   })
 
   test('outdated, it says the tab is updating', () => {
     expect(lineIn({ status: 'live', outdated: true })?.textContent).toBe(
-      'Updating. Everything is read-only until it is done.'
+      'Updating. You can’t make changes until it’s done.'
     )
   })
 })

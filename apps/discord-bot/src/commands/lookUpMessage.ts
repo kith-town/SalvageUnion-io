@@ -61,8 +61,7 @@ export function lookUpMessageContainer(text: string, author?: string): Container
         { kind: 'text', content: `-# NOTHING FOUND IN ${whose}` },
         {
           kind: 'text',
-          content:
-            'No Salvage Union term in it, as the book capitalises one. Try `/su lookup` with the name.'
+          content: 'No Salvage Union terms in that message. Try `/su lookup`.'
         }
       ]
     }

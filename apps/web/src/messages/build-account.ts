@@ -4,13 +4,13 @@ import { messages } from './define'
 
 export const buildAccountCopy = messages({
   suggestOrReport: 'Suggest or report',
-  feedbackThanks: 'Thank you! Your note is on its way to the workshop.',
+  feedbackThanks: 'Thanks! Sent.',
   send: 'Send',
   sending: 'Sending…',
-  sayALittleMore: 'Say a little more: at least {min} characters.',
+  sayALittleMore: 'At least {min} characters, please.',
   yourNoteCouldNotBeSent: 'Your note could not be sent. Try again.',
   yourNoteIsEmailed:
-    'Your note is emailed to us, without your name. If you’d like an answer, say how to reach you.',
+    'This gets emailed to me without your name. If you want an answer, tell me how to reach you.',
   kindOfNote: 'Kind of note',
   suggestion: 'Suggestion',
   reportAProblem: 'Report a problem',
@@ -32,7 +32,7 @@ export const buildAccountCopy = messages({
   downtimeAtAGame: 'Downtime at a Campaign',
   downtimeSolo: 'Downtime solo',
   groupSessionsStarted: 'Group sessions started',
-  nothingTalliedYet: 'Nothing tallied yet: no Downtime and no bot command.',
+  nothingTalliedYet: 'Nothing yet.',
   weekOf: 'Week of',
   theMetrics: 'the metrics',
   thereIsNothingHereFor: 'There is nothing here for you.',
@@ -44,43 +44,37 @@ export const buildAccountCopy = messages({
   noAccountIsHeldFor: 'No account is held for this sign-in.',
   displayName: 'Display name',
   yourAccountName: 'Your account name',
-  displayNameHint: 'What your crewmates see. Left empty, your account name is used.',
+  displayNameHint: 'The name your crew sees. If it’s empty, they see your account name.',
   saving: 'Saving…',
   save: 'Save',
   saved: 'Saved',
   yourData: 'Your data',
-  everythingYouOwnCrewmatesCharacters:
-    'Everything you own. Crewmates’ characters and shared crawlers are theirs.',
-  dataIsNotABackup:
-    'It is a copy to keep, and cannot be imported. For sheets you can bring back, use Backups in the Builder.',
+  everythingYouOwnCrewmatesCharacters: 'Everything you own. Not your crewmates’ stuff.',
+  dataIsNotABackup: 'You can’t import this. For that, use Backups in the Builder.',
   downloadMyData: 'Download my data',
   deleteAccount: 'Delete account',
   // One list, said by the section and its dialog alike (r5 C13).
   deletesYourPilotsAndMechs:
-    'Deletes your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. Campaigns you are in survive: their crawler stays, and one you are the Mediator of passes to its longest-standing member. Your Pilots come off your seats on Kith.town too. Your Kith.town and Duality.town accounts are separate and stay.',
+    'Deletes your Pilots, Mechs, Crawlers, NPCs, patterns, Homebrew and shared sheets. Campaigns you run go to their longest-standing member, and keep their crawler. Your Pilots leave their seats on Kith.town. Your Kith.town and Duality.town accounts stay.',
   cannotBeUndone: 'This cannot be undone.',
   deleteMyAccount: 'Delete my account',
   deleteYourAccount: 'Delete your account?',
   yourAccountTakes:
-    'your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared. They go from this browser and from your seats on Kith.town too.',
-  yourAccountLeaves:
-    'the Campaigns you are in carry on without you, and your Kith.town and Duality.town accounts stay.',
+    'your Pilots, Mechs, Crawlers, NPCs, patterns, Homebrew and shared sheets, here and on your Kith.town seats.',
+  yourAccountLeaves: 'the Campaigns you’re in, and your Kith.town and Duality.town accounts.',
   permanentlyDelete: 'Permanently delete',
   deleting: 'Deleting…',
-  yourAccountIsUnreachableRight:
-    'Your account is unreachable right now. Reconnect to change your settings.',
-  youAreNotSignedIn:
-    'You are not signed in. Signed out, the app is read-only: building anything needs an account.',
+  yourAccountIsUnreachableRight: 'Can’t reach your account. Try again when you’re online.',
+  youAreNotSignedIn: 'You aren’t signed in. Sign in to build anything.',
   yourAccountTitle: 'Your account',
-  signInToSuggestOrReport:
-    'Sign in to send a suggestion or report a problem. You come straight back here.',
-  feedbackNeedsAConnection: 'Your account is unreachable right now. Reconnect to send a note.',
+  signInToSuggestOrReport: 'Sign in to send a note.',
+  feedbackNeedsAConnection: 'Can’t reach your account. Try again when you’re online.',
   signOut: 'Sign out',
-  notSignedOut: 'You are still signed in: that didn’t go through. Try again in a moment.',
+  notSignedOut: 'That didn’t work. You’re still signed in. Try again in a moment.',
   signOutNotNoted:
-    'That didn’t go through, so the next Sign in here may open your account again. If others use this browser, sign in and then sign out.',
+    'That didn’t work. The next person to press Sign in here could open your account. On a shared browser, sign in and sign out again.',
   signedOutCopyLeft:
-    'You are signed out, but your work could not be removed from this browser. Clear this site’s data in your browser to remove it.',
+    'You’re signed out, but your work is still in this browser. Clear this site’s data to remove it.',
   draftKept: '{name} (draft)',
   draftNpc: 'NPC',
   planUnsaved: 'a Campaign plan',
@@ -88,9 +82,9 @@ export const buildAccountCopy = messages({
   changeDeclined: 'a change that was refused ({reason})',
   refusedTitle: 'Changes not saved',
   refusedIntro:
-    'You made these offline, and they are not on the sheet. They stay on this device until you apply or discard them. Each line shows the sheet now, then the sheet with your change.',
+    'You made these changes offline and they didn’t save. Apply them or discard them. Each line shows the sheet now, then with your change.',
   refusedWhy: 'Not saved: {reason}',
-  refusedAlready: 'There is nothing left to change on the sheet.',
+  refusedAlready: 'The sheet already matches.',
   refusedFull: 'Full',
   refusedIntact: 'Intact',
   refusedDamaged: 'Damaged',
@@ -102,10 +96,8 @@ export const buildAccountCopy = messages({
   refusedApplyNamed: 'Apply again: {name}',
   refusedDiscard: 'Discard',
   refusedDiscardNamed: 'Discard: {name}',
-  buildAndRunYourSalvage:
-    'Build and run your Salvage Union crew — Pilots, Mechs and Union Crawlers. Everything you build is kept in your account, saved as you go, and ready to share with a Campaign, so building needs you signed in.',
-  buildYourNpcs:
-    'Design NPCs and the encounters you run them in. Signed in, they are saved to your account as you go, ready to bring into a Campaign, so designing needs you signed in.',
+  buildAndRunYourSalvage: 'Build Pilots, Mechs and Union Crawlers. Sign in to save them.',
+  buildYourNpcs: 'Make NPCs and encounters. Sign in to save them.',
   displayNameNotSaved: 'Your display name could not be saved. Try again.',
   accountNotDeleted: 'Your account could not be deleted. Try again.',
   signInToDownload: 'Sign in again to download your data.',

@@ -17,11 +17,6 @@ import {
   starterMechOf,
   undoCopies
 } from '../../lib/starterSet/copyStarter'
-import {
-  rosterOf,
-  STARTER_SET_PUBLISHER,
-  starterRoster
-} from '../../lib/starterSet/starterTemplates'
 import { buildStarterSetCopy } from '../../messages/build-starter-set'
 import { useSheetModeStore } from '../sheet/sheetMode.model'
 
@@ -52,11 +47,6 @@ export async function copyStarterTo(
       ...(copy.mech === null ? [] : [{ kind: 'mech' as const, id: copy.mech.id }])
     ]
     toast.success(buildStarterSetCopy('copiedTo', { name: what, label: where }), {
-      description: buildStarterSetCopy('staysAsPublished', {
-        roster: (rosterOf(templateId) ?? starterRoster('starter-set')).name,
-        name,
-        publisher: STARTER_SET_PUBLISHER
-      }),
       action: {
         label: buildStarterSetCopy('undo'),
         onClick: () => void undoCopy(made, copy.id, what)

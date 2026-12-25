@@ -161,7 +161,7 @@ describe('/sign-out', () => {
     await waitFor(() => expect(serverMocks.navigations).toEqual([{ to: '/', replace: true }]))
     expect(replaced).toEqual([])
     expect(toast.getToasts().map(line => line.title)).toEqual([
-      expect.stringMatching(/may open your account again/)
+      expect.stringMatching(/The next person to press Sign in here could open your account\./)
     ])
     toast.dismiss()
     sessionStorage.clear()
@@ -179,7 +179,7 @@ describe('/sign-out', () => {
     })
     await waitFor(() => expect(serverMocks.navigations).toHaveLength(1))
     expect(toast.getToasts().map(line => line.title)).toEqual([
-      expect.stringMatching(/could not be removed/)
+      expect.stringMatching(/your work is still in this browser/)
     ])
     toast.dismiss()
     sessionStorage.clear()

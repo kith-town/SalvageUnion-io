@@ -43,7 +43,6 @@ export function RollTheRest({ values, onRolled, _rollDeps }: RollTheRestProps) {
       <Button size="compact" glyph="⚄" disabled={!anyEmpty} onClick={() => void roll()}>
         {buildWizardCopy('rollTheRest')}
       </Button>
-      <span>{buildWizardCopy('rollTheRestHint')}</span>
     </p>
   )
 }

@@ -214,7 +214,6 @@ function SavePatternBody({
   const descriptionField = (
     <Textarea
       aria-label={mechCopy('patternDescription')}
-      placeholder={mechCopy('whatItIsForAnd')}
       value={description}
       onChange={e => setDescription(e.target.value)}
       rows={3}

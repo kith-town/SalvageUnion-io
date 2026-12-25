@@ -39,7 +39,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "The Salvage Union Starter Set is an introductory boxed set for Salvage Union, containing a streamlined Core Rulebook, Pilots Handbook, Parts Catalogue, Rules Reference, and the Reclamation of the Wastes adventure module, along with a campaign map, character/mech/crawler sheets, and a digital asset pack."
+        "value": "A boxed set with a Core Rulebook, Pilots Handbook, Parts Catalogue, Rules Reference, the Reclamation of the Wastes adventure, a campaign map, character, Mech and crawler sheets, and a digital asset pack."
       }
     ]
   },
@@ -117,7 +117,7 @@
       },
       {
         "type": "paragraph",
-        "value": "Reclamation of the Wastes is the bundled adventure module included in the Salvage Union Starter Set."
+        "value": "The adventure in the Salvage Union Starter Set."
       }
     ]
   },

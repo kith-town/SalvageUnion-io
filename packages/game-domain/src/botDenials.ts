@@ -14,7 +14,7 @@ const DENIAL_MESSAGE: Record<BotDenialReason, string> = {
 }
 
 /** `/su sheet`'s one answer for absent and not-yours alike: either reply would otherwise disclose. */
-export const SHEET_NOT_FOUND = 'That sheet could not be found, or it is not yours to read.'
+export const SHEET_NOT_FOUND = 'Can’t find that sheet, or you can’t read it.'
 
 /** `/su stop-sign` for somebody with an account and no Game to pause. */
 export const NO_GAMES = 'You aren’t in a Campaign here yet.'

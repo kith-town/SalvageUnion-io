@@ -424,7 +424,7 @@ describe('SheetRoll', () => {
     const { rerender } = render(at(mech))
     press('Attack with Mini Mortar')
     rerender(at({ ...mech, systemConditions: { [MORTAR]: 'damaged' } }))
-    expect(panel().textContent).toContain('damaged now, or gone')
+    expect(panel().textContent).toContain('That’s damaged or gone now.')
     fireEvent.click(within(panel()).getByRole('button', { name: 'Roll' }))
     expect(calls).toEqual([])
   })

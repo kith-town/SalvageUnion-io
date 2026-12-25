@@ -93,10 +93,8 @@ describe('Make a copy', () => {
     const [notice] = said
     expect(notice?.text).toBe('Copied Bonesaw and Scrapper to your Builder.')
     const options = notice?.options as {
-      description: string
       action: { label: string; onClick: () => void }
     }
-    expect(options.description).toContain('stays as Leyline Press published it')
     expect(options.action.label).toBe('Undo')
     // A fresh copy opens in Sheet mode, whichever tab the player last used.
     expect(useSheetModeStore.getState().editing).toBe(false)
@@ -213,7 +211,7 @@ describe('the Starter Kit', () => {
       { status: 'signedOut', canWrite: false, outdated: false }
     )
     await press('Add this Pilot')
-    expect(screen.getByRole('dialog').textContent).toContain('Your picks are waiting')
+    expect(screen.getByRole('dialog').textContent).toContain('Your picks will still be here')
     expect(useUnits.getState().list('pilot')).toHaveLength(0)
   })
 

@@ -67,10 +67,9 @@ export const islandsCopy = messages({
   homebrewNoun: 'homebrew',
   homebrewFailed: 'Homebrew did not load. Try again later.',
   homebrewPatterns: 'Homebrew',
-  homebrewNoneOnChassis: 'No player has shared a pattern for this chassis yet.',
+  homebrewNoneOnChassis: 'No player patterns for this Chassis yet.',
   homebrewEvery: 'Every chassis’s Homebrew',
-  homebrewWhat:
-    'Community patterns for this chassis, from players on the Reference. Not from the book.',
+  homebrewWhat: 'Patterns made by players. Not from the book.',
   homebrewNone: 'No player has shared a pattern yet.',
   homebrewCite: 'Homebrew // Made by players',
   patterns: 'Patterns',

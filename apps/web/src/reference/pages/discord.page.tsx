@@ -23,7 +23,6 @@ import {
   WEBSITE
 } from '../../lib/constants'
 import {
-  ASIDE,
   BOLD,
   BREAKABLE_BOLD,
   bulletList,
@@ -133,15 +132,13 @@ function commandDetail(
           </p>
           <ul style={LIST_4}>
             <li>
-              <code style={CODE}>{pagesCopy('suRoll')}</code> {pagesCopy('coreMechanicD20')}
+              <code style={CODE}>{pagesCopy('suRoll')}</code>
             </li>
             <li>
-              <code style={CODE}>{pagesCopy('suRollTableCriticalDamage')}</code>{' '}
-              {pagesCopy('whatHappensAt0Sp')}
+              <code style={CODE}>{pagesCopy('suRollTableCriticalDamage')}</code>
             </li>
             <li>
-              <code style={CODE}>{pagesCopy('suRollTableGroupInitiative')}</code>{' '}
-              {pagesCopy('whoActsFirst')}
+              <code style={CODE}>{pagesCopy('suRollTableGroupInitiative')}</code>
             </li>
           </ul>
         </>
@@ -150,8 +147,7 @@ function commandDetail(
       return (
         <>
           <p>
-            {pagesCopy('looksUpAnyEntityIn')}
-            <kbd style={KEY_CAP}>{pagesCopy('cmdK')}</kbd>{' '}
+            {pagesCopy('looksUpAnyEntityIn')} <kbd style={KEY_CAP}>{pagesCopy('cmdK')}</kbd>{' '}
             {pagesCopy('boxAutocompleteSearchesAsYou')}
           </p>
           <p>
@@ -276,7 +272,7 @@ function page(): PageResult {
                 <code style={CODE}>
                   <Usage command={command} />
                 </code>{' '}
-                — {command.description}
+                {command.description}
               </li>
             ))}
           </ul>
@@ -289,25 +285,8 @@ function page(): PageResult {
               {pagesCopy('typing')} <code style={CODE}>{pagesCopy('su')}</code>{' '}
               {pagesCopy('filtersDiscordsCommandPicker')}
             </li>
-            <li>{pagesCopy('theBotServesTheSame')}</li>
             <li>{pagesCopy('itNeverReadsMessagesIts')}</li>
           </ul>
-          <p style={ASIDE}>
-            <strong>{pagesCopy('runningACampaign')}</strong> {pagesCopy('pairTheBotWithThe')}{' '}
-            <InlineRef href={appPath('/')} style={BOLD}>
-              {PRODUCT.build}
-            </InlineRef>
-            {/*
-                Signed out, the app is read-only; building needs an account
-                (ADR-034). Never reword this to claim building or keeping work
-                without one.
-              */}
-            {pagesCopy('theCharacterBuilderAnd')}{' '}
-            <InlineRef href={appPath('/campaigns/')} style={BOLD}>
-              {PRODUCT.play}
-            </InlineRef>
-            {pagesCopy('theGameTableReadThe')}
-          </p>
         </SlabSection>
 
         {/* Attribution */}

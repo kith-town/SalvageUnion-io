@@ -144,9 +144,7 @@ export const ROW_ACTION_COPY = {
         mine
           ? libGamesCopy('unassignMine', { name, them: them(kind) })
           : libGamesCopy('unassignTheirs', { name, them: them(kind) }),
-        mine
-          ? libGamesCopy('unassignUndoMine', { them: them(kind) })
-          : libGamesCopy('unassignUndoTheirs', { them: them(kind) })
+        ...(mine ? [libGamesCopy('unassignUndoMine', { them: them(kind) })] : [])
       ],
       confirmLabel: libGamesCopy('unassign'),
       pendingLabel: libGamesCopy('unassigning'),
@@ -163,10 +161,7 @@ export const ROW_ACTION_COPY = {
   copyOnShelf(name: string): ConfirmCopy {
     return {
       title: libGamesCopy('copyTitle', { name }),
-      body: [
-        libGamesCopy('copyBody', { copy: copyName(name), bay: PRODUCT.build, name }),
-        libGamesCopy('copyUndo')
-      ],
+      body: [libGamesCopy('copyBody', { copy: copyName(name), bay: PRODUCT.build })],
       confirmLabel: libGamesCopy('makeACopy'),
       pendingLabel: 'Copying…',
       tone: 'default',
@@ -315,8 +310,7 @@ export const ROW_ACTION_COPY = {
           args.kind === 'npc'
             ? libGamesCopy('moveNpcOutBody', { name: args.name, it })
             : libGamesCopy('moveOutBody', { name: args.name, bay: homeName(args.kind), it }),
-          clearedAssignments(args.kind, from),
-          libGamesCopy('moveBackIntoGame', { it })
+          clearedAssignments(args.kind, from)
         ],
         confirmLabel:
           args.kind === 'npc'
@@ -333,8 +327,7 @@ export const ROW_ACTION_COPY = {
       title: `Move ${args.name} to ${to}?`,
       body: [
         libGamesCopy('moveOnBody', { name: args.name, from, to, it }),
-        clearedAssignments(args.kind, from),
-        libGamesCopy('moveBackLater', { it })
+        clearedAssignments(args.kind, from)
       ],
       confirmLabel: 'Move',
       pendingLabel: 'Moving…',

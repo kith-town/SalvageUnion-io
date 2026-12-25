@@ -90,8 +90,6 @@ describe('design, assign, unassign', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('radio', { name: 'Med Bay: Doc' }))
     })
-    // Position and HP are the slot's; the form is the book's four choices.
-    expect(screen.getByText(/position Doc, 4 Hit Points/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Roll Keepsake/ })).toBeNull()
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/Name/), { target: { value: 'Doc Ambrose' } })
@@ -164,7 +162,7 @@ describe('only whoever may write the crawler assigns its crew (D7)', () => {
     })
     await renderBoard('c1')
     expect(screen.queryByRole('button', { name: 'Design Med Bay crew' })).toBeNull()
-    expect(screen.getByText(/Only the Mediator assigns crawler crew/)).toBeTruthy()
+    expect(screen.getByText(/Only the Mediator assigns the crew\./)).toBeTruthy()
   })
 })
 
@@ -218,8 +216,8 @@ describe('where the page is one column the slot opens in a modal (§5)', () => {
       const dialog = await screen.findByRole('dialog')
       // The modal title is the only heading naming the slot: the panel drops its own.
       expect(within(dialog).getAllByRole('heading', { name: 'Med Bay · the Doc' })).toHaveLength(1)
-      const intro = within(dialog).getByText(/position Doc, 4 Hit Points/)
-      expect(intro.closest('.su-modal-body')).not.toBeNull()
+      const name = within(dialog).getByLabelText(/Name/)
+      expect(name.closest('.su-modal-body')).not.toBeNull()
     } finally {
       restore()
     }

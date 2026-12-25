@@ -265,10 +265,7 @@ function CrewSlots({
 
   const board = (
     <SlabSection as="h2" id="crew-slots" title={npcCopy('crewSlots')} bodyStyle={COLUMN}>
-      <p style={HINT}>
-        {typeName ? npcCopy('oneSlotForTheCrawler') : npcCopy('oneSlotPerBay')}
-        {npcCopy('anEmptySlotUses')}
-      </p>
+      <p style={HINT}>{npcCopy('anEmptySlotUses')}</p>
       {!writer && <p style={NOTE}>{npcCopy('onlyTheMediatorAssignsCrawler')}</p>}
       <ul style={LIST} aria-label={npcCopy('crewSlots2', { name: crawler.name })}>
         {slots.map(s => (
@@ -413,7 +410,6 @@ function SlotPanel({
             </Button>
           </div>
         )}
-        <p style={HINT}>{npcCopy('unassigningKeepsBothTheNpc')}</p>
       </>
     )
   }

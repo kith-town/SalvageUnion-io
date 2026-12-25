@@ -23,7 +23,7 @@ function whose(binding: ChannelBindingSummary): string {
 export function boundContainer(result: BindChannelResult): ContainerData {
   const { binding, previousChannelId } = result
   const lines = [
-    'Dice rolled on its sheets post here. So does its news (damage, repairs, who joined or left, and the Stop Sign), unless Kith.town gave it a channel of its own.'
+    'Dice rolls post here. Damage, repairs, joins, leaves and the Stop Sign do too, unless Kith.town has its own channel.'
   ]
   if (previousChannelId !== null && previousChannelId !== binding.channelId) {
     lines.push(`-# Moved from ${channelMention(previousChannelId)}, which no longer receives them.`)

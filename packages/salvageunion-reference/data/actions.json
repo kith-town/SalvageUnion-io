@@ -23,10 +23,6 @@
         "type": "paragraph",
         "value": "This simple ballistic weapon of the Opus Institute design fires solid, high calibre rounds that can puncture a Mech hull and shred through infantry. It has been a mainstay of battlefields for as long as anyone remembers and remains ubiquitous today.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "systems",
@@ -171,10 +167,6 @@
         "type": "paragraph",
         "value": "UNION DESIGNED HACKING MODULE THAT IMMOBILISES TARGET MECHS. IT THEN ATTEMPTS TO JUMP TO ANOTHER MECH IN RANGE.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "When activated, roll on the table below to determine the result."
       }
     ],
     "actionSource": "modules",
@@ -227,7 +219,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Developed by Stefanus to repair the intricate mechanisms within the Neura-Phage Chassis. Can fix up some of the most advanced tech in the wastes.",
+        "value": "Developed by Stefanus initially to repair the intricately complex mechanisms within the Neura-Phage Chassis, this system can fix up some of the most advanced tech out in the wastes.",
         "notInPlay": [{ "role": "flavor" }]
       }
     ],
@@ -242,7 +234,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Restore up to 8 SP to a Mech, Vehicle, or Crawler."
+        "value": "You restore up to 8 Structure Points to any Mech in Range that has at least 1 SP."
       }
     ],
     "actionSource": "systems"
@@ -256,7 +248,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Repair a damaged TL 1-5 System or Module."
+        "value": "You repair a damaged Tech 1, 2, 3, 4, or 5 System or Module in Range to Intact Condition. It is now usable."
       }
     ],
     "actionSource": "systems"
@@ -270,7 +262,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Repair a damaged TL 1-5 Chassis or Vehicle."
+        "value": "You repair a damaged Tech 1, 2, 3, 4, or 5 Mech Chassis or Vehicle in Range to Intact Condition. It is now usable with 1 SP."
       }
     ],
     "actionSource": "systems"
@@ -591,7 +583,7 @@
       },
       {
         "type": "paragraph",
-        "value": "When your Mech or a target in Close Range is hit by a Melee Attack you may use your Armoured Shield to block the attack as a Reaction. Roll on the table below to determine the result."
+        "value": "When your Mech or a target in Close Range is hit by a Melee Attack you may use your Armoured Shield to block the attack as a Reaction."
       }
     ],
     "actionSource": "systems",
@@ -667,10 +659,6 @@
         "type": "paragraph",
         "value": "The Auto-Doctor is a medical droid with a rudimentary A.I. that can heal a Pilot in the field via a complex array of mechanical surgery arms.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "The Auto-Doctor has multiple functions that can be activated separately."
       }
     ],
     "actionSource": "modules"
@@ -774,13 +762,7 @@
         "source": {
           "kind": "text"
         },
-        "name": "Name",
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "The name of your Auto-Turret."
-          }
-        ]
+        "name": "Name"
       },
       {
         "id": "a2a51b8e-c63d-4665-a4eb-19eefed59c2d",
@@ -1209,7 +1191,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Melee attack with your bionic arms, where X is equal to the Tech Level of your Union Crawler."
+        "value": "X is equal to the Tech Level of your Union Crawler."
       }
     ],
     "actionSource": "abilities",
@@ -1483,7 +1465,8 @@
       },
       {
         "type": "paragraph",
-        "value": "Before you make an attack with this Weapons System, choose a number. Your Mech gains Heat equal to this number. If the attack hits the target it deals damage equal to this number. You cannot choose a number that would exceed your Mech's Heat Capacity."
+        "value": "Before you make an attack with this Weapons System, choose a number. Your Mech gains Heat equal to this number. If the attack hits the target it deals damage equal to this number. For example: if you increase your Heat by 3, the attack deals 3 SP damage. You cannot choose a number that would exceed your Mech's Heat Capacity.",
+        "notInPlay": [{ "role": "example", "text": "For example: if you increase your Heat by 3, the attack deals 3 SP damage." }]
       }
     ],
     "actionSource": "systems",
@@ -1747,10 +1730,6 @@
         "type": "paragraph",
         "value": "Originally developed as a tool for lumberjack Mechs by Hodgson & Vasquez, an Evantis subsidiary, this saw arm has remained in use for its salvaging capabilities, utility, and stopping power even as the forests have been cut down across the world.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
       }
     ],
     "actionSource": "systems",
@@ -2167,10 +2146,6 @@
         "type": "paragraph",
         "value": "This manifold provides more control over the coolant flowing through your reactor, allowing you to inject more coolant as required.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "The Coolant Flow Manifold has multiple functions that can be activated separately."
       }
     ],
     "actionSource": "modules"
@@ -2584,10 +2559,6 @@
         "type": "paragraph",
         "value": "This Module utilises Dynamic Diode Rotarisation technology allowing a Mech to perform a series of complex movements in time with music typically meant to impress others as well as for recreation. You may choose any dance you wish as part of activating the Module. Onlookers are highly impressed. It is not quite teleporting through walls, but trust me this, it is incredibly complicated to program a Mech to do.",
         "notInPlay": [{ "role": "flavor", "text": "This Module utilises Dynamic Diode Rotarisation technology allowing a Mech to perform a series of complex movements in time with music typically meant to impress others as well as for recreation." }, { "role": "flavor", "text": "It is not quite teleporting through walls, but trust me this, it is incredibly complicated to program a Mech to do." }]
-      },
-      {
-        "type": "paragraph",
-        "value": "When activated, your Mech performs a series of complex movements in time with music."
       }
     ],
     "actionSource": "modules"
@@ -2863,10 +2834,6 @@
         "type": "paragraph",
         "value": "An Ejection System propels a Pilot from their Mech's cockpit to a safe distance, where they land with the aid of a parachute. This allows you to escape your Mech in the event it suffers critical damage, is destroyed, or you find yourself in a tight spot.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Roll on the table below to determine the result."
       }
     ],
     "actionSource": "systems",
@@ -2992,7 +2959,7 @@
       },
       {
         "type": "paragraph",
-        "value": "When you or a target in Close Range is hit by a weapon with the [[Ballistic]] Trait, you may attempt to use your Electro-Magnetic Shield to prevent the hit. Roll on the table below to determine the result."
+        "value": "When you or a target in Close Range is hit by a weapon with the [[Ballistic]] Trait, you may attempt to use your Electro-Magnetic Shield to prevent the hit."
       }
     ],
     "actionSource": "systems",
@@ -3028,7 +2995,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "You can call in an emergency salvage drop that deploys from your Union Crawler. When you activate this Ability, choose one of the following options and it will be delivered to you from your Union Crawler in 10 minutes. You must be in the same region as Union Crawler."
+        "value": "You can call in an emergency salvage drop that deploys from your Union Crawler. When you activate this Ability, choose one of the following options and it will be delivered to you from your Union Crawler in 10 minutes. You must be in the same region as the Union Crawler."
       },
       {
         "type": "list-item",
@@ -3151,7 +3118,7 @@
       },
       {
         "type": "paragraph",
-        "value": "When activated, by pulling a lever, a bolted charge blows the Escape Hatch from the Mech Chassis, allowing for the Pilot to crawl through to safety. Roll on the table below to determine the result."
+        "value": "When activated, by pulling a lever, a bolted charge blows the Escape Hatch from the Mech Chassis, allowing for the Pilot to crawl through to safety."
       }
     ],
     "actionSource": "systems",
@@ -3378,10 +3345,6 @@
       {
         "type": "paragraph",
         "value": "If you or an Ally in Range are the target of any System, Module, or Ability with the Hacking Trait you may attempt to block the hack with your Firewall as a Reaction."
-      },
-      {
-        "type": "paragraph",
-        "value": "When activated, roll on the table below to determine the result."
       }
     ],
     "actionSource": "modules",
@@ -4270,13 +4233,7 @@
         "id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
         "source": {
           "kind": "text"
-        },
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "Name your Holo Companion."
-          }
-        ]
+        }
       },
       {
         "id": "f2ab850e-d3fe-4fb1-80c4-c1f413e5c74b",
@@ -5515,13 +5472,12 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "The dirt cheap salvage cost of these made them a favourite of salvagers during the Reclamation of the Wastes, when the remnants of corpo-owned industry were swept away under a hail of shrapnel.",
+        "value": "Fires a blast of grapeshot which rips through multiple targets at close quarters. The dirt cheap salvage cost of these made them a favourite of salvagers during the Reclamation of the Wastes, when the remnants of corpo-owned industry were swept away under a hail of shrapnel.",
         "notInPlay": [{ "role": "flavor" }]
       },
       {
         "type": "paragraph",
-        "value": "Fires a blast of grapeshot which rips through multiple targets at close quarters. When you hit with this weapon one other target of your choice in Close Range takes 2 SP damage.",
-        "notInPlay": [{ "role": "flavor", "text": "Fires a blast of grapeshot which rips through multiple targets at close quarters." }]
+        "value": "When you hit with this weapon one other target of your choice in Close Range takes 2 SP damage."
       }
     ],
     "actionSource": "systems",
@@ -5787,10 +5743,6 @@
       {
         "type": "paragraph",
         "value": "When activated, choose up to 4 target Mechs in Range. This Ability costs 2 EP for each Mech you target with this Ability. Make a separate roll for each target."
-      },
-      {
-        "type": "paragraph",
-        "value": "When activated, roll on the table below to determine the result."
       }
     ],
     "actionSource": "modules",
@@ -5996,12 +5948,6 @@
       }
     ],
     "id": "6c595ec1-29ee-4d24-ba84-ad2e70dc5e4c",
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "Attack with your Meld tendrils."
-      }
-    ],
     "actionSource": "abilities",
     "actionType": "Turn"
   },
@@ -7127,10 +7073,6 @@
       {
         "type": "paragraph",
         "value": "This Stefanus developed hacking program allows you to hack into a Mech, database, or computer system and manipulate data within it. When activated, choose a target Mech, database, or computer system within Range."
-      },
-      {
-        "type": "paragraph",
-        "value": "When activated, roll on the table below to determine the result."
       }
     ],
     "actionSource": "modules",
@@ -7810,7 +7752,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "You project your Holo Companion into the world. They can appear anywhere within Medium Range of the device."
+        "value": "You can project or un-project them as a Turn Action, and they can appear anywhere within Medium Range of the device."
       }
     ],
     "actionSource": "equipment"
@@ -8335,7 +8277,7 @@
       },
       {
         "type": "paragraph",
-        "value": "When you or a target in Close Range is hit by a weapon with the [[Energy]] Trait, you may attempt to use your Refractive Shield Projector to prevent the hit. Roll on the table below to determine the result."
+        "value": "When you or a target in Close Range is hit by a weapon with the [[Energy]] Trait, you may attempt to use your Refractive Shield Projector to prevent the hit."
       }
     ],
     "actionSource": "systems",
@@ -8619,7 +8561,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "A heavy rigging arm mounted on a vehicle, swung as an improvised melee weapon for 1 SP. Its Rigging Trait also lets it perform the 'Load' Action to pick up and carry Scrap and salvage."
+        "value": "If a System, Module, Ability, or Pilot Equipment has the Rigging Trait, this allows it to perform the 'Load' Action letting it pick up and carry Scrap and salvage."
       }
     ]
   },
@@ -9239,10 +9181,6 @@
       {
         "type": "paragraph",
         "value": "This Module affects creatures and People that can hear, but does not affect Bio-Titans or Meld, nor does it affect anyone piloting a Mech."
-      },
-      {
-        "type": "paragraph",
-        "value": "When activated, roll on the table below to determine the result."
       }
     ],
     "actionSource": "modules",
@@ -10497,7 +10435,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "You un-project your Holo Companion back into the device."
+        "value": "You can project or un-project them as a Turn Action, and they can appear anywhere within Medium Range of the device."
       }
     ],
     "actionSource": "equipment"
@@ -11750,10 +11688,6 @@
         "type": "paragraph",
         "value": "A portable heavy machine gun that needs to be deployed by infantry before it's fired. It requires a Turn Action to set up before it can fire. Whilst deployed it is Immobile.",
         "notInPlay": [{ "role": "flavor", "text": "A portable heavy machine gun that needs to be deployed by infantry before it's fired." }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "equipment",
@@ -11781,10 +11715,6 @@
         "type": "paragraph",
         "value": "A pair of easily concealed rapid fire pistols.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "equipment",
@@ -11803,10 +11733,6 @@
         "type": "paragraph",
         "value": "A weapon that launches hot, burning epoxy at a target that compacts and seals on impact. On a successful hit, an Epoxy Gun blocks a Mech reactor and exhaust ports, preventing cooling. The Mech gains 1 Heat at the start of each of their turns and must make a Heat Check. This effect is cumulative. Epoxy takes a Short Action to scrape off a Mech.",
         "notInPlay": [{ "role": "flavor", "text": "A weapon that launches hot, burning epoxy at a target that compacts and seals on impact." }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "equipment",
@@ -11830,10 +11756,6 @@
         "type": "paragraph",
         "value": "Lances wielded by the Free Hill Coalition, highly effective when mounted on horseback.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
       }
     ],
     "actionSource": "equipment",
@@ -11865,10 +11787,6 @@
         "type": "paragraph",
         "value": "A lasso made of tightly woven tensile wire, attached to a mechanical winch. On a successful hit, a target Mech, Vehicle or Creature is tied down by the servo-lasso, it falls Prone and gains the Vulnerable and Immobile Traits. It may attempt to Escape as a Turn Action.",
         "notInPlay": [{ "role": "flavor", "text": "A lasso made of tightly woven tensile wire, attached to a mechanical winch." }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "equipment",
@@ -11892,10 +11810,6 @@
         "type": "paragraph",
         "value": "Long rifles loaded with armour piercing rounds, able to blast holes through steel. Used by the Fell Stalkers along with their Thermal Goggles to pick off targets at range even in dense fog.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "equipment",
@@ -11916,12 +11830,6 @@
       {
         "type": "Multi-attack",
         "amount": 4
-      }
-    ],
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "squads",
@@ -11954,12 +11862,6 @@
       {
         "type": "Multi-attack",
         "amount": 2
-      }
-    ],
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "squads",
@@ -12006,10 +11908,6 @@
         "type": "paragraph",
         "value": "A weapon that launches hot, burning epoxy at a target that compacts and seals on impact. On a successful hit, an Epoxy Gun blocks a Mech reactor and exhaust ports, preventing cooling. The Mech gains 1 Heat at the start of each of their turns and must make a Heat Check. This effect is cumulative. Epoxy takes a Short Action to scrape off a Mech.",
         "notInPlay": [{ "role": "flavor", "text": "A weapon that launches hot, burning epoxy at a target that compacts and seals on impact." }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "squads",
@@ -12048,10 +11946,6 @@
         "type": "paragraph",
         "value": "Long rifles loaded with armour piercing rounds, able to blast holes through steel. Used by the Fell Stalkers along with their Thermal Goggles to pick off targets at range even in dense fog.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "squads",
@@ -12086,10 +11980,6 @@
         "type": "paragraph",
         "value": "Lances wielded by the Free Hill Coalition, highly effective when mounted on horseback.",
         "notInPlay": [{ "role": "flavor" }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
       }
     ],
     "actionSource": "squads",
@@ -12104,10 +11994,6 @@
         "type": "paragraph",
         "value": "A lasso made of tightly woven tensile wire, attached to a mechanical winch. On a successful hit, a target Mech, Vehicle or Creature is tied down by the servo-lasso, it falls Prone and gains the Vulnerable and Immobile Traits. It may attempt to Escape as a Turn Action.",
         "notInPlay": [{ "role": "flavor", "text": "A lasso made of tightly woven tensile wire, attached to a mechanical winch." }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "squads",
@@ -12164,7 +12050,7 @@
       },
       {
         "type": "paragraph",
-        "value": "This attack does not affect Mechs or Vehicles."
+        "value": "Does not affect Mechs or Vehicles."
       }
     ],
     "actionSource": "bio-titans",
@@ -12247,10 +12133,6 @@
       {
         "type": "paragraph",
         "value": "The Pilot Seeker Tendrils may choose to attack a Pilot in the cockpit of their Mech. The attack is resolved as though attacking the Pilot."
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
       }
     ],
     "actionSource": "bio-titans",
@@ -12368,10 +12250,6 @@
       {
         "type": "paragraph",
         "value": "A target hit by this attack gains the Vulnerable and Immobile Trait. They may use a Turn Action to attempt to escape."
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "bio-titans",
@@ -12398,10 +12276,6 @@
       {
         "type": "paragraph",
         "value": "Crushing Attacks: Each successful hit Genbu makes with their Mace-Tentacles destroys a random System or Module on the target."
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
       }
     ],
     "actionSource": "bio-titans",
@@ -12489,12 +12363,6 @@
         "type": "Melee"
       }
     ],
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
-      }
-    ],
     "actionSource": "creatures",
     "actionType": "Turn"
   },
@@ -12510,7 +12378,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "The creature uses its tongue to trip and tangle prey.",
+        "value": "They use their tongues to trip and tangle their prey so that the rest can descend on them.",
         "notInPlay": [{ "role": "flavor" }]
       }
     ],
@@ -12529,10 +12397,6 @@
       {
         "type": "paragraph",
         "value": "If this attack hits it damages a random System or Module on the target."
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
       }
     ],
     "actionSource": "creatures",
@@ -12556,10 +12420,6 @@
       {
         "type": "paragraph",
         "value": "If this attack hits it destroys a random System or Module on the target."
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a melee attack against a target within Range."
       }
     ],
     "actionSource": "creatures",
@@ -12624,10 +12484,6 @@
         "type": "paragraph",
         "value": "The highly dependable DronTek 'K4' Rifle is a larger version of the standard issue DronTek infantry rifle used by their Trooper Mechs. You could submerge this rifle in a muddy river and it would still come out firing. You must have a System with the Rigging Trait to wield the K4 Rifle.",
         "notInPlay": [{ "role": "flavor", "text": "The highly dependable DronTek 'K4' Rifle is a larger version of the standard issue DronTek infantry rifle used by their Trooper Mechs. You could submerge this rifle in a muddy river and it would still come out firing." }]
-      },
-      {
-        "type": "paragraph",
-        "value": "Make a ranged attack against a target within Range."
       }
     ],
     "actionSource": "systems",
@@ -12689,7 +12545,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Theoretically, [(CHASSIS)] has infinite energy capacity, but it may only gain Energy Points from its Parasitic Membrane Ability. During Downtime its Energy Point total is reduced to its base value of 0."
+        "value": "Theoretically, [(CHASSIS)] has infinite energy capacity, but it may only gain Energy Points from its Parasitical Membrane Ability. During Downtime its Energy Point total is reduced to its base value of 0."
       }
     ],
     "actionSource": "chassis",
@@ -12851,7 +12707,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "[(CHASSIS)] has a standard Locomotion System that allows it to move through water, swamps, mud, rivers and similar expanses of difficult terrain without penalty."
+        "value": "This counts as a standard Locomotion System. In addition, [(CHASSIS)] can move through water, swamps, mud, rivers and similar expanses of difficult terrain without penalty."
       }
     ],
     "actionSource": "chassis",
@@ -12983,7 +12839,23 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "The three heads of Cerberus are piloted separately. Each head can be piloted by a separate Pilot, or all three can be piloted by the same Pilot. Each Pilot activates Systems and Modules and makes attacks separately for their head. Movement is shared between all heads and the chassis. Each head and the chassis can target separately. Critical damage is rolled separately for the chassis and each head. The chassis and all heads share Energy Points and Heat Capacity. Reactor Overload checks are made for the chassis."
+        "value": "The Cerberus requires 3 Pilots to it to full efficiency, one in each of its three heads. Each 'Head' of the Cerberus must be separately piloted and acts separately in a round. The Pilot controlling the head may on their Turn activate any System or Module mounted on that specific head, or on the Chassis of the Cerberus. They may also attack as normal with any Weapon System mounted on the Head or the Chassis."
+      },
+      {
+        "type": "paragraph",
+        "value": "Cerberus may only move once in a round as standard. Any Pilot may do this on any of the heads turns. Systems, Modules and Abilities that allow for extra movement in a Turn may also be used by Pilots if they have access to them."
+      },
+      {
+        "type": "paragraph",
+        "value": "The Cerberus heads and its Chassis must be targeted separately with Attacks and Abilities. When taking damage or suffering effects they are treated as separate targets."
+      },
+      {
+        "type": "paragraph",
+        "value": "If its Chassis is reduced to 0 SP it rolls on the Critical Damage Table as normal but the result affects the entire Mech including all mounted heads. If any of its heads are reduced to 0 SP they roll individually on the Critical Damage Table resolving the stated effect. Anything mounted onto the Cerberus with the Escape Trait can only be Activated by Pilots in the Head it is mounted on."
+      },
+      {
+        "type": "paragraph",
+        "value": "Cerberus has one shared pool of Energy Points that all Pilots controlling it can draw from. Cerberus has a singular Heat Capacity which increases when any Pilot controlling it does anything that would increase Heat, and decreases should any Pilot Activate and Ability that decreases Heat. Cerberus makes Reactor Overload Checks as normal. If Cerberus is Shutdown this affects the entire Mech."
       }
     ],
     "actionSource": "chassis",
@@ -13008,7 +12880,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Ghosts are permanently phased. They can move through walls and obstacles and are invisible except for a faint blue outline. They can make attacks whilst phased. Thermal Optics will allow a Ghost to be seen in its phased state."
+        "value": "Ghost Haunts are permanently phased. They can move through walls and obstacles and are invisible except for a faint blue outline. They can make attacks whilst phased. Thermal Optics will allow a Ghost Haunt to be seen in its phased state."
       }
     ],
     "actionSource": "creatures"
@@ -13632,7 +13504,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "A spray bottle of plant-growth accelerant. Spraying it on a plant grows it rapidly until it spreads in tendrils that fill the surrounding area."
+        "value": "Spraying it on a plant grows it rapidly until it spreads in tendrils that fill the surrounding area."
       }
     ],
     "actionSource": "equipment"

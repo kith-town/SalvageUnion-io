@@ -134,7 +134,6 @@ export function ThreatReadLine({
             <Stat size="mini" label={buildPrepCopy('lowerTech')} state="good" />
           )}
         </Cluster>
-        <Text variant="note">{buildPrepCopy('threatNote')}</Text>
       </Stack>
     </SlabSection>
   )

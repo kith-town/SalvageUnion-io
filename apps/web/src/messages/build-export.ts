@@ -13,13 +13,12 @@ export const buildExportCopy = messages({
   exportToFoundry: 'Export to Foundry',
   import: 'Import…',
   importFailed:
-    'The import did not finish. Some of it may be here already, and trying again adds another copy: look before you do.',
-  notABackup:
-    'That file is not a SalvageUnion.io backup. Choose one named salvageunion-backup, or a sheet you exported.',
+    'The import didn’t finish. Check what’s here before you try again, or you’ll get duplicates.',
+  notABackup: 'That isn’t a SalvageUnion.io backup. Look for a file named salvageunion-backup.',
   accountCopy:
-    'That is the copy of your account data, which cannot be imported. Choose a file named salvageunion-backup, or a sheet you exported.',
-  backupTooOld: 'That backup is from an older version of the site, which can no longer be read.',
-  backupTooNew: 'That backup is from a newer version of the site. Reload this page and try again.',
+    'That’s your account data, and you can’t import it. Look for a file named salvageunion-backup.',
+  backupTooOld: 'That backup is too old to read.',
+  backupTooNew: 'That backup is from a newer version. Reload and try again.',
   backupFailed: 'The backup could not be downloaded. Try again.',
   importComplete: 'Import complete: {added} added.',
   importSomeHere: 'What was already here stayed as it is.',
@@ -31,11 +30,11 @@ export const buildExportCopy = messages({
   manyPatterns: '{count} Patterns',
   oneLink: '{count} link between sheets',
   manyLinks: '{count} links between sheets',
-  importNothingNew: 'Nothing added: the sheets in that backup are already here.',
+  importNothingNew: 'Nothing added. It’s all here already.',
   importLinksLeft:
-    'Some assignments in it were not put back: those sheets are assigned to others, or are in different places, now.',
+    'Some assignments weren’t restored, because those sheets have moved or been reassigned.',
   importAlreadyHere:
-    'Nothing added: everything in that backup is already here, and an import never changes a sheet you have. To bring back the backup’s version, delete yours first.',
+    'Nothing added. It’s all here already. To go back to the backup’s version, delete yours first.',
   openImported: 'Open {name}',
   backups: 'Backups: import and export',
   backupsMenu: 'Backups'

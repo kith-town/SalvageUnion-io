@@ -117,13 +117,13 @@ describe('/su stop-sign', () => {
     siteSays({ kind: 'denied', reason: 'unlinked', message: 'No account.' })
     const stranger = text((await ask()).edits)
     expect(stranger).toContain('isn’t up')
-    expect(stranger).toContain('tell the table yourself')
+    expect(stranger).toContain('Say it out loud')
     expect(stranger).toContain('/stop-sign')
     restore?.()
     restore = setSiteClient(createSiteClient(undefined))
     const down = text((await ask()).edits)
     expect(down).toContain('may not be up')
-    expect(down).toContain('tell the table yourself')
+    expect(down).toContain('Say it out loud')
   })
 
   test('says so when a pause is over, or isn’t theirs to lift', async () => {

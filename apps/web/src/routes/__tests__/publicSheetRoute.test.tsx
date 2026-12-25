@@ -50,7 +50,7 @@ describe('the public sheet route', () => {
     render(<PublicSheetView kind="npc" appId="npc-1" />)
     expect(screen.getAllByText('Old Mags').length).toBeGreaterThan(0)
     expect(screen.getByText('Rosa')).toBeTruthy() // MADE BY | Rosa, on the band
-    expect(screen.getByText(/a shared NPC, read-only/i)).toBeTruthy()
+    expect(screen.getByText(/Read-only\. Only its maker can change it\./)).toBeTruthy()
     // The tab is the NPC's name, not "Shared sheet" (r5 B14).
     expect(document.title).toBe('Old Mags · Builder · SalvageUnion.io')
     // Read-only: no Share, no Delete.

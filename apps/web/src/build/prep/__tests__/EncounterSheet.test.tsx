@@ -267,7 +267,7 @@ describe("an encounter's threat read and spoils", () => {
 
   test('lists what could be salvaged, or says nothing here leaves any', async () => {
     await renderPage()
-    expect(screen.getByText(/Nothing here leaves salvage in the book/)).toBeTruthy()
+    expect(screen.getByText(/Nothing to salvage here\./)).toBeTruthy()
     act(() => {
       useEncounters.setState({
         encounters: [
@@ -319,7 +319,7 @@ describe("an encounter's threat read and spoils", () => {
     const spoils = within(screen.getByRole('list', { name: 'Spoils' }))
     expect(spoils.getByText('4 Tech 3 Scrap')).toBeTruthy()
     expect(spoils.getByText('39 Bio-Salvage')).toBeTruthy()
-    expect(spoils.getByText('Drawn as the bare Chassis: no Systems or Modules.')).toBeTruthy()
+    expect(spoils.getByText('Just the Chassis. No Systems or Modules.')).toBeTruthy()
   })
 
   test('says when the opposition out-techs the crew, and when the crew out-techs it', async () => {

@@ -219,8 +219,7 @@ describe('WizShell', () => {
     view.rerender(shell(1, true))
     expect(screen.queryByText('Saving needs a free sign-in.')).toBeNull()
     // Download says what it gives before it is pressed, and that it came (r3 E2).
-    expect(screen.getByText(/salvageunion-mech-diva\.json: the build as a data file/)).toBeTruthy()
-    expect(screen.getByText(/Backups in the Builder loads it/)).toBeTruthy()
+    expect(screen.getByText(/Download saves salvageunion-mech-diva\.json/)).toBeTruthy()
     expect(screen.queryByText('Downloaded salvageunion-mech-diva.json.')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Download' }))
     expect(screen.getByText('Downloaded salvageunion-mech-diva.json.')).toBeTruthy()

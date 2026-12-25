@@ -52,7 +52,7 @@ describe('ShareStatusDialog — snapshots are gone', () => {
     await act(async () => {
       renderDialog()
     })
-    expect(screen.getByText(/whoever can see Mara Vex gets a read-only view/i)).toBeTruthy()
+    expect(screen.getByText(/Anyone who can see Mara Vex can read it/)).toBeTruthy()
   })
 })
 
@@ -62,7 +62,9 @@ describe('ShareStatusDialog — Solo', () => {
     await act(async () => {
       renderDialog()
     })
-    expect(screen.getByText(/sharing needs an account/i)).toBeTruthy()
+    expect(
+      screen.getByText(/You need an account to share\. Nobody needs one to read it\./)
+    ).toBeTruthy()
     // The settings read the server and must not mount here.
     expect(screen.queryByRole('group', { name: /who can see it/i })).toBeNull()
   })
@@ -77,8 +79,10 @@ describe('ShareStatusDialog — signed in but not connected', () => {
         outdated: false
       })
     })
-    expect(screen.getByText(/need a live connection/i)).toBeTruthy()
-    expect(screen.queryByText(/sharing needs an account/i)).toBeNull()
+    expect(screen.getByText(/You need to be online to change sharing\./)).toBeTruthy()
+    expect(
+      screen.queryByText(/You need an account to share\. Nobody needs one to read it\./)
+    ).toBeNull()
   })
 })
 

@@ -270,7 +270,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "A squad of forcibly cyber-converted Thatcher workers, deployed in mass to overwhelm intruders."
+        "value": "Forcibly cyber-converted Thatcher workers. They can toil in the bowels of the mining pits for up to 128 hours before needing M.I.L.K."
       }
     ]
   },
@@ -308,7 +308,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "A lance composed of 2 x Thatcher Pattern Jackhammer, 1 x Maggie Pattern Magpie, 1 x Operator Pattern Spectrum, and 1 x Skull Drone, piloted by Thatcher Pit Androids and ready to defend the Mech Bay."
+        "value": "2x Thatcher Pattern Jackhammer 1x Maggie Pattern Magpie 1x Operator Pattern Spectrum 1x Skull Drone"
       }
     ]
   },
@@ -377,7 +377,7 @@
       },
       {
         "type": "paragraph",
-        "value": "1 x Thatcher Pattern Jackhammer piloted by Skinless Jim [Trooper]. 1 x Mauler Pattern Hussar piloted by Gorgut [Raider]. 2 x Legion Pattern Gopher piloted by Ayana and Dragonfly [Raider]."
+        "value": "1x Thatcher Pattern Jackhammer Piloted by Skinless Jim [Trooper]. Wears heavy gauze over his face. 1x Mauler Pattern Hussar Piloted by Gorgut [Raider]. 2x Legion Pattern Gopher Piloted by Ayana and Dragonfly [Raider]."
       }
     ]
   }

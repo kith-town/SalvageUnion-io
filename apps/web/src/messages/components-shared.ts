@@ -3,10 +3,9 @@
 import { messages } from './define'
 
 export const sharedCopy = messages({
-  savedWorkOnAccount:
-    'Everything saved to your account is stored on the server and is not affected.',
-  savedWorkOnAnAccount: 'Anything saved to an account is stored on the server and is not affected.',
-  savedWorkSignedOut: 'Nothing is built without an account, so reloading loses nothing.',
+  savedWorkOnAccount: 'Your saved work is fine.',
+  savedWorkOnAnAccount: 'Anything you saved is fine.',
+  savedWorkSignedOut: 'You aren’t signed in, so there’s nothing to lose.',
   savedWorkUnknown: 'Anything already saved is not affected.',
   noPictureYet: 'No picture yet.',
   uploading: 'Uploading…',
@@ -16,7 +15,7 @@ export const sharedCopy = messages({
   removing: 'Removing…',
   remove: 'Remove',
   referenceData: 'reference data',
-  offlineLine: 'Offline. Crawlers and Campaigns are read-only; the rest still saves.',
+  offlineLine: 'Offline. You can’t change Crawlers or Campaigns. Everything else still saves.',
   signInLapsed: 'You’ve been signed out. Sign in again to carry on.',
   signInAgain: 'Sign in',
   offlineGameGone: 'its Campaign has ended, or you are no longer in it',
@@ -33,24 +32,21 @@ export const sharedCopy = messages({
   somethingOnThisPageDid: 'Something on this page did not load. {savedWorkCopy}',
   trainingBay: 'Builder',
   checkThisEdit: 'Check this edit?',
-  advisoryRuleWarningsForThis: 'Advisory rule warnings for this edit. Saving is always allowed.',
-  thisEditIsLegalTo:
-    'This edit is legal to make — the rules just flag it. Save anyway, or go back and change it.',
+  advisoryRuleWarningsForThis: 'This breaks a rule. You can still save it.',
+  thisEditIsLegalTo: 'This breaks a rule. Save it anyway?',
   cancel: 'Cancel',
   saveAnyway: 'Save anyway',
   view: 'View',
   view2: 'View {name}',
   unassign: 'Unassign',
   unassign2: 'Unassign {name}',
-  readOnlyUpdating: 'Updating. Everything is read-only until it is done.',
+  readOnlyUpdating: 'Updating. You can’t make changes until it’s done.',
 
-  writeBlockedSettling: 'Still signing in — that change was not saved. Try again in a moment.',
-  writeUnanswered:
-    'The connection dropped before an answer came. That may or may not have gone through: check before you try again.',
-  writeBlockedOffline: 'That change was not saved: your Campaigns are read-only for now.',
-  writeBlockedSignedOut: 'Sign in to build and edit — nothing is saved without an account.',
-  writeBlockedOutdated:
-    'The app has been updated — that change was not saved. Reloading onto the new version.',
+  writeBlockedSettling: 'Not saved. You’re still signing in. Try again in a moment.',
+  writeUnanswered: 'The connection dropped. Check whether that saved before you try again.',
+  writeBlockedOffline: 'Not saved. You’re offline, so Campaigns are read-only.',
+  writeBlockedSignedOut: 'Sign in to build and edit.',
+  writeBlockedOutdated: 'Not saved. The site updated, so we’re reloading.',
   photoNotSaved: 'The photo could not be saved. Try again.',
   photoNotRemoved: 'The photo could not be removed. Try again.',
   replaceSPhoto: 'Replace {name}’s photo',

@@ -109,12 +109,7 @@ function ChangeLogEntries({ entityType, entityId, onRestore, defaults }: ChangeL
 
   if (entries === undefined) return <Pending />
   if (entries.length === 0) {
-    return (
-      <EmptyState
-        variant="inline"
-        body={buildSheetCopy('noChangesRecordedYetEdits', { entityType })}
-      />
-    )
+    return <EmptyState variant="inline" body={buildSheetCopy('noChangesRecordedYetEdits')} />
   }
   // The story, not the tap stream (r6 E14): undone changes leave it, runs merge.
   const changes = logStory(logChanges(entries, defaults))

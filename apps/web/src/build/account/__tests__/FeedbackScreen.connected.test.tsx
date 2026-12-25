@@ -68,14 +68,14 @@ describe('Suggest or report', () => {
 
   test('says where the note goes before anybody types', () => {
     show()
-    expect(screen.getByText(/Your note is emailed to us/)).toBeTruthy()
+    expect(screen.getByText(/If you want an answer, tell me how to reach you\./)).toBeTruthy()
   })
 
   test('a note too short is held, never sent', () => {
     show()
     type('Hi')
     send()
-    expect(screen.getByText(/Say a little more/)).toBeTruthy()
+    expect(screen.getByText(/characters, please\./)).toBeTruthy()
     expect(accountWrites).toEqual([])
   })
 
@@ -83,7 +83,7 @@ describe('Suggest or report', () => {
     show()
     type('More paint colours for Mechs')
     send()
-    await waitFor(() => expect(screen.getByText(/Thank you!/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/Thanks! Sent\./)).toBeTruthy())
     expect(accountWrites).toEqual([
       {
         name: 'submitFeedback',
@@ -126,7 +126,9 @@ describe('Suggest or report', () => {
       'More paint colours for Mechs'
     )
     expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
-    expect(screen.getByText(/Reconnect to send a note/)).toBeTruthy()
+    expect(
+      screen.getByText(/Can’t reach your account\. Try again when you’re online\./)
+    ).toBeTruthy()
   })
 
   test.each([

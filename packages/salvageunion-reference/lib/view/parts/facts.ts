@@ -99,15 +99,15 @@ type StatConfig = {
  * after the HP it comes from), capacity (System and Module Slots, then Heat
  * beside Cargo, the two capacities; a crawler's
  * Upkeep and Upgrade), then an
- * action's facets (`facetCells`). A hint the Core Book prints (Mech stats
- * p.96–97, Hit Points p.20) is a `bookQuote`; the rest are written here.
+ * action's facets (`facetCells`). A hint is the book's own words, a
+ * `bookQuote`; Slots Required, which no book defines, is written here.
  */
 const STATS: StatConfig[] = [
   {
     key: 'slotsRequired',
     getter: getSlotsRequired,
     group: 'provenance',
-    hint: 'The number of slots required to install this System or Module on a Mech.'
+    hint: 'The System or Module Slots this takes up.'
   },
   {
     key: 'salvageValue',
@@ -133,7 +133,7 @@ const STATS: StatConfig[] = [
     group: 'vitals',
     hint: bookQuote(
       { source: 'Salvage Union Workshop Manual', page: 20 },
-      'Hit Points are an abstract measure of how resilient your Pilot and NPCs are. This can represent a wide variety of different factors, including their ability to mitigate harm and defend themselves, their general toughness, as well as good fortune.'
+      'Hit Points (HP) are an abstract measure of how resilient your Pilot and NPCs are in the game. This can represent a wide variety of different factors, including their ability to mitigate harm and defend themselves, their general toughness, as well as good fortune.'
     )
   },
   {
@@ -149,7 +149,10 @@ const STATS: StatConfig[] = [
     key: 'bioSalvageValue',
     getter: getBioSalvageValue,
     group: 'vitals',
-    hint: 'Bio-Salvage Value represents the biological material that can be harvested from this creature or NPC.'
+    hint: bookQuote(
+      { source: 'We Were Here First!', page: 61 },
+      'When you salvage a target that drops Bio-Salvage you gain an amount equal to the Bio-Salvage Value of the target.'
+    )
   },
   {
     key: 'systemSlots',
@@ -193,13 +196,19 @@ const STATS: StatConfig[] = [
     key: 'upkeepCost',
     getter: getUpkeepCost,
     group: 'capacity',
-    hint: 'Upkeep Cost is the Scrap of the Union Crawler’s own Tech Level you must pay each Downtime to keep it running. Pay it in full and the same amount goes into your Upgrade Pool; fail to pay and the Crawler deteriorates.'
+    hint: bookQuote(
+      { source: 'Salvage Union Workshop Manual', page: 218 },
+      'By default, the Upkeep Cost is 5 Scrap of the Tech Level of the Union Crawler. The Upkeep you pay will also add to your Union Crawler Upgrade Pool.'
+    )
   },
   {
     key: 'upgradeCost',
     getter: getUpgradeCost,
     group: 'capacity',
-    hint: 'Upgrade Cost is the Upgrade Pool total that unlocks the next Tech Level. The pool fills from the Upkeep you pay (and any extra Scrap you add during Downtime); the upgrade itself then takes one week. The maximum Tech Level has no upgrade cost, so it shows none.'
+    hint: bookQuote(
+      { source: 'Salvage Union Workshop Manual', page: 218 },
+      'When the Upgrade Pool reaches the Upgrade Value of your Union Crawler, you may choose to upgrade it.'
+    )
   }
 ]
 

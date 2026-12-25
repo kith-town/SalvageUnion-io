@@ -70,24 +70,13 @@ import {
   NpcNameField,
   NpcStatsFields
 } from './NpcDesignFields'
-import {
-  CAPS,
-  CAPS_LABEL,
-  COLUMN,
-  HINT,
-  NOTE,
-  NPC_HP_ID,
-  NPC_NAME_ID,
-  ROW
-} from './npcStyles.model'
+import { CAPS, CAPS_LABEL, COLUMN, HINT, NPC_HP_ID, NPC_NAME_ID, ROW } from './npcStyles.model'
 import { saveNpcRedesign } from './redesign.model'
 
-const STEP_INTRO: Record<NpcStepId, string> = {
+/** What a step needs said: where it starts, and what it asks for at least. */
+const STEP_INTRO: Partial<Record<NpcStepId, string>> = {
   template: npcCopy('introTemplate'),
-  stats: npcCopy('introStats'),
-  actions: npcCopy('introActions'),
-  identity: npcCopy('introIdentity'),
-  design: npcCopy('introDesign')
+  identity: npcCopy('introIdentity')
 }
 
 /** The step beside its live preview, where there is room for both; stacked where not. */
@@ -235,11 +224,9 @@ function NpcDesignerSteps({
   const build = (
     <section className="su-npc-preview" aria-label={npcCopy('livePreview')}>
       <NpcCard npc={npcFormView(form)} madeBy={madeBy} />
-      <p style={NOTE}>
-        <strong>{npcCopy('yoursNotTheBooks')}</strong> {npcCopy('aDesignedNpcKeeps')}
-      </p>
     </section>
   )
+  const intro = existing && step === 'design' ? npcCopy('introDesignRedesign') : STEP_INTRO[step]
   const writesBlocked = step === (onePage ? 'design' : 'identity') && !canWrite
 
   return (
@@ -298,9 +285,7 @@ function NpcDesignerSteps({
               )}
             </div>
           )}
-          <p style={HINT}>
-            {existing && step === 'design' ? npcCopy('introDesignRedesign') : STEP_INTRO[step]}
-          </p>
+          {intro && <p style={HINT}>{intro}</p>}
           {step === 'template' && (
             <TemplateStep form={form} onTemplate={chooseTemplate} onBlank={chooseBlank} />
           )}

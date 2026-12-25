@@ -73,7 +73,6 @@ export function CrawlerIdentityStep({
         value={description}
         multiline
         onChange={next => onChange({ description: next })}
-        placeholder={crawlerCopy('whatTheCrawlerIsIts')}
       />
 
       <SlabSection title={crawlerCopy('scrapPool')} id={scrapId}>

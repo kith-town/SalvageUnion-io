@@ -62,5 +62,5 @@ test('a sign that is up stays up, and says it is offline, when the connection dr
   expect(band()?.shadowRoot?.textContent).toContain('Stop Sign: Tenacity is paused.')
   status = 'offline'
   await act(async () => view.rerender(<StopBands />))
-  expect(band()?.textContent).toContain('You are offline')
+  expect(band()?.textContent).toContain('You’re offline')
 })

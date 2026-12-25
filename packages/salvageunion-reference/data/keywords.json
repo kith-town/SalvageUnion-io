@@ -1474,7 +1474,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "When Pilots are in an Anomalous Zone, they must roll on the Anomaly Table on pages 10-11 for each journey or hour spent in the area."
+        "value": "When Pilots are in an Anomalous Zone, roll on the Anomaly Table for each journey or each hour spent in the area as appropriate."
       }
     ]
   },
@@ -1486,7 +1486,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Difficult Terrain takes twice as long to cross. A Union Crawler takes two weeks to traverse it and requires 2 Downtime Cycles and Upkeep payments."
+        "value": "Difficult Terrain takes twice as long to cross compared to normal terrain. A Union Crawler takes two weeks to traverse it and requires 2 Downtime Cycles and Upkeep payments."
       }
     ]
   },
@@ -1502,11 +1502,11 @@
       },
       {
         "type": "paragraph",
-        "value": "For each hour spent in a Freezing area without protection, roll on the following table for effects on a Mech: 20: The Mech is unscathed by the cold. 11-19: The Mech takes 1 SP damage from cold erosion. 6-10: The Mech's electronics freeze over and a random Module is damaged. 2-5: The Mech's parts begin to seize in the cold. A random System is damaged. 1: The Mech's core freezes. Its Chassis is damaged."
+        "value": "For each hour a Mech spends in a Freezing area without protection, roll the die to determine the effect. 20: The Mech is unscathed by the cold. 11-19: The Mech takes 1 SP damage from cold erosion. 6-10: The Mech's electronics freeze over and a random Module is damaged. 2-5: The Mech's parts begin to seize in the cold. A random System is damaged. 1: The Mech's core freezes. Its Chassis is damaged."
       },
       {
         "type": "paragraph",
-        "value": "Pilots suffer 2 HP damage and a Minor Injury per hour in a Freezing area unless protected (e.g., by piloting an operational Mech)."
+        "value": "Pilots suffer 2 HP damage and a Minor Injury per hour in a Freezing area unless they have some means to protect themselves, such as piloting an operational Mech."
       }
     ]
   },
@@ -1518,7 +1518,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Pilots can only see and target at Close Range, unless they have other means of vision."
+        "value": "Pilots can only see and target at Close Range, unless they have some other means of vision."
       }
     ]
   },
@@ -1530,7 +1530,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Mechs falling on surface ice take 4 SP damage and fall Prone. If they fail to recover, they fall through the ice into a crevasse and must roll on the Critical Damage Table. Pilots falling on surface ice take 2 HP damage and fall Prone."
+        "value": "Mechs that fall on the surface ice take 4 SP damage and fall Prone. If they fail to recover, they will fall through the ice into a crevasse and must roll on the Critical Damage Table. Pilots falling on surface ice take 2 HP damage and fall Prone."
       }
     ]
   },

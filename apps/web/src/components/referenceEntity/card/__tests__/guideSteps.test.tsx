@@ -239,10 +239,6 @@ describe('GuideSteps on the page', () => {
     expect(steps?.parentElement?.classList.contains('su-entity-page')).toBe(true)
     expect(steps?.parentElement?.classList.contains('su-entity-page--guide')).toBe(true)
     expect(steps?.closest('.su-entity-page__prose')).toBeNull()
-    // The introduction still leads, in the prose column.
-    expect(container.querySelector('.su-entity-page__prose')?.textContent).toContain(
-      'Follow these steps'
-    )
   })
 
   test('a guide whose words are all in its steps opens on them, with no empty lead row', () => {

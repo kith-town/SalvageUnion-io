@@ -82,7 +82,7 @@ const REPO_URL = 'https://github.com/kith-town/SalvageUnion-io'
 const KOFI_CODE = 'C3Z82382ZC'
 
 const TITLE = pageTitle(pagesCopy('about'))
-const DESCRIPTION = pagesCopy('aboutDescription', { build: PRODUCT.build, play: PRODUCT.play })
+const DESCRIPTION = pagesCopy('aboutDescription')
 
 const imageAltText = pagesCopy('mapOfTheEldridgeCoast')
 

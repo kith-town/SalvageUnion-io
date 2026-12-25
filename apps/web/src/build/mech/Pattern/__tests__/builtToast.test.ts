@@ -53,6 +53,6 @@ describe('builtToast', () => {
   test('a build past the starting rules says so in the notice', () => {
     builtToast({ id: 'built-2', name: 'Stefanus' }, true)
     const line = open().find(t => t.action)
-    expect(String(line?.description)).toContain('past the starting rules')
+    expect(String(line?.description)).toContain('Not legal for a starting Mech.')
   })
 })

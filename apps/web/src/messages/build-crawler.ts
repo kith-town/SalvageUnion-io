@@ -4,7 +4,7 @@ import { messages } from './define'
 
 export const crawlerCopy = messages({
   eachCrewedBayIsRun:
-    'Each crewed Bay is run by its own lead, and your Crawler type brings a special NPC. Open one to name and detail them now, or leave them blank and fill them in during play.',
+    'Each Bay has an NPC. Your Crawler type adds one more. You can fill them in now or later.',
   name: 'Name',
   nameThisCrewLead: 'Name this crew lead',
   background: 'Background',
@@ -16,10 +16,9 @@ export const crawlerCopy = messages({
   crawlerName: 'Crawler name',
   eGCrawler132Aka: 'e.g. Crawler #132, aka ‘Tin Lizzy’',
   description: 'Description',
-  whatTheCrawlerIsIts: 'What the crawler is, its build and history.',
   scrapPool: 'Scrap Pool',
   theGroupsBankedScrapBucketed:
-    'The group’s banked Scrap, bucketed by Tech Level. It starts empty. Add only Scrap that is not already in a Mech’s hold, so none is counted twice.',
+    'Your crew’s Scrap, by Tech Level. Don’t add Scrap that’s already in a Mech’s hold.',
   scrapT: 'Scrap T{value}',
   t: 'T{slice}',
   sp: 'SP',
@@ -76,11 +75,9 @@ export const crawlerCopy = messages({
   newType: 'new type',
   changeTo: 'Change to',
   changeToResets:
-    '? This resets the crawler’s special NPC to the new type’s default (its name, description and HP are cleared) and drops the old type’s Keepsake/Motto. Your bays and their crew are kept.',
-  typeChangedMountsOne:
-    'Type changed — this type mounts {slots} Weapons System; removed {removed}.',
-  typeChangedMountsMany:
-    'Type changed — this type mounts {slots} Weapons Systems; removed {removed}.',
+    '? This clears the special NPC’s name, description, HP, Keepsake and Motto. Your bays and crew stay.',
+  typeChangedMountsOne: 'Type changed. It mounts {slots} Weapons System. Removed {removed}.',
+  typeChangedMountsMany: 'Type changed. It mounts {slots} Weapons Systems. Removed {removed}.',
   youHaveSavedSoFar: '(You have {pilots} and {mechs} saved so far.)',
   thisGameHasSoFar: '(This Campaign has {pilots} and {mechs} so far.)',
   pilotCountOne: '{count} Pilot',

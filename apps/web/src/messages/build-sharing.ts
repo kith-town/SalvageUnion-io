@@ -11,19 +11,16 @@ export const buildSharingCopy = messages({
   scanToOpenOnAnother: 'Scan to open on another device.',
   shareStatus: 'Share status',
   chooseWhoCanSee: 'Choose who can see {name}.',
-  whoeverCanSeeGetsA:
-    'Whoever can see {name} gets a read-only view of it that keeps up with every change.',
-  sharingNeedsAnAccountThe:
-    'Sharing needs an account: the public page is served from what your account saves. No account is needed to read it.',
-  sharingSettingsNeedALive:
-    'Sharing settings need a live connection to your account. Try again once you are connected.',
+  whoeverCanSeeGetsA: 'Anyone who can see {name} can read it. They can’t change it.',
+  sharingNeedsAnAccountThe: 'You need an account to share. Nobody needs one to read it.',
+  sharingSettingsNeedALive: 'You need to be online to change sharing.',
   whoCanSeeIt: 'Who can see it',
   sharedSeparately: 'Shared separately',
   alsoShare: 'Also share {names}',
   andName: '{first} and {second}',
   shareOnReference: 'Share on the Reference',
   shareOnReferenceHint:
-    'Shows it on its chassis’s page, in a Homebrew section beneath the book’s patterns, and on the Homebrew page, credited to you.',
+    'Lists it under Homebrew on its Chassis page and on the Homebrew page, with your name.',
   moveToACampaign: 'Move to a Campaign…',
   shareNotSaved: 'That could not be saved. Try again.',
   shareCouldNotLoad: 'Sharing could not load. Close this and try again.',

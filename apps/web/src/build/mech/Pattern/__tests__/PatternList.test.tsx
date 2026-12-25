@@ -82,8 +82,10 @@ describe('PatternList', () => {
         <PatternList onInstantiated={() => {}} />
       </SyncContext.Provider>
     )
-    expect(screen.getByText(/^Sign in to keep patterns\./)).toBeTruthy()
+    expect(screen.getByText(/^Sign in to save patterns\./)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy()
-    expect(screen.queryByText(/Use “Save as pattern”/)).toBeNull()
+    expect(
+      screen.queryByText(/To save a pattern, use “Save as pattern” in a Mech’s More actions menu\./)
+    ).toBeNull()
   })
 })

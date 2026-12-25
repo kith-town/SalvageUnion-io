@@ -6,50 +6,34 @@
 import { messages } from './define'
 
 export const listsCopy = messages({
-  abilities:
-    'Every Pilot Ability in Salvage Union by tree and Tech Level, with its AP cost, its rules and its page.',
-  bioTitans: 'Salvage Union’s Bio-Titans, with their Structure Points, actions, traits and art.',
-  chassis:
-    'Every Mech Chassis in Salvage Union: Structure, Energy, Heat and Cargo at each Tech Level, and the patterns built on it.',
-  classes:
-    'The Core and Hybrid Classes a Salvage Union Pilot can take, with the Abilities each one opens.',
-  crawlerBays:
-    'The bays of a Union Crawler: what each one does for the crew, and what is lost when it is damaged.',
+  abilities: 'Every Pilot Ability in Salvage Union, by tree, with AP cost and page number.',
+  bioTitans: 'Every Bio-Titan in Salvage Union, with stats, actions and art.',
+  chassis: 'Every Mech Chassis in Salvage Union, with stats and patterns.',
+  classes: 'The Core and Hybrid Classes in Salvage Union, and their Abilities.',
+  crawlerBays: 'Every Union Crawler Bay in Salvage Union, and what happens when it’s damaged.',
   crawlerTechLevels:
-    'The six sizes of Union Crawler, from Hamlet up, with the Structure Points, population and upkeep of each.',
-  crawlers:
-    'The Crawler Types a Salvage Union crew can choose for its home, and what each is good at.',
-  creatures: 'The mutated animals of the wasteland, with their Hit Points, actions and traits.',
-  distances: 'Salvage Union’s four Range bands, Close to Far, and what you can see at each.',
-  drones: 'Salvage Union’s Drones, with their Structure Points, Tech Level, actions and Systems.',
-  equipment:
-    'Everything a Salvage Union Pilot can carry: weapons, armour and tools, with Range, damage and traits.',
-  factions: 'The corporations and powers of the wasteland, and the people and machines they field.',
-  guides:
-    'Salvage Union’s rules step by step: Heat, damage, salvaging, Downtime, and making a Pilot, a Mech and a Crawler.',
-  keywords:
-    'What the words in Salvage Union’s rules mean, from Ability Points up, with book pages.',
-  meld: 'The forms the Meld take in Salvage Union, with their stats and actions.',
-  modules:
-    'Every Mech Module in Salvage Union: scanners, comms, shields and hacking, with Slots, Energy cost and Salvage Value.',
-  npcs: 'People a Pilot may meet in the wasteland, with their Hit Points and actions, ready to run.',
-  rollTables:
-    'Every Salvage Union table, from the Core Mechanic to the wasteland encounters, to read or roll on the page.',
-  sources: 'The books and free downloads this Reference is made from, and where to get them.',
-  squads: 'Groups of NPCs that fight as one in Salvage Union, with their Hit Points and actions.',
-  systems:
-    'Every Mech System in Salvage Union: weapons, armour, arms and holds, with Slots, Range, damage and traits.',
-  techLevels: 'What Tech Levels 1 to 6 mean in Salvage Union, from scrap-built to the newest.',
-  traits: 'What each weapon, System and creature Trait does in Salvage Union, from Amphibious on.',
-  vehicles:
-    'The Vehicles of the wasteland that are not Mechs, with their Structure Points and actions.',
-  pilotsChapter:
-    'Classes, Abilities and Equipment for Salvage Union Pilots, each with its rules and page.',
-  mechsChapter:
-    'Chassis, Systems and Modules for building a Salvage Union Mech, each with its stats and page.',
-  crawlerChapter: 'Every Crawler Type, Bay and Tech Level in Salvage Union, with book pages.',
-  npcsChapter:
-    'Salvage Union’s NPCs, Squads, Vehicles, creatures and Bio-Titans, with their stats and actions.',
-  rulesChapter:
-    'Salvage Union’s guides, roll tables, keywords and traits: look a rule up by name, with book pages.'
+    'Union Crawler Tech Levels 1 to 6, with Structure Points, population and Upkeep.',
+  crawlers: 'Every Crawler Type in Salvage Union, with its Ability and NPC.',
+  creatures: 'Every creature in Salvage Union, with Hit Points, actions and traits.',
+  distances: 'Salvage Union’s four Ranges, from Close to Far.',
+  drones: 'Every Drone in Salvage Union, with stats, actions and Systems.',
+  equipment: 'Every piece of Pilot Equipment in Salvage Union, with Range, damage and traits.',
+  factions: 'The corpos and other factions in Salvage Union, with their people and Mechs.',
+  guides: 'Salvage Union’s rules, step by step.',
+  keywords: 'Salvage Union keywords, with page numbers.',
+  meld: 'Every Meld in Salvage Union, with stats and actions.',
+  modules: 'Every Mech Module in Salvage Union, with Slots, EP cost and Salvage Value.',
+  npcs: 'Every NPC in Salvage Union, with Hit Points and actions.',
+  rollTables: 'Every roll table in Salvage Union. Read them or roll on them.',
+  sources: 'The Salvage Union books this Reference uses, and where to get them.',
+  squads: 'Every Squad in Salvage Union, with Hit Points and actions.',
+  systems: 'Every Mech System in Salvage Union, with Slots, Range, damage and traits.',
+  techLevels: 'Salvage Union’s Tech Levels, 1 to 6.',
+  traits: 'Every Trait in Salvage Union, and what it does.',
+  vehicles: 'Every Vehicle in Salvage Union, with stats and actions.',
+  pilotsChapter: 'Salvage Union Classes, Abilities and Equipment, with page numbers.',
+  mechsChapter: 'Salvage Union Chassis, Systems and Modules, with page numbers.',
+  crawlerChapter: 'Salvage Union Crawler Types, Bays and Tech Levels, with page numbers.',
+  npcsChapter: 'Salvage Union NPCs, Squads, Vehicles, creatures and Bio-Titans.',
+  rulesChapter: 'Salvage Union guides, roll tables, keywords and traits, with page numbers.'
 })

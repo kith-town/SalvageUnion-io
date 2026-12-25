@@ -171,7 +171,7 @@ describe("the crawler's Storage Bay", () => {
     expect(chips()).toEqual(['Units 3'])
     const load = tile.getByRole('button', { name: 'Load Sealed Crate' }) as HTMLButtonElement
     expect(load.disabled).toBe(true)
-    expect(load.title).toBe('"Sealed Crate" does not fit — 2 slots free.')
+    expect(load.title).toBe('“Sealed Crate” doesn’t fit. 2 slots free.')
     expect(load.textContent).toBe('Load')
   })
 

@@ -22,7 +22,7 @@ describe('a sheet', () => {
   test('on the shelf: Only me or the link; the crew answer waits for a Campaign', () => {
     const choices = sheetChoices({ inGame: false, gameName: null })
     expect(open(choices)).toEqual(['private', 'link'])
-    expect(choices[1]?.description).toMatch(/move it into a campaign/i)
+    expect(choices[1]?.description).toMatch(/Add it to a Campaign/)
   })
 
   test('in a Campaign: its crew or the link; Only me waits for the shelf', () => {
@@ -58,12 +58,8 @@ describe('an NPC in a Campaign', () => {
       'Public (anyone with the link)'
     ])
     expect(open(choices)).toEqual(['private', 'link'])
-    expect(choices[0]?.description).toBe(
-      'It is in Rust Coast. Only its Mediator can see it, on the field too: players never see the Opposition.'
-    )
-    expect(choices[1]?.description).toBe(
-      'The crew sees an NPC once it crews the Campaign’s crawler.'
-    )
+    expect(choices[0]?.description).toBe('It’s in Rust Coast. Only the Mediator can see it.')
+    expect(choices[1]?.description).toBe('Players see an NPC once it’s crewing the crawler.')
     expect(choices.map(c => c.description).join(' ')).not.toMatch(
       /crew can see it|Everyone in Rust Coast/
     )
@@ -84,8 +80,8 @@ describe('Public names the maker it will credit (r8 E12)', () => {
     patternChoices({ gameName: null, maker }).find(c => c.value === 'link')?.description ?? ''
 
   test('by their display name, or says there is none to credit yet', () => {
-    expect(publicLine('Beefcake')).toContain('made by Beefcake')
-    expect(publicLine(null)).toContain('set one in Your account')
-    expect(publicLine(undefined)).toContain('by your display name')
+    expect(publicLine('Beefcake')).toContain('It says Beefcake made it.')
+    expect(publicLine(null)).toContain('You have no display name, so it says “a player”.')
+    expect(publicLine(undefined)).toContain('A public page anyone can read and copy.')
   })
 })

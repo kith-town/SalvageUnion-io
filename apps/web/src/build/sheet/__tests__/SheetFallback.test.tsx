@@ -10,7 +10,7 @@ describe('SheetFallback: a sheet that is not there', () => {
   test('signed in, it is not found, with the way back and no sign-in', () => {
     missing('live')
     expect(screen.getByRole('heading', { level: 1, name: 'pilot not found' })).toBeTruthy()
-    expect(screen.getByText(/may have been deleted/)).toBeTruthy()
+    expect(screen.getByText(/was deleted, or the link is old/)).toBeTruthy()
     expect(screen.getByRole('link', { name: /Builder/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Sign in' })).toBeNull()
   })

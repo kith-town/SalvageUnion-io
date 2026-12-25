@@ -243,13 +243,12 @@ export function denialMessage(reason: DenialReason, serverMessage?: string): str
     if (serverMessage) return serverMessage
     return reason === 'forbidden'
       ? 'You can’t do that here.'
-      : 'That sheet could not be found, or it isn’t yours to read.'
+      : 'Can’t find that sheet, or you can’t read it.'
   }
   return [
     `**You don’t have a ${PRODUCT.wordmark} account yet.**`,
     '',
-    'Sign in with this same Discord account and the bot will recognise you here',
-    'automatically — there’s nothing to copy across and no code to enter.',
+    'Sign in with this Discord account.',
     '',
     appUrl('/account/')
   ].join('\n')
@@ -626,7 +625,7 @@ export function sheetCard(sheet: SheetResult): ContainerData {
     const afterVitals = fields.findIndex(f => f.inline !== true)
     fields.splice(afterVitals === -1 ? fields.length : afterVitals, 0, {
       name: 'Share',
-      value: `[Public sheet](${publicUrl}) — always current, no account needed`
+      value: `[Public sheet](${publicUrl})`
     })
   }
 

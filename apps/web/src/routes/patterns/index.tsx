@@ -17,12 +17,7 @@ export const Route = createFileRoute('/patterns/')({
 function MechPatternsPage() {
   const { status } = useSync()
   return (
-    <SplitPage
-      tone="mech"
-      name={mechsCopy('mechPatterns')}
-      sideLabel={mechsCopy('mechPatterns')}
-      facts={<p className="su-split-page__lede">{mechsCopy('aPatternKeepsAChassis')}</p>}
-    >
+    <SplitPage tone="mech" name={mechsCopy('mechPatterns')} sideLabel={mechsCopy('mechPatterns')}>
       {status === 'signedOut' ? (
         // Nowhere to keep one signed out: the sign-in, and the book's own (r3 E3).
         <SignedOutPatterns />

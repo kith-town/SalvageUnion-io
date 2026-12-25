@@ -596,7 +596,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "This Entity takes up 2 Inventory Slots."
+        "value": "Takes up 2 Pilot Inventory Slots."
       }
     ]
   },
@@ -860,7 +860,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "A weapon with the Deployable Trait must be set up before it can fire, requiring a Turn Action. Whilst deployed it is Immobile."
+        "value": "It requires a Turn Action to set up before it can fire. Whilst deployed it is Immobile."
       }
     ]
   },

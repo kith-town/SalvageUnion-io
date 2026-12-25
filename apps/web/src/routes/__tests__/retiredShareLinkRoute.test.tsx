@@ -18,7 +18,7 @@ describe('an old snapshot link', () => {
     render(<Page />)
 
     expect(screen.getByRole('heading', { name: /this share link has been retired/i })).toBeTruthy()
-    expect(screen.getByText(/live public sheet/i)).toBeTruthy()
+    expect(screen.getByText(/This kind of link doesn’t work any more\./)).toBeTruthy()
     expect(screen.getByRole('link', { name: /back to builder/i })).toBeTruthy()
   })
 })

@@ -293,7 +293,7 @@ function removeDepotLot(
 ): CargoTransferResult {
   const lot = state.depotLots.find(l => l.id === lotId)
   if (!lot) {
-    return { ok: false, reason: libCargoCopy('lotNotInStorageBay', { id: lotId }) }
+    return { ok: false, reason: libCargoCopy('lotNotInStorageBay') }
   }
   if (qty !== undefined && isSplittable(lot) && qty > 0 && qty < lot.qty) {
     const gone = qty * perUnitCost(lot)
@@ -333,7 +333,7 @@ export function scrapYield(lot: CargoLot): { tl: number; count: number } | null 
 function scrapDepotLot(state: CargoBoundaryState, lotId: string): CargoTransferResult {
   const lot = state.depotLots.find(l => l.id === lotId)
   if (!lot) {
-    return { ok: false, reason: libCargoCopy('lotNotInStorageBay', { id: lotId }) }
+    return { ok: false, reason: libCargoCopy('lotNotInStorageBay') }
   }
   const scrap = scrapYield(lot)
   if (scrap === null) {
@@ -428,7 +428,7 @@ function load(
   if (!lot)
     return {
       ok: false,
-      reason: libCargoCopy('lotNotInCrawlerHold', { id: lotId })
+      reason: libCargoCopy('lotNotInCrawlerHold')
     }
 
   const { free } = carrierCargoUsage(state.carrierLots, state.carrierCargoCap)

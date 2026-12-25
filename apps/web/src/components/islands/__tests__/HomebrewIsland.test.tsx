@@ -63,7 +63,7 @@ describe('on a chassis page', () => {
     answer(() => new Response('[]'))
     render(<HomebrewIsland chassisRef="mule" />)
     await settle()
-    expect(screen.getByText(/No player has shared a pattern for this chassis yet\./)).toBeTruthy()
+    expect(screen.getByText(/No player patterns for this Chassis yet\./)).toBeTruthy()
     expect(
       screen.getByRole('link', { name: 'Every chassis’s Homebrew' }).getAttribute('href')
     ).toBe('/homebrew/')

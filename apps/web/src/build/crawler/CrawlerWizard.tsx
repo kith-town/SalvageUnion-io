@@ -309,9 +309,23 @@ export function CrawlerWizard({
         }
       case 'weapons':
         return {
-          rule: bookQuote(
-            { source: 'Salvage Union Workshop Manual', page: 213 },
-            'A Union Crawler can mount a single Weapons System in its Armament Bay. To start, this can be any Tech 1 Weapons System of the players’ choice — a Battle Crawler mounts two. Note this down on your Crawler Sheet.'
+          rule: (
+            <>
+              {bookQuote(
+                { source: 'Salvage Union Workshop Manual', page: 213 },
+                'A Union Crawler can mount a single Weapons System in its Armament Bay. To start, this can be any Tech 1 Weapons System of the players’ choice. Note this down on your Crawler Sheet.'
+              )}
+              {/* The Battle Crawler's own ability. */}
+              {weaponSlots > 1 && (
+                <>
+                  {' '}
+                  {bookQuote(
+                    { source: 'Salvage Union Workshop Manual', page: 216 },
+                    'Your Union Crawler may mount two Weapons Systems in its Armament Bay instead of the usual one and make two attacks on its turn.'
+                  )}
+                </>
+              )}
+            </>
           ),
           cite: {
             source: 'Salvage Union Workshop Manual',
@@ -335,7 +349,7 @@ export function CrawlerWizard({
         return {
           rule: bookQuote(
             { source: 'Salvage Union Workshop Manual', page: 212 },
-            'Provide your Union Crawler with a unique name and tag. For example, Crawler #132 is also known as ‘Tin Lizzy’. Note these down on your Crawler Sheet. The Scrap Pool below holds the group’s banked Scrap — including whatever your Pilots didn’t spend crafting their Mechs.'
+            'Provide your Union Crawler with a unique name and tag. For example, Crawler #132 is also known as ‘Tin Lizzy’. Note these down on your Crawler Sheet.'
           ),
           cite: {
             source: 'Salvage Union Workshop Manual',

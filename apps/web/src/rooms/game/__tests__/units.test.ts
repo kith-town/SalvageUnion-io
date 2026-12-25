@@ -129,7 +129,7 @@ describe('writing by ops', () => {
     )
     expect(() =>
       room.units.submit(MEDIATOR, [op('p1', { currentHP: 1 })], { replayed: true })
-    ).toThrow('needs a connection')
+    ).toThrow('You need to be online')
   })
 
   test('a batch lands whole or not at all', () => {
@@ -189,7 +189,7 @@ describe('writing by ops', () => {
     expect(room.units.submit(MEDIATOR, [op('c1', { scrap: 3 })]).ok).toBe(true)
     expect(() =>
       room.units.submit(MEDIATOR, [op('c1', { scrap: 4 }, { baseSeq: 1 })], { replayed: true })
-    ).toThrow('needs a connection')
+    ).toThrow('You need to be online')
     expect(room.units.submit(PLAYER, [op('p1', { currentHP: 2 })], { replayed: true }).ok).toBe(
       true
     )
@@ -350,7 +350,7 @@ describe('links', () => {
         from: { type: 'mech', id: 'm1' },
         to: { type: 'pilot', id: 'p1' }
       })
-    ).toThrow('That Pilot already flies another Mech')
+    ).toThrow('That Pilot already has a Mech')
   })
 
   test('crew slots are the table runner’s, and need the slot', () => {
@@ -363,7 +363,7 @@ describe('links', () => {
       to: { type: 'crawler' as const, id: 'c1' },
       slot: { kind: 'bay' as const, bayRef: 'no-such-bay' }
     }
-    expect(() => room.units.drawLink(PLAYER, crew)).toThrow('Only whoever runs the table')
+    expect(() => room.units.drawLink(PLAYER, crew)).toThrow('Only the Mediator assigns the crew')
     expect(() => room.units.drawLink(MEDIATOR, crew)).toThrow('no such crew slot')
   })
 

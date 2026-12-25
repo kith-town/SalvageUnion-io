@@ -387,7 +387,7 @@ describe('the empty slot', () => {
     expect(within(slot).getByRole('link', { name: '+ New Pilot' })).toBeTruthy()
     cleanup()
     await renderAs(ME, listing())
-    expect(screen.getByText('Nobody has brought a unit to this Campaign yet.')).toBeTruthy()
+    expect(screen.getByText('Nobody has added a Pilot or Mech yet.')).toBeTruthy()
     expect(screen.queryByText('Room for another Pilot')).toBeNull()
   })
 })
@@ -493,7 +493,7 @@ describe('every verb that changes who has a build asks first', () => {
     const dialog = await press('Roach-Boy', 'Unassign')
 
     expect(dialog.textContent).toContain('Unassign Roach-Boy?')
-    expect(dialog.textContent).toContain('You’ll stop editing Roach-Boy')
+    expect(dialog.textContent).toContain('You won’t be able to edit Roach-Boy')
     expect(mutations).toHaveLength(0)
 
     await confirmWith('Unassign')
@@ -731,7 +731,7 @@ describe('remove from game', () => {
 
     expect(dialog.textContent).toContain('Move Roach-Boy out of Tenacity?')
     expect(dialog.textContent).toContain('goes back to your Builder')
-    expect(dialog.textContent).toContain('Their crawler assignment in Tenacity is cleared')
+    expect(dialog.textContent).toContain('They lose their crawler and Mech in Tenacity.')
     expect(gameIdOf('a-mine')).toBe('g1')
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -763,7 +763,7 @@ describe('remove from game', () => {
     cleanup()
     await renderAs({ ...ME, _id: 'u-med' }, listing({ crawlers: [CRAWLER] }))
     const dialog = await press('#430 Tenacity', 'Move to your Builder')
-    expect(dialog.textContent).toContain('Everyone in Tenacity assigned to it is unassigned')
+    expect(dialog.textContent).toContain('Everyone on it in Tenacity is unassigned.')
   })
 })
 
@@ -921,7 +921,7 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     expect(ask.textContent).toContain('Move these into Tenacity?')
     expect(ask.textContent).toMatch(/Razor: .*Old Reliable/)
     expect(ask.textContent).toMatch(/Gauge: .*Old Reliable/)
-    expect(ask.textContent).toContain('you’ll need to make those assignments again')
+    expect(ask.textContent).toContain('you’ll have to assign them again')
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(inGame('p-one')).toBe(false)
@@ -1005,7 +1005,9 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
     await renderAs(ME, listing())
     const dialog = await openBring()
     expect(within(dialog).getByText(/You have no Pilots or Mechs yet/)).toBeTruthy()
-    expect(within(dialog).queryByText(/is already in a Campaign/)).toBeNull()
+    expect(
+      within(dialog).queryByText(/All your Pilots and Mechs are already in Campaigns\./)
+    ).toBeNull()
     const hrefOf = (name: string) => within(dialog).getByRole('link', { name }).getAttribute('href')
     expect(hrefOf('+ New Pilot')).toBe('/pilots/new?game=g1')
     expect(hrefOf('+ New Mech')).toBe('/mechs/new?game=g1')
@@ -1022,7 +1024,9 @@ describe('units in from Build (ADR-052 §3, §5)', () => {
       .adopt('mech', mechFixture({ id: 'm-away', name: 'Away', gameId: 'g2' }))
     await renderAs(ME, listing())
     const dialog = await openBring()
-    expect(within(dialog).getByText(/is already in a Campaign/)).toBeTruthy()
+    expect(
+      within(dialog).getByText(/All your Pilots and Mechs are already in Campaigns\./)
+    ).toBeTruthy()
     await forgetHeld(['mech', 'm-away'])
   })
 })
