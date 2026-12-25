@@ -56,7 +56,6 @@ function deps(overrides: Partial<AccountDeletionDeps> = {}): AccountDeletionDeps
     kith: undefined,
     newId: () => crypto.randomUUID(),
     game: ((gameId: string) => ({
-      tellKith: async () => true,
       forget: async (userId: string) => {
         calls.push(`forget ${gameId} ${userId}`)
       },

@@ -15,7 +15,6 @@ import type { ClientMessage } from '../rooms/protocol'
 import { loadCrewReference } from '../rooms/vitals'
 import { reportError } from './errorReports'
 import { LEASE_SETTLE_MS, settleStaleOffers } from './leaseAlarm'
-import type { PilotsOnKith } from './pilotsOnKith'
 import { sendQuietly } from './roomSockets'
 import { homeOf } from './roomStubs'
 import type { RoomPublisher } from './shared/roomRows'
@@ -91,21 +90,9 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
     return this.publisher.republish()
   }
 
-  /** A Campaign's players on Kith.town; none for a player's own shelf. */
-  protected pilots?: PilotsOnKith
-
-  /** Who plays which pilot now, as Kith.town reads it to show it (`shared/kithPlayed.ts`). */
-  pilotsShown(): ReturnType<PilotsOnKith['shown']> {
-    return this.pilots?.shown() ?? null
-  }
-
-  /**
-   * After a change: the shared rows follow, and each player's pilot on Kith.town, not
-   * holding up the answer (no `waitUntil` in a Durable Object).
-   */
+  /** After a change: the shared rows follow, not holding up the answer (no `waitUntil` in a Durable Object). */
   protected published(): void {
     void this.publisher.changed()
-    this.pilots?.changed()
   }
 
   /**
@@ -118,9 +105,9 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
     void bumpUsage(db, key).catch(error => reportError(error, { where: 'room.countUsage' }))
   }
 
-  /** The shared rows, or a pilot on Kith.town, did not land: the alarm writes them again, unless it is due sooner anyway. */
-  protected async publishLater(wait = PUBLISH_RETRY_MS): Promise<void> {
-    const at = Date.now() + wait
+  /** The shared rows did not land: the alarm writes them again, unless it is due sooner anyway. */
+  protected async publishLater(): Promise<void> {
+    const at = Date.now() + PUBLISH_RETRY_MS
     const due = await this.ctx.storage.getAlarm()
     if (due === null || due > at) await this.ctx.storage.setAlarm(at)
   }
@@ -197,7 +184,6 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
       reportError(error, { where: 'room.republish' })
       await this.publishLater()
     }
-    await this.pilots?.again()
   }
 
   /**

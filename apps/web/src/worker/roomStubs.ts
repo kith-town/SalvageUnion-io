@@ -45,8 +45,6 @@ export type GameRoomStub = {
     | 'shownAgain'
     | 'hearStop'
     | 'renamed'
-    | 'tellKith'
-    | 'tellKithAll'
     | 'pilotsShown'
     | 'republish']: (...args: Parameters<GameRoom[K]>) => Promise<Awaited<ReturnType<GameRoom[K]>>>
 } & {

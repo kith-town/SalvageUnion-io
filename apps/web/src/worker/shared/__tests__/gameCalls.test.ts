@@ -779,26 +779,9 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     expect(await kithsChannel(w.db, gameId)).toBeNull()
   })
 
-  test('a seated player answers the next session, and their pilot goes on their seat once', async () => {
-    const { call, db, game, gameId, kith } = await linkedWorld()
+  test('a seated player answers the next session', async () => {
+    const { call, db, gameId } = await linkedWorld()
     await link({ call, db }, gameId)
-    await game(gameId).act(PLAYER.discordId, 'createUnit', {
-      id: 'p1',
-      kind: 'pilot',
-      body: pilotFixture({ id: 'p1', name: 'Brick' })
-    } as never)
-    await call('kith.character', { gameId }, PLAYER)
-    await call('kith.character', { gameId }, PLAYER)
-    const seats = kith.writes.filter(w => w.path === '/homes/hollow/character')
-    // Unshared, the seat gets the name and no sheet, and only once while it stays so.
-    expect(seats).toEqual([
-      {
-        viewer: PLAYER.discordId,
-        method: 'PUT',
-        path: '/homes/hollow/character',
-        body: { name: 'Brick', sheetUrl: null }
-      }
-    ])
     const answered = (await call(
       'kith.answer',
       { gameId, sessionId: 's-1', intent: 'maybe' },

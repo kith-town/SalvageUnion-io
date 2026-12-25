@@ -7,9 +7,6 @@
  *
  *   - `kith.table` `{gameId}`: the Kith table as the viewer sees it there, or
  *     null.
- *   - `kith.character` `{gameId}`: a player's pilot goes on their seat there
- *     (its name, and its sheet's address when shared), asked by the page after
- *     it draws the table.
  *   - `kith.answer` `{gameId, sessionId, intent}`: in, maybe or out for the
  *     Kith table's next session.
  *   - `kith.safety` is `./kithSafety.ts`.
@@ -51,7 +48,6 @@ export type KithDeps = {
   db: SharedDb
   game(gameId: string): {
     act(actor: string, name: 'units' | 'membership', args: never): Promise<GameActAnswer<unknown>>
-    tellKith(person: string): Promise<unknown>
   }
   /** Kith's gateway (`cloudflare.config.ts` `KITH`); unbound, a Game plays on without Kith. */
   kith: KithBinding | undefined
@@ -130,30 +126,6 @@ export async function kithTable(
   if (got === 'refused') return { campaignId, table: null, why: 'unseated' }
   if (mayBindChannel(seat)) await later(deps, followKithChannel(deps, who, a.gameId, got))
   return { campaignId, table: got }
-}
-
-/**
- * `kith.character`: the Game's room says the viewer's pilot on their seat at its
- * Kith table again, should its own word of a change have missed. The page asks
- * after it draws the table, so the read never waits on it.
- */
-export async function kithCharacter(
-  deps: KithDeps,
-  who: Caller,
-  a: { gameId: string }
-): Promise<null> {
-  await member(deps.db, a.gameId, who)
-  const linked = (await kithLinkOf(deps.db, a.gameId)) !== null
-  if (linked && deps.kith !== undefined) await sayPilot(deps, who, a.gameId)
-  return null
-}
-
-/** Best effort: the page is the same without it. */
-async function sayPilot(deps: KithDeps, who: Caller, gameId: string): Promise<void> {
-  await deps
-    .game(gameId)
-    .tellKith(who.person)
-    .catch(error => console.warn('[kith] putting a pilot on its Kith seat failed', error))
 }
 
 /** `kith.answer`: in, maybe or out for the Kith table's next session; the table again. */
