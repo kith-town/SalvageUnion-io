@@ -36,9 +36,20 @@ export type CopyDeps = Pick<
   'db' | 'game' | 'account' | 'bot' | 'kith' | 'newId' | 'waitUntil'
 >
 
-type Row = { link: string; number: number; copy: string; settled: number; invite: string | null }
-/** The copy a Game here has. */
-export type Held = Omit<Row, 'copy'> & { gameId: string; copy: CampaignCopy }
+type Row = {
+  link: string
+  number: number
+  copy: string
+  before: string | null
+  settled: number
+  invite: string | null
+}
+/** The copy a Game here has, and the last one settled before it under the same link, if any. */
+export type Held = Omit<Row, 'copy' | 'before'> & {
+  gameId: string
+  copy: CampaignCopy
+  before: CampaignCopy | null
+}
 
 /** How many newer copies may land while one is settled before Kith is left to send again. */
 const MAX_ROUNDS = 5
@@ -47,12 +58,19 @@ const MAX_ROUNDS = 5
 export async function heldCopy(db: SharedDb, gameId: string): Promise<Held | null> {
   const row = await db
     .prepare(
-      `select link, number, copy, settled, invite from kith_copies
+      `select link, number, copy, before, settled, invite from kith_copies
        where game_id = ?1 and link is not null`
     )
     .bind(gameId)
     .first<Row>()
-  return row && { ...row, gameId, copy: JSON.parse(row.copy) as CampaignCopy }
+  if (row === null) return null
+  const before = row.before === null ? null : (JSON.parse(row.before) as CampaignCopy)
+  return {
+    ...row,
+    gameId,
+    copy: JSON.parse(row.copy) as CampaignCopy,
+    before: before?.link === row.link ? before : null
+  }
 }
 
 /** The Game a Kith.town invite code joins, or null for a code that is no Game's now. */
@@ -125,7 +143,8 @@ export async function takeCopy(
     .prepare(
       `insert into kith_copies (game_id, link, number, kith_campaign_id, copy, taken_at)
        values (?1, ?2, ?3, ?4, ?5, ?6)
-       on conflict (game_id) do update set before = kith_copies.copy, link = excluded.link,
+       on conflict (game_id) do update set link = excluded.link,
+         before = iif(kith_copies.settled >= kith_copies.number, kith_copies.copy, kith_copies.before),
          number = excluded.number, kith_campaign_id = excluded.kith_campaign_id,
          copy = excluded.copy, let_go = null, taken_at = excluded.taken_at
        where excluded.number > kith_copies.number returning number`
@@ -189,7 +208,7 @@ async function write(
 
   // The room's own word on who is in it, whatever the shared rows missed.
   await room.republish()
-  const { roster, waiting, came, changed } = await rosterOf(deps, held, now)
+  const { roster, waiting, came, seated, changed } = await rosterOf(deps, held, now)
   // Noted first, as every join is, so deleting an account finds the Game.
   for (const person of came) await deps.account(person).joinedGame(gameId)
   const moved = await room.keep(roster)
@@ -199,8 +218,10 @@ async function write(
     await noteKithRemoval(db, gameId, outwardName(db, person), false)
     if (copy.shown) await bringBack(room, deps.account(person), gameId, person, deps.newId)
   }
-  // Said while they had no seat there, their pilots went nowhere.
-  const pilots = first ? room.tellKithAll() : Promise.all(came.map(one => room.tellKith(one)))
+  // Said while they had no seat there, their pilots went nowhere: linking may have given one to
+  // anybody here, and a later copy to somebody who was in this Campaign all along.
+  const everybody = first || (held.before === null && held.settled < held.number)
+  const pilots = everybody ? room.tellKithAll() : Promise.all(seated.map(one => room.tellKith(one)))
   await later(deps, pilots)
 
   const gm: Named = { person: roster.mediator, discordId: await outwardName(db, roster.mediator) }
@@ -230,8 +251,9 @@ async function cameOff(db: SharedDb, gameId: string, player: CampaignPerson): Pr
  * `waiting`: none is made for them, and their place comes with their first sign-in (`comeIn`).
  * Somebody Kith has no name for can't be on a copy, so they stay.
  */
-async function rosterOf(deps: CopyDeps, { copy, gameId, number }: Held, now: number) {
+async function rosterOf(deps: CopyDeps, held: Held, now: number) {
   const { db } = deps
+  const { copy, before, gameId, number } = held
   const { results } = await db
     .prepare('select discord_id as person, mediator from memberships where game_id = ?1')
     .bind(gameId)
@@ -248,6 +270,11 @@ async function rosterOf(deps: CopyDeps, { copy, gameId, number }: Held, now: num
     (await accountOf({ sql: d1Sql(db as never) }, { discordId, aliases, name, avatarUrl }, now))
       .person
   const wanted = new Set([mediator])
+  // Settled already, whoever it seated has had their pilot said.
+  const was = held.settled < number ? before : copy
+  const seatedBefore = new Set(was?.players.map(player => player.person))
+  /** Whoever got their seat on Kith.town with this copy, in this Campaign already or not. */
+  const seated = new Set<string>()
   const waiting: CampaignPerson[] = []
   const players = await Promise.all(
     copy.players.map(async player => ({ player, accounts: await accountsOf(db, player) }))
@@ -259,7 +286,10 @@ async function rosterOf(deps: CopyDeps, { copy, gameId, number }: Held, now: num
     const sits = person !== undefined && here.has(person)
     if (copy.state === 'ended' && !sits && (await cameOff(db, gameId, player))) continue
     if (person === undefined) waiting.push(player)
-    else wanted.add(person)
+    else {
+      wanted.add(person)
+      if (!sits || !seatedBefore.has(player.person)) seated.add(person)
+    }
   }
 
   const came = [...wanted].filter(person => !here.has(person))
@@ -286,7 +316,7 @@ async function rosterOf(deps: CopyDeps, { copy, gameId, number }: Held, now: num
     ...(goes.length > 0 || came.some(person => person !== mediator) ? ['players'] : [])
   ]
   const roster: KeptRoster = { number, name: copy.name, mediator, joins, goes }
-  return { roster, waiting, came, changed }
+  return { roster, waiting, came, seated: [...seated], changed }
 }
 
 /** Kith made a new invite: the Game's own old one stops with the one it replaced. */

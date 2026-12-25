@@ -50,7 +50,12 @@ const mediatorOf = (store: GameStore): string | null =>
 /** What Kith.town was last told of each player, how often the alarm has tried since, and when it is next due. */
 type Kept = { told: Record<string, string>; tries: number; due: number }
 
-const KEPT = 'kith-pilots'
+const KEPT = 'kith-pilots-2'
+/**
+ * What was kept until Dec 25, 2026: a pilot whose player had no seat on Kith.town counted as said,
+ * and wasn't said again when they got one. So everybody's is said once more.
+ */
+const KEPT_BEFORE = 'kith-pilots'
 const FIRST_WAIT_MS = 60_000
 /** How long one Kith.town didn't answer in time may still land there. */
 const LANDS_MS = 30_000
@@ -82,14 +87,25 @@ export class PilotsOnKith {
       this.seen = shownNow(store)
       this.mediator = mediatorOf(store)
       const kept = await ctx.storage.get<Kept>(KEPT)
-      // Before the room kept this, a page put pilots there, which may have died since.
-      const before = [...this.seen.keys()].map(who => [who, UNKNOWN] as const)
-      this.told = new Map(kept === undefined ? before : Object.entries(kept.told))
-      this.tries = kept?.tries ?? 0
-      this.due = kept?.due ?? 0
+      if (kept === undefined) await this.startOver()
+      else {
+        this.told = new Map(Object.entries(kept.told))
+        this.tries = kept.tries
+        this.due = kept.due
+      }
       if (this.left().length > 0 && this.tries <= MAX_TRIES)
         await this.alarm(Math.max(this.due - Date.now(), FIRST_WAIT_MS))
     })
+  }
+
+  /** Nothing kept says what Kith.town has of anybody here, or of whoever left with it still to say. */
+  private async startOver(): Promise<void> {
+    const before = await this.ctx.storage.get<Kept>(KEPT_BEFORE)
+    const people = [...this.seen.keys(), ...Object.keys(before?.told ?? {})]
+    this.told = new Map(people.map(who => [who, UNKNOWN]))
+    if (before === undefined || this.store.game() === null) return
+    await this.ctx.storage.put(KEPT, { told: Object.fromEntries(this.told), tries: 0, due: 0 })
+    await this.ctx.storage.delete(KEPT_BEFORE)
   }
 
   /** Whose pilot Kith.town has yet to hear of as it is now. */

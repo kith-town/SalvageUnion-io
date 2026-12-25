@@ -30,6 +30,45 @@ describe('a copy from Kith.town', () => {
     })
   })
 
+  test('has pilots said again for whoever it gives a seat, here already or not', async () => {
+    const { deps, game, send, gameId } = await linked()
+    const room = game(gameId)
+    const said: string[] = []
+    room.tellKith = async one => said.push(one) > 0
+    room.tellKithAll = async () => void said.push('all')
+    await send({ players: [rae] })
+    expect(said).toEqual([RAE.person])
+    // Kit plays here, and the copy held doesn't have them: only now do they get a seat there.
+    await send({ players: [rae, kit] })
+    await deps.db
+      .prepare("update kith_copies set copy = json_remove(copy, '$.players[1]') where game_id = ?1")
+      .bind(gameId)
+      .run()
+    said.length = 0
+    await send({ players: [rae, kit] })
+    expect(said).toEqual([KIT.person])
+    await send({ name: 'Iron Coast' })
+    expect(said).toEqual([KIT.person])
+    // Cut off before anybody was told, and then a newer one comes.
+    await deps.db
+      .prepare("update kith_copies set copy = json_remove(copy, '$.players[1]') where game_id = ?1")
+      .bind(gameId)
+      .run()
+    const { keep } = room
+    room.keep = async () => {
+      throw new Error('room down')
+    }
+    await expect(send()).rejects.toThrow('room down')
+    room.keep = keep
+    said.length = 0
+    await send()
+    expect(said).toEqual([KIT.person])
+    // The first copy held: linking may have seated anybody.
+    await deps.db.prepare('delete from kith_copies where game_id = ?1').bind(gameId).run()
+    await send()
+    expect(said).toEqual([KIT.person, 'all'])
+  })
+
   test('changes nothing when it is an older one, or comes twice', async () => {
     const { deps, send, here, kith, copy, gameId } = await linked()
     const newer = await send({ name: 'Iron Coast', players: [rae] })
