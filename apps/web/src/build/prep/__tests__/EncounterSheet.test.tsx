@@ -414,7 +414,7 @@ describe('the Campaign an encounter is prepared for', () => {
   test('For offers only the Campaigns its reader runs, and Any Campaign', async () => {
     setQueryAnswers({ 'games.listMine': GAMES })
     await renderPage()
-    const select = screen.getByLabelText('For') as HTMLSelectElement
+    const select = screen.getByLabelText('Campaign') as HTMLSelectElement
     expect([...select.options].map(o => o.textContent)).toEqual([
       'Any Campaign',
       'Rust Road',
@@ -431,7 +431,7 @@ describe('the Campaign an encounter is prepared for', () => {
       '/campaigns/g2?tab=prep'
     )
     await act(async () => {
-      fireEvent.change(screen.getByLabelText('For'), { target: { value: '' } })
+      fireEvent.change(screen.getByLabelText('Campaign'), { target: { value: '' } })
     })
     await settle(() => current()?.gameId === undefined)
     expect(current()?.gameId).toBeUndefined()

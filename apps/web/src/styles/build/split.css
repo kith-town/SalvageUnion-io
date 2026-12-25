@@ -283,29 +283,12 @@
   max-width: 36rem;
 }
 
-/* The page's sections, each a jump to one. */
-.su-split-page__jumps {
-  display: flex;
-  flex-direction: column;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* Beside the page only: a phone's page is short, and starts under its name. */
+/* A page's sections stand beside it only: a phone's page is short, and starts under its name. */
 @media not (width >= 60rem) {
   /* design-tokens-ignore(raw-breakpoint): where the kit sets the halves side by side */
-  .su-split-page__jumps {
+  .su-side-box:has(> .su-page-sections) {
     display: none;
   }
-}
-
-.su-split-page__jumps a {
-  align-items: center;
-  color: inherit;
-  display: flex;
-  font-weight: var(--font-weight-bold);
-  min-block-size: var(--size-compact);
 }
 
 /* A painting over the page's head, to its edges. */
@@ -380,15 +363,22 @@
   padding: var(--space-12);
 }
 
-.su-side-box__over,
+/* Every box on the colour is headed alike, as "On this page" is. */
+.su-side-box__title {
+  border-block-end: var(--bw-hairline) solid var(--color-ink-15);
+  font-size: var(--text-lede);
+  line-height: 1.35;
+  margin: 0;
+  padding-block-end: var(--space-6);
+}
+
 .su-side-box__line {
   font-size: var(--text-body);
   line-height: 1.35;
   margin: 0;
 }
 
-.su-side-box__name,
-.su-side-box__title {
+.su-side-box__name {
   font-family: var(--font-cond);
   font-size: var(--text-readout);
   font-weight: var(--font-weight-bold);

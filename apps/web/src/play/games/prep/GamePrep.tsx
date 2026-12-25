@@ -12,26 +12,32 @@
  */
 
 import type { Encounter } from 'game-domain/schemas/encounter'
+import type { Npc } from 'game-domain/schemas/npc'
 import type { CSSProperties } from 'react'
 import { useId, useState } from 'react'
 import { blankEncounter, encounterHref } from '../../../build/prep/encounter.model'
 import { inEdit } from '../../../build/prep/useOpenInEdit'
 import { typeNameOnArrival } from '../../../build/sheet/nameOnArrival.model'
 import { undoToast } from '../../../build/sheet/undoToast.model'
-import { ShelfLedger } from '../../../build/shelves/ShelfLedger'
 import type { HeaderMenuItem } from '../../../components/index'
-import { Button, Field, Select, tokens } from '../../../components/index'
+import {
+  Button,
+  Field,
+  HeaderMenu,
+  InlineRef,
+  Select,
+  SlabSection,
+  Text,
+  tokens
+} from '../../../components/index'
 import { useConfirm } from '../../../components/shared/useConfirm'
 import { useGo } from '../../../components/shared/useGo'
+import { curlyQuotes } from '../../../lib/curlyQuotes'
 import { useHydrateEntities, useOwnUnits } from '../../../lib/entities'
 import { useHydrateOnMount } from '../../../lib/entities/useHydrateEntities'
 import { runWrite } from '../../../lib/runWrite'
-import {
-  encounterReading,
-  HP_OR_SP,
-  hpColumnCell,
-  npcReading
-} from '../../../lib/shelves/shelfItems'
+import { npcReading } from '../../../lib/shelves/shelfItems'
+import { buildShelvesCopy } from '../../../messages/build-shelves'
 import { playGamesCopy } from '../../../messages/play-games'
 import { useEncounters } from '../../../replica/collections'
 import { useSync } from '../../../replica/syncContext'
@@ -47,6 +53,58 @@ const TAKE_IN = {
   gap: space[8]
 } satisfies CSSProperties
 const TAKE_IN_FIELD = { flex: '1 1 12rem', minWidth: 0 } satisfies CSSProperties
+
+/** An encounter in a few quiet words: what is in it so far. */
+function encounterFacts({ opposition, tables }: Encounter): string {
+  const against =
+    opposition.length === 0
+      ? playGamesCopy('noOppositionYet')
+      : playGamesCopy('oppositionOf', { count: opposition.length })
+  if (tables.length === 0) return against
+  const pinned =
+    tables.length === 1
+      ? playGamesCopy('oneTable')
+      : playGamesCopy('tablesOf', { count: tables.length })
+  return `${against} · ${pinned}`
+}
+
+function npcFacts(npc: Npc): string {
+  const { label, value } = npcReading(npc)
+  return [npc.position, `${label} ${value}`].filter(Boolean).join(' · ')
+}
+
+type PrepRow = {
+  id: string
+  name: string
+  href: string
+  facts: string
+  menu?: HeaderMenuItem[][]
+}
+
+/** What is prepared, a line each: its name, and at the line's end what it is. */
+function PrepRows({ label, rows }: { label: string; rows: readonly PrepRow[] }) {
+  return (
+    <ul className="su-prep-rows" aria-label={label}>
+      {rows.map(row => (
+        <li key={row.id}>
+          <span className="su-prep-rows__name">
+            <InlineRef href={row.href}>{curlyQuotes(row.name)}</InlineRef>
+          </span>
+          <span className="su-prep-rows__facts">{row.facts}</span>
+          {row.menu && (
+            <HeaderMenu
+              variant="overflow"
+              size="compact"
+              trigger={null}
+              label={buildShelvesCopy('moreFor', { name: row.name })}
+              sections={row.menu}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export function GamePrep({ gameId }: { gameId: string }) {
   const id = useId()
@@ -121,32 +179,35 @@ export function GamePrep({ gameId }: { gameId: string }) {
 
   return (
     <>
-      <ShelfLedger
+      <SlabSection
+        as="h2"
         id="prep-encounters"
         title={playGamesCopy('encounters')}
-        tone="adversary"
-        columns={[
-          { key: 'order', label: '#', kind: 'figure' },
-          { key: 'opp', label: 'Opposition', kind: 'figure' },
-          { key: 'tables', label: 'Tables', kind: 'figure' }
-        ]}
-        action={
+        lined
+        actions={
           canWrite ? (
             <Button variant="default" size="compact" onClick={() => runWrite(newEncounter)}>
               {playGamesCopy('newEncounterForThisGame')}
             </Button>
           ) : undefined
         }
-        empty={hydrated ? playGamesCopy('noEncountersForThisGame') : ''}
-        rows={inGame.map((e, at) => ({
-          id: e.id,
-          name: e.name,
-          // From Prep it opens in Edit (r7 C13).
-          href: inEdit(encounterHref(e.id)),
-          cells: [String(at + 1), String(encounterReading(e).value), String(e.tables.length || '')],
-          menu: menu(e, at)
-        }))}
-      />
+      >
+        {inGame.length > 0 ? (
+          <PrepRows
+            label={playGamesCopy('encounters')}
+            rows={inGame.map((e, at) => ({
+              id: e.id,
+              name: e.name,
+              // From Prep it opens in Edit (r7 C13).
+              href: inEdit(encounterHref(e.id)),
+              facts: encounterFacts(e),
+              menu: menu(e, at)
+            }))}
+          />
+        ) : (
+          hydrated && <Text variant="note">{playGamesCopy('noEncountersForThisGame')}</Text>
+        )}
+      </SlabSection>
       {canWrite && chosen !== undefined && (
         <div style={TAKE_IN}>
           <div style={TAKE_IN_FIELD}>
@@ -173,16 +234,12 @@ export function GamePrep({ gameId }: { gameId: string }) {
           </Button>
         </div>
       )}
-      <ShelfLedger
+      <SlabSection
+        as="h2"
         id="prep-npcs"
         title={playGamesCopy('npcs')}
-        tone="adversary"
-        homebrew
-        columns={[
-          { key: 'position', label: 'Position', kind: 'text' },
-          { key: 'hp', label: HP_OR_SP, kind: 'figure' }
-        ]}
-        action={
+        lined
+        actions={
           <Button
             href={`/npcs/new?game=${encodeURIComponent(gameId)}`}
             variant="default"
@@ -191,16 +248,21 @@ export function GamePrep({ gameId }: { gameId: string }) {
             {playGamesCopy('designAnNpc')}
           </Button>
         }
-        empty={playGamesCopy('noNpcsForThisGame')}
-        note={playGamesCopy('npcsForThisGameNote')}
-        rows={npcs.map(n => ({
-          id: n.id,
-          name: n.name,
-          href: inEdit(`/npcs/${n.id}`),
-          cells: [n.position ?? '', hpColumnCell(npcReading(n))],
-          menu: []
-        }))}
-      />
+      >
+        {npcs.length > 0 ? (
+          <PrepRows
+            label={playGamesCopy('npcs')}
+            rows={npcs.map(n => ({
+              id: n.id,
+              name: n.name,
+              href: inEdit(`/npcs/${n.id}`),
+              facts: npcFacts(n)
+            }))}
+          />
+        ) : (
+          <Text variant="note">{playGamesCopy('noNpcsForThisGame')}</Text>
+        )}
+      </SlabSection>
       {/* The plan: the Campaign's notes and its session plans. */}
       <GamePlanSections gameId={gameId} canWrite={canWrite} confirm={confirm} />
       {dialog}

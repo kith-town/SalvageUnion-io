@@ -36,6 +36,8 @@ export const entityCopy = messages({
 export const factCopy = messages({
   rangeNamed: '{range} Range',
   rangeOr: '{first} or {last}',
-  damageNamed: '{damage} damage',
-  damageLed: 'Damage {damage}'
+  damageLed: 'Damage {damage}',
+  tech: 'Tech {level}',
+  slot: '1 slot',
+  slots: '{count} slots'
 })

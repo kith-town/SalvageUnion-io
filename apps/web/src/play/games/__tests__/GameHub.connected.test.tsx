@@ -784,7 +784,7 @@ describe('the seats, on the Pilots rows', () => {
     // The head's tally counts the players, not the Pilots: the Mediator needs none (r5 B14).
     expect(crew.querySelector('.su-rule-head__tally')?.textContent).toBe('1/1With a Pilot')
     expect(crew.querySelector('.su-rule-head__tally')?.getAttribute('title')).toBe(
-      '1 of 1 players have a Pilot.'
+      '1 of 1 player has a Pilot.'
     )
     // No presence column: nothing writes it, and a false "Here" is worse than none.
     expect(screen.queryByText(/^(Here|Away)$/)).toBeNull()
@@ -1051,7 +1051,8 @@ describe('Overview, for a player with no Pilot here', () => {
     })
     expect(box()).toBeNull()
     // The Mediator without a Pilot is no gap in the count.
-    expect(screen.getByText('0 of 1 players have a Pilot.')).toBeTruthy()
+    expect(screen.getByText('0 of 1 player has a Pilot.')).toBeTruthy()
+    expect(screen.getByText(/Still to come: Beefcake\./)).toBeTruthy()
     expect(theRail().textContent).toContain('No Pilot yet')
   })
 })

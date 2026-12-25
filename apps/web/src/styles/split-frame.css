@@ -191,6 +191,15 @@
   white-space: nowrap;
 }
 
+/* Eight on a line (NPCs & Creatures) stand closer, so the last keeps clear of the page's acts. */
+.su-page-tabs:has(> :nth-child(8)) {
+  gap: var(--space-4);
+
+  > .su-page-tab {
+    padding-inline: 9px; /* design-tokens-ignore(raw-spacing): eight tabs on one line */
+  }
+}
+
 .su-page-tab[aria-current] {
   background-color: var(--color-wk-bg);
   /* A strip longer than the screen opens on it. */
@@ -245,21 +254,42 @@
   padding-block-start: 0;
 }
 
-:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc-title {
+:is(
+    .su-halves__side > .su-page-sections,
+    .su-side-box > .su-page-sections,
+    .su-halves--spans .su-guide__rail
+  )
+  .su-guide__toc-title {
   border: 0;
   font-size: var(--text-lede);
   margin: 0;
 }
 
-:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc {
+:is(
+    .su-halves__side > .su-page-sections,
+    .su-side-box > .su-page-sections,
+    .su-halves--spans .su-guide__rail
+  )
+  .su-guide__toc {
   gap: 0;
 }
 
-:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc > li {
+:is(
+    .su-halves__side > .su-page-sections,
+    .su-side-box > .su-page-sections,
+    .su-halves--spans .su-guide__rail
+  )
+  .su-guide__toc
+  > li {
   border-block-start: var(--bw-hairline) solid var(--color-ink-15);
 }
 
-:is(.su-halves__side > .su-page-sections, .su-halves--spans .su-guide__rail) .su-guide__toc-link {
+:is(
+    .su-halves__side > .su-page-sections,
+    .su-side-box > .su-page-sections,
+    .su-halves--spans .su-guide__rail
+  )
+  .su-guide__toc-link {
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   padding-block: var(--space-8);

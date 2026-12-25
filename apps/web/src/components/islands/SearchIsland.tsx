@@ -79,6 +79,8 @@ const LISTBOX = {
   // at 24rem a phone hid the last under a scroll with no cue (RR2-17). It
   // scrolls where the screen is shorter than its rows, or the list lengthened.
   maxHeight: 'min(33rem, calc(100dvh - 7rem))',
+  display: 'flex',
+  flexDirection: 'column',
   overflowY: 'auto',
   overscrollBehavior: 'contain',
   position: 'absolute',

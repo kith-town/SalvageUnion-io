@@ -23,6 +23,7 @@ import { cn } from '../../../lib/cn'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import type { Size } from '../../../styles/sizing'
 import { activateOnKey, FOCUS_RING } from '../../atoms/interaction'
+import { GREY_BAND } from '../../atoms/wallPaint'
 import { SELECT_DIM, SELECTED_RING } from '../../entity/modes/selectedRing'
 import type { ReferenceEntityControl } from '../referenceEntityControlTypes'
 import { onTone, textBand } from '../referenceEntityHelpers'
@@ -54,7 +55,7 @@ const DULL_GREY = {
 } as const
 
 /** A DESTROYED band: flat grey, ink half-mixed into paper, whatever its tone. */
-export const GREY_HEADER = 'color-mix(in srgb, var(--color-tone-ink) 50%, var(--color-paper))'
+export const GREY_HEADER = GREY_BAND
 
 /** A DAMAGED band: its own colour dulled toward grey, not
  * replaced by it, so it still reads as the same entity. Every form (Mini,

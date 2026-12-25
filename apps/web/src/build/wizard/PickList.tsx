@@ -41,6 +41,8 @@ type PickListProps<T> = {
   stamp?: (row: T) => ReactNode
   /** Under a picked row's name: its made choices (`CHOSEN | Energy`, R60). */
   under?: (row: T) => ReactNode
+  /** Under a row's name at every width: a few words on what it is. */
+  about?: (row: T) => ReactNode
   /** Under every row's name on a phone only: a column the phone drops, said there (r7 F6). */
   phoneUnder?: (row: T) => ReactNode
   /** Why a row cannot be picked now; it dims, and says why on a pointer. */
@@ -73,6 +75,7 @@ export function PickList<T>({
   count,
   stamp,
   under,
+  about,
   phoneUnder,
   disabled,
   why,
@@ -113,7 +116,7 @@ export function PickList<T>({
           entityRef: undefined,
           stamp: mark === undefined ? stamp?.(row) : stampOf(row, mark),
           cells: columns.map(column => column.value(row)),
-          under: underOf(picked ? under?.(row) : undefined, phoneUnder?.(row)),
+          under: underOf(picked ? under?.(row) : undefined, phoneUnder?.(row)) ?? about?.(row),
           ...(count ? { picked } : {}),
           ...(blocked !== undefined ? { blocked } : {}),
           ...(detail && key === selected ? { detail: detail(row) } : {}),

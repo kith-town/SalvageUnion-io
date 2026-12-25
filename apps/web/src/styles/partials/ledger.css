@@ -559,6 +559,39 @@
   }
 }
 
+/* An index whose words need the room: shares of the frame, so the name keeps
+   to its own and the words get the rest. The classes' two lists then stand on
+   one set of columns. */
+@media (width >= 40rem) {
+  .su-index-ledger .su-ledger__table[data-dense] tbody th {
+    width: 33%;
+  }
+
+  .su-index-ledger[data-list='classes'] .su-ledger__table {
+    table-layout: fixed;
+  }
+
+  .su-index-ledger[data-list='classes'] .su-ledger__head > :first-child {
+    width: 20%;
+  }
+
+  .su-index-ledger[data-list='classes'] .su-ledger__head > [data-kind='text'] {
+    width: 29%;
+  }
+}
+
+@media (width >= 84rem) {
+  /* design-tokens-ignore(raw-breakpoint): the half's full width, as above */
+  .su-index-ledger[data-list='abilities'] .su-ledger__table[data-dense] tbody th {
+    white-space: normal;
+    width: 21%;
+  }
+
+  .su-index-ledger[data-list='abilities'] .su-ledger__table tbody [data-kind='text'] {
+    white-space: normal;
+  }
+}
+
 /* A build's Scrap breaks between its Tech Levels, never inside one (r6 E4). */
 .su-ledger__table td .su-scrap-split {
   white-space: normal;
@@ -956,6 +989,11 @@
   position: absolute;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The list mixes kinds, so its stripes are the page's cream, not its band's ink. */
+.su-search-ledger .su-ledger__table tbody tr[data-band]:not([data-picked]) {
+  background-color: var(--color-band-cream);
 }
 
 /* The banded rows too: their tint (`ledger-strip.css`, later and as specific)

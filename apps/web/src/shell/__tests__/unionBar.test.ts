@@ -109,10 +109,10 @@ describe('the shell’s Union bar, marked for its route', () => {
       mode: 'build',
       current: ['Builder=true']
     })
-    expect(hereIn(markUnionRoute(renderUnionBar(), '/account'))).toEqual({
-      mode: 'build',
-      current: ['Builder=true']
-    })
+  })
+
+  test('on Your account: none', () => {
+    expect(hereIn(markUnionRoute(renderUnionBar(), '/account')).current).toEqual([])
   })
 
   test('on the page about the site: no tab is current, and the rail is served away', () => {

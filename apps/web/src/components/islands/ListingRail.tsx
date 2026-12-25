@@ -354,13 +354,13 @@ export function ListingRail({
           )}
           {slotLimits.length > 0 && (
             <span className="su-rail__caption" aria-hidden="true">
-              {islandsCopy('slots')}
+              {islandsCopy('slotsAtMost')}
             </span>
           )}
           {slotLimits.length > 0 && (
-            <Segmented label={islandsCopy('slots')} wrap>
+            <Segmented label={islandsCopy('slotsAtMost')} wrap>
               <span className="su-rail__stamp" aria-hidden="true">
-                {islandsCopy('slots')}
+                {islandsCopy('slotsAtMost')}
               </span>
               <SegmentedOption pressed={!filters.slots} onClick={() => on.setSlots('')}>
                 {islandsCopy('slotsAny')}
@@ -368,11 +368,12 @@ export function ListingRail({
               {slotLimits.map(limit => (
                 <SegmentedOption
                   key={limit}
+                  numeral
                   pressed={filters.slots === String(limit)}
                   aria-label={islandsCopy('slotsUpToName', { count: limit })}
                   onClick={() => on.setSlots(String(limit))}
                 >
-                  {islandsCopy('slotsUpTo', { count: limit })}
+                  {limit}
                 </SegmentedOption>
               ))}
             </Segmented>

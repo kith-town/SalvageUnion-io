@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import { nameToSlug } from 'salvageunion-reference'
 import { SplitFrame } from '../components/index'
+import { PageSections } from '../components/PageSections'
 import { docMeasure } from '../lib/docPageStyles'
-import { PageSections } from './PageSections'
 
 /**
  * DocPage — the frame every plain document page wears (`/about`, `/api`,

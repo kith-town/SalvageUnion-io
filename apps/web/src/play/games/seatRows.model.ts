@@ -169,12 +169,21 @@ export function seatRows(
  */
 export function playersReady(
   listing: { pilots: readonly { ownerId: string | null }[] },
-  members: readonly { userId: string; mediator: boolean }[]
-): { withPilot: number; players: number } {
+  members: readonly { userId: string; displayName: string; mediator: boolean }[]
+): { withPilot: number; players: number; waiting: string[] } {
   const holders = new Set(listing.pilots.map(p => p.ownerId))
   const players = members.filter(m => !m.mediator || holders.has(m.userId))
   return {
     withPilot: players.filter(m => holders.has(m.userId)).length,
-    players: players.length
+    players: players.length,
+    waiting: players.filter(m => !holders.has(m.userId)).map(m => m.displayName)
   }
+}
+
+/** "1 of 2 players has a Pilot.", in the right number. */
+export function readyWords(count: number, players: number): string {
+  if (players === 1) return playGamesCopy('onePlayerHasAPilot', { count, players })
+  return count === 1
+    ? playGamesCopy('playersHasAPilot', { count, players })
+    : playGamesCopy('playersHaveAPilot', { count, players })
 }

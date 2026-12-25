@@ -77,6 +77,11 @@ type SlabSectionProps = {
    * panels, not a band over words and a ruled label over the rest (R1).
    */
   panel?: boolean
+  /**
+   * Its body stands on the page under a ruled head, whatever it starts with: a
+   * run of sections of which some are empty lines reads as one set.
+   */
+  lined?: boolean
   /** `mini`: inside a contentful Mini, its head and fold at the Mini Size (18px), 6px over the body. */
   size?: 'mini'
   /** The section's name when it has no `id` to be labelled by. */
@@ -120,6 +125,7 @@ export function SlabSection({
   rows = false,
   cards = false,
   panel = false,
+  lined = false,
   size,
   'aria-label': ariaLabel,
   className,
@@ -164,6 +170,7 @@ export function SlabSection({
         'su-slab-section',
         page && 'su-slab-section--page',
         panel && 'su-slab-section--panel',
+        lined && 'su-slab-section--lined',
         size === 'mini' && 'su-slab-section--mini',
         'su-sheet-section',
         className

@@ -96,7 +96,6 @@ function SaveSign({ sign, at }: { sign: PlanSaveSign | null; at: string }) {
     </p>
   )
 }
-const ADD = { display: 'flex' } satisfies CSSProperties
 /** A session's number, a caps label over its form. */
 const NUMBER = { margin: 0 } satisfies CSSProperties
 
@@ -131,18 +130,16 @@ export function GamePlanSections({
   return (
     <>
       {moved && <PlanMoved choose={choose} />}
-      <SlabSection as="h2" id="game-notes-heading" title={playGamesCopy('gameNotes')} panel>
-        <Field label={playGamesCopy('gameNotesLabel')} htmlFor={`${id}-notes`}>
-          <Textarea
-            id={`${id}-notes`}
-            rows={6}
-            value={plan.notes}
-            maxLength={GAME_PLAN_MAX_NOTES}
-            disabled={!canWrite || loading}
-            onChange={e => edit({ ...plan, notes: e.target.value }, 'notes')}
-            onBlur={leave}
-          />
-        </Field>
+      <SlabSection as="h2" id="game-notes-heading" title={playGamesCopy('gameNotes')} lined>
+        <Textarea
+          aria-label={playGamesCopy('gameNotesLabel')}
+          rows={6}
+          value={plan.notes}
+          maxLength={GAME_PLAN_MAX_NOTES}
+          disabled={!canWrite || loading}
+          onChange={e => edit({ ...plan, notes: e.target.value }, 'notes')}
+          onBlur={leave}
+        />
         <CharactersLeft length={plan.notes.length} max={GAME_PLAN_MAX_NOTES} />
         <SaveSign sign={sign} at="notes" />
         <Text variant="note">{playGamesCopy('onlyYouSeeThis')}</Text>
@@ -151,9 +148,24 @@ export function GamePlanSections({
         as="h2"
         id="game-sessions-heading"
         title={playGamesCopy('sessions')}
-        count={sessions.length}
+        lined
+        actions={
+          <Button
+            size="compact"
+            disabled={!canWrite || loading || plan.sessions.length >= GAME_PLAN_MAX_SESSIONS}
+            onClick={() => {
+              const session = crypto.randomUUID()
+              write(addSession(plan, session))
+              setAdded(session)
+            }}
+          >
+            {playGamesCopy('addSession')}
+          </Button>
+        }
       >
-        <Text variant="note">{playGamesCopy('sessionPlansNote')}</Text>
+        {!loading && sessions.length === 0 && (
+          <Text variant="note">{playGamesCopy('noSessionPlans')}</Text>
+        )}
         <ul style={SESSIONS} aria-label={playGamesCopy('sessions')}>
           {sessions.map((session, at) => (
             <li
@@ -246,19 +258,6 @@ export function GamePlanSections({
             </li>
           ))}
         </ul>
-        <div style={ADD}>
-          <Button
-            size="compact"
-            disabled={!canWrite || loading || plan.sessions.length >= GAME_PLAN_MAX_SESSIONS}
-            onClick={() => {
-              const session = crypto.randomUUID()
-              write(addSession(plan, session))
-              setAdded(session)
-            }}
-          >
-            {playGamesCopy('addSession')}
-          </Button>
-        </div>
       </SlabSection>
     </>
   )

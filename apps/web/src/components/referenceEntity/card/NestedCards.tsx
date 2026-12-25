@@ -3,6 +3,7 @@ import { useContext, useState } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { entityRef, getReferenceEntityName, resolveTable } from 'salvageunion-reference'
 import { space } from '../../../design/tokens'
+import { stripHostParenthetical } from '../../../lib/stripHostParenthetical'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import type { Size } from '../../../styles/sizing'
 import { MiniGrid } from '../../containers/MiniGrid'
@@ -25,7 +26,6 @@ import type {
   ReferenceEntityCardHideConfig
 } from './referenceEntityCardTypes'
 import type { DroneLoadout } from './resolveNestedEntities'
-import { stripHostParenthetical } from './stripHostParenthetical'
 
 /** What every nested card inherits from the card that nests it. */
 export type NestedCardHost = {

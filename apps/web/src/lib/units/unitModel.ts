@@ -10,6 +10,7 @@
 import type { EntitySchemaName } from 'salvageunion-reference'
 import { nameToSlug } from 'salvageunion-reference'
 import type { EntityFormModel } from '../../components/index'
+import { curlyQuotes } from '../curlyQuotes'
 import { syntheticModel } from './syntheticModel'
 
 export type UnitKind = 'pilot' | 'mech' | 'crawler' | 'pattern' | 'npc' | 'encounter'
@@ -91,7 +92,7 @@ export function unitRowModel({
     id: `unit/${kind}/${slug}`,
     slug,
     name,
-    title: userMade ? `“${name}”` : name,
+    title: userMade ? `“${name}”` : curlyQuotes(name),
     kind: { label, domain, note },
     tone,
     // The rank and the measures, grouped so a head's budget (C3) keeps the

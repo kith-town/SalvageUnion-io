@@ -153,11 +153,11 @@ describe('Print markup — PilotSheet', () => {
     })
     expect(container.querySelector('.su-unlearned')).toBeNull()
     expect([...container.querySelectorAll('.su-gear-line')].map(line => line.textContent)).toEqual([
-      'Patch · Turn action · Close Range · 2 AP',
-      'System Repair · Short action · Close Range · 2 AP',
-      'Chassis Repair · Long action · Close Range · 4 AP',
-      'Rebar Lance · Turn action · Close Range · 2 SP damage · Melee',
-      'Lance Charge · Turn action · Medium Range'
+      'Patch · Close Range · Turn action · 2 AP',
+      'System Repair · Close Range · Short action · 2 AP',
+      'Chassis Repair · Close Range · Long action · 4 AP',
+      'Rebar Lance · Damage 2 SP · Close Range · Turn action · Melee',
+      'Lance Charge · Medium Range · Turn action'
     ])
     act(() => {
       window.dispatchEvent(new Event('afterprint'))

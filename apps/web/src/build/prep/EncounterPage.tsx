@@ -126,6 +126,17 @@ const SHEET = {
   gap: tokens.space[24]
 } satisfies CSSProperties
 
+const WORDS = { margin: 0, whiteSpace: 'pre-line' } satisfies CSSProperties
+
+/** What was written, as it was typed; its section's heading names it. */
+function Words({ text }: { text: string }) {
+  return (
+    <Text variant="body" style={WORDS}>
+      {text}
+    </Text>
+  )
+}
+
 /** The page, or why there is none: the encounter is the owner's alone, so absent is not found. */
 export function EncounterPage({ id }: { id: string }) {
   const encounter = useEncounters(s => s.encounters.find(e => e.id === id) ?? null)
@@ -370,6 +381,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
             {canWrite && (
               <Field
                 label={buildPrepCopy('name')}
+                formLabel
                 value={encounter.name}
                 onSave={next => {
                   const name = next.trim()
@@ -396,7 +408,10 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                     as="h2"
                     id="encounter-opposition"
                     title={buildPrepCopy('opposition')}
-                    count={String(encounter.opposition.length)}
+                    {...(encounter.opposition.length > 0
+                      ? { count: String(encounter.opposition.length) }
+                      : {})}
+                    lined
                     actions={
                       <>
                         {connected && worn.length > 0 && (
@@ -469,6 +484,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                     as="h2"
                     id="encounter-notes"
                     title={buildPrepCopy('notes')}
+                    lined
                     actions={<Stat label={buildPrepCopy('onlyYou')} size="compact" />}
                   >
                     {/* Saved as typed, as the Game's notes in Prep are (r6 B2). */}
@@ -481,7 +497,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                         onSave={notes => write(() => ({ notes }))}
                       />
                     ) : (
-                      <Field label={buildPrepCopy('yourNotes')} value={encounter.notes} multiline />
+                      <Words text={encounter.notes} />
                     )}
                   </SlabSection>
                 )}
@@ -490,6 +506,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                     as="h2"
                     id="encounter-briefing"
                     title={buildPrepCopy('briefing')}
+                    lined
                     actions={<Stat label={buildPrepCopy('playersSeeThis')} size="compact" />}
                   >
                     {canWrite ? (
@@ -502,11 +519,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                         onSave={briefing => write(() => ({ briefing }))}
                       />
                     ) : (
-                      <Field
-                        label={buildPrepCopy('whatThePilotsSee')}
-                        value={encounter.briefing ?? ''}
-                        multiline
-                      />
+                      <Words text={encounter.briefing ?? ''} />
                     )}
                   </SlabSection>
                 )}

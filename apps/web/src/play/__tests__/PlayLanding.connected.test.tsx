@@ -223,7 +223,7 @@ describe('the Play landing', () => {
   })
 
   // MD3-04: a paste on arrival lands in the dialog's only field.
-  test('Join a Campaign opens with the cursor in Invite link', async () => {
+  test('Join a Campaign opens with the cursor in Campaign link', async () => {
     const frame = spyOn(globalThis, 'requestAnimationFrame').mockImplementation(run => {
       run(0)
       return 0
@@ -233,7 +233,7 @@ describe('the Play landing', () => {
       answerReads({ 'games.listMine': [], ...QUIET })
       await renderAs('live')
       await act(async () => undefined)
-      expect(document.activeElement === screen.getByLabelText('Invite link')).toBe(true)
+      expect(document.activeElement === screen.getByLabelText('Campaign link')).toBe(true)
     } finally {
       window.location.hash = ''
       frame.mockRestore()
@@ -397,7 +397,7 @@ describe('the Play landing', () => {
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Join with a link' }))
       })
-      const field = screen.getByLabelText('Invite link')
+      const field = screen.getByLabelText('Campaign link')
       const join = screen.getByRole('button', { name: 'Join' })
       expect(join.hasAttribute('disabled')).toBe(true)
 
@@ -595,7 +595,7 @@ describe('the Play landing', () => {
     answerReads({ ...QUIET, 'games.listMine': [] })
     const { to } = await renderAs('live')
     fireEvent.click(screen.getByRole('button', { name: 'Join with a link' }))
-    fireEvent.change(screen.getByRole('textbox', { name: 'Invite link' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Campaign link' }), {
       target: { value: 'half-a-li' }
     })
     await to('offline')

@@ -158,6 +158,7 @@ export function SearchListbox({
         {...option(index)}
         href={target.href(result)}
         className="su-search__category"
+        data-more={result.kind === 'more' || undefined}
         style={CATEGORY}
       >
         {body}
@@ -169,6 +170,7 @@ export function SearchListbox({
         role="option"
         tabIndex={-1}
         className="su-search__category"
+        data-more={result.kind === 'more' || undefined}
         style={CATEGORY_ACT}
         onClick={act}
         onKeyDown={act && activateOnKey(act)}
@@ -202,6 +204,9 @@ export function SearchListbox({
   const shared = new Set(titles.filter((title, i) => titles.indexOf(title) !== i))
   const isEntity = (result: SearchComboboxResult) =>
     result.kind === 'entity' && modelOf(result) !== undefined
+  const last = results.at(-1)
+  const more = last?.kind === 'more' ? last : undefined
+  const rows = more ? results.slice(0, -1) : results
   return (
     <div id={id} role="listbox" aria-label={label} style={style}>
       {!ready ? (
@@ -214,20 +219,27 @@ export function SearchListbox({
           {none}
         </div>
       ) : form.size === 'mini' ? (
-        runs(results, isEntity).map(run =>
-          'entities' in run ? (
-            <SearchLedger
-              key={run.entities[0]?.result.id}
-              run={run.entities}
-              optionId={optionId}
-              modelOf={modelOf}
-              target={form.target}
-              query={query}
-            />
-          ) : (
-            line(run)
-          )
-        )
+        // The rows scroll on their own, so "See all" stands whole under them and the
+        // arrow keys never land on a row it covers.
+        <>
+          <div role="presentation" className="su-search__rows">
+            {runs(rows, isEntity).map(run =>
+              'entities' in run ? (
+                <SearchLedger
+                  key={run.entities[0]?.result.id}
+                  run={run.entities}
+                  optionId={optionId}
+                  modelOf={modelOf}
+                  target={form.target}
+                  query={query}
+                />
+              ) : (
+                line(run)
+              )
+            )}
+          </div>
+          {more && line({ result: more, index: rows.length })}
+        </>
       ) : (
         <div style={ROWS}>
           {results.map((result, index) =>

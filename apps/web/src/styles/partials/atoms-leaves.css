@@ -28,7 +28,7 @@
   }
 }
 
-/* ── ActivationCost, KofiButton, SearchField, SlotGrid ── */
+/* ── ActivationCost, KofiButton, SearchField ── */
 /* `atoms/SearchField.tsx`: the bordered shell and its input. Callers restyle
  * both by className (`containerClassName`, `className`), so neither is inline. */
 .su-search-field {

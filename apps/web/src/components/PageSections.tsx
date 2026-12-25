@@ -1,6 +1,6 @@
-import { capsLabel } from '../components/index'
 import { cn } from '../lib/cn'
 import { componentsCopy } from '../messages/components'
+import { capsLabel } from './index'
 
 /**
  * A page's sections in its side half on a wide screen, each a link to its own

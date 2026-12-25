@@ -70,26 +70,19 @@ beforeEach(() => {
   setQueryAnswers({})
 })
 
-/** The seals on show: an unpicked one holds its room, undrawn. */
-const drawnSeals = () =>
-  screen.queryAllByText('Selected').filter(seal => !seal.closest('[aria-hidden]'))
+const picked = () => screen.getAllByRole<HTMLInputElement>('radio').filter(row => row.checked)
 
 describe('the template step', () => {
-  test('is one choice: a radio group, the pick ringed and sealed "Selected"', async () => {
+  test('is one choice: a radio group, Start blank first', async () => {
     await renderDesigner()
     expect(screen.getByRole('radiogroup', { name: 'Template' })).toBeTruthy()
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
-    expect(drawnSeals()).toHaveLength(0)
-    await pick('Start from Veteran')
-    expect(
-      screen.getByRole('radio', { name: 'Start from Veteran' }).getAttribute('aria-checked')
-    ).toBe('true')
-    expect(drawnSeals()).toHaveLength(1)
+    expect(picked()).toHaveLength(0)
+    expect(screen.getAllByRole('radio')[0]).toBe(screen.getByRole('radio', { name: 'Start blank' }))
+    await pick('Veteran')
+    expect(picked()).toEqual([screen.getByRole('radio', { name: 'Veteran' })])
     await pick('Start blank')
-    expect(screen.getByRole('radio', { name: 'Start blank' }).getAttribute('aria-checked')).toBe(
-      'true'
-    )
-    expect(drawnSeals()).toHaveLength(1)
+    expect(picked()).toEqual([screen.getByRole('radio', { name: 'Start blank' })])
   })
 
   test('Next waits for a template or a blank start', async () => {
@@ -101,7 +94,7 @@ describe('the template step', () => {
 
   test('a reference NPC fills the stats and the actions, on one page', async () => {
     await renderDesigner()
-    await pick('Start from Veteran')
+    await pick('Veteran')
     await click('Next: Design')
     expect(screen.getByLabelText(/Hit Points/)).toHaveProperty('value', '9')
     expect(
@@ -120,7 +113,7 @@ describe('the template step', () => {
 describe('adding a trait', () => {
   test('names a lower-case glossary trait as the book prints it', async () => {
     await renderDesigner()
-    await pick('Start from Veteran')
+    await pick('Veteran')
     await click('Next: Design')
     await act(async () => {
       fireEvent.change(screen.getByPlaceholderText('Add an action or trait from the reference'), {
@@ -135,7 +128,7 @@ describe('adding a trait', () => {
 describe('starting over', () => {
   async function editedVeteran() {
     await renderDesigner()
-    await pick('Start from Veteran')
+    await pick('Veteran')
     await click('Next: Design')
     await act(async () => {
       fireEvent.change(screen.getByLabelText(/Hit Points/), { target: { value: '12' } })
@@ -179,9 +172,9 @@ describe('any Reference denizen is a template (MD-09)', () => {
   test('a kind tab lists it, and a Bio-Titan fills its Structure Points as SP', async () => {
     await renderDesigner()
     // Book NPCs first; another kind is one press away.
-    expect(screen.queryByRole('radio', { name: 'Start from Scylla' })).toBeNull()
+    expect(screen.queryByRole('radio', { name: 'Scylla' })).toBeNull()
     await click('Bio-Titans')
-    await pick('Start from Scylla')
+    await pick('Scylla')
     expect(screen.getAllByText('From Scylla').length).toBeGreaterThan(0)
     await click('Next: Design')
     expect(screen.getByLabelText(/Hit Points/)).not.toHaveProperty('value', '')
@@ -192,14 +185,14 @@ describe('any Reference denizen is a template (MD-09)', () => {
     await act(async () => {
       fireEvent.change(screen.getByLabelText('Find a template'), { target: { value: 'scylla' } })
     })
-    expect(screen.getByRole('radio', { name: 'Start from Scylla' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Scylla' })).toBeTruthy()
   })
 })
 
 describe('the preview', () => {
   test('is the card as others will see it: Homebrew, from Veteran, made by you', async () => {
     await renderDesigner()
-    await pick('Start from Veteran')
+    await pick('Veteran')
     expect(screen.getAllByText('From Veteran').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Homebrew').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Made by alxjrvs').length).toBeGreaterThan(0)
@@ -209,7 +202,7 @@ describe('the preview', () => {
 describe('saving', () => {
   test('a locked Save goes to the field it waits for: the Hit Points, then the name', async () => {
     await renderDesigner()
-    await pick('Start from Veteran')
+    await pick('Veteran')
     await click('Next: Design')
     const hp = screen.getByLabelText<HTMLInputElement>('Hit Points')
     const name = screen.getByLabelText<HTMLInputElement>('Name')
@@ -231,7 +224,7 @@ describe('saving', () => {
   // MD6-03: a template took four Next presses and a Review to save.
   test('a template is Template, then one page: the name focused, Save NPC there', async () => {
     await renderDesigner()
-    await pick('Start from Veteran')
+    await pick('Veteran')
     const rail = within(screen.getByRole('navigation', { name: 'Steps' }))
     expect(rail.queryByRole('button', { name: 'Review' })).toBeNull()
     await click('Next: Design')
@@ -341,9 +334,7 @@ describe('redesigning a saved NPC', () => {
 
   test('opens on its template, and its stats and actions as they stand are one page on', async () => {
     await renderRedesign()
-    expect(
-      screen.getByRole('radio', { name: 'Start from Veteran' }).getAttribute('aria-checked')
-    ).toBe('true')
+    expect(picked()).toEqual([screen.getByRole('radio', { name: 'Veteran' })])
     await click('Next: Design')
     expect(screen.getByLabelText(/Hit Points/)).toHaveProperty('value', '6')
     expect(

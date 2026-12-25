@@ -252,21 +252,6 @@
   gap: var(--space-12);
 }
 
-/* Used by's rows scroll under their count, which never moves; stacked, the
-   rows are at most a screenful. */
-.su-sparse-rail__used-body {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.su-sparse-rail__scroll {
-  flex: 0 1 auto;
-  max-height: max(24rem, 70dvh);
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
 @media (width >= 64rem) {
   /* The rail is the narrow track; the words take the room it gives back. The
      row fills the page body down to the screen's foot (the body already
@@ -280,57 +265,6 @@
 
   .su-entity__railed-main .su-manual {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* As tall as the words, never taller: its size is the row's. */
-  .su-sparse-rail {
-    contain: size;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  /* Used by takes the room its rows need, and gives way when the words are
-     shorter: its frame shrinks with it (the Box's `shrink`) and the rows scroll. */
-  .su-sparse-rail__used {
-    flex: 0 1 auto;
-    min-height: 0;
-  }
-
-  .su-sparse-rail__scroll {
-    max-height: none;
-  }
-
-  /* A long Used by (`SparseRail`'s floor) gives way only down to a screenful
-     of rows: beside a Page of few words the row grows to hold them, never a
-     slit seven rows tall. The rows' own height stays out of the row's (their
-     box is sized by the floor), so a longer Page still sets the rail's. */
-  .su-sparse-rail--long {
-    contain: none;
-  }
-
-  .su-sparse-rail--long .su-sparse-rail__used {
-    flex: 1 1 auto;
-  }
-
-  /* It grows to fit its rows (a row is 24px, `--su-used-rows` of them; the foot's 4px holds the
-     last name's descenders) before
-     it scrolls, up to the screen less the page's head and foot. */
-  .su-sparse-rail--long .su-sparse-rail__scroll {
-    --su-used-fit: min(
-      calc(var(--su-used-rows, 14) * var(--space-24) + var(--space-4)),
-      max(22rem, 100dvh - 20rem)
-    );
-
-    contain: size;
-    flex: 1 1 var(--su-used-fit);
-    min-height: var(--su-used-fit);
-    padding-block-end: var(--space-4);
-  }
-
-  /* The others are short (a rule or two, the tables it is rolled on) and
-     always stand whole: Used by is what gives way. */
-  .su-sparse-rail__piece:not(.su-sparse-rail__used) {
-    flex: none;
   }
 }
 
@@ -348,17 +282,32 @@
 }
 
 /* A user, a Ledger row: its name, then its kind, on a hairline. As tall as
-   its words: a name that wraps takes two lines, never shrunk to the scroll's
-   24px (its explicit floor would otherwise let the column squeeze it, RR6-01). */
+   its words: a name that wraps takes two lines. */
 .su-sparse-rail__row {
   align-items: baseline;
   border-top: var(--bw-hairline) solid var(--color-ink-15);
   display: flex;
-  flex: none;
   gap: var(--space-8);
   justify-content: space-between;
   min-height: var(--space-24);
   padding-block: var(--space-2);
+}
+
+/* The rest of a long list: its line gives way to the rows it opens. */
+.su-sparse-rail__more > summary {
+  align-items: center;
+  border-top: var(--bw-hairline) solid var(--color-ink-15);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-bold);
+  min-height: var(--size-compact);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.su-sparse-rail__more[open] > summary {
+  display: none;
 }
 
 .su-sparse-rail__count,
@@ -379,6 +328,13 @@
 
 /* The How to use pages' links (the kit's HTML, so no `InlineRef`): its look, on
    every link but the topic list's and the button (the one with a class). */
+.su-how-to a[class]:not(nav a) {
+  font-family: var(--font-cond);
+  font-size: var(--text-lede);
+  letter-spacing: var(--tracking-caps-snug);
+  text-transform: uppercase; /* design-tokens-ignore(hand-caps): the kit's HTML takes no capsLabel class */
+}
+
 .su-how-to a:not([class], nav a) {
   --su-ref-rust: var(--color-rust-ink); /* design-tokens-ignore(rust-allowlist): InlineRef §3.1 */
   text-decoration: underline var(--bw-chrome) var(--su-ref-rust);

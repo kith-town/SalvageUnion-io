@@ -328,13 +328,14 @@ describe('VitalGauge — danger', () => {
   })
 })
 
-// The compact (Play) gauge takes the §4.5 row split like every other pip
-// surface: at most six a row, balanced, bottom-heavy — never a fixed five.
+// The compact (Play) gauge is one straight row up to twelve pips; past twelve
+// it takes the §4.5 split, balanced and bottom-heavy.
 describe('VitalGauge — compact pip rows', () => {
   test.each([
     [6, [6]],
-    [12, [6, 6]],
-    [16, [5, 5, 6]]
+    [10, [10]],
+    [12, [12]],
+    [16, [8, 8]]
   ])('max %i splits into rows %p', (max, rows) => {
     const { container } = render(
       <VitalGauge size="compact" label="SP" value={1} max={max} readOnly />

@@ -55,6 +55,9 @@ function makeStubStore(pilot: Pilot, update?: ReturnType<typeof mock>) {
 // Slot math
 // ---------------------------------------------------------------------------
 
+/** The Inventory head's count: slots used of the most they carry. */
+const tally = () => document.querySelector('[data-sheet-carried] .su-rule-head__tally')?.textContent
+
 describe('PilotSheet — inventory slot math', () => {
   test('counts equipment 1 / Heavy 2 / Scrap 3 against capacity 6', () => {
     // Rifle 1 + Rocket Launcher (Heavy) 2 + Scrap 3 = 6
@@ -64,7 +67,7 @@ describe('PilotSheet — inventory slot math', () => {
     })
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
     expandCards()
-    expect(screen.getByRole('img', { name: 'Inventory: 6 of 6 slots filled' })).toBeTruthy()
+    expect(tally()).toBe('6/6Slots')
   })
 
   test('over-capacity totals render honestly (no clamp)', () => {
@@ -78,9 +81,7 @@ describe('PilotSheet — inventory slot math', () => {
     // 1 + 6 + 3 = 10
     render(<PilotSheet pilot={pilot} store={makeStubStore(pilot)} />)
     expandCards()
-    expect(
-      screen.getByRole('img', { name: 'Inventory: 10 of 6 slots filled — over capacity' })
-    ).toBeTruthy()
+    expect(tally()).toBe('10/6SlotsRule breaking')
   })
 })
 
@@ -282,7 +283,7 @@ describe('PilotSheet — inventory readOnly', () => {
     expect(screen.queryByRole('button', { name: /add scrap/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /add inventory item/i })).toBeNull()
     // The slot math still renders
-    expect(screen.getByRole('img', { name: 'Inventory: 4 of 6 slots filled' })).toBeTruthy()
+    expect(tally()).toBe('4/6Slots')
   })
 })
 

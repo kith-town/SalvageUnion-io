@@ -7,9 +7,11 @@
 // links, and its ⋯ menu at the line's end. A shelf of things a player made
 // that could pass for canon (patterns, NPCs) wears the one dashed HOMEBREW
 // stamp beside its tab (ruleset §3.9, ledger.md L9).
+
 import type { ReactNode } from 'react'
 import type { HeaderMenuItem, LedgerColumn, LedgerRow, LedgerSort } from '../../components/index'
 import { Button, HeaderMenu, HomebrewStamp, InlineRef, Ledger, Text } from '../../components/index'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import type { ShelfSelect } from './ShelfSelect'
 import { withCopy } from './shelfMenu.model'
@@ -68,8 +70,9 @@ type ShelfLedgerProps = {
 
 /** A cell that opens something (the paired unit, the Game). */
 export function ShelfLink({ href, children }: { href: string | undefined; children: ReactNode }) {
-  if (!href) return <>{children}</>
-  return <InlineRef href={href}>{children}</InlineRef>
+  const name = typeof children === 'string' ? curlyQuotes(children) : children
+  if (!href) return <>{name}</>
+  return <InlineRef href={href}>{name}</InlineRef>
 }
 
 /** A line's end: its act, then its ⋯ menu; none draws nothing. */

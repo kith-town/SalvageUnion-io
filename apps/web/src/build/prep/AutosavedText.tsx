@@ -5,8 +5,7 @@
  */
 
 import type { CSSProperties } from 'react'
-import { useId } from 'react'
-import { capsLabel, Field, Textarea } from '../../components/index'
+import { capsLabel, Textarea } from '../../components/index'
 import { CharactersLeft } from '../../components/shared/CharactersLeft'
 import { playGamesCopy } from '../../messages/play-games'
 import type { TextSaveState } from './useAutosavedText'
@@ -38,21 +37,18 @@ export function AutosavedText({
   /** Keep the text; rejects when refused. */
   onSave: (text: string) => Promise<unknown>
 }) {
-  const id = useId()
   const text = useAutosavedText({ kept: value, save: next => onSave(next.slice(0, max)) })
   return (
     <>
-      <Field label={label} htmlFor={id}>
-        <Textarea
-          id={id}
-          rows={rows}
-          value={text.value}
-          maxLength={max}
-          placeholder={placeholder}
-          onChange={e => text.change(e.target.value)}
-          onBlur={() => text.flush()}
-        />
-      </Field>
+      <Textarea
+        aria-label={label}
+        rows={rows}
+        value={text.value}
+        maxLength={max}
+        placeholder={placeholder}
+        onChange={e => text.change(e.target.value)}
+        onBlur={() => text.flush()}
+      />
       <CharactersLeft length={text.value.length} max={max} />
       <p role="status" className={CAPS} style={SIGN}>
         {signWords(text.state)}

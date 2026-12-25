@@ -177,7 +177,7 @@ describe('PilotSheet — equipment choice cards', () => {
     expect(text).toContain('Far')
     expect(text).toContain('Energy')
     // Its marks read the player's rifle: Far, not the book's Long.
-    const marks = ruleCard(SNIPER_NAME).querySelector('.su-row-rules__marks')?.textContent ?? ''
+    const marks = ruleCard(SNIPER_NAME).querySelector('.su-fact-line')?.textContent ?? ''
     expect(marks).toContain('Far')
     expect(marks).not.toContain('Long')
   })

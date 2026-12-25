@@ -15,7 +15,7 @@ export const pagesCopy = messages({
   patternOf: 'Pattern of',
   aboutSalvageunionIoAnOpen:
     'About SalvageUnion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press.',
-  aboutTheSalvageUnionSrd: 'About the Salvage Union SRD',
+  aboutTheSite: 'About SalvageUnion.io',
   inspiredByThePilotsOf: 'Inspired by the Pilots of',
   n812Haven: '#812 Haven',
   of: 'of',

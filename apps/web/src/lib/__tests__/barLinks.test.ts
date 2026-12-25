@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test'
 import { inNoArea } from '../barLinks'
 
-test('the app’s page about the site lights no area; its tools do', () => {
-  expect(['/feedback', '/feedback/'].map(inNoArea)).toEqual([true, true])
-  expect(['/', '/build/', '/campaigns/', '/account/'].map(inNoArea)).toEqual([
-    false,
-    false,
-    false,
-    false
+test('the app’s pages about the site or the person light no area; its tools do', () => {
+  expect(['/feedback', '/feedback/', '/account', '/account/'].map(inNoArea)).toEqual([
+    true,
+    true,
+    true,
+    true
   ])
+  expect(['/', '/build/', '/campaigns/'].map(inNoArea)).toEqual([false, false, false])
 })

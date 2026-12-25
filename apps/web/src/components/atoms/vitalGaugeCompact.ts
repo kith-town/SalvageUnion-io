@@ -47,15 +47,15 @@ export const C_ROWS = {
   flexDirection: 'column',
   gap: space[2]
 } satisfies CSSProperties
+/** The gap between two pips, px: a pip's width is what the row's gaps leave. */
+export const C_GAP = 2
 export const C_ROW = {
   display: 'flex',
   minWidth: 0,
-  justifyContent: 'center',
-  gap: space[2]
+  gap: `${C_GAP}px`
 } satisfies CSSProperties
 export const C_PIP = {
-  height: '14px',
-  width: 'calc((100% - 15px) / 6)',
+  height: '10px',
   minWidth: 0,
   flexShrink: 0,
   borderRadius: radius.badge,

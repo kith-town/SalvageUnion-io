@@ -8,10 +8,10 @@ import type { CSSProperties } from 'react'
 import type { RefObjectContentBlock } from 'salvageunion-reference'
 import { normalizePatternName } from 'salvageunion-reference'
 import { space } from '../../../design/tokens'
+import { stripHostParenthetical } from '../../../lib/stripHostParenthetical'
 import { Slab } from '../../atoms/Slab'
 import type { ContentFontSize } from '../Content'
 import { Content } from '../Content'
-import { stripHostParenthetical } from './stripHostParenthetical'
 
 /** A named prose block: its name tab over its prose. The block's bottom
  *  margin (`.su-ec-block`) is a class: it drops on the last child. */

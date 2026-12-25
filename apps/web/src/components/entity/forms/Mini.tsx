@@ -20,8 +20,8 @@ import { ProseOwnerContext } from '../nameRefs'
 import { Chips } from '../parts/Chips'
 import { watchTokenOverflow } from '../parts/chipFit'
 import { chipCount } from '../parts/chipSet'
-import { ActionFactLine, FactLine } from '../parts/FactLine'
-import { actionFacts, factParts } from '../parts/factParts'
+import { FactLine } from '../parts/FactLine'
+import { factParts } from '../parts/factParts'
 import { KindLabel } from '../parts/KindLabel'
 import { bandFrame, holeBand, pageBandPaint, paintFor } from '../parts/paint'
 import type { TagItem } from '../parts/tagItems'
@@ -193,7 +193,7 @@ export function Mini({
   /**
    * Contentful: what it does as one quiet line (`FactLine`), its cost alone on
    * the head (E17). `reading`: an action on its host's Page, a card at reading
-   * size in the page's colour, its damage first (`ActionFactLine`).
+   * size in the page's colour.
    */
   factLine?: boolean | 'reading'
   /** Its host's one dim (`SELECT_DIM`): unchosen beside a chosen toggle, not on hand. */
@@ -386,11 +386,7 @@ export function Mini({
         {/* What of the head's chips does not fit beside the name: the body's
             first row (C2b, `chipFit.ts`). */}
         {hasChips && <ChipOverflowRow />}
-        {reading ? (
-          <ActionFactLine facts={actionFacts(model)} linkable={!insidePeek} />
-        ) : (
-          quiet && <FactLine parts={factParts(model)} linkable={!insidePeek} tier={!!model.tier} />
-        )}
+        {(reading || quiet) && <FactLine parts={factParts(model)} linkable={!insidePeek} />}
         {body.text !== false && (
           <ProseOwnerContext.Provider value={model.ref?.id}>
             <MiniText model={model} chassisName={body.chassisName} />

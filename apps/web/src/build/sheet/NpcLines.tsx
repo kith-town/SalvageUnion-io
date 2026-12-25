@@ -4,7 +4,7 @@
  * (`CrewLeadMini`, N3: a bay's crew lead and a crawler type's special NPC).
  * Each crew lead has a name, keepsake, motto, detail, facts and 4 HP.
  *
- * In Read each is its small caps label over its value, as Detail's prose
+ * In Read Detail is its words alone, and each other its small caps label over its value
  * (NPC details are rows, never `[label | value]` chips, the label above,
  * not to the left); Facts' value is the one chip well (`ChipListEditor`). In
  * Edit each
@@ -42,10 +42,10 @@ const ROW_VALUE = { margin: 0, minWidth: 0 } satisfies CSSProperties
 const ROW_VALUE_GROW = { flex: '1 1 0%' } satisfies CSSProperties
 
 const ROW_VALUE_PROSE = {
-  color: tokens.themed.wkMuted, // design-tokens-ignore(muted-note): a row value, set in its row
+  color: tokens.themed.ink,
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.chip,
-  lineHeight: 1.375
+  fontSize: tokens.fontSize.body,
+  lineHeight: 1.5
 } satisfies CSSProperties
 
 /** The id lines; each line's share of a row is `.su-sheet-npc-lines`' (a container query). */
@@ -216,9 +216,8 @@ export function NpcLines({
             placeholder={buildSheetCopy('addADetail')}
           />
         ) : (
-          <NpcRow label={buildSheetCopy('detail')} grow className="su-sheet-npc-wide">
-            {detail}
-          </NpcRow>
+          // Its own words need no name over them.
+          <p className="su-sheet-npc-wide su-dash-prose">{detail}</p>
         ))}
       {showFacts &&
         (onFactsChange ? (

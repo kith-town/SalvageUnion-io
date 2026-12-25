@@ -235,6 +235,8 @@ export function CrawlerDash({
                 <LeadCell
                   key="lead"
                   lead={lead}
+                  // Paper has a column for it.
+                  hp={!printing}
                   peekAt={bay?.npc ? embeddedPeekAddress('crawler-bays', bay.id, 'npc') : undefined}
                 />
               ) : (
@@ -242,7 +244,7 @@ export function CrawlerDash({
               ),
               lead.keepsake,
               lead.motto,
-              lead.hp
+              printing ? lead.hp : ''
             ],
       ...(bay
         ? {

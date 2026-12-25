@@ -249,7 +249,7 @@ export function IndexLedger({
     <>
       {/* No caption says the order: the sorted column's head marks it
           (`aria-sort`); the way back stands on the rail's status line. */}
-      <section>
+      <section className="su-index-ledger" data-list={schemaId}>
         <Ledger
           reading
           label={noun}
@@ -270,7 +270,11 @@ export function IndexLedger({
               }
             : {})}
           dense={shown.length >= DENSE_COLUMNS}
-          prose={shown.length <= 1 && columns.some(column => column.key === 'lead')}
+          // An ability is told by its words too: its line reads as a guide's does.
+          prose={
+            (shown.length <= 1 || schemaId === 'abilities') &&
+            columns.some(column => column.key === 'lead')
+          }
         />
       </section>
     </>

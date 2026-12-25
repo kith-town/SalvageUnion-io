@@ -293,7 +293,7 @@ describe('a Campaign’s NPCs', () => {
     expect(npcs.getByRole('link', { name: /Kessler/ }).getAttribute('href')).toBe(
       '/npcs/n-here?edit=1'
     )
-    expect(npcs.getByText('Sergeant')).toBeTruthy()
+    expect(npcs.getByText(/^Sergeant · /)).toBeTruthy()
     expect(npcs.queryByText('Voss')).toBeNull()
     expect(npcs.getByRole('link', { name: '+ Design an NPC' }).getAttribute('href')).toBe(
       '/npcs/new?game=g1'
@@ -325,11 +325,11 @@ describe('the plan', () => {
     )
   })
 
-  test('the list is Session plans, and says what they are for', async () => {
+  test('the list is Session plans, and an empty one says what to do', async () => {
     setQueryAnswers({ 'games.get': GAME, 'plan.get': null })
     await renderPrep()
     expect(screen.getByRole('heading', { name: /Session plans/ })).toBeTruthy()
-    expect(screen.getByText('Notes for each time the table meets.')).toBeTruthy()
+    expect(screen.getByText('No plans yet. Keep one for each time you meet.')).toBeTruthy()
   })
 
   // MD4-01: a note typed and not clicked out of was lost to a refresh.
@@ -605,7 +605,9 @@ describe('the plan', () => {
       const errors = spyOn(console, 'error').mockImplementation(() => {})
       await renderPrep()
       await act(async () => {
-        fireEvent.change(screen.getByLabelText('Notes'), { target: { value: 'Last words.' } })
+        fireEvent.change(screen.getByLabelText('Notes'), {
+          target: { value: 'Last words.' }
+        })
         fireEvent(window, new Event('pagehide'))
       })
       await settle(() => screen.queryByText('Not saved') !== null)

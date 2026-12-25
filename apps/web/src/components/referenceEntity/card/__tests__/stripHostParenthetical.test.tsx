@@ -10,8 +10,8 @@
 import { describe, expect, test } from 'bun:test'
 import { cleanup, render, screen } from '@testing-library/react'
 import { SalvageUnionReference } from 'salvageunion-reference'
+import { stripHostParenthetical } from '../../../../lib/stripHostParenthetical'
 import { ReferenceEntityCard } from '../ReferenceEntityCard'
-import { stripHostParenthetical } from '../stripHostParenthetical'
 
 describe('stripHostParenthetical', () => {
   test('strips when the parenthetical matches the host exactly', () => {

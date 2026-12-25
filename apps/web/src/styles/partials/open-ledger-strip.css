@@ -254,15 +254,6 @@
   white-space: normal;
 }
 
-.su-row-rules__marks {
-  color: var(--color-ink-75);
-  font-family: var(--font-body);
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-medium);
-  line-height: 1.4;
-  margin: 0;
-}
-
 .su-row-rules__text {
   color: var(--color-ink);
   font-family: var(--font-body);

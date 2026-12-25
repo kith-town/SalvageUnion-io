@@ -45,6 +45,7 @@ import {
 } from '../../components/index'
 import { UnitRow } from '../../components/shared/UnitRow'
 import { useServerAction } from '../../lib/connection/useServerAction'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import { useCrawlers, useHydrateEntities, useNpcs, useSoftLinkList } from '../../lib/entities'
 import { assignCrew } from '../../lib/links/assignLink'
 import type { CrewAssignment, CrewSlotView } from '../../lib/npcs/npcModel'
@@ -290,7 +291,9 @@ function CrewSlots({
       name={npcCopy('crawlerCrew')}
       facts={
         <p className="su-split-page__lede">
-          {[crawler.name, typeName ? `${typeName} type` : null].filter(Boolean).join(' · ')}
+          {[curlyQuotes(crawler.name), typeName ? `${typeName} type` : null]
+            .filter(Boolean)
+            .join(' · ')}
         </p>
       }
       side={board}

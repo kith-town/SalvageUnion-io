@@ -23,6 +23,7 @@ export const buildDashCopy = messages({
   reaction: 'reaction',
   passive: 'passive',
   actionOf: '{type} action',
+  noRules: 'The book gives no rules for this.',
   usesOf: '{left} of {max} left',
   pay: 'Pay',
   upkeepOf: '{scrap} Scrap, Tech {tl} or better',

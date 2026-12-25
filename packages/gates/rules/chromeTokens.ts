@@ -145,7 +145,6 @@ const DASHED_FILES: readonly [string, string][] = [
   ['apps/web/src/components/atoms/Conditions.tsx', 'an edit field: the + Add chip'],
   ['apps/web/src/components/containers/AdderBox.tsx', 'an edit field: the + add intake'],
   // An empty slot.
-  ['apps/web/src/components/atoms/SlotGrid.tsx', 'an empty slot: a cargo cell'],
   ['apps/web/src/components/containers/EmptyState.tsx', 'an empty slot: the empty state'],
   ['apps/web/src/components/shared/EntityPhoto.tsx', 'an empty slot: no photo yet'],
   ['apps/web/src/build/sheet/StorageManifest.tsx', 'an empty slot: an unlinked counterpart']

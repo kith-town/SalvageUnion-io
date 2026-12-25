@@ -14,6 +14,7 @@ import { UnitDown } from '../../components/entity/UnitDown'
 import type { HeaderMenuItem } from '../../components/index'
 import { HeaderMenu, InlineRef, Stat, TechLevel, Text, TitledBox } from '../../components/index'
 import { PilotPortrait } from '../../components/shared/PilotFace'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import type { RosterRow } from '../../lib/games/gameRoster'
 import { rosterSheetHref } from '../../lib/games/gameRoster'
 import type { UnitReading } from '../../lib/units/unitModel'
@@ -39,7 +40,7 @@ export function CrewPlate({ row, wears, readings, menu, disabled, onAssign }: Cr
       as="section"
       title={row.name}
       titleAs="h3"
-      titleContent={<InlineRef href={rosterSheetHref(row)}>{row.name}</InlineRef>}
+      titleContent={<InlineRef href={rosterSheetHref(row)}>{curlyQuotes(row.name)}</InlineRef>}
       tone="pilot"
       className="su-crew-plate"
       body="flush"

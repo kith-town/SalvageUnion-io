@@ -342,7 +342,7 @@ function LedgerList({
   const stamp = (key: string, text: string, title?: string, statKey?: string) => {
     const mark = (
       <Badge shape="stamp" size="mini" surface="solid">
-        {key === 'cost' && <CostMark />}
+        {key === 'cost' && !reading && <CostMark />}
         {text}
         {onSort && sortSlot(sort, key)}
       </Badge>

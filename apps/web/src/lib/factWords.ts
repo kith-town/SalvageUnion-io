@@ -14,8 +14,8 @@ export function rangeWords(range: string | readonly string[]): string {
   return factCopy('rangeNamed', { range: named })
 }
 
-/** An attack's Damage where it leads its card: "Damage 3 HP". */
+/** An attack's Damage, which leads its line: "Damage 3 HP". */
 export const damageLed = (damage: string): string => factCopy('damageLed', { damage })
 
-/** An attack's Damage as a sentence says it: "4 SP damage". */
-export const damageWords = (damage: string): string => factCopy('damageNamed', { damage })
+/** What joins the facts of an action's one line (E17). */
+export const FACT_DOT = ' · '

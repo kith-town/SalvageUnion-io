@@ -72,6 +72,15 @@ type TopNavigationProps = {
   pathname?: string
 }
 
+/** Pages of the static site that are in no area. */
+const OUTSIDE_THE_REFERENCE: ReadonlySet<string> = new Set([
+  '/sign-in',
+  '/sign-up',
+  '/reset-password',
+  '/sign-in-unavailable',
+  '/offline'
+])
+
 export function TopNavigation({
   breadcrumbs,
   pageHasSearch = false,
@@ -83,7 +92,10 @@ export function TopNavigation({
   const howToCurrent =
     pathname === howTo ? 'page' : pathname?.startsWith(howTo) ? 'true' : undefined
   // About, Privacy and the rest of the page foot's links are about the site, not in the Reference.
-  const noArea = pathname !== undefined && siteLinkAt(pathname) !== undefined
+  // So are the pages an account is signed in on, and the one shown with no connection.
+  const noArea =
+    pathname !== undefined &&
+    (siteLinkAt(pathname) !== undefined || OUTSIDE_THE_REFERENCE.has(pathname.replace(/\/$/, '')))
   return (
     <UnionBar
       product="reference"

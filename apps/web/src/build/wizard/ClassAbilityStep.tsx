@@ -27,6 +27,7 @@ type SURAbilitiesAccessor = {
  * they open (r8 F3), so a class is chosen seeing them. The Salvager's says
  * what the book says of it (p.18).
  */
+// A phone says both under the name (`phoneUnder`, `.su-wiz-classes`): two columns overrun it.
 function classColumns(
   firstLine: (c: SelectableBaseClass) => string
 ): readonly PickColumn<SelectableBaseClass>[] {
@@ -36,15 +37,17 @@ function classColumns(
       label: buildWizardCopy('coreTrees'),
       kind: 'line',
       phone: true,
-      value: c => (anyCore(c) ? buildWizardCopy('anyCoreTree') : c.coreTrees.join(' · '))
+      value: coreLine
     },
-    // A phone says them under the name (`phoneUnder`): two columns overrun it.
     { key: 'first', label: buildWizardCopy('firstAbilities'), kind: 'line', value: firstLine }
   ]
 }
 
 /** The Salvager's trees: any Core Tree (p.18). */
 const anyCore = (c: SelectableBaseClass) => c.coreTrees.length > 3
+
+const coreLine = (c: SelectableBaseClass) =>
+  anyCore(c) ? buildWizardCopy('anyCoreTree') : c.coreTrees.join(' · ')
 
 /** What tells the Level-1 abilities apart, a line each. */
 const ABILITY_COLUMNS = abilityColumns<RefAbility>()
@@ -131,7 +134,7 @@ export function ClassAbilityStep({
   return (
     <div className="su-wiz-compare-layout su-wiz-compare-layout--under">
       <div className="su-wiz-compare-main">
-        <div>
+        <div className="su-wiz-classes">
           <PickList
             title={buildWizardCopy('pilotClass')}
             note={buildWizardCopy('choose1')}
@@ -139,7 +142,16 @@ export function ClassAbilityStep({
             rowKey={c => c.id}
             rowName={c => c.name}
             columns={classColumns(firstLine)}
-            phoneUnder={firstLine}
+            phoneUnder={c => (
+              <>
+                <span className="su-wiz-phone-under__label">{buildWizardCopy('coreTrees')}</span>
+                {coreLine(c)}
+                <span className="su-wiz-phone-under__label">
+                  {buildWizardCopy('firstAbilities')}
+                </span>
+                {firstLine(c)}
+              </>
+            )}
             selected={classId || undefined}
             onSelect={id => {
               picked.current = true

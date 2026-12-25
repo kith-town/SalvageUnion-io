@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { damageWords, rangeWords } from '../factWords'
+import { damageLed, rangeWords } from '../factWords'
 
 describe('a fact as a sentence says it', () => {
   test('the band comes before "Range"', () => {
@@ -9,6 +9,6 @@ describe('a fact as a sentence says it', () => {
   })
 
   test('damage says what it is', () => {
-    expect(damageWords('4 SP')).toBe('4 SP damage')
+    expect(damageLed('4 SP')).toBe('Damage 4 SP')
   })
 })

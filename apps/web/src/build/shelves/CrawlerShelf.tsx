@@ -5,6 +5,7 @@
 
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { HeaderMenuItem } from '../../components/index'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import type { ShelfGame } from '../../lib/shelves/shelfItems'
 import {
   crawlerChips,
@@ -40,7 +41,7 @@ export function CrawlerShelf({ crawlers, games, sharedByLink, menu, copy }: Craw
         const r = rowStats(crawlerRailItems(c))
         return {
           id: c.id,
-          name: c.name,
+          name: curlyQuotes(c.name),
           href: `/crawlers/${c.id}`,
           under: under([...crawlerChips({ crawler: c, games }), ...linkChip(sharedByLink, c.id)]),
           cells: [

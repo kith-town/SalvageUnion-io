@@ -9,6 +9,7 @@ import { gamePath } from 'game-domain/entityKinds'
 import { UnitDown } from '../components/entity/UnitDown'
 import { InlineRef, Stat, Text, TitledBox } from '../components/index'
 import { PilotPortrait } from '../components/shared/PilotFace'
+import { curlyQuotes } from '../lib/curlyQuotes'
 import { formatAgo, todayDay } from '../lib/formatDate'
 import { playCopy } from '../messages/play'
 import { useAwaited } from '../replica/awaited'
@@ -120,7 +121,8 @@ export function CampaignCard({
           {crawler && (
             <>
               {' '}
-              {playCopy('livesOn')} <InlineRef href={crawler.href}>{crawler.name}</InlineRef>.
+              {playCopy('livesOn')}{' '}
+              <InlineRef href={crawler.href}>{curlyQuotes(crawler.name)}</InlineRef>.
             </>
           )}
         </Text>

@@ -250,6 +250,7 @@ const base = {
   wallMech: 'rgb(122, 151, 138)',
   wallCrawler: 'rgb(184, 74, 134)',
   wallAdversary: 'rgb(140, 75, 56)',
+  wallNone: 'rgb(146, 141, 136)',
   wallInk: 'rgb(40, 32, 25)',
   /** The adversary brown as text or a frame. */
   adversaryInk: 'rgb(140, 75, 56)',
@@ -444,6 +445,7 @@ export const darkColor = {
   wallMech: 'rgb(54, 72, 63)',
   wallCrawler: 'rgb(107, 44, 80)',
   wallAdversary: 'rgb(90, 48, 36)',
+  wallNone: 'rgb(61, 56, 49)',
   wallInk: 'rgb(238, 232, 222)'
 } as const satisfies Partial<Record<keyof typeof color, string>>
 

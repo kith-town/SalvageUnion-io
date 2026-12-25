@@ -334,12 +334,12 @@
       > .su-slab-section__body > :is(.su-chassis-ability, .su-dash-facts, .su-dash-prose)
     )
     > *,
-  .su-slab-section:has(
+  .su-slab-section:not(.su-slab-section--lined):has(
       > .su-slab-section__body > :is(p, st-prose, .su-entity-page__prose):first-child
     )
     > *,
   .su-slab-section--panel > *,
-  .su-slab-section:has(
+  .su-slab-section:not(.su-slab-section--lined):has(
       > .su-slab-section__body > :is(ul, ol):first-child:not(.su-mini-grid, .su-start-here__steps)
     )
     > *,

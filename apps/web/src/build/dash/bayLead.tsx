@@ -10,6 +10,7 @@ import {
   usePeekAttrs
 } from '../../components/entity/peekContext'
 import { InlineRef } from '../../components/index'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { Lead } from './bayLead.model'
 
@@ -29,15 +30,37 @@ function LeadPost({ peekAt, children }: { peekAt: string | undefined; children: 
   )
 }
 
-/** The lead's cell: their name, then their post in the book's words ("the Princeps"). */
-export function LeadCell({ lead, peekAt }: { lead: Lead; peekAt?: string | undefined }) {
+/**
+ * The lead's cell: their name, then their post in the book's words ("the
+ * Princeps"), and with `hp` their HP, which is theirs and never the bay's.
+ */
+export function LeadCell({
+  lead,
+  peekAt,
+  hp = false
+}: {
+  lead: Lead
+  peekAt?: string | undefined
+  hp?: boolean
+}) {
+  const reading = hp && lead.hp !== '' && (
+    <>
+      {' '}
+      <span className="su-bay-lead__hp">
+        {buildSheetCopy('hp')} {lead.hp}
+      </span>
+    </>
+  )
   if (!lead.name)
     return lead.position ? (
-      <LeadPost peekAt={peekAt}>{buildSheetCopy('thePost', { post: lead.position })}</LeadPost>
+      <>
+        <LeadPost peekAt={peekAt}>{buildSheetCopy('thePost', { post: lead.position })}</LeadPost>
+        {reading}
+      </>
     ) : null
   return (
     <>
-      <b className="su-bay-lead__name">{lead.name}</b>
+      <b className="su-bay-lead__name">{curlyQuotes(lead.name)}</b>
       {lead.position && ' '}
       {lead.position && (
         <span className="su-bay-lead__post">
@@ -46,6 +69,7 @@ export function LeadCell({ lead, peekAt }: { lead: Lead; peekAt?: string | undef
           </LeadPost>
         </span>
       )}
+      {reading}
     </>
   )
 }

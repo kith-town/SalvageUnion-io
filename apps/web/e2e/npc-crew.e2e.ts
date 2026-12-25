@@ -37,7 +37,11 @@ test('design an NPC from a template, crew a bay with it, and give the bay back',
   // The band names the page; the wizard's step is its h1 (WizShell).
   await expect(page.getByText(/^Design an NPC/)).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: /Template/ })).toBeVisible()
-  await page.getByRole('radio', { name: 'Start from Veteran' }).click()
+  await page
+    .locator('label.su-ledger__pick')
+    .filter({ hasText: /^Veteran/ })
+    .first()
+    .click()
   // A template is one page after Template: the name first, its stats and actions below (r6 B3).
   await page.getByRole('button', { name: 'Next: Design' }).click()
   await expect(page.getByLabel(/^Name/)).toBeFocused()

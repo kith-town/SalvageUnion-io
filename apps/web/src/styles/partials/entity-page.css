@@ -361,6 +361,16 @@
    numeral large on top, and at its foot the band's strip with the label on
    its paper cut-out, as a door's name sits under its art. No panel holds
    them: they stand on the page's grid, a block apart, and wrap. */
+/* Headings among an entity's own words (a Pilot Bay's kinds of training): under the page's
+   sections in size, with room over each. */
+.su-entity-page__prose .su-ec-block .su-rule-head {
+  margin-block-start: var(--space-20);
+
+  > .su-rule-head__label {
+    font-size: var(--text-readout);
+  }
+}
+
 .su-entity-page .su-stat-column:not(.su-stat-column--compact) {
   --su-tile-label: calc(var(--text-body) + 2 * var(--space-4));
   --su-grid-gap: var(--space-12);

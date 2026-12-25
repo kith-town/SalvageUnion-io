@@ -95,28 +95,36 @@
   flex: 1 1 24rem;
 }
 
-/* How many players have a pilot: a mark each, filled from the left, beside the same in words. */
-.su-party-ready {
+/* Prep's encounters and NPCs: the name, what it is in quiet words at the line's end, its menu. */
+.su-prep-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-prep-rows > li {
   align-items: center;
+  border-block-end: var(--bw-hairline) solid var(--color-ink-15);
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-12);
+  gap: var(--space-4) var(--space-12);
+  min-block-size: var(--size-full);
+  padding-block: var(--space-4);
 }
 
-.su-party-ready__pips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-6);
+.su-prep-rows__name {
+  flex: 1 1 auto;
+  font-family: var(--font-cond);
+  font-size: var(--text-readout);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  min-inline-size: 0;
+  overflow-wrap: break-word;
 }
 
-.su-party-ready__pip {
-  border: var(--bw-chrome) solid var(--color-pilot);
-  height: 1.25rem;
-  width: 1.25rem;
-}
-
-.su-party-ready__pip[data-filled] {
-  background: var(--color-pilot);
+.su-prep-rows__facts {
+  color: var(--color-ink-75);
+  font-size: var(--text-body);
+  text-align: end;
 }
 
 /* The Pilots already in a Campaign, on its invite: a face, a name and a Class each. */

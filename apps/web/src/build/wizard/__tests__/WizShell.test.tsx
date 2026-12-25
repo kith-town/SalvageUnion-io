@@ -132,6 +132,41 @@ describe('WizShell', () => {
 
   test("the dock's ⋯ holds Cancel and the off-rules way out, a phone's rows (R44)", async () => {
     const onEscape = mock(() => {})
+    const media = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      ...media.call(window, query),
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {}
+    })) as typeof window.matchMedia
+    try {
+      render(
+        <WizShell
+          kind="mech"
+          eyebrow="New Mech"
+          steps={['Chassis', 'Review']}
+          active={0}
+          title="Choose your Chassis"
+          onCancel={() => {}}
+          onNext={() => {}}
+          onEscape={onEscape}
+          submitLabel="Create Mech"
+        >
+          <p>Step content</p>
+        </WizShell>
+      )
+      fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
+      expect(await screen.findByRole('menuitem', { name: 'Cancel' })).toBeTruthy()
+      fireEvent.click(
+        screen.getByRole('menuitem', { name: 'Off-rules build? Build it on the Live Sheet' })
+      )
+      expect(onEscape).toHaveBeenCalledTimes(1)
+    } finally {
+      window.matchMedia = media
+    }
+  })
+
+  test('a wide screen has Cancel in the dock, so its ⋯ does not say it again', async () => {
     render(
       <WizShell
         kind="mech"
@@ -141,18 +176,15 @@ describe('WizShell', () => {
         title="Choose your Chassis"
         onCancel={() => {}}
         onNext={() => {}}
-        onEscape={onEscape}
+        onEscape={() => {}}
         submitLabel="Create Mech"
       >
         <p>Step content</p>
       </WizShell>
     )
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
-    expect(await screen.findByRole('menuitem', { name: 'Cancel' })).toBeTruthy()
-    fireEvent.click(
-      screen.getByRole('menuitem', { name: 'Off-rules build? Build it on the Live Sheet' })
-    )
-    expect(onEscape).toHaveBeenCalledTimes(1)
+    await screen.findByRole('menuitem', { name: /Off-rules/ })
+    expect(screen.queryByRole('menuitem', { name: 'Cancel' })).toBeNull()
   })
 
   test('signed out: step 1 says saving needs a sign-in; Review keeps the build as a file (r2 D2, D3)', () => {

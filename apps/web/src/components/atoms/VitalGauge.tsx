@@ -6,13 +6,14 @@ import { atomsCopy } from '../../messages/components-atoms'
 import type { Size } from '../../styles/sizing'
 import { capsLabel } from './capsLabel'
 import { FOCUS_RING } from './interaction'
-import { pipClickValue, statBlockRowStarts, trackSegmentState } from './pipRows'
+import { COMPACT_PER_ROW, pipClickValue, statBlockRowStarts, trackSegmentState } from './pipRows'
 import { POSTER_STAMP } from './posterStamp'
 import { StepButton } from './SmallButtons'
 import type { ProvenanceLine } from './StatProvenance'
 import { StatProvenance } from './StatProvenance'
 import { VitalGaugeValue } from './VitalGaugeValue'
 import {
+  C_GAP,
   C_HEAD,
   C_LABEL,
   C_PIP,
@@ -139,7 +140,7 @@ export type VitalGaugeProps = {
    *          gauge is a destination readout, so its resting rung is `full`.
    *   `compact` — the instrument layout (Play's cue): label · the pips ·
    *          value/max on one line, no big numeral, no caption. Its pips take
-   *          the §4.5 row split, each a sixth of the bay wide.
+   *          one straight row up to twelve, the §4.5 split past it.
    *   `mini` — HP cells (a crawler bay's crew lead, R46): label · value/max over
    *          a square block of small square cells. No numeral, no caption.
    */
@@ -338,14 +339,17 @@ export function VitalGauge({
   }
 
   // COMPACT — the instrument bar (Play's cue): label and value/max on one row,
-  // the §4.5 pip rows beneath. No big numeral or caption.
+  // the pips in a straight row beneath. No big numeral or caption.
   if (size === 'compact') {
+    const rows = statBlockRowStarts(segCount, COMPACT_PER_ROW)
+    const widest = Math.max(1, ...rows.map(row => row.count))
+    const pip = { ...C_PIP, width: `calc((100% - ${(widest - 1) * C_GAP}px) / ${widest})` }
     const compactRows = (
       <>
-        {statBlockRowStarts(segCount).map(segRow => (
+        {rows.map(segRow => (
           <div key={segRow.start} style={C_ROW}>
             {Array.from({ length: segRow.count }, (_, c) => segRow.start + c).map(i =>
-              segment(i, trackSegmentState(i, shown, max, dangerFrom), C_PIP, editable)
+              segment(i, trackSegmentState(i, shown, max, dangerFrom), pip, editable)
             )}
           </div>
         ))}
@@ -361,11 +365,8 @@ export function VitalGauge({
           <VitalGaugeValue shown={shown} max={max} large={stepper !== null} />
         </div>
         {/*
-         * Pips follow the §4.5 row split (`statBlockRowStarts`: at most six a
-         * row, balanced, bottom-heavy) — the same split the sheet's gauges
-         * draw, so Heat 6 is one row of 6, SP 12 is 6/6 and Cargo 16 is 5/5/6.
-         * Every pip is one sixth of the bay (less the gaps) whatever its row
-         * holds, so a pip's width stays steady; a shorter row sits centred.
+         * One straight row up to twelve pips, filling the bay; past twelve the
+         * §4.5 split (Cargo 16 is 8/8), every pip as wide as the widest row's.
          */}
         {editable ? slider(C_ROWS, compactRows) : <div style={C_ROWS}>{compactRows}</div>}
       </div>

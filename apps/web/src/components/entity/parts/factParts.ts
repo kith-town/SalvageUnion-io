@@ -1,4 +1,4 @@
-import { damageLed, damageWords, rangeWords } from '../../../lib/factWords'
+import { damageLed, rangeWords } from '../../../lib/factWords'
 import type { EntityFormModel } from '../types'
 import { actionTypeStamps } from './actionStamps'
 import type { TagItem } from './tagItems'
@@ -6,9 +6,6 @@ import { traitTags } from './tagItems'
 
 /** One fact of the line; a trait keeps its entry. */
 export type FactPart = { key: string; text: string; tag?: TagItem | undefined }
-
-/** The facts of an action's own card, in the order a table asks for them (`actionFacts`). */
-export type ActionFacts = { damage: string | undefined; facts: FactPart[]; traits: FactPart[] }
 
 type Facts = Pick<EntityFormModel, 'actionType' | 'mechActionType' | 'facts' | 'traits'>
 
@@ -19,17 +16,21 @@ const inSentence = (stamp: string): string => stamp.replace(/ Action\b/, ' actio
 const measured = (name: string, value: string): string => {
   const key = name.toLowerCase()
   if (key === 'range') return rangeWords(value)
-  if (key === 'damage') return damageWords(value)
+  if (key === 'damage') return damageLed(value)
   return `${name} ${value}`
 }
 
+/** Where a fact stands in the line: damage, range, what it takes, its traits. */
+const RANK: Readonly<Record<string, number>> = { damage: 0, range: 1 }
+const rankOf = (part: FactPart): number => (part.tag ? 3 : (RANK[part.key] ?? 2))
+
 /**
- * What an entity's action does, in words: how long it takes, its range, its
- * damage and its traits. Every quiet line of facts is made here, so a sheet,
- * a class page and a pilot's tree word one alike.
+ * What an entity's action does, in words and in THE order (E17): its damage,
+ * its range, how long it takes, then its traits. Every quiet line of facts is
+ * made here, so the Reference, a sheet and a printed page say one line.
  */
 export function factParts(model: Facts): FactPart[] {
-  return [
+  const parts: FactPart[] = [
     ...actionTypeStamps(model.actionType, model.mechActionType).map(stamp => ({
       key: stamp,
       text: inSentence(stamp)
@@ -47,20 +48,5 @@ export function factParts(model: Facts): FactPart[] {
       }
     })
   ]
-}
-
-/**
- * An action's facts on its own card at reading size: its damage first, then
- * its range, how long it takes, and its traits as one list ("Damage 3 HP ·
- * Close Range · Turn action · Ballistic, Unwieldy").
- */
-export function actionFacts(model: Facts): ActionFacts {
-  const damage = model.facts.find(fact => fact.key === 'damage')
-  const parts = factParts(model).filter(part => part.key !== 'damage')
-  const rank = (part: FactPart) => (part.key === 'range' ? 0 : 1)
-  return {
-    damage: damage && damageLed(String(damage.value)),
-    facts: parts.filter(part => !part.tag).sort((a, b) => rank(a) - rank(b)),
-    traits: parts.filter(part => part.tag)
-  }
+  return parts.sort((a, b) => rankOf(a) - rankOf(b))
 }

@@ -12,6 +12,7 @@ import {
   Text,
   tokens
 } from '../../components/index'
+import { PageSections } from '../../components/PageSections'
 import { Together } from '../../components/shared/Together'
 import { useMe, useUpdateProfile } from '../../lib/account/accountApi'
 import { deleteAccount, exportAccount } from '../../lib/auth/session'
@@ -266,15 +267,9 @@ function AccountContents() {
     { id: 'account-delete', label: buildAccountCopy('deleteAccount') }
   ]
   return (
-    <nav aria-label={buildAccountCopy('yourAccountTitle')}>
-      <ul className="su-split-page__jumps">
-        {sections.map(({ id, label }) => (
-          <li key={id}>
-            <a href={`#${id}`}>{label}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <div className="su-side-box">
+      <PageSections sections={sections} />
+    </div>
   )
 }
 
