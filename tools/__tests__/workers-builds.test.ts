@@ -118,6 +118,7 @@ describe('the commands', () => {
     expect(cli(['deploy'], { WORKERS_CI_BRANCH: 'main' }, sh)).toBe(0)
     expect(ran()).toEqual([
       'bunx cf d1 migrations apply 10bc74c2-6953-42f3-875b-71dd62f54856 --dir migrations',
+      'bunx kithtown gates carry-assets .cloudflare/output/v1/workers/default/assets --site=https://salvageunion.io --prefix=/assets/',
       'bunx cf deploy --prebuilt --force',
       'bash tools/smoke-production.sh --settle 30'
     ])
@@ -152,6 +153,7 @@ describe('the commands', () => {
       'bunx cf d1 query 22c65062-40d5-4af8-9c81-c3ab6a6132e1 --sql=DROP TRIGGER IF EXISTS staging_game;',
       'bunx cf d1 migrations apply 22c65062-40d5-4af8-9c81-c3ab6a6132e1 --dir migrations',
       `bunx cf d1 query 22c65062-40d5-4af8-9c81-c3ab6a6132e1 --sql=${SQL}`,
+      'bunx kithtown gates carry-assets .cloudflare/output/v1/workers/default/assets --site=https://staging.salvageunion.io --prefix=/assets/',
       'bunx cf deploy --prebuilt --force'
     ])
     const wrong = fakeShell({}, built('su-srd'))

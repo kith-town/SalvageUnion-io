@@ -14,6 +14,7 @@
 
 import { fontData } from 'astro:assets'
 import { ACCOUNT_HINT_SCRIPT } from '../../../src/lib/accountHintScript'
+import { FIRST_LOAD_SCRIPT } from '../../../src/lib/firstLoadScript'
 import { SCRIPT_FONT_VARIABLE } from '../../../src/lib/scriptFont'
 import { SCROLLBAR_SCRIPT } from '../../../src/lib/scrollbarScript'
 import { THEME_SCRIPT } from '../../../src/lib/themeScript'
@@ -38,7 +39,7 @@ const hand = fontData[SCRIPT_FONT_VARIABLE]
 if (!hand) throw new Error('[build] the script font has no woff2 file')
 ---
 <html lang="en">
-  <head><Fragment set:html={lead} /><script is:inline set:html={`${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT};${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)};${LOADING_BAND_SCRIPT}`}></script><Fragment set:html={head} /><Fonts /></head>
+  <head><Fragment set:html={lead} /><script is:inline set:html={`${FIRST_LOAD_SCRIPT}${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT};${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)};${LOADING_BAND_SCRIPT}`}></script><Fragment set:html={head} /><Fonts /></head>
   <body><Fragment set:html={body} /><script>
     import '@vitejs/plugin-react/preamble'
     import '../../../src/main'

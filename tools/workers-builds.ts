@@ -14,7 +14,7 @@
  *
  * - `build`: the site's one build. Its commit is `WORKERS_CI_COMMIT_SHA`. The
  *   changelog is `main`'s history (ADR-041), so a shallow clone is deepened first.
- * - `deploy` (`main`): the shared database's migrations, `cf deploy`
+ * - `deploy` (`main`): the shared database's migrations, the live site's hashed files, `cf deploy`
  *   of that build, then the production smoke list. A failed smoke fails the build.
  * - `deploy-bot`: the bot's `cf build` and `cf deploy`, then its slash commands, with
  *   `DISCORD_TOKEN` (`SU_DISCORD_TOKEN` in 1Password).
@@ -62,6 +62,12 @@ export const PRESET = {
       // By id: cf takes no names.
       production: DATABASE.production.id,
       staging: DATABASE.staging.id
+    },
+    // The last release's styles and scripts stay a day, for a page from just before a deploy.
+    carry: {
+      production: 'https://salvageunion.io',
+      staging: 'https://staging.salvageunion.io',
+      prefix: '/assets/'
     },
     staging: {
       worker: 'su-srd-staging',
