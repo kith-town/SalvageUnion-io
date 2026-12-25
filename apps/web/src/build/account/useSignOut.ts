@@ -48,6 +48,8 @@ export function useSignOut({
       ])
       const answer = await signOutHere({
         kept: accountGone ? keptForNobody() : keptHere(),
+        // The kit counts an unsaved wiki page itself.
+        ...(accountGone ? { ask: async () => true } : {}),
         end: async signal => {
           // Not waited for: a stalled request would hold up the removal.
           if (accountGone) void signOut(AbortSignal.timeout(15_000)).catch(captureException)

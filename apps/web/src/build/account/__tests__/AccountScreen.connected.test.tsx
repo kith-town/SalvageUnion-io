@@ -66,6 +66,7 @@ const serverMocks = await installServerMocks({
   also: { '../../lib/account/accountApi': accountApiStub }
 })
 
+const { startWikiPage } = await import('kithtown/kith/ui/wiki')
 const { AccountScreen } = await import('../AccountScreen')
 const { SyncProvider } = await import('../../../replica/SyncProvider')
 
@@ -270,6 +271,19 @@ describe('a write the server does not take says so', () => {
     expect(deletions).toBe(1)
     // The sign-out after it is loaded on the press, so the dialog closes a moment later.
     await waitFor(() => expect(screen.queryByRole('alertdialog') === null).toBe(true))
+  })
+
+  test('an unsaved wiki page goes with the account, and nothing is asked', async () => {
+    startWikiPage('ada/1', { title: 'Hob', kind: 'npc', about: '', from: 'your NPC' })
+    const drafts = () => Object.keys(sessionStorage).filter(key => key.includes('wiki'))
+    expect(drafts()).toHaveLength(1)
+    withQueries(profileQueries(ME))
+    wrap()
+
+    fireEvent.click(screen.getByText('Delete my account'))
+    await press('Permanently delete')
+    await waitFor(() => expect(drafts()).toEqual([]))
+    expect(document.querySelector('st-confirm') === null).toBe(true)
   })
 
   test('a failed deletion says so in words, never its raw text', async () => {
