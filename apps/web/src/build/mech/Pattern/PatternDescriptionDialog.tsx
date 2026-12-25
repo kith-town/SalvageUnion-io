@@ -60,7 +60,6 @@ function Body({ description, save, onClose }: Pick<Props, 'description' | 'save'
     <div style={BODY}>
       <Textarea
         aria-label={mechCopy('patternDescription')}
-        placeholder={mechCopy('whatItIsForAnd')}
         value={text}
         onChange={e => setText(e.target.value)}
         rows={5}

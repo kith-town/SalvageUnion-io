@@ -107,14 +107,16 @@ describe('MechChassisPickerModal', () => {
         open => closed.push(open)
       )
 
-      expect(screen.getByText('Your whole loadout comes along to the new chassis.')).toBeDefined()
+      expect(
+        screen.getByText('Your Systems and Modules come with you, even if they don’t fit.')
+      ).toBeDefined()
       // Reading a chassis writes nothing, and says beside its Choose what will not fit.
       const bar = await openInSearcher(other.name)
       expect(seen).toEqual([])
       expect(
         within(bar).getByText(
           new RegExp(
-            `Will not fit: ${small.name} ×\\d+\\. Choose keeps them, marked rule breaking\\.`
+            `These don’t fit: ${small.name} ×\\d+\\. You can keep them and break the rule\\.`
           )
         )
       ).toBeDefined()

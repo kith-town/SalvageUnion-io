@@ -230,7 +230,7 @@ describe('ChangeLogDrawer', () => {
       />
     )
 
-    await waitFor(() => expect(screen.getByText(/No changes recorded yet/i)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/No changes yet\./)).toBeTruthy())
   })
 
   test('without a connection it says where the log is kept, and asks the server nothing', () => {
@@ -244,7 +244,7 @@ describe('ChangeLogDrawer', () => {
       />
     )
 
-    expect(screen.getByText(/kept with your account/i)).toBeTruthy()
+    expect(screen.getByText(/You need to be online to see the Change Log\./)).toBeTruthy()
     expect(acts).toHaveLength(0)
   })
 
@@ -278,7 +278,9 @@ describe('Sheet — Change Log menu wiring', () => {
     })
 
     // The drawer (ModalShell dialog) mounts with the "Change Log" title.
-    await waitFor(() => expect(screen.getByText(/kept with your account/i)).toBeTruthy())
+    await waitFor(() =>
+      expect(screen.getByText(/You need to be online to see the Change Log\./)).toBeTruthy()
+    )
   })
 
   test('Ctrl+Z steps back one change at a time, each write naming the change it took back (r4 E3)', async () => {

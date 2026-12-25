@@ -231,8 +231,8 @@ describe('BackupMenu — Import', () => {
         lines().some(
           t =>
             typeof t.title === 'string' &&
-            t.title.startsWith('Nothing added: everything in that backup is already here') &&
-            t.title.endsWith('To bring back the backup’s version, delete yours first.')
+            t.title.startsWith('Nothing added.') &&
+            t.title.endsWith('delete yours first.')
         )
       ).toBe(true)
     )
@@ -296,7 +296,7 @@ describe('BackupMenu — Import', () => {
     choose(JSON.stringify(bundle))
     await waitFor(() =>
       expect(lines().map(t => t.title)).toContain(
-        'Nothing added: the sheets in that backup are already here. Some assignments in it were not put back: those sheets are assigned to others, or are in different places, now.'
+        'Nothing added. It’s all here already. Some assignments weren’t restored, because those sheets have moved or been reassigned.'
       )
     )
     expect(
@@ -313,7 +313,9 @@ describe('BackupMenu — Import', () => {
 
     choose('{not json')
 
-    await waitFor(() => expect(screen.getByText(/not a SalvageUnion.io backup/i)).toBeTruthy())
+    await waitFor(() =>
+      expect(screen.getByText(/That isn’t a SalvageUnion\.io backup/)).toBeTruthy()
+    )
     expect(screen.queryByText(/Imported:/)).toBeNull()
     expect(useUnits.getState().list('pilot')).toEqual([])
   })

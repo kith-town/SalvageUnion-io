@@ -97,12 +97,6 @@
     "source": "Salvage Union Workshop Manual",
     "page": 18,
     "guideType": "character-creation",
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "Follow these steps to create your Pilot character for Salvage Union."
-      }
-    ],
     "steps": [
       {
         "id": "c8d41f23-7e56-4a19-b3c2-1e8f5d9a0b74",
@@ -272,12 +266,6 @@
     "source": "Salvage Union Workshop Manual",
     "page": 94,
     "guideType": "mech-creation",
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "Follow these steps to build your starting Mech in the Mech Workshop."
-      }
-    ],
     "steps": [
       {
         "id": "f1a2b3c4-d5e6-4f78-9012-3456789abcde",
@@ -311,7 +299,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Craft a Tech 1 Mech Chassis of your choice from the Mech Chassis Blueprints list. This costs an amount of Tech 1 Scrap equal to its Salvage Value as per the normal crafting rules. For example, a Mule has a Salvage Value of 7 so would cost 7 Tech 1 Scrap to craft."
+            "value": "Craft a Tech 1 Mech Chassis of your choice from the Mech Chassis Blueprints list. This costs an amount of Tech 1 Scrap equal to its Salvage Value as per the normal crafting rules. For example, a Mule Mech has a Salvage Value of 7 so would cost 7 Tech 1 Scrap to craft."
           },
           {
             "type": "hint",
@@ -530,7 +518,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "A Union Crawler can mount Weapons Systems in its Armament Bay. To start, these can be any Tech 1 Weapons System of the players' choice. Most crawlers mount one; the Battle crawler can mount two."
+            "value": "A Union Crawler can mount a single Weapons System in its Armament Bay. To start, this can be any Tech 1 Weapons System of the players' choice."
           },
           {
             "type": "paragraph",
@@ -1266,11 +1254,11 @@
           },
           {
             "type": "paragraph",
-            "value": "A Mech that has Systems and Modules mounted on it takes up a number of Slots equal to the combined value of its Systems, Modules, and Chassis Salvage Values. For example, a Tech 2 Mirrorball Mech has a Salvage Value of 10. A Mech with 10 Cargo Slots could carry the Mirrorball, and it would take up all of its Slots. A Mech with only 6 Slots could not carry the Mirrorball."
+            "value": "A Mech that has Systems and Modules mounted on it takes up a number of Slots equal to the combined value of its Systems, Modules, and Chassis Salvage Values."
           },
           {
             "type": "paragraph",
-            "value": "If a Mech does not have enough Cargo Capacity for this, it cannot carry the entire Mech Chassis, System, or Module."
+            "value": "If a Mech does not have enough Cargo Capacity for this, it cannot carry the entire Mech Chassis, System, or Module. For example, a Tech 2 Mirrorball Mech has a Salvage Value of 10. A Mech with 10 Cargo Slots could carry the Mirrorball, and it would take up all of its Slots. A Mech with only 6 Slots could not carry the Mirrorball."
           },
           {
             "type": "paragraph",

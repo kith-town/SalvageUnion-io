@@ -93,7 +93,6 @@ describe('evaluatePilotWarnings — tree order', () => {
     expect(warnings.some(w => w.code === 'ABILITY_TREE_ORDER')).toBe(true)
     const warning = warnings.find(w => w.code === 'ABILITY_TREE_ORDER')
     expect(warning?.severity).toBe('warn')
-    expect(warning?.message).toContain('Mech-Gyver')
     expect(warning?.message).toContain('Forging')
   })
 

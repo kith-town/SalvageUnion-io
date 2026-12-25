@@ -233,7 +233,7 @@ describe('fitting a stored part', () => {
     )
     expect(await cargo.fit(lot.id, 'mech')).toMatchObject({
       ok: false,
-      reason: 'Red Laser (Damaged) cannot be fitted until it is repaired.'
+      reason: 'Repair Red Laser (Damaged) first.'
     })
     expect((await cargo.repairLot(lot.id, 'mech', 1, 1)).ok).toBe(true)
     expect(held.crawler.scrapPool).toMatchObject({ tl2: 3 })

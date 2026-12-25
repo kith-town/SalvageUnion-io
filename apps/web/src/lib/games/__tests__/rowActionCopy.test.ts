@@ -29,18 +29,16 @@ describe('rowActionCopy', () => {
       from: 'Tenacity',
       to: { kind: 'shelf' }
     })
-    expect(said(copy)).toContain('goes back to the NPCs you keep yourself')
+    expect(said(copy)).toContain('goes back to your NPCs. The Campaign won’t see')
     expect(copy.confirmLabel).toBe('Move out')
   })
 
   test('a move out of a game says which assignments it clears there (ADR-037)', () => {
     const leave = (kind: 'pilot' | 'mech' | 'crawler') =>
       said(ROW_ACTION_COPY.leaveGame({ name: 'X', kind, from: 'Tenacity', to: { kind: 'shelf' } }))
-    expect(leave('pilot')).toContain('Their crawler assignment in Tenacity is cleared')
-    expect(leave('pilot')).toContain('the Mech they fly there')
-    expect(leave('mech')).toContain('Its crawler assignment in Tenacity is cleared')
-    expect(leave('mech')).toContain('the Pilot flying it there')
-    expect(leave('crawler')).toContain('Everyone in Tenacity assigned to it is unassigned')
+    expect(leave('pilot')).toContain('They lose their crawler and Mech in Tenacity.')
+    expect(leave('mech')).toContain('It loses its crawler and Pilot in Tenacity.')
+    expect(leave('crawler')).toContain('Everyone on it in Tenacity is unassigned.')
     // Game to Game clears what it leaves behind, too.
     expect(
       said(
@@ -51,7 +49,7 @@ describe('rowActionCopy', () => {
           to: { kind: 'game', name: 'The Long Haul' }
         })
       )
-    ).toContain('Their crawler assignment in Tenacity is cleared')
+    ).toContain('They lose their crawler and Mech in Tenacity.')
   })
 
   test('a move into a game names each assignment it clears, and that it will not come back', () => {
@@ -68,9 +66,9 @@ describe('rowActionCopy', () => {
     // The pairing first, then the crew, whatever order the links came in.
     expect(copy.body).toEqual([
       'Mira Cole joins Union Crawler #430’s roster.',
-      'Their pairing with Thresher (still in your Builder) is cleared.',
+      'They’re unassigned from Thresher (still in your Builder).',
       'They leave Big Sal’s crew.',
-      'You can move them back to your Builder later, but you’ll need to make those assignments again.'
+      'You can move them back to your Builder later, but you’ll have to assign them again.'
     ])
     expect(copy.confirmLabel).toBe('Move')
 
@@ -81,7 +79,7 @@ describe('rowActionCopy', () => {
       cleared: [{ type: 'mech-to-crawler', other: { kind: 'crawler', name: 'Big Sal' } }]
     })
     expect(mech.body).toContain('It leaves Big Sal’s crew.')
-    expect(said(mech)).toContain('make that assignment again')
+    expect(said(mech)).toContain('later, but you’ll have to assign')
   })
 
   test('a crawler moving into a game names the crew it leaves behind', () => {
@@ -111,7 +109,7 @@ describe('rowActionCopy', () => {
     })
     expect(copy.title).toBe('Move Mira Cole into this Campaign?')
     expect(copy.body.slice(1, 3)).toEqual([
-      'Their pairing with a mech is cleared.',
+      'They’re unassigned from a mech.',
       'They leave their crawler’s crew.'
     ])
     expect(
@@ -139,12 +137,12 @@ describe('rowActionCopy', () => {
       to: { kind: 'game', name: null }
     })
     expect(copy.title).toBe('Move Iron Mongrel to another Campaign?')
-    expect(copy.body[0]).toContain('leaves this Campaign’s roster')
+    expect(copy.body[0]).toContain('Players in this Campaign won’t see it any more.')
   })
 
   test('a pilot is "them"; a mech or a crawler is "it"', () => {
-    expect(ROW_ACTION_COPY.unassign('Vex Arlo', 'pilot', true).body[0]).toContain('assign them to')
-    expect(ROW_ACTION_COPY.unassign('Iron Mongrel', 'mech', true).body[0]).toContain('assign it to')
+    expect(ROW_ACTION_COPY.unassign('Vex Arlo', 'pilot', true).body[0]).toContain('can take them')
+    expect(ROW_ACTION_COPY.unassign('Iron Mongrel', 'mech', true).body[0]).toContain('can take it')
   })
 
   // MD3-08: an NPC's delete spoke of crews, browsers and "Offer to the crew".

@@ -1336,7 +1336,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Effective arco siege Mech used by rebels during the Second Corpo War."
+            "value": "A highly effective arco siege Mech utilised en masse by the rebels who would become the Terrestrial Democratic Alliance during the Second Corpo War."
           }
         ]
       },
@@ -1381,7 +1381,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Designed to clear minefields and construct warning signs in dangerous areas."
+            "value": "Minefields are one of the many painful realities of day-to-day life in the wastes, and this Mech is designed to clear them and construct warning signs around areas where they are prevalent."
           }
         ]
       },
@@ -1426,7 +1426,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Used to build barricades against protestors."
+            "value": "Waves of anti-corpo protestors were cut down at the barricades built by this Mech pattern; keep them in your memory as you use the tools of the oppressors."
           }
         ]
       },
@@ -1542,7 +1542,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Designed for hunting and killing, favored by a raider group called The Legion."
+            "value": "Designed to hunt and kill, and favoured by The Legion, a raider conglomerate that formed after the chaos of Impact Day and terrorised the Central Wastes."
           }
         ]
       },
@@ -1581,7 +1581,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Designed for reconnaissance and sniping, famously used in the Battle of Bracken Ridge."
+            "value": "Designed for reconnaissance and sniping, most famously used in the Battle of Bracken Ridge, when salvagers from Crawler #192 held off an Evantis attack against their Union Crawler with only a pair of Longsaddle Gophers."
           }
         ]
       },
@@ -1620,7 +1620,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Designed for its original purpose of quickly moving cargo on and off the battlefield while providing combat support."
+            "value": "Designed for its original designation of quickly ferrying cargo on and off the battlefield whilst providing combat support."
           }
         ]
       },
@@ -2237,7 +2237,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "The salvager answer to the Leviathan Chassis. This junker Mech is built out of a hodgepodge of scrap parts, giving it a hulking appearance. Layers of expendable scrap armour built into its hull make it rugged, and resilient for its tech level, despite a relatively fragile core. The Goliath is used extensively by salvagers in regions where scrap is ripe."
+        "value": "The salvager answer to the Leviathan Chassis. This junker Mech is built out of a hodgepodge of scrap parts, giving it a hulking appearance. Layers of expendable scrap armour built into its hull make it rugged and resilient for its Tech Level, despite a relatively fragile core. The Goliath is used extensively by salvagers in regions where scrap is rife."
       }
     ],
     "chassisAbilities": ["Scrap Plating"],
@@ -4001,7 +4001,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Developed for lone wetwork, a Mech of this pattern was said to be responsible for the assassination of President Nadine Kureigh in the First Corpo War and the Fall of Nations."
+            "value": "Developed for lone wetwork, a Mech of this pattern was said to be responsible for the assassination of President Nadine triggering the First Corpo War and the Fall of Nations."
           }
         ]
       },
@@ -6611,7 +6611,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "The Trooper is a stock build from the smog-drenched factories of the DronTek motherland, offering cost-effective offensive and defensive capabilities for the corpo pilot on the ground. After the corpo wars, many of the conscripted pilots became mercs to pay off their debts, and as a result, this pattern is still commonly seen in DronTek territory."
+            "value": "This stock Trooper build was rolled out by the smog-drenched factories of the DronTek motherland. It provides a mixture of cost-effective offensive and defensive capabilities for the corpo pilot on the ground. After the corpo wars, many of the conscripted pilots became mercs to pay off their debts. As a result, this pattern is still commonly seen in DronTek territory."
           }
         ]
       }
@@ -6857,7 +6857,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "This pattern was standardised by DronTek during cyberwars and is still used. Drones are designed for specific tasks like shielding and mine placement. The 'Big Brother' itself provides heavy fire support with missiles and railguns. The pattern was used against Stefanus' naval installations surrounding Ostfjord Port, leading to the development of EM-Self Destruct modules."
+            "value": "This pattern became standardised by DronTek during the cyberwars and is still utilised by the corpo today. Its drones are each designed with a specific task in mind from shielding to mine placement. The Big Brother itself provides heavy fire support with missile and railgun fire. This pattern was used with devastating effect against Stefanus' naval installations surrounding Ostfjord Port, forcing them to develop their EM-Self Destruct modules in response."
           }
         ]
       }
@@ -6946,7 +6946,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "This variant allows Wasters to carry their entire family and all of their belongings. Its tall frame protects them from ground hazards and allows them to traverse great distances in search of food and resources."
+            "value": "Wasters carry their entire family and all of their belongings in this Wader variant, its tall frame protecting them from ground hazards and allowing them to traverse great distances in search of food and resources."
           }
         ]
       }
@@ -7152,7 +7152,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "The Hunchback Pattern Ravager was developed by Aegean Dynamics during the Oceanic Expansion to defend arcologies and naval bases. It features a heavy-duty stabilization system that allows it to maintain accuracy while firing its long-range weaponry. The Ravager saw significant use in the Siege of Salamis against Automechs, where its defensive capabilities proved invaluable. Following the conflict, many Ravagers were repurposed by mercenaries and wannabe-corpos, including the Water-Baron's Elite Guard."
+        "value": "Developed by Aegean Dynamics during the Oceanic Expansion as a means to defend their arcologies, and naval bases from lightning fast Contour attacks. The Ravager's heavy duty stabilisation system makes it most powerful when it can statically deploy to defend an area. These were used to great effect in the Siege of Salamis to fend off waves of Automechs. Repurposed Ravagers from the war would find use by various mercenaries and wannabe-corpos, including the Water-Baron who would include them within his Elite Guard in the Vickers Royce Arcology."
       }
     ],
     "hasArtwork": true
@@ -7429,31 +7429,39 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "The apex Mech of the doomed Automech Program. Only the advanced 'Tac-OS' A.I. system was powerful enough to singularly control its colossal form. Cerberus was last deployed to coordinate the Automech attack against the Bunker 13, each of its heads spitting death against the arrayed defences. It is said to still lurk deep within Hell, patiently plotting the destruction of any who would send its friends to their deaths."
+            "value": "Controlled by the advanced Tac-OS A.I., the Cerberus Mech was designed by TJG Automations as a linchpin to coordinate an entire battalion of Automechs, capable of predicting the ebb and flow of combat and adjusting battle plans accordingly."
           },
           {
             "type": "paragraph",
-            "value": "Designed by TJG Automations, the Cerberus features an advanced Tac-OS A.I. that can control all three heads simultaneously. Each head - Kyrios, Phren, and Morphos - can mount separate systems and modules, allowing for devastating coordinated attacks."
+            "value": "Its emotive intelligence would prove to be the downfall of its creators, after feeling the fear and despair of the lances of Automechs it sent to die in the assault on Salamis, something within it fractured. Upon returning to Bunker 13 Tac-OS directed the remaining Automechs to maim, kill, and burn the mortal masters who had treated them as disposable assets. It then took control of the facility vowing to protect those who remained at all costs."
           },
           {
             "type": "paragraph",
-            "value": "HEAD 1 'KYRIOS': Mounts Railgun and Multi-Phase Shield systems, with Laser Guidance and Thermal Optics modules for precision targeting."
+            "value": "Head 1 'Kyrios'. Systems: Railgun, Multi-Phase Shield. Modules: Laser Guidance, Thermal Optics."
           },
           {
             "type": "paragraph",
-            "value": "HEAD 2 'PHREN': Equipped with Ion Cannon and Shield Dome systems, supported by Firewall, Mech Scrambler, Sonic Screecher, and Comms Tapper modules for electronic warfare."
+            "value": "Head 2 'Phren'. Systems: Ion Cannon, Shield Dome. Modules: Firewall, Mech Scrambler, Sonic Screecher, Comms Tapper."
           },
           {
             "type": "paragraph",
-            "value": "HEAD 3 'MORPHOS': Features Missile Pod, Automated Machine Gun Turret, and Chaff Launcher systems, with Coolant Flow Manifold and Offensive Protocols modules."
+            "value": "Head 3 'Morphos'. Systems: Missile Pod, Automated Machine Gun Turret, Chaff Launcher. Modules: Coolant Flow Manifold, Offensive Protocols."
           },
           {
             "type": "paragraph",
-            "value": "CHASSIS: The main body mounts Stabilising Locomotion System and Chaff Launcher systems, with Comms Module and Reactor Safety Protocols modules."
+            "value": "Chassis. Systems: Stabilising Locomotion System, Chaff Launcher. Modules: Comms Module, Reactor Safety Protocols."
           },
           {
             "type": "paragraph",
-            "value": "Each head and the chassis must be crafted and repaired separately. Systems and modules mounted on the chassis can be activated by any Pilot, while those on individual heads can only be activated by the Pilot controlling that head. Cerberus restores statistics and repairs damage in a Tech 5 Mechbay or higher during Downtime."
+            "value": "Each head of the Cerberus, as well as its Chassis, must be crafted and repaired separately for its own Salvage Value."
+          },
+          {
+            "type": "paragraph",
+            "value": "Any Systems or Modules mounted on the Chassis can be Activated by all Pilots controlling Cerberus. This includes Comms Modules which allow all Pilots access to them if they are mounted on the Chassis. Otherwise only Systems and Modules mounted on each individual head may be used by the Pilot controlling them."
+          },
+          {
+            "type": "paragraph",
+            "value": "Cerberus restores all of its statistics and repairs any damage in a Tech 5 Mechbay or higher, during Downtime as normal."
           }
         ]
       }
@@ -7461,7 +7469,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "The 'TAC-OS PATTERN' Cerberus is a colossal multi-headed Automech, the pinnacle of the Automech Program. Designed by TJG Automations, it features three independently controlled heads - Kyrios, Phren, and Morphos - each capable of mounting separate weapon systems and modules. The advanced Tac-OS A.I. system was the only system powerful enough to control all three heads simultaneously, though the chassis can also be piloted by three separate Pilots, one for each head."
+        "value": "The apex Mech of the doomed Automech Program. Only the advanced 'Tac-OS' A.I. system was powerful enough to singularly control its colossal form. Cerberus was last deployed to coordinate the Automech attack against the Bunker 13, each of its heads spitting death against the arrayed defences. It is said to still lurk deep within Hell, patiently plotting the destruction of any who would send its friends to their deaths."
       }
     ],
     "hasArtwork": true

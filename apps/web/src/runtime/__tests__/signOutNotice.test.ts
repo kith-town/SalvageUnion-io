@@ -10,7 +10,7 @@ afterAll(() => asked.mockRestore())
 const { saySignOutNotice, saySignOutNoticeAgain } = await import('../signOutNotice')
 
 const MARK = 'su:sign-out-notice'
-const COPY_LEFT = /could not be removed/
+const COPY_LEFT = /your work is still in this browser/
 const showing = () => toast.getToasts().map(line => line.title)
 
 afterEach(async () => {
@@ -47,7 +47,9 @@ describe('what a player who signed out must still read', () => {
     sessionStorage.setItem(MARK, `signOutNotNoted ${Date.now()}`)
     saySignOutNoticeAgain()
     await waitFor(() =>
-      expect(showing()).toEqual([expect.stringMatching(/may open your account again/)])
+      expect(showing()).toEqual([
+        expect.stringMatching(/The next person to press Sign in here could open your account\./)
+      ])
     )
   })
 

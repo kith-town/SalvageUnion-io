@@ -224,7 +224,7 @@ describe('usePartnerCargo — fresh-read guard', () => {
       })
     )
     const outcome = await result.current.load('lot-z')
-    expect(outcome.ok === false && outcome.reason).toMatch(/no longer here/)
+    expect(outcome.ok === false && outcome.reason).toMatch(/is gone/)
     expect(captured).toHaveLength(0)
   })
 
@@ -266,9 +266,9 @@ describe('usePartnerCargo — a crawler the viewer may not write (ADR-038 §5)',
       })
     )
 
-    expect(result.current.crawlerLocked).toMatch(/mediator keeps the crawler/i)
+    expect(result.current.crawlerLocked).toMatch(/Only the Mediator can change the crawler\./)
     const stow = await result.current.stow('lot-a')
-    expect(stow.ok === false && stow.reason).toMatch(/mediator keeps the crawler/i)
+    expect(stow.ok === false && stow.reason).toMatch(/Only the Mediator can change the crawler\./)
     expect((await result.current.load('lot-z')).ok).toBe(false)
     // Nothing reached the store, so nothing reached the server either.
     expect(captured).toHaveLength(0)

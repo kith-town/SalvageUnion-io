@@ -5,31 +5,26 @@ import { messages } from './define'
 export const wiringCopy = messages({
   inThisGame: 'In this Campaign',
   fromYourTrainingBay: 'From your Builder',
-  movesIntoThisGame: '{name} moves into this Campaign, then is assigned.',
+  movesIntoThisGame: '{name} will move into this Campaign.',
   moveInAndAssign: 'Move into this Campaign and assign',
   inYourTrainingBay: 'In your Builder',
   inYourGames: 'In your Campaigns',
-  followsIntoTheirGame: '{name} moves into their Campaign, then is assigned.',
+  followsIntoTheirGame: '{name} will move into their Campaign.',
   moveIntoTheirGameAndAssign: 'Move into their Campaign and assign',
   assignMechToPilot: 'Assign Mech to Pilot',
-  aPilotFliesOneMech:
-    'A Pilot flies one Mech and a Mech carries one Pilot — picking a Mech already flown moves it to this Pilot.',
+  aPilotFliesOneMech: 'One Pilot per Mech. Picking a Mech someone else flies takes it from them.',
   assignPilotToCrawler: 'Assign Pilot to Crawler',
-  aPilotCrewsOneCrawler:
-    'A Pilot crews one crawler — picking another moves them there. Their Mech is assigned separately.',
+  aPilotCrewsOneCrawler: 'One crawler per Pilot. Assign their Mech separately.',
   assignPilotToMech: 'Assign Pilot to Mech',
-  aMechCarriesOnePilot:
-    'A Mech carries one Pilot and a Pilot flies one Mech — picking a Pilot already in another Mech moves them here.',
+  aMechCarriesOnePilot: 'One Pilot per Mech. Picking a Pilot moves them out of their old Mech.',
   aMechCarriesOnePilotHere:
-    'Your Pilots and this Campaign’s unassigned ones. A Mech carries one Pilot — picking one already in another of your Mechs moves them here.',
+    'Your Pilots, and any unassigned ones here. Picking a Pilot moves them out of their old Mech.',
   assignMechToCrawler: 'Assign Mech to Crawler',
-  aMechIsAssignedTo:
-    'A Mech is assigned to one crawler, on its own — its Pilot is assigned separately.',
+  aMechIsAssignedTo: 'One crawler per Mech. Assign its Pilot separately.',
   addPilotToCrew: 'Add Pilot to Crew',
-  aPilotCrewsOneCrawler2:
-    'A Pilot crews one crawler — adding one already assigned to another moves them here.',
+  aPilotCrewsOneCrawler2: 'One crawler per Pilot. Adding one moves them here.',
   aMechIsAssignedTo2:
-    'A Mech is assigned to one crawler — assigning one from another bay moves it here. Its Pilot is assigned separately.',
+    'One crawler per Mech. Adding one moves it here. Assign its Pilot separately.',
   tl: 'TL',
   assignMech: 'Assign Mech',
   changeMech: 'Change Mech',

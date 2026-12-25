@@ -255,7 +255,7 @@ export function PilotWizard({
         return {
           rule: bookQuote(
             { source: 'Salvage Union Workshop Manual', page: 18 },
-            'There are six core Pilot classes; Engineer, Hacker, Hauler, Salvager, Scout, and Soldier. Each is differentiated by the different Ability trees they can pick from. Your Pilot starts with 1 Ability of your choice. The Salvager is an exception: as a ‘jack of all trades’ Class, they can pick from any of the Core Ability trees — however, they can never advance beyond them.'
+            'There are six core Pilot classes; Engineer, Hacker, Hauler, Salvager, Scout, and Soldier. Each is differentiated by the different Ability trees they can pick from. Abilities are the unique actions a pilot can make in the game. Your Pilot starts with 1 Ability of your choice. The Salvager is an exception. As a ‘jack of all trades’ Class, they can pick from any of the Core Ability trees. However, they can never advance beyond them.'
           ),
           cite: {
             source: 'Salvage Union Workshop Manual',
@@ -267,7 +267,7 @@ export function PilotWizard({
         return {
           rule: bookQuote(
             { source: 'Salvage Union Workshop Manual', page: 19 },
-            'You may choose two pieces of Tech 1 Pilot Equipment from the list. Note these in your inventory. Most items fill 1 Inventory Slot; Heavy and Portable gear fills 2.'
+            'You may choose two pieces of Tech 1 Pilot Equipment from the list. Note these in your inventory.'
           ),
           cite: {
             source: 'Salvage Union Workshop Manual',
@@ -291,7 +291,7 @@ export function PilotWizard({
         return {
           rule: bookQuote(
             { source: 'Salvage Union Workshop Manual', page: 19 },
-            'Your Pilot’s Background is where they came from before they joined the Union Crawler. They may have been a wastelander, a member of the corpos, a wanderer, or even a born salvager. If a Pilot takes an action that aligns with their Background they may re-roll the dice on the action, accepting the second result. This Ability can be used once; a Pilot regains its use following Downtime.'
+            'Your Pilot’s Background is where they came from before they joined the Union Crawler. They may have been a wastelander, a member of the corpos, a wanderer, or even a born salvager. If a Pilot takes an action that aligns with their Background they may re-roll the dice on the action, accepting the second result. This Ability can be used once, a Pilot regains the use of this Ability following Downtime.'
           ),
           cite: {
             source: 'Salvage Union Workshop Manual',
@@ -303,7 +303,7 @@ export function PilotWizard({
         return {
           rule: bookQuote(
             { source: 'Salvage Union Workshop Manual', page: 19 },
-            'Your Pilot’s Motto is a phrase they happen to be fond of using. They may say this phrase, as a Free Action or Reaction, at a time during the game that feels appropriate, and another Pilot may re-roll the dice, accepting the second result. This Ability can be used once; a Pilot regains its use following Downtime.'
+            'Your Pilot’s Motto is a phrase they happen to be fond of using. They may say this phrase, as a Free Action or Reaction, at a time during the game that feels appropriate, and another Pilot may re-roll the dice, accepting the second result. This Ability can be used once, a Pilot regains the use of this Ability following Downtime.'
           ),
           cite: {
             source: 'Salvage Union Workshop Manual',
@@ -315,7 +315,7 @@ export function PilotWizard({
         return {
           rule: bookQuote(
             { source: 'Salvage Union Workshop Manual', page: 18 },
-            'Your Pilot’s Keepsake is an item that is personal and important to them. It could be an old photograph, a childhood bobblehead toy, or a music mixtape from an old sweetheart. If a Pilot takes an action that aligns with why their Keepsake is important to them, they may re-roll the dice on the action, accepting the second result. This Ability can be used once; a Pilot regains its use following Downtime.'
+            'Your Pilot’s Keepsake is an item that is personal and important to them. It could be an old photograph, a childhood bobblehead toy, or a music mixtape from an old sweetheart. Consider why this Keepsake is important and what it means to your Pilot. If a Pilot takes an action that aligns with why their Keepsake is important to them, they may re-roll the dice on the action, accepting the second result. This Ability can be used once, a Pilot regains the use of this Ability following Downtime.'
           ),
           cite: {
             source: 'Salvage Union Workshop Manual',

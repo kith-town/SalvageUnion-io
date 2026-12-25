@@ -312,7 +312,7 @@ describe('AssignPicker — candidates share the subject’s container', () => {
     )
     await open(/assign pilot to mech/i)
     expect(offered()).toEqual(['p-free-callsign', 'p-mine-callsign'])
-    expect(screen.getByText(/^Your Pilots and this Campaign’s unassigned ones\./)).toBeTruthy()
+    expect(screen.getByText(/Picking a Pilot moves them out of their old Mech\./)).toBeTruthy()
   })
 
   test('says where it looked when nothing qualifies', async () => {

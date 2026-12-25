@@ -36,20 +36,20 @@ afterEach(() => {
 
 describe('savedWorkCopy says what an error does to the work, per sync status', () => {
   test('a signed-in player is told their account holds it', () => {
-    expect(savedWorkCopy('live')).toMatch(/saved to your account/i)
+    expect(savedWorkCopy('live')).toMatch(/Your saved work is fine/)
   })
 
   test('offline or still connecting names the account without assuming one', () => {
     // `syncing` comes before sign-in has resolved, so an
     // anonymous visitor can land here too — "your account" would be a guess.
-    expect(savedWorkCopy('syncing')).toMatch(/saved to an account/i)
+    expect(savedWorkCopy('syncing')).toMatch(/Anything you saved is fine\./)
     expect(savedWorkCopy('syncing')).not.toMatch(/your account/i)
   })
 
   test('an anonymous visitor is told the truth: there is nothing a reload could lose', () => {
     // Signed out, nothing can be built (ADR-034 as amended), so the panel's own
     // reload button costs them nothing — and nothing is "stored locally".
-    expect(savedWorkCopy('signedOut')).toMatch(/reloading loses nothing/i)
+    expect(savedWorkCopy('signedOut')).toMatch(/You aren’t signed in, so there’s nothing to lose\./)
     expect(savedWorkCopy('signedOut')).not.toMatch(/stored locally/i)
   })
 

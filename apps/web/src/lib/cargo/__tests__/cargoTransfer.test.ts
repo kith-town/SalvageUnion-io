@@ -582,7 +582,7 @@ describe('remove-depot-lot', () => {
       lotId: 'lot-missing'
     })
     expect(result.ok).toBe(false)
-    if (!result.ok) expect(result.reason).toMatch(/not in the crawler storage bay/i)
+    if (!result.ok) expect(result.reason).toMatch(/That cargo isn’t in the Storage Bay\./)
   })
 
   test('Scrap stowed through the adder goes into the pool, not the hold (r5 B3)', () => {

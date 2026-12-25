@@ -6,14 +6,12 @@ export const playKithCopy = messages({
   kith: 'Kith.town',
   poweredByKith: 'Powered by Kith.town',
   notOnKithYet:
-    'This Campaign isn’t on Kith.town yet, so its schedule and recaps don’t show here. A new one takes a moment to be added, or until its Mediator first signs in at kith.town.',
-  kithAway:
-    'Kith.town isn’t answering just now, so this Campaign’s schedule and recaps don’t show here. The Campaign plays on without it.',
+    'This Campaign isn’t on Kith.town yet, so there’s no schedule here. New ones take a moment. Its Mediator may need to sign in at kith.town.',
+  kithAway: 'Kith.town is down, so the schedule and recaps aren’t showing. Everything else works.',
   notShownMediator:
-    'Kith.town isn’t showing you this Campaign as its GM, so its schedule and recaps don’t show here. The Campaign plays on without it.',
-  notShownPlayer:
-    'Kith.town isn’t showing you this Campaign, so you may not have a seat there. Ask your Mediator. The Campaign plays on without it.',
-  answerWanted: ', the next session wants your answer',
-  offKith: 'Its Mediator took this Campaign off Kith.town. It plays on here alone.',
-  answerDidNotLand: 'Your answer did not reach Kith.town. Try again.'
+    'Kith.town doesn’t have you as this Campaign’s GM, so the schedule and recaps aren’t showing.',
+  notShownPlayer: 'You may not have a seat on Kith.town. Ask your Mediator.',
+  answerWanted: ', say if you can make the next session',
+  offKith: 'The Mediator took this Campaign off Kith.town.',
+  answerDidNotLand: 'Your answer didn’t reach Kith.town. Try again.'
 })

@@ -90,7 +90,7 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   },
   {
     "name": "feedback",
-    "description": "Suggest an idea or report a problem (emailed to us without your name)",
+    "description": "Send me an idea or a problem. Your name isn’t included",
     "options": [
       {
         "name": "kind",

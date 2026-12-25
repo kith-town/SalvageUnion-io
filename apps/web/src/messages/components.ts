@@ -45,14 +45,12 @@ export const componentsCopy = messages({
   orOpenAChapter: 'Or open a chapter',
   offline: 'Offline',
   offlineYouAreOffline: 'You are offline.',
-  offlineNoSavedCopy:
-    'This page has not been opened on this device, so there is no saved copy of it. Pages you have opened before still open.',
+  offlineNoSavedCopy: 'You’re offline, and this page isn’t saved on this device.',
   offlineTryAgain: 'Try again',
   offlineHome: 'Home',
   signInUnavailable: 'Sign-in unavailable',
   signInUnavailableLead: 'Sign-in is not set up here.',
-  signInUnavailableBody:
-    'This copy of the site cannot sign anyone in. Every page of the Reference still opens with no account.',
+  signInUnavailableBody: 'Sign-in isn’t working right now. You can still read the Reference.',
   signInUnavailableReference: 'Open the Reference',
   randsum: 'RANDSUM',
   takeAbilitiesFromAnyOfThese: ': take Abilities from any of these.',

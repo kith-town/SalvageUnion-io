@@ -144,7 +144,7 @@ describe('PilotSheet — a rule-breaking ability edit saves and says so (r3 B5)'
     expect(captured[0]?.patch).toMatchObject({ abilities: [ABILITY_L2_SLUG] })
     // …and one line names the offending rule and offers the way back.
     const line = breakLine(pilot.id)
-    expect(line?.title).toMatch(/^Saved, rule breaking: .*trees are taken in order/i)
+    expect(line?.title).toMatch(/^Saved, rule breaking: Take level 1 of the .* tree first/)
     expect(line?.action.label).toBe('Undo')
 
     await act(async () => {
@@ -196,7 +196,7 @@ describe('PilotSheet — advancing says what it breaks (r2 E4, r3 B5)', () => {
       fireEvent.click(free)
     })
     expect(screen.queryByRole('button', { name: /save anyway/i })).toBeNull()
-    expect(breakLine(pilot.id)?.title).toMatch(/costs 1 TP to train and this Pilot has 0/)
+    expect(breakLine(pilot.id)?.title).toMatch(/costs 1 TP and you have 0/)
     expect(captured).toHaveLength(1)
     expect(captured[0]?.patch).toMatchObject({ abilities: [ABILITY_L1_SLUG, ABILITY_L2_SLUG] })
     expect(captured[0]?.patch).not.toHaveProperty('trainingPoints')
@@ -228,7 +228,7 @@ describe('PilotSheet — advancing says what it breaks (r2 E4, r3 B5)', () => {
     const bar = await focusAbility('Mech Acquisition')
     expect(
       within(bar.getByRole('list', { name: 'The book asks first' })).getByText(
-        /level 1 and 2 of that tree haven't been taken/
+        /Take levels 1 and 2 of the/
       )
     ).toBeTruthy()
     // The book does not sell it yet: Spend is off, Add anyway the one way in.

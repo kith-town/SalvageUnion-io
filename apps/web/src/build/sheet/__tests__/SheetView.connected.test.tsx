@@ -389,7 +389,7 @@ describe("a player's view of the Campaign's crawler", () => {
     await view('crawler', CRAWLER.id)
 
     expect(screen.getByRole('note', { name: 'Read-only crew sheet' }).textContent).toContain(
-      'Only the Mediator changes it'
+      'Only the Mediator can change it.'
     )
     expect(screen.queryByRole('button', { name: /^Share this crawler$/ })).toBeNull()
   })
@@ -434,7 +434,7 @@ describe("your own mech's hold, against the Campaign's crawler", () => {
   test('a player cannot stow into it, and is told the Mediator keeps it', async () => {
     const stow = await viewMyMech(false)
     expect(stow.disabled).toBe(true)
-    expect(stow.getAttribute('title')).toMatch(/mediator keeps the crawler/i)
+    expect(stow.getAttribute('title')).toMatch(/Only the Mediator can change the crawler\./)
   })
 
   test('whoever runs the table can', async () => {

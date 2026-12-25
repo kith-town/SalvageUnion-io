@@ -109,7 +109,7 @@ describe('the rest of the catalogue', () => {
 
   test('a condition reads its rules text from its keyword, verbatim', () => {
     expect(sceneConditionText(SCENE_CONDITIONS['low-visibility'])).toEqual([
-      'Pilots can only see and target at Close Range, unless they have other means of vision.'
+      'Pilots can only see and target at Close Range, unless they have some other means of vision.'
     ])
     expect(sceneConditionText(SCENE_CONDITIONS['radiation-storm'])).toHaveLength(4)
   })

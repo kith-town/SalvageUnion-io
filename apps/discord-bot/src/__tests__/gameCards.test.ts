@@ -227,7 +227,7 @@ describe('denialMessage', () => {
     const message = denialMessage('unlinked')
     // The whole point of Discord-as-sole-provider: signing in IS the linking
     // step, so the message must not imply a code to paste.
-    expect(message).toContain('nothing to copy across')
+    expect(message).toContain('You don’t have a SalvageUnion.io account yet')
     expect(message).toContain('https://salvageunion.io/account/')
   })
 

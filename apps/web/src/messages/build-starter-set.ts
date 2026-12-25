@@ -15,9 +15,8 @@ export const buildStarterSetCopy = messages({
   thatIsntInTheStarter: 'That isn’t in the Starter Kit',
   noStarterSetBuildLives: 'No Starter Kit build lives at this address.',
   copyTheWholeCrewBody:
-    'This puts all six Pilots, their Mechs and Crawler #430 ‘Tenacity’ in {label}, each a build of your own, crewed and docked as the Starter Set has them.',
-  copyTheQuickstartCrewBody:
-    'This puts all six Pilots and their Mechs in {label}, each a build of your own, every Pilot in their Mech as the Quickstart has them.',
+    'This adds all six Pilots, their Mechs and Crawler #430 ‘Tenacity’ to {label}.',
+  copyTheQuickstartCrewBody: 'This adds all six Pilots and their Mechs to {label}.',
   theCrewCouldNotBe: 'The crew could not be copied. Try again.',
   copiedBuildsTo: 'Copied {builds} builds to {label}.',
   // The Starter Kit, the builder that starts from a premade crew.
@@ -27,8 +26,7 @@ export const buildStarterSetCopy = messages({
   kitPickACrew: 'Pick a premade crew',
   kitPickWho: 'Take a Pilot, or the whole crew',
   kitPickWhere: 'Choose where they go',
-  kitIntro:
-    'Skip the building: take a Pilot and their Mech, or a whole crew, just as {publisher} published them. They become yours to play and change.',
+  kitIntro: 'Take a Pilot and their Mech, or the whole crew, as {publisher} published them.',
   kitCrews: 'Premade crews',
   kitChoose1: 'Choose 1',
   kitFrom: 'From',
@@ -43,17 +41,14 @@ export const buildStarterSetCopy = messages({
   kitNeedsACrew: 'Pick a crew',
   kitNeedsWho: 'Pick a Pilot or the whole crew',
   kitOffline: 'Reconnect to the internet',
-  kitPilotLands: 'This puts {name} and their Mech {mech} in {label}, as builds of your own.',
-  kitOrACampaign:
-    'Or start a new Campaign with this crew. Everyone in it arrives unassigned, and you hand them out from its Party tab.',
+  kitPilotLands: 'This adds {name} and their Mech {mech} to {label}.',
+  kitOrACampaign: 'Or start a Campaign with this crew. You assign them from its Party tab.',
   kitAddCrew: 'Add the crew',
   kitAddPilot: 'Add this Pilot',
-  kitSignIn: 'Sign in to keep them. Your picks are waiting when you come back.',
+  kitSignIn: 'Sign in to keep them. Your picks will still be here.',
   hp: 'HP',
   ap: 'AP',
   sp: 'SP',
   mech: 'Mech',
-  staysAsPublished:
-    'The {roster}’s {name} stays as {publisher} published it. Don’t want the copy later? Delete it like any other build.',
   notCopied: '{name} could not be copied. Try again.'
 })

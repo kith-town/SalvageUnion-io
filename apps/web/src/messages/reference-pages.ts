@@ -6,15 +6,14 @@ export const pagesCopy = messages({
   signInTitle: 'Sign in',
   signUpTitle: 'Create account',
   resetPasswordTitle: 'Choose a new password',
-  signInNote:
-    'Your sheets save to your account and open on any device. Reading the Reference needs no account.',
-  signInDescription: 'Your Kith.town account, for SalvageUnion.io and every Kith.town site.',
+  signInNote: 'Sign in to save sheets. You don’t need an account to read the Reference.',
+  signInDescription: 'Sign in with your Kith.town account.',
   previousGuide: 'Previous',
   nextGuide: 'Next',
   thePageYouAreLooking: 'The page you are looking for could not be found.',
   patternOf: 'Pattern of',
   aboutSalvageunionIoAnOpen:
-    'About SalvageUnion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press.',
+    'About SalvageUnion.io, a fan-made System Reference Document for Salvage Union by Leyline Press.',
   aboutTheSite: 'About SalvageUnion.io',
   inspiredByThePilotsOf: 'Inspired by the Pilots of',
   n812Haven: '#812 Haven',
@@ -25,9 +24,9 @@ export const pagesCopy = messages({
   whatIsThis: 'What is this?',
   artists: 'Artists',
   artistsIntro:
-    'The art on this site is from the Salvage Union books. Each book credits its illustrators together, so they are listed here with the books they worked on. All art is © Leyline Press.',
+    'The art is from the Salvage Union books, and is © Leyline Press. The books list their artists together, so I do too.',
   freeAndTheBooks:
-    'Everything here is free. The site has the rules, the tables and the game’s data; the books also have the setting, the art and the adventures.',
+    'Everything here is free. The books have the setting, the art and the adventures. Go buy them.',
   salvageUnion: 'Salvage Union',
   leylinePress: 'Leyline Press',
   bothAreOpenSourceAnd: 'Both are open source and contributions are welcome on',
@@ -40,39 +39,34 @@ export const pagesCopy = messages({
   datasetApi: 'Dataset API',
   overview: 'Overview',
   allGameDataOnSalvageunion:
-    'All game data on SalvageUnion.io is available as machine-readable JSON. The API is static: every endpoint is a plain file served directly from the site. No authentication is required.',
+    'All the game data on this site is available as JSON. You don’t need a key.',
   accessControlAllowOrigin: 'Access-Control-Allow-Origin: *',
   everyEndpointSitsUnder: 'Every endpoint sits under',
   startAtTheManifest: 'Start at the manifest:',
   tip: 'Tip:',
   versionsAndStability: 'Versions and stability',
   thisIsVersion1:
-    'This is version 1. Within v1, changes only add: new schemas, new optional fields, new entities and corrected text. A field is never removed, renamed or retyped, and an entity whose slug changes keeps answering at its old URL with a redirect.',
-  aBreakingChangeShips:
-    'A breaking change ships as a new version at /api/v2/, served beside v1 rather than in its place.',
+    'This is version 1. New things get added, but fields don’t get removed or renamed. If a slug changes, the old URL redirects.',
+  aBreakingChangeShips: 'Breaking changes go in /api/v2/. Version 1 stays up.',
   theManifestGivesEachSchema:
-    'The manifest gives each schema a sha256 of its data, so a client can tell what changed since it last looked without downloading everything.',
+    'The manifest has a sha256 for each schema, so you can check what changed.',
   theOlderUnversionedUrls:
-    'The older, unversioned /schema/ URLs, such as {data} and {item}, keep working and serve the same files on the same terms. New code should use v1.',
+    'The old /schema/ URLs, like {data} and {item}, still work. Use v1 for anything new.',
   endpoints: 'Endpoints',
   theManifest: 'The manifest',
-  listsEverySchema:
-    'Lists every schema with its name, item count, data hash and the URLs of its data and its JSON Schema. Start here.',
+  listsEverySchema: 'Every schema, with its item count, hash and URLs. Start here.',
   everyEntityOfASchema: 'Every entity of a schema',
-  returnsTheFullDataArray:
-    'Returns the full data array for a schema. Each element is a game entity.',
+  returnsTheFullDataArray: 'Everything in a schema, as an array.',
   example: 'Example:',
   aSchemasJsonSchema: 'A schema’s JSON Schema',
-  returnsTheJsonSchemaDefinition:
-    'Returns the JSON Schema definition for a schema, generated from the Zod validation schemas used in this site’s codebase. Its $id is its own URL. Useful for validating data or understanding the shape of entity objects.',
+  returnsTheJsonSchemaDefinition: 'The JSON Schema for a schema.',
   oneEntity: 'One entity',
   usageExample: 'Usage example',
   fetchAllChassisDataIn: 'Fetch all chassis data in browser JavaScript:',
   availableSchemas: 'Available Schemas',
-  theFollowingSchemaIdsAre:
-    'The following schema IDs are available. Use them in the endpoint patterns above.',
+  theFollowingSchemaIdsAre: 'The schema IDs:',
   oneMoreActions:
-    'One more, actions, is served whole at {path} with its schema, but has no page and no per-entity files. Systems, Modules, Equipment and Abilities list their actions by name, and each action holds its type, cost, Range, Damage and Traits.',
+    'There’s also actions, at {path}. It has no page and no per-entity files. Systems, Modules, Equipment and Abilities list their actions by name.',
   schemaIds: 'Schema IDs',
   schemaId: 'Schema ID',
   name: 'Name',
@@ -81,27 +75,25 @@ export const pagesCopy = messages({
   everyEndpointIncludesHeaders:
     'All {v1} and /schema/ endpoints include the following response headers:',
   corsPolicy: 'CORS policy',
-  noPreflightRequestsAreRequired: 'No preflight requests are required for standard GET requests.',
   licensing: 'Licensing',
   salvageUnionOpenGameLicence2: 'Salvage Union Open Game Licence (OGL 1.0b)',
   not: 'not',
-  privacyPolicyForTheSalvage:
-    'Privacy Policy for the Salvage Union Discord bot: what it stores when you link an account, bind a channel or send feedback, what it counts, and how to remove it.',
+  privacyPolicyForTheSalvage: 'What the Salvage Union Discord bot stores, and how to delete it.',
   salvageUnionBotPrivacyPolicy: 'SalvageUnion.io bot: Privacy Policy',
   lastUpdated: 'Last updated: {lastUpdated}',
   shortVersionRollingAndLooking:
-    'Short version: rolling and looking things up store nothing about you; we count how often each command is used, and in how many servers. If you sign in to SalvageUnion.io with Discord, the Bot can show your account, Campaigns and sheets, and post a Campaign’s dice rolls and news to a channel you bind. We store only what those features need, and you can export or delete it from Your account.',
+    'Short version: we store nothing about you when you roll or look things up. We count how often each command is used, and in how many servers. If you sign in to SalvageUnion.io with Discord, the Bot can show your sheets and post a Campaign’s rolls and news to a channel. You can export or delete what we store from Your account.',
   whatWeCollect: 'What we collect',
   rollsAndLookups: 'Rolls and lookups',
   suRoll: '/su roll',
   suLookup: '/su lookup',
   usageCounts: 'Usage counts:',
   forEveryCommandAWeekly:
-    'for every command, a weekly count of how many times it was used, and the ID of each server it was used in, with when it was first and last used there. Never who ran it. These tell us how many tables the Bot serves.',
+    'for every command, how many times it was used each week, and the ID of each server it was used in, with the first and last time. We never store who used it.',
   feedback: 'Feedback',
   suFeedback: '/su feedback',
   feedbackBecomesAnIssue:
-    ', and “Suggest or report” on SalvageUnion.io): your note is emailed to feedback@salvageunion.io, without your name or ID, and kept in that inbox. Until it is sent we hold the note with your Discord user ID (or your account, from the site); once sent we delete our stored copy of its text, and the rest within a day. We keep that day to limit how many notes one person sends.',
+    ', and “Suggest or report” on SalvageUnion.io): your note is emailed to feedback@salvageunion.io without your name or ID, and stays in that inbox. We hold it with your Discord user ID (or your account, from the site) until it’s sent, then delete the text. We delete the rest within a day. We use that day to limit how many notes one person sends.',
   yourLinkedAccount: 'Your linked account:',
   suMe: '/su me',
   suGames: '/su games',
@@ -112,22 +104,21 @@ export const pagesCopy = messages({
   campaignNews: 'Campaign rolls and news:',
   errorDiagnostics: 'Error diagnostics',
   toKeepTheBotReliable:
-    'To keep the Bot and SalvageUnion.io reliable, unexpected errors are logged by our hosting provider (Cloudflare). These logs can include technical details about the error and the interaction that triggered it. They are used only to diagnose and fix bugs and are retained per that provider’s standard retention.',
+    'Our host (Cloudflare) logs errors, which can include details of the command that caused them. We use these only to fix bugs. Cloudflare keeps them for its standard time.',
   thirdParties: 'Third parties',
   discord: 'Discord',
   cloudflare: 'Cloudflare',
   google: 'Google',
-  holdsOurInbox:
-    '— (Gmail) holds our inbox, where your feedback and anything else you write to us is kept.',
+  holdsOurInbox: '(Gmail) holds our inbox, with your feedback and anything else you write to us.',
   github: 'GitHub',
   hostsThePublicIssues:
-    '— hosts the public issues that older feedback became. New notes are emailed instead.',
+    'hosts the public issues that older feedback became. New notes are emailed instead.',
   yourData: 'Your data',
   yourAccountPage: 'Your account',
   contactSalvageunionIo: 'admin@salvageunion.io',
   termsOfService: 'Terms of Service',
   termsOfServiceForThe:
-    'Terms of Service for the Salvage Union Discord bot — an unofficial, community reference tool for the Salvage Union TTRPG.',
+    'Terms of Service for the Salvage Union Discord bot, an unofficial fan project.',
   salvageUnionBotTermsOf: 'SalvageUnion.io bot: Terms of Service',
   byAddingOrUsingThe:
     'By adding or using the SalvageUnion.io bot (“the Bot”) in a Discord server or via user install, you agree to these terms.',
@@ -152,7 +143,7 @@ export const pagesCopy = messages({
   table: 'table',
   coreMechanic: 'Core Mechanic',
   startTypingATableName:
-    'Start typing a table name and autocomplete suggests matches from all {rollTableCount} tables — Critical Damage, Reactor Overload, Area Salvage, NPC generators, Keepsake, Motto, and every table from the expansions. Column tables (like the NPC tables) roll two d20s: one for the column, one for the entry.',
+    'Start typing and pick from all {rollTableCount} tables. NPC tables roll two d20s, one for the column and one for the entry.',
   examples: 'Examples:',
   suRollTableCriticalDamage: '/su roll table: Critical Damage',
   suRollTableGroupInitiative: '/su roll table: Group Initiative',
@@ -160,8 +151,7 @@ export const pagesCopy = messages({
   suLookupEntityGreenLaser: '/su lookup entity: green laser',
   suLookupEntity: '/su lookup entity: {lowerCase}',
   suLookupEntityOverheat: '/su lookup entity: overheat',
-  rollOnSalvageUnionTables:
-    'Roll on Salvage Union tables and look up any game entity without leaving your Discord server.',
+  rollOnSalvageUnionTables: 'Roll on tables and look things up in Discord.',
   discordBot: 'Discord Bot',
   inYourServer: 'In your server',
   theBotsReplyToSu: 'The bot’s reply to /su roll',
@@ -169,18 +159,15 @@ export const pagesCopy = messages({
   addToYourDiscordServer: 'Add to your Discord server',
   addToYourDiscordApps: 'Add to your apps',
   theSalvageunionIoBotBrings:
-    'The SalvageUnion.io bot brings this reference to your table’s Discord server: roll on every Salvage Union table and look up any game entity — chassis, Systems, Modules, equipment, keywords, and more — without leaving the conversation. Results link back to the full entry on this site.',
+    'Roll on every Salvage Union table and look up anything in the Reference, in Discord.',
   itAsksForNoServer:
-    'In a server it asks to see channels and send messages, so it can post your Campaign’s dice rolls, news and Stop Sign to the channel you bind. Add it to a server, or to your own apps to use it in any server or DM. Free and with no configuration; rolling and lookups need no account.',
+    'It needs permission to see channels and send messages, so it can post your Campaign’s rolls. Add it to a server, or to your own account to use it anywhere. You don’t need an account here to roll or look things up.',
   commands: 'Commands',
   withYourAccount: 'With your account',
   signIn: 'Sign in',
   goodToKnow: 'Good to know',
-  theBotServesTheSame:
-    'The bot serves the same dataset as this site, including expansion content. It updates automatically when the reference does.',
   itNeverReadsMessagesIts:
-    'It never reads your messages. It answers slash commands, and where a Mediator binds a channel to a Campaign it posts there: dice rolled on its sheets, its news and its Stop Sign.',
-  runningACampaign: 'Running a campaign?',
+    'It doesn’t read your messages. It answers slash commands, and posts Campaign rolls, news and Stop Signs in the channel a Mediator picks.',
   randsum: 'RANDSUM',
   theCoreMechanic: 'The Core Mechanic',
   heat: 'Heat',
@@ -192,9 +179,9 @@ export const pagesCopy = messages({
   contents: 'Contents',
   referenceHome: 'Reference',
   referenceHomeDescription:
-    'The Salvage Union rules, chapter by chapter: Pilots, Mechs, the Union Crawler, the Wasteland and the rules a table reaches for.',
+    'The Salvage Union rules: Pilots, Mechs, the Union Crawler and the Wasteland.',
   referenceImprint:
-    'Rules and entries from {count} Salvage Union books, cited to the page. Workshop Manual {edition}.',
+    'From {count} Salvage Union books, with page numbers. Workshop Manual {edition}.',
   atTheTable: 'At the table',
   ogCardRender: 'OG card render',
   searchResults: 'Search results',
@@ -204,32 +191,27 @@ export const pagesCopy = messages({
   crawlerHolds: 'Types, Bays, Tech Levels',
   npcsHold: 'NPCs, Squads, Vehicles, Bio-Titans',
   rulesHold: 'Guides, roll tables, keywords, traits',
-  searchResultsDescription:
-    'Every entry in the Salvage Union Reference that matches a search, grouped by kind.',
+  searchResultsDescription: 'Search the Salvage Union Reference.',
   homebrew: 'Homebrew',
   patterns: 'Patterns',
   homebrewPatternsRow: 'Mech Patterns',
-  homebrewDescription:
-    'Mech patterns the Salvage Union community designed and shared: homebrew, not from the book.',
+  homebrewDescription: 'Mech patterns made by players. Not from the book.',
   homebrewLede:
-    'Mech patterns players made in the Builder and shared with everyone on the Reference. They are homebrew, not the book’s: check with your Mediator before you bring one to the table. To add one of yours, make it Public, then share it with everyone on the Reference, from its Share settings.',
-  homebrewBookPatterns: 'The book’s own patterns are on each chassis page: see',
+    'Mech patterns made by players. They aren’t from the book, so ask your Mediator first. To add yours, open its Share settings, make it Public and share it on the Reference.',
+  homebrewBookPatterns: 'For the book’s patterns, see',
   chassisLink: 'Chassis',
   tl: 'TL',
-  denizensLevels:
-    'Only Drones and Vehicles have a Tech Level. An enemy Mech is a pattern, listed on its chassis page: see',
+  denizensLevels: 'Only Drones and Vehicles have a Tech Level. For enemy Mechs, see',
   starterTitle: 'Starter Set',
   starterDescription:
-    'Got the Salvage Union Starter Set? Start here: the rules for your first session, and every chapter of the Pilot’s Handbook, Parts Catalogue and Core Rulebook mapped to its page.',
-  starterLede:
-    'Got the box? This is your way in: your first session’s rules, and your books, page by page.',
+    'The Starter Set’s rules, and where each chapter of its books is on this site.',
+  starterLede: 'Got the Starter Set? Start here.',
   starterOpenTheBox: 'Open the box',
   starterKitStep: 'Use the Starter Kit',
-  starterKitStepBody:
-    'The builder for the sheets in your box: pick them there and they are yours to play and level up.',
+  starterKitStepBody: 'The Pilots and Mechs from the box. Take one and play it.',
   starterLearnTheFirstRules: 'Learn the first rules',
   starterLearnTheFirstRulesBody:
-    'The rules your first session needs, then every chapter of your books mapped to its page here.',
+    'The rules for your first session, and where each chapter of your books is on this site.',
   starterFirstSession: 'Your first session',
   starterPilotsHandbook: 'Pilot’s Handbook',
   starterUnionCrawler: 'Pilot’s Handbook: Union Crawler',
@@ -256,56 +238,54 @@ export const pagesCopy = messages({
   thisIsAnUnofficialCommunity:
     'This is an unofficial, community-built System Reference Document (SRD) for',
   aPostApocalypticMech: ', a post-apocalyptic mech tabletop RPG published by',
-  itProvidesASearchable:
-    '. It provides a searchable, browsable reference for all game content released under the Salvage Union OGL.',
-  itsAppIsTheCharacter:
-    'Its app is the character builder and game manager: build Pilots, Mechs, and crawlers in the',
+  itProvidesASearchable: '. It has all the game content released under the Salvage Union OGL.',
+  itsAppIsTheCharacter: 'You can build Pilots, Mechs and Crawlers in the',
   thenRunThemAtThe: ', then run them at the table in your',
   withLiveSheetsYouCan:
-    ', with live sheets you can share. Reading needs no account: any sheet shared by link opens signed out. Sign in to build, and everything you make saves to your account.',
+    '. You need an account to build. You don’t need one to read a shared sheet.',
   iAmNotTheOwner:
     'I am not the owner or publisher of this content. Salvage Union and all associated names, marks, characters, and artwork are the property of Leyline Press. Game text and mechanics are used under the',
   artworkIsNotCoveredBy:
     '. Artwork is not covered by that licence and is reproduced with the special permission of Leyline Press. This is an unofficial fan project, and is not affiliated with Leyline Press.',
   createdUsing: 'Created using',
   corsIsFullyOpen: 'CORS is fully open (',
-  soYouCanFetchFrom: '), so you can fetch from any origin, including browser JavaScript.',
+  soYouCanFetchFrom: '), so you can fetch it from anywhere.',
   everyPageOnThisSite: 'every page on this site has its data in the API. For example,',
   rendersTheHtmlIndexAnd: 'renders the HTML index, and',
   servesTheRawArray: 'serves the raw array. The same applies to individual entities:',
   isThePageAnd: 'is the page, and',
   itsData: 'its data.',
   returnsASingleEntityBy:
-    'Returns a single entity by its slug. Entity slugs are lowercase, hyphen-separated versions of the entity name (e.g.,',
+    'One entity, by slug. Slugs are the name in lowercase with hyphens (e.g.,',
   becomes: 'becomes',
   slugsMatchThePageUrls: '). Slugs match the page URLs on the reference site.',
   dataReturnedByThisApi: 'Data returned by this API is published under the',
   salvageUnionIsCreatedAnd: '. Salvage Union is created and published by',
   theLicenceCoversGameText: 'The licence covers game text and mechanics only. Entity artwork is',
   coveredThoseImagesAreUsed:
-    'covered — those images are used on this site with special permission from Leyline Press and may not be redistributed. Republication of licensed text must include the legal notices required by the Salvage Union Open Game Licence 1.0b.',
+    'covered. Those images are used on this site with special permission from Leyline Press and may not be redistributed. Republication of licensed text must include the legal notices required by the Salvage Union Open Game Licence 1.0b.',
   weKeepNoRecord:
-    '): we keep no record; they answer in real time. A roll’s card names who rolled, and its “Roll again” button carries the roller’s Discord ID so that only they can use it. Other buttons carry the table or dice in the button itself.',
+    '): we keep no record. A roll shows who rolled, and its “Roll again” button has the roller’s Discord ID so only they can press it. Other buttons have the table or dice in them.',
   whenYouSignInTo:
-    'when you sign in to SalvageUnion.io with Discord, your account keeps your Discord user ID, name and avatar. The Bot uses that ID to recognise you in',
+    'if you sign in to SalvageUnion.io with Discord, your account has your Discord user ID, name and avatar. The Bot uses that ID to find you in',
   and: 'and',
   andShowsOnlyWhatYour:
-    ', and shows only what your account may see. Where no account here has that ID, a command that needs one, or a public roll in a channel bound to a Campaign, asks Kith.town, our own campaign site, whether the ID is attached to an account there. Nothing is stored by asking.',
+    ', and shows only what you’re allowed to see. If we don’t know the ID, and the command needs an account or it’s a public roll in a Campaign’s channel, the Bot asks Kith.town, which we also run, whether it’s on an account there. We don’t store that.',
   theChannelsIdAndName:
     '): the channel’s ID and name, the Campaign it posts for (or none, for solo play), who bound it and when.',
   deletesItRunByWhoever:
     'deletes it, run by the Campaign’s Mediator (for solo play, whoever bound it) or anyone with Manage Channels in that channel.',
   whatHappensInACampaign:
-    'dice rolled on a sheet in a Campaign are posted to the channel its Mediator bound, naming the Pilot, or the player. What happens there, such as damage, repairs, and who joined or left, is posted too, naming who did it: to the channel Kith.town gave the Campaign, or to the bound one where it gave none.',
+    'dice rolled on a Campaign’s sheets post to the channel its Mediator picked, with the Pilot’s or player’s name. Damage, repairs, joins and leaves post too, with who did it. If Kith.town gave the Campaign a channel, those go there instead.',
   theBotDoes: 'The Bot does',
   readMessageContentExcept:
-    'read message content, except the one message you choose with “Look up in Salvage Union”, which it reads to answer you and never stores. It never stores your messages.',
+    'read your messages, except one you pick with “Look up in Salvage Union”. It reads that one to answer you. It never stores messages.',
   kithTownParty: 'Kith.town',
   isAskedWhoseADiscord:
-    '— which we also run, is asked whose a Discord user ID is when no account here has it. Showing the Stop Sign with /su stop-sign, in a Campaign on Kith.town, tells it who showed it, as the button here does: only the Mediator is told, and the post in Discord never says.',
-  yourUseOfTheBot: '— your use of the Bot is also governed by Discord’s Privacy Policy.',
+    '(which we also run) is asked whose a Discord user ID is when we don’t know it. If you use /su stop-sign in a Campaign on Kith.town, it’s told that was you, same as the button here. Only the Mediator can see that. The Discord post has no name.',
+  yourUseOfTheBot: 'has its own Privacy Policy, which also covers your use of the Bot.',
   hostsTheBotAndSalvageunion:
-    '— hosts the Bot and SalvageUnion.io, logs their errors, and stores SalvageUnion.io accounts, Campaigns, sheets, bound channels and feedback (in Durable Objects and D1) and the photos you upload (in R2). It also sends us your feedback.',
+    'hosts the Bot and SalvageUnion.io, logs their errors, and stores SalvageUnion.io accounts, Campaigns, sheets, bound channels and feedback (in Durable Objects and D1) and the photos you upload (in R2). It also sends us your feedback.',
   signedInAtSalvageunionIo: 'Signed in at SalvageUnion.io,',
   letsYouExportEverything:
     'lets you export everything your account holds or delete the account. Deleting it removes your Discord link, your solo channel and any feedback not yet posted. A Campaign’s bound channel stays with the Campaign until someone runs',
@@ -314,66 +294,53 @@ export const pagesCopy = messages({
   theBotProvidesDiceRolling:
     'The Bot provides dice-rolling and reference lookups for the Salvage Union tabletop roleplaying game via Discord slash commands (',
   withASalvageunionIoAccount:
-    '). With a SalvageUnion.io account signed in with Discord, it also shows your account, Campaigns and sheets, and posts a Campaign’s dice rolls and news to a channel you bind. It is provided free of charge, “as is,” without warranty of any kind. We may change, suspend, or discontinue the Bot at any time.',
+    '). If you sign in to SalvageUnion.io with Discord, it also shows your account, Campaigns and sheets, and posts a Campaign’s rolls and news to a channel you pick. It is free and provided “as is,” without warranty of any kind. We may change, suspend, or discontinue the Bot at any time.',
   salvageUnionIsCopyrightedBy: 'Salvage Union is copyrighted by',
   theBotIsAnUnofficial:
     '. The Bot is an unofficial, community reference tool and is not affiliated with or endorsed by Leyline Press. Campaign data is drawn from the community reference at',
   questionsAboutTheseTerms: 'Questions about these terms:',
-  featuresFixesAndSpeedUps:
-    'Features, fixes and speed-ups to the Reference and the app, newest first. For full commit history see the',
+  featuresFixesAndSpeedUps: 'What’s changed, newest first. The full commit history is on the',
   rollsAD20OnAny: 'Rolls a d20 on any Salvage Union table. Leave',
   emptyToRollOnThe: 'empty to roll on the',
-  tableTheGamesBasicD20: 'table — the game’s basic d20 resolution roll.',
-  coreMechanicD20: '— Core Mechanic d20',
-  whatHappensAt0Sp: '— what happens at 0 SP',
-  whoActsFirst: '— who acts first',
-  looksUpAnyEntityIn: 'Looks up any entity in the reference — the same search as this site’s',
-  boxAutocompleteSearchesAsYou:
-    'box. Autocomplete searches as you type (multi-word queries and small typos are fine); the reply shows the entity’s key stats and links to its full page here.',
+  tableTheGamesBasicD20: 'table.',
+  looksUpAnyEntityIn: 'Looks up anything in the Reference, like this site’s',
+  boxAutocompleteSearchesAsYou: 'box. It shows the key stats and a link to the full page.',
   theseReadYour: 'These read your',
   accountAndItsGames: 'account and its Campaigns.',
-  withTheSameDiscordAccount:
-    'with the same Discord account and the bot knows you; until then each one says how.',
+  withTheSameDiscordAccount: 'with the same Discord account to use these.',
   typing: 'Typing',
-  filtersDiscordsCommandPicker:
-    'filters Discord’s command picker to just this bot — no more fishing your roll out of a pile of identically-named commands from other bots.',
-  pairTheBotWithThe: 'Pair the bot with the app: the',
-  theCharacterBuilderAnd: ', the character builder, and',
-  theGameTableReadThe:
-    ', the Campaign table: sign in to build. Sheets can be shared into Discord as live public links.',
+  filtersDiscordsCommandPicker: 'shows only this bot’s commands.',
   rollsBy: 'Rolls by',
   entityMetaWithStats:
-    '{itemName} — {schemaName} for the Salvage Union TTRPG. {statLine}.{traitLine}',
-  entityMeta: '{itemName}: {schemaName} reference for the Salvage Union tabletop RPG.',
+    '{itemName}, a {schemaName} for the Salvage Union TTRPG. {statLine}.{traitLine}',
+  entityMeta: '{itemName}, a {schemaName} in the Salvage Union tabletop RPG.',
   techLevel: 'Tech Level',
   patternMeta: '{patternName}: a {hostName} Pattern for the Salvage Union tabletop RPG.',
-  listingNeedsScripts:
-    'Filtering, sorting and the other views need JavaScript, which is off: this is the whole list, in the book’s order.',
+  listingNeedsScripts: 'JavaScript is off, so you can’t filter or sort. This is the whole list.',
   systemReferenceDocument: 'System Reference Document',
   aboutDescription:
-    'About SalvageUnion.io, an open-source System Reference Document for the Salvage Union TTRPG by Leyline Press, and its app: the {build}, where you build characters, and your {play}, where you play them.',
+    'About SalvageUnion.io, a fan-made rules reference and character builder for Salvage Union by Leyline Press.',
   mapOfTheEldridgeCoast: 'Map of The Eldridge Coast, created using Shmeppy.com',
-  apiDescription:
-    'The SalvageUnion.io Dataset API, version 1: every piece of Salvage Union game data as versioned, CORS-enabled JSON with a stability promise.',
+  apiDescription: 'All of SalvageUnion.io’s game data as JSON.',
   datasetApiV1: 'SalvageUnion.io Dataset API v1',
   discordBotPrivacyTitle: 'Discord Bot Privacy Policy',
-  changelogDescription: 'Changes to the SalvageUnion.io reference site and its app over time.',
+  changelogDescription: 'What’s changed on SalvageUnion.io.',
   discordDescription:
-    'Add the SalvageUnion.io bot to your Discord server: roll on every Salvage Union table and look up any chassis, System, Module, or piece of equipment with /su.',
+    'A Discord bot for Salvage Union. Roll on tables and look things up with /su.',
   salvageUnionIoDiscordBot: 'SalvageUnion.io Discord Bot',
   // /privacy/, the site's policy (the bot's own is /bot/privacy/).
   sitePrivacyDescription:
     'What SalvageUnion.io stores when you sign in: your account, sheets, Campaigns and photos, who can see them, and how to export or delete them.',
   sitePrivacyHeading: 'Privacy at SalvageUnion.io',
   sitePrivacyShort:
-    'Short version: reading the reference needs no account. If you sign in to SalvageUnion.io, we store your account and what you make with it: sheets, Campaigns and photos. We store only what those features need, and you can export or delete it from Your account.',
+    'Short version: you don’t need an account to read the Reference. If you sign in, we store your account and what you make: sheets, Campaigns and photos. You can export or delete it from Your account.',
   yourAccount: 'Your account',
   sitePrivacyAccountIs:
-    'You sign in here with your Kith.town account (by email and password, Google or Discord). This site’s sign-in page passes your email and password straight to Kith.town, which checks them; this site never stores a password. Your account here keeps your sheets and Campaigns; Kith.town only tells us who you are.',
+    'You sign in with your Kith.town account (email and password, Google or Discord). This site sends your email and password to Kith.town to check, and never stores a password. Kith.town only tells us who you are.',
   sitePrivacyAccountKeeps:
-    'Your account keeps your Discord user ID, name, avatar and the email address Discord gives us, when you have them. When you sign in with Kith, it also keeps your Kith.town account ID, so the two stay tied, and takes your name and avatar from Kith.town. The name and avatar are refreshed each time you sign in.',
+    'Your account has your Kith.town account ID, and your Discord user ID, name, avatar and the email address Discord gives us, if you have them. If you sign in with Kith.town, your name and avatar come from there. They update each time you sign in.',
   sitePrivacySession:
-    'Signing in sets one session cookie, which keeps you signed in for 30 days and is renewed while you keep using the site. We store only a hash of it. Signing out leaves one that says only that someone signed out here, so the next Sign in asks who it is. It goes at the next sign-in.',
+    'Signing in sets one cookie. It lasts 30 days and renews while you use the site. We store only a hash of it. Signing out leaves a cookie that says someone signed out here, so the next sign-in asks who it is. That one goes at the next sign-in.',
   whatWeStore: 'What we store',
   sitePrivacySheetsLabel: 'Sheets:',
   sitePrivacySheets:
@@ -384,14 +351,13 @@ export const pagesCopy = messages({
   sitePrivacyPhotos: 'the pictures you upload to a sheet.',
   sitePrivacyFeedbackLabel: 'Feedback',
   sitePrivacyFeedback:
-    '(“Suggest or report”): your note is emailed to feedback@salvageunion.io, without your name or ID, and kept in that inbox. Until it is sent we hold the note with your account; once sent we delete our stored copy of its text, and the rest within a day. We keep that day to limit how many notes one person sends.',
+    '(“Suggest or report”): your note is emailed to feedback@salvageunion.io without your name or ID, and stays in that inbox. We hold it with your account until it’s sent, then delete the text. We delete the rest within a day. We use that day to limit how many notes one person sends.',
   sitePrivacyBot: 'The Discord bot stores a little more when you use it with your account. See the',
   sitePrivacyBotLink: 'bot’s privacy policy',
   whereItIsKept: 'Where it is kept',
   sitePrivacyHosting:
     'Cloudflare hosts SalvageUnion.io and stores accounts, Campaigns, sheets and feedback (in Durable Objects and D1) and the photos you upload (in R2).',
-  sitePrivacyBackups:
-    'Every night a backup of the stored sheets and Campaigns is written to a private store, kept so that a loss can be recovered.',
+  sitePrivacyBackups: 'We back up sheets and Campaigns every night to a private store.',
   whoCanSeeIt: 'Who can see it',
   sitePrivacySeeShelfLabel: 'A sheet in your Builder:',
   sitePrivacySeeShelf: 'only you.',
@@ -399,40 +365,51 @@ export const pagesCopy = messages({
   sitePrivacySeeGame: 'the members of that Campaign.',
   sitePrivacySeeSharedLabel: 'A sheet you share by link:',
   sitePrivacySeeShared:
-    'anyone with the link, until you unshare it. Unsharing removes the public copy at once.',
+    'anyone with the link, until you unshare it. That removes the public copy right away.',
   sitePrivacySeeHomebrewLabel: 'Homebrew you share on the Reference:',
   sitePrivacySeeHomebrew: 'everyone.',
   sitePrivacySeePhotoLabel: 'A photo you upload:',
-  sitePrivacySeePhoto: 'anyone who has its address. Each photo has an address of its own.',
+  sitePrivacySeePhoto: 'anyone who has its address.',
   onYourDevice: 'On your device',
-  sitePrivacyDeviceIntro: 'The site keeps some things in your browser. They stay there.',
+  sitePrivacyDeviceIntro:
+    'The site keeps these in your browser. The only thing it sends us is changes you made offline.',
   sitePrivacyDeviceCacheLabel: 'Saved pages:',
   sitePrivacyDeviceCache:
-    'a service worker saves the site’s files and the pages you visit so that they open offline. Installed as an app, it saves every reference page.',
+    'the site’s files and the pages you visit, so they open offline. If you install it as an app, every Reference page.',
   sitePrivacyDeviceCopyLabel: 'Your sheets and Campaigns:',
   sitePrivacyDeviceCopy:
-    'signed in, the app keeps a copy of them on the device so that they open offline, with any edits you made offline until they are sent. Signing out removes it.',
+    'if you’re signed in, a copy so they open offline, with any changes you made offline until they’re sent. Signing out removes it.',
   sitePrivacyDevicePrefsLabel: 'Preferences:',
   sitePrivacyDevicePrefs:
-    'how you last set a listing’s view and columns, and similar choices. Signed in, also your name, avatar and the last Campaign you opened, so that every page can show them; signing out clears those.',
+    'how you last set a list’s view and columns, and choices like that. If you’re signed in, also your name, avatar and last Campaign. Signing out removes those.',
   sitePrivacyErrors:
-    'To keep SalvageUnion.io reliable, unexpected errors are logged by our hosting provider (Cloudflare). When a page fails in your browser, it reports the error to us: its technical details, the page’s address without its query, and the site’s version. These logs are used only to diagnose and fix bugs and are retained per that provider’s standard retention.',
+    'Our host (Cloudflare) logs errors. When a page breaks in your browser, it sends us the error, the page’s address without its query, and the site’s version. We use these only to fix bugs. Cloudflare keeps them for its standard time.',
   analytics: 'Analytics',
   sitePrivacyAnalytics:
-    'SalvageUnion.io counts page loads with Cloudflare Web Analytics. Each page loads a small script from Cloudflare that reports the page’s address, the page that linked to it and how quickly it loaded. Cloudflare states that it sets no cookies for this and does not follow you across sites. We see totals, never a person.',
-  sitePrivacyDiscord:
-    '— signs you in. Your use of Discord is governed by Discord’s Privacy Policy.',
+    'We count page loads with Cloudflare Web Analytics. A small script reports the page’s address, the page that linked to it and how fast it loaded. Cloudflare says it sets no cookies and doesn’t follow you across sites. We only see totals.',
+  sitePrivacyDiscord: 'signs you in. Discord’s Privacy Policy covers your use of Discord.',
   kithTown: 'Kith.town',
-  sitePrivacyKith:
-    '— the campaign hub this site is part of. When you go to start a Campaign, your Discord user ID (or your Kith.town account ID, without Discord) goes to Kith.town, which answers with the campaigns you run there that you could use. You link your account once, before your first Campaign; your account here keeps when you did, and a campaign you picked until the Campaign for it is made. When you make a Campaign, its name and its id here go too, and Kith.town keeps a campaign for it (seen by nobody until you sign in there) for its schedule, answers and recaps. When you join or leave a Campaign on Kith.town by its invite here, or its Mediator removes you, Kith.town is told, so your seat there matches. The Pilot you play in one shows on that seat: their name, to anyone who can open the campaign on Kith.town, and their sheet’s address, to the people in it and whoever runs its circle, only while you share it. When they die or leave the Campaign, or you delete them, they come off that seat. Kith.town’s record of changes keeps what it showed, and so may a campaign that concluded there or was deleted here; deleting your account here takes those off too. Showing the Stop Sign in such a Campaign tells Kith.town who showed it; it posts to the Campaign’s Discord channel without a name, and only the Mediator can see who. Kith.town tells them by email too, if they have an address there; if nothing reaches them, anybody else who runs the campaign’s circle on Kith.town is emailed instead, if they have an address there, without the name. What Kith.town already holds goes only with Kith.town’s own Delete my data.',
+  sitePrivacyKith: 'is the campaign hub this site is part of. What we send it:',
+  sitePrivacyKithStart:
+    'When you start a Campaign: your Discord user ID (or Kith.town account ID). It tells us which campaigns you run there. We keep the date you linked your account, and the campaign you picked until yours is made.',
+  sitePrivacyKithMake:
+    'When you make a Campaign: its name and ID. Kith.town keeps a campaign for it, with its schedule, answers and recaps. Nobody can see it until you sign in there.',
+  sitePrivacyKithJoin:
+    'When you join or leave by invite, or get removed: that it happened, so your seat matches.',
+  sitePrivacyKithPilot:
+    'Your Pilot in that Campaign: their name, which anyone who can open the campaign there can see. If you share the sheet, its address too, which only people in the campaign and whoever runs its circle can see. Both come off when the Pilot dies, leaves or is deleted.',
+  sitePrivacyKithStop:
+    'When you show the Stop Sign: that it was you. Only the Mediator can see that. The Discord post has no name. Kith.town also emails the Mediator, if they have an address there. If nothing reaches them, it emails anyone else who runs the circle, without your name.',
+  sitePrivacyKithAfter:
+    'Kith.town’s change history keeps what it showed, and so may a campaign that ended there or was deleted here. Deleting your account here removes those too. For anything else Kith.town has, use its own Delete my data.',
   sitePrivacyCloudflare:
-    '— hosts SalvageUnion.io, stores what is listed above, logs its errors, counts its page loads and sends us your feedback.',
+    'hosts SalvageUnion.io, stores what is listed above, logs its errors, counts its page loads and sends us your feedback.',
   koFi: 'Ko-fi',
-  sitePrivacyKoFi: '— the About page loads its support button from Ko-fi.',
+  sitePrivacyKoFi: 'makes the support button on the About page, which loads from Ko-fi.',
   exportAndDelete: 'Export and delete',
   sitePrivacyExport: 'lets you export everything your account holds or delete the account.',
   sitePrivacyDelete:
-    'Deleting it removes your sign-in, your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, the sheets you shared and any feedback not yet posted. The Campaigns you are in carry on without you, and one you are the Mediator of passes to its longest-standing member. Your Pilots come off your seats on Kith.town, and your accounts on Kith.town and Duality.town stay.',
+    'Deleting it removes your sign-in, Pilots, Mechs, Crawlers, NPCs, patterns, Homebrew, shared sheets and any feedback not sent yet. Campaigns you’re in carry on. Campaigns you run go to their longest-standing member. Your Pilots leave their seats on Kith.town. Your Kith.town and Duality.town accounts stay.',
   sitePrivacyOutlast:
-    'That step does not remove the files of photos you uploaded, or the backups already taken. For those, or anything else, contact'
+    'This doesn’t delete photos you uploaded, or old backups. For those, or anything else, contact'
 })

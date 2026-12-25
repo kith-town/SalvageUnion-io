@@ -37,9 +37,8 @@ export const referenceCopy = messages({
   siteName: 'SalvageUnion.io',
   pitchValue: 'Everything you need to play the world’s best post-apocalyptic mech TTRPG.',
   pitchCounts:
-    '{chassis} Chassis, {systems} Systems, {modules} Modules and {tables} roll tables from Leyline Press’s Salvage Union, each cited to its page.',
-  pitchFree:
-    'Free rules reference and character builder, made by fans. You need no account to look things up.',
+    '{chassis} Chassis, {systems} Systems, {modules} Modules and {tables} roll tables, with page numbers.',
+  pitchFree: 'Free, fan-made. You don’t need an account to look things up.',
   usedBy: 'Used by',
   usedByCount: '{count} uses',
   usedByAll: 'Show all {count}',
@@ -73,16 +72,15 @@ export const referenceCopy = messages({
   showTrainingBay: 'Builder',
   showGames: 'Campaigns',
   showReference: 'Know the rules',
-  showReferenceBody:
-    'Every Chassis, System, Module, Ability and rule in the book, searchable and cited to its page.',
+  showReferenceBody: 'Every Chassis, System, Module, Ability and rule, with page numbers.',
   showBuild: 'Build your crew',
   showBuildBody: 'Make a Pilot, a Mech and a Union Crawler step by step.',
   showPlay: 'Bring your crew together',
-  showPlayBody: 'Start a Campaign, invite your crew, and open everyone’s sheets from one page.',
+  showPlayBody: 'Start a Campaign and invite your crew.',
   showBuy: 'Get the books',
-  showBuyBody: 'Get the Source Books direct from Leyline Press, available in Print and Digital.',
+  showBuyBody: 'Buy the books from Leyline Press, in print or PDF.',
   showDiscord: 'Roll in Discord',
-  showDiscordBody: 'Look up any rule, reference, or roll without ever leaving your call.',
+  showDiscordBody: 'Look up rules and roll on tables in Discord.',
   buyThisBook: 'Buy this book',
   opensInNewTab: '(opens in a new tab)',
 

@@ -29,7 +29,7 @@ export const HOW_TO: HowTo = {
     {
       slug: 'look-something-up',
       title: 'Look something up',
-      summary: 'Search, browse by chapter, or follow a step-by-step guide.',
+      summary: 'Search it or browse by chapter.',
       group: 'playing',
       lede: 'You don’t need an account to read anything here.',
       steps: [
@@ -39,36 +39,33 @@ export const HOW_TO: HowTo = {
         },
         {
           title: 'Or browse by chapter.',
-          text: 'The [Reference](/reference/) has every Ability, Chassis, System and NPC, with filters to narrow a long list.'
+          text: 'The [Reference](/reference/) has every Ability, Chassis, System and NPC. You can filter the lists.'
         },
         {
           title: 'Share what you found.',
-          text: 'Each entry has its own page. Paste its address in Discord and it shows as a card.'
+          text: 'Every entry has its own page. Paste the link in Discord and it shows as a card.'
         }
-      ],
-      notes: [
-        '**Looking for a procedure?** The [guides](/guides/) take you through the rules one step at a time.'
       ],
       action: { label: 'Open the Reference', href: '/reference/' }
     },
     {
       slug: 'build-your-pilot-and-mech',
       title: 'Build your Pilot and Mech',
-      summary: 'Step by step, or start from a ready-made one.',
+      summary: 'Step by step, or from a template.',
       group: 'playing',
       lede: 'Build a Pilot, then a Mech, and assign the Mech to its Pilot.',
       steps: [
         {
           title: 'Start in the Builder.',
-          text: 'Choose “+ New Pilot” or “+ New Mech”. The guided build goes one choice at a time and shows the rules for each. You can also start from a blank sheet.'
+          text: 'Press “+ New Pilot” or “+ New Mech”. The builder shows the rules for each step. You can also start from a blank sheet.'
         },
         {
           title: 'Put them together.',
-          text: 'Press “+ Add a Mech” on your Pilot’s line. A Mech is played by the Pilot it’s assigned to.'
+          text: 'Press “+ Add a Mech” on your Pilot’s line.'
         },
         {
           title: 'Open the sheet.',
-          text: 'Roll and count damage there as you play. Edit changes the build at any time.'
+          text: 'Roll and track damage there. Press Edit to change the build.'
         }
       ],
       notes: [
@@ -86,12 +83,12 @@ export const HOW_TO: HowTo = {
       steps: [
         {
           title: 'Open the link.',
-          text: 'It names the Campaign and its Mediator before you join.'
+          text: 'You’ll see the Campaign and its Mediator before you join.'
         },
         { title: 'Sign in and join.', text: 'With Discord, Google or an email address.' },
         {
           title: 'Bring a Pilot.',
-          text: 'On the Campaign’s page, press “Add from Builder” to move in one of yours with their Mech, or “Assign to me” on a free one.'
+          text: 'On the Campaign page, press “Add from Builder” to bring your Pilot and Mech, or “Assign to me” to take a free one.'
         }
       ],
       notes: [
@@ -105,21 +102,18 @@ export const HOW_TO: HowTo = {
       title: 'Play from your sheet',
       summary: 'Roll, take damage and track Heat.',
       group: 'playing',
-      lede: 'Open your Pilot from the Builder, or from your Campaign’s page. Their Mech, their Crawler and each companion have a tab on the same sheet, so you can play from one page.',
+      lede: 'Open your Pilot from the Builder or the Campaign page. Their Mech, Crawler and companions are tabs on the same sheet.',
       steps: [
         {
           title: 'Press Roll.',
-          text: 'Choose an action or a table. It shows what it costs before you roll, and takes the AP, EP, Heat or uses for you.'
+          text: 'Pick an action or a table. It shows the cost, and takes it off your sheet when you roll.'
         },
         {
           title: 'Change your numbers as they change.',
-          text: 'Damage, repairs and Heat are all counted on the sheet, and your crew can open it to see where you stand.'
+          text: 'Track damage, repairs and Heat on the sheet. Your crew can see it.'
         }
       ],
-      notes: [
-        '**No Campaign?** Your sheet works the same way without one.',
-        '**On Discord?** The [Discord bot](/bot/) rolls and looks things up there.'
-      ],
+      notes: ['**On Discord?** The [Discord bot](/bot/) rolls and looks things up there.'],
       action: { label: 'Go to the Builder', href: BUILD }
     },
     {
@@ -127,46 +121,42 @@ export const HOW_TO: HowTo = {
       title: 'Start a Campaign',
       summary: 'Name it, invite your crew, give them a Crawler.',
       group: 'running',
-      lede: 'A Campaign keeps your crew, their Union Crawler and your plans in one place. Whoever starts it is its Mediator.',
+      lede: 'A Campaign holds your crew, their Union Crawler and your prep. Whoever starts it is the Mediator.',
       steps: [
         {
           title: 'Press “+ New Campaign”.',
-          text: 'The first time, it links your account to Kith.town, where Campaigns are kept. Then name it. To start with a ready-made crew and Crawler, use the [Starter Kit](/build/starter).'
+          text: 'You’ll link your account to Kith.town the first time. Then name it. If you want a ready-made crew, use the [Starter Kit](/build/starter).'
         },
         {
           title: 'Send the invite link.',
-          text: 'Press “Invite” on the Campaign’s page, whichever tab is open. Anyone who has the link can sign in and join, so make a new one from the ⋯ menu if it gets out.'
+          text: 'Press “Invite” on the Campaign page. Anyone with the link can join. You can make a new link from the ⋯ menu.'
         },
         {
           title: 'Add a Union Crawler.',
-          text: 'Build one, or bring in one of yours. The whole crew can read it, and you keep it up to date.'
+          text: 'Build one, or bring one of yours. The whole crew can read it. Only you can change it.'
         }
       ],
-      notes: ['**Somebody else’s turn?** You can hand the Campaign over to another member.'],
       action: { label: 'Go to Campaigns', href: CAMPAIGNS }
     },
     {
       slug: 'mediate-a-session',
       title: 'Prepare a session',
-      summary: 'Build an encounter, keep your notes, and say when you next meet.',
+      summary: 'Encounters, notes and the next session.',
       group: 'running',
-      lede: 'Everything you prepare is in Prep, on your Campaign’s page.',
+      lede: 'It’s all in Prep, on your Campaign page.',
       steps: [
         {
           title: 'Build an encounter.',
-          text: 'Add the opposition, the tables you’ll want and your own notes. Keep it open while you run the fight.'
+          text: 'Add enemies, roll tables and notes. Use it to run the fight.'
         },
         {
           title: 'Design an NPC of your own.',
-          text: 'It’s kept under NPCs & Encounters on the Campaigns page, ready to add to any encounter.'
+          text: 'NPCs you make are under NPCs & Encounters. You can add them to any encounter.'
         },
         {
           title: 'Add a session plan.',
-          text: 'Give it a day and your crew sees when the table next meets. Its title and note stay yours. Once Kith.town has a next session, your crew sees that day instead.'
+          text: 'Players see the day. They don’t see the title or notes. If Kith.town has a next session, they see that day instead.'
         }
-      ],
-      notes: [
-        '**At the table,** tell your crew what hits them. Each player marks it on their own sheet.'
       ],
       action: { label: 'Go to Campaigns', href: CAMPAIGNS }
     },
@@ -175,7 +165,7 @@ export const HOW_TO: HowTo = {
       title: 'What your crew sees',
       summary: 'What they can open, and what stays yours.',
       group: 'running',
-      lede: 'Your crew can open each other’s sheets. What you prepare stays hidden.',
+      lede: 'Your crew can read each other’s sheets. They can’t see your prep.',
       lists: [
         {
           heading: 'They see',
@@ -190,29 +180,28 @@ export const HOW_TO: HowTo = {
         {
           heading: 'Only you see',
           items: [
-            'Your encounters and the NPCs you designed',
+            'Your encounters, and the NPCs you designed unless they crew the Crawler',
             'Your Campaign notes and session notes'
           ]
         }
       ],
-      notes: ['**An NPC who crews the Crawler** is never hidden: the whole crew can see that one.'],
       action: { label: 'Go to Campaigns', href: CAMPAIGNS }
     },
     {
       slug: 'where-your-builds-are-kept',
       title: 'Where your builds are kept',
-      summary: 'In your account, on every device you sign in on.',
+      summary: 'They’re saved to your account.',
       group: 'everyone',
-      lede: 'Every sheet is saved to your account as you change it. Your Pilots, Mechs and Crawlers are all in the Builder.',
+      lede: 'Sheets save as you change them. Your Pilots, Mechs and Crawlers are all in the Builder.',
       steps: [
-        { title: 'To use another device, sign in there.', text: 'There’s nothing to move.' },
+        { title: 'Use another device.', text: 'Sign in there with the same account.' },
         {
           title: 'To show someone a sheet, press Share.',
-          text: 'With a public link, anyone can read it without an account, but not change it.'
+          text: 'Anyone with the public link can read it. They can’t change it.'
         },
         {
           title: 'To keep a copy of your own, export it.',
-          text: 'Backups in the Builder saves a file, and Import brings it back.'
+          text: 'Backups in the Builder saves a file. Import loads it.'
         }
       ],
       notes: [
@@ -236,9 +225,8 @@ export const HOW_TO: HowTo = {
       ...stopSignTopic({
         gm: 'Mediator',
         sign: 'Stop Sign',
-        where:
-          'the red button at the lower left of every page of your Campaign, and on your sheets in one',
-        told: 'Every open page of the Campaign says so, and so does its Discord channel if it has one.',
+        where: 'the red button at the lower left of your Campaign and its sheets',
+        told: 'Everyone with the Campaign open sees it. So does its Discord channel, if it has one.',
         action: { label: 'Open your Campaigns', href: CAMPAIGNS }
       }),
       notes: [

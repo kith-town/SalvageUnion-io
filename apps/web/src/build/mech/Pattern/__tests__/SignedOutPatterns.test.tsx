@@ -27,7 +27,7 @@ describe('SignedOutPatterns', () => {
           <SignedOutPatterns />
         </SyncContext.Provider>
       )
-      expect(screen.getByText(/Sign in to keep patterns/)).toBeTruthy()
+      expect(screen.getByText(/Sign in to save patterns\./)).toBeTruthy()
       fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
       expect(serverMocks.signIns).toEqual([['/patterns']])
       // Out of the app, onto the Reference: a plain link, never the app's router.

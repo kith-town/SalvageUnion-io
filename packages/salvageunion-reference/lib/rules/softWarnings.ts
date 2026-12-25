@@ -81,9 +81,8 @@ function checkTreeOrder(after: PilotSnapshot): SoftWarning[] {
       warnings.push(
         warn(
           'ABILITY_TREE_ORDER',
-          `"${abilityLabel(a)}" is level ${a.level} in the ${a.tree} tree, but level ` +
-            `${missing.join(' and ')} of that tree ${missing.length === 1 ? "hasn't" : "haven't"} ` +
-            `been taken — trees are taken in order.`
+          `Take level${missing.length === 1 ? '' : 's'} ${missing.join(' and ')} of the ` +
+            `${a.tree} tree first.`
         )
       )
     }
@@ -104,8 +103,8 @@ function checkAdvancedGate(after: PilotSnapshot): SoftWarning[] {
   return [
     warn(
       'ADVANCED_ABILITY_PREREQUISITE',
-      `"${abilityLabel(first)}" is an Advanced/Hybrid ability — it normally requires ` +
-        `6 Core Abilities including a complete core tree (this Pilot has ${coreCount}).`
+      `“${abilityLabel(first)}” needs 6 Core Abilities, including one full tree. ` +
+        `This Pilot has ${coreCount}.`
     )
   ]
 }
@@ -122,9 +121,8 @@ function checkLegendaryGate(after: PilotSnapshot): SoftWarning[] {
     warnings.push(
       warn(
         'LEGENDARY_ABILITY_PREREQUISITE',
-        `"${abilityLabel(firstLegendary)}" is a Legendary ability — it normally requires ` +
-          `6 Core and 3 Advanced/Hybrid abilities (this Pilot has ${coreCount} core, ` +
-          `${advancedCount} advanced).`
+        `“${abilityLabel(firstLegendary)}” needs 6 Core and 3 Advanced or Hybrid Abilities. ` +
+          `This Pilot has ${coreCount} and ${advancedCount}.`
       )
     )
   }
@@ -132,7 +130,7 @@ function checkLegendaryGate(after: PilotSnapshot): SoftWarning[] {
     warnings.push(
       warn(
         'ONE_LEGENDARY_LIMIT',
-        `This Pilot has ${legendary.length} Legendary abilities; the rules allow at most one — ever.`
+        `This Pilot has ${legendary.length} Legendary Abilities. The limit is 1.`
       )
     )
   }
@@ -152,8 +150,8 @@ function checkClassPrerequisite(before: PilotSnapshot, after: PilotSnapshot): So
   return [
     warn(
       'CLASS_PREREQUISITE',
-      `${after.className ?? 'This specialisation'} is an Advanced/Hybrid class — it normally ` +
-        `requires 6 Core Abilities including a complete core tree (this Pilot has ${coreCount}).`
+      `${after.className ?? 'This class'} needs 6 Core Abilities, including one full tree. ` +
+        `This Pilot has ${coreCount}.`
     )
   ]
 }
@@ -181,7 +179,7 @@ function checkAbilityCountCap(after: PilotSnapshot): SoftWarning[] {
   return [
     warn(
       'PILOT_ABILITY_CAP_EXCEEDED',
-      `This Pilot has ${after.abilities.length} abilities; the rules cap is ${cap}` +
+      `This Pilot has ${after.abilities.length} Abilities. The limit is ${cap}` +
         `${after.isSalvager ? ' (Salvager)' : ''}.`
     )
   ]
@@ -233,17 +231,14 @@ function checkTechLevelDowngrade(context: SoftWarningContext): SoftWarning[] {
   if (!context.techLevelDowngraded) return []
 
   const warnings: SoftWarning[] = [
-    warn(
-      'TECH_LEVEL_DOWNGRADE',
-      'Tech Level is being reduced. Per the rules, a scrap refund may be applicable.'
-    )
+    warn('TECH_LEVEL_DOWNGRADE', 'This lowers the Tech Level. You may get Scrap back.')
   ]
 
   if (context.scrapRefundSkipped) {
     warnings.push(
       warn(
         'TECH_LEVEL_DOWNGRADE_NO_REFUND',
-        'Downgrading Tech Level without issuing a scrap refund. Confirm this is intentional.'
+        'This lowers the Tech Level with no Scrap back. Are you sure?'
       )
     )
   }

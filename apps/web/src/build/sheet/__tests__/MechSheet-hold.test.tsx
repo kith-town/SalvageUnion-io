@@ -161,9 +161,9 @@ describe('MechSheet — The Hold (Stow)', () => {
 
     const stow = screen.getByRole('button', { name: /stow sealed crate/i })
     expect((stow as HTMLButtonElement).disabled).toBe(true)
-    expect(stow.getAttribute('title')).toMatch(/mediator keeps the crawler/i)
+    expect(stow.getAttribute('title')).toMatch(/Only the Mediator can change the crawler\./)
     // Said on the page too, not only in a tooltip a touch screen never shows.
-    expect(screen.getByText(/mediator keeps the crawler/i)).toBeTruthy()
+    expect(screen.getByText(/Only the Mediator can change the crawler\./)).toBeTruthy()
 
     // The mech's own hold is still the player's.
     await act(async () => {

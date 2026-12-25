@@ -202,8 +202,10 @@ describe('the Play landing', () => {
       // Nothing leaves the site on the press: a panel says what comes first.
       expect(serverMocks.signIns).toEqual([])
       const panel = within(screen.getByRole('dialog', { name: 'Join with a link' }))
-      expect(panel.getByText(/opened from the message it came in/)).toBeTruthy()
-      expect(panel.getByText(/needs a sign-in/)).toBeTruthy()
+      expect(
+        panel.getByText(/Open your invite link to join\. You’ll need to sign in\./)
+      ).toBeTruthy()
+      expect(panel.getByText(/You’ll need to sign in/)).toBeTruthy()
       fireEvent.click(panel.getByRole('button', { name: 'Sign in' }))
       expect(serverMocks.signIns).toEqual([['/campaigns/#join']])
     } finally {
@@ -336,7 +338,7 @@ describe('the Play landing', () => {
     await renderAs('live')
     expect(
       section('Your Campaigns').getByText(
-        'You’re in no Campaigns yet. Start one with + New Campaign, or join one with its invite link.'
+        'No Campaigns yet. Start one, or join with an invite link.'
       )
     ).toBeTruthy()
     const pilots = section('Your Pilots')
@@ -364,7 +366,7 @@ describe('the Play landing', () => {
       await renderAs('live')
       const pilots = section('Your Pilots')
       expect(
-        pilots.getByText('No Pilots yet. Build one: you need no Campaign to use its sheet.', {
+        pilots.getByText('No Pilots yet. Build one. You don’t need a Campaign.', {
           exact: false
         })
       ).toBeTruthy()
@@ -426,14 +428,14 @@ describe('the Play landing', () => {
     window.location.hash = '#mediators-kit'
     answerReads({ 'games.listMine': [TENACITY], ...QUIET })
     await renderAs('live')
-    expect(screen.getByText(/start a Campaign as its Mediator/)).toBeTruthy()
+    expect(screen.getByText(/Make NPCs here\. Start a Campaign to make encounters\./)).toBeTruthy()
     // An NPC needs no Campaign.
     expect(screen.getByRole('link', { name: '+ Design an NPC' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: '+ New encounter' })).toBeNull()
     cleanup()
     answerReads({ 'games.listMine': [TENACITY, WASTES], ...QUIET })
     await renderAs('live')
-    expect(screen.queryByText(/start a Campaign as its Mediator/)).toBeNull()
+    expect(screen.queryByText(/Make NPCs here\. Start a Campaign to make encounters\./)).toBeNull()
     expect(screen.getByRole('button', { name: '+ New encounter' })).toBeTruthy()
     window.location.hash = ''
   })
@@ -606,7 +608,9 @@ describe('the Play landing', () => {
     answerReads({})
     await renderAs('offline')
     expect(
-      section('Your Campaigns').getByText('Your Campaigns list once the connection returns.')
+      section('Your Campaigns').getByText(
+        'You’re offline. Your Campaigns will show when you’re back.'
+      )
     ).toBeTruthy()
     // Starting or joining a Game waits for the connection too.
     expect(screen.queryByRole('button', { name: '+ New Campaign' })).toBeNull()
@@ -614,7 +618,7 @@ describe('the Play landing', () => {
     expect(queryCalls()).toHaveLength(0)
     // Nor does the Kit say its Mediator has nothing in it.
     expect(
-      screen.getByText('Your NPCs and encounters open once the connection returns.')
+      screen.getByText('You’re offline. Your NPCs and encounters will show when you’re back.')
     ).toBeTruthy()
   })
 })

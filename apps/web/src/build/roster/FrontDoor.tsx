@@ -36,7 +36,6 @@ const AREAS = {
     art: 'hero/build.webp',
     pitch: {
       value: rosterCopy('buildPitchValue'),
-      lede: rosterCopy('buildPitchLede'),
       note: rosterCopy('buildPitchNote')
     },
     signInTo: '/',
@@ -47,7 +46,6 @@ const AREAS = {
     art: 'hero/slide-union.webp',
     pitch: {
       value: rosterCopy('playPitchValue'),
-      lede: rosterCopy('playPitchLede'),
       note: rosterCopy('playPitchNote')
     },
     signInTo: '/campaigns/',
@@ -87,9 +85,7 @@ export function FrontDoor({ area, steps, lead }: FrontDoorProps) {
             </>
           }
           note={door.pitch.note}
-        >
-          {door.pitch.lede}
-        </FrontPitch>
+        />
       }
     >
       {lead}

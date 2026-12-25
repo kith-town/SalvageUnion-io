@@ -225,13 +225,15 @@ describe('Pilot hero — dead state', () => {
     renderHero(makePilot({ injuries: DEAD_INJURIES }))
 
     expect(screen.getByText('Killed in Action')).toBeTruthy()
-    expect(screen.getByText(/maximum HP to 0/).closest('[role="status"]')).toBeTruthy()
+    expect(
+      screen.getByText(/Injuries took this Pilot’s max HP to 0\./).closest('[role="status"]')
+    ).toBeTruthy()
   })
 
   test('living pilot shows neither', () => {
     renderHero(makePilot())
     expect(screen.queryByText('Killed in Action')).toBeNull()
-    expect(screen.queryByText(/maximum HP to 0/)).toBeNull()
+    expect(screen.queryByText(/Injuries took this Pilot’s max HP to 0\./)).toBeNull()
   })
 })
 

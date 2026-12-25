@@ -186,7 +186,7 @@ describe('starting a game', () => {
       target: { value: 'Union Crawler #430' }
     })
     // Its maker is its Mediator, and is told so; nothing is asked.
-    expect(screen.getByText(/You run it as its Mediator/)).toBeTruthy()
+    expect(screen.getByText(/You’re the Mediator\./)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Yes' })).toBeNull()
     await press('Create')
 

@@ -59,7 +59,7 @@ export function PatternDoor({
 }: Pick<CreateModeChooserProps, 'book' | 'onBuilt' | 'gameId'>) {
   const signedOut = useSync().status === 'signedOut'
   return (
-    <WizChoice title={buildWizardCopy('fromAPattern')} body={buildWizardCopy('aPatternIsYourPlan')}>
+    <WizChoice title={buildWizardCopy('fromAPattern')}>
       {signedOut && <Text variant="note">{buildWizardCopy('patternNeedsSignIn')}</Text>}
       <BookPatternBuild
         chassis={book?.chassis}
@@ -74,20 +74,11 @@ export function PatternDoor({
   )
 }
 
-/** Guided-door copy + Core Book citation per kind. */
-const GUIDED_COPY: Record<SheetKind, { body: string; cite: string }> = {
-  pilot: {
-    body: buildWizardCopy('stepThroughThePilotBay'),
-    cite: buildWizardCopy('citePilotBay')
-  },
-  mech: {
-    body: buildWizardCopy('stepThroughTheMechBay'),
-    cite: buildWizardCopy('citeMechBay')
-  },
-  crawler: {
-    body: buildWizardCopy('stepThroughCrawlerCreationOne'),
-    cite: buildWizardCopy('citeUnionCrawlers')
-  }
+/** Where the Core Book starts each kind's creation. */
+const GUIDED_CITE: Record<SheetKind, string> = {
+  pilot: buildWizardCopy('citePilotBay'),
+  mech: buildWizardCopy('citeMechBay'),
+  crawler: buildWizardCopy('citeUnionCrawlers')
 }
 
 export function CreateModeChooser({
@@ -102,7 +93,6 @@ export function CreateModeChooser({
   book
 }: CreateModeChooserProps) {
   const label = KIND_LABEL[kind]
-  const guided = GUIDED_COPY[kind]
   // Read as the chooser draws: the draft is the browser's.
   const hasDraft = readWizardDraft(wizardDraftKey(kind)) !== null
   const lines = [
@@ -132,8 +122,7 @@ export function CreateModeChooser({
       <div className="su-wiz-choices">
         <WizChoice
           title={buildWizardCopy('guided')}
-          body={guided.body}
-          cite={guided.cite}
+          cite={GUIDED_CITE[kind]}
           acts={
             // A draft left mid-build is said here: resume it, or start again.
             <>
@@ -157,7 +146,6 @@ export function CreateModeChooser({
         <WizChoice
           title={buildWizardCopy('blank2')}
           body={buildWizardCopy('anEmptySheetNoSteps2')}
-          cite={buildWizardCopy('forVeteransImportsAndHomebrew')}
           acts={
             <Button variant="ghost" onClick={onBlank}>
               {buildWizardCopy('startBlank')}

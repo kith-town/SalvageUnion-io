@@ -190,7 +190,7 @@ describe('the pinned notices', () => {
     await renderNotices({
       'safety.stopSign': { stop: { shownAt: 1, mine: true, missed: true }, mayLift: true }
     })
-    expect(band()?.textContent).toContain('It did not reach Discord. Say it aloud')
+    expect(band()?.textContent).toContain('It didn’t post to Discord. Say it out loud.')
   })
 
   test('someone else’s Stop Sign offers no Resume', async () => {
@@ -215,7 +215,7 @@ describe('the pinned notices', () => {
       'changeLog.events': [made]
     })
     expect(notice('role')?.textContent).toContain('You now mediate · Tenacity')
-    expect(notice('role')?.textContent).toContain('Notes its last Mediator wrote stay theirs.')
+    expect(notice('role')?.textContent).toContain('You can’t see the last Mediator’s notes.')
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /^Dismiss/ }))
     })

@@ -109,7 +109,14 @@ export const BOOK_TYPOS: BookTypo[] = [
   { printed: 'Chooose', corrected: 'choose', source: 'Salvage Union Workshop Manual', page: 47 },
   { printed: 'you', corrected: 'your', source: 'Salvage Union Workshop Manual', page: 39 },
   { printed: 'succesful', corrected: 'successful', source: 'Rainmaker', page: 77 },
-  { printed: 'Aphosis', corrected: 'Apophis', source: 'Rainmaker', page: 81 }
+  { printed: 'Aphosis', corrected: 'Apophis', source: 'Rainmaker', page: 81 },
+  { printed: 'clore', corrected: 'core', source: 'Rainmaker', page: 63 },
+  {
+    printed: 'assasination',
+    corrected: 'assassination',
+    source: 'Salvage Union Workshop Manual',
+    page: 135
+  }
 ]
 
 /**

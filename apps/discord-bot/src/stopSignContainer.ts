@@ -36,15 +36,15 @@ export function stopUpContainer({
 }: Extract<ShowStopResult, { stop: 'up' }>): ContainerData {
   const lift = shownAt === null ? null : makeCustomId('lift', `${game.gameId}|${shownAt}`)
   const who = game.mediator
-    ? 'It doesn’t say who showed it. If your Campaign has another Mediator on Kith.town, only they are told.'
-    : 'Only your Mediator is told it was you, and nobody will ask you why.'
+    ? 'Your name isn’t shown. If there’s another Mediator on Kith.town, only they are told.'
+    : 'Only your Mediator is told it was you.'
   return {
     accent: DISCORD_NEUTRAL_ACCENT,
     blocks: [
       { kind: 'text', content: `## The Stop Sign is up for ${game.name}` },
       {
         kind: 'text',
-        content: `${who}\nEvery open page of the Campaign shows it, and its Discord channel is told if it has one. If you see no alert there, please tell the table yourself.`
+        content: `${who}\nEveryone with the Campaign open sees it, and it posts to the Campaign’s channel. If you don’t see it there, say it out loud.`
       },
       ...(mayLift && lift !== null
         ? [
@@ -94,7 +94,7 @@ export function stopDownContainer({ stop }: LiftStopResult): ContainerData {
             { kind: 'text', content: '## That pause is already over' },
             {
               kind: 'text',
-              content: 'If the Stop Sign has gone up again since, that one is still up.'
+              content: 'If someone showed it again, that one’s still up.'
             }
           ]
   }

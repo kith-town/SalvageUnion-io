@@ -163,12 +163,14 @@ describe('which crawler', () => {
   test('with none to crew, it says where crew comes from', async () => {
     seed({ crawlers: [] })
     await renderBoard()
-    expect(screen.getByText(/You have no crawler to crew here/)).toBeTruthy()
+    expect(screen.getByText(/In a Campaign, only the Mediator can do that\./)).toBeTruthy()
   })
 
   test('a crawler this browser does not hold is said, not guessed at', async () => {
     await renderBoard('nowhere')
-    expect(screen.getByText(/That crawler is not one this browser holds/)).toBeTruthy()
+    expect(
+      screen.getByText(/Can’t find that crawler\. Open this from the crawler’s sheet\./)
+    ).toBeTruthy()
   })
 })
 
@@ -280,7 +282,9 @@ describe('a Campaign crawler, crewed by its table runner', () => {
     })
     await renderBoard('c1', 'med-bay')
     expect(screen.getByText('Assigned NPC unavailable')).toBeTruthy()
-    expect(screen.getByText(/The NPC assigned here cannot be shown/)).toBeTruthy()
+    expect(
+      screen.getByText(/Can’t find this NPC\. It may have been deleted or moved\./)
+    ).toBeTruthy()
     expect(
       screen.getByRole('button', { name: 'Unassign the assigned NPC from Med Bay' })
     ).toBeTruthy()
@@ -302,7 +306,7 @@ describe('a player in someone else’s Campaign', () => {
       'games.listing': gameListing()
     })
     await renderBoard('c1', 'med-bay')
-    expect(screen.getByText(/Old Mags, the Doc holds/)).toBeTruthy()
+    expect(screen.getByText(/Old Mags, the Doc is the book’s NPC for this slot/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Save and assign/ })).toBeNull()
     expect(screen.queryByLabelText(/Name/)).toBeNull()
   })

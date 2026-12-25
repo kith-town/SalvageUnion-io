@@ -2,7 +2,7 @@ import { buildWizardCopy } from '../../messages/build-wizard'
 import { RollTableButton } from './RollTableButton'
 import type { RollTableDeps } from './rollTableHelpers.model'
 import { WizTextField } from './WizTextField'
-import { stepColumnStyle, textSmStyle } from './wizardStyles.model'
+import { stepColumnStyle } from './wizardStyles.model'
 
 type BackgroundStepProps = {
   background: string
@@ -28,14 +28,12 @@ export function BackgroundStep({
 }: BackgroundStepProps) {
   return (
     <div className="su-wiz-stack su-wiz-stack--20" style={stepColumnStyle}>
-      <p style={textSmStyle}>{buildWizardCopy('describeYourPilotsBackgroundRoll')}</p>
       <WizTextField
         label={buildWizardCopy('background')}
         optional
         multiline
         value={background}
         onChange={onChange}
-        placeholder={buildWizardCopy('whereDidYouComeFrom')}
         labelAction={
           <RollTableButton
             field="background"
@@ -52,7 +50,6 @@ export function BackgroundStep({
         multiline
         value={description}
         onChange={onDescriptionChange}
-        placeholder={buildWizardCopy('theirStorySoFarHistory')}
       />
     </div>
   )

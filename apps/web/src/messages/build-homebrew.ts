@@ -13,8 +13,7 @@ export const buildHomebrewCopy = messages({
   hideFromHomebrew: 'Hide from Homebrew',
   reportedThankYou: 'Reported {name}. Thank you.',
   reportTitle: 'Report {name}?',
-  reportHint:
-    'A site admin reads every report and can take it off the Reference’s Homebrew. Its maker is not told who reported it.',
+  reportHint: 'I read every report. The person who made it won’t know who reported it.',
   whatIsWrong: 'What is wrong with it',
   reasonPlaceholder: 'Copied book text, offensive, spam…',
   reporting: 'Reporting…',
@@ -32,6 +31,6 @@ export const buildHomebrewCopy = messages({
   putBackButton: 'Put back',
   moderationTitle: 'Homebrew moderation',
   moderationLede:
-    'Patterns readers reported, and the ones taken off the Reference. A hidden pattern stays hidden if its maker shares it again.',
+    'Patterns people reported, and ones taken down. A pattern that’s taken down stays down if it’s shared again.',
   adminsOnly: 'Only a site admin can see this page.'
 })

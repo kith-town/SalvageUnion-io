@@ -487,7 +487,7 @@ describe('a unit’s ⋯ menu', () => {
     await openTab('mechs')
     await choose(await openMenu('Iron Jaw'), 'Move to a Campaign…')
     const dialog = await screen.findByRole('dialog')
-    expect(dialog.textContent).toContain('You are in no Campaign to move it to.')
+    expect(dialog.textContent).toContain('Start one, or join with an invite link.')
     expect(within(dialog).getByRole('button', { name: '+ New Campaign' })).toBeTruthy()
   })
 
@@ -743,9 +743,7 @@ describe('rows left over from a deleted Campaign’s field', () => {
     await renderShelves('live', 'kit')
     const npcs = screen.getByRole('region', { name: 'NPCs' })
     expect(
-      within(npcs).getByText(
-        'The 2 units marked Tray were on the field of a Campaign deleted earlier.'
-      )
+      within(npcs).getByText('The 2 units marked Tray came from a deleted Campaign.')
     ).toBeTruthy()
     await act(async () => {
       fireEvent.click(within(npcs).getByRole('button', { name: 'Remove them' }))
@@ -763,9 +761,7 @@ describe('rows left over from a deleted Campaign’s field', () => {
 
   test('one row reads in the singular; with none, there is no notice', async () => {
     await renderShelves('live', 'kit')
-    expect(
-      screen.getByText('The 1 unit marked Tray was on the field of a Campaign deleted earlier.')
-    ).toBeTruthy()
+    expect(screen.getByText('The 1 unit marked Tray came from a deleted Campaign.')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Remove it' })).toBeTruthy()
     cleanup()
     useTray.setState({ encounterNpcs: [], hydrated: true })

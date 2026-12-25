@@ -81,7 +81,7 @@ describe('the metrics page', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Metrics' })).toBeTruthy()
     expect(screen.getByText('Campaigns with 2+')).toBeTruthy()
     expect(screen.getByText('120')).toBeTruthy()
-    expect(screen.getByText(/Nothing tallied yet/)).toBeTruthy()
+    expect(screen.getByText(/Nothing yet\./)).toBeTruthy()
     expect(screen.queryByRole('table')).toBeNull()
   })
 

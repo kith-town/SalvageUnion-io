@@ -57,11 +57,11 @@ const SERVER_ONLY = 'That change can only come from the Campaign itself'
  * older op logs, so no client may claim it either.
  */
 const SERVER_SOURCES: ReadonlySet<string> = new Set([PROPOSAL_SOURCE, 'ownership', 'ledger'])
-const ONLINE_ONLY = 'That changes the whole table, so it needs a connection: try it again now'
+const ONLINE_ONLY = 'You need to be online for that. Try again.'
 const CREW_REFUSAL =
-  'Only whoever runs the table assigns crawler crew — design an NPC in your Builder and move it into this Campaign to offer it.'
+  'Only the Mediator assigns the crew. You can make an NPC and move it into the Campaign.'
 const PAIRED_ELSEWHERE =
-  'That Pilot already flies another Mech — whoever holds that Mech or that Pilot has to unassign it first'
+  'That Pilot already has a Mech. Whoever has the Pilot or the Mech needs to unassign it first.'
 
 /** The answer to a batch of ops: every op applied, or the first one refused and nothing written. */
 export type SubmitResult =

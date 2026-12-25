@@ -176,7 +176,6 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
       name={PRODUCT.play}
       facts={
         <div className="su-side-boxes">
-          <p className="su-split-page__lede">{playCopy('hubLede')}</p>
           <div className="su-side-box">
             <div className="su-side-box__acts">
               <NewGameControl size="full" />

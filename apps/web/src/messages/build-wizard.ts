@@ -3,15 +3,11 @@
 import { messages } from './define'
 
 export const buildWizardCopy = messages({
-  describeYourPilotsBackgroundRoll:
-    'Describe your Pilot’s background. Roll for a random prompt or write your own story.',
   background: 'Background',
-  whereDidYouComeFrom: 'Where did you come from? What drives you?',
   bio: 'Bio',
-  theirStorySoFarHistory: 'Their story so far — history, motivations, notable deeds.',
   tl2: 'TL {techLevel} · {name}',
   blank: 'Blank {label}',
-  anEmptySheetNoSteps: 'An empty sheet — no steps, no limits. Fill in the rest on the live sheet.',
+  anEmptySheetNoSteps: 'A blank sheet. No steps, no limits.',
   name: 'Name',
   callsign: 'Callsign',
   class: 'Class',
@@ -29,7 +25,7 @@ export const buildWizardCopy = messages({
   yourPilotsRealName: 'Your Pilot’s real name',
   yourPilotCallsign: 'Your Pilot callsign',
   pilotClass: 'Pilot Class',
-  pickAClassToReveal: 'Pick a class to reveal its first-Ability choices.',
+  pickAClassToReveal: 'Pick a class to see its Abilities.',
   firstAbility: 'First ability',
   noAbilities: 'No Abilities',
   noLevel1AbilitiesFound: 'No Level-1 abilities found for this class.',
@@ -44,13 +40,7 @@ export const buildWizardCopy = messages({
   crawlerTypes: 'Crawler Types',
   n1TrainingPoint: '+1 Training Point',
   augmentAbilityTreeOnly: 'Augment ability tree only',
-  pickATypeToPreview: 'Pick a type to preview its unique Ability and special NPC.',
-  stepThroughThePilotBay:
-    'Step through the Pilot Bay rules, one card at a time — class, abilities, equipment, identity.',
-  stepThroughTheMechBay:
-    'Step through the Mech Bay rules, one card at a time — chassis, pattern, Systems and Modules.',
-  stepThroughCrawlerCreationOne:
-    'Step through crawler creation, one card at a time — type, armament, crew, identity.',
+  pickATypeToPreview: 'Pick a type to see its Ability and NPC.',
   newChooseHowToCreate: 'New {lowerCase} — choose how to create',
   new: 'New {label}',
   guided: 'Guided',
@@ -66,26 +56,23 @@ export const buildWizardCopy = messages({
   draftsInThisTab: 'Drafts in this tab',
   draftsInThisBrowser: 'Drafts in this browser',
   resumeOrStartNew: 'Resume your {draft} draft, or start a new {fresh}?',
-  resumeOrStartNewNote:
-    'You have a build in progress. Resuming keeps it; starting new discards it.',
+  resumeOrStartNewNote: 'Starting a new one deletes your draft.',
   resumeDraft: 'Resume {draft} draft',
   startNew: 'Start new {fresh}',
-  draftKept: 'Your {label} draft is kept in this tab. Resume it from the Builder.',
-  draftKeptBrowser: 'Your {label} draft is kept in this browser. Resume it from the Builder.',
+  draftKept: 'Your {label} draft is saved in this tab.',
+  draftKeptBrowser: 'Your {label} draft is saved in this browser.',
   tryItNow: 'Saving needs a free sign-in.',
-  tryItNowTab: 'Saving needs a free sign-in; until then the draft is kept in this tab only.',
-  signInToBuildThis:
-    'Building from a pattern saves the Mech at once, which needs an account. Sign in and your choice is here when you come back.',
+  tryItNowTab: 'Sign in to save. Until then, your draft is only in this tab.',
+  signInToBuildThis: 'Sign in to build from a pattern. We’ll bring you back here.',
   notNow: 'Not now',
   download: 'Download',
   print: 'Print',
   keepWithoutAnAccount: 'Keep it without an account',
   downloadIsADataFile:
-    'Download saves {file}: the build as a data file, not a sheet to read. Once you sign in, Backups in the Builder loads it. Print is the copy you can read.',
+    'Download saves {file}, which you can load from Backups in the Builder. Print gives you a copy to read.',
   downloadedFile: 'Downloaded {file}.',
   blank2: 'Blank',
-  anEmptySheetNoSteps2: 'An empty sheet. No steps, no limits. Fill it in on the live sheet.',
-  forVeteransImportsAndHomebrew: 'For veterans, imports, and homebrew.',
+  anEmptySheetNoSteps2: 'A blank sheet. No steps, no limits.',
   startBlank: 'Start blank',
   orStart: 'Or:',
   orBuildItGuided: 'Or build it step by step, guided',
@@ -93,19 +80,17 @@ export const buildWizardCopy = messages({
   orBuildAStartingMech: 'Or build a starting Mech step by step, guided',
   draftRestored: 'Draft restored.',
   fromAPattern: 'From a pattern',
-  aPatternIsYourPlan:
-    'A Pattern is a plan for a Mech: one the book prints, at any Tech Level, or one of your own. Build With This makes the Mech.',
   yourPatterns: 'Your Patterns',
   patternNeedsSignIn:
-    'Building from a pattern saves the Mech at once, so it needs a sign-in. The guided build works without one.',
+    'You need an account to build from a pattern. You can use the step-by-step builder without one.',
   blankNeedsSignIn:
-    'A blank sheet is saved at once, so it needs an account. The guided build works without one, for a starting Pilot, Mech or Crawler.',
+    'You need an account for a blank sheet. You can use the step-by-step builder without one.',
   blankChassisNeedsSignIn:
-    'Sign in and you come back here to build the {chassis}. A blank sheet is saved at once, so it needs an account; a guided build of a starting Mech works without one.',
-  forPilot: 'For {name}: the Mech is assigned to them once it is made.',
-  forMech: 'For {name}: the Pilot is assigned to it once they are made.',
-  forCrewPilot: 'For {name}: they and their Mech are assigned to the crawler once it is made.',
-  forCrewMech: 'For {name}: it and its Pilot are assigned to the crawler once it is made.',
+    'Sign in to start a blank {chassis}. You can use the step-by-step builder without an account.',
+  forPilot: 'This Mech will be assigned to {name}.',
+  forMech: 'This Pilot will be assigned to {name}.',
+  forCrewPilot: '{name} and their Mech will be assigned to this crawler.',
+  forCrewMech: '{name} and its Pilot will be assigned to this crawler.',
   crawlerNotCrewed:
     'The crawler was made, but its crew could not be assigned. Assign them on its sheet.',
   mechNotGivenTo: 'The Mech could not be given to {name}.',
@@ -127,13 +112,12 @@ export const buildWizardCopy = messages({
   noTechLevel1Equipment: 'No Tech Level 1 equipment found.',
   roll: 'Roll {lowerCase}',
   rollTheRest: 'Roll the rest',
-  rollTheRestHint: 'Fills every empty field that has a table but the optional Name.',
   signInToSave: 'Sign in to save',
   signedInPressSave: 'Signed in. Press {label} to save it.',
   yourBuildIsKeptAsADraft:
-    'Saving needs an account. Your build is kept as a draft in this tab: sign in, and it is here when you come back, ready to save.',
+    'You need an account to save. Your draft stays in this tab while you sign in.',
   yourBuildIsKeptInThisBrowser:
-    'Saving needs an account. Your build is kept as a draft in this browser, in any tab, until you save or discard it: sign in, and it is here when you come back, ready to save.',
+    'You need an account to save. Your draft stays in this browser while you sign in.',
   signInToBuildAn: 'Sign in to build an NPC',
   signInToBuildA: 'Sign in to build a {kind}',
   theRule: 'The rule',
@@ -145,7 +129,7 @@ export const buildWizardCopy = messages({
   skipToNext: 'Skip to Next',
   replacedYourText: 'Replaced your text.',
   discardThisDraft: 'Discard this draft?',
-  thisDraftIsTheOnlyCopy: 'This build was never saved, so it cannot be brought back.',
+  thisDraftIsTheOnlyCopy: 'You never saved this, so you can’t get it back.',
   yourUnsavedChangesWillBe: 'Your unsaved changes will be lost.',
   discard: 'Discard',
   keepEditing: 'Keep editing',
@@ -201,7 +185,7 @@ export const buildWizardCopy = messages({
   citePilotBay: 'The Pilot Bay begins on p. 18.',
   citeMechBay: 'The Mech Bay begins on p. 94.',
   citeUnionCrawlers: 'Union Crawlers begin on p. 212.',
-  draftTrimmed: 'Draft trimmed to the starting rules — removed {removed}.',
+  draftTrimmed: 'Removed {removed} to fit the starting rules.',
   validationError: 'Validation error: {messages}'
 })
 

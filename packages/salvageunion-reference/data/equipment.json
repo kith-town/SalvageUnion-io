@@ -236,13 +236,7 @@
         "source": {
           "kind": "text"
         },
-        "name": "Name",
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "The name of your Holo Companion."
-          }
-        ]
+        "name": "Name"
       },
       {
         "id": "982fcebc-0a02-4ae6-8454-3cc451307218",
@@ -250,13 +244,7 @@
           "kind": "text",
           "multiline": true
         },
-        "name": "Appearance",
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "Describe your Companion's appearance."
-          }
-        ]
+        "name": "Appearance"
       }
     ]
   },
@@ -660,11 +648,11 @@
       },
       {
         "type": "paragraph",
-        "value": "Choose if your Custom Sniper Rifle is a Ballistic or Energy weapon. It gains the respective Energy or Ballistic Trait."
+        "value": "Choose if it is a Ballistic or Energy weapon and it gains the respective Energy or Ballistic Trait."
       },
       {
         "type": "paragraph",
-        "value": "At each Tech Level, you may select an additional Modification for your Custom Sniper Rifle."
+        "value": "At each Tech Level you may choose an additional modification for your Custom Sniper Rifle."
       },
       {
         "type": "datavalues",
@@ -702,7 +690,7 @@
         "content": [
           {
             "type": "paragraph",
-            "value": "Choose if your Custom Sniper Rifle is a Ballistic or Energy weapon. It gains the respective Energy or Ballistic Trait."
+            "value": "Choose if it is a Ballistic or Energy weapon and it gains the respective Energy or Ballistic Trait."
           }
         ]
       },
@@ -870,13 +858,7 @@
         "source": {
           "kind": "text"
         },
-        "name": "Name",
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "The name of your Auto-Turret."
-          }
-        ]
+        "name": "Name"
       },
       {
         "id": "b1dae587-1448-41df-9194-97d5dd3a23d8",
@@ -1146,7 +1128,7 @@
       },
       {
         "type": "paragraph",
-        "value": "At each Tech Level, you may select an additional Modification for your Custom Missile Launcher."
+        "value": "At each Tech Level you may choose an additional modification for your Custom Missile Launcher."
       },
       {
         "type": "choice",
@@ -1308,13 +1290,7 @@
         "source": {
           "kind": "text"
         },
-        "name": "Name",
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "The name of your Survey Drone."
-          }
-        ]
+        "name": "Name"
       }
     ],
     "page": 48,
@@ -1369,13 +1345,7 @@
         "source": {
           "kind": "text"
         },
-        "name": "Name",
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "The name of your Mecha Companion."
-          }
-        ]
+        "name": "Name"
       },
       {
         "id": "a901dcdc-8c95-4bea-90ee-3c02cd695d93",
@@ -1383,13 +1353,7 @@
           "kind": "text",
           "multiline": true
         },
-        "name": "Appearance",
-        "content": [
-          {
-            "type": "paragraph",
-            "value": "Describe your Mecha Companion's appearance."
-          }
-        ]
+        "name": "Appearance"
       }
     ],
     "minimumTechLevel": 3

@@ -121,7 +121,7 @@ test('a line that drops keeps the page, and the name being typed on it', () => {
     window.dispatchEvent(new Event('offline'))
   })
   expect(name().value).toBe('Half a na')
-  expect(screen.getByText(/unreachable right now/i)).toBeTruthy()
+  expect(screen.getByText(/Can’t reach your account\. Try again when you’re online\./)).toBeTruthy()
   for (const button of ['Save', 'Download my data', 'Delete my account'])
     expect((screen.getByRole('button', { name: button }) as HTMLButtonElement).disabled).toBe(true)
 })
@@ -133,8 +133,8 @@ describe('what the settings page is when there is no account', () => {
     wrap()
 
     // Signed out is read-only: building needs an account (ADR-034).
-    expect(screen.getByText(/You are not signed in/i)).toBeTruthy()
-    expect(screen.getByText(/building anything needs an account/i)).toBeTruthy()
+    expect(screen.getByText(/You aren’t signed in\. Sign in to build anything\./)).toBeTruthy()
+    expect(screen.getByText(/You aren’t signed in\. Sign in to build anything\./)).toBeTruthy()
     // It must not promise building or durability it cannot deliver.
     expect(screen.queryByText(/without an account/i)).toBeNull()
     expect(screen.queryByText(/saved on this device/i)).toBeNull()
@@ -145,7 +145,9 @@ describe('what the settings page is when there is no account', () => {
     withQueries({})
     wrap()
 
-    expect(screen.getByText(/unreachable right now/i)).toBeTruthy()
+    expect(
+      screen.getByText(/Can’t reach your account\. Try again when you’re online\./)
+    ).toBeTruthy()
     // Offering an editable name that cannot be saved would be a lie.
     expect(screen.queryByRole('textbox', { name: 'Display name' })).toBeNull()
   })
@@ -216,8 +218,7 @@ describe('taking your data, and taking it away', () => {
     const dialog = screen.getByRole('alertdialog', { name: 'Delete your account?' })
     expect(within(dialog).getByText(/Deleted for good/)).toBeTruthy()
     // The section and its dialog list the same things (r5 C13).
-    const list =
-      'your Pilots, Mechs, Crawlers and NPCs, your patterns and Homebrew, and the sheets you shared'
+    const list = 'your Pilots, Mechs, Crawlers, NPCs, patterns, Homebrew and shared sheets'
     expect(within(dialog).getByText(new RegExp(list))).toBeTruthy()
     expect(screen.getByText(new RegExp(`^Deletes ${list}\\.`))).toBeTruthy()
     expect(within(dialog).getByText('Permanently delete')).toBeTruthy()
@@ -238,7 +239,7 @@ describe('taking your data, and taking it away', () => {
     withQueries(profileQueries(ME))
     wrap()
     // A crawler is communal; deleting yourself must not delete the table's game.
-    expect(screen.getByText(/Campaigns you are in survive/i)).toBeTruthy()
+    expect(screen.getByText(/Campaigns you run go to their longest-standing member/)).toBeTruthy()
   })
 })
 

@@ -104,7 +104,7 @@ describe('a live invite', () => {
     const party = within(screen.getByRole('list', { name: 'Party' })).getAllByRole('listitem')
     expect(party.map(li => li.textContent)).toEqual(['PumpkinHacker', 'Pickle'])
     // A link that works needs no lesson in links.
-    expect(screen.queryByText(/there is no code to type/i)).toBeNull()
+    expect(screen.queryByText(/Open the invite link from your Mediator and sign in\./)).toBeNull()
   })
 
   test('warns that a table reads each other’s sheets', () => {
@@ -159,9 +159,9 @@ describe('a link that is no good', () => {
   test('an unknown link says so, explains invite links and offers no sign-in', () => {
     renderJoin(null)
     expect(screen.getByText(/has expired/i)).toBeTruthy()
-    expect(screen.getByText(/may have been replaced/i)).toBeTruthy()
+    expect(screen.getByText(/Ask your Mediator for a new link\./)).toBeTruthy()
     // An old typed code from `/join/…` lands here too: say how joining works now.
-    expect(screen.getByText(/there is no code to type/i)).toBeTruthy()
+    expect(screen.getByText(/Open the invite link from your Mediator and sign in\./)).toBeTruthy()
     expect(screen.queryByText('Join this Campaign')).toBeNull()
     expect(screen.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href')).toBe(
       '/campaigns/'
@@ -191,7 +191,7 @@ describe('a visitor who is not signed in', () => {
     )
 
     expect(screen.getByText('Union Crawler #430')).toBeTruthy()
-    expect(screen.getByText(/Sign in to join\. Your pilots/i)).toBeTruthy()
+    expect(screen.getByText(/Sign in to join\./)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Sign in to join' })).toBeTruthy()
     // Not offered the button, because pressing it could not work yet.
     expect(screen.queryByText('Join this Campaign')).toBeNull()

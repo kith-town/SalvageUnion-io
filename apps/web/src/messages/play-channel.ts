@@ -3,13 +3,12 @@
 import { messages } from './define'
 
 export const channelPickCopy = messages({
-  orPickOneHere:
-    'Or pick one here: any text channel that you and the bot can both post in. Its category comes with it.',
+  orPickOneHere: 'Or pick one here. You and the bot both need to be able to post in it.',
   yourChannels: 'your channels',
   noChannelToPick:
-    'No channel to pick. The bot has to be in a server with you, and you both have to be able to post in the channel. Look again once that is so.',
-  discordDidNotAnswer: 'Discord did not answer. Look again in a moment.',
-  someServersMissing: 'Discord did not answer for every server, so some may be missing.',
+    'No channels. You and the bot need to be in the same server, and both able to post.',
+  discordDidNotAnswer: 'Discord isn’t answering. Try again in a moment.',
+  someServersMissing: 'Discord didn’t answer for every server, so some may be missing.',
   channelsDidNotLoad: 'Your channels did not load.',
   lookAgain: 'Look again',
   pickAChannel: 'Pick a channel',

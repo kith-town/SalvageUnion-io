@@ -23,14 +23,13 @@ import { site } from './siteReply'
 
 type Answering = Pick<CommandExecuteInteraction, 'user' | 'deferReply' | 'editReply' | 'followUp'>
 
-const TELL = 'Please tell the table yourself, out loud or here.'
+const TELL = 'Say it out loud, or type it here.'
 
 /** Kith.town's bot honours the Campaign's Discord role; this one knows accounts here alone. */
 const KITH_TOO =
   'If the Campaign is on Kith.town and you have its Discord role, `/stop-sign` from Kith.town’s bot works too.'
 
-const UNLINKED =
-  'This Discord account isn’t signed in on SalvageUnion.io, so the bot can’t tell which Campaign you’re in.'
+const UNLINKED = 'Sign in on SalvageUnion.io with this Discord account first.'
 
 /** Ask the site and answer, to whoever asked alone; `failed` words a refusal or an outage. */
 async function answerPrivately<T>(

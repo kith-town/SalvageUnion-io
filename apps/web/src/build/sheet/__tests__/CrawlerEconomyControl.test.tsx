@@ -121,7 +121,7 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
     expect((screen.getByRole('button', { name: 'Pay Upkeep' }) as HTMLButtonElement).disabled).toBe(
       true
     )
-    expect(screen.getByRole('alert').textContent).toContain('2 scrap short')
+    expect(screen.getByRole('alert').textContent).toContain('2 Scrap short')
 
     fireEvent.click(screen.getByRole('button', { name: 'Roll Deterioration (d20)' }))
     await screen.findByRole('status')
@@ -154,7 +154,9 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
 
     // Topped up in full, the steppers stay open until they are closed.
     rerender(dialog({ ...crawler, scrapPool: { tl2: 12 } }))
-    expect(screen.queryByText(/scrap short/)).toBeNull()
+    expect(
+      screen.queryByText(/Add Scrap, trade at the Trading Bay, or roll Deterioration\./)
+    ).toBeNull()
     expect(screen.getByRole('button', { name: /increase t2/i })).toBeTruthy()
   })
 

@@ -16,13 +16,13 @@ const held = (owner: string | null, name = 'Sparrow', kind: 'pilot' | 'mech' = '
 describe('what a player is told when an assignment leaves them', () => {
   test('unassigned by somebody else: it says so, and what they can still do', () => {
     expect(assignmentNotices([held('u-me')], [held(null)], 'u-me')).toEqual([
-      'Sparrow is no longer assigned to you: whoever runs the table unassigned it. You can still read it.'
+      'The Mediator unassigned Sparrow from you. You can still read it.'
     ])
   })
 
   test('handed to a crewmate', () => {
     expect(assignmentNotices([held('u-me')], [held('u-other')], 'u-me')).toEqual([
-      'Sparrow is now assigned to a crewmate. You can still read it.'
+      'Sparrow is a crewmate’s now. You can still read it.'
     ])
   })
 

@@ -29,7 +29,7 @@ describe('abilityRequirementsUnmet (Core Book p.23)', () => {
   test('a level 3 ability with nothing learned in its tree names the levels missing', () => {
     const unmet = abilityRequirementsUnmet(engineer, 'mech-acquisition')
     expect(unmet).toHaveLength(1)
-    expect(unmet[0]).toMatch(/level 1 and 2 of that tree/)
+    expect(unmet[0]).toMatch(/levels 1 and 2 of the/)
   })
 
   test('the next level of a tree in order asks nothing', () => {

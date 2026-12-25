@@ -56,7 +56,7 @@ describe('a chip that names a term', () => {
     press(chip)
     const peek = await screen.findByRole('tooltip')
     expect(peek.textContent).toContain('Damage')
-    expect(peek.textContent).toContain('a Pilot takes double')
+    expect(peek.textContent).toContain('they take 2× that damage')
     expect(peek.textContent).toContain('Workshop Manual · p.241')
     // The chip is described by its meaning while it is open.
     expect(chip.getAttribute('aria-describedby')).toBe(peek.id)
@@ -88,7 +88,7 @@ describe('a chip that names a term', () => {
     )
     press(screen.getByRole('button', { name: 'Training Points: 2, what it means' }))
     const peek = await screen.findByRole('tooltip')
-    expect(peek.textContent).toContain('2 for an Advanced or Hybrid Class Ability')
+    expect(peek.textContent).toContain('Advanced and Hybrid Class Abilities cost 2 Training Points')
   })
 
   test('an activation cost opens what it is paid in, where chips link (r2 A3)', () => {

@@ -242,7 +242,7 @@ describe('a listing (a Ledger under a visible heading)', () => {
     expect(script).toBeGreaterThan(-1)
     expect(script).toBeLessThan(island)
     expect(html.slice(0, island)).toMatch(/<script>\(function\(\)\{[^<]*"tl"[^<]*<\/script>/)
-    expect(html).toMatch(/<noscript><p class="su-listing__noscript">[^<]*need JavaScript/)
+    expect(html).toMatch(/<noscript><p class="su-listing__noscript">JavaScript is off/)
   })
 
   it('first paints the listing itself, so the mount draws nothing new', () => {
@@ -591,7 +591,7 @@ describe('/bot documents the bot it installs', () => {
 
   it('says what needs an account, and opens the app in the same tab', () => {
     expect(html).not.toContain('no-account character builder')
-    expect(html).toContain('sign in to build')
+    expect(html).toContain('With your account')
     expect(html).not.toMatch(/href="https:\/\/salvageunion\.io\/build\/"[^>]*target="_blank"/)
   })
 })

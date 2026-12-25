@@ -98,7 +98,7 @@ describe('NewEntityScreen — signed out', () => {
     // The patterns say before any press that they need an account (r5 D5), and
     // no longer promise that Blank works signed out (PT6-15).
     signedOut('pattern')
-    expect(await screen.findByText(/building from a pattern .* needs a sign-in/i)).toBeTruthy()
+    expect(await screen.findByText(/You need an account to build from a pattern/)).toBeTruthy()
     expect(screen.queryByText(/Blank work/)).toBeNull()
     cleanup()
     signedOut('guided')
@@ -115,7 +115,7 @@ describe('NewEntityScreen — signed out', () => {
     expect(screen.getByRole('heading', { name: 'Sign in to build an NPC' })).toBeTruthy()
     expect(screen.queryByTestId('stub-wizard')).toBeNull()
     // The NPC's wall talks about NPCs, not the Pilots, Mechs and Crawlers line (r6 F9).
-    expect(screen.getByText(/Design NPCs and the encounters/)).toBeTruthy()
+    expect(screen.getByText(/Make NPCs and encounters\. Sign in to save them\./)).toBeTruthy()
     expect(screen.queryByText(/Pilots, Mechs and Union Crawlers/)).toBeNull()
   })
 })
@@ -247,7 +247,7 @@ describe('NewEntityScreen — mode routing', () => {
       />
     )
     // Who it is for, as the chooser said it.
-    expect(screen.getByText(/For Nia Vale/)).toBeTruthy()
+    expect(screen.getByText(/assigned to Nia Vale/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Start blank' }))
     fireEvent.click(screen.getByRole('button', { name: 'From a pattern' }))
     expect(calls).toEqual(['blank', 'pattern'])
@@ -302,7 +302,7 @@ describe('PatternStart — a mech’s patterns, from the wizard’s From a patte
     )
     expect(await screen.findByRole('heading', { name: 'From a pattern' })).toBeTruthy()
     expect(screen.queryByTestId('stub-wizard')).toBeNull()
-    expect(screen.getByText(/For Nia Vale/)).toBeTruthy()
+    expect(screen.getByText(/assigned to Nia Vale/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /guided/i }))
     expect(calls).toEqual(['guided'])
   })

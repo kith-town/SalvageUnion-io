@@ -504,7 +504,6 @@ export function MechWizard({
               label={mechCopy('appearance')}
               value={form.appearance}
               onChange={appearance => updateForm({ appearance })}
-              placeholder={mechCopy('howItLooksPlatingPaint')}
               multiline
             />
           )}

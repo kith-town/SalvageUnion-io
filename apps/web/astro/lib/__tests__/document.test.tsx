@@ -190,7 +190,7 @@ describe('head assembly from DocumentMeta', () => {
     const html = renderAbout()
     expect(html).toContain('<title>SalvageUnion.io</title>')
     expect(metaContent(html, 'description')).toContain(
-      'rules reference and character manager for the Salvage Union TTRPG'
+      'rules reference and character builder for Salvage Union'
     )
   })
 

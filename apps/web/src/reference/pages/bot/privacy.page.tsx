@@ -17,7 +17,7 @@ const BODY = proseColumn(space[16])
 const LIST = bulletList(space[4], 'padding')
 const AFTER_LIST = { marginTop: space[8] }
 
-const LAST_UPDATED = '24 December 2026'
+const LAST_UPDATED = '25 December 2026'
 
 function page(): PageResult {
   return {

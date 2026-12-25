@@ -9,13 +9,12 @@ export const buildGamesCopy = messages({
   create: 'Create',
   cancel: 'Cancel',
   gameName: 'Campaign name',
-  pickedOnKith: 'This Campaign goes with {name} on Kith.town, so it keeps that name.',
+  pickedOnKith: 'This uses {name} from Kith.town, so it keeps that name.',
   kithSite: 'SalvageUnion.io',
-  kithSiteKeeps:
-    'Your account, your Pilots, Mechs and Crawlers, and everything that happens in play.',
+  kithSiteKeeps: 'Your account, your Pilots, Mechs and Crawlers, and what happens in play.',
   kithCharactersReturn: 'Pilots and Mechs go back to each owner’s Builder',
   startNotAsked: 'Could not check with Kith.town. Try again.',
   newGame2: '+ New Campaign',
-  youMediate: 'You run it as its Mediator. Kith.town keeps its name, players and schedule.',
+  youMediate: 'You’re the Mediator. Kith.town has its name, players and schedule.',
   gameNotCreated: 'That Campaign could not be created. Try again.'
 })

@@ -320,9 +320,7 @@ describe('the sections under the roster', () => {
     await openGameMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Leave this Campaign…' }))
     const dialog = screen.getByRole('alertdialog')
-    expect(dialog.textContent).toContain(
-      'The Pilots and Mechs you brought go back to your Builder, and any this Campaign came with go back to its spares; nothing is deleted.'
-    )
+    expect(dialog.textContent).toContain('Your Pilots and Mechs go back to your Builder.')
     expect(mutations).toHaveLength(0)
     await act(async () => {
       fireEvent.click(within(dialog).getByRole('button', { name: 'Leave' }))
@@ -604,13 +602,11 @@ describe('the sections under the roster', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain(
-      'Deleted for good: the party list, invite link, your notes, session plans and the log.'
+      'Deleted for good: the party list, the invite link, your notes, session plans and the log.'
     )
-    expect(dialog.textContent).toContain(
-      'everyone’s Pilots and Mechs go back to their owners’ Builder'
-    )
-    expect(dialog.textContent).toContain('Hamlet and anything unassigned come to yours.')
-    expect(dialog.textContent).toContain('NPCs and encounters stay with whoever made them.')
+    expect(dialog.textContent).toContain('everyone’s Pilots and Mechs go back to their Builder')
+    expect(dialog.textContent).toContain('Hamlet and anything unassigned go to yours.')
+    expect(dialog.textContent).toContain('NPCs and encounters go back to whoever made them.')
     expect(mutations).toHaveLength(0)
 
     await act(async () => {
@@ -643,11 +639,7 @@ describe('the sections under the roster', () => {
     const dialog = within(screen.getByRole('alertdialog'))
     expect(dialog.getByText('Goes back to their Builder: Wrench.')).toBeTruthy()
     // r8 C6 (LG8-13): rejoining hands them back, and the dialog says so.
-    expect(
-      dialog.getByText(
-        'Back to this Campaign’s spares, and offered back if they rejoin: Hotdog, Mazona.'
-      )
-    ).toBeTruthy()
+    expect(dialog.getByText('They’ll get these back if they rejoin: Hotdog, Mazona.')).toBeTruthy()
   })
 
   // MD2-02: a template tried and deleted left its thirteen units in the Builder.
@@ -663,11 +655,11 @@ describe('the sections under the roster', () => {
     }) as HTMLInputElement
     expect(also.checked).toBe(false)
     const dialog = within(screen.getByRole('alertdialog'))
-    expect(dialog.getByText(/anything unassigned come/)).toBeTruthy()
+    expect(dialog.getByText(/anything unassigned go/)).toBeTruthy()
     // The words beside the box toggle it.
     fireEvent.click(dialog.getByText('Also delete the 13 units it came with?'))
     expect(also.checked).toBe(true)
-    expect(dialog.queryByText(/anything unassigned come/)).toBeNull()
+    expect(dialog.queryByText(/anything unassigned go/)).toBeNull()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Delete Campaign' }))
     })
@@ -731,7 +723,7 @@ describe('the sections under the roster', () => {
     await openGameMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Delete this Campaign…' }))
 
-    expect(screen.getByText(/Anything unassigned comes to yours\./)).toBeTruthy()
+    expect(screen.getByText(/Anything unassigned goes to yours\./)).toBeTruthy()
   })
 })
 
@@ -1061,7 +1053,7 @@ describe('a game the viewer is not in', () => {
   test('explains itself, and offers the way back to your Campaigns, instead of rendering the table', async () => {
     await renderHub({ 'games.get': null })
 
-    expect(screen.getByText(/not in this Campaign/i)).toBeTruthy()
+    expect(screen.getByText(/Ask the Mediator for an invite link\./)).toBeTruthy()
     expect(screen.getByText(/invite link/i)).toBeTruthy()
     expect(heading('Party')).toBeNull()
     expect(screen.getByRole('link', { name: 'Back to Campaigns' }).getAttribute('href')).toBe(
@@ -1073,7 +1065,7 @@ describe('a game the viewer is not in', () => {
     await renderHub({ 'games.get': undefined })
 
     expect(screen.getByRole('status', { name: /Loading this Campaign/i })).toBeTruthy()
-    expect(screen.queryByText(/not in this Campaign/i)).toBeNull()
+    expect(screen.queryByText(/Ask the Mediator for an invite link\./)).toBeNull()
   })
 })
 
@@ -1183,7 +1175,7 @@ describe('Kith (ADR-070)', () => {
     await renderHub({ 'kith.table': { campaignId: 'hollow', table: asked } })
     expect(
       await screen.findByRole('link', {
-        name: /^Kith\.town ?, the next session wants your answer$/
+        name: /^Kith\.town ?, say if you can make the next session$/
       })
     ).toBeTruthy()
     cleanup()
@@ -1201,7 +1193,7 @@ describe('Kith (ADR-070)', () => {
         </SyncContext.Provider>
       )
     })
-    expect(screen.getByText(/isn’t answering just now/)).toBeTruthy()
+    expect(screen.getByText(/Kith\.town is down/)).toBeTruthy()
   })
 
   test('a line that drops leaves the name being typed, unsaved, in its field', async () => {
@@ -1265,7 +1257,7 @@ describe('Kith (ADR-070)', () => {
 
   test('a read of Kith.town that failed is made again as the reader comes back', async () => {
     await renderKith({ 'kith.table': new Error('503') })
-    await waitFor(() => expect(screen.getByText(/isn’t answering just now/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/Kith\.town is down/)).toBeTruthy())
     kithSide = { campaignId: 'hollow', table: HOLLOW }
     await act(async () => void document.dispatchEvent(new Event('visibilitychange')))
     await waitFor(() => kithCard())
@@ -1276,11 +1268,7 @@ describe('Kith (ADR-070)', () => {
       'games.get': { ...GAME, mediator: true, tableRunner: true },
       'kith.table': { campaignId: null, table: null, off: true }
     })
-    expect(
-      await screen.findByText(
-        'Its Mediator took this Campaign off Kith.town. It plays on here alone.'
-      )
-    ).toBeTruthy()
+    expect(await screen.findByText('The Mediator took this Campaign off Kith.town.')).toBeTruthy()
   })
 
   test("a linked Campaign shows the kit's Kith section: next session, answers, latest recap", async () => {
@@ -1331,8 +1319,8 @@ describe('Kith (ADR-070)', () => {
 
   test.each([
     [{ campaignId: null, why: 'setup' }, /isn’t on Kith.town/],
-    [{ campaignId: 'hollow', why: 'away' }, /isn’t answering just now/],
-    [{ campaignId: 'hollow', why: 'unseated' }, /isn’t showing you this Campaign/]
+    [{ campaignId: 'hollow', why: 'away' }, /Kith\.town is down/],
+    [{ campaignId: 'hollow', why: 'unseated' }, /may not have a seat on Kith\.town/]
   ])(
     'a Campaign with no Kith.town campaign to show says why, and plays on: %o',
     async (side, words) => {

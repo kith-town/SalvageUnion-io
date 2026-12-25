@@ -154,7 +154,7 @@ describe('a crewmate’s, in a Campaign you belong to', () => {
     expect(screen.queryByRole('button', { name: /^Edit$/ })).toBeNull()
     // The crew sheet's caution banner says why, as on a crewmate's pilot.
     expect(screen.getByRole('note', { name: 'Read-only crew sheet' }).textContent).toContain(
-      'You are reading a crewmate’s NPC'
+      'This is a crewmate’s NPC. You can’t change it.'
     )
     expect(screen.getByRole('link', { name: 'Bulwark' })).toBeTruthy()
   })
@@ -199,7 +199,7 @@ describe('neither', () => {
     await renderView('n-missing')
     // The words every sheet's not-found uses (`SheetFallback`).
     expect(screen.getByText('NPC not found')).toBeTruthy()
-    expect(screen.getByText(/This NPC may have been deleted/)).toBeTruthy()
+    expect(screen.getByText(/This NPC was deleted, or the link is old/)).toBeTruthy()
   })
 
   test('still locating: a skeleton', async () => {
@@ -220,7 +220,7 @@ describe('neither', () => {
   test('offline and not held: loading it needs a connection', async () => {
     await renderView('n-missing', 'offline')
     expect(screen.getByText('NPC unavailable offline')).toBeTruthy()
-    expect(screen.getByText(/loading it needs a connection/)).toBeTruthy()
+    expect(screen.getByText(/isn’t saved on this device\./)).toBeTruthy()
   })
 
   test('still connecting: a skeleton', async () => {

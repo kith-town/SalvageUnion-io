@@ -72,6 +72,6 @@ describe('CrewParty', () => {
   test('says so where nobody else has a pilot', () => {
     setQueryAnswers({ 'games.listing': LISTING([row('p1', 'u1', { name: 'Mine' })]) })
     render(<CrewParty gameId="g1" pilotId="p1" hrefFor={href} />)
-    expect(screen.getByText('Nobody else in this Campaign has a Pilot yet.')).toBeTruthy()
+    expect(screen.getByText('Nobody else has a Pilot yet.')).toBeTruthy()
   })
 })

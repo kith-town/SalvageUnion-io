@@ -76,7 +76,9 @@ describe('picking a Campaign’s channel on its page', () => {
 
   test('nowhere to bind says why, and looks again on a press alone', async () => {
     await renderPicker(() => ({ servers: [] }))
-    expect(screen.getByText(/^No channel to pick\./)).toBeTruthy()
+    expect(
+      screen.getByText(/You and the bot need to be in the same server, and both able to post\./)
+    ).toBeTruthy()
     // Discord limits how often it is asked: a change in the Game does not ask again.
     await act(async () => noteRoomChange())
     expect(asked).toBe(1)
@@ -90,13 +92,15 @@ describe('picking a Campaign’s channel on its page', () => {
 
   test('Discord not answering is said as that, and a short list as short', async () => {
     await renderPicker(() => ({ servers: [], unanswered: true }))
-    expect(screen.getByText('Discord did not answer. Look again in a moment.')).toBeTruthy()
+    expect(screen.getByText('Discord isn’t answering. Try again in a moment.')).toBeTruthy()
     places = () => ({ ...PLACES, unanswered: true })
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Look again' }))
     })
     expect(screen.getByRole('combobox', { name: 'Pick a channel' })).toBeTruthy()
-    expect(screen.getByText(/^Discord did not answer for every server/)).toBeTruthy()
+    expect(
+      screen.getByText(/^Discord didn’t answer for every server, so some may be missing\./)
+    ).toBeTruthy()
   })
 
   test('an answer that never comes is said, not waited on for good', async () => {

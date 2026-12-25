@@ -65,7 +65,7 @@ describe('MechChassisStep', () => {
     fireEvent.click(within(patterns).getByRole('radio', { name: 'Crusher' }))
     const why = getByRole('status')
     expect(why.textContent).toContain('Crusher')
-    expect(why.textContent).toContain('Not a starting Pattern')
+    expect(why.textContent).toContain('costs more than 20 Tech 1 Scrap')
     // Its way on builds that pattern as printed: the New Mech screen, on its confirm.
     expect(within(why).getByRole('link').getAttribute('href')).toBe(
       '/mechs/new?chassis=mule&pattern=crusher'

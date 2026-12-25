@@ -245,7 +245,7 @@ describe('MoveToContainerControl — moving into a Campaign clears an assignment
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain('Move Mira Cole into Union Crawler #430?')
     expect(dialog.textContent).toContain(
-      'Their pairing with Thresher (still in your Builder) is cleared.'
+      'They’re unassigned from Thresher (still in your Builder).'
     )
     expect(gameIdOf()).toBeNull()
     expect(linkIds()).toEqual(['link-pairing'])
@@ -304,9 +304,7 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
     expect(dialog.textContent).toContain('Move Mira Cole out of Union Crawler #430?')
     expect(dialog.textContent).toContain('goes back to your Builder')
     // A move prunes what it would leave straddling two containers (ADR-037).
-    expect(dialog.textContent).toContain(
-      'Their crawler assignment in Union Crawler #430 is cleared'
-    )
+    expect(dialog.textContent).toContain('They lose their crawler and Mech in Union Crawler #430.')
     expect(gameIdOf()).toBe('g1')
     expect(serverWrites).toHaveLength(0)
   })
@@ -359,7 +357,7 @@ describe('MoveToContainerControl — taking a build out of a Campaign', () => {
 
     const dialog = screen.getByRole('alertdialog')
     expect(dialog.textContent).toContain('Move Mira Cole to The Long Haul?')
-    expect(dialog.textContent).toContain('leaves Union Crawler #430’s roster')
+    expect(dialog.textContent).toContain('Players in Union Crawler #430 won’t see them')
     expect(gameIdOf()).toBe('g1')
   })
 
@@ -433,7 +431,9 @@ describe('MoveToGameDialog — "Move to a Campaign…" in a Builder item', () =>
     cleanup()
     wrap(<DialogHarness subject={hulk} games={RUN_AND_NOT.slice(1)} />)
     expect(screen.queryByRole('list', { name: 'Where to' })).toBeNull()
-    expect(screen.getByText(/Only a Campaign’s Mediator can bring its crawler/)).toBeTruthy()
+    expect(
+      screen.getByText(/Export this one and send it to them, or start your own Campaign\./)
+    ).toBeTruthy()
   })
 
   test('moving in asks nothing and re-homes the same entity on the server', async () => {

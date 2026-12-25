@@ -208,7 +208,6 @@ export function NpcSheet({
       body: crewing
         ? [
             npcCopy('deleteBodyCrewing', {
-              name: npc.name,
               slot: slotPhrase(crewing.slot),
               crawler: crewing.crawlerName
             }),

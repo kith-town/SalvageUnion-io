@@ -17,8 +17,7 @@ export const libCopy = messages({
   searchPatternOf: 'A pattern of the {host}.',
   searchToldIn: 'Told in the guide {guide}.',
   referenceSection: 'Reference section',
-  defaultDescription:
-    'The rules reference and character manager for the Salvage Union TTRPG: every chassis, System, Module and ability, and the app to run Pilots, Mechs and Crawlers.',
+  defaultDescription: 'A free, fan-made rules reference and character builder for Salvage Union.',
   leylinePress: 'Leyline Press',
   alexConnolly: 'Alex Connolly',
   hamishFrater: 'Hamish Frater',

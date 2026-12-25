@@ -135,7 +135,7 @@ describe('ShareStatusDialog — a sheet on the shelf, not shared', () => {
     expect(radio(/^public/i).checked).toBe(false)
     // On the shelf there is no crew to share with: shown, disabled, explained.
     expect(radio(/my campaign’s crew/i).disabled).toBe(true)
-    expect(shareText()).toMatch(/move it into a campaign/i)
+    expect(shareText()).toMatch(/Add it to a Campaign/)
     expect(screen.queryByRole('button', { name: /snapshot/i })).toBeNull()
     // Nothing is public, so there is no link to show or encode.
     expect(copyButton()).toBeNull()

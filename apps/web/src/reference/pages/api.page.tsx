@@ -422,7 +422,6 @@ function page(): PageResult {
         <DocPanel title={pagesCopy('corsPolicy')}>
           <p>{pagesCopy('everyEndpointIncludesHeaders', { v1: `${API_V1_PATH}/` })}</p>
           <CodeSample roomy>{CORS_HEADERS_SAMPLE}</CodeSample>
-          <p>{pagesCopy('noPreflightRequestsAreRequired')}</p>
         </DocPanel>
 
         {/* Licensing note */}

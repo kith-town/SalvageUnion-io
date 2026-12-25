@@ -87,7 +87,7 @@ describe('parseImportBundle', () => {
   })
 
   test('rejects malformed JSON', () => {
-    expect(() => parseImportBundle('{not json')).toThrow('is not a SalvageUnion.io backup')
+    expect(() => parseImportBundle('{not json')).toThrow('That isn’t a SalvageUnion.io backup.')
   })
 
   test('rejects a schemaVersion 1 bundle', () => {
@@ -97,7 +97,9 @@ describe('parseImportBundle', () => {
       entities: { pilots: [], mechs: [], crawlers: [] },
       softLinks: []
     }
-    expect(() => parseImportBundle(JSON.stringify(v1Bundle))).toThrow('older version of the site')
+    expect(() => parseImportBundle(JSON.stringify(v1Bundle))).toThrow(
+      'That backup is too old to read.'
+    )
   })
 
   test('rejects bundle with wrong schemaVersion', () => {
@@ -109,7 +111,7 @@ describe('parseImportBundle', () => {
       mechPatterns: [],
       encounterNpcs: []
     }
-    expect(() => parseImportBundle(JSON.stringify(badBundle))).toThrow('newer version of the site')
+    expect(() => parseImportBundle(JSON.stringify(badBundle))).toThrow('from a newer version')
   })
 
   test('a v2 bundle carrying a `workspaces` key parses, and the key is dropped', () => {
@@ -126,7 +128,9 @@ describe('parseImportBundle', () => {
 
   test('rejects bundle missing required fields', () => {
     const incomplete = { schemaVersion: 2, exportedAt: FIXTURE_NOW }
-    expect(() => parseImportBundle(JSON.stringify(incomplete))).toThrow('Choose one named')
+    expect(() => parseImportBundle(JSON.stringify(incomplete))).toThrow(
+      'That isn’t a SalvageUnion.io backup.'
+    )
   })
 
   test('any other file gets one sentence saying which to choose, never code (UX audit 48)', () => {

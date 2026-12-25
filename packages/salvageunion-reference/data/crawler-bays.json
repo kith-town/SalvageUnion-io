@@ -14,13 +14,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "5118fa1c-a291-4bee-a91c-3e2a4fcc1730",
@@ -28,13 +22,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "f99d2c89-3bd5-4573-a7d0-1b608f93467b",
@@ -42,13 +30,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "f64fd72a-ae30-4712-b36b-3c690c98ccb0",
@@ -56,13 +38,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -110,13 +86,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "289d23bc-ecb9-47a4-841f-8e3df01ef521",
@@ -124,13 +94,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "f94dcbf5-5fa4-4a77-9fe1-1c96ff4a4a32",
@@ -138,13 +102,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "aced717b-0856-4c79-adea-fd3f071c9e3c",
@@ -152,13 +110,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -218,13 +170,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "3c457bb2-5f76-46b8-a3fa-2d13f01f116b",
@@ -232,13 +178,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "0d51ae6a-e98d-4696-bb17-52b220e4459b",
@@ -246,13 +186,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "4f73538b-dbad-474a-8303-f0c4cb1d80d2",
@@ -260,13 +194,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -332,13 +260,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "adbb0cca-17e5-4725-b3da-31b278be1b01",
@@ -346,13 +268,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "937d3b47-62ce-4325-8ec8-6c17d87214d6",
@@ -360,13 +276,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "8c492816-24f1-4f92-b7ed-43005d4356cf",
@@ -374,13 +284,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -428,13 +332,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "f6fc2dc1-3cd0-4f06-b31b-5f8e7d5f3b64",
@@ -442,13 +340,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "1c5d1210-e24e-4a59-8fd9-959ead68ecfc",
@@ -456,13 +348,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "6ef37fd2-b0f4-4fc8-852a-ff6cf4b9d41f",
@@ -470,13 +356,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -528,13 +408,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "f3e057b2-4c10-45e2-8151-7a386d4a895e",
@@ -542,13 +416,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "b2c50eed-15b2-461a-8bbe-0e88a8064a30",
@@ -556,13 +424,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "915e31d0-b796-4686-9550-b6d1d0b20a68",
@@ -570,13 +432,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -660,13 +516,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "47ee78a0-e4c5-4182-8406-6bb483c2d781",
@@ -674,13 +524,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "996ccad4-076e-4fba-948d-012fa1e3ae12",
@@ -688,13 +532,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "df6503ae-9e91-4caf-9d2b-af3d3a91f65f",
@@ -702,13 +540,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -767,13 +599,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "f14a8731-3b7b-4c60-bc3c-6ad2cff0c1f1",
@@ -781,13 +607,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "4f0b6a75-252e-474a-a253-8f06b0e48c19",
@@ -795,13 +615,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "cb86391d-6013-4263-a46c-1a47434b36dd",
@@ -809,13 +623,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -987,13 +795,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "8a58ed20-ee4c-4142-b6e3-66f0cde585ff",
@@ -1001,13 +803,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "9781ac99-9355-4bf8-b4f7-31180175518b",
@@ -1015,13 +811,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "ff881e9b-344e-4cd4-83aa-48defd4132a5",
@@ -1029,13 +819,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -1083,13 +867,7 @@
           "source": {
             "kind": "text"
           },
-          "name": "Name",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "The name of the NPC."
-            }
-          ]
+          "name": "Name"
         },
         {
           "id": "2a9004f5-f493-413f-a6d3-bdbd4c8eb96c",
@@ -1097,13 +875,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Description",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A brief description of the NPC's appearance and personality."
-            }
-          ]
+          "name": "Description"
         },
         {
           "id": "f20e995b-a503-4689-b64c-49c26f5bbadd",
@@ -1111,13 +883,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Keepsake",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Keepsake is a personal item that represents something important to the NPC. It could be a memento from their past, a family heirloom, or something they have worked hard to acquire. The Keepsake is a reminder of the NPC's history and personality."
-            }
-          ]
+          "name": "Keepsake"
         },
         {
           "id": "71d45c7a-2865-40c9-8ff0-cff86665c300",
@@ -1125,13 +891,7 @@
             "kind": "text",
             "multiline": true
           },
-          "name": "Motto",
-          "content": [
-            {
-              "type": "paragraph",
-              "value": "A Motto is a personal saying or phrase that represents the NPC's personality or beliefs. It could be something they live by, or something they are trying to achieve. The Motto is a reminder of the NPC's personality and goals."
-            }
-          ]
+          "name": "Motto"
         }
       ],
       "content": [
@@ -1177,7 +937,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Pilots may upgrade their Union Crawler with a Bio-Mech Bay at a cost of 10 Bio-Salvage and 5 Tech 1 Scrap. The Bio-Mech Bay fully restores Bio-Tech during downtime. Other Bio-Crafting Bays may be found whilst playing."
+        "value": "Pilots may upgrade their Union Crawler with a Bio-Mech Bay and Bio-Crafting Bay. Each of these bays costs 10 Bio-Salvage and 5 Tech 1 Scrap. The Bio-Crafting Bay allows them to craft Bio-Tech. The Bio-Mech Bay fully restores Bio-Tech during downtime."
       }
     ]
   },
@@ -1194,7 +954,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Pilots may upgrade their Union Crawler with a Bio-Crafting Bay at a cost of 10 Bio-Salvage and 5 Tech 1 Scrap. The Bio-Crafting Bay allows them to craft Bio-Tech. Other Bio-Crafting Bays may be found whilst playing."
+        "value": "Pilots may upgrade their Union Crawler with a Bio-Mech Bay and Bio-Crafting Bay. Each of these bays costs 10 Bio-Salvage and 5 Tech 1 Scrap. The Bio-Crafting Bay allows them to craft Bio-Tech. The Bio-Mech Bay fully restores Bio-Tech during downtime. Other Bio-Crafting Bays may be found whilst playing."
       }
     ]
   },
@@ -1225,7 +985,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "Eight large cylinders, protruding cables, are set in a circle. Each is large enough to contain a human being. They are Mech simulators, used to rapidly train Pilots without expenditure in resources and material. This area counts as a Tech 5 Training Bay. Any Mech configuration up to Tech 5 may also be tested in combat simulation. Each cylinder can be salvaged for 1 Tech 5 Scrap."
+        "value": "Eight large cylinders, protruding cables, are set in a circle. Each is large enough to contain a human being. If removed and powered, these could be restored - they are Mech simulators, used to rapidly train Pilots without expenditure in resources and material. Each cylinder can be salvaged for 1 Tech 5 Scrap. This area counts as a Tech 5 Training Bay. Any Mech configuration up to Tech 5 may also be tested in combat simulation."
       }
     ]
   }

@@ -162,7 +162,6 @@ export function NpcIdentityFields({
         <Textarea
           id="npc-description"
           rows={3}
-          placeholder={npcCopy('whatTheyLookLikeAnd')}
           value={form.description}
           onChange={e => onChange({ description: e.target.value })}
         />

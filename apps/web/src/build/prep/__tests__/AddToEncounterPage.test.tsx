@@ -119,7 +119,7 @@ describe('adding a Reference denizen to an encounter', () => {
 
   test('with no encounters yet, the one way is a new encounter, which it then opens', async () => {
     await renderPage('npcs', 'raider')
-    expect(screen.getByText(/You have no encounters yet/)).toBeTruthy()
+    expect(screen.getByText(/No encounters yet\. Start one with it\./)).toBeTruthy()
     await click(screen.getByRole('button', { name: '+ In a new encounter' }))
     await settle(() => assigned.length > 0 && screen.queryByText(/^Added Raider/) !== null)
     const [made] = useEncounters.getState().encounters
@@ -134,7 +134,7 @@ describe('adding a Reference denizen to an encounter', () => {
       hydrated: true
     } as never)
     await renderPage('npcs', 'raider')
-    expect(screen.getByText(/Pick the encounter it joins/)).toBeTruthy()
+    expect(screen.getByText(/Pick an encounter to add it to\./)).toBeTruthy()
     await click(screen.getByRole('button', { name: '+ Add Raider: Ambush' }))
     await settle(() => assigned.length > 0 && screen.queryByText(/^Added Raider/) !== null)
     expect(stored('e1')?.opposition).toHaveLength(2)

@@ -10,15 +10,6 @@ import { tokens } from '../../components/index'
 /** The prose/form column a form step sits in (a 48rem measure). */
 export const stepColumnStyle = { maxWidth: '48rem' } satisfies CSSProperties
 
-/**
- * Small body copy at the `sm` size rung, whose line height (1.25rem) comes
- * with the size.
- */
-export const textSmStyle = {
-  fontSize: tokens.fontSize.body,
-  lineHeight: 'calc(1.25 / 0.875)'
-} satisfies CSSProperties
-
 /** A pick step's full-width body. */
 export const fullWidthStyle = { width: '100%' } satisfies CSSProperties
 
@@ -31,7 +22,8 @@ export const dialogBodyStyle = {
 
 /** The dialog's explanatory line. */
 export const dialogNoteStyle = {
-  ...textSmStyle,
+  fontSize: tokens.fontSize.body,
+  lineHeight: 'calc(1.25 / 0.875)',
   color: tokens.themed.wkMuted,
   fontFamily: tokens.font.body
 } satisfies CSSProperties
