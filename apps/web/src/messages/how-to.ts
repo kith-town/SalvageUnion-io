@@ -183,6 +183,7 @@ export const HOW_TO: HowTo = {
             'Each other’s sheets and vitals',
             'The Union Crawler',
             'The day you next meet',
+            'The Wiki tab, which everybody writes: only you see your notes and hidden pages',
             'Lines and veils, and your code of conduct, on the Safety tab'
           ]
         },

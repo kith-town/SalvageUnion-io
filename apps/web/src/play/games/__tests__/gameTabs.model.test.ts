@@ -5,6 +5,7 @@ describe('a Campaign page’s tabs', () => {
   test('a ?tab= value names its tab; anything else is Overview', () => {
     expect(parseGameTab('party')).toBe('party')
     expect(parseGameTab('prep')).toBe('prep')
+    expect(parseGameTab('wiki')).toBe('wiki')
     expect(parseGameTab('safety')).toBe('safety')
     expect(parseGameTab(undefined)).toBe('overview')
     expect(parseGameTab('sessions')).toBe('overview')

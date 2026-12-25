@@ -295,7 +295,13 @@ export const playGamesCopy = messages({
     'NPCs and encounters for a table you run. Design an NPC now and it is kept here; start a Campaign as its Mediator to prepare encounters.',
   gameTabs: 'This Campaign',
   tabOverview: 'Overview',
+  tabWiki: 'Wiki',
+  notInGame: 'You are not in that Campaign.',
   tabSafety: 'Safety',
+  addToWiki: 'Add to wiki',
+  yourNpc: 'your NPC',
+  npcKeepsake: 'Keepsake: {text}',
+  npcMotto: 'Motto: {text}',
   discordChannelMenu: 'Discord channel…',
   channelIsOptional: 'Optional: posts dice rolls there'
 })

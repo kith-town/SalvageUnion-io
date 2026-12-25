@@ -15,7 +15,7 @@
  *   - `rooms`: `/__rooms/*` → each room kind's schema version (`health`), a
  *     member's socket to a Game's room, the signed-in player's socket to
  *     their account room (`./roomRoutes.ts`), one Games call by its name
- *     (`call`, `./gameCalls.ts`), and the player's profile and
+ *     (`call`, `./gameCalls.ts`), a Game's wiki (`./gameWiki.ts`), and the player's profile and
  *     feedback, an admin's metrics, and the build floor (`./accountRoutes.ts`).
  *   - `shared`: `/__shared/*` → public sheets, previews, Homebrew's standing
  *     and moderation, and crew patterns, from the shared database
@@ -35,6 +35,7 @@ import { buildAccountCopy } from '../messages/build-account'
 import {
   accountSocketPath,
   gameOfSocketPath,
+  gameOfWikiPath,
   ROOMS_CALL_PATH,
   ROOMS_HEALTH_PATH
 } from '../rooms/routes'
@@ -44,6 +45,7 @@ import { handleAuth } from './auth/index'
 import type { Env } from './env'
 import { handleErrorReport } from './errorReports'
 import { serveGameCall } from './gameCalls'
+import { serveGameWiki } from './gameWiki'
 import { serveHomebrew } from './homebrew'
 import { kithDepsOf } from './kithDeps'
 import { serveMiss } from './miss'
@@ -153,6 +155,8 @@ async function roomsRoute(
   if (pathname === ROOMS_HEALTH_PATH && request.method === 'GET') return serveRoomsHealth()
   const gameId = gameOfSocketPath(pathname)
   if (gameId !== null) return serveGameSocket(request, gameId, env)
+  const wikiOf = gameOfWikiPath(pathname)
+  if (wikiOf !== null) return serveGameWiki(request, wikiOf, env)
   if (pathname === accountSocketPath()) return serveAccountSocket(request, env)
   if (pathname === ROOMS_CALL_PATH) return serveGameCall(request, env, undefined, waitUntil)
   if (isAccountPath(pathname)) return serveAccount(request, env)

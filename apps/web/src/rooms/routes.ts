@@ -20,6 +20,19 @@ export function gameOfSocketPath(pathname: string): string | null {
   return id === undefined ? null : decodeURIComponent(id)
 }
 
+/** `POST`: a Game's wiki, for its members (`../worker/gameWiki.ts`). */
+export function gameWikiPath(gameId: string): string {
+  return `${ROOMS_PATH}/games/${encodeURIComponent(gameId)}/wiki`
+}
+
+const GAME_WIKI = new RegExp(`^${ROOMS_PATH}/games/([^/]+)/wiki$`)
+
+/** The Game whose wiki a path is, or null when the path is not one. */
+export function gameOfWikiPath(pathname: string): string | null {
+  const id = GAME_WIKI.exec(pathname)?.[1]
+  return id === undefined ? null : decodeURIComponent(id)
+}
+
 /** The signed-in player's account room socket (`protocol.ts`): whoever the session cookie signs in. */
 export function accountSocketPath(): string {
   return `${ROOMS_PATH}/account/socket`
