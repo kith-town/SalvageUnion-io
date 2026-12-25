@@ -1344,7 +1344,7 @@ describe('Kith (ADR-070)', () => {
 })
 
 describe('the tabs in the header (the Kith Framework family’s campaign layout)', () => {
-  test('Overview, Party, the Mediator’s Prep, Safety and Kith.town, the open one marked, each its own address', async () => {
+  test('Overview, Party, the Mediator’s Prep, Wiki, Safety and Kith.town, the open one marked, each its own address', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true } }, 'party')
     expect(
       screen.getByRole('navigation', { name: 'This Campaign' }).closest('.su-chapter-band')
@@ -1355,6 +1355,7 @@ describe('the tabs in the header (the Kith Framework family’s campaign layout)
       'Overview',
       'Party',
       'Prep',
+      'Wiki',
       'Safety',
       'Kith.town'
     ])
@@ -1362,12 +1363,14 @@ describe('the tabs in the header (the Kith Framework family’s campaign layout)
       '/campaigns/g1?tab=overview',
       '/campaigns/g1?tab=party',
       '/campaigns/g1?tab=prep',
+      '/campaigns/g1?tab=wiki',
       '/campaigns/g1?tab=safety',
       '/campaigns/g1?tab=kith'
     ])
     expect(links.map(link => link.getAttribute('aria-current'))).toEqual([
       null,
       'page',
+      null,
       null,
       null,
       null

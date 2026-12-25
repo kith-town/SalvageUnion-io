@@ -9,7 +9,7 @@
  */
 
 import { afterAll, afterEach, beforeEach, describe, expect, jest, spyOn, test } from 'bun:test'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { GamePlan } from 'game-domain/schemas/gamePlan'
 import { npcFixture } from '../../../../components/__tests__/fixtures'
@@ -298,6 +298,26 @@ describe('a Campaign’s NPCs', () => {
     expect(npcs.getByRole('link', { name: '+ Design an NPC' }).getAttribute('href')).toBe(
       '/npcs/new?game=g1'
     )
+    expect(npcs.queryByRole('button', { name: 'More for Kessler' })).toBeNull()
+  })
+
+  test('on a Campaign Kith.town has, one begins a page of its wiki', async () => {
+    await act(async () => {
+      await useUnits
+        .getState()
+        .adopt('npc', npcFixture({ id: 'n-here', name: 'Kessler', gameId: 'g1' }))
+    })
+    await act(async () =>
+      render(
+        <SyncContext.Provider value={{ status: 'live', canWrite: true, outdated: false }}>
+          <GamePrep gameId="g1" hasWiki />
+        </SyncContext.Provider>
+      )
+    )
+    await click(screen.getByRole('button', { name: 'More for Kessler' }))
+    await click(screen.getByRole('menuitem', { name: 'Add to wiki' }))
+    await waitFor(() => expect(assigned).toEqual(['/campaigns/g1?tab=wiki&new=Kessler']))
+    sessionStorage.clear()
   })
 })
 

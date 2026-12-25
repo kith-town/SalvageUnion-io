@@ -161,3 +161,8 @@ player, a suggestion box. Kith.town keeps them all and this site keeps nothing:
 `kith.safety` (`worker/shared/kithSafety.ts`) passes on who asks. Never log one:
 nobody, the Mediator included, is told who added a line. Codes of conduct are
 written on Kith.town.
+14. **Wiki.** The Wiki tab (`GameWiki`, the kit's `<st-wiki>`) shows and edits the
+campaign's wiki. Kith.town keeps it and says who may write, hide and delete;
+this site keeps nothing. `POST /__rooms/games/:id/wiki` (`worker/gameWiki.ts`)
+checks who asks and that they are in the Game, then passes it on. Prep's "Add to
+wiki" (`npcOnWiki`) begins a hidden page from an NPC, which stays the site's own.

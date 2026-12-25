@@ -14,6 +14,7 @@
 import '../../styles/play/play.css'
 import { gamePath } from 'game-domain/entityKinds'
 import { PRODUCT } from 'game-domain/product'
+import type { WikiView } from 'kithtown/kith/core'
 import { RoutePending } from '../../components/shared/RouteFallbacks'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGamesQuery } from '../../replica/roomCalls'
@@ -22,7 +23,16 @@ import { PlayRefusal } from '../PlayRefusal'
 import { GameHub } from './GameHub'
 import type { GameTab } from './gameTabs.model'
 
-export function GamePage({ gameId, tab = 'overview' }: { gameId: string; tab?: GameTab }) {
+export function GamePage({
+  gameId,
+  tab = 'overview',
+  wiki
+}: {
+  gameId: string
+  tab?: GameTab
+  /** What the Wiki tab has open; none is the whole list. */
+  wiki?: WikiView
+}) {
   const { status } = useSync()
   const game = useGamesQuery('games.get', readsHeld(status) ? { gameId } : 'skip')
   if (status === 'signedOut') {
@@ -45,5 +55,5 @@ export function GamePage({ gameId, tab = 'overview' }: { gameId: string; tab?: G
     )
   }
   // Remount per Game, so one table's busy and error state never shows on the next.
-  return <GameHub key={gameId} gameId={gameId} tab={tab} />
+  return <GameHub key={gameId} gameId={gameId} tab={tab} wiki={wiki} />
 }

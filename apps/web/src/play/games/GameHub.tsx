@@ -11,7 +11,7 @@
  *    the proposals both ways among it. Party (`GameRoster`): a plate for each
  *    pilot with its seat (its HP, its mech), then the mechs and the crawler,
  *    each linking out to its sheet in Build (ADR-052 §3). Prep (`GamePrep`),
- *    the Mediator's alone. Safety. Kith.town: everything of Kith.town's
+ *    the Mediator's alone. Wiki (`GameWiki`). Safety. Kith.town: everything of Kith.town's
  *    (`GameKith`, ADR-070), and nothing of it anywhere else on the page.
  *
  * Moving between Games is the hub's, and joining one is an invite link
@@ -24,6 +24,7 @@
 
 import { useRouter } from '@tanstack/react-router'
 import { PRODUCT } from 'game-domain/product'
+import type { WikiView } from 'kithtown/kith/core'
 import { useEffect, useState } from 'react'
 import { SideGhosts, SplitPage } from '../../components/app'
 import { Button, Skeleton, Stack, Text } from '../../components/index'
@@ -46,6 +47,7 @@ import { GameRoster } from './GameRoster'
 import { GameSafety } from './GameSafety'
 import { GameTabs } from './GameTabs'
 import { GameTitle } from './GameTitle'
+import { GameWiki } from './GameWiki'
 import type { GameTab } from './gameTabs.model'
 import { tabLabel } from './gameTabs.model'
 import { HUB_MAIN } from './hubStyles.model'
@@ -61,6 +63,8 @@ type GameHubProps = {
   gameId: string
   /** The open tab (`?tab=`); Overview by default. */
   tab?: GameTab
+  /** What the Wiki tab has open. */
+  wiki?: WikiView | undefined
 }
 
 /** Play's hub, where your Games are listed. */
@@ -122,11 +126,13 @@ function GameSide({ game, onDelete }: { game: Game; onDelete: () => void }) {
 function GameSections({
   game,
   tab,
+  wiki,
   kith,
   kithDay
 }: {
   game: Game
   tab: GameTab
+  wiki: WikiView | undefined
   kithDay: string | undefined
   kith: readonly [KithSide | null | undefined, (side: KithSide | null | undefined) => void]
 }) {
@@ -143,7 +149,8 @@ function GameSections({
             pregens={game.mediator ? game.templateUnitIds : undefined}
           />
         )}
-        {tab === 'prep' && <GamePrep gameId={gameId} />}
+        {tab === 'prep' && <GamePrep gameId={gameId} hasWiki={kith[0]?.campaignId != null} />}
+        {tab === 'wiki' && <GameWiki gameId={gameId} view={wiki} />}
         {tab === 'safety' && <GameSafety gameId={gameId} mediator={game.mediator} />}
         {tab === 'kith' && <GameKith gameId={gameId} mediator={game.mediator} kith={kith} />}
       </Together>
@@ -151,7 +158,7 @@ function GameSections({
   )
 }
 
-export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
+export function GameHub({ gameId, tab: asked = 'overview', wiki }: GameHubProps) {
   // `games.get` rather than listMine-and-find: it distinguishes "still
   // loading" from "not a member" without fetching every table you are in.
   const game = useGamesQuery('games.get', { gameId: gameId })
@@ -224,7 +231,7 @@ export function GameHub({ gameId, tab: asked = 'overview' }: GameHubProps) {
         ) : game === null ? (
           <NotInGame />
         ) : (
-          <GameSections game={game} tab={tab} kith={kith} kithDay={kithDay} />
+          <GameSections game={game} tab={tab} wiki={wiki} kith={kith} kithDay={kithDay} />
         )}
       </Together>
       <DeleteGameDialog

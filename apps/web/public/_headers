@@ -38,7 +38,7 @@
   # records nothing.
   #
   # img-src names every host a picture comes from: the artwork CDN, Discord
-  # avatars and the Ko-fi button. A player's photo is served from 'self'
+  # avatars, the Ko-fi button and the wiki pictures Kith.town keeps. A player's photo is served from 'self'
   # (/__photos), never from the url its body stored.
   #
   # default-src does not stand in for base-uri or form-action: without them
@@ -53,7 +53,7 @@
   # service worker's register('/sw.js') passes through the page's default
   # policy (src/lib/trustedTypes.ts), which lets only that URL through.
   Content-Security-Policy-Report-Only: require-trusted-types-for 'script'
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://storage.ko-fi.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://assets.salvageunion.io https://cdn.discordapp.com https://storage.ko-fi.com; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://storage.ko-fi.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://assets.salvageunion.io https://cdn.discordapp.com https://storage.ko-fi.com https://kith.town https://staging.kith.town; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self';
 
 # The production Worker's own workers.dev address serves the same pages as
 # salvageunion.io (it stays on for the smoke check). Its canonicals already name

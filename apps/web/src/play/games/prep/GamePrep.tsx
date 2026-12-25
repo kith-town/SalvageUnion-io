@@ -11,6 +11,7 @@
  * tab: nobody else has it (`GameHub`).
  */
 
+import { gamePath } from 'game-domain/entityKinds'
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { Npc } from 'game-domain/schemas/npc'
 import type { CSSProperties } from 'react'
@@ -41,6 +42,7 @@ import { buildShelvesCopy } from '../../../messages/build-shelves'
 import { playGamesCopy } from '../../../messages/play-games'
 import { useEncounters } from '../../../replica/collections'
 import { useSync } from '../../../replica/syncContext'
+import { npcOnWiki, wikiDraftsOf, wikiSearch } from '../gameWiki.model'
 import { GamePlanSections } from './GamePlanSections'
 import { gameEncounters, lastOrder, looseEncounters, moveEncounter } from './gamePrep.model'
 
@@ -106,7 +108,7 @@ function PrepRows({ label, rows }: { label: string; rows: readonly PrepRow[] }) 
   )
 }
 
-export function GamePrep({ gameId }: { gameId: string }) {
+export function GamePrep({ gameId, hasWiki = false }: { gameId: string; hasWiki?: boolean }) {
   const id = useId()
   const { canWrite } = useSync()
   const { confirm, dialog } = useConfirm()
@@ -176,6 +178,22 @@ export function GamePrep({ gameId }: { gameId: string }) {
       ]
     ]
   }
+
+  /** An NPC's page on the campaign's wiki, filled in and hidden until its Mediator saves it. */
+  const npcMenu = (npc: Npc): HeaderMenuItem[][] => [
+    [
+      {
+        id: 'wiki',
+        label: playGamesCopy('addToWiki'),
+        onSelect: () =>
+          runWrite(async () => {
+            const { startWikiPage } = await import('kithtown/kith/ui/wiki')
+            const view = startWikiPage(wikiDraftsOf(gameId), npcOnWiki(npc))
+            go(gamePath(gameId), wikiSearch(view))
+          })
+      }
+    ]
+  ]
 
   return (
     <>
@@ -256,7 +274,8 @@ export function GamePrep({ gameId }: { gameId: string }) {
               id: n.id,
               name: n.name,
               href: inEdit(`/npcs/${n.id}`),
-              facts: npcFacts(n)
+              facts: npcFacts(n),
+              ...(hasWiki ? { menu: npcMenu(n) } : {})
             }))}
           />
         ) : (

@@ -112,7 +112,9 @@ describe('cloudflare.config.ts agrees with the Worker', () => {
       'data:',
       'https://assets.salvageunion.io',
       'https://cdn.discordapp.com',
-      'https://storage.ko-fi.com'
+      'https://storage.ko-fi.com',
+      'https://kith.town',
+      'https://staging.kith.town'
     ])
   })
 })
