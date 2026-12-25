@@ -224,7 +224,7 @@ export function Compact({
         titleAs={slots.titleAs}
         whole={slots.wholeName === true}
         paint={paint}
-        art={omit.includes('art') ? undefined : <Art art={model.art} />}
+        art={omit.includes('art') ? undefined : <Art art={model.art} tone={model.tone} />}
         tier={omit.includes('tier') ? undefined : model.tier}
         chips={
           chipCount(chips) > 0 ||

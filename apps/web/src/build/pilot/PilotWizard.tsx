@@ -2,7 +2,7 @@ import { PilotSchema } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
 import { useMemo } from 'react'
 import type { ChoiceSelections, RefAbility, RefClass, RefEquipment } from 'salvageunion-reference'
-import { bookQuote, getCutoutUrl, nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
+import { bookQuote, nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
 import {
   isLegalCreationAbility,
   PILOT_CREATION_ABILITY_PICKS,
@@ -427,10 +427,7 @@ export function PilotWizard({
       picks={picks}
       // Every pilot's starting stats (p.18) are fixed: they stand here, never a step.
       build={
-        <WizBuild
-          name={pilotClass?.name}
-          art={pilotClass && (getCutoutUrl(pilotClass) ?? artUrlFor(pilotClass))}
-        >
+        <WizBuild name={pilotClass?.name} art={pilotClass && artUrlFor(pilotClass)}>
           <PilotStats inventoryUsed={inventoryUsed} />
         </WizBuild>
       }

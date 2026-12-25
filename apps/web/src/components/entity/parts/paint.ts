@@ -10,6 +10,7 @@
  */
 
 import type { CSSProperties } from 'react'
+import { isCutoutUrl } from 'salvageunion-reference'
 import { BAND_FOREGROUND, foregroundOn } from '../../../design/contrast'
 import type { Down } from '../../referenceEntity/card/cardChrome'
 import { downBand } from '../../referenceEntity/card/cardChrome'
@@ -49,6 +50,21 @@ export const bandFrame = (band: string | undefined): CSSProperties =>
 
 /** A band whose name's cut-out is a hole: its paint, for the hole to draw round itself. */
 export const holeBand = (band: string): CSSProperties => ({ '--su-strip': band }) as CSSProperties
+
+/**
+ * A tile's art place for a cut-out, in place of the paper line art is printed
+ * on: the tone's wall (deep in the dark look), or the band where it has none.
+ */
+export function cutoutPlace(url: string, tone: string, band: string) {
+  if (!isCutoutUrl(url)) return {}
+  return { 'data-cutout': '', style: { backgroundColor: `var(--color-wall-${tone}, ${band})` } }
+}
+
+/** A thumbnail's place for a cut-out: its tone, bright in both looks, so a figure this small still reads. */
+export function cutoutBand(url: string, tone: string) {
+  if (!isCutoutUrl(url)) return {}
+  return { 'data-cutout': '', style: { backgroundColor: `var(--color-${tone})` } }
+}
 
 export function paintFor(
   tone: string,

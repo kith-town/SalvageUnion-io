@@ -64,6 +64,14 @@ export function getCutoutUrl(entity: RefMetaEntity): string | undefined {
   return schema && CUTOUT_SCHEMAS.has(schema) ? assetUrl(`cutouts/${key}`) : undefined
 }
 
+/**
+ * The art to draw for an entity: its cut-out where it has one, else its artwork.
+ * {@link isCutoutUrl} tells which, for a surface that prints line art on paper.
+ */
+export function getArtUrl(entity: RefMetaEntity): string | undefined {
+  return getCutoutUrl(entity) ?? getAssetUrl(entity)
+}
+
 /** Whether an artwork URL (or a derivative's) is a cut-out's. */
 export function isCutoutUrl(url: string): boolean {
   return url.startsWith(`${ASSET_BASE_URL}/cutouts/`)

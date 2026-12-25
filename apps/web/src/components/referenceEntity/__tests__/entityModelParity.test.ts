@@ -25,7 +25,7 @@ import {
   firstParagraphText,
   foldedActionOf,
   formatActionType,
-  getAssetUrl,
+  getArtUrl,
   getChoices,
   getModel,
   getPatterns,
@@ -290,10 +290,10 @@ describe('toEntityModel parity, every entity', () => {
     }
   })
 
-  test('art agrees with getAssetUrl: the image, or none', () => {
+  test('art agrees with getArtUrl: the image, or none', () => {
     for (const row of ENTITIES) {
       const { art } = toEntityModel(row.entity)
-      const url = getAssetUrl(row.entity)
+      const url = getArtUrl(row.entity)
       agree(label(row), art, url ? { kind: 'image', url } : { kind: 'none' })
     }
   })

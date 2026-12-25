@@ -7,7 +7,6 @@ import {
   foldedActionOf,
   formatCost,
   getChoices,
-  getCutoutUrl,
   getReferenceEntityName,
   getTechLevel,
   isAbility,
@@ -237,7 +236,7 @@ function ReferenceEntityCardInner({
     dataValueBonuses
   } = resolveTechScaling(entity, techLevel, entityChoices, scalingParent)
   const entityName = getReferenceEntityName(entity) ?? ('name' in entity ? String(entity.name) : '')
-  const assetUrl = getCutoutUrl(entity) ?? artUrlFor(entity)
+  const assetUrl = artUrlFor(entity)
   const assetSrcSet = assetSrcSetFor(assetUrl)
   const assetBare = isBookCover(entity)
 

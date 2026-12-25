@@ -60,6 +60,10 @@ describe('discordCardParts', () => {
     expect(parts.cite).toBe('**Source** Workshop Manual · p.100 // Starter Set (PC) · p.12')
   })
 
+  test("a class's thumbnail is its cut-out, not its art on white", () => {
+    expect(partsFor('classes', 'hacker').thumbnail?.url).toEndWith('/cutouts/classes/hacker.webp')
+  })
+
   test('a chassis carries its abilities as actions, and the drones they name', () => {
     expect(partsFor('chassis', 'mule').actions.map(action => action.name)).toEqual([
       'Integrated Cargo Bay'

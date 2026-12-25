@@ -12,8 +12,7 @@ import {
   extractVisibleActions,
   firstParagraphText,
   foldedActionOf,
-  getAssetUrl,
-  getCutoutUrl,
+  getArtUrl,
   getReferenceEntityName,
   isAbility,
   splitStatLine,
@@ -58,7 +57,7 @@ export function ogCardForEntity(options: {
   const tone = CHAPTER_BAND_COLOR[chapterForSchema(schemaName).tone]
   const stats = chipsOf(model)
   // Its page's hero, a pattern's its chassis's: the art sits in the card.
-  const master = getCutoutUrl(entity) ?? getAssetUrl(entity)
+  const master = getArtUrl(entity)
   const art = master ? { art: assetDerivativeUrl(master, OG_ART_SOURCE_WIDTH) } : {}
 
   if (!pattern && isDoEntity(entity)) {

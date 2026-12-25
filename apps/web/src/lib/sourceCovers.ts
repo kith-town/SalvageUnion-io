@@ -1,5 +1,5 @@
 import type { RefEntity, RefMetaEntity } from 'salvageunion-reference'
-import { assetUrl, getAssetUrl, getEntitySlug } from 'salvageunion-reference'
+import { assetUrl, getArtUrl, getAssetUrl, getEntitySlug } from 'salvageunion-reference'
 
 /**
  * The books whose covers are in the art store, at `sources/<slug>.webp`: each
@@ -24,9 +24,9 @@ export function isBookCover(entity: RefMetaEntity): boolean {
   return 'schemaName' in entity && entity.schemaName === 'sources' && SOURCE_COVERS.has(slug)
 }
 
-/** An entity's artwork: its own (`getAssetUrl`), or a book's cover from the list above. */
+/** An entity's artwork: its own (`getArtUrl`), or a book's cover from the list above. */
 export function artUrlFor(entity: RefMetaEntity): string | undefined {
-  const own = getAssetUrl(entity)
+  const own = getArtUrl(entity)
   if (own) return own
   // The slug helper is typed for the entity union; every meta entity has one.
   const slug = getEntitySlug(entity as unknown as RefEntity)
