@@ -4,6 +4,7 @@ import {
   advanceUntilVisible,
   choiceCardByName,
   clickNext,
+  firstAbilityText,
   openApp,
   openSheetFor,
   openWizard,
@@ -159,12 +160,9 @@ test('selecting a class marks it selected and reveals its trees', async ({ page 
   // The detail listing renders the Engineer ability pool with no disclosure to
   // open: each of its core trees, and its level-1 ability.
   for (const tree of [/Mechanical Knowledge/i, /Forging/i, /Mech-Tech/i]) {
-    await expect(page.getByText(tree).first()).toBeVisible()
+    await expect(firstAbilityText(page, tree)).toBeVisible()
   }
-  // A phone-only summary of the row (hidden here) names it too: read the shown one.
-  await expect(
-    page.getByText('Engineering Expertise').filter({ visible: true }).first()
-  ).toBeVisible()
+  await expect(firstAbilityText(page, 'Engineering Expertise')).toBeVisible()
 })
 
 test('switching class moves the selection', async ({ page }) => {
@@ -181,7 +179,7 @@ test('switching class moves the selection', async ({ page }) => {
 
   // The detail listing now shows Scout's trees. Scout core trees: Recon,
   // Sleuth, Sniper — "Sleuth" is unambiguous.
-  await expect(page.getByText(/Sleuth/i).first()).toBeVisible()
+  await expect(firstAbilityText(page, /Sleuth/i)).toBeVisible()
 })
 
 /**

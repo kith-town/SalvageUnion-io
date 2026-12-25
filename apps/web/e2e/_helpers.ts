@@ -62,6 +62,15 @@ export function selectedOption(page: Page): Locator {
 }
 
 /**
+ * Text shown in the pilot wizard's first-ability list, which stands only once a
+ * class is picked. The class rows name their trees and abilities too, and a
+ * phone-only line under each row is hidden at desktop width: neither counts.
+ */
+export function firstAbilityText(page: Page, text: string | RegExp): Locator {
+  return page.locator('#wiz-first-ability').getByText(text).filter({ visible: true }).first()
+}
+
+/**
  * Open an app route (`/pilots/new`, written root-relative as the app writes
  * it) and wait for it to hydrate: `visit` retries the transient `ERR_ABORTED`
  * a client redirect can cause, then `waitForReady` waits for the game data
