@@ -108,6 +108,15 @@ export class PilotsOnKith {
     await this.ctx.storage.delete(KEPT_BEFORE)
   }
 
+  /** Who plays which pilot now, by their name here; null once the Campaign is gone. */
+  shown(): (PilotShown & { person: string })[] | null {
+    if (this.store.game() === null) return null
+    return this.store.members().flatMap(({ userId: person }) => {
+      const shown = pilotShown(this.store, person)
+      return shown === null ? [] : [{ person, ...shown }]
+    })
+  }
+
   /** Whose pilot Kith.town has yet to hear of as it is now. */
   private left(): string[] {
     const now = shownNow(this.store)

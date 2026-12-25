@@ -94,6 +94,11 @@ export abstract class Room extends DurableObject<RoomEnv> implements UnitHome {
   /** A Campaign's players on Kith.town; none for a player's own shelf. */
   protected pilots?: PilotsOnKith
 
+  /** Who plays which pilot now, as Kith.town reads it to show it (`shared/kithPlayed.ts`). */
+  pilotsShown(): ReturnType<PilotsOnKith['shown']> {
+    return this.pilots?.shown() ?? null
+  }
+
   /**
    * After a change: the shared rows follow, and each player's pilot on Kith.town, not
    * holding up the answer (no `waitUntil` in a Durable Object).
