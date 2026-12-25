@@ -3939,10 +3939,6 @@
     "actionSource": "modules",
     "traits": [
       {
-        "type": "Hot",
-        "amount": 2
-      },
-      {
         "type": "Uses",
         "amount": 3
       }
@@ -4375,7 +4371,6 @@
   {
     "id": "3f251696-6c0c-4b6c-9cf3-9f7851edcb21",
     "actionType": "Turn",
-    "range": ["Medium"],
     "activationCost": 2,
     "name": "Hull Magnetiser",
     "content": [
@@ -6428,6 +6423,7 @@
   },
   {
     "id": "62929252-d0f2-42d3-8480-dbf6e2c69455",
+    "activationCost": "X",
     "actionType": "Turn",
     "traits": [
       {
