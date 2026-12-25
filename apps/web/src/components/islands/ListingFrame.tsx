@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react'
+import { cn } from '../../lib/cn'
 import { islandsCopy } from '../../messages/components-islands'
 import type { BreadcrumbItem } from '../atoms/BreadcrumbTrail'
+import { capsLabel } from '../atoms/capsLabel'
 import type { ChapterTone } from '../atoms/chapterBandColor'
 import type { PageTab } from '../index'
 import { BreadcrumbTrail, ChapterBandTrail, PageTabs, SplitFrame } from '../index'
+
+const TITLE_CAPS = capsLabel({ tracking: 'snug' })
 
 /**
  * The page's header, drawn by the island so the view toggle can sit in
@@ -30,7 +34,7 @@ type ListingColumnKey = { label: string; title: string }
 function ListingColumns({ columns }: { columns: readonly ListingColumnKey[] }) {
   return (
     <section className="su-listing-key" aria-labelledby="listing-key">
-      <h2 id="listing-key" className="su-listing-key__title">
+      <h2 id="listing-key" className={cn('su-listing-key__title', TITLE_CAPS)}>
         {islandsCopy('theColumns')}
       </h2>
       <ul className="su-listing-key__list">

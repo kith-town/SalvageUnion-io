@@ -11,18 +11,14 @@
 import type { ComponentProps } from 'react'
 import type { EntityInstance, RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
-import { Content, EntityRollMini, factParts } from '../../components/index'
+import { Content, EntityRollMini, FactLine, factParts } from '../../components/index'
 import { ProseSection } from '../../components/ProseSection'
+import { stripHostParenthetical } from '../../lib/stripHostParenthetical'
+import { buildDashCopy } from '../../messages/build-dash'
 import { useRollShortcut, useRollsInOnePlace } from '../roll/rollContext.model'
 import { Cost } from './Cost'
 
 type Body = ComponentProps<typeof Content>['body']
-
-/** A model's facts as one quiet line: `Turn action, Medium Range, 5 SP damage, Explosive 1`. */
-const marksOf = (model: ReturnType<typeof toEntityModel>): string =>
-  factParts(model)
-    .map(part => part.text)
-    .join(', ')
 
 /** The table an entity names as its own. */
 const tableNameOf = (entity: RefMetaEntity): string | undefined =>
@@ -60,11 +56,17 @@ export function RowRules({
       : 'content' in entity && Array.isArray(entity.content)
         ? entity.content
         : []
-  const marks = marksOf(model)
+  const parts = factParts(model)
+  const bare =
+    parts.length === 0 &&
+    ownContent.length === 0 &&
+    others.length === 0 &&
+    ![entity, ...own].some(each => tableNameOf(each as RefMetaEntity))
   return (
     <ProseSection own={entity.name}>
       <div className="su-row-rules">
-        {marks !== '' && <p className="su-row-rules__marks">{marks}</p>}
+        {bare && <p className="su-dash-quiet">{buildDashCopy('noRules')}</p>}
+        <FactLine parts={parts} />
         {ownContent.length > 0 && (
           <div className="su-row-rules__text">
             <Content
@@ -86,12 +88,11 @@ export function RowRules({
         ))}
         {others.map(action => {
           const actionModel = toEntityModel(action)
-          const actionMarks = marksOf(actionModel)
           return (
             <div key={action.id ?? action.name} className="su-row-rules__action">
               <p className="su-row-rules__action-head">
-                <b>{action.name}</b>
-                {actionMarks !== '' && <span className="su-row-rules__marks">{actionMarks}</span>}
+                <b>{stripHostParenthetical(action.name, entity.name)}</b>
+                <FactLine parts={factParts(actionModel)} />
                 {actionModel.cost && <Cost cost={actionModel.cost} />}
                 {item !== undefined &&
                   shortcut({ slug: item, action: action.name, ...(itemKey ? { itemKey } : {}) })}

@@ -35,7 +35,7 @@ import { ReferenceAbilityTrack } from '../ReferenceAbilityTrack'
 import { CatalogTiles } from './CatalogTiles'
 import { IndexLedger, PhoneColumns } from './IndexLedger'
 import { IslandErrorBoundary } from './IslandErrorBoundary'
-import { listingOpeningSort, sortIndexItems } from './indexColumns.model'
+import { LISTED_BY_NAME, listingOpeningSort, sortIndexItems } from './indexColumns.model'
 import type { ListingOrder } from './ListingFilterStatus'
 import { ListingFilterStatus, ListingOrderButton } from './ListingFilterStatus'
 import type { ListingBand } from './ListingFrame'
@@ -198,6 +198,7 @@ function SchemaViewer({
     () => listingOpeningSort(schemaId, orderedTechLevels),
     [schemaId, orderedTechLevels]
   )
+  const unsaidSort = LISTED_BY_NAME.has(schemaId) ? { key: 'name', descending: false } : undefined
   const filters = useListingFilters({
     schemaId,
     techLevels: orderedTechLevels,
@@ -447,7 +448,7 @@ function SchemaViewer({
                     <CatalogTiles
                       schemaId={schemaId}
                       // The tiles keep the List's order (r2 H3).
-                      items={sortIndexItems(schemaId, group.items, filters.sort)}
+                      items={sortIndexItems(schemaId, group.items, filters.sort ?? unsaidSort)}
                       omit={tileOmit}
                       opening={groupIndex === 0}
                     />
@@ -458,7 +459,9 @@ function SchemaViewer({
                       schemaId={schemaId}
                       noun={group.label || band?.title || ''}
                       plain={!group.label || group.label === band?.title}
-                      items={group.items}
+                      items={
+                        unsaidSort ? sortIndexItems(schemaId, group.items, unsaidSort) : group.items
+                      }
                       all={hasActiveFilters ? unfiltered.get(group.key) : undefined}
                       order={{ sort: filters.sort, sortBy: filters.sortBy }}
                       phoneColumns={filters.columns}

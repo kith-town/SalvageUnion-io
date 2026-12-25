@@ -1,8 +1,8 @@
 import { invitePath } from 'game-domain/entityKinds'
 import type { CSSProperties, FormEvent } from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { FieldError } from '../components/app'
-import { Button, Input, ModalShell, tokens } from '../components/index'
+import { Button, Field, Input, ModalShell, tokens } from '../components/index'
 import { useGo } from '../components/shared/useGo'
 import { signIn } from '../lib/auth/session'
 import { inviteTokenFrom } from '../lib/games/inviteLink'
@@ -48,6 +48,7 @@ export function JoinGame({ connected }: { connected: boolean }) {
   const [pasted, setPasted] = useState('')
   const [wrong, setWrong] = useState(false)
   // A paste on arrival lands in the only field, never on Close (MD3-04).
+  const linkId = useId()
   const linkField = useRef<HTMLInputElement | null>(null)
   // The sub-nav's "Join with a link" (`/campaigns/#join`) lands here and opens it.
   // A router link changes the hash with no `hashchange`, and a second press
@@ -104,30 +105,32 @@ export function JoinGame({ connected }: { connected: boolean }) {
         initialFocus={linkField}
       >
         <form style={JOIN} onSubmit={join} aria-label={playCopy('joinAGame')}>
-          <div style={JOIN_ROW}>
-            <div style={JOIN_FIELD}>
-              <Input
-                ref={linkField}
-                aria-label={playCopy('inviteLink')}
-                placeholder={playCopy('pasteAnInviteLink')}
-                value={pasted}
-                onChange={e => {
-                  setPasted(e.target.value)
-                  setWrong(false)
-                }}
-                style={JOIN_INPUT}
-              />
-              <FieldError>{wrong ? playCopy('thatIsNotAnInvite') : null}</FieldError>
+          <Field label={playCopy('inviteLink')} htmlFor={linkId}>
+            <div style={JOIN_ROW}>
+              <div style={JOIN_FIELD}>
+                <Input
+                  ref={linkField}
+                  id={linkId}
+                  placeholder={playCopy('pasteAnInviteLink')}
+                  value={pasted}
+                  onChange={e => {
+                    setPasted(e.target.value)
+                    setWrong(false)
+                  }}
+                  style={JOIN_INPUT}
+                />
+                <FieldError>{wrong ? playCopy('thatIsNotAnInvite') : null}</FieldError>
+              </div>
+              <Button
+                type="submit"
+                variant="primary"
+                size="compact"
+                disabled={!connected || pasted.trim() === ''}
+              >
+                {playCopy('join')}
+              </Button>
             </div>
-            <Button
-              type="submit"
-              variant="primary"
-              size="compact"
-              disabled={!connected || pasted.trim() === ''}
-            >
-              {playCopy('join')}
-            </Button>
-          </div>
+          </Field>
         </form>
       </ModalShell>
     </>

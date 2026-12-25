@@ -41,6 +41,7 @@ import {
   Text,
   tokens
 } from '../../components/index'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { AssignedRail } from './assignedRail'
 import type { BandStamp, PatternStamp } from './bandStamps.model'
@@ -284,7 +285,7 @@ export function LiveSheet({
 
   // A name the player already typed in quotes is not quoted twice.
   const bare = name.replace(/^["“”']+|["“”']+$/g, '')
-  const title = quoted ? `“${bare === '' ? name : bare}”` : name
+  const title = quoted ? `“${bare === '' ? name : bare}”` : curlyQuotes(name)
   const nameSize = phone ? PHONE_NAME : split ? sideNameSize(title) : undefined
   // In one column a crawler's nickname goes on the line under its name.
   const nicked = phone && !rename && variant === 'crawler' ? nicknamed(title) : null

@@ -35,7 +35,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    2. **Caps and slots** — `Stat`; an override is a dashed, logged control.
    3. **Condition** — `ConditionMenu`: one menu naming all three, for whoever may write; `StatusBadge`, read-only, elsewhere; absent from Reference.
    4. **Rolls** — `RollTableInstrument` (R8): the number rolled large in the marked row's own range cell, over its range, no row moving (§3.4); Reference toasts it.
-   5. **Cargo** — `SlotGrid`; Reference shows the cap only.
+   5. **Cargo** — a tally of slots used over slots held; Reference shows the cap only.
    6. **Stat order** — one everywhere; a form drops stats, never moves them: TL, Slots, SV · SP or HP, EP, Bio · SYS, MODS, Heat, Cargo; Upkeep, Upgrade · action type, RNG (Page `Close`, else `C`), DMG · traits A–Z, Uses last · cost, the book's pointy box (`2 EP`), the last read chip; action slots follow it (C8). A Ledger's columns too (L5).
 3. **§3 Cross-cutting laws**
    1. **§3.1 Rust = action, only action** — painted only by `Button` / `buttonVariants` and `InlineRef` (ink in a list where every name is a link), never aliased; destruction is danger red in its `ConfirmDialog` (`Button`'s `danger`, there alone), its opener outlined, or at once with Undo where Undo restores it whole; no other state colour fills a button. Focus, selection and chrome accents are ink.
@@ -64,7 +64,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    3. **§4.3 The border map** — 3px `--bw-entity` full card, 2px `--bw-entity-compact` (contentful below Full, `Box`), 1.5px `--bw-chrome` controls, 1px `--bw-hairline` value cells, table rules, sheet Identity/Vitals. A Compact, Mini or Box is inked only with content under its head.
    4. **§4.4 Radius and spacing** — entity frames and stamps are square; all else that frames or floats is 3px, `calc(3px − frame)` inside; only the ink-banner tail is rounder.
       Spacing inside a block is `{2, 4, 6, 8, 12}px`, 12px the card gutter; between blocks, 16 or 24px. No literal where a token exists; a fit that is no spacing carries `design-tokens-ignore(<rule-id>)` and its reason.
-   5. **§4.5 The pip-row split** — at most 6 a row, bottom-heavy (7 → 3/4, 13 → 4/4/5); the redline pip at 70%.
+   5. **§4.5 The pip-row split** — at most 6 a row, bottom-heavy (7 → 3/4, 13 → 4/4/5), and 12 on a compact gauge (one straight row; 16 → 8/8); the redline pip at 70%.
    6. **§4.6 The floors: type and touch** — nothing under 12px as seen. Touch takes a bigger Size; only a Mini Button's press area may outgrow its box, never over another control's; nothing floats over content.
    7. **§4.7 The Sizes and sibling height** — Full 44px, Compact 32px, Mini 18px (`--size-*`), every button and chip, every screen.
       A line's controls share one Size. A Button beside Tabs is their Size.
@@ -75,7 +75,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    1. **Stamp** — ink block, paper text: `Badge shape="stamp"`. 2. **Frame** — `Box`, `TitledBox` (cut-out); a note is a `Callout`. 3. **Badge** — the stamp-chip family.
    4. **Well** — labelled value: `Stat`, label first (steppers when edited). 5. **Gauge** — segmented current/max: `VitalGauge`. 6. **Btn** — the only mutator: `Button`.
    7. **Slab** — solid section stamp + leader rule, every section head. 8. **RollTable** — banded d20 map: `RollTableInstrument`; in two halves each reads number, then text, the second starting where the first ends. 9. **Condition** — `ConditionMenu` to set, `StatusBadge` to read.
-   10. **SlotGrid** — dashed addressable cargo cells. 11. **Icons** — `currentColor` `lucide-react` and local glyphs at the line's Size, stroke 2 (K11). 12. **Ledger** — a list's one table: `Ledger` ([ledger.md](ledger.md)). The technique: StampSeam (§7.2), `STAMP_SEAM`.
+   10. **Icons** — `currentColor` `lucide-react` and local glyphs at the line's Size, stroke 2 (K11). 11. **Ledger** — a list's one table: `Ledger` ([ledger.md](ledger.md)). The technique: StampSeam (§7.2), `STAMP_SEAM`.
    - **Actions nest** — no tray: an action is a contentful Mini (N3) showing its effect alone, under an Actions Slab on a Page, never on a sheet (R65).
    - **Nesting** — children stack in the parent's frame under their own titles, one tone each (E6); a child hides prose its parent shows.
    - **No titled box inside an entity** (N5) — a non-entity block in an entity is a Slab if a section (When Damaged), an unlabelled Callout if a note; an SRD Page's level-1 block may stay a TitledBox.
@@ -87,7 +87,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
    4. **Section** — `SlabSection` (R1).
    5. **Button** — `Button href` is every link drawn as a button (R16, K11).
    6. **Item** — a carried thing is a Mini in `SheetItemLine`; one pick dialog (`PickDialog`), one chip-well editor.
-   7. **Must not merge** — Btn (do vs read), SlotGrid (places, not quantity), the condition glyph, RollTable; band ≠ rider.
+   7. **Must not merge** — Btn (do vs read), the condition glyph, RollTable; band ≠ rider.
 7. **§7 Two inviolable laws**
    1. **§7.1 The value-cell law** — a label+value cell is ink on paper in a 1px ink frame on every side (a Page's stat tile: band paint) (a paper rule on ink, the state colour under a state), never a fill. A lone-label badge is frameless. Exempt: a Ledger cell (L5), a plain vital (§2.1).
    2. **§7.2 The StampSeam law** — a border-riding stamp centres on the line by its own height (within 1px), never a fixed margin. It rides wells, callouts and Peek titles (not a bare guide Note); never a Slab leader, flush header or entity frame.

@@ -22,6 +22,7 @@ import { VitalGauge } from '../../components/app'
 import type { EntityFormModel, EntityMode } from '../../components/index'
 import { Entity, relation, Stat, Toggle, useDisclosure } from '../../components/index'
 import type { ResolvedNpc } from '../../lib/crawlerRefs'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import type { ReferenceNpc } from '../../lib/npcs/npcModel'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { NpcLinesProps } from './NpcLines'
@@ -86,7 +87,7 @@ function readLines({
   onFactsChange: _facts,
   ...lines
 }: NpcLinesProps): NpcLinesProps {
-  return lines
+  return { ...lines, name: curlyQuotes(lines.name) }
 }
 
 export function CrewLeadMini(props: CrewLeadMiniProps) {

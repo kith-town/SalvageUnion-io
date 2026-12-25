@@ -1,6 +1,6 @@
 /**
- * A CompactIndex carries its value cells beside the name on the band, and the
- * entity's lore line while browsing (`lead`): under the band, clamped to
+ * A CompactIndex says what the entity is in one quiet line under its band, and
+ * the entity's lore line while browsing (`lead`): under that, clamped to
  * three lines, the full text in its tooltip.
  */
 import { describe, expect, test } from 'bun:test'
@@ -17,11 +17,9 @@ const need = <T,>(value: T | undefined, label: string): T => {
 const mule = () => need(SalvageUnionReference.Chassis.getByName('Mule'), 'mule')
 const muleLead = () => need(toEntityModel(mule()).lead, 'mule lead')
 
-const chipsOf = (container: HTMLElement) => {
-  const chips = container.querySelector('.su-entity-index__band > .su-entity-index__chips')
-  if (!(chips instanceof HTMLElement)) throw new Error('no chips')
-  return chips
-}
+/** The quiet line under the band, a fact a part. */
+const factsOf = (container: HTMLElement) =>
+  (container.querySelector('.su-fact-line')?.textContent ?? '').split(' · ')
 
 const cellsOf = (container: HTMLElement) => {
   const cells = container.querySelector('.su-entity-index__cells')
@@ -30,13 +28,14 @@ const cellsOf = (container: HTMLElement) => {
 }
 
 describe('CompactIndex lead', () => {
-  test('renders the lore line under the band, the value cells beside the name', () => {
+  test('renders the quiet line under the band, then the lore', () => {
     const { container } = render(<Entity size="compact" layout="index" entity={mule()} lead />)
     const cells = cellsOf(container)
-    expect(cells.childElementCount).toBe(1)
-    expect(cells.firstElementChild?.tagName).toBe('P')
-    expect(cells.firstElementChild?.textContent).toBe(muleLead())
-    expect(chipsOf(container).querySelectorAll('.su-stat-cell').length).toBeGreaterThan(1)
+    expect(cells.firstElementChild?.classList).toContain('su-fact-line')
+    expect(cells.lastElementChild?.tagName).toBe('P')
+    expect(cells.lastElementChild?.textContent).toBe(muleLead())
+    expect(factsOf(container).length).toBeGreaterThan(1)
+    expect(container.querySelector('.su-stat-cell')).toBeNull()
   })
 
   // happy-dom drops `-webkit-box` and `-webkit-line-clamp` from a parsed
@@ -66,13 +65,10 @@ describe('CompactIndex lead', () => {
 })
 
 describe('CompactIndex cells', () => {
-  test("a hybrid's requirements wrap in the tile rather than being clipped", () => {
+  test("a hybrid's requirements are in its line", () => {
     const cyborg = need(SalvageUnionReference.Classes.getByName('Cyborg'), 'cyborg')
     const { container } = render(<Entity size="compact" layout="index" entity={cyborg} lead />)
-    const req = [...chipsOf(container).querySelectorAll('.su-stat-cell')].find(
-      cell => cell.firstElementChild?.textContent === 'REQ'
-    )
-    expect(req?.classList.contains('su-stat-cell--wrap')).toBe(true)
+    expect(factsOf(container).join()).toContain('Requires Augmentation or Gladiatorial Combat')
   })
 })
 
@@ -118,41 +114,26 @@ describe('CompactIndex art', () => {
   })
 })
 
-describe('CompactIndex chips for systems and modules', () => {
-  const chips = (schema: string, name: string) => {
+describe('CompactIndex line for systems and modules', () => {
+  const facts = (schema: string, name: string) => {
     const entity = need(SalvageUnionReference.getByNameIn(schema as never, name), name)
     const { container } = render(<Entity size="compact" layout="index" entity={entity as never} />)
-    // A header-only CompactIndex's +MORE is hidden until a chip does not fit (C5).
-    return Array.from(
-      chipsOf(container).querySelectorAll(':scope > .su-chip-lane > :not([hidden])')
-    ).map(chip => (chip.textContent ?? '').replace(/\s+/g, ' ').trim())
+    return factsOf(container)
   }
 
-  test("a system's chips are one strip in the stat order, without SV, its range spelled out (RR6-09)", () => {
-    // One flat strip in reading order, beside the name and rising over it,
-    // on one line wherever it fits: never split into fixed lines.
-    expect(chips('systems', 'Red Laser')).toEqual(['TL1', 'Slots3', 'RNGClose', 'DMG3 SP'])
+  test('a system says its Tech Level, its slots, its damage and its range, without SV', () => {
+    expect(facts('systems', 'Red Laser')).toEqual([
+      'Tech 1',
+      '3 slots',
+      'Damage 3 SP',
+      'Close Range'
+    ])
   })
 
-  test("a module's salvage value stays off its tile; its cost is its last chip", () => {
-    const strip = chips('modules', 'Laser Guidance')
-    expect(strip.some(chip => chip.startsWith('SV'))).toBe(false)
-    expect(strip.at(-1)).toBe('3 EP')
-  })
-
-  test('no tile splits its chips into lines', () => {
-    for (const [schema, name] of [
-      ['systems', 'Cargo Pod'],
-      ['systems', 'Red Laser']
-    ] as const) {
-      const entity = need(SalvageUnionReference.getByNameIn(schema as never, name), name)
-      const { container } = render(
-        <Entity size="compact" layout="index" entity={entity as never} />
-      )
-      expect(chipsOf(container).querySelector('.su-entity-index__line')).toBeNull()
-    }
-    const { container } = render(<Entity size="compact" layout="index" entity={mule()} />)
-    expect(chipsOf(container).querySelector('.su-entity-index__line')).toBeNull()
+  test("a module's salvage value stays off its tile; its cost comes last", () => {
+    const line = facts('modules', 'Laser Guidance')
+    expect(line.some(fact => fact.endsWith('SV'))).toBe(false)
+    expect(line.at(-1)).toBe('3 EP')
   })
 })
 
@@ -160,20 +141,16 @@ describe('CompactIndex with no lead to browse by', () => {
   const hamlet = () =>
     need(SalvageUnionReference.CrawlerTechLevels.getByName('Hamlet Crawler'), 'hamlet')
 
-  test('is contentful: its head keeps TL and SP, its body the measures left out', () => {
+  test('its line says every measure', () => {
     const { container } = render(<Entity size="compact" layout="index" entity={hamlet()} lead />)
-    const head = chipsOf(container).textContent ?? ''
-    expect(head).toContain('TL')
-    expect(head).toContain('SP')
-    expect(head).not.toContain('Upkeep')
-    const body = cellsOf(container).textContent ?? ''
-    expect(body).toContain('Upkeep')
-    expect(body).toContain('Upgrade')
-    expect(body).toContain('POP')
+    const line = factsOf(container).join(' ')
+    for (const word of ['Tech', 'SP', 'Upkeep', 'Upgrade']) expect(line).toContain(word)
   })
 
-  test('without `lead`, it stays header-only', () => {
+  test('without `lead`, its line keeps to its Tech Level and SP', () => {
     const { container } = render(<Entity size="compact" layout="index" entity={hamlet()} />)
-    expect(container.querySelector('.su-entity-index__cells')).toBeNull()
+    const line = factsOf(container).join(' ')
+    expect(line).toContain('20 SP')
+    expect(line).not.toContain('Upkeep')
   })
 })

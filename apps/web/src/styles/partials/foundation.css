@@ -117,14 +117,18 @@ button {
    a filter that shortens the page never moves it sideways (chrome K17). A
    phone's scrollbar lies over the page and takes no room, so there the page
    keeps its whole width for a count's steps (R44). */
-@media (width >= 40rem) {
+@media screen and (width >= 40rem) {
   html {
+    /* That room takes one flat colour, the root's own: the header's, so on a page
+       that does not scroll it reads as an empty scrollbar. The body paints the page. */
+    background-color: var(--color-tone-ink);
     scrollbar-gutter: stable;
   }
 
   /* A link preview is a photograph of its window: that room came out as a
      cream strip down the picture's right edge. */
   html:has([data-og-card], [data-brand-card]) {
+    background-color: transparent;
     scrollbar-gutter: auto;
   }
 }

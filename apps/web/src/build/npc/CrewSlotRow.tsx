@@ -1,4 +1,5 @@
 import { Badge, Button, Entity } from '../../components/index'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import type { CrewAssignment, CrewSlotView } from '../../lib/npcs/npcModel'
 import type { UnitReading } from '../../lib/units/unitModel'
 import { unitRowModel } from '../../lib/units/unitModel'
@@ -64,7 +65,9 @@ export function CrewSlotRow({
           onSelect: onOpen,
           ...(designing ? { seal: 'Editing' } : {}),
           label:
-            assignment && npc ? `${slot.label}: ${npc.name}` : `${slot.label}: ${slot.position}`
+            assignment && npc
+              ? `${slot.label}: ${curlyQuotes(npc.name)}`
+              : `${slot.label}: ${slot.position}`
         }}
         labels={
           assignment || beside ? undefined : (

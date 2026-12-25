@@ -254,13 +254,7 @@ export function Compact({
       />
       {hasBody && (
         <CompactBody style={down ? { opacity: 0.6 } : undefined}>
-          {factLine && (
-            <FactLine
-              parts={factParts(model)}
-              linkable={mode.kind === 'read'}
-              tier={!!model.tier}
-            />
-          )}
+          {factLine && <FactLine parts={factParts(model)} linkable={mode.kind === 'read'} />}
           {slots.linked}
           {slots.leading}
           {leadText && <Lead text={leadText} peeks={peeks} />}

@@ -54,7 +54,10 @@ const ACTION: IndexColumn = {
   key: 'action',
   label: islandsCopy('action'),
   kind: 'text',
-  value: (_item, model) => model.actionType ?? model.mechActionType ?? ''
+  value: (_item, model) => {
+    const type = model.actionType ?? model.mechActionType ?? ''
+    return type === 'DownTime' ? islandsCopy('downtime') : type
+  }
 }
 
 const COST: IndexColumn = {
@@ -138,6 +141,9 @@ export const SORT_TECH_LEVEL = 'tl'
 /** The listings the book prints in the alphabet's order, or near it: they open A to Z. */
 const NAMED: ReadonlySet<string> = new Set(['abilities', 'traits', 'keywords'])
 
+/** Short lists read A to Z with nothing offered: eleven Classes need no second order. */
+export const LISTED_BY_NAME: ReadonlySet<string> = new Set(['classes'])
+
 /**
  * The order a listing opens in, shown by its column's arrow: Tech Level, then
  * name, where its entries carry one; A to Z where it is looked up by name;
@@ -162,6 +168,10 @@ const OWN_TREES = names(islandsCopy('coreTrees'), 'coreTrees')
 const CLASS_TREES: IndexColumn = {
   ...OWN_TREES,
   value: (item, model) => {
+    // The Salvager's are every Core tree: said so, as the builder does.
+    if ('coreTrees' in item && Array.isArray(item.coreTrees) && item.coreTrees.length > 3) {
+      return islandsCopy('anyCoreTree')
+    }
     const own = OWN_TREES.value(item, model)
     if (own || !('advancedTree' in item) || !item.advancedTree) return own
     const tree = SalvageUnionReference.AbilityTreeRequirements.getByName(item.advancedTree)

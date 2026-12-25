@@ -702,20 +702,23 @@
   color: var(--color-ink-2);
   display: block;
   font-size: var(--text-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   line-height: 20px; /* design-tokens-ignore(raw-spacing): the quiet line's leading, text not spacing */
+}
+
+/* The damage leads the line, so it reads first. */
+.su-fact-line > b {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
 }
 
 .su-entity-compact__body > .su-fact-line {
   flex: 1 0 100%;
 }
 
-.su-fact-line[data-tier] {
-  padding-inline-start: 1.25rem; /* design-tokens-ignore(raw-spacing): the numeral and its gap, a component fit */
-}
-
 /* On a Page's side it wears the wall's words. */
-.su-halves__facts > .su-fact-line {
+.su-halves__facts > .su-fact-line,
+.su-halves__facts > .su-fact-line > b {
   color: inherit;
 }
 
@@ -2262,8 +2265,4 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   color: var(--color-ink);
   font-size: var(--text-lede);
   line-height: 1.5;
-}
-
-.su-entity-mini[data-reading] .su-fact-line {
-  font-weight: var(--font-weight-medium);
 }

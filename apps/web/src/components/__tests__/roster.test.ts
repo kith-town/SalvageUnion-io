@@ -35,12 +35,12 @@ const ROSTER = {
     'ActLine', // R16 a line that opens its rules, beside its one act
     'StatusBadge', // §5.9 Condition
     'ConditionMenu', // §5.9 Condition, as a control
-    'SlotGrid', // §5.10 SlotGrid
     'ActivationCost', // §6.1 the cost's pointed box, the one standout
     'ChipButton', // §6.1 Badge: a chip that is its own control (R16)
     'Ledger', // §5.12 Ledger: a compared or picked list's table (L9)
     'TechLevel', // L4 a row's one rank stamp, the Tech Level swatch
     'pagePaint', // K13 a page's wall and what is written on it
+    'FactLine', // E17 that line itself: damage, range, action, traits
     'factParts', // E17 what an action does, as the quiet line's words
     'Facts', // §3.7 a list of labelled values
     'Prose', // §3.7's words at length: a sheet's long text, folded

@@ -42,6 +42,7 @@ export const referenceCopy = messages({
     'Free rules reference and character builder, made by fans. You need no account to look things up.',
   usedBy: 'Used by',
   usedByCount: '{count} uses',
+  usedByAll: 'Show all {count}',
   usedByOne: '1 use',
   fittedInCount: '{count} patterns',
   fittedInOne: '1 pattern',

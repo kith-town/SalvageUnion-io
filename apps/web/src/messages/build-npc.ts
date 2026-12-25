@@ -31,10 +31,8 @@ export const npcCopy = messages({
   gamePrep: 'Campaign Prep',
   templateKind: 'Kind of NPC or creature',
   findAnNpcInThe: 'Find an NPC or creature in the reference',
-  templates: 'Templates',
   startBlank2: 'Start blank',
   noTemplateSetTheStats: 'No template. Set the stats and pick the actions yourself.',
-  startFrom: 'Start from {name}',
   hitPoints: 'Hit Points',
   damageType: 'Damage type',
   hp: 'HP',
@@ -112,6 +110,7 @@ export const npcCopy = messages({
   at0HpNothingIs: 'At 0 HP. Nothing is removed: heal them on the HP track.',
   npcSheet: '{name} NPC sheet',
   actions: 'Actions',
+  cost: 'Cost',
   noActionsYet: 'No actions yet.',
   addAnAction: '+ Add an action',
   introTemplate:

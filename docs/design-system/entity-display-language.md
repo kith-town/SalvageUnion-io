@@ -17,9 +17,9 @@ Each is a Size (ruleset §4.7) and an extent: **header-only** (overflow ends in 
 2. **Mini** (`<Entity size="mini">`) — `name [chips] [actions]`, one row filling its line, name cut out on its foot; links and Peeks as a Mention. Contentful (N3): then its text in its band's frame (R38).
 3. **Compact** (`<Entity size="compact">`) — every list: head (art window at the band's left, ≥ 18rem with art; tier, name cut out, chips beside it, mode slot), a body only for a lead, stamp or linked units.
    In a `data-entity-grid` every Compact is one height and each name line reserves two.
-   **Index layout** (`layout="index"`) — an SRD index's Catalog: square art, whole, if any, name notched in the band, facts, lead; link only.
+   **Index layout** (`layout="index"`) — an SRD index's Catalog: square art, whole, if any, name notched in the band, its facts as one quiet line of words under it ("Tech 1 · Close Range", `tileFacts` in `FactLine`), lead; no chips; link only.
 4. **Compact contentful** (`ReferenceEntityCard`, `size="compact"`) — the whole entity: head, prose, actions and children as Minis (E6), table as a roll bar, cite; an open Compact (N8). **Full contentful** (`size="full"`): the same, ≥ 30rem.
-5. **Page** (`presentation="page"`) — the detail view, a Full contentful. From 64rem its side track holds the art or, on a sparse Page, info boxes (Used by, Related rules; none empty, never past words or screen); trees, pattern Ledgers and an ability's neighbour cut-outs run full width.
+5. **Page** (`presentation="page"`) — the detail view, a Full contentful. From 64rem its side track holds the art or, on a sparse Page, info boxes (Used by, Related rules; none empty, none scrolls: a long Used by shows its first rows, then Show all); trees, pattern Ledgers and an ability's neighbour cut-outs run full width.
 6. **Peek** — E23, level 1 on its plate; one `PeekHost`.
 
 ## Modes
@@ -38,14 +38,14 @@ Each is a Size (ruleset §4.7) and an extent: **header-only** (overflow ends in 
   **N1** nothing titled at level 2 or deeper; **N2** nested, only a Mini is a head alone (a header-only Compact is a list item); **N3** a Mini nests nothing (deeper: its link or Peek); **N4** a Mini fills its line; **N5**, **N6**: ruleset §5;
   **N7** select is level 1's, bar the in-card toggle; **N8** one level deep on a Page is an open Compact, bar a loadout or ability tree (R39).
 - **E7** Modes fill slots, never change anatomy (C9).
-- **E9** Facts and traits are chips (traits link), sections Slabs. Citations: ruleset Source 2.
+- **E9** Facts and traits are chips (traits link; an index tile's are E17's line), sections Slabs. Citations: ruleset Source 2.
 - **E10** Art appears by room, not prop; no art, no place, in an art catalog too: its Compact there is its words.
 - **E11** A lead appears only on an SRD index, or as a Ledger's quiet line (L5).
 - **E12** Fill follows kind: "have" entities wear their tone, "do" entities the ink banner contentful or on a Page, and as a Compact but for an ability.
   An ability's Compact and track wear its tier (its Page its section's orange, R44): Core `pilot`, Advanced and Hybrid `tier-hybrid`, Legendary `crawler`.
 - **E13** Links, texture and user-made come from the surface and instance, once. **E16** A Peek is terminal (ruleset §1.6): no button, link, input, tab stop or Peek on its plate; its one link is its name, but Open page (**E27**: a press follows a link, on touch a row's; hover, focus, a term's tap Peek) no tab stop.
 - **E23** A Peek is one form below its trigger's, to a Mini (an ability's: the Compact and its roll table); no native tooltip.
-- **E17** No "//" line: a head's chips are one group, as [chips-and-actions.md](chips-and-actions.md) lays it; on ink each chip has a paper rule. What an ability does is a quiet line of words under its name ("Long action, Close Range, Explosive 1", `FactLine`), its cost the one mark on the head: on an SRD page, a class's trees and a pilot's sheet. On a Page an action reads at body size, in the main column whatever its count, its damage first and bold ("**Damage 3 HP** · Close Range · Turn action"). A range reads "Close Range" (`rangeWords`), never "Range Close".
+- **E17** No "//" line: a head's chips are one group, as [chips-and-actions.md](chips-and-actions.md) lays it; on ink each chip has a paper rule. What an ability does is a quiet line of words under its name ("**Damage 3 SP** · Close Range · Long action · Explosive 1": damage in bold, range, action, traits, dots between, `FactLine`), its cost the one mark on the head: on an SRD page, a class's trees and a pilot's sheet. On a Page an action reads at body size, in the main column whatever its count, its damage first and bold ("**Damage 3 HP** · Close Range · Turn action"). A range reads "Close Range" (`rangeWords`), never "Range Close".
 - **E19** A chassis ability shows only on its chassis and pattern pages, mech hero and Discord card; nested (wizard, Peek) a contentful Mini.
 - **E20** On a show page's plate: only the trail (app sheet: `corner`); stamps, chips, controls fill as E17 (`asideAt="notch"`), then Share (phone: glyph), Report a correction (glyph) and Build With This last (phone: chip size); a Page's stats lead its body as the stat column, all, four a row
 - **E22** A name and its cut-out start at their head's left; only the art or tier stands before them.

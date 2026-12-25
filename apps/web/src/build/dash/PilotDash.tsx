@@ -25,7 +25,6 @@ import { CONDITION_LABELS, toEntityModel } from 'salvageunion-reference'
 import {
   Prose,
   RuleBreakMark,
-  SlotGrid,
   STRIP_ART,
   StatMeaning,
   Strip,
@@ -378,22 +377,12 @@ export function PilotDash({
         open
         as="h2"
         title={<StatMeaning statKey="inventory">{buildSheetCopy('inventory')}</StatMeaning>}
-        note={
-          <>
-            <SlotGrid
-              size="mini"
-              perRow={3}
-              used={model.slotsUsed}
-              cap={model.slotsCap}
-              readOnly={!edit}
-              label={buildSheetCopy('inventorySlotsFilled', {
-                used: model.slotsUsed,
-                cap: model.slotsCap
-              })}
-            />
-            {model.overCapacity && <RuleBreakMark />}
-          </>
-        }
+        tally={{
+          label: buildSheetCopy('slots'),
+          value: model.slotsUsed,
+          max: model.slotsCap,
+          ...(model.overCapacity ? { state: 'critical', note: <RuleBreakMark /> } : {})
+        }}
         actions={manage('equipment', buildSheetCopy('manageEquipment'))}
         columns={printing ? GEAR_COLUMNS : GEAR_CARD_COLUMNS}
         groups={[{ key: 'gear', rows: gear }]}

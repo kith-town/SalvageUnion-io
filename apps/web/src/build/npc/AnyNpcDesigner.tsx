@@ -28,12 +28,11 @@ import { NPC_TEMPLATE_KINDS, NpcSchema } from 'game-domain/schemas/npc'
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { RefEntity } from 'salvageunion-reference'
-import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
+import { nameToSlug, SalvageUnionReference, STAT_LABELS } from 'salvageunion-reference'
 import { ConfirmDialog, FieldError } from '../../components/app'
 import {
   Button,
   Entity,
-  RadioCardGroup,
   SearchField,
   Segmented,
   SegmentedOption,
@@ -58,6 +57,8 @@ import {
 } from '../../lib/wizard/npcFormState'
 import { npcCopy } from '../../messages/build-npc'
 import { useSync } from '../../replica/syncContext'
+import { PickList } from '../wizard/PickList'
+import type { PickColumn } from '../wizard/pickLedger.model'
 import type { WizardDraft } from '../wizard/useWizardDraft'
 import { useWizardDraft } from '../wizard/useWizardDraft'
 import { useWizardFlow } from '../wizard/useWizardFlow'
@@ -74,7 +75,6 @@ import {
   CAPS_LABEL,
   COLUMN,
   HINT,
-  LIST,
   NOTE,
   NPC_HP_ID,
   NPC_NAME_ID,
@@ -356,6 +356,34 @@ function NpcDesignerSteps({
   )
 }
 
+/** The list's first line: no template at all. */
+const BLANK = 'blank'
+
+type TemplateRow = typeof BLANK | { schemaName: NpcTemplateKind; entity: DenizenTemplate }
+
+const templateKey = (row: TemplateRow): string =>
+  row === BLANK ? BLANK : `${row.schemaName}:${nameToSlug(row.entity.name)}`
+
+/** A template's one measure: Hit Points for a person or a beast, Structure Points for a machine. */
+const vitalColumn = (
+  key: 'hitPoints' | 'structurePoints',
+  { short, label }: { short: string; label: string }
+): PickColumn<TemplateRow> => ({
+  key,
+  label: short,
+  title: label,
+  phone: true,
+  value: row => {
+    const value = row === BLANK ? undefined : (row.entity as Record<string, unknown>)[key]
+    return typeof value === 'number' ? value : ''
+  }
+})
+
+const TEMPLATE_COLUMNS = [
+  vitalColumn('hitPoints', STAT_LABELS.hitPoints),
+  vitalColumn('structurePoints', STAT_LABELS.structurePoints)
+]
+
 /** Step 1: a reference NPC, filtered by name, or a blank start (D4). */
 function TemplateStep({
   form,
@@ -407,44 +435,29 @@ function TemplateStep({
           </SegmentedOption>
         ))}
       </Segmented>
-      {/* One template or none: a radio (hard rule R15), each pick ringed and sealed. */}
-      <RadioCardGroup label={npcCopy('template')}>
-        <ul style={LIST} aria-label={npcCopy('templates')}>
-          <li>
-            {/* No entity, so no Compact: the Compact's frame in select mode. */}
-            <TitledBox
-              title={npcCopy('startBlank2')}
-              select={{
-                kind: 'select',
-                role: 'radio',
-                selected: blankChosen,
-                onSelect: onBlank,
-                label: npcCopy('startBlank2')
-              }}
-            >
-              <span style={HINT}>{npcCopy('noTemplateSetTheStats')}</span>
-            </TitledBox>
-          </li>
-          {shown.map(({ schemaName, entity }) => (
-            <li key={`${schemaName}:${entity.id}`}>
-              {/* A picker (E1): a Compact in select mode, its kind on it. */}
-              <Entity
-                size="compact"
-                entity={entity}
-                mode={{
-                  kind: 'select',
-                  role: 'radio',
-                  selected:
-                    form.templateRef?.schema === schemaName &&
-                    form.templateRef.slug === nameToSlug(entity.name),
-                  onSelect: () => onTemplate({ schema: schemaName, entity }),
-                  label: npcCopy('startFrom', { name: entity.name })
-                }}
-              />
-            </li>
-          ))}
-        </ul>
-      </RadioCardGroup>
+      {/* One template or none: a radio (hard rule R15), a line each (ledger L7). */}
+      <div role="radiogroup" aria-label={npcCopy('template')} className="su-npc-templates">
+        <PickList
+          title={npcCopy('template')}
+          rows={[BLANK, ...shown]}
+          rowKey={templateKey}
+          rowName={row => (row === BLANK ? npcCopy('startBlank2') : row.entity.name)}
+          columns={TEMPLATE_COLUMNS}
+          about={row => (row === BLANK ? npcCopy('noTemplateSetTheStats') : undefined)}
+          selected={
+            blankChosen
+              ? BLANK
+              : form.templateRef
+                ? `${form.templateRef.schema}:${form.templateRef.slug}`
+                : undefined
+          }
+          onSelect={key => {
+            const row = shown.find(each => templateKey(each) === key)
+            if (row) onTemplate({ schema: row.schemaName, entity: row.entity })
+            else onBlank()
+          }}
+        />
+      </div>
     </>
   )
 }

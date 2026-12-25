@@ -173,7 +173,11 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
 
   // An NPC, from the Veteran.
   await openApp(page, '/npcs/new', base)
-  await page.getByRole('radio', { name: 'Start from Veteran' }).click()
+  await page
+    .locator('label.su-ledger__pick')
+    .filter({ hasText: /^Veteran/ })
+    .first()
+    .click()
   await page.getByRole('button', { name: 'Next: Design' }).click()
   await page.getByLabel(/^Name/).fill('Sergeant Kessler')
   await page.getByRole('button', { name: 'Save NPC' }).click()

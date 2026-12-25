@@ -39,7 +39,6 @@ export const atomsCopy = messages({
   revertToDerived: 'Revert to derived ({overriddenFrom})',
   overriddenFrom2: 'overridden from {overriddenFrom}',
   supportMeOnKofi: 'Support me on Ko-fi',
-  slotsFilled: '{used} of {cap} slots filled',
   overCapacity: '{summary} — over capacity',
   overRedline: '{summary}, over redline',
   howThisIsDerivedTitle: '{statLabel} · how this is derived',

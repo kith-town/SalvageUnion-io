@@ -27,6 +27,7 @@ import {
   SplitFrame
 } from '../../components/index'
 import { indexLeadStat } from '../../components/islands/indexColumns.model'
+import { PageSections } from '../../components/PageSections'
 import { Tagline } from '../../components/Tagline'
 import type { SrdChapter } from '../../lib/chapters'
 import { buildChapters } from '../../lib/chapters'
@@ -38,7 +39,6 @@ import type { TechLevel } from '../../lib/listingGroups'
 import { groupEntities, resolveGroupBy } from '../../lib/listingGroups'
 import { pageTitle } from '../../lib/pageTitle'
 import { pagesCopy } from '../../messages/reference-pages'
-import { PageSections } from '../PageSections'
 import type { PageModule, PageResult } from '../types'
 import '../../lib/gameData'
 
@@ -106,6 +106,11 @@ function listingGroups(schemaId: string, paged: boolean): ContentsGroup[] {
           a.name.localeCompare(b.name)
       )
       .map(row)
+  // A tree is learned in level order; its Legendary abilities come last.
+  const byTier = (list: RefEntity[]) => {
+    const tier = (entity: RefEntity) => Number(toEntityModel(entity).tier) || 9
+    return [...list].sort((a, b) => tier(a) - tier(b) || a.name.localeCompare(b.name)).map(row)
+  }
   if (IN_BOOK_ORDER.has(schemaId)) return [{ label: '', rows: items.map(row) }]
   if (items.length <= GROUP_FROM) {
     const levelled = items.every(entity => getTechLevelNumber(entity) != null)
@@ -117,7 +122,7 @@ function listingGroups(schemaId: string, paged: boolean): ContentsGroup[] {
   if (groupBy !== 'none') {
     return groupEntities(items, groupBy).map(group => ({
       label: group.label ?? '',
-      rows: byName(group.items)
+      rows: groupBy === 'tree' ? byTier(group.items) : byName(group.items)
     }))
   }
   const letters = new Map<string, RefEntity[]>()

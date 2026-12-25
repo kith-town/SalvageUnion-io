@@ -103,6 +103,8 @@ type FieldEditableProps = FieldCommon & {
    * made, whose name the player is about to give (r7 G5).
    */
   startEditing?: boolean
+  /** Labelled as a form's fields are, for one that stands among them. */
+  formLabel?: boolean
   /** The most characters the value takes, where the server holds it to a limit. */
   maxLength?: number
 }
@@ -345,6 +347,7 @@ export function Field(props: FieldProps) {
     prominent = false,
     readValue,
     startEditing = false,
+    formLabel = false,
     maxLength
   } = props
   const labelText = ariaLabel ?? (typeof label === 'string' ? label : '')
@@ -369,7 +372,14 @@ export function Field(props: FieldProps) {
 
   // Edit sets the label as Read does, over the value, so a sheet reads the same
   // in both modes; only the dashed box says "write here".
-  const typesetLabel = <FieldLabel label={label} action={labelAction} overBox />
+  const typesetLabel = formLabel ? (
+    <div style={FORM_LINE}>
+      <span style={FORM_LABEL}>{label}</span>
+      {labelAction}
+    </div>
+  ) : (
+    <FieldLabel label={label} action={labelAction} overBox />
+  )
   const valueSpan = <span style={value ? VALUE_FILLED : VALUE_EMPTY}>{value || placeholder}</span>
 
   // ---- Picker: a value box that opens a modal. -------------------------------

@@ -9,9 +9,10 @@ import { useContext, useId } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { ActLine } from '../../components/app'
 import { capsLabel, cn } from '../../components/index'
-import { rangeWords } from '../../lib/factWords'
+import { FACT_DOT, rangeWords } from '../../lib/factWords'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { actionRow } from '../../lib/rules/actionRow'
+import { stripHostParenthetical } from '../../lib/stripHostParenthetical'
 import { buildDashCopy } from '../../messages/build-dash'
 import { buildRollCopy } from '../../messages/build-roll'
 import { SheetRollContext } from '../roll/rollContext.model'
@@ -31,15 +32,12 @@ export type PhoneAct = {
   onPress: () => void
 }
 
-/** Its name, less the item it is listed under: "Patch (Handheld Riveting Gun)" is Patch. */
-const nameOf = ({ name, ownerName }: PlayAction): string => name.replace(` (${ownerName})`, '')
-
 const sentence = (parts: readonly string[]): string => {
-  const line = parts.filter(Boolean).join(', ')
+  const line = parts.filter(Boolean).join(FACT_DOT)
   return line.charAt(0).toUpperCase() + line.slice(1)
 }
 
-/** What it is, whose, how long it takes, how far it reaches and how many are left. */
+/** What it is, whose, how far it reaches, how long it takes and how many are left. */
 function noteOf(action: PlayAction, left: number | null, techLevel: number | undefined): string {
   const { model } = actionRow(action, { techLevel })
   const { actionType } = action.action
@@ -53,6 +51,7 @@ function noteOf(action: PlayAction, left: number | null, techLevel: number | und
         : action.kind === 'chassis'
           ? buildDashCopy('chassisAbility')
           : '',
+    range === '' ? '' : rangeWords(range),
     actionType === undefined
       ? ''
       : actionType === 'Reaction'
@@ -62,7 +61,6 @@ function noteOf(action: PlayAction, left: number | null, techLevel: number | und
           : buildDashCopy('actionOf', {
               type: actionType === 'DownTime' ? 'Downtime' : actionType.toLowerCase()
             }),
-    range === '' ? '' : rangeWords(range),
     left === null ? '' : buildDashCopy('usesOf', { left, max: action.economy.maxUses })
   ])
 }
@@ -115,7 +113,7 @@ export function PhoneActions({
           return (
             <ActLine
               key={action.key}
-              name={nameOf(action)}
+              name={stripHostParenthetical(action.name, action.ownerName)}
               note={noteOf(action, host.usesLeft(action), techLevel)}
               act={price ?? buildRollCopy(attack ? 'attack' : 'use')}
               actLabel={price ? `${use}, ${price}` : use}

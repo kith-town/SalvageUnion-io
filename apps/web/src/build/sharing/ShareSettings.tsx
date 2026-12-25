@@ -64,8 +64,8 @@ type ShareSettingsProps = {
 const MUTED_CAPTION = {
   color: tokens.themed.wkMuted, // design-tokens-ignore(muted-note): Radio's description size, every line under Public
   fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.chip,
-  lineHeight: 'calc(1 / 0.75)'
+  fontSize: tokens.fontSize.body,
+  lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
 
 const QR_NOTE = { ...MUTED_CAPTION, margin: 0 } satisfies CSSProperties

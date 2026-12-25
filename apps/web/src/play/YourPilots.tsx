@@ -11,12 +11,15 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import { Fragment } from 'react'
 import { ShelfLink } from '../build/shelves/ShelfLedger'
 import type { LinkedUnit } from '../components/index'
-import { Button, InlineRef, Pending } from '../components/index'
+import { Button, capsLabel, InlineRef, Pending } from '../components/index'
+import { cn } from '../lib/cn'
 import { useHydrateEntities, useOwnUnits, useSoftLinkList } from '../lib/entities'
 import type { ShelfGame } from '../lib/shelves/shelfItems'
 import { crewLinked, gameRelation, pilotFact } from '../lib/shelves/shelfItems'
 import { playCopy } from '../messages/play'
 import { useSync } from '../replica/syncContext'
+
+const TITLE_CAPS = capsLabel({ tracking: 'snug' })
 
 /** What a pilot is, what they fly and the Game they are in, on the line under their name. */
 function PilotLine({
@@ -70,7 +73,7 @@ export function YourPilots({ games }: { games: readonly ShelfGame[] | undefined 
 
   return (
     <section id="play-pilots" aria-label={playCopy('yourPilots')} className="su-side-box">
-      <h2 className="su-side-box__title">{playCopy('yourPilots')}</h2>
+      <h2 className={cn('su-side-box__title', TITLE_CAPS)}>{playCopy('yourPilots')}</h2>
       {pilots.length > 0 ? (
         <ul className="su-side-rows">
           {pilots.map(p => (

@@ -7,8 +7,11 @@
 import { pilotLabel } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { ReactNode } from 'react'
-import { Button, InlineRef } from '../../components/index'
+import { Button, capsLabel, InlineRef } from '../../components/index'
+import { cn } from '../../lib/cn'
 import { buildShelvesCopy } from '../../messages/build-shelves'
+
+const TITLE_CAPS = capsLabel({ tracking: 'snug' })
 
 export function BaySide({
   pilot,
@@ -34,7 +37,7 @@ export function BaySide({
     <div className="su-side-boxes">
       {pilot && name && (
         <section className="su-side-box" aria-label={buildShelvesCopy('pickUp')}>
-          <p className="su-side-box__over">{buildShelvesCopy('pickUp')}</p>
+          <p className={cn('su-side-box__title', TITLE_CAPS)}>{buildShelvesCopy('pickUp')}</p>
           <p className="su-side-box__name">
             <InlineRef href={`/pilots/${pilot.id}`}>{name}</InlineRef>
           </p>
@@ -50,7 +53,7 @@ export function BaySide({
         </section>
       )}
       <section className="su-side-box" aria-labelledby="bay-make">
-        <h2 id="bay-make" className="su-side-box__title">
+        <h2 id="bay-make" className={cn('su-side-box__title', TITLE_CAPS)}>
           {buildShelvesCopy('makeSomethingNew')}
         </h2>
         <div className="su-side-box__acts">

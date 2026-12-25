@@ -12,12 +12,13 @@ import { useEffect, useId, useRef } from 'react'
 import { toEntityModel } from 'salvageunion-reference'
 import type { CoreRollResult } from 'salvageunion-reference/rules'
 import { Facts, FieldError, ListPick } from '../../components/app'
-import { Button, capsLabel, InlineRef, Stat, TraitProse } from '../../components/index'
+import { Button, CloseButton, capsLabel, InlineRef, Stat, TraitProse } from '../../components/index'
 import { cn } from '../../lib/cn'
-import { rangeWords } from '../../lib/factWords'
+import { damageLed, FACT_DOT, rangeWords } from '../../lib/factWords'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { onAHitTable, ownRollTable } from '../../lib/rules/actionList'
 import { actionRow } from '../../lib/rules/actionRow'
+import { stripHostParenthetical } from '../../lib/stripHostParenthetical'
 import { buildRollCopy } from '../../messages/build-roll'
 import { deckRollView } from '../../play/deckRoll.model'
 import { CORE_MECHANIC_TABLE } from '../../play/tables.model'
@@ -73,10 +74,10 @@ function Group({ title, children }: { title?: string; children: ReactNode }) {
   )
 }
 
-/** An action's Range and Damage, with the player's picks applied. */
+/** An action's Damage and Range, with the player's picks applied. */
 function factsOf(action: PlayAction, techLevel: number | undefined) {
   const { model } = actionRow(action, { techLevel })
-  return (['range', 'damage'] as const).flatMap(key => {
+  return (['damage', 'range'] as const).flatMap(key => {
     const value = model.facts.find(fact => fact.key === key)?.value ?? stated(model, key)
     return value === ''
       ? []
@@ -95,12 +96,12 @@ function PickStep({
   const only = step.only
   const row = (action: PlayAction) => {
     const facts = factsOf(action, techLevel).map(fact =>
-      fact.key === 'range' ? rangeWords(String(fact.value)) : fact.value
+      (fact.key === 'range' ? rangeWords : damageLed)(String(fact.value))
     )
     // An action that is not named as its item says whose it is.
     const whose = action.companion?.name ?? action.ownerName
     const does = attacks(action)
-      ? facts.join(', ')
+      ? facts.join(FACT_DOT)
       : !rolled(action)
         ? ''
         : buildRollCopy(ownRollTable(action.action) === null ? 'coreMechanic' : 'ownTable')
@@ -119,7 +120,7 @@ function PickStep({
     return (
       <Pick
         key={action.key}
-        name={action.name}
+        name={stripHostParenthetical(action.name, whose)}
         note={
           whose === action.name || does === ''
             ? does || (whose === action.name ? undefined : whose)
@@ -485,9 +486,7 @@ export function RollPanel({ step, view }: { step: RollStep; view: SheetRollView 
               {buildRollCopy('back')}
             </Button>
           )}
-          <Button size="compact" onClick={view.close}>
-            {buildRollCopy('close')}
-          </Button>
+          <CloseButton onClick={view.close} />
         </span>
       </div>
       <div className="su-steps__body">

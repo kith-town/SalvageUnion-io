@@ -212,7 +212,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
     children: (
       <>
         <DocPage
-          title={pagesCopy('aboutTheSalvageUnionSrd')}
+          title={pagesCopy('aboutTheSite')}
           measure="64rem"
           gap={space[32]}
           contents={CONTENTS}

@@ -9,7 +9,8 @@ import type { CompactSearchEntry } from '../../lib/searchIndexTypes'
 import { useSearchIndex } from '../../lib/useSearchIndex'
 import { islandsCopy } from '../../messages/components-islands'
 import { clientSwap } from '../../runtime/clientSwap'
-import { Entity, SlabSection } from '../index'
+import { tileFacts } from '../entity'
+import { FactLine, InlineRef, SlabSection } from '../index'
 import { DocumentLinks } from './DocumentLinks'
 import { IslandErrorBoundary } from './IslandErrorBoundary'
 
@@ -97,7 +98,7 @@ type DidYouMeanIslandProps = {
 /**
  * The 404's "did you mean": the missed URL's slug, read back as a search term
  * and run against the same build-time index the SRD search uses
- * (`/search-index.json`), its closest entries as search-result Compacts. No
+ * (`/search-index.json`), its closest entries a row each, its name and what it is in a few words. No
  * props on the page: the path is only known in the browser, since every miss
  * is answered with the one `404.html`.
  */
@@ -164,18 +165,20 @@ export function DidYouMeanIsland({ pathname }: DidYouMeanIslandProps = {}) {
         )}
         {guesses.length > 0 && (
           <DocumentLinks>
-            <ul className="su-not-found__results">
+            <ul className="su-not-found__results su-not-found__results--rows">
               {guesses.map(result => {
                 const href = itemHref(result.schemaName, getEntitySlug(result.entity))
                 const model = models.get(result.entityId)
                 return (
                   <li key={result.entityId}>
-                    {model ? (
-                      <Entity size="compact" model={model} mode={{ kind: 'link', href }} />
-                    ) : (
-                      <a href={href} className="su-not-found__link">
-                        {result.entityName}
-                      </a>
+                    <InlineRef href={href}>{model?.title ?? result.entityName}</InlineRef>
+                    {model && (
+                      <FactLine
+                        parts={[
+                          ...(model.kind.stamp ? [{ key: 'kind', text: model.kind.stamp }] : []),
+                          ...tileFacts(model)
+                        ]}
+                      />
                     )}
                   </li>
                 )

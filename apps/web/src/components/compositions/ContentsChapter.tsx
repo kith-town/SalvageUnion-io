@@ -113,7 +113,7 @@ export function ContentsChapter({
                   'su-contents__group',
                   group.rows.length > LONG_RUN && 'su-contents__group--long'
                 )}
-                aria-label={group.label}
+                aria-label={`${title}: ${group.label}`}
               >
                 <h3 className={cn('su-contents__group-head', GROUP_CAPS)}>{group.label}</h3>
                 {renderRows(group.rows)}

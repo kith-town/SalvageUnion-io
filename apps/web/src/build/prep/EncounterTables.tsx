@@ -48,7 +48,8 @@ export function EncounterTables({
       as="h2"
       id="encounter-tables"
       title={buildPrepCopy('tablesToHand')}
-      count={String(tables.length)}
+      {...(tables.length > 0 ? { count: String(tables.length) } : {})}
+      lined
     >
       {canWrite && !full && (
         <SearchField

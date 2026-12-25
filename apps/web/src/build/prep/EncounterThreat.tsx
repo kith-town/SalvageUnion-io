@@ -156,7 +156,8 @@ export function EncounterSpoils({
       as="h2"
       id="encounter-spoils"
       title={buildPrepCopy('spoils')}
-      count={String(spoils.length)}
+      {...(spoils.length > 0 ? { count: String(spoils.length) } : {})}
+      lined
     >
       <Stack gap={12}>
         <Text variant="note">{buildPrepCopy('spoilsLede')}</Text>

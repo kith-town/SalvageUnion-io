@@ -588,6 +588,19 @@
   white-space: normal;
 }
 
+@media not (width >= 40rem) {
+  .su-wiz-classes .su-ledger__table [data-kind='line'] {
+    display: none;
+  }
+}
+
+.su-wiz-phone-under__label {
+  color: var(--color-wk-muted);
+  display: block;
+  font-size: var(--text-chip);
+  font-weight: var(--font-weight-semibold);
+}
+
 @media (width >= 40rem) {
   .su-wiz-phone-under {
     display: none;
@@ -729,6 +742,13 @@
 
   .su-wiz-rule-toggle {
     display: inline-flex;
+  }
+}
+
+/* The NPC templates: two short figures by a name, so the empty cell takes the line's rest. */
+@media (width >= 40rem) {
+  .su-npc-templates .su-ledger__table [data-kind='fill'] {
+    width: 60%;
   }
 }
 
@@ -895,6 +915,12 @@
 
 .su-wiz-compare-detail {
   flex: 1 1 18rem;
+}
+
+/* What the pick is reads as text, not a caption: there is room for it. */
+.su-wiz-compare-detail .su-ec-art-body :is(p, .su-text) {
+  font-size: var(--text-lede);
+  line-height: 1.5;
 }
 
 /* A list of many columns takes more of the pane than its detail. */

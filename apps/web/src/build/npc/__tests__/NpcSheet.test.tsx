@@ -135,9 +135,10 @@ describe('the sheet', () => {
     expect(screen.getByText('Veteran')).toBeTruthy()
   })
 
-  test('its actions are Minis under an Actions slab, their rules the book’s', async () => {
+  test('its actions are cards under an Actions head, named without its own name again', async () => {
     await renderInMode(false)
-    expect(screen.getAllByText('Green Laser Rifle (Veteran)').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Green Laser Rifle').length).toBeGreaterThan(0)
+    expect(screen.queryByText('Green Laser Rifle (Veteran)')).toBeNull()
   })
 
   test('its HP is the sheet’s one vital gauge, in full words', async () => {

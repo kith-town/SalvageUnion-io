@@ -224,7 +224,7 @@ describe('chrome-tokens/dashed', () => {
     )
     expect(css.dashed).toEqual([])
     for (const file of [
-      'apps/web/src/components/atoms/SlotGrid.tsx',
+      'apps/web/src/components/containers/EmptyState.tsx',
       'apps/web/src/components/atoms/Field.tsx',
       'apps/web/src/components/referenceEntity/card/cardChrome.ts'
     ]) {

@@ -278,9 +278,11 @@ html[data-srd-signed-in] .su-mediator-acts {
 }
 
 .su-listing-key__title {
+  border-block-end: var(--bw-hairline) solid var(--color-ink-15);
   font-size: var(--text-lede);
-  font-weight: var(--font-weight-bold);
-  margin: 0 0 var(--space-4);
+  line-height: 1.35;
+  margin: 0 0 var(--space-8);
+  padding-block-end: var(--space-6);
 }
 
 .su-listing-key__list {
@@ -641,12 +643,31 @@ html[data-srd-signed-in] .su-mediator-acts {
 
   .su-rail[data-part='filters'] .su-seg[data-wrap] {
     background-color: var(--color-surface);
-    display: flex;
+    display: grid;
+    grid-template-columns: /* design-tokens-ignore(item-grid): one control's options */ repeat(
+        3,
+        minmax(0, 1fr)
+      );
+  }
+
+  /* Five options are one row; more stand in rows of three, a last one alone
+     across its row. The stamp, not drawn here, is each group's first child. */
+  .su-rail[data-part='filters'] .su-seg[data-wrap]:has(> :nth-child(6):last-child) {
+    grid-template-columns: /* design-tokens-ignore(item-grid): one control's options */ repeat(
+        5,
+        minmax(0, 1fr)
+      );
+  }
+
+  .su-rail[data-part='filters']
+    .su-seg[data-wrap]:not(:has(> :nth-child(6):last-child))
+    > .su-seg__option:last-child:nth-child(3n + 2) {
+    grid-column: 1 / -1;
   }
 
   .su-rail[data-part='filters'] .su-seg[data-wrap] > .su-seg__option {
     border-block-start: var(--bw-hairline) solid var(--color-ink-15);
-    flex: 1 1 20%;
+    min-width: 0;
     padding-inline: var(--space-4);
   }
 }

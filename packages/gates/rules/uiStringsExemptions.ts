@@ -24,6 +24,11 @@ export const EXEMPTIONS: readonly StringExemption[] = [
       'The colour-space argument of a CSS `color-mix()`, compared against a parsed token: CSS syntax, never drawn.'
   },
   {
+    file: 'apps/web/src/components/atoms/wallPaint.ts',
+    strings: ['color-mix(in srgb, var(--color-tone-ink) 50%, var(--color-paper))'],
+    reason: 'A CSS colour, never drawn as words.'
+  },
+  {
     file: 'apps/web/src/design/tokens.ts',
     strings: ['0 14px 28px -14px rgb(40 32 25 / 0.5)'],
     reason: 'The `--shadow-lift` token: a CSS box-shadow value.'
@@ -286,7 +291,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     strings: [
       'color-mix(in srgb, var(--color-tone-ink) 30%, var(--color-paper))',
       'color-mix(in srgb, var(--color-tone-ink) 70%, var(--color-paper))',
-      'color-mix(in srgb, var(--color-tone-ink) 50%, var(--color-paper))',
       'color-mix(in srgb,'
     ],
     reason: 'CSS `color-mix()` values: band colours, never drawn as words.'

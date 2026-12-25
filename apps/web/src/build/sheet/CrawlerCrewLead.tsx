@@ -15,6 +15,7 @@ import type { ChoiceSelections } from '../../components/index'
 import { embeddedPeekAddress } from '../../components/index'
 import type { ResolvedNpc } from '../../lib/crawlerRefs'
 import { findNpcChoiceByName } from '../../lib/crawlerRefs'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import type { CrewAssignment } from '../../lib/npcs/npcModel'
 import { unitRowModel } from '../../lib/units/unitModel'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -72,7 +73,9 @@ export function CrawlerCrewLead({
             peekAt: embeddedPeekAddress(slot.schemaName, slot.id, 'npc')
           }
         : { model: unitRowModel({ kind: 'npc', name: 'Crew' }) })}
-      instance={{ title: state?.npcName?.trim() || npc?.position || buildSheetCopy('crew2') }}
+      instance={{
+        title: curlyQuotes(state?.npcName?.trim() ?? '') || npc?.position || buildSheetCopy('crew2')
+      }}
       bayName={slot.name}
       title={npc?.position}
       name={state?.npcName ?? ''}

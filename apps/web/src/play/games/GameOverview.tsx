@@ -23,7 +23,7 @@ import { gameTabPath } from './gameTabs.model'
 import { LastSession } from './LastSession'
 import { ProposalInbox } from './ProposalInbox'
 import { ProposalsSent } from './ProposalsSent'
-import { playersReady } from './seatRows.model'
+import { playersReady, readyWords } from './seatRows.model'
 import { useNextSession } from './useNextSession'
 
 type Game = NonNullable<GameCallResult<'games.get'>>
@@ -110,12 +110,12 @@ function BringAPilot({ game }: { game: Game }) {
   )
 }
 
-/** How many players have a pilot, a mark each, and the way to who they are. */
+/** How many players have a pilot, who is still to come, and the way to who they are. */
 function PartyReady({ gameId }: { gameId: string }) {
   const members = useTableRead('games.members', { gameId })
   const listing = useGameListing(gameId)
   if (members === undefined || listing === undefined) return null
-  const { withPilot, players } = playersReady(listing, members)
+  const { withPilot, players, waiting } = playersReady(listing, members)
   return (
     <SlabSection
       as="h2"
@@ -130,19 +130,12 @@ function PartyReady({ gameId }: { gameId: string }) {
       {players === 0 ? (
         <Text>{playGamesCopy('nobodyHasJoined')}</Text>
       ) : (
-        <div className="su-party-ready">
-          <span className="su-party-ready__pips" aria-hidden="true">
-            {Array.from({ length: players }, (_, at) => (
-              <span
-                // biome-ignore lint/suspicious/noArrayIndexKey: marks alike but for how many are filled
-                key={at}
-                className="su-party-ready__pip"
-                data-filled={at < withPilot ? '' : undefined}
-              />
-            ))}
-          </span>
-          <Text>{playGamesCopy('withAPilotMeans', { count: withPilot, players })}</Text>
-        </div>
+        <Text>
+          <strong>{readyWords(withPilot, players)}</strong>
+          {waiting.length > 0 && (
+            <> {playGamesCopy('stillToCome', { names: waiting.join(', ') })}</>
+          )}
+        </Text>
       )}
     </SlabSection>
   )

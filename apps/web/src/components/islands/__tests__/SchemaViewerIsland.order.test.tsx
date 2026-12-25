@@ -54,6 +54,15 @@ afterEach(() => {
   window.location.href = 'http://localhost/'
 })
 
+it('the Classes’ two lists read A to Z, with no order offered', () => {
+  listing('classes')
+  const drawn = names()
+  const [core, hybrid] = [drawn.slice(0, 6), drawn.slice(6)]
+  expect(core).toEqual([...core].sort())
+  expect(hybrid).toEqual([...hybrid].sort())
+  expect(screen.queryByRole('button', { name: /book order/i })).toBeNull()
+})
+
 describe('a sort in the address', () => {
   it('reads `sp` as up by that column and `-sp` as down, and writes the same', () => {
     expect(parseSort('')).toBeUndefined()

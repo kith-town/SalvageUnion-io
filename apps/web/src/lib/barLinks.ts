@@ -29,10 +29,12 @@ export function isLanding(path: string): boolean {
   return path === '/' || path === '/campaigns' || path === '/campaigns/'
 }
 
-/** The app's own page about the site ("Suggest or report"): in no area, as About and Privacy are. */
+/** The app's pages about the site ("Suggest or report") or the person ("Your account"): in no area. */
 export function inNoArea(path: string): boolean {
-  return path === '/feedback' || path === '/feedback/'
+  return NO_AREA.has(path.replace(/\/$/, ''))
 }
+
+const NO_AREA: ReadonlySet<string> = new Set(['/feedback', '/account'])
 
 /**
  * The bar's mark on a landing page (`isLanding`), which hides its rail. Signed

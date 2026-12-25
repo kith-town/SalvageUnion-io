@@ -69,11 +69,12 @@
   line-height: calc(1.25 / 0.875);
 }
 
+/* Full ink: the kit fades an unavailable choice to about half, and its reason must still read. */
 .su-share::part(description) {
-  color: var(--color-wk-muted);
+  color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: var(--text-chip);
-  line-height: calc(1 / 0.75);
+  font-size: var(--text-body);
+  line-height: calc(1.25 / 0.875);
 }
 
 .su-share::part(frame) {

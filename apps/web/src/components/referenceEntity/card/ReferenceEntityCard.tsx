@@ -19,6 +19,7 @@ import {
 import { BAND_FOREGROUND } from '../../../design/contrast'
 import { space } from '../../../design/tokens'
 import { artUrlFor, isBookCover } from '../../../lib/sourceCovers'
+import { stripHostParenthetical } from '../../../lib/stripHostParenthetical'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import { Badge } from '../../atoms/Badge'
 import { assetSrcSetFor } from '../../compositions/assetSrcSet'
@@ -80,7 +81,6 @@ import type {
   ReferenceCardEntity,
   ReferenceEntityCardProps
 } from './referenceEntityCardTypes'
-import { stripHostParenthetical } from './stripHostParenthetical'
 
 /**
  * ReferenceEntityCard — the ONE card that renders ENTITIES, ACTIONS, and

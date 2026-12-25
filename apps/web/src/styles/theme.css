@@ -128,6 +128,7 @@
   --color-wall-mech: rgb(122, 151, 138);
   --color-wall-crawler: rgb(184, 74, 134);
   --color-wall-adversary: rgb(140, 75, 56);
+  --color-wall-none: rgb(146, 141, 136); /* a page in no section, the grey of `GREY_HEADER` */
   --color-wall-ink: rgb(40, 32, 25);
 
   /* Status (Intact / Damaged / Destroyed) — the warm state ramp. The Discord
@@ -377,6 +378,7 @@
     --color-wall-mech: rgb(54, 72, 63); /* #36483f */
     --color-wall-crawler: rgb(107, 44, 80); /* #6b2c50 */
     --color-wall-adversary: rgb(90, 48, 36); /* #5a3024 */
+    --color-wall-none: rgb(61, 56, 49); /* #3d3831 */
     --color-wall-ink: rgb(238, 232, 222);
     --su-sub-head-share: 40%;
     --su-tone-print: 50%;

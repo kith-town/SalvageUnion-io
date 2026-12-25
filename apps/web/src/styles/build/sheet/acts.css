@@ -95,6 +95,14 @@
   min-height: var(--size-full);
 }
 
+/* Beside words with no box, a mouse's stepper is the size of the page's small buttons. */
+@media (pointer: fine) {
+  .su-rail-acts__edit :is(.su-stat-cell, .su-step-btn--cell) {
+    height: var(--size-compact);
+    min-height: var(--size-compact);
+  }
+}
+
 /* The rail's line: the acts end on the page's right edge. */
 .su-union-bar__rail-acts .su-rail-acts {
   margin-inline-end: calc(-1 * var(--space-12));

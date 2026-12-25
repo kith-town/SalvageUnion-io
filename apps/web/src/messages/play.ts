@@ -43,7 +43,7 @@ export const playCopy = messages({
   joinSignedOut:
     'An invite link is opened from the message it came in: press it there. Joining a Campaign needs a sign-in.',
   joinSignIn: 'Sign in',
-  inviteLink: 'Invite link',
+  inviteLink: 'Campaign link',
   pasteAnInviteLink: 'Paste an invite link…',
   thatIsNotAnInvite: 'That is not an invite link.',
   join: 'Join',

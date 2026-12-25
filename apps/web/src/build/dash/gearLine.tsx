@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { factParts } from '../../components/index'
+import { stripHostParenthetical } from '../../lib/stripHostParenthetical'
 import { buildSheetCopy } from '../../messages/build-sheet'
 
 /** The line under an item's name: its action, and how many slots it fills unless that is one. */
@@ -45,7 +46,7 @@ export function gearLines(
         const words = [...factParts(model).map(part => part.text), model.cost].filter(Boolean)
         return (
           <span key={each.id ?? each.name} className="su-gear-line">
-            <b>{each.name.replace(` (${entity.name})`, '')}</b>
+            <b>{stripHostParenthetical(each.name, entity.name)}</b>
             {words.map(word => ` · ${word}`).join('')}
           </span>
         )

@@ -112,7 +112,7 @@ export type EntityProps = EntitySource &
     body?: MiniBody
     /**
      * Compact and contentful Mini: what it does as one quiet line under its name
-     * (`FactLine`: "Long action, Close Range"), its cost alone on the head. An
+     * (`FactLine`: "Close Range · Long action"), its cost alone on the head. An
      * ability's on its tree; a list or a picker keeps its chips (E17).
      */
     factLine?: boolean | 'reading'

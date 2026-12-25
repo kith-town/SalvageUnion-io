@@ -33,7 +33,7 @@ export function UsedChip({
     return (
       <Badge shape="chip" style={USED_CHIP}>
         <UsedPip used={used} />
-        {buildSheetCopy(used ? 'used' : 'use')}
+        {buildSheetCopy('used')}
       </Badge>
     )
   }
@@ -50,7 +50,7 @@ export function UsedChip({
         used ? buildSheetCopy('resetUsed', { label }) : buildSheetCopy('markUsed', { label })
       }
     >
-      {used ? buildSheetCopy('used') : buildSheetCopy('use')}
+      {buildSheetCopy('used')}
     </Toggle>
   )
 }

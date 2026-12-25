@@ -9,8 +9,8 @@
  *   its Campaign, "Made by [maker]" and the HOMEBREW stamp, and its HP (`Strip`).
  * - The page: its identity lines (`NpcLines`: role, keepsake, motto, detail,
  *   facts; its name a field in Edit) and its traits.
- * - Its actions as contentful Minis under an Actions slab, their rules the
- *   book's.
+ * - Its actions as cards with their rules (`RuleCards`), as every sheet's
+ *   things are.
  * - Down at 0 HP is the one unit-out treatment.
  *
  * Read is the printed sheet: an empty line is left out, and only its HP
@@ -29,12 +29,11 @@ import type { CSSProperties } from 'react'
 import { lazy, Suspense, useState } from 'react'
 import { toEntityModel } from 'salvageunion-reference'
 import { STRIP_ART, Strip } from '../../components/app'
+import type { LedgerColumn, LedgerRow } from '../../components/index'
 import {
-  ActionMinis,
   Button,
   EmptyState,
   InlineRef,
-  SlabSection,
   Tags,
   toast,
   tokens,
@@ -44,6 +43,7 @@ import { EntityPhoto } from '../../components/shared/EntityPhoto'
 import type { Confirm } from '../../components/shared/useConfirm'
 import { changeUndoToast } from '../../lib/changeUndoToast'
 import { copyBeside, namesOn } from '../../lib/copyEntity'
+import { curlyQuotes } from '../../lib/curlyQuotes'
 import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import type { NpcView } from '../../lib/npcs/npcModel'
 import {
@@ -65,7 +65,10 @@ import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import { isSignedIn } from '../../replica/sync'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
+import { Cost } from '../dash/Cost'
 import { Dash, DashColumn } from '../dash/Dash'
+import { RowRules } from '../dash/RowRules'
+import { RuleCards } from '../dash/RuleCards'
 import { MoveToContainerControl } from '../entityContainer/MoveToContainerControl'
 import { deleteUnitNow, undoesDelete } from '../mech/deleteMech.model'
 import { encountersFielding } from '../prep/encounter.model'
@@ -114,6 +117,8 @@ type NpcSheetProps = {
    */
   readOnlyNote?: string
 }
+
+const ACTION_COLUMNS: readonly LedgerColumn[] = [{ key: 'cost', label: npcCopy('cost') }]
 
 const NPC_PAGES = ['sheet'] as const
 
@@ -290,6 +295,17 @@ export function NpcSheet({
     .map(slug => resolveNpcAction(slug))
     .filter(action => action !== null)
     .map(action => ({ ...action, schemaName: 'actions' }))
+  // An action's "(Veteran)" says whose it is in the book: here it is this NPC's.
+  const actionRows: LedgerRow[] = npcActions.map((action, index) => {
+    const { cost, ref } = toEntityModel(action)
+    return {
+      id: `${action.id}-${index}`,
+      name: action.name.replace(/\s*\([^()]+\)$/, ''),
+      entityRef: ref,
+      cells: [cost ? <Cost key="cost" cost={cost} /> : ''],
+      detail: <RowRules entity={action} />
+    }
+  })
   const changeHP = (next: number) => {
     patch({ currentHP: next })
     changeUndoToast({
@@ -398,7 +414,7 @@ export function NpcSheet({
                   <p style={NOTE}>
                     {npcCopy('crewsSlotOn', { slot: slotPhrase(crewing.slot) })}{' '}
                     <InlineRef href={`/crawlers/${crewing.crawlerId}`}>
-                      {crewing.crawlerName}
+                      {curlyQuotes(crewing.crawlerName)}
                     </InlineRef>
                     {npcCopy('whoeverRunsThatCrawler')}
                   </p>
@@ -412,15 +428,14 @@ export function NpcSheet({
                     />
                   </Suspense>
                 ) : npcActions.length > 0 ? (
-                  <SlabSection fold="open" title={npcCopy('actions')} count={npcActions.length}>
-                    <ActionMinis
-                      actions={npcActions}
-                      size="compact"
-                      hostName={npc.name}
-                      chassisName={undefined}
-                      grid
-                    />
-                  </SlabSection>
+                  <RuleCards
+                    whole={printing}
+                    open
+                    as="h2"
+                    title={npcCopy('actions')}
+                    columns={ACTION_COLUMNS}
+                    groups={[{ key: 'actions', rows: actionRows }]}
+                  />
                 ) : (
                   writes &&
                   sheetMode !== null &&

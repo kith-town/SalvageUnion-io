@@ -94,7 +94,7 @@ describe('a sheet on a phone', () => {
     expect(container.querySelector('.su-sheet-line')?.textContent).toBe('Yara Voss · Engineer')
     expect(container.querySelector('.su-counters')?.textContent).toContain('HP7/10')
     expect(acts()).toEqual([
-      ['Area Salvage', 'Ability, long action, Close Range', 'Use Area Salvage, 1 AP']
+      ['Area Salvage', 'Ability · Close Range · long action', 'Use Area Salvage, 1 AP']
     ])
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Decrease Hit Points' }), { detail: 1 })
@@ -109,8 +109,8 @@ describe('a sheet on a phone', () => {
   test('a mech: uses left and Energy are said, and the button opens the Roll on it', () => {
     draw('mech', mech)
     expect(acts()).toEqual([
-      ['Mini Mortar', 'Turn action, Medium Range, 5 of 5 left', 'Attack with Mini Mortar'],
-      ['Survey Scanner', 'Short action, Long Range', 'Use Survey Scanner, 2 EP']
+      ['Mini Mortar', 'Medium Range · turn action · 5 of 5 left', 'Attack with Mini Mortar'],
+      ['Survey Scanner', 'Long Range · short action', 'Use Survey Scanner, 2 EP']
     ])
     fireEvent.click(list().getByRole('button', { name: 'Attack with Mini Mortar' }))
     expect(screen.getByRole('dialog').textContent).toContain('Spends 1 use, leaves 4')
@@ -133,7 +133,7 @@ describe('a sheet on a phone', () => {
     expect(acts()).toEqual([
       ['Pay Upkeep', '5 Scrap, Tech 2 or better', 'Pay: Pay Upkeep'],
       ['Upgrade', '0 of 30 Scrap banked', 'Upgrade'],
-      ['120mm Cannon', 'Turn action, Long Range', 'Attack with 120mm Cannon']
+      ['120mm Cannon', 'Long Range · turn action', 'Attack with 120mm Cannon']
     ])
     fireEvent.click(screen.getByRole('button', { name: 'Pay: Pay Upkeep' }))
     expect(screen.getByRole('dialog')).toBeTruthy()

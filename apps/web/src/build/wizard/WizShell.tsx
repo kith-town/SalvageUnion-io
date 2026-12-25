@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { ConfirmDialog, NextLabel, SplitPage } from '../../components/app'
 import { Button, HeaderMenu, InlineRef, tokens } from '../../components/index'
+import { widthAtLeast } from '../../design/tokens'
 import { cn } from '../../lib/cn'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useSplitBeside } from '../../lib/useSplitBeside'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { setTableStripFoot } from '../../play/tableStripSlot.model'
@@ -176,6 +178,7 @@ export function WizShell({
   noteTargetId,
   focusId
 }: WizShellProps) {
+  const wide = useMediaQuery(widthAtLeast('sm'), true)
   const [confirmingCancel, setConfirmingCancel] = useState(false)
   const headingRef = useStepFocus(active, focusId)
   const beside = useSplitBeside()
@@ -269,7 +272,8 @@ export function WizShell({
               onEscape
                 ? [{ id: 'escape', label: buildWizardCopy('offRulesRow'), onSelect: onEscape }]
                 : [],
-              [{ id: 'cancel', label: buildWizardCopy('cancel'), onSelect: askCancel }]
+              // From sm Cancel is a button of its own, beside this menu.
+              wide ? [] : [{ id: 'cancel', label: buildWizardCopy('cancel'), onSelect: askCancel }]
             ]}
           />
         </span>

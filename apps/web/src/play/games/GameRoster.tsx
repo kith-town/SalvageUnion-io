@@ -81,7 +81,7 @@ import { CrewPlate, CrewSlot } from './CrewPlate'
 import { crawlerVitals, readCrawler } from './crawlerReading.model'
 import { OwnerSeal } from './OwnerSeal'
 import type { SeatRow } from './seatRows.model'
-import { pilotMechIds, playersReady, seatRows } from './seatRows.model'
+import { pilotMechIds, playersReady, readyWords, seatRows } from './seatRows.model'
 import { useRowActions } from './useRowActions'
 
 /**
@@ -513,10 +513,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
                 label: playGamesCopy('withAPilot'),
                 value: ready.withPilot,
                 max: ready.players,
-                title: playGamesCopy('withAPilotMeans', {
-                  count: ready.withPilot,
-                  players: ready.players
-                })
+                title: readyWords(ready.withPilot, ready.players)
               }
             }
           : {})}

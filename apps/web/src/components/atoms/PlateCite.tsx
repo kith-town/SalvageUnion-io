@@ -16,11 +16,13 @@ export function PlateCite({ printings }: { printings: readonly EntityPrinting[] 
     <p className="su-plate-cite">
       {line.split(CITE_SEPARATOR).map((part, i) => {
         const href = hrefs[i]
+        // The page never leaves its book's last word, nor a line starts with the dot.
+        const words = part.replace(/ · /, '\u00a0·\u00a0')
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: a static split of one line
           <span key={i}>
             {i > 0 && <b> {CITE_SEPARATOR.trim()} </b>}
-            {href ? <InlineRef href={href}>{part}</InlineRef> : part}
+            {href ? <InlineRef href={href}>{words}</InlineRef> : words}
           </span>
         )
       })}

@@ -12,7 +12,7 @@ export const buildPrepCopy = messages({
   allToFull: 'All to full',
   allBackToFull: 'Everyone is back to full.',
   removedOpponent: 'Removed {name}.',
-  forGame: 'For',
+  forGame: 'Campaign',
   anyGame: 'Any Campaign',
   delete: 'Delete',
   lede: 'Build it before the session, and keep it open while you run the fight: its opposition, its tables and your notes.',

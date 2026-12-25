@@ -365,7 +365,6 @@ export const buildSheetCopy = messages({
   theStorageBayIsEmpty: 'The Storage Bay is empty.',
   load: 'Load',
   used: 'Used',
-  use: 'Use',
   resetUsed: 'Reset {label} used',
   markUsed: 'Mark {label} used',
   noBioWrittenYet: 'No bio written yet.',
@@ -485,7 +484,6 @@ export const buildSheetCopy = messages({
   dmg: 'DMG',
   damage: 'Damage',
   crewLeadColumn: 'Crew lead',
-  inventorySlotsFilled: 'Inventory: {used} of {cap} slots filled',
   oneSlot: '1 slot',
   slotCount: '{count} slots',
   // The sheet dashboard's words.
