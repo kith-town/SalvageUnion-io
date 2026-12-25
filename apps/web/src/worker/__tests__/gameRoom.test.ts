@@ -49,8 +49,6 @@ function storage() {
 
 const made = new Map<string, GameRoom>()
 
-const settled = () => new Promise(resolve => setTimeout(resolve, 5))
-
 function room(gameId: string, env: Record<string, unknown> = {}, store = storage()) {
   const waiting: Promise<unknown>[] = []
   const ctx = {
@@ -139,63 +137,12 @@ describe('the Campaign room Durable Object', () => {
     expect(await game.unit('d-stranger', 'p1')).toBeNull()
   })
 
-  test('a player’s pilot follows on Kith.town as it changes, and comes off when it dies', async () => {
-    const SHARED = testDb()
-    SHARED.sqlite.exec(
-      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-kith', 'k1', 1)"
-    )
-    const kith = fakeKith({ campaignId: 'k1', gm: CREATOR, players: [PLAYER] })
-    const { game, store } = await seeded('g-kith', { SHARED, KITH: kith.binding })
-    const said = async () => {
-      expect(await game.tellKith(PLAYER)).toBe(true)
-      return kith.state.characters.map(c => c.body)
-    }
-    expect(await said()).toEqual([{ name: 'p1', sheetUrl: null }])
-    const change = (id: string, patch: Record<string, unknown>) =>
-      game.act(PLAYER, 'submit', {
-        ops: [
-          { id, unitId: 'p1', baseSeq: null, at: 0, kind: 'manual', source: 'live-sheet', patch }
-        ]
-      } as never)
-    change('op-motto', { motto: 'Keep moving' })
-    change('op-name', { callsign: 'Brick' })
-    expect(await said()).toHaveLength(2)
-    change('op-dead', { injuries: Array(6).fill({ severity: 'major', note: '' }) })
-    const [, brick, ...off] = await said()
-    expect(brick).toEqual({ name: 'Brick', sheetUrl: null })
-    // Said as they died, and again when asked.
-    expect(off).toEqual(Array(2).fill({ name: null, sheetUrl: null }))
-    // Kith.town away as it changes: kept, and said again for as long as it is.
-    kith.state.up = false
-    change('op-alive', { injuries: [] })
-    expect(await game.tellKith(PLAYER)).toBe(false)
-    await settled()
-    const later = async (of: typeof game, at: number) => {
-      store.state.alarm = null
-      setSystemTime(at)
-      await of.alarm()
-      return store.state.alarm ?? 0
-    }
-    // The alarm runs for others too: too soon, it only waits.
-    const first = await later(game, Date.now())
-    expect(first).toBeGreaterThan(Date.now())
-    const second = await later(game, first + 1)
-    expect(second - first).toBeGreaterThan(60_000)
-    // A room woken anew still holds it, and says it once Kith.town is back.
-    kith.state.up = true
-    const woken = room('g-kith', { SHARED, KITH: kith.binding }, store).game
-    await settled()
-    await later(woken, second + 1)
-    expect(kith.state.characters.at(-1)?.body).toEqual({ name: 'Brick', sheetUrl: null })
-    const told = kith.state.characters.length
-    await later(woken, second + 120_000)
-    expect(kith.state.characters).toHaveLength(told)
-    // Off the Campaign, whatever Kith.town does with the seat.
-    await woken.forget(PLAYER)
-    expect(kith.state.characters.slice(told).map(c => c.body)).toEqual([
-      { name: null, sheetUrl: null }
-    ])
-    setSystemTime()
+  test('drops what it kept of the pilots Kith.town was told of', async () => {
+    const { store } = await seeded('g-told')
+    await store.put('kith-pilots-2', { told: { [PLAYER]: 'Brick' }, tries: 0, due: 0 })
+    room('g-told', {}, store)
+    await Bun.sleep(0)
+    expect(await store.get('kith-pilots-2')).toBeUndefined()
   })
 
   test('says who plays which pilot now, for Kith.town to read', async () => {
@@ -226,28 +173,6 @@ describe('the Campaign room Durable Object', () => {
       await expect(characters(deps, { ...asked, ...wrong })).rejects.toThrow()
     const { game: gone } = room('g-gone', { SHARED })
     await expect(characters({ db: SHARED, game: () => gone as never }, asked)).rejects.toThrow()
-  })
-
-  test('a pilot said while its player had no seat on Kith.town is said again once a room wakes', async () => {
-    const SHARED = testDb()
-    SHARED.sqlite.exec(
-      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-late', 'k1', 1)"
-    )
-    const kith = fakeKith({ campaignId: 'k1', gm: CREATOR, players: [] })
-    const { game, store } = await seeded('g-late', { SHARED, KITH: kith.binding })
-    // Nowhere to put it: settled, as far as the room knew.
-    expect(await game.tellKith(PLAYER)).toBe(true)
-    expect(kith.state.characters).toEqual([])
-    const told = { [PLAYER]: JSON.stringify({ name: 'p1', sheetUrl: null }), left: 'unknown' }
-    await store.delete('kith-pilots-2')
-    await store.put('kith-pilots', { told, tries: 0, due: 0 })
-    kith.state.seated.add(PLAYER)
-    const woken = room('g-late', { SHARED, KITH: kith.binding }, store).game
-    await settled()
-    expect(await store.get('kith-pilots')).toBeUndefined()
-    expect(await store.get('kith-pilots-2')).toMatchObject({ told: { left: 'unknown' } })
-    await woken.alarm()
-    expect(kith.state.characters.map(c => c.body)).toEqual([{ name: 'p1', sheetUrl: null }])
   })
 
   test('an offer sets the alarm, and the alarm settles it back home', async () => {

@@ -72,7 +72,7 @@ export async function deleteRoomAccount(
     const account = deps.account(person)
     const gameIds = await playerGameIds(db, person, await account.gameIds())
     const names = deps.kith === undefined ? [] : await kithNamesOf(deps, person, gameIds)
-    // First: a page they open puts their pilots back, should the deletion stop here.
+    // First: with Kith away, nothing goes.
     await takeOffKith(deps.kith, discordId, names)
     if (deps.kith) await letCampaignsGo(deps, who, gameIds)
     for (const gameId of gameIds) {
@@ -121,7 +121,7 @@ export async function deleteRoomAccount(
         .prepare('delete from feedback where sender in (?1, ?2)')
         .bind(`discord:${discordId}`, `user:${who.accountId}`)
     ])
-    // Asked again: a Game page still open may have put a pilot back before its Game let go.
+    // Asked again: a campaign that ended on Kith.town meanwhile has kept who played whom in it.
     // After the answer, so Kith being slow never holds up the sign-in's own end.
     const again = takeOffKith(deps.kith, discordId, names).catch(() => undefined)
     if (deps.waitUntil) deps.waitUntil(again)

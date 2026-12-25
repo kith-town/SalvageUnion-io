@@ -442,14 +442,7 @@ export async function seat(
     .prepare('select 1 from memberships where game_id = ?1 and discord_id = ?2')
     .bind(game.gameId, person)
     .first()
-  if (member !== null) {
-    // Said while they had no seat there, their pilot went nowhere.
-    const told = deps.game(game.gameId).tellKith(person)
-    await (deps.waitUntil ?? (work => work))(
-      told.catch(error => console.warn('[kith] a pilot was not told to Kith.town', error))
-    )
-    return answer
-  }
+  if (member !== null) return answer
   // Not a refusal, which Kith would keep: asked again, once the Game shows.
   if (await isAway(deps.db, game.gameId)) throw new Error('That Campaign is hidden just now')
   // A removal the Mediator made here holds: only the Game's own invite brings them back.
@@ -510,14 +503,9 @@ export async function seat(
 /**
  * Whether somebody plays (not mediates) in the Game here linked to the Kith
  * table, and its Mediator on Discord: how Kith checks this site's word before
- * it seats somebody there because they joined here. `plays` hears of one who does.
+ * it seats somebody there because they joined here.
  */
-export async function seated(
-  db: SharedDb,
-  sql: Sql,
-  raw: SeatedInput,
-  plays?: (gameId: string, person: string) => void
-): Promise<Seated> {
+export async function seated(db: SharedDb, sql: Sql, raw: SeatedInput): Promise<Seated> {
   const asked = seatedOf(raw)
   if (asked === null) return { seated: false, gm: null }
   const { names, kithCampaignId } = asked
@@ -533,6 +521,5 @@ export async function seated(
     .prepare('select 1 from memberships where game_id = ?1 and discord_id = ?2 and mediator = 0')
     .bind(game.gameId, here.person)
     .first()
-  if (row !== null) plays?.(game.gameId, here.person)
   return { seated: row !== null, gm }
 }

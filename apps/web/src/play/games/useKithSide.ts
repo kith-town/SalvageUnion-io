@@ -48,8 +48,6 @@ export function useKithSide(gameId: string | null) {
           read.current = gameId
           setSide(answer)
         }
-        // A seated player's pilot goes on their Kith seat, after the table is drawn.
-        if (answer.table?.member) void roomCall('kith.character', { gameId }).catch(() => undefined)
       },
       // Not in the Game, or the call failed: it is asked again below.
       () => live && setSide(null)
@@ -94,9 +92,6 @@ export function useKithSide(gameId: string | null) {
           // Kith.town away for a moment takes nothing off the page.
           if (answer.why === 'away' && before?.table) return
           setSide(answer)
-          // The table came only now: the player's pilot goes on their seat, as on opening.
-          if (answer.table?.member && !before?.table?.member)
-            void roomCall('kith.character', { gameId }).catch(() => undefined)
         },
         () => undefined
       )

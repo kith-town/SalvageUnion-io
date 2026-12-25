@@ -9,12 +9,10 @@ import { GameRoomLogic } from '../../../rooms/game/gameRoomLogic'
 import { gamePublished } from '../../../rooms/publish'
 import { RoomRefusal } from '../../../rooms/refusal'
 import { GAME_ROOM } from '../../../rooms/schemas'
-import { pilotShown } from '../../pilotsOnKith'
 import type { GameRoomStub } from '../../roomStubs'
 import type { CallDeps } from '../gameCalls'
 import { gameCall } from '../gameCalls'
 import { setUpAfter } from '../kith'
-import { tellPilot } from '../kithPilot'
 import { RoomPublisher } from '../roomRows'
 import { signedIn, testDb } from './d1'
 
@@ -49,13 +47,6 @@ export function world(over: Partial<CallDeps> = {}) {
       act: async (actor: string, name: GameActName, args: never) =>
         runAct({ room: logic, actor, gameId, at: Date.now() }, name, args),
       republish: () => publisher.republish(),
-      tellKithAll: async () => {},
-      tellKith: (person: string) =>
-        tellPilot(
-          { db, kith: over.kith, linked: async () => {} },
-          { gameId, person },
-          pilotShown(logic.store, person)
-        ),
       renamed: async (name: string) => {
         logic.roster.renamed(name)
         await publisher.republish()

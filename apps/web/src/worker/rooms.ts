@@ -51,7 +51,7 @@ import { reportError } from './errorReports'
 import { sentHome } from './hiding'
 import { dismissedFrom, keptAs } from './leaving'
 import { builtMech, countPatternBuild } from './patternBuilds'
-import { PilotsOnKith } from './pilotsOnKith'
+import { pilotsShown } from './pilotsOnKith'
 import type { RoomEnv, RoomState, RoomTransit } from './room'
 import { Room } from './room'
 import {
@@ -302,16 +302,15 @@ export class GameRoom extends Room {
       () => gamePublished(this.logic.store, this.gameId),
       () => this.publishLater()
     )
-    this.pilots = new PilotsOnKith(ctx, env, this.logic.store, wait => this.publishLater(wait))
+    // What Kith.town was told of each pilot, kept until it asked for them itself: names outlive nobody's account.
+    void ctx.blockConcurrencyWhile(async () => {
+      for (const key of ['kith-pilots', 'kith-pilots-2']) await ctx.storage.delete(key)
+    })
   }
 
-  /** The player's pilot, or everybody's, said to Kith.town again; false when it is still to say. */
-  tellKith(person: string): Promise<boolean> {
-    return this.pilots?.tell(person) ?? Promise.resolve(true)
-  }
-
-  async tellKithAll(): Promise<void> {
-    await this.pilots?.tellAll()
+  /** Who plays which pilot now, as Kith.town reads it to show it (`shared/kithPlayed.ts`). */
+  pilotsShown(): ReturnType<typeof pilotsShown> {
+    return pilotsShown(this.logic.store)
   }
 
   private get gameId(): string {
@@ -520,8 +519,6 @@ export class GameRoom extends Room {
   async forget(userId: string): Promise<void> {
     if (this.logic.forget(userId, Date.now()).empty) await this.wipe()
     this.dropStrangers()
-    // Kith.town is asked to forget them after this, with nothing still on its way.
-    await this.pilots?.settled(userId)
   }
 
   /**

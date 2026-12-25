@@ -121,16 +121,7 @@ export class KithSite
    */
   seated(input: SeatedInput): Promise<Seated> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
-    // Somebody seated on Kith who played here already: `seat` isn't asked then, and their pilot,
-    // said while they had no seat there, went nowhere.
-    const plays = (gameId: string, person: string) =>
-      this.ctx.waitUntil(
-        depsOf(this.env)
-          .game(gameId)
-          .tellKith(person)
-          .catch(error => console.warn('[kith] a pilot was not told to Kith.town', error))
-      )
-    return seated(this.env.SHARED, d1Sql(this.env.SHARED), input, plays)
+    return seated(this.env.SHARED, d1Sql(this.env.SHARED), input)
   }
 
   /** Hide the Games linked to a Kith campaign, or show them again, as Kith does (`shared/kithAway.ts`). */

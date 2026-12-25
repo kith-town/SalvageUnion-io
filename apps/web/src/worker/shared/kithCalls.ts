@@ -2,7 +2,7 @@
 import type { SafetyChange } from 'kithtown/kith/core'
 import type { CallDeps, Caller } from './gameCalls'
 import type { KithIntent } from './kith'
-import { answerKith, kithCharacter, kithTable } from './kith'
+import { answerKith, kithTable } from './kith'
 import { safetyOnKith } from './kithSafety'
 import { kithStart } from './kithStart'
 
@@ -19,8 +19,6 @@ export const KITH_CALLS = {
   'kith.start': async (who: Caller, a: { link?: true }, deps: CallDeps) => kithStart(deps, who, a),
   'kith.table': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
     kithTable(kithDeps(deps), who, a),
-  'kith.character': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    kithCharacter(kithDeps(deps), who, a),
   'kith.answer': async (
     who: Caller,
     a: { gameId: string; sessionId: string; intent: KithIntent },

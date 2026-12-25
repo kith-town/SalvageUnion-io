@@ -46,9 +46,6 @@ function world() {
           if (broken.sendHome) throw new Error('mid-move')
           log.push(['sendHome', gameId])
         },
-        tellKithAll: async () => {
-          log.push(['tellKithAll', gameId])
-        },
         shownAgain: async () => {
           log.push(['shownAgain', gameId])
           await broken.meanwhile()
@@ -124,8 +121,6 @@ describe('a Kith.town campaign hidden and shown', () => {
       ['left the Builder', PLAYER],
       ['returned', PLAYER, { moved: ['p1'], quiet: true }],
       ['shownAgain', 'g1'],
-      // Their pilots may have changed meanwhile.
-      ['tellKithAll', 'g1'],
       // With no unit to come back, nothing else would tell the Mediator's tabs.
       ['told', GM],
       ['told', PLAYER]
