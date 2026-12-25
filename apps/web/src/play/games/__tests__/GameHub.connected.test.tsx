@@ -1045,7 +1045,7 @@ describe('Overview, for a player with no Pilot here', () => {
     // The Mediator without a Pilot is no gap in the count.
     expect(screen.getByText('0 of 1 player has a Pilot.')).toBeTruthy()
     expect(screen.getByText(/Still to come: Beefcake\./)).toBeTruthy()
-    expect(theRail().textContent).toContain('No Pilot yet')
+    expect(theRail().textContent).toContain('No character yetBeefcake')
   })
 })
 

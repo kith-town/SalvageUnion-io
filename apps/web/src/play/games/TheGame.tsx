@@ -1,8 +1,8 @@
 /**
  * TheGame — "The Game", the sidebar of a Game's own page
  * (docs/architecture/play.md §3): its people, each a small social card (R50):
- * a header-only Mini in Discord's colour, their name and chips for their
- * roles and the pilots they play. For the Mediator, the Game's GM, one button,
+ * a player's character over their name, or "No character yet", and the GM's
+ * name beside their role. For the Mediator, the Game's GM, one button,
  * **Invite** (`InviteButton`); everything rarer waits in the ⋯ menu on the
  * section's head (settings, a new link, Hand over, Delete) and in each
  * player's own (Remove).
@@ -51,6 +51,7 @@ import { InviteButton, NewLinkDialog } from './CopyInviteLink'
 import { GameSettingsDialog, LeaveGameDialog } from './GameSettings'
 import { HUB_BODY } from './hubStyles.model'
 import { heldByMember } from './leaving.model'
+import { memberName } from './seatRows.model'
 
 /** A pilot's body as far as naming one goes. */
 type Named = { callsign?: unknown; name?: unknown }
@@ -119,6 +120,13 @@ export function TheGame({
       .filter(p => p.ownerId === userId && pilotLabelOf(p.body as Named) !== null)
       // By callsign, as Party names them (r7 C2, LG7-02).
       .map(p => ({ id: p._id, name: pilotCallsign(p.body as Named) }))
+  /** "Pumpkin · Wrench", or null for none. */
+  const pilotNames = (userId: string) =>
+    pilotsOf(userId)
+      .map(pilot => pilot.name)
+      .join(' · ') || null
+  /** Until the crew is read a player is their name alone: nobody is said to have no character. */
+  const characterFirst = (m: { mediator: boolean }) => !m.mediator && listing !== undefined
   const setMediator = useGamesCall('games.setMediator')
   const { canWrite } = useSync()
   const [handing, setHanding] = useState(false)
@@ -137,13 +145,8 @@ export function TheGame({
     waiting?: true
   } | null>(null)
 
-  // The viewer is "You" when their account has no name (never "Player 2 (you)").
   const name = (m: { userId: string; displayName: string; unnamed?: true }) =>
-    m.userId !== viewerId
-      ? m.displayName
-      : m.unnamed
-        ? playGamesCopy('you')
-        : playGamesCopy('nameYou', { name: m.displayName })
+    memberName(m, viewerId)
   /** "Sam (Pumpkin)": a member and the Pilots they play. */
   const whoWithPilots = (m: { userId: string; displayName: string }) => {
     const pilots = pilotsOf(m.userId).map(pilot => pilot.name)
@@ -251,7 +254,10 @@ export function TheGame({
       <ul aria-label={playGamesCopy('members')} data-names-whole="" style={LINES}>
         {members?.map(m => (
           <li key={m.userId} className="su-game-member">
-            <span className="su-game-member__name">{name(m)}</span>
+            {/* A player is under their character, or under that they have none yet. */}
+            <span className="su-game-member__name">
+              {characterFirst(m) ? (pilotNames(m.userId) ?? playGamesCopy('noPilotYet')) : name(m)}
+            </span>
             <span className="su-game-member__marks">
               {m.mediator && <Stat label={playGamesCopy('mediator')} size="mini" />}
               {mediates && !m.mediator && (
@@ -266,19 +272,15 @@ export function TheGame({
                 />
               )}
             </span>
-            {/* A player with none yet says so; a Mediator needs none. */}
-            {(pilotsOf(m.userId).length > 0 || (!m.mediator && listing !== undefined)) && (
-              <span className={cn('su-game-member__pilots', CAPS)}>
-                {pilotsOf(m.userId)
-                  .map(pilot => pilot.name)
-                  .join(' · ') || playGamesCopy('noPilotYet')}
-              </span>
+            {characterFirst(m) && <span className="su-game-member__player">{name(m)}</span>}
+            {m.mediator && pilotNames(m.userId) !== null && (
+              <span className={cn('su-game-member__pilots', CAPS)}>{pilotNames(m.userId)}</span>
             )}
           </li>
         ))}
         {waiting?.map(player => (
           <li key={player.person} className="su-game-member">
-            <span className="su-game-member__name">{player.name}</span>
+            <span className="su-game-member__name">{playGamesCopy('noPilotYet')}</span>
             <span className="su-game-member__marks">
               {mediates && (
                 <RemoveMenu
@@ -291,6 +293,7 @@ export function TheGame({
                 />
               )}
             </span>
+            <span className="su-game-member__player">{player.name}</span>
             <span className={cn('su-game-member__pilots', CAPS)}>{playGamesCopy('notInYet')}</span>
           </li>
         ))}

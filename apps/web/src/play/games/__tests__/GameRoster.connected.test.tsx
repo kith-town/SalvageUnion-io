@@ -407,7 +407,7 @@ describe('the units no Pilot flies', () => {
 })
 
 describe('yours first, then everyone else', () => {
-  test('your rows lead, wearing MINE; the rest follow, and only the unassigned one wears a seal', async () => {
+  test('your rows lead, each over its player; the rest follow, and only the unassigned one wears a seal', async () => {
     await renderAs(ME, listing({ pilots: [THEIR_PILOT, MY_PILOT, PRE_GEN] }))
 
     // One list, no group headings: the seal says whose each row is.
@@ -420,7 +420,7 @@ describe('yours first, then everyone else', () => {
       .map(link => link.getAttribute('aria-label') ?? link.textContent)
     expect(names).toEqual(['Roach-Boy', 'Ash', 'Pre-gen'])
     const mine = screen.getByRole('region', { name: 'Roach-Boy' })
-    expect(within(mine).getByText('Mine')).toBeTruthy()
+    expect(within(mine).getByText('Me (you)')).toBeTruthy()
     expect(screen.getByRole('button', { name: /^Assign to me: / })).toBeTruthy()
   })
 

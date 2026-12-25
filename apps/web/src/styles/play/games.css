@@ -47,17 +47,11 @@
   min-height: 7.5rem;
 }
 
-/* The owner's chip: a long account name is cut with an ellipsis (the whole
-   name is its tooltip), so it never squeezes the pilot's name off the band. */
+/* Who plays the pilot, under the pilot's name. */
 .su-crew-plate__who {
-  max-width: min(9rem, 100%);
-}
-
-.su-crew-plate__who > .su-stat-plate--label {
-  align-content: center;
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: var(--font-weight-semibold);
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .su-crew-plate__facts {

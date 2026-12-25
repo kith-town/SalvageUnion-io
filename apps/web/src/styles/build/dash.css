@@ -678,6 +678,13 @@
   gap: var(--space-4);
 }
 
+/* Who plays the character named over it. */
+.su-game-member__player {
+  color: var(--color-ink-75);
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
 .su-game-member__pilots {
   color: var(--color-ink-75);
   flex-basis: 100%;

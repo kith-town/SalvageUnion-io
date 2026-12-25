@@ -81,7 +81,7 @@ import { CrewPlate, CrewSlot } from './CrewPlate'
 import { crawlerVitals, readCrawler } from './crawlerReading.model'
 import { OwnerSeal } from './OwnerSeal'
 import type { SeatRow } from './seatRows.model'
-import { pilotMechIds, playersReady, readyWords, seatRows } from './seatRows.model'
+import { memberName, pilotMechIds, playersReady, readyWords, seatRows } from './seatRows.model'
 import { useRowActions } from './useRowActions'
 
 /**
@@ -383,10 +383,18 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   function plate(row: RosterRow) {
     const chips = rowChips(row)
     const linked = chips.linked?.[0]
+    const holder = roster.find(member => member.userId === row.ownerId)
     return (
       <li key={row.serverId}>
         <CrewPlate
           row={row}
+          player={
+            holder !== undefined
+              ? memberName(holder, viewerId)
+              : row.owner?.unassigned === false
+                ? row.owner.label
+                : null
+          }
           wears={[classNameOf(row), linked?.name].filter(Boolean).join(' · ')}
           readings={[...(chips.readings ?? []), ...(linked?.readings ?? [])]}
           menu={rowMenu(row)}
