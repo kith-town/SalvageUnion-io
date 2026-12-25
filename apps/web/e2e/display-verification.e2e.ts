@@ -1,4 +1,11 @@
-import { advanceUntilVisible, buildPilot, openSheetFor, openWizard, pickByName } from './_helpers'
+import {
+  advanceUntilVisible,
+  buildPilot,
+  firstAbilityText,
+  openSheetFor,
+  openWizard,
+  pickByName
+} from './_helpers'
 import { openTrainingBay, shelf } from './_trainingBay'
 import { expect, test } from './fixtures'
 
@@ -24,7 +31,7 @@ test.describe('ability cards show their descriptions', () => {
     // mechanical/engineering topics. Match a phrase fragment to stay
     // robust to minor copy edits.
     await expect(
-      page.getByText(/questions.*mechanical|mechanical.*engineering/i).first()
+      firstAbilityText(page, /questions.*mechanical|mechanical.*engineering/i)
     ).toBeVisible()
   })
 })
