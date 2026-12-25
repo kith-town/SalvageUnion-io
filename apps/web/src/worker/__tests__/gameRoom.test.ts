@@ -197,6 +197,28 @@ describe('the Campaign room Durable Object', () => {
     setSystemTime()
   })
 
+  test('a pilot said while its player had no seat on Kith.town is said again once a room wakes', async () => {
+    const SHARED = testDb()
+    SHARED.sqlite.exec(
+      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-late', 'k1', 1)"
+    )
+    const kith = fakeKith({ campaignId: 'k1', gm: CREATOR, players: [] })
+    const { game, store } = await seeded('g-late', { SHARED, KITH: kith.binding })
+    // Nowhere to put it: settled, as far as the room knew.
+    expect(await game.tellKith(PLAYER)).toBe(true)
+    expect(kith.state.characters).toEqual([])
+    const told = { [PLAYER]: JSON.stringify({ name: 'p1', sheetUrl: null }), left: 'unknown' }
+    await store.delete('kith-pilots-2')
+    await store.put('kith-pilots', { told, tries: 0, due: 0 })
+    kith.state.seated.add(PLAYER)
+    const woken = room('g-late', { SHARED, KITH: kith.binding }, store).game
+    await settled()
+    expect(await store.get('kith-pilots')).toBeUndefined()
+    expect(await store.get('kith-pilots-2')).toMatchObject({ told: { left: 'unknown' } })
+    await woken.alarm()
+    expect(kith.state.characters.map(c => c.body)).toEqual([{ name: 'p1', sheetUrl: null }])
+  })
+
   test('an offer sets the alarm, and the alarm settles it back home', async () => {
     const { game: from, store } = await seeded('g-from')
     await seeded('g-to')
