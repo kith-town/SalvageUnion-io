@@ -26,7 +26,7 @@ export const pagesCopy = messages({
   artistsIntro:
     'The art is from the Salvage Union books, and is © Leyline Press. The books list their artists together, so I do too.',
   freeAndTheBooks:
-    'Everything here is free. The books have the setting, the art and the adventures. Go buy them.',
+    'Everything here is free. Buy the books for the setting, the art and the adventures.',
   salvageUnion: 'Salvage Union',
   leylinePress: 'Leyline Press',
   bothAreOpenSourceAnd: 'Both are open source and contributions are welcome on',
@@ -240,7 +240,7 @@ export const pagesCopy = messages({
   aPostApocalypticMech: ', a post-apocalyptic mech tabletop RPG published by',
   itProvidesASearchable: '. It has all the game content released under the Salvage Union OGL.',
   itsAppIsTheCharacter: 'You can build Pilots, Mechs and Crawlers in the',
-  thenRunThemAtThe: ', then run them at the table in your',
+  thenRunThemAtThe: ', then run them in your',
   withLiveSheetsYouCan:
     '. You need an account to build. You don’t need one to read a shared sheet.',
   iAmNotTheOwner:
