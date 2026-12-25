@@ -12,6 +12,7 @@ import { executableInlineScripts } from 'kithtown/astro'
 import { getModel } from 'salvageunion-reference'
 import { ACCOUNT_HINT_SCRIPT } from '../../../src/lib/accountHintScript'
 import { APP_BASE } from '../../../src/lib/appBase'
+import { FIRST_LOAD_SCRIPT } from '../../../src/lib/firstLoadScript'
 import { listingEntries } from '../../../src/lib/listingEntries'
 import { listingPendingScript } from '../../../src/lib/listingPending'
 import { SCROLLBAR_SCRIPT } from '../../../src/lib/scrollbarScript'
@@ -65,7 +66,7 @@ describe('the page shells', () => {
       // The preview card's shell has no bar.
       ...(pattern === '/og-card'
         ? []
-        : [`${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT}`]),
+        : [`${FIRST_LOAD_SCRIPT}${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT}`]),
       ...(pattern === '/[schemaId]' ? [listingPendingScript()] : [])
     ])
   })

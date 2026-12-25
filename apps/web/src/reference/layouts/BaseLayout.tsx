@@ -22,6 +22,7 @@ import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, SITE_URL } from '../../lib/const
 import { SITE_LINKS } from '../../lib/docPages'
 import { metaTags, SITE_ICONS, THEME_COLOR } from '../../lib/documentHead'
 import { escapeJsonForScript } from '../../lib/escapeJsonForScript'
+import { FIRST_LOAD_SCRIPT } from '../../lib/firstLoadScript'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
 import { SCROLLBAR_SCRIPT } from '../../lib/scrollbarScript'
@@ -132,12 +133,13 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
         {/* Before the stylesheet: light, until the script below reads otherwise. */}
         <meta name="color-scheme" content="light" />
         <meta name="text-scale" content="scale" />
-        {/* Before the stylesheet, so it waits for nothing: the light or dark look, and
-            who is signed in. One script, since the CSP names each by its hash. */}
+        {/* Before the stylesheet, so it waits for nothing: a reload if one of the page's own
+            files fails, the light or dark look, and who is signed in. One script, since the
+            CSP names each by its hash. */}
         <script
           // biome-ignore lint/security/noDangerouslySetInnerHtml: the build's own constant scripts
           dangerouslySetInnerHTML={{
-            __html: `${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT}`
+            __html: `${FIRST_LOAD_SCRIPT}${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT}`
           }}
         />
         <style>{VIEW_TRANSITION_OPT_IN}</style>
