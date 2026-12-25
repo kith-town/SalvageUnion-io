@@ -10,8 +10,10 @@ import type { CopyAnswer, SiteLinkAnswer } from 'kithtown/client'
 import type {
   AdoptCall,
   KithSiteAnswer as Answer,
+  CharactersInput,
   KithPersonInput,
   KithSite as KithSiteContract,
+  PlayedCharacter,
   ProvisionCall,
   RenamedInput,
   Seated,
@@ -33,6 +35,7 @@ import { renamed } from './shared/kithChange'
 import { takeCopy } from './shared/kithCopy'
 import { unseat } from './shared/kithLeaves'
 import { link } from './shared/kithLink'
+import { characters } from './shared/kithPlayed'
 import type { Provisioned, SeatInput } from './shared/kithSite'
 import { adopt, personHere, provision, seat, seated } from './shared/kithSite'
 import { stopHeard, stopLinked } from './shared/stopSign'
@@ -134,6 +137,11 @@ export class KithSite
   async shown(input: ShownInput): Promise<{ ok: true }> {
     if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
     return shown(input, depsOf(this.env))
+  }
+
+  /** Who plays which pilot in a linked Campaign now, asked each time Kith.town shows it (`shared/kithPlayed.ts`). */
+  characters(input: CharactersInput): Promise<Answer<{ characters: PlayedCharacter[] }>> {
+    return kithSiteAnswer(this.ctx.props, 'characters', () => characters(depsOf(this.env), input))
   }
 
   /** Whether a Kith campaign is played here, asked before Kith says who pressed its Stop Sign. */

@@ -6,6 +6,7 @@ import { crawlerFixture, mechFixture, pilotFixture } from '../../components/__te
 import type { UnitParcel } from '../../rooms/handoff'
 import { GameRoom } from '../rooms'
 import { testDb } from '../shared/__tests__/d1'
+import { characters } from '../shared/kithPlayed'
 import type { TableMirror } from '../tableMirror'
 
 /**
@@ -195,6 +196,36 @@ describe('the Campaign room Durable Object', () => {
       { name: null, sheetUrl: null }
     ])
     setSystemTime()
+  })
+
+  test('says who plays which pilot now, for Kith.town to read', async () => {
+    const SHARED = testDb()
+    SHARED.sqlite.exec(
+      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-live', 'k1', 1)"
+    )
+    const { game } = await seeded('g-live', { SHARED })
+    const deps = { db: SHARED, game: () => game as never }
+    const asked = { kithCampaignId: 'k1', siteCampaignId: 'g-live' }
+    const read = async () => (await characters(deps, asked)).characters
+    expect(await read()).toEqual([{ person: PLAYER, name: 'p1', sheetUrl: null }])
+    const change = (id: string, patch: Record<string, unknown>) =>
+      game.act(PLAYER, 'submit', {
+        ops: [
+          { id, unitId: 'p1', baseSeq: null, at: 0, kind: 'manual', source: 'live-sheet', patch }
+        ]
+      } as never)
+    change('op-renamed', { callsign: 'Brick' })
+    expect(await read()).toMatchObject([{ name: 'Brick' }])
+    change('op-killed', { injuries: Array(6).fill({ severity: 'major', note: '' }) })
+    expect(await read()).toEqual([])
+    // What it can't say is never "nobody": hidden with Kith.town's, its pilots are only away.
+    SHARED.sqlite.exec("insert into kith_away (kith_campaign_id, away_at) values ('k1', 1)")
+    await expect(characters(deps, asked)).rejects.toThrow()
+    SHARED.sqlite.exec('delete from kith_away')
+    for (const wrong of [{ siteCampaignId: 'g-other' }, { kithCampaignId: 'k2' }])
+      await expect(characters(deps, { ...asked, ...wrong })).rejects.toThrow()
+    const { game: gone } = room('g-gone', { SHARED })
+    await expect(characters({ db: SHARED, game: () => gone as never }, asked)).rejects.toThrow()
   })
 
   test('a pilot said while its player had no seat on Kith.town is said again once a room wakes', async () => {

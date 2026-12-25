@@ -41,7 +41,9 @@ pilot on it (Jrvs, for Duality: "name auto, sheet link if shared"): its
 callsign or name, and its `/p/pilot/` address only while they share it. It is
 written only when the seat Kith holds says otherwise, and a description
 written there is kept. Their first living pilot with a name is the one shown.
-The Game's room says it as it changes there (`worker/pilotsOnKith.ts`):
+Kith asks for it each time it shows it (`KithSite.characters`, `shared/kithPlayed.ts`; Jrvs,
+Dec 25: "rather than a sync, a live read"); never answered with an empty list for "can't say".
+Until that is live in production the Game's room also says it as it changes there (`worker/pilotsOnKith.ts`):
 brought, renamed, shared or not, and off again once they play none. What Kith did
 not take the room keeps and says again from its alarm, and so does opening the Game's page. Of several Games
 linked to the one table, only the one Kith seats its players in speaks.
