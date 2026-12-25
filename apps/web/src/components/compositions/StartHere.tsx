@@ -6,7 +6,7 @@ import { compositionsCopy } from '../../messages/components-compositions'
 import { Badge } from '../atoms/Badge'
 import { FOCUS_RING } from '../atoms/interaction'
 import { SlabSection } from '../containers/SlabSection'
-import { holeBand, INDEX_NAME, INDEX_NAME_CAPS, Lead, paintFor } from '../entity'
+import { cutoutPlace, holeBand, INDEX_NAME, INDEX_NAME_CAPS, Lead, paintFor } from '../entity'
 import { grainClass } from '../referenceEntity/card/cardGrain'
 import { tileImageSizes } from './cardImageSizes'
 
@@ -106,7 +106,10 @@ function StepFace({
   return (
     <div className="su-entity-index__frame" style={frameIn(paint.background)}>
       {step.art && (
-        <div className="su-entity-index__art su-start-here__art">
+        <div
+          className="su-entity-index__art su-start-here__art"
+          {...cutoutPlace(step.art.url, step.tone, paint.background)}
+        >
           <img
             src={step.art.url}
             srcSet={step.art.srcSet}

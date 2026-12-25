@@ -796,6 +796,11 @@
   width: calc(100% - 2 * var(--space-4));
 }
 
+/* A cut-out stands on its tone in its own colours (`cutoutBand`). */
+.su-entity-compact__art[data-cutout] img {
+  mix-blend-mode: normal;
+}
+
 @container (width >= 18rem) {
   /* design-tokens-ignore(raw-breakpoint): E10, the art's window appears by the Compact's own room (18rem), a component's fit, not a page breakpoint */
   .su-entity-compact__art {
@@ -903,6 +908,12 @@
   position: absolute;
   transition: transform var(--dur-base) var(--ease);
   width: calc(100% - 2 * var(--space-12));
+}
+
+/* A cut-out has no white page to print away: it stands in its own colours on
+   the tone's wall (`cutoutPlace`). */
+.su-entity-index__art[data-cutout] img {
+  mix-blend-mode: normal;
 }
 
 @media (hover: hover) {

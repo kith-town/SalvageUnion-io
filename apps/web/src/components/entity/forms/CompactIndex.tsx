@@ -12,7 +12,7 @@ import { useLinkTarget } from '../modes/linkTarget'
 import { FactLine } from '../parts/FactLine'
 import { INDEX_NAME, INDEX_NAME_CAPS } from '../parts/indexName'
 import { Lead } from '../parts/Lead'
-import { bandFrame, holeBand, paintFor } from '../parts/paint'
+import { bandFrame, cutoutPlace, holeBand, paintFor } from '../parts/paint'
 import { tileFacts } from '../parts/tileFacts'
 import type { EntityFormModel, EntityMode, EntityOmit } from '../types'
 
@@ -67,7 +67,7 @@ function tileArtWindow(url: string): CSSVarStyle | undefined {
 
 /**
  * INDEX COMPACT — the catalog form: the artwork is the hero. The art in a square on paper
- * (the line art multiplied onto it); an entity without art has no art place, so
+ * (the line art multiplied onto it), or, for a cut-out, on the tone's own wall; an entity without art has no art place, so
  * its index Compact opens on the band. Then the tone band with the name notched
  * into its foot on a cut-out of the paper below, in ink — the Workshop
  * Manual's chapter band at an index Compact's scale; then its facts as one
@@ -119,7 +119,10 @@ export function CompactIndex({
         style={bandFrame(paint.background)}
       >
         {art.kind === 'image' && (
-          <span className="su-entity-index__art">
+          <span
+            className="su-entity-index__art"
+            {...cutoutPlace(art.url, model.tone, paint.background)}
+          >
             {artWindow ? (
               <span className="su-entity-index__window" style={artWindow}>
                 {image}

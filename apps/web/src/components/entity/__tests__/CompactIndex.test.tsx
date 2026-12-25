@@ -6,6 +6,7 @@
 import { describe, expect, test } from 'bun:test'
 import { render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import type { RefMetaEntity } from 'salvageunion-reference'
 import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
 import { readPackageStylesheet } from '../../../styles/__tests__/packageStylesheet'
 import { Entity } from '../Entity'
@@ -91,6 +92,21 @@ describe('CompactIndex art', () => {
       expect(frame?.firstElementChild?.classList).toContain('su-entity-index__band')
       expect(container.querySelector('.su-entity-index--bare')).not.toBeNull()
     }
+  })
+
+  test("a class's cut-out stands on its tone's wall, line art on the paper", () => {
+    const hacker = need(SalvageUnionReference.Classes.getByName('Hacker'), 'hacker')
+    const place = (entity: RefMetaEntity) => {
+      const { container } = render(<Entity size="compact" layout="index" entity={entity} />)
+      const art = container.querySelector('.su-entity-index__art')
+      if (!(art instanceof HTMLElement)) throw new Error('no art place')
+      return art
+    }
+    const cut = place(hacker)
+    expect(cut.querySelector('img')?.src).toEndWith('/cutouts/classes/hacker-440q80.webp')
+    expect(cut.hasAttribute('data-cutout')).toBe(true)
+    expect(cut.style.backgroundColor).toContain('--color-wall-')
+    expect(place(mule()).hasAttribute('data-cutout')).toBe(false)
   })
 
   test('measured art sits in a window carrying its ink box', () => {

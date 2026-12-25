@@ -12,7 +12,7 @@ import {
   discordAccent,
   escapeMarkdown,
   findEntityBySlug,
-  getAssetUrl,
+  getArtUrl,
   getEntitySlug,
   SRD_SITE_URL,
   STAT_LABELS,
@@ -369,14 +369,14 @@ function refName(schemaName: RefEnumSchemaName, slug: string | null): string {
 /**
  * Artwork URL for a slug, or undefined.
  *
- * `getAssetUrl` derives it from schema name + slug and returns undefined unless
+ * `getArtUrl` derives it from schema name + slug and returns undefined unless
  * the entity is flagged `hasArtwork`, so an entity without art omits the
  * thumbnail rather than pointing Discord at a 404.
  */
 function refArtwork(schemaName: RefEnumSchemaName, slug: string | null): string | undefined {
   if (slug === null) return undefined
   const entity = findEntityBySlug(schemaName, slug)
-  return entity === null ? undefined : getAssetUrl(entity)
+  return entity === null ? undefined : getArtUrl(entity)
 }
 
 /**

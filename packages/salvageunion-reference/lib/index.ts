@@ -41,6 +41,7 @@ export {
 } from './actionResolution'
 export {
   assetUrl,
+  getArtUrl,
   getAssetUrl,
   getCutoutUrl,
   isCutoutUrl,

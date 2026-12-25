@@ -96,7 +96,7 @@ function tileArt(key: string, alt: string) {
 
 /** Each tile's art, in the tiles' order. */
 const AT_THE_TABLE_ART = [
-  tileArt('classes/scout.webp', playCopy('artScout')),
+  tileArt('cutouts/classes/scout.webp', playCopy('artScout')),
   tileArt('chassis/mazona.webp', playCopy('artMazona')),
   tileArt('bio-titans/scylla.webp', playCopy('artScylla'))
 ]
