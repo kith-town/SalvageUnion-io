@@ -26,7 +26,7 @@
     "@fontsource/caveat": "catalog:",
     "@randsum/games": "catalog:",
     "@randsum/roller": "catalog:",
-    "@randsum/ui": "10.1.0",
+    "@randsum/ui": "11.0.0",
     "@tanstack/react-router": "1.170.31",
     "@tanstack/router-plugin": "1.168.34",
     "clsx": "2.1.1",
