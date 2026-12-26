@@ -35,7 +35,12 @@ export type ContentsRow = {
 }
 
 /** A run of rows under a small caps sub-head (a tech level, a tree, a letter). */
-export type ContentsGroup = { label: string; rows: ContentsRow[] }
+export type ContentsGroup = {
+  label: string
+  rows: ContentsRow[]
+  /** Its anchor, where the page's contents link it. */
+  id?: string
+}
 
 export type ContentsChapterProps = {
   id: string
@@ -109,6 +114,7 @@ export function ContentsChapter({
           ? groups.map(group => (
               <section
                 key={group.label}
+                id={group.id}
                 className={cn(
                   'su-contents__group',
                   group.rows.length > LONG_RUN && 'su-contents__group--long'

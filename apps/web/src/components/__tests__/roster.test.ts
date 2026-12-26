@@ -39,6 +39,7 @@ const ROSTER = {
     'FactLine', // E17 that line itself: damage, range, action, traits
     'factParts', // E17 what an action does, as the quiet line's words
     'Facts', // §3.7 a list of labelled values
+    'MoreButton', // §3.7: the word that opens the rest of a text in place
     'Prose', // §3.7's words at length: a sheet's long text, folded
     'Strip', // §1.2 a Live Sheet's masthead
     'StripFigure', // §1.2 the masthead's fixed figures

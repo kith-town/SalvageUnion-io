@@ -15,6 +15,7 @@ import {
   getTechLevel,
   getTechLevelNumber,
   getTree,
+  nameToSlug,
   toEntityModel
 } from 'salvageunion-reference'
 import type { ContentsGroup, ContentsRow } from '../../components/index'
@@ -122,6 +123,7 @@ function listingGroups(schemaId: string, paged: boolean): ContentsGroup[] {
   if (groupBy !== 'none') {
     return groupEntities(items, groupBy).map(group => ({
       label: group.label ?? '',
+      id: `${schemaId}-${nameToSlug(group.label ?? '')}`,
       rows: groupBy === 'tree' ? byTier(group.items) : byName(group.items)
     }))
   }
@@ -147,12 +149,18 @@ function chapterRows(
     : { rows: [], groups }
 }
 
+/** The runs the page's contents link: trees, Tech Levels and kinds, never letters (they have no `id`). */
+function groupParts(groups: ContentsGroup[] | undefined) {
+  const parts = (groups ?? []).flatMap(({ id, label }) => (id && label ? [{ id, label }] : []))
+  return parts.length > 0 ? { parts } : {}
+}
+
 /** A chapter's Previous and Next in the Contents' order, as an entity's in its listing. */
 function chapterNeighbours(chapters: readonly SrdChapter[], at: number) {
   const link = (chapter: SrdChapter | undefined) =>
     chapter ? [{ name: chapter.title, href: chapter.href }] : []
   return [
-    { label: pagesCopy('previousGuide'), entities: [], links: link(chapters[at - 1]) },
+    { label: pagesCopy('previousGuide'), entities: [], links: link(chapters[at - 1]), back: true },
     { label: pagesCopy('nextGuide'), entities: [], links: link(chapters[at + 1]), end: true }
   ]
 }
@@ -203,7 +211,11 @@ function chapterPage(chapterId: string): PageResult {
           side={
             <>
               <PageSections
-                sections={[...small, ...big].map(row => ({ id: row.schemaId, label: row.label }))}
+                sections={[...small, ...big].map(row => ({
+                  id: row.schemaId,
+                  label: row.label,
+                  ...groupParts(row.list.groups)
+                }))}
               />
               <Tagline />
             </>
@@ -231,7 +243,7 @@ function chapterPage(chapterId: string): PageResult {
                 />
               ))}
             </div>
-            <NeighbourRow as="h2" neighbours={chapterNeighbours(chapters, at)} />
+            <NeighbourRow neighbours={chapterNeighbours(chapters, at)} />
           </div>
         </SplitFrame>
       </ChapterBandTrail.Provider>

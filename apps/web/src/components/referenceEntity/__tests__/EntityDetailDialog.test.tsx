@@ -59,7 +59,7 @@ describe('the detail dialog is the Page', () => {
     if (!stamps) throw new Error('no band stamps')
     expect(within(stamps).getByText('Turn Action')).toBeTruthy()
     expect(within(stamps).getAllByText(/Tech Level/).length).toBeGreaterThan(0)
-    expect(dialog.querySelector('.su-manual__stats')).toBeNull()
+    expect(dialog.querySelector('.su-page-stats')).toBeNull()
   })
 
   test('its body is the card at presentation="page", not the framed card', () => {
@@ -78,7 +78,7 @@ describe('the detail dialog is the Page', () => {
     // The art heads the side column, which floats beside the rules from 64rem.
     expect(page.querySelector('.su-manual__side > .su-manual__art img')).toBeTruthy()
     // All eight of the book's stats, in its order, in the stat column: none on the band.
-    const labels = [...page.querySelectorAll('.su-manual__stats .su-stat-label--long')].map(
+    const labels = [...page.querySelectorAll('.su-page-stats .su-stat-plate--label')].map(
       label => label.textContent
     )
     expect(labels).toEqual([

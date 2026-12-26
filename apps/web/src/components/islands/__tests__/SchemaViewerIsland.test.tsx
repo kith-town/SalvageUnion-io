@@ -483,11 +483,11 @@ describe('SchemaViewerIsland', () => {
       const { container } = renderChassis()
       const heads = [...container.querySelectorAll('thead th')].map(th => th.textContent)
       expect(heads.slice(1)).toEqual([
-        'SV',
-        'SP',
-        'EP',
-        'SYS',
-        'MODS',
+        'Salvage',
+        'Structure',
+        'Energy',
+        'Systems',
+        'Modules',
         'Heat',
         'Cargo',
         'Chassis Ability'
@@ -541,7 +541,7 @@ describe('SchemaViewerIsland', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Tech Level 2' }))
       const matching = chassisEntities().filter(e => getTechLevel(e) === 2)
       expect(tally()).toBe(`${matching.length} of ${all} shown`)
-      expect(container.querySelector('.su-rail__status')?.textContent).toContain('TL 2')
+      expect(container.querySelector('.su-rail__status')?.textContent).toContain('Tech 2')
       expect(container.querySelectorAll('tbody:not(.su-ledger__sizer) > tr').length).toBe(
         matching.length
       )

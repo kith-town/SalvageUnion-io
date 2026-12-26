@@ -305,6 +305,8 @@ export function LiveSheet({
     userMade,
     inRail: editInRail
   }
+  // In one column the line under the name says who made it.
+  const lineMarks = { ...about, userMade: undefined }
   const dress = sheetDress(paint, userMade !== undefined)
   const acts = (band?.actions || actions) && (
     // The acts ride the area rail.
@@ -336,7 +338,11 @@ export function LiveSheet({
         edit={inset.hostEdits ? undefined : band?.edit}
         line={phone && <SheetLine {...about} />}
         who={
-          phone ? <SheetMarks {...about} inRail={false} /> : <SheetWho {...about} inRail={false} />
+          phone ? (
+            <SheetMarks {...lineMarks} inRail={false} />
+          ) : (
+            <SheetWho {...about} inRail={false} />
+          )
         }
         lead={
           <>
@@ -541,7 +547,9 @@ export function LiveSheet({
               <StatMeanings>
                 <StripSlot.Provider value={stats}>
                   <StripWho.Provider
-                    value={split && (phone ? <SheetMarks {...about} /> : <SheetWho {...about} />)}
+                    value={
+                      split && (phone ? <SheetMarks {...lineMarks} /> : <SheetWho {...about} />)
+                    }
                   >
                     <StripPhone.Provider
                       value={phone ? (shown === 'sheet' ? 'marks' : 'counters') : null}

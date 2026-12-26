@@ -71,8 +71,6 @@ export type VitalMaxEdit = {
 export type VitalControl = {
   /** The value drawn: the one last asked for while its write is out, else the store's; clamped where it steps. */
   shown: number
-  /** Ask for a value outright (a counter's typed numeral). */
-  set: (next: number) => void
   /** Past its max (a read-out over capacity). */
   over: boolean
   /** The meter's segment count: its max, or the value when over it. */
@@ -154,7 +152,6 @@ export function useVitalControl(vital: PhoneVital): VitalControl {
   return {
     shown,
     limit: atLimit ? limit : undefined,
-    set: next => stepper.set(next),
     over: max !== undefined && shown > max,
     count: max === undefined ? 0 : Math.max(max, shown),
     summary:

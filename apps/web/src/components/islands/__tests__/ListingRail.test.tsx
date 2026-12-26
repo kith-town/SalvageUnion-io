@@ -48,9 +48,9 @@ describe('ListingRail toolbar', () => {
     expect(strip.hasAttribute('data-wrap')).toBe(true)
   })
 
-  test('the placeholder counts what the other filters leave, not the whole listing (RR6-17)', () => {
-    render(<ListingRail facets={{ ...facets(51), shown: 12 }} />)
-    expect(screen.getByRole('searchbox').getAttribute('placeholder')).toBe('Filter 12 by name')
+  test('the name filter says what it filters by, with no count', () => {
+    render(<ListingRail facets={facets(51)} />)
+    expect(screen.getByRole('searchbox').getAttribute('placeholder')).toBe('Name')
   })
 
   test('Enter in the name filter takes focus to the results (RR6-14)', () => {

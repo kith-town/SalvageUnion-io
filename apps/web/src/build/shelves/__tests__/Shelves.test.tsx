@@ -302,9 +302,9 @@ describe('What a shelf says of a unit (L9)', () => {
     expect(nia.textContent).toContain('10/10')
     expect(nia.textContent).toContain('5/5')
     // The name and Sheet both open the sheet; it is in no Campaign.
-    expect(within(nia).getByRole('link', { name: 'Sheet: Nia Vale' }).getAttribute('href')).toBe(
-      '/pilots/p-nia'
-    )
+    expect(
+      within(nia).getByRole('link', { name: 'Open sheet: Nia Vale' }).getAttribute('href')
+    ).toBe('/pilots/p-nia')
     expect(within(nia).queryByText(/^In /)).toBeNull()
     // No pilot here has a Mech: each card offers "+ Add a Mech" (ADR-066 §4).
     const add = within(pilots).getAllByRole('link', { name: '+ Add a Mech' })[0]

@@ -29,6 +29,7 @@ import type { SideLinkList } from '../components/SideLinks'
 import { referenceCopy } from '../messages/reference'
 import { buildChapters } from './chapters'
 import { nameRefIndexWithout } from './nameRefIndex'
+import { schemaPluralLabel } from './schemaLabels'
 
 /** One entry a relation lists: its link, its name, and a cell a column. */
 type RelationRow = {
@@ -41,6 +42,9 @@ type RelationRow = {
 
 /** The key of a System's or Module's patterns, listed by chassis (`patternsByChassis`). */
 export const FITTED_IN = 'fitted-in'
+
+/** A Tech Level's lists, one a kind (`at-level-chassis`): each says how many it holds. */
+export const AT_LEVEL = 'at-level-'
 
 /** One list of a Page's relations, drawn as one Ledger. */
 export type Relation = {
@@ -73,9 +77,6 @@ const TABLE_TARGETS: ReadonlySet<string> = new Set([
 
 const all = (schema: string): RefEntity[] =>
   SalvageUnionReference.findAllIn(schema as RefEnumSchemaName, () => true) as RefEntity[]
-
-const kindNames = (): Map<string, string> =>
-  new Map(getSchemaCatalog().schemas.map(meta => [meta.id, meta.displayName]))
 
 /** Every Page-bearing kind, in the chapters' order. */
 function pageSchemas(): string[] {
@@ -128,16 +129,19 @@ export function patternsByChassis(relation: Relation): {
   return [...groups.values()]
 }
 
-/** The Page-bearing entries at tech level `level`, in the chapters' order. */
-function atTechLevel(level: number): RelationRow[] {
-  const kinds = kindNames()
+/** The Page-bearing entries at tech level `level`, a list a kind, in the chapters' order. */
+function atTechLevel(level: number): Relation[] {
   return pageSchemas()
     .filter(schema => schema !== 'tech-levels')
     .flatMap(schema =>
-      all(schema)
-        .filter(entity => getTechLevel(entity as RefMetaEntity) === level)
-        .map(entity => rowOf(entity, [kinds.get(schema) ?? schema]))
-        .sort(byName)
+      listOf(
+        `${AT_LEVEL}${schema}`,
+        schemaPluralLabel(schema),
+        all(schema)
+          .filter(entity => getTechLevel(entity as RefMetaEntity) === level)
+          .map(entity => rowOf(entity))
+          .sort(byName)
+      )
     )
 }
 
@@ -230,17 +234,8 @@ function inTables(id: string): RefEntity[] {
   return tablesByEntry.get(id) ?? []
 }
 
-const listOf = (key: string, label: string, rows: RelationRow[], kind?: string): Relation[] =>
-  rows.length === 0
-    ? []
-    : [
-        {
-          key,
-          label,
-          columns: kind ? [{ key: 'kind', label: kind, kind: 'text' }] : [],
-          rows
-        }
-      ]
+const listOf = (key: string, label: string, rows: RelationRow[]): Relation[] =>
+  rows.length === 0 ? [] : [{ key, label, columns: [], rows }]
 
 /** Every list of `item`'s relations back, for its Page (`schema` its kind). */
 export function relationsFor(schema: string, item: RefEntity): Relation[] {
@@ -251,14 +246,7 @@ export function relationsFor(schema: string, item: RefEntity): Relation[] {
   if (schema === 'tech-levels') {
     const level = getTechLevel(item as RefMetaEntity)
     if (typeof level === 'number') {
-      out.push(
-        ...listOf(
-          'at-level',
-          referenceCopy('atTechLevel', { name: item.name }),
-          atTechLevel(level),
-          referenceCopy('relationKind')
-        )
-      )
+      out.push(...atTechLevel(level))
     }
   }
   if (schema === 'sources') out.push(...inThisBook(item))

@@ -142,7 +142,7 @@ describe('an encounter page', () => {
     for (const editing of [true, false]) {
       useSheetModeStore.setState({ editing })
       await renderPage()
-      const list = screen.getByRole('list', { name: 'Opposition' })
+      const list = screen.getByRole('list', { name: 'Enemies' })
       const name = () => within(list).getByRole('button', { name: 'Raider' })
       expect(name().getAttribute('aria-expanded')).toBe('false')
       expect(list.querySelector('[data-prep-card]')).toBeNull()
@@ -169,7 +169,7 @@ describe('an encounter page', () => {
   // MD-18: every row read "(NPC)" after its name, whatever it was.
   test('a row says its name once, with no "(NPC)" after it', async () => {
     await renderPage()
-    const list = screen.getByRole('list', { name: 'Opposition' })
+    const list = screen.getByRole('list', { name: 'Enemies' })
     expect(list.textContent).not.toContain('(NPC)')
   })
 
@@ -189,11 +189,9 @@ describe('an encounter page', () => {
   test('it shows the opposition, the pinned tables and the private notes', async () => {
     await renderPage()
     expect(screen.getByRole('heading', { name: 'Ambush (Encounter)' })).toBeTruthy()
+    expect(within(screen.getByRole('list', { name: 'Enemies' })).getByText('Raider')).toBeTruthy()
     expect(
-      within(screen.getByRole('list', { name: 'Opposition' })).getByText('Raider')
-    ).toBeTruthy()
-    expect(
-      within(screen.getByRole('list', { name: 'Pinned tables' })).getByText('Morale')
+      within(screen.getByRole('list', { name: 'Roll tables' })).getByText('Morale')
     ).toBeTruthy()
     expect(screen.getByText('Behind the crusher.')).toBeTruthy()
     expect(screen.getByText('Only you')).toBeTruthy()
@@ -201,9 +199,9 @@ describe('an encounter page', () => {
 
   test('read-only, it offers no edits', async () => {
     await renderPage('enc-1', false)
-    expect(screen.queryByRole('button', { name: 'Add opposition from the reference' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add Enemies from the Reference' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull()
-    expect(screen.queryByLabelText('Pin a table')).toBeNull()
+    expect(screen.queryByLabelText('Add a roll table')).toBeNull()
   })
 
   test('renaming saves a trimmed name and refuses a blank one', async () => {
@@ -241,7 +239,7 @@ describe('an encounter page', () => {
   test('a table is pinned from the search and unpinned from its open view', async () => {
     await renderPage()
     await act(async () => {
-      fireEvent.change(screen.getByLabelText('Pin a table'), { target: { value: 'Reaction' } })
+      fireEvent.change(screen.getByLabelText('Add a roll table'), { target: { value: 'Reaction' } })
     })
     const found = screen.getByRole('list', { name: 'Tables found' })
     await click(within(found).getAllByRole('button')[0] as HTMLElement)
@@ -249,9 +247,9 @@ describe('an encounter page', () => {
     expect(current()?.tables[0]).toBe('Morale')
     expect(current()?.tables).toHaveLength(2)
 
-    const pinned = screen.getByRole('list', { name: 'Pinned tables' })
+    const pinned = screen.getByRole('list', { name: 'Roll tables' })
     await click(within(pinned).getByRole('button', { name: /Morale/ }))
-    await click(screen.getByRole('button', { name: 'Unpin Morale' }))
+    await click(screen.getByRole('button', { name: 'Remove Morale' }))
     await settle(() => !current()?.tables.includes('Morale'))
     expect(current()?.tables).not.toContain('Morale')
   })
@@ -262,7 +260,7 @@ describe('an encounter page', () => {
     await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
     await settle(() => current()?.opposition.length === 0)
     expect(current()?.opposition).toEqual([])
-    expect(screen.getByText(/No enemies yet/)).toBeTruthy()
+    expect(screen.getByText(/No Enemies yet/)).toBeTruthy()
   })
 
   // MD2-20: it went at once, with no word and no way back.
@@ -293,8 +291,8 @@ describe('an encounter page', () => {
 
   test('+ Add fields an opponent from the reference', async () => {
     await renderPage()
-    await click(screen.getByRole('button', { name: 'Add opposition from the reference' }))
-    const picker = screen.getByRole('dialog', { name: 'Add opposition from the reference' })
+    await click(screen.getByRole('button', { name: 'Add Enemies from the Reference' }))
+    const picker = screen.getByRole('dialog', { name: 'Add Enemies from the Reference' })
     const raider = picker.querySelector('[data-searcher-open="raider"]') as HTMLElement
     await click(raider)
     await click(within(picker).getAllByRole('button', { name: /^Add.*Raider/ })[0] as HTMLElement)
@@ -307,8 +305,8 @@ describe('an encounter page', () => {
 
   test('three presses of + are three of the same opponent (r8 B11)', async () => {
     await renderPage()
-    await click(screen.getByRole('button', { name: 'Add opposition from the reference' }))
-    const picker = screen.getByRole('dialog', { name: 'Add opposition from the reference' })
+    await click(screen.getByRole('button', { name: 'Add Enemies from the Reference' }))
+    const picker = screen.getByRole('dialog', { name: 'Add Enemies from the Reference' })
     await click(picker.querySelector('[data-searcher-open="raider"]') as HTMLElement)
     for (const n of [2, 3, 4]) {
       await click(within(picker).getAllByRole('button', { name: /^Add.*Raider/ })[0] as HTMLElement)
@@ -328,15 +326,13 @@ describe('an encounter page', () => {
     useEncounters.setState({ encounters: [{ ...AMBUSH, notes: '' }] } as never)
     await renderPage()
     expect(screen.getByRole('button', { name: 'Edit' })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Add opposition from the reference' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Add Enemies from the Reference' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'More for Raider' })).toBeNull()
-    expect(screen.queryByLabelText('Pin a table')).toBeNull()
+    expect(screen.queryByLabelText('Add a roll table')).toBeNull()
     expect(screen.queryByText('Notes')).toBeNull()
-    expect(
-      within(screen.getByRole('list', { name: 'Opposition' })).getByText('Raider')
-    ).toBeTruthy()
+    expect(within(screen.getByRole('list', { name: 'Enemies' })).getByText('Raider')).toBeTruthy()
     await click(screen.getByRole('button', { name: 'Edit' }))
-    expect(screen.getByRole('button', { name: 'Add opposition from the reference' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add Enemies from the Reference' })).toBeTruthy()
     expect(screen.getByText('Notes')).toBeTruthy()
   })
 

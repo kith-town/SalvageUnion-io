@@ -6,7 +6,9 @@
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { ComponentProps, ReactNode } from 'react'
-import { EntityChoices } from '../../components/app'
+import { useState } from 'react'
+import { EntityChoices, MoreButton } from '../../components/app'
+import type { CSSVarStyle } from '../../components/index'
 import {
   Button,
   Content,
@@ -29,11 +31,14 @@ import { CrawlerCrewLead } from '../sheet/CrawlerCrewLead'
 import type { CrawlerBayEntry } from '../sheet/CrawlerSheetItems'
 import { splitBayContent } from '../sheet/CrawlerSheetItems'
 import { LinkedUnitLink } from '../sheet/LinkedUnitLink'
+import { usePrinting } from '../sheet/printing.model'
 import { ConditionStep, SheetRemoveButton } from '../sheet/rowControls'
 import type { CrawlerDashEdit } from './CrawlerDash'
 
 /** A bay is whole or damaged, never Destroyed. */
 const BAY_CONDITIONS = ['intact', 'damaged'] as const
+/** The one style of a clamped rule (`.su-dash-prose[data-clamp]`): how many lines. */
+const TWO_LINES = { '--lines': 2 } as CSSVarStyle
 const bayCondition = (next: ItemCondition) => (next === 'intact' ? 'intact' : 'damaged')
 
 /** A bay's card: its rules, what a Damaged bay does, its choices and its crew lead. */
@@ -42,7 +47,6 @@ export function BayDetail({
   entry,
   index,
   store,
-  liveCondition,
   edit,
   assigned,
   dockedMech,
@@ -52,7 +56,6 @@ export function BayDetail({
   entry: CrawlerBayEntry
   index: number
   store: UnitsStore
-  liveCondition: boolean
   /** Edit: its choices pick and its crew lead's fields write. */
   edit: boolean
   assigned: CrewAssignment | undefined
@@ -70,9 +73,13 @@ export function BayDetail({
   )
   const inOnePlace = useRollsInOnePlace()
   const tableShortcut = useTableShortcut()
+  const printing = usePrinting()
+  const [open, setOpen] = useState(false)
   const bay = resolveCrawlerBay(entry.bayRef)
   if (!bay) return null
   const damaged = (entry.condition ?? 'intact') === 'damaged'
+  // Two lines of its rules, the rest a press away; paper prints them whole.
+  const whole = printing || open
   const { normal } = splitBayContent(bay.content)
   const damagedText = damagedEffectOf(bay) ?? ''
   const patchEntry = (patch: Partial<CrawlerBayEntry>) =>
@@ -83,7 +90,11 @@ export function BayDetail({
     <ProseSection own={bay.name}>
       <div className="su-bay-detail">
         <div className="su-bay-detail__part">
-          <div className="su-dash-prose">
+          <div
+            className="su-dash-prose"
+            data-clamp={whole ? undefined : ''}
+            style={whole ? undefined : TWO_LINES}
+          >
             <Content body={normal as ComponentProps<typeof Content>['body']} fontSize="sm" />
           </div>
           <EntityChoices
@@ -92,15 +103,18 @@ export function BayDetail({
             onSelectionChange={edit ? setSelections : undefined}
             techLevel={crawler.techLevel}
           />
-          <EntityRollMini
-            entity={bay}
-            disabled={damaged || inOnePlace(bayTable(bay, crawler.type))}
-          />
+          {whole && (
+            <EntityRollMini
+              entity={bay}
+              disabled={damaged || inOnePlace(bayTable(bay, crawler.type))}
+            />
+          )}
           {!damaged && tableShortcut(bay.name, bayTable(bay, crawler.type))}
           {contents}
         </div>
         <div className="su-bay-detail__part">
-          {damagedText && (
+          {/* What Damaged does is what a Damaged bay's card is for. */}
+          {damagedText && (whole || damaged) && (
             <SlabSection title={buildSheetCopy('ifDamaged')} size="mini" as="h4">
               <p className="su-dash-prose">{damagedText}</p>
             </SlabSection>
@@ -145,21 +159,53 @@ export function BayDetail({
               </SlabSection>
             )
           )}
-          {/* A bay's condition is session state: it writes in Read (R11); in
-            Edit its menu is on its row. */}
-          {liveCondition && !edit && (
-            <div>
-              <ConditionStep
-                name={bay.name}
-                condition={damaged ? 'damaged' : 'intact'}
-                conditions={BAY_CONDITIONS}
-                onSet={next => patchEntry({ condition: bayCondition(next) })}
-              />
-            </div>
+          {!printing && (
+            <MoreButton
+              open={open}
+              label={buildSheetCopy('bayRulesOf', { name: bay.name })}
+              onClick={() => setOpen(!open)}
+            >
+              {buildSheetCopy('bayRules')}
+            </MoreButton>
           )}
         </div>
       </div>
     </ProseSection>
+  )
+}
+
+/** A bay's condition: on its card's band in Read, among its controls in Edit. */
+export function BayCondition({
+  crawlerId,
+  entry,
+  index,
+  name,
+  store
+}: {
+  crawlerId: string
+  entry: CrawlerBayEntry
+  index: number
+  name: string
+  store: UnitsStore
+}) {
+  const storeState = store()
+  return (
+    <ConditionStep
+      name={name}
+      condition={entry.condition ?? 'intact'}
+      conditions={BAY_CONDITIONS}
+      onSet={next =>
+        runWrite(() =>
+          storeState.updateCrawlerBay(
+            crawlerId,
+            entry.bayRef,
+            { condition: bayCondition(next) },
+            index,
+            LIVE_SHEET_MANUAL
+          )
+        )
+      }
+    />
   )
 }
 
@@ -186,27 +232,10 @@ export function BayControls({
   store: UnitsStore
   edit: CrawlerDashEdit
 }) {
-  const storeState = store()
-  const condition = entry.condition ?? 'intact'
-  const damaged = condition === 'damaged'
+  const damaged = entry.condition === 'damaged'
   return (
     <>
-      <ConditionStep
-        name={name}
-        condition={condition}
-        conditions={BAY_CONDITIONS}
-        onSet={next =>
-          runWrite(() =>
-            storeState.updateCrawlerBay(
-              crawlerId,
-              entry.bayRef,
-              { condition: bayCondition(next) },
-              index,
-              LIVE_SHEET_MANUAL
-            )
-          )
-        }
-      />
+      <BayCondition crawlerId={crawlerId} entry={entry} index={index} name={name} store={store} />
       {damaged && (
         <Button
           size="mini"

@@ -155,7 +155,7 @@ describe('VitalGauge — read-only', () => {
 
   test('read-only over-capacity renders extra red segments and flags the summary', () => {
     render(<VitalGauge label="Hold" value={13} max={10} readOnly />)
-    const img = screen.getByRole('img', { name: 'Hold 13 of 10 — over capacity' })
+    const img = screen.getByRole('img', { name: 'Hold 13 of 10, over capacity' })
     // 13 segments total (max 10 + 3 over); all lit.
     expect(img.querySelectorAll('[data-pip]').length).toBe(13)
     expect(img.querySelectorAll('[data-pip="on"]').length).toBe(13)

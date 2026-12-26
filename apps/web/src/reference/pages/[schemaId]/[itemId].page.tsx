@@ -134,6 +134,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
     ...abilityTreeNeighbours(item as RefMetaEntity).map(({ label, abilities }) => ({
       label,
       entities: abilities,
+      back: label === 'Preceding',
       end: label === 'Next'
     })),
     ...guideNeighbours(schemaId, item)
@@ -241,7 +242,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
         }
         foot={
           // An ability's neighbours in its tree, or a guide's in the book, under the body.
-          <NeighbourRow as="h2" neighbours={neighbours} />
+          <NeighbourRow neighbours={neighbours} />
         }
       >
         {/* The Entity renders as one unit — interactive island card + its static

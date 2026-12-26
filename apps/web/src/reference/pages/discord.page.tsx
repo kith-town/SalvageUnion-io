@@ -46,18 +46,16 @@ import type { PageModule, PageResult } from '../types'
  * it would run at import time, before the build's `preload()` bootstrap, and
  * throw "Schema not loaded".
  *
- * Derived from the data, so the table count and the lookup example never go
- * stale: the count is every roll table, and the example is a chassis that
- * exists, so the example command always answers.
+ * Derived from the data, so the lookup example never goes stale: it is a
+ * chassis that exists, so the example command always answers.
  */
 function buildExamples() {
-  const rollTableCount = SalvageUnionReference.RollTables.all().length
   // Sorted for determinism: an unsorted `[0]` would change the page whenever
   // the data file's order changed.
   const lookupExample =
     [...SalvageUnionReference.Chassis.all()].sort((a, b) => a.name.localeCompare(b.name))[0]
       ?.name ?? 'Aegis'
-  return { rollTableCount, lookupExample }
+  return { lookupExample }
 }
 
 const TITLE = pageTitle(pagesCopy('discordBot'))
@@ -126,7 +124,7 @@ function commandDetail(
             {pagesCopy('emptyToRollOnThe')} <strong>{pagesCopy('coreMechanic')}</strong>{' '}
             {pagesCopy('tableTheGamesBasicD20')}
           </p>
-          <p>{pagesCopy('startTypingATableName', { rollTableCount: examples.rollTableCount })}</p>
+          <p>{pagesCopy('startTypingATableName')}</p>
           <p>
             <strong>{pagesCopy('examples')}</strong>
           </p>

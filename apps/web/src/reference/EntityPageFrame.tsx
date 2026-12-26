@@ -156,6 +156,7 @@ export function EntityPageFrame({
           <EntityPageStamps
             meta={meta}
             line
+            name={title}
             legalStartingPattern={legalStartingPattern}
             parent={parent && { label: parent.label, ref: parent.entityRef, href: parent.href }}
           />

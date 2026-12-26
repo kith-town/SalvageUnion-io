@@ -191,6 +191,54 @@
   white-space: nowrap;
 }
 
+/* In the dark look the page and the wall are both deep, so a closed tab is the
+   wall's own colour, a shade down, and the open one, the page's, takes a
+   bright edge in the wall's hue: every tab row alike. */
+@media screen {
+  :root[data-theme='dark']
+    :is(.su-halves, .su-split-page, .su-split[halves]):not(.su-home)
+    :is(.su-page-tab, .su-sheet-tab, .su-game-tab):not(#\#, [aria-current]) {
+    background-color: color-mix(
+      in srgb,
+      var(--tone-wall) 72%,
+      black
+    ); /* design-tokens-ignore(raw-color): the page's own wall, a shade down */
+    color: color-mix(in srgb, var(--on-tone-wall) 88%, var(--tone-wall));
+
+    > .su-page-tab__count {
+      color: inherit;
+    }
+  }
+
+  :root[data-theme='dark']
+    :is(.su-halves, .su-split-page, .su-split[halves]):not(.su-home)
+    :is(.su-page-tab, .su-sheet-tab, .su-game-tab)[aria-current]:not(#\#) {
+    position: relative;
+
+    &::before {
+      background-color: oklch(
+        from var(--tone-wall) 0.74 calc(c * 1.5) h
+      ); /* design-tokens-ignore(raw-color): the wall's own hue, bright on any page */
+      block-size: var(--space-4);
+      content: '';
+      inset: 0 0 auto;
+      position: absolute;
+    }
+  }
+
+  @media (hover: hover) {
+    :root[data-theme='dark']
+      :is(.su-halves, .su-split-page, .su-split[halves]):not(.su-home)
+      :is(.su-page-tab, .su-sheet-tab, .su-game-tab):not(#\#, [aria-current]):hover {
+      background-color: color-mix(
+        in srgb,
+        var(--tone-wall) 86%,
+        black
+      ); /* design-tokens-ignore(raw-color): as above, on hover */
+    }
+  }
+}
+
 /* Eight on a line (NPCs & Creatures) stand closer, so the last keeps clear of the page's acts. */
 .su-page-tabs:has(> :nth-child(8)) {
   gap: var(--space-4);
@@ -293,6 +341,31 @@
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   padding-block: var(--space-8);
+}
+
+.su-page-sections__parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-12);
+  list-style: none;
+  margin: 0;
+  padding: 0 0 var(--space-8);
+}
+
+.su-page-sections__parts a {
+  align-items: center;
+  color: var(--color-ink-2);
+  display: inline-flex;
+  font-size: var(--text-body);
+  min-block-size: var(--space-24);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .su-page-sections__parts a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 /* The tagline says goodbye at the side half's foot, where there is one. */
@@ -528,55 +601,6 @@
   /* A book's cover is a picture, not lines: drawn as it is. */
   .su-halves--spans .su-manual__side .su-entity-hero--bare .su-entity-hero__img {
     mix-blend-mode: normal;
-  }
-
-  /* A cream box a number, four across, read by its short name. */
-  .su-halves--spans .su-stat-column.su-manual__stats.su-manual__stats {
-    --su-grid-gap: var(--space-8);
-    --su-grid-max: 4;
-    gap: var(--space-8);
-  }
-
-  .su-halves--spans .su-manual__stats .su-stat-label--long {
-    display: none;
-  }
-
-  .su-halves--spans .su-manual__stats .su-stat-label--short {
-    display: inline;
-  }
-
-  .su-halves--spans .su-manual__stats.su-manual__stats.su-manual__stats .su-stat-column__stat {
-    align-items: center;
-    background: var(--color-wk-bg);
-    border: 0;
-    border-radius: var(--radius-card);
-    box-shadow: none;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    padding: var(--space-8) var(--space-4);
-  }
-
-  .su-halves--spans
-    .su-manual__stats.su-manual__stats.su-manual__stats
-    .su-stat-column__stat
-    > .su-stat-plate--value {
-    flex: none;
-    font-size: var(--text-title);
-    justify-content: center;
-    padding: 0;
-  }
-
-  .su-halves--spans
-    .su-manual__stats.su-manual__stats.su-manual__stats
-    .su-stat-column__stat
-    > .su-stat-plate--label {
-    align-self: center;
-    background: none;
-    font-size: var(--text-chip);
-    height: auto;
-    justify-content: center;
-    margin: 0;
-    padding: var(--space-4) 0 0;
   }
 
   /* What wraps a guide is no box of its own either: it lays its halves here. */

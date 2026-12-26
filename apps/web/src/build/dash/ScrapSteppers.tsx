@@ -1,14 +1,12 @@
 /**
- * A crawler's Scrap counts as steppers whose numbers are typed too (r6 E18: 8
- * Scrap is "8, Enter"), each a Free Edit of the pool (ADR-021): the Storage
- * Bay's Adjust, and Pay Upkeep's when the pool is short.
+ * A crawler's Scrap counts as steppers, each a Free Edit of the pool (ADR-021):
+ * the Storage Bay's Adjust, and Pay Upkeep's when the pool is short.
  */
 
 import type { Crawler } from 'game-domain/schemas/crawler'
 import { NUMERIC_TECH_LEVELS } from 'salvageunion-reference/rules'
 import { Facts } from '../../components/app'
-import type { CSSVarStyle } from '../../components/index'
-import { Stat, TechLevel } from '../../components/index'
+import { Stat } from '../../components/index'
 import { addToScrapPool, scrapPoolBucket } from '../../lib/cargo/cargoTransfer'
 import type { ExoticKey } from '../../lib/rules/exoticSalvage'
 import { addToExotic, EXOTIC_RESOURCES, exoticBucket } from '../../lib/rules/exoticSalvage'
@@ -53,21 +51,20 @@ export function ScrapSteppers({
         className="su-scrap su-scrap--stepping"
         itemClassName="su-scrap__cell"
         label={buildSheetCopy('scrapPool')}
+        caps={false}
         facts={NUMERIC_TECH_LEVELS.map(level => ({
           key: String(level),
-          label: <TechLevel level={level} />,
+          label: buildSheetCopy('techN', { tl: level }),
           value: (
             <Stat
               label={buildSheetCopy('t', { t: level })}
               value={scrapPoolBucket(pool, level)}
               min={0}
               mode="edit"
-              typeable
               stepperLabel={buildSheetCopy('tlScrap', { t: level })}
               onChange={next => setScrap(level, next)}
             />
-          ),
-          style: { '--tl': `var(--color-tl-${level})` } as CSSVarStyle
+          )
         }))}
       />
       {exotic && (
@@ -81,7 +78,6 @@ export function ScrapSteppers({
                 value={exoticBucket(pool, resource.key)}
                 min={0}
                 mode="edit"
-                typeable
                 onChange={next => setExotic(resource.key, next)}
               />
             )

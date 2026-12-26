@@ -379,6 +379,12 @@
   color: var(--color-on-picked);
 }
 
+/* A line of the list's paper stays over a first row that is picked, so the title's cut-out
+   opens into paper there too. */
+.su-ledger__table tbody:first-of-type > tr[data-picked]:first-child > :not([data-line]) {
+  box-shadow: inset 0 var(--space-4) 0 var(--color-surface);
+}
+
 .su-ledger__table tbody tr[data-picked] .su-ledger__name {
   background-color: var(--color-surface);
   color: var(--color-ink);
@@ -627,6 +633,12 @@
   .su-ledger__table[data-phone-line] tr > th:first-child {
     border-bottom: 0;
     display: block;
+  }
+
+  /* No longer a table cell: the title's tab still stands on the strip's foot. */
+  .su-ledger__table[data-phone-line] .su-ledger__head > th:first-child {
+    align-items: flex-end;
+    display: flex;
   }
 
   /* Two lines at most: the row stays a row, its Page has the rest. */

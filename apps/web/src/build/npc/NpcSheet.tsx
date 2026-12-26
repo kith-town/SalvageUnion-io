@@ -83,6 +83,7 @@ import { SheetActionsMenu } from '../sheet/SheetActionsMenu'
 import { SheetModeToggle } from '../sheet/SheetModeToggle'
 import { useSheetMode } from '../sheet/sheetMode.model'
 import { SHEET_VITALS } from '../sheet/sheetVitals.model'
+import { usePhone } from '../sheet/usePhone'
 import { NOTE } from './npcStyles.model'
 import { deleteNpcDesign } from './redesign.model'
 
@@ -225,31 +226,45 @@ export function NpcSheet({
   // The Game it is kept in, when the viewer runs it: the band's chip, and the
   // way back is that Game's Prep (as an encounter's sheet, MD2-14).
   const inGame = useEncounterGame(npc, isSignedIn(status) && !readOnlyProp)
+  // Beside a name in one column there is room for Edit and the ⋯: the rest are its first lines.
+  const phone = usePhone()
+  const wayBack = (
+    <Button
+      href={inGame?.href ?? KIT_PATH}
+      back
+      variant={phone ? 'ghost' : 'ink'}
+      size={phone ? 'full' : 'compact'}
+    >
+      {inGame ? npcCopy('gamePrep') : npcCopy('mediatorsKit')}
+    </Button>
+  )
   const modeToggle =
     sheetMode !== null && !readOnlyProp && !writesBlocked ? (
       <>
         {/* The way back to where it is kept: its Game's Prep, else the Kit (ADR-067 §5). */}
-        <Button href={inGame?.href ?? KIT_PATH} back variant="ink" size="compact">
-          {inGame ? npcCopy('gamePrep') : npcCopy('mediatorsKit')}
-        </Button>
+        {!phone && wayBack}
         <SheetModeToggle mode={sheetMode} />
       </>
     ) : undefined
 
   // The corner (as on every sheet): Share inline, the admin moves under "⋯".
+  const shareInMenu = phone && confirm !== undefined
+  const share = !writesBlocked && (
+    <Button
+      {...(shareInMenu ? { variant: 'ghost' as const } : { className: 'su-page-action' })}
+      onClick={() => setShareOpen(true)}
+      aria-label={npcCopy('share2', { name: npc.name })}
+    >
+      {npcCopy('share')}
+    </Button>
+  )
   const actions = readOnlyProp ? undefined : (
     <div style={ACTIONS}>
-      {!writesBlocked && (
-        <Button
-          onClick={() => setShareOpen(true)}
-          aria-label={npcCopy('share2', { name: npc.name })}
-          className="su-page-action"
-        >
-          {npcCopy('share')}
-        </Button>
-      )}
+      {!shareInMenu && share}
       {confirm && (
         <SheetActionsMenu>
+          {phone && modeToggle && wayBack}
+          {shareInMenu && share}
           <MoveToContainerControl
             entityType="npc"
             entityId={npc.id}

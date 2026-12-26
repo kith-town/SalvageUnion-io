@@ -11,9 +11,6 @@ import { AbilityTrack, Entity } from './index'
  */
 const OMIT_KIND = ['kind'] as const
 
-/** A contentful Mini's body: the ability's text, its lead (N3). */
-const ABILITY_TEXT = { text: true } as const
-
 const abilityHref = (ability: RefAbility) => itemHref('abilities', getEntitySlug(ability))
 
 /**
@@ -23,61 +20,42 @@ const abilityHref = (ability: RefAbility) => itemHref('abilities', getEntitySlug
  * Advanced and Hybrid rust, Legendary pink) is the hue of its track, its
  * numeral before its name.
  *
- * At level 1 (the class page's own trees, the abilities listing) each is a
- * Compact (the listing row's shape). Inside a class page's
- * path card, a level-1 frame, the track is level 2, so each is a contentful
- * Mini (`size="mini"`, N1, N3): its one-row head (tier, name, chips), then
- * its text, held by a border in its tone.
+ * Each is a Compact, the listing row's shape, on the class page's trees and the
+ * abilities listing alike.
  */
 export function ReferenceAbilityTrack({
   abilities,
   track,
   titleAs,
-  size = 'compact',
   rules
 }: {
   abilities: readonly RefAbility[]
   track: TreeTrack
-  /** Compact only: each Ability's title element. */
+  /** Each Ability's title element. */
   titleAs?: 'h3'
-  /** `token` where the track sits inside a level-1 frame (a path card). */
-  size?: 'compact' | 'mini'
-  /** Compact only: what opens in place under each Ability (a class page's rules, r5 E5). */
+  /** What opens in place under each Ability (a class page's rules, r5 E5). */
   rules?: (ability: RefAbility) => ReactNode
 }) {
   return (
     <AbilityTrack
       abilities={abilities}
       track={track}
-      renderAbility={ability =>
-        size === 'mini' ? (
+      renderAbility={ability => (
+        <>
           <Entity
-            size="mini"
-            context="play"
+            size="compact"
             entity={ability}
             mode={{ kind: 'link', href: abilityHref(ability) }}
             omit={OMIT_KIND}
-            body={ABILITY_TEXT}
+            lead
             factLine
+            peek
+            titleAs={titleAs}
             wholeName
           />
-        ) : (
-          <>
-            <Entity
-              size="compact"
-              entity={ability}
-              mode={{ kind: 'link', href: abilityHref(ability) }}
-              omit={OMIT_KIND}
-              lead
-              factLine
-              peek
-              titleAs={titleAs}
-              wholeName
-            />
-            {rules?.(ability)}
-          </>
-        )
-      }
+          {rules?.(ability)}
+        </>
+      )}
     />
   )
 }

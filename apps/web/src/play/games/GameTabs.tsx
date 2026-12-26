@@ -32,7 +32,8 @@ export function GameTabs({
   gameId,
   tab,
   kith,
-  without = []
+  without = [],
+  held = false
 }: {
   gameId: string
   tab: GameTab
@@ -40,6 +41,8 @@ export function GameTabs({
   kith: KithSide | null | undefined
   /** The tabs this reader has none of. */
   without?: readonly GameTab[]
+  /** Not known yet which tabs there are: the row keeps its place, unseen. */
+  held?: boolean
 }) {
   const next = kith?.table?.next
   const wanted = next?.canAnswer === true && next.myIntent === null
@@ -55,7 +58,12 @@ export function GameTabs({
     else if (at.right > within.right) row.current.scrollLeft += at.right - within.right
   }, [tab])
   return (
-    <nav ref={row} aria-label={playGamesCopy('gameTabs')} className="su-game-tabs">
+    <nav
+      ref={row}
+      aria-label={playGamesCopy('gameTabs')}
+      className="su-game-tabs"
+      data-unread={held || undefined}
+    >
       {GAME_TABS.filter(name => !without.includes(name)).map(name => (
         <Button
           key={name}

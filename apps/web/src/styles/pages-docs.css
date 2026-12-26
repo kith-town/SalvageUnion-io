@@ -196,29 +196,43 @@
 }
 
 .su-tech-level__rungs {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
+  background-color: var(--color-wk-bg);
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: var(--space-4) var(--space-12);
 }
 
-/* This level, among the ladder's links: the selection ring. */
-.su-tech-level__rungs > [aria-current='page'] {
-  box-shadow: 0 0 0 3px var(--color-ink);
+.su-tech-level__rungs > li {
+  align-items: baseline;
+  display: grid;
+  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr) 3.5rem 3rem; /* design-tokens-ignore(item-grid): one line's name and figures */
+  padding-block: var(--space-8);
 }
 
-/* In the colour the rungs keep their cut-outs: each stands on paper. */
+.su-tech-level__rungs > li + li {
+  border-block-start: var(--bw-hairline) solid var(--color-ink-15);
+}
+
+.su-tech-level__rungs > li > :first-child {
+  font-family: var(--font-cond);
+  font-size: var(--text-lede);
+  font-weight: var(--font-weight-semibold);
+  justify-self: start;
+}
+
+.su-tech-level__rungs > [aria-current='page'] > :first-child {
+  font-weight: var(--font-weight-extrabold);
+}
+
+.su-tech-level__rungs > li > :last-child {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
 @media (width >= 64rem) {
-  .su-tech-level__rungs {
-    --su-compact-title-size: var(--text-body);
-  }
-
-  .su-tech-level__rungs > li {
-    background-color: var(--color-surface);
-  }
-
   .su-tech-level__ladder > .su-rule-head > .su-rule-head__label {
     border-color: currentcolor;
     color: var(--on-tone-wall);

@@ -8,7 +8,7 @@
 export { ActLine } from './atoms/ActLine'
 export { Conditions } from './atoms/Conditions'
 export { CopiedIcon, CopiedStatus } from './atoms/Copied'
-export { Facts, Prose } from './atoms/Facts'
+export { Facts, MoreButton, Prose } from './atoms/Facts'
 export { FieldEditor } from './atoms/FieldEditor'
 export { FieldError } from './atoms/FieldError'
 export { heatDangerFrom } from './atoms/heatLevel'

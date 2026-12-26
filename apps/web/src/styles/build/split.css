@@ -212,8 +212,15 @@
     flex: none;
   }
 
+  /* The tabs stand on the page, after what the page is: an open tab is a cut-out
+     of the page's ground, and nothing comes between the two. */
+  .su-split-page__frame::part(tabs) {
+    order: 1;
+  }
+
   .su-split-page__frame::part(body) {
     flex: 1 0 auto;
+    order: 2;
   }
 }
 
@@ -368,15 +375,6 @@
   font-size: var(--text-body);
   line-height: 1.35;
   margin: 0;
-}
-
-.su-side-box__name {
-  font-family: var(--font-cond);
-  font-size: var(--text-readout);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.2;
-  margin: 0;
-  overflow-wrap: break-word;
 }
 
 .su-side-box .su-btn {

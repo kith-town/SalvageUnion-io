@@ -5,11 +5,9 @@ import { RowRules } from '../../../build/dash/RowRules'
 import { cn } from '../../../lib/cn'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import { Slab } from '../../atoms/Slab'
-import { Stat } from '../../atoms/Stat'
 import { StatColumn } from '../../atoms/StatColumn'
 import { NeighbourRow } from '../../compositions/NeighbourRow'
 import { SlabSection } from '../../containers/SlabSection'
-import { ChipLink, factRef, statTerm, TermChip } from '../../entity'
 import { useEntitySurface } from '../../entity/entitySurfaceContext'
 import { Mention } from '../../entity/forms/Mention'
 import { ProseSection } from '../../ProseSection'
@@ -19,6 +17,7 @@ import type { Down } from './cardChrome'
 import { cardKey, nestedTitleLevel, stackedTitleLevel } from './cardHelpers'
 import { pageBodyStats, pageStatLine } from './entityPage'
 import { ActionMinis } from './NestedCards'
+import { PageStats } from './PageStats'
 import { PatternCards } from './PatternCards'
 import type { NestedCard, ReferenceCardEntity } from './referenceEntityCardTypes'
 
@@ -294,51 +293,7 @@ export function CardPage({
       })
     // The numbers lead the side track of every Page, the art under them, as they
     // do a sheet's side half.
-    const stats = line.length > 0 && (
-      <ul
-        className="su-grid su-stat-column su-manual__stats"
-        aria-label={`${action.hostName} stats`}
-      >
-        {line.map(stat => {
-          const cell = (
-            <Stat
-              label={stat.label}
-              shortLabel={stat.shortLabel}
-              value={stat.value}
-              className="su-stat-column__stat"
-            />
-          )
-          // A stat is a term (E27): hover or focus Peeks its glossary entry and
-          // a press opens it, or, where the glossary has none (Cargo Capacity),
-          // a press opens its meaning in the app's words: a `title` says
-          // nothing on a phone.
-          const ref = factRef(stat)
-          const term = ref ? undefined : statTerm(stat)
-          return (
-            <li
-              key={stat.key}
-              className="su-stat-column__cell"
-              title={ref || term ? undefined : stat.hoverText}
-            >
-              {ref ? (
-                <ChipLink
-                  tag={{ key: stat.key, name: stat.label, param: String(stat.value), ref }}
-                  linkable
-                >
-                  {cell}
-                </ChipLink>
-              ) : term ? (
-                <TermChip term={term} value={String(stat.value)}>
-                  {cell}
-                </TermChip>
-              ) : (
-                cell
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    )
+    const stats = line.length > 0 && <PageStats stats={line} name={action.hostName} />
     // One Actions section on every Page, in the main track whatever their
     // number, under the words: a crawler's ability too.
     const actionsSection = otherActions.length > 0 && (
@@ -416,10 +371,10 @@ export function CardPage({
           {table && <div className="su-entity-page__table">{table}</div>}
           {patternsSection}
           <NeighbourRow
-            as={sectionAs}
             neighbours={neighbours.map(({ label, abilities }) => ({
               label,
               entities: abilities,
+              back: label === 'Preceding',
               end: label === 'Next'
             }))}
           />

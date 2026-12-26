@@ -84,13 +84,14 @@ beforeEach(() => {
 })
 
 describe('Any NPC', () => {
-  test('the designer names itself on the colour, the template designer, credited to the player', async () => {
+  test('the designer names itself on the colour, the template designer', async () => {
     await renderPage()
     expect(screen.getByText('Design an NPC')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Any NPC' }).getAttribute('aria-current')).toBe(
       'true'
     )
-    expect(screen.getAllByText('Made by alxjrvs').length).toBeGreaterThan(0)
+    // The preview waits for a template or a name.
+    expect(screen.queryByText('Made by alxjrvs')).toBeNull()
   })
 
   test('pressing the other tab asks the route to change view', async () => {
@@ -142,7 +143,6 @@ describe('Any NPC', () => {
     setQueryAnswers({ 'games.listMine': [] })
     await renderPage({}, 'signedOut')
     expect(accountReads.me).toBe(0)
-    expect(screen.getAllByText('Made by you').length).toBeGreaterThan(0)
   })
 })
 

@@ -143,48 +143,38 @@ describe('watchPageJump', () => {
     const { win, scrollTo } = fakeWindow(844)
     watchPageJump(document, win)
     expect(root.hidden).toBe(true)
-    expect(root.hasAttribute('data-long')).toBe(true)
     scrollTo(900)
     expect(root.hidden).toBe(false)
     scrollTo(0)
     expect(root.hidden).toBe(true)
   })
 
-  test('a short page never shows it, nor leaves it room at the foot', () => {
+  test('a short page never shows it', () => {
     const { root } = page('<h2>One</h2><h2>Two</h2>')
     tall(1000)
     const { win, scrollTo } = fakeWindow(844)
     watchPageJump(document, win)
     scrollTo(900)
     expect(root.hidden).toBe(true)
-    expect(root.hasAttribute('data-long')).toBe(false)
   })
 
-  test('a page that shrinks or grows with no scroll gives the room back, or takes it', () => {
+  test('the buttons go while the page’s foot is on the screen', () => {
     const { root } = page('<h2>One</h2><h2>Two</h2>')
-    const Real = globalThis.ResizeObserver
-    let resized = () => {}
-    globalThis.ResizeObserver = class {
-      constructor(callback: () => void) {
-        resized = callback
-      }
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    } as unknown as typeof ResizeObserver
-    try {
-      tall(5000)
-      watchPageJump(document, fakeWindow(844).win)
-      expect(root.hasAttribute('data-long')).toBe(true)
-      tall(844)
-      resized()
-      expect(root.hasAttribute('data-long')).toBe(false)
-      tall(5000)
-      resized()
-      expect(root.hasAttribute('data-long')).toBe(true)
-    } finally {
-      globalThis.ResizeObserver = Real
-    }
+    const footer = document.createElement('footer')
+    footer.className = 'su-footer'
+    footer.innerHTML = '<div class="su-chapter-foot"></div>'
+    document.body.append(footer)
+    let top = 4000
+    const foot = footer.firstElementChild as HTMLElement
+    foot.getBoundingClientRect = () => ({ top }) as DOMRect
+    tall(5000)
+    const { win, scrollTo } = fakeWindow(844)
+    watchPageJump(document, win)
+    scrollTo(900)
+    expect(root.hidden).toBe(false)
+    top = 700
+    scrollTo(4100)
+    expect(root.hidden).toBe(true)
   })
 
   test('the sheet lists the sections as it opens; one pressed takes the focus there', () => {

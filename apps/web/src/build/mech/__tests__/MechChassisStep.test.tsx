@@ -29,14 +29,14 @@ describe('MechChassisStep', () => {
   it('with no chassis picked, the list stands alone', () => {
     const { container, queryByRole } = render(step(''))
     expect(cargoBays(container)).toBe(0)
-    expect(queryByRole('table', { name: 'Or start from a Pattern (optional)' })).toBeNull()
+    expect(queryByRole('table', { name: 'Or start from a Pattern' })).toBeNull()
   })
 
   it('the picked chassis shows its ability once, and its patterns do not repeat it', () => {
     // The Mule's card, then its one legal starting pattern (Hauler) as a row.
     const { container, getByRole } = render(step('mule'))
     expect(cargoBays(container)).toBe(1)
-    const patterns = getByRole('table', { name: 'Or start from a Pattern (optional)' })
+    const patterns = getByRole('table', { name: 'Or start from a Pattern' })
     expect(patterns.textContent).toContain('Hauler')
     expect(cargoBays(patterns)).toBe(0)
   })
@@ -54,14 +54,10 @@ describe('MechChassisStep', () => {
     }
   })
 
-  it('a dimmed pattern says why where it is pressed, and its link is the app route (r2 D5)', () => {
+  it('a dimmed pattern says why where it is pressed (r2 D5)', () => {
     const { getByRole, queryByRole } = render(step('mule'))
-    // The help link is a route: the surface's link adds the app's base, once.
-    expect(getByRole('link', { name: 'New Mech, From a pattern' }).getAttribute('href')).toBe(
-      '/mechs/new?mode=pattern'
-    )
     expect(queryByRole('status')).toBeNull()
-    const patterns = getByRole('table', { name: 'Or start from a Pattern (optional)' })
+    const patterns = getByRole('table', { name: 'Or start from a Pattern' })
     fireEvent.click(within(patterns).getByRole('radio', { name: 'Crusher' }))
     const why = getByRole('status')
     expect(why.textContent).toContain('Crusher')
@@ -72,12 +68,9 @@ describe('MechChassisStep', () => {
     )
   })
 
-  it('in a Campaign, both links keep the Campaign in the address (r3 L4)', () => {
+  it('in a Campaign, its link keeps the Campaign in the address (r3 L4)', () => {
     const { getByRole } = render(step('mule', 'game-1'))
-    expect(getByRole('link', { name: 'New Mech, From a pattern' }).getAttribute('href')).toBe(
-      '/mechs/new?game=game-1&mode=pattern'
-    )
-    const patterns = getByRole('table', { name: 'Or start from a Pattern (optional)' })
+    const patterns = getByRole('table', { name: 'Or start from a Pattern' })
     fireEvent.click(within(patterns).getByRole('radio', { name: 'Crusher' }))
     expect(within(getByRole('status')).getByRole('link').getAttribute('href')).toBe(
       '/mechs/new?chassis=mule&pattern=crusher&game=game-1'
@@ -114,9 +107,9 @@ describe('MechChassisStep, one radio group (r7 F11)', () => {
     expect(plates[0]?.getAttribute('aria-checked')).toBe('true')
   })
 
-  it('the pattern list says optional in its title, with no head of its own for it', () => {
+  it('the pattern list has no head of its own to say it is optional', () => {
     render(<Step start="mule" />)
-    const list = screen.getByRole('table', { name: /Or start from a Pattern \(optional\)/ })
+    const list = screen.getByRole('table', { name: /Or start from a Pattern/ })
     expect(list.querySelector('thead')?.textContent).not.toMatch(/^Optional$|Optional$/)
   })
 })

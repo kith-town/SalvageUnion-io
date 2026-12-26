@@ -42,18 +42,17 @@ const leafWithText = (text: string) =>
   screen.getAllByText((_, el) => el?.textContent === text).at(-1)
 
 describe('trait tags (E17)', () => {
-  test('each trait Tag Peeks its own entry', () => {
+  test('each trait Peeks its own entry', () => {
     render(<ReferenceEntityCard data={action('Beta Fission Gun')} />)
-    for (const name of ['Burn', 'Explosive', 'Heavy']) {
+    for (const name of ['Burn 2', 'Explosive 2', 'Heavy']) {
       expect(leafWithText(name)?.closest(PEEK)?.getAttribute('data-peek')).toStartWith('traits:')
     }
   })
 
-  test('there is no "//" line: the traits are Tags with their parameter cells', () => {
+  test('there is no "//" line: a trait reads with its parameter', () => {
     const { container } = render(<ReferenceEntityCard data={action('Beta Fission Gun')} />)
     expect(container.textContent).not.toContain('//')
-    const burn = leafWithText('Burn')?.parentElement
-    expect(burn?.textContent).toBe('Burn2')
+    expect(leafWithText('Burn 2')).toBeTruthy()
   })
 
   test('a segment naming no known entity stays plain text', () => {
@@ -90,13 +89,13 @@ describe('header stat cluster', () => {
     // The regression: `hoverText` reached the value box but never the compact
     // horizontal cell, so every listing and nested card lost its glossary.
     const { container } = render(<ReferenceEntityCard data={mule()} size="compact" />)
-    expect(bandLeaf(container, 'SP')?.closest(TRIGGER)).toBeTruthy()
+    expect(bandLeaf(container, '12 SP')?.closest(TRIGGER)).toBeTruthy()
     // The compact budget (C3): a chassis keeps TL and SP; EP is the full card's.
-    expect(bandLeaf(container, 'EP')).toBeFalsy()
+    expect(bandLeaf(container, '4 EP')).toBeFalsy()
   })
 
   test('a FULL card still explains its stats', () => {
     const { container } = render(<ReferenceEntityCard data={mule()} size="full" />)
-    expect(bandLeaf(container, 'SP')?.closest(TRIGGER)).toBeTruthy()
+    expect(bandLeaf(container, '12 SP')?.closest(TRIGGER)).toBeTruthy()
   })
 })

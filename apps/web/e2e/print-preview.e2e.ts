@@ -75,9 +75,8 @@ test.describe('sheet print preview', () => {
   }) => {
     await page.setViewportSize({ width: 816, height: 1056 })
     await page.emulateMedia({ media: 'print' })
-    // TP prints its number, as HP and AP do (its value is a button on screen).
+    // TP prints its number, as HP and AP do.
     await expect(page.locator('[data-vital="tp"] .su-strip__num')).toHaveText(/\d/)
-    await expect(page.locator('[data-vital="tp"] .su-strip__num button')).toBeVisible()
     // No title breaks inside a word: each word of a Mini's name is one box.
     const broken = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('.su-entity-mini__name')]

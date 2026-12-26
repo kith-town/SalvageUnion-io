@@ -43,7 +43,7 @@ test.describe('signed out', () => {
     const dialog = page.getByRole('dialog')
     // Its Next neighbour, a cut-out naming it (`NeighbourRow`).
     await expect(
-      dialog.locator('.su-entity-page__neighbour-row').getByText('Mech-Gyver', { exact: true })
+      dialog.locator('.su-neighbours').getByText('Mech-Gyver', { exact: true })
     ).toBeVisible()
     expect((await findDeadLinks(page, '[role="dialog"]')).map(f => f.detail)).toEqual([])
     expect((await findLinkHeads(page)).map(f => f.detail)).toEqual([])

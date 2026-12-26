@@ -47,24 +47,19 @@ describe('ClassAbilityTree headings', () => {
     expect(trees).toContain('Legendary Engineer')
     const abilities = screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent)
     expect(abilities).toContain('Jury Rig')
-    // Every Ability Compact in a tree titles itself with a heading.
-    const tiers = [...document.querySelectorAll('.su-ability-track__tier')]
-    const rows = tiers.filter(tier => !tier.closest('.su-class-path'))
-    expect(abilities).toHaveLength(rows.length)
+    // Every Ability titles itself with a heading, a path card's with the Core trees'.
+    expect(abilities).toHaveLength(document.querySelectorAll('.su-ability-track__tier').length)
   })
 
-  test("a path card's tracks are contentful Minis: a link head, then the ability's text", () => {
+  test("a path card's Abilities are the cards the Core trees hold: a tier, a name, the text", () => {
     render(<ClassPage classEntity={classNamed('Engineer')} />)
     const tiers = [...document.querySelectorAll('.su-class-path .su-ability-track__tier')]
     expect(tiers.length).toBeGreaterThan(0)
     for (const tier of tiers) {
-      expect(tier.querySelector('.su-entity-compact__head')).toBeNull()
-      const token = tier.querySelector(':scope > .su-entity-mini[data-contentful]')
-      expect(token).not.toBeNull()
-      expect(token?.querySelector(':scope > a.su-entity-mini__head')?.getAttribute('href')).toMatch(
-        /^\/abilities\//
-      )
-      expect(token?.querySelector('.su-entity-mini__body')?.textContent).not.toBe('')
+      const card = tier.querySelector(':scope > a.su-entity-compact')
+      expect(card?.getAttribute('href')).toMatch(/^\/abilities\//)
+      expect(card?.querySelector('h3')?.textContent).not.toBe('')
+      expect(card?.querySelector('.su-entity-lead')?.textContent).not.toBe('')
     }
   })
 
@@ -99,10 +94,8 @@ describe('ClassAbilityTree banners and track', () => {
         .map(frame => frame.style.getPropertyValue('--su-band'))
     // The Core track's Compacts wear the Core orange.
     expect(new Set(bandsOf('Forging'))).toEqual(new Set(['var(--color-pilot)']))
-    // A path card's Mini under its strip is a plain row (L-6): no band of its own.
-    expect(new Set(bandsOf('Advanced Engineer'))).toEqual(new Set(['transparent']))
-    expect(new Set(bandsOf('Fabricator'))).toEqual(new Set(['transparent']))
-    expect(new Set(bandsOf('Legendary Engineer'))).toEqual(new Set(['transparent']))
+    // A path card's wear their path's own tier.
+    expect(new Set(bandsOf('Advanced Engineer'))).toEqual(new Set(['var(--color-tier-hybrid)']))
 
     const forging = screen.getByRole('heading', { level: 2, name: 'Forging' }).closest('section')
     if (!forging) throw new Error('no Forging tree')

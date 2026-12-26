@@ -96,7 +96,7 @@ describe('a sort in the address', () => {
     'a list with Tech Levels opens by them, then by name, and its arrow says so',
     () => {
       listing('chassis')
-      const rank = screen.getByRole('button', { name: 'Sort by TL (Tech Level)' })
+      const rank = screen.getByRole('button', { name: /^Sort by Tech/ })
       expect(rank.closest('thead')).not.toBeNull()
       expect(rank.closest('th')?.getAttribute('aria-sort')).toBe('ascending')
       const byLevel = [...all('chassis')].sort(
@@ -134,7 +134,7 @@ describe('a sort in the address', () => {
     'a number column sorts highest first on its first press; a word column, A to Z (r4 F5)',
     () => {
       listing('chassis')
-      fireEvent.click(screen.getByRole('button', { name: /^Sort by SP/ }))
+      fireEvent.click(screen.getByRole('button', { name: /^Sort by Structure/ }))
       expect(window.location.search).toMatch(/^\?sort=-/)
       fireEvent.click(screen.getByRole('button', { name: 'Sort by Name' }))
       expect(window.location.search).toBe('?sort=name')
@@ -208,7 +208,7 @@ describe('sorting by damage (r2 H3)', () => {
       for (const sort of ['damage', '-damage']) {
         window.location.href = `http://localhost/systems/?trait=Hot&sort=${sort}`
         const { container } = listing('systems')
-        const at = heads(container).indexOf('DMG')
+        const at = heads(container).indexOf('Damage')
         const dmg = Array.from(
           container.querySelectorAll('.su-listing__groups tbody:not(.su-ledger__sizer) tr')
         ).map(row => (row.children[at]?.textContent ?? '').replace('—', '').trim())
@@ -303,13 +303,13 @@ function columnSlots(): HTMLElement[] {
 }
 
 describe("the List's columns", () => {
-  it('the systems carry a Traits column after DMG', () => {
+  it('the systems carry a Traits column after Damage', () => {
     const { container } = render(
       <IndexLedger schemaId="systems" noun="Systems" items={all('systems')} />
     )
     const labels = heads(container)
     expect(labels).toContain('Traits')
-    expect(labels.indexOf('Traits')).toBe(labels.indexOf('DMG') + 1)
+    expect(labels.indexOf('Traits')).toBe(labels.indexOf('Damage') + 1)
   })
 
   it('the Traits column shows each trait’s value, and a cost few rows carry is left to the Page (r5 E8)', () => {
@@ -328,7 +328,7 @@ describe("the List's columns", () => {
     const { container } = render(
       <IndexLedger schemaId="bio-titans" noun="Bio-Titans" items={all('bio-titans')} />
     )
-    expect(heads(container)).toContain('SP')
+    expect(heads(container)).toContain('Structure')
     expect(heads(container)).not.toContain('BIO')
   })
 
@@ -379,7 +379,7 @@ describe("the List's columns", () => {
     const onPhone = Array.from(container.querySelectorAll('thead th[data-phone]'))
       .map(th => (th.textContent ?? '').trim())
       .filter(Boolean)
-    expect(onPhone).toEqual(['RNG', 'DMG'])
+    expect(onPhone).toEqual(['Range', 'Damage'])
     const slots = columnSlots()
     expect(slots.map(slot => (slot as HTMLSelectElement).value)).toEqual(['range', 'damage'])
     fireEvent.change(slots[0] as HTMLElement, { target: { value: 'action' } })
@@ -391,7 +391,7 @@ describe("the List's columns", () => {
     () => {
       window.localStorage.clear()
       const { container } = listing('systems')
-      expect(phoneHeads(container)).toEqual(['RNG', 'DMG'])
+      expect(phoneHeads(container)).toEqual(['Range', 'Damage'])
       // Nothing chosen: the address stays clean.
       expect(new URLSearchParams(window.location.search).get('cols')).toBeNull()
     },
@@ -519,9 +519,11 @@ describe('Systems by Range, Action and Weapons only (r4 F6)', () => {
       expect(shown.length).toBeGreaterThan(2)
       expect(shown.length).toBeLessThan(entities.length)
       expect(shown).toContain('Railgun')
-      expect(column(container, 'RNG').every(cell => cell.split(' / ').includes('Long'))).toBe(true)
+      expect(column(container, 'Range').every(cell => cell.split(' / ').includes('Long'))).toBe(
+        true
+      )
       expect(column(container, 'Action').every(cell => cell === 'Turn')).toBe(true)
-      expect(column(container, 'DMG').every(cell => cell !== '')).toBe(true)
+      expect(column(container, 'Damage').every(cell => cell !== '')).toBe(true)
       const rail = container.querySelector<HTMLElement>('.su-rail') as HTMLElement
       expect(
         (within(rail).getByRole('combobox', { name: 'Range' }) as HTMLSelectElement).value

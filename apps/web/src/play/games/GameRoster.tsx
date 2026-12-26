@@ -367,7 +367,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
     // A phone drops Member so HP and SP never clip: there the holder's name
     // rides the unit's quiet line (`su-open__phone-only`, r4 B8).
     { key: 'who', label: playGamesCopy('member'), kind: 'text' },
-    { key: 'tl', label: playGamesCopy('tl'), title: playGamesCopy('techLevel') },
+    { key: 'tl', label: playGamesCopy('tech'), title: playGamesCopy('techLevel') },
     { key: 'sp', label: 'SP', phone: true },
     { key: 'ep', label: 'EP' },
     { key: 'heat', label: 'Heat' }
@@ -467,11 +467,11 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   // The empty place after the last pilot is the way to fill it.
   const slot = caps.canAddCrew && (
     <CrewSlot
-      words={playGamesCopy(
+      words={
         pilots.length + mechs.length + crawlers.length === 0
-          ? 'nobodyHasBroughtAUnit'
-          : 'roomForAPilot'
-      )}
+          ? playGamesCopy('nobodyHasBroughtAUnit')
+          : undefined
+      }
     >
       <Button href={newInGameHref('/pilots/new', gameId)} variant="default" size="compact">
         {playGamesCopy('newPilot')}

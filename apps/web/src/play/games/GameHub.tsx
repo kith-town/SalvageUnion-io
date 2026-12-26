@@ -51,11 +51,13 @@ import { GameWiki } from './GameWiki'
 import type { GameTab } from './gameTabs.model'
 import { tabLabel } from './gameTabs.model'
 import { HUB_MAIN } from './hubStyles.model'
+import { OnKith } from './NotOnKith'
 import { GamePrep } from './prep/GamePrep'
 import { TheGame } from './TheGame'
 import type { KithSide } from './useKithSide'
 import { useKithSide } from './useKithSide'
 import { kithDayOf } from './useNextSession'
+import { useOverviewHas } from './useOverviewHas'
 
 type Game = NonNullable<GameCallResult<'games.get'>>
 
@@ -150,8 +152,16 @@ function GameSections({
           />
         )}
         {tab === 'prep' && <GamePrep gameId={gameId} hasWiki={kith[0]?.campaignId != null} />}
-        {tab === 'wiki' && <GameWiki gameId={gameId} view={wiki} />}
-        {tab === 'safety' && <GameSafety gameId={gameId} mediator={game.mediator} />}
+        {tab === 'wiki' && (
+          <OnKith side={kith[0]} label={tabLabel(tab)}>
+            <GameWiki gameId={gameId} view={wiki} />
+          </OnKith>
+        )}
+        {tab === 'safety' && (
+          <OnKith side={kith[0]} label={tabLabel(tab)}>
+            <GameSafety gameId={gameId} mediator={game.mediator} />
+          </OnKith>
+        )}
         {tab === 'kith' && <GameKith gameId={gameId} mediator={game.mediator} kith={kith} />}
       </Together>
     </div>
@@ -188,9 +198,13 @@ export function GameHub({ gameId, tab: asked = 'overview', wiki }: GameHubProps)
   const [last] = useState(() => readLastGame(localStore()))
   const known = game ?? listed ?? (last?.id === gameId ? last : undefined)
   const shown = game === null ? undefined : known
-  // Prep is its Mediator's; anyone else who opens a link to it lands on Overview.
-  const without: GameTab[] = shown?.mediator === true ? [] : ['prep']
-  const tab = without.includes(asked) ? 'overview' : asked
+  const overviewHas = useOverviewHas(gameId, game)
+  // Prep is its Mediator's, and Overview shows only with something in it: a link to either lands on the first tab there is.
+  const without: GameTab[] = [
+    ...(shown?.mediator === true ? [] : (['prep'] as const)),
+    ...(overviewHas === false ? (['overview'] as const) : [])
+  ]
+  const tab = !without.includes(asked) ? asked : overviewHas === false ? 'party' : 'overview'
   useTabTitle(
     game
       ? areaTitle(
@@ -223,10 +237,20 @@ export function GameHub({ gameId, tab: asked = 'overview', wiki }: GameHubProps)
         )
       }
       // Drawn before the sections they switch answer.
-      tabs={shown && <GameTabs gameId={gameId} tab={tab} kith={kith[0]} without={without} />}
+      tabs={
+        shown && (
+          <GameTabs
+            gameId={gameId}
+            tab={tab}
+            kith={kith[0]}
+            without={without}
+            held={overviewHas === undefined}
+          />
+        )
+      }
     >
       <Together>
-        {game === undefined ? (
+        {game === undefined || (game && tab === 'overview' && overviewHas === undefined) ? (
           <GameUnread />
         ) : game === null ? (
           <NotInGame />

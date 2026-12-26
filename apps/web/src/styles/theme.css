@@ -577,8 +577,7 @@
    ink-60 alike) is `--color-band-muted`. */
 .su-open tbody > tr[data-band],
 .su-ledger__table tbody tr[data-band],
-.su-roll__row,
-.su-scrap__cell {
+.su-roll__row {
   --color-wk-muted: var(--color-band-muted);
   --color-ink-60: var(--color-band-muted);
 }

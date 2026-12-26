@@ -4,6 +4,6 @@ import { messages } from './define'
 
 export const playDowntimeCopy = messages({
   uncrafted: 'Took back {name}: its Scrap is in the pool again.',
-  shortOfScrap: 'Short {short} T{tl}+',
+  shortOfScrap: 'Short {short} Tech {tl}+',
   researchEngineer: 'Research Engineer'
 })

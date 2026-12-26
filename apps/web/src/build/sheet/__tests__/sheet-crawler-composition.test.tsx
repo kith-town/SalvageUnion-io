@@ -222,7 +222,7 @@ describe('Sheet — crawler+pilots wired composition', () => {
 })
 
 describe('Sheet — a crawler’s presses, each in the box of the number it changes', () => {
-  test('Upgrade is beside the Upgrade Pool’s steps, Pay Upkeep beside the Upkeep', () => {
+  test('Add Scrap is beside the Upgrade Pool’s steps, Pay Upkeep beside the Upkeep', () => {
     atTab('')
     render(
       <Sheet
@@ -234,7 +234,7 @@ describe('Sheet — a crawler’s presses, each in the box of the number it chan
     )
     const boxOf = (name: string) =>
       screen.getByRole('button', { name }).closest('.su-strip__cell')?.textContent
-    expect(boxOf('Upgrade')).toBe(boxOf('Increase Upgrade Pool'))
+    expect(boxOf('Add Scrap')).toBe(boxOf('Increase Upgrade Pool'))
     expect(boxOf('Pay Upkeep')).toStartWith('Upkeep')
   })
 })

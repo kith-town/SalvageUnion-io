@@ -174,24 +174,24 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
     <SplitPage
       tone="play"
       name={PRODUCT.play}
-      facts={
-        <div className="su-side-boxes">
-          <div className="su-side-box">
-            <div className="su-side-box__acts">
-              <NewGameControl size="full" />
-              <JoinGame connected={connected} />
-            </div>
-          </div>
-        </div>
-      }
       sideLabel={playCopy('yourPilots')}
       foot={<Tagline />}
       side={
-        <Together ghosts="side">
-          {/* A pilot's line names its Campaign, so it waits for the list too. */}
-          {connected && <CampaignsAwaited />}
-          <YourPilots games={games} />
-        </Together>
+        <>
+          <div className="su-side-boxes">
+            <div className="su-side-box">
+              <div className="su-side-box__acts">
+                <NewGameControl size="full" />
+                <JoinGame connected={connected} />
+              </div>
+            </div>
+          </div>
+          <Together ghosts="side">
+            {/* A pilot's line names its Campaign, so it waits for the list too. */}
+            {connected && <CampaignsAwaited />}
+            <YourPilots games={games} />
+          </Together>
+        </>
       }
       tabs={
         <PartTabs

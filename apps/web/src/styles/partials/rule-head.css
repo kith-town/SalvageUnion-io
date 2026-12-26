@@ -107,14 +107,7 @@
 
 .su-halves__side,
 .su-split-page__side,
-.su-halves__page
-  :is(
-    .su-manual__side,
-    .su-sparse-rail,
-    .su-entity-page__side,
-    .su-entity-page__neighbour-row,
-    [role='dialog']
-  ) {
+.su-halves__page :is(.su-manual__side, .su-sparse-rail, .su-entity-page__side, [role='dialog']) {
   --su-head-line: var(--space-24);
   --su-head-size: var(--text-readout);
   --su-head-top: var(--space-6);

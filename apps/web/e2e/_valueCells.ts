@@ -111,8 +111,10 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
   const text = (el: Element) => (el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)
 
   const out: string[] = []
-  const SIDE_FIGURE =
-    '.su-wiz-figures .su-stat-cell, .su-halves--spans .su-manual__stats .su-stat-cell'
+  const SIDE_FIGURE = '.su-wiz-figures .su-stat-cell'
+  // A Page's numbers (`PageStats`): a tile each with no frame, cream on the coloured
+  // half and paper on the page, so it never melts into what it stands on.
+  const TILE = '.su-page-stats .su-stat-cell'
   let cells = 0
   let seams = 0
 
@@ -130,6 +132,14 @@ function scan(tolerance: number): { faults: string[]; cells: number; seams: numb
       Number.parseFloat(getComputedStyle(cell).borderTopWidth) === 0
     ) {
       if (!transparent(fill) || ground !== cream) out.push(`side: ${what} is on no cream box`)
+      continue
+    }
+    if (cell.matches(TILE)) {
+      const tile = cell.closest('.su-page-stats__item')
+      const behind = tile && groundOf(tile)
+      if (!transparent(fill) || (ground !== paper && ground !== cream) || ground === behind) {
+        out.push(`tile: ${what} is ${ground} on ${behind}`)
+      }
       continue
     }
     if (!(fill === paper || (transparent(fill) && ground === paper))) {

@@ -29,7 +29,7 @@ test.describe('Reference print', () => {
     }
     await expect(page.getByRole('button', { name: 'Catalog' })).toBeHidden()
     // A column keeps its label: it is the table's head.
-    await expect(page.getByRole('button', { name: /^Sort by SP/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Sort by Structure/ })).toBeVisible()
   })
 
   test('an entity page prints without its buttons', async ({ page }) => {

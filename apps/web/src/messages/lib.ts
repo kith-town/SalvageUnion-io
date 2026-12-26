@@ -14,7 +14,6 @@ export const libCopy = messages({
   bookDenizens: 'Denizens of the Wasteland',
   previewTitle: '{name} · {kind}',
   searchPrintedIn: '{kind} in the {book}, p.{page}.',
-  searchPatternOf: 'A pattern of the {host}.',
   searchToldIn: 'Told in the guide {guide}.',
   referenceSection: 'Reference section',
   defaultDescription: 'A free, fan-made rules reference and character builder for Salvage Union.',

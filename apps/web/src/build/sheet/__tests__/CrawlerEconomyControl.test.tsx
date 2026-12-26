@@ -100,7 +100,7 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
       { scrapPool: { tl2: 1 }, upgradePool: 15 },
       LIVE_SHEET_TXN
     ])
-    expect(screen.getByRole('status').textContent).toContain('Upgrade Pool now 15 of 30')
+    expect(screen.getByRole('status').textContent).toContain('Upgrade Pool: 15 of 30')
   })
 
   test('a short pool warns and offers the Deterioration roll; random-Bay damage auto-applies', async () => {
@@ -148,7 +148,7 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
     const { rerender } = render(dialog(crawler))
 
     fireEvent.click(screen.getByRole('button', { name: 'Adjust Scrap' }))
-    fireEvent.click(screen.getByRole('button', { name: /increase t2/i }))
+    fireEvent.click(screen.getByRole('button', { name: /increase tech 2/i }))
     await waitFor(() => expect(update).toHaveBeenCalledTimes(1))
     expect(update.mock.calls[0]?.[2]).toMatchObject({ scrapPool: { tl2: 4 } })
 
@@ -157,7 +157,7 @@ describe('CrawlerEconomyControl — Pay Upkeep', () => {
     expect(
       screen.queryByText(/Add Scrap, trade at the Trading Bay, or roll Deterioration\./)
     ).toBeNull()
-    expect(screen.getByRole('button', { name: /increase t2/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /increase tech 2/i })).toBeTruthy()
   })
 
   test('a pool that covers Upkeep offers no Adjust Scrap', () => {

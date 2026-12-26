@@ -557,8 +557,7 @@
     order: -1;
   }
 
-  .su-wiz-pill--saves
-    > .su-wiz-pill-slot:not(:has(.su-stat-cell, .su-wiz-pill-prompt)):has(.su-wiz-pill-note:empty) {
+  .su-wiz-pill--saves > .su-wiz-pill-slot:not(:has(.su-stat-cell)):has(.su-wiz-pill-note:empty) {
     display: none;
   }
 }
@@ -583,6 +582,10 @@
   display: block;
   font-size: var(--text-chip);
   font-weight: var(--font-weight-semibold);
+}
+
+.su-ledger__table tr[data-picked] .su-wiz-phone-under__label {
+  color: inherit;
 }
 
 @media (width >= 40rem) {
@@ -732,7 +735,7 @@
 /* The NPC templates: two short figures by a name, so the empty cell takes the line's rest. */
 @media (width >= 40rem) {
   .su-npc-templates .su-ledger__table [data-kind='fill'] {
-    width: 60%;
+    width: 100%;
   }
 }
 
@@ -1035,6 +1038,12 @@
     max-height: calc(100dvh - var(--space-64) - var(--space-48));
     overflow-y: auto;
   }
+}
+
+/* A builder's list of many columns names each in full, so its cells sit closer
+   and the last (the counter, Edit) stays inside the frame. */
+.su-wiz-compare-layout--wide .su-ledger__table tr > :is(th, td):not(:first-child) {
+  padding-inline: var(--space-4);
 }
 
 /* A pick list whose rows say what they do beside their facts (First Ability,

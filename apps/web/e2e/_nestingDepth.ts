@@ -10,6 +10,8 @@ import type { Finding } from './_findings'
  *   of its own: a dialog's cut-out head is its chrome, so it is level 0 too.
  *   Every headed frame around a frame adds a level, so a Page's Card is 1 and
  *   a Compact inside it 2.
+ *   The one exception is a class Page's path card (`n1Except`): its trees are
+ *   drawn as the Core trees are, a Compact to each ability.
  * - **N3** an entity inside a Mini: a Mini nests nothing (E6).
  * - **N4** a Mini narrower than its line, by more than a pixel: one Mini a
  *   line, filling it. In a two-up list (a pattern drone's parts) and a
@@ -92,6 +94,8 @@ export type NestingSelectors = {
    * under its Actions Slab, R39) keep their Minis one level deep.
    */
   n8Except: string
+  /** N1's named exception: the ability trees in a class's path card (`ClassAbilityTree`). */
+  n1Except: string
 }
 
 export const NESTING_SELECTORS: NestingSelectors = {
@@ -110,7 +114,8 @@ export const NESTING_SELECTORS: NestingSelectors = {
   oneDeep: null,
   notNested: '[role="listbox"], [data-peek-popup], [role="dialog"]',
   n8Except:
-    '.su-pattern-loadout, .su-entity-page__loadout, .su-ability-tree, .su-entity-page__neighbours, .su-entity-page__section-body > :is(.su-mini-grid, .su-entity-mini-list)'
+    '.su-pattern-loadout, .su-entity-page__loadout, .su-ability-tree, .su-entity-page__neighbours, .su-entity-page__section-body > :is(.su-mini-grid, .su-entity-mini-list)',
+  n1Except: '.su-class-path .su-ability-track'
 }
 
 /**
@@ -163,7 +168,8 @@ export function scanNesting(a: NestingSelectors): NestingFinding[] {
     const outer = around(f.el)
     const chain = chainOf(outer, f.name)
     const level = outer.filter(g => g.kind !== 'chrome').length + 1
-    if (level >= 2) found.push({ rule: 'N1', chain, detail: `a headed frame at level ${level}` })
+    if (level >= 2 && !(level === 2 && f.el.closest(a.n1Except)))
+      found.push({ rule: 'N1', chain, detail: `a headed frame at level ${level}` })
     if (f.kind !== 'box') continue
     if (outer.some(g => g.kind === 'entity'))
       found.push({ rule: 'N5', chain, detail: 'a TitledBox inside an entity' })

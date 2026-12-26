@@ -138,7 +138,6 @@ function PickStep({
     )
   }
   if (only) return <Group>{only.map(row)}</Group>
-  const [first = '', second = ''] = view.tables
   return (
     <>
       {choices.due && (
@@ -150,7 +149,7 @@ function PickStep({
         <Group title={buildRollCopy('attack')}>{choices.attacks.map(row)}</Group>
       )}
       {choices.uses.length + choices.bays.length > 0 && (
-        <Group title={buildRollCopy('use')}>
+        <Group title={buildRollCopy('actions')}>
           {choices.uses.map(row)}
           {choices.bays.map(bay => (
             <Pick
@@ -170,7 +169,7 @@ function PickStep({
         />
         <Pick
           name={buildRollCopy('anotherTable')}
-          {...(second ? { note: buildRollCopy('anotherTableNote', { first, second }) } : {})}
+          note={buildRollCopy('anotherTableNote')}
           onPick={view.showTables}
         />
       </Group>

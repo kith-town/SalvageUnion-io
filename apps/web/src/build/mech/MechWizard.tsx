@@ -41,7 +41,6 @@ import { useWizardFlow } from '../wizard/useWizardFlow'
 import { WizTracker } from '../wizard/WizBudget'
 import { WizBuild } from '../wizard/WizBuild'
 import { WizShell } from '../wizard/WizShell'
-import { PATTERN_STRIP_ID } from './chassisColumns.model'
 import type { ChassisPattern } from './MechChassisStep'
 import { MechChassisStep } from './MechChassisStep'
 import { MechLoadoutStep } from './MechLoadoutStep'
@@ -428,12 +427,6 @@ export function MechWizard({
       picks={picks}
       build={build}
       footerNote={footerNote}
-      // The pattern strip opens under the chassis gallery, out of sight on a phone.
-      prompt={
-        step === 'chassis' && form.chassisName !== '' && form.patternName === ''
-          ? { text: mechCopy('orStartFromAPattern'), targetId: PATTERN_STRIP_ID }
-          : undefined
-      }
       submitLabel={mechCopy('createMech')}
     >
       {step === 'chassis' && (

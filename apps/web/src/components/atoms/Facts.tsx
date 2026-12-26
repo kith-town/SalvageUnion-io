@@ -4,7 +4,8 @@
  * out (R11). The one list a sheet's written words take: a group's fields, a
  * masthead's traits, a Storage Bay's Scrap board.
  *
- * Prose — a long text kept to a few lines, the rest one press away.
+ * Prose — a long text kept to a few lines, the rest one press away: a quiet
+ * underlined word opens it (`MoreButton`).
  */
 
 import type { CSSProperties, ReactNode } from 'react'
@@ -70,6 +71,33 @@ export function Facts({
   )
 }
 
+/** The word that opens the rest of a text in place. */
+export function MoreButton({
+  open,
+  label,
+  onClick,
+  children
+}: {
+  /** Whether it is open; absent, the press goes somewhere instead. */
+  open?: boolean | undefined
+  /** What it opens, said whole for a screen reader. */
+  label?: string | undefined
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      className={cn('su-dash-more', CAPS)}
+      aria-expanded={open}
+      aria-label={label}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  )
+}
+
 /** A long text at a few lines, the rest one press away. */
 export function Prose({
   text,
@@ -114,14 +142,9 @@ export function Prose({
         {children ?? paragraphs.map(part => <p key={part}>{part}</p>)}
       </div>
       {(clipped || open) && (
-        <button
-          type="button"
-          className={cn('su-dash-more', CAPS)}
-          aria-expanded={onMore ? undefined : open}
-          onClick={onMore ?? (() => setOpen(!open))}
-        >
+        <MoreButton open={onMore ? undefined : open} onClick={onMore ?? (() => setOpen(!open))}>
           {atomsCopy(open ? 'less' : 'more')}
-        </button>
+        </MoreButton>
       )}
     </>
   )

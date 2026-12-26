@@ -41,7 +41,6 @@ export const componentsCopy = messages({
   searchTheReference: 'Search the Reference',
   closeSearch: 'Close search',
   pageNotFound: 'Page not found',
-  n404SalvageOperationFailed: '404 · Salvage operation failed.',
   orOpenAChapter: 'Or open a chapter',
   offline: 'Offline',
   offlineYouAreOffline: 'You are offline.',
@@ -57,7 +56,6 @@ export const componentsCopy = messages({
   upTo: 'Up to {count}',
   stayThenOne: 'Stay {article} {className}: {tree}, then one {name} Ability.',
   rollTheDice: 'Roll the Dice:',
-  thisPageWasBrokenDown:
-    'This page was broken down, relocated, or never existed. Search the Reference for it, or open a chapter.',
+  itMayHaveMoved: 'It may have moved. Search the Reference for it, or open a chapter.',
   rollsBy: 'Rolls by'
 })

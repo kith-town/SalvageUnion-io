@@ -5,7 +5,8 @@
  * sections.
  *
  * - **Long** is any page that scrolls its header out of sight (`isLongPage`):
- *   there the bar's search is gone and the glass is the one in reach.
+ *   there the bar's search is gone and the glass is the one in reach. They go
+ *   while the page's foot is on the screen.
  * - A page with no sections floats the glass alone (`data-sections`).
  * - **The sections** are the page's own contents where it draws them (a
  *   class's and a guide's "On this page", `data-page-contents`), else its
@@ -70,10 +71,10 @@ export function isLongPage(pageHeight: number, screenHeight: number): boolean {
   return screenHeight > 0 && pageHeight - screenHeight > SHOW_AFTER
 }
 
-/** The room the page's foot leaves the buttons now (`pages.css`), in pixels. */
-function footRoom(doc: Document): number {
+/** Whether the page's foot is on the screen, whose last lines the buttons would cover. */
+function atFoot(doc: Document, screenHeight: number): boolean {
   const foot = doc.querySelector('.su-footer > .su-chapter-foot')
-  return foot ? Number.parseFloat(getComputedStyle(foot).paddingBlockEnd) || 0 : 0
+  return foot !== null && foot.getBoundingClientRect().top < screenHeight
 }
 
 type PageJumpWindow = Pick<Window, 'addEventListener' | 'innerHeight' | 'scrollY' | 'location'>
@@ -133,7 +134,7 @@ export function watchPageJump(doc: Document, win: PageJumpWindow = window): void
 
   let long = false
   const update = () => {
-    const show = long && win.scrollY > SHOW_AFTER
+    const show = long && win.scrollY > SHOW_AFTER && !atFoot(doc, win.innerHeight)
     if (root.hidden === show) {
       root.hidden = !show
       // Whether there is a contents button to draw, before its sheet opens.
@@ -142,10 +143,7 @@ export function watchPageJump(doc: Document, win: PageJumpWindow = window): void
     if (!show) close()
   }
   const measure = () => {
-    // Less the room itself, or a page that shrank would stay long for it.
-    long = isLongPage(doc.documentElement.scrollHeight - footRoom(doc), win.innerHeight)
-    // The foot leaves the buttons room on a page that floats them (`pages.css`).
-    root.toggleAttribute('data-long', long)
+    long = isLongPage(doc.documentElement.scrollHeight, win.innerHeight)
     update()
   }
   win.addEventListener('scroll', update, { passive: true })

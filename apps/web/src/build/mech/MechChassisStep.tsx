@@ -20,13 +20,11 @@ import {
 } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { chassisFitsCreationBudget } from '../../lib/rules/creation'
-import { newInGameHref } from '../../lib/wizard/fromGame'
 import { mechCopy } from '../../messages/build-mech'
-import { ChassisLegend } from '../wizard/ChassisLegend'
 import { PickList } from '../wizard/PickList'
 import type { PickColumn } from '../wizard/pickLedger.model'
 import { SkipToNext } from '../wizard/SkipToNext'
-import { CHASSIS_COLUMNS, PATTERN_STRIP_ID } from './chassisColumns.model'
+import { CHASSIS_COLUMNS } from './chassisColumns.model'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
@@ -48,7 +46,7 @@ const PATTERN_COLUMNS: readonly PickColumn<PatternRow>[] = [
   { key: 'loadout', label: mechCopy('loadout'), kind: 'line', value: row => row.line }
 ]
 
-/** The hint's link keeps to one line. */
+/** The reason's link keeps to one line. */
 const NO_WRAP = { whiteSpace: 'nowrap' } satisfies CSSProperties
 
 const CUSTOM_KEY = 'custom-build'
@@ -96,7 +94,7 @@ export function MechChassisStep({
   onSelectCustom,
   gameId
 }: MechChassisStepProps) {
-  // Both links start the wizard again: in a Game, in that Game still.
+  // The link starts the wizard again: in a Game, in that Game still.
   const inGame = gameId === undefined ? '' : `&game=${encodeURIComponent(gameId)}`
   const chassisPool = useMemo(
     () =>
@@ -167,6 +165,7 @@ export function MechChassisStep({
         <ReferenceEntityCard
           data={selectedChassis}
           size="compact"
+          readable
           hide={{ actions: true, choices: true, patterns: true }}
           // Choosing a chassis needs its ability: nested in the pick, a
           // contentful Mini (N3, E19).
@@ -175,10 +174,9 @@ export function MechChassisStep({
       )}
 
       {selectedChassis !== undefined && (
-        <div id={PATTERN_STRIP_ID}>
+        <div>
           <PickList
-            // "Optional" is the title's own note, never a column's head (r7 F11).
-            title={mechCopy('orStartFromAPatternOptional')}
+            title={mechCopy('orStartFromAPattern')}
             rows={patternRows}
             rowKey={row => row.key}
             rowName={row => row.name}
@@ -195,9 +193,8 @@ export function MechChassisStep({
             why={() => mechCopy('notAStartingBuild')}
           />
           {/* A dimmed row says why on itself (r4 E22). A pressed one answers here,
-                with the way to build it; until then the hint gives that way. Both links are routes: the
-                surface's link adds the app's base. */}
-          {asked !== undefined ? (
+                with the way to build it. Its link is a route: the surface's link adds the app's base. */}
+          {asked !== undefined && (
             <Text variant="hint" role="status">
               {mechCopy('patternNotStarting', { name: asked })}{' '}
               <InlineRef
@@ -207,19 +204,6 @@ export function MechChassisStep({
                 {mechCopy('buildNameAsPrinted', { name: asked })}
               </InlineRef>
             </Text>
-          ) : (
-            beyond.length > 0 && (
-              <Text variant="hint">
-                {mechCopy('dimmedPatternsAreBuilt')}{' '}
-                {/* One line, so a press on its middle lands on it wherever the hint wraps. */}
-                <InlineRef
-                  href={`${gameId === undefined ? '/mechs/new?' : `${newInGameHref('/mechs/new', gameId)}&`}mode=pattern`}
-                  style={NO_WRAP}
-                >
-                  {mechCopy('newMechFromAPattern')}
-                </InlineRef>
-              </Text>
-            )
           )}
         </div>
       )}
@@ -315,9 +299,6 @@ function ChassisGallery({
           )
         })}
       </div>
-      {/* What the cards' figures mean, each opening its glossary entry (r6 F3),
-          under the cards so Tab reaches the cards first (r8 E8). */}
-      <ChassisLegend />
     </section>
   )
 }

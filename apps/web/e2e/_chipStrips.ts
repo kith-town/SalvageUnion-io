@@ -167,6 +167,8 @@ function scan({
   const visible = (el: Element) => {
     const r = el.getBoundingClientRect()
     if (r.width < 4 || r.height < 4) return false
+    // In a shut fold (`details`) nothing draws, and its boxes are not laid out to the pixel.
+    if (!el.checkVisibility()) return false
     const s = getComputedStyle(el)
     return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0.05
   }

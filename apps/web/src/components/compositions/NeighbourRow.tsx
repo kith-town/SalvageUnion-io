@@ -1,9 +1,9 @@
-import type { ElementType } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { entityRef } from 'salvageunion-reference'
+import { iconSize } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { InlineRef } from '../atoms/InlineRef'
-import { SlabSection } from '../containers/SlabSection'
 import { Mention } from '../entity/forms/Mention'
 
 export type Neighbour = {
@@ -11,58 +11,47 @@ export type Neighbour = {
   entities: readonly RefMetaEntity[]
   /** A neighbour that is no entity (a chapter): its name and page, linked plain. */
   links?: readonly { name: string; href: string }[]
-  /** The forward side (Next): its cut-out sits at its end. */
+  /** The way back (Previous, Preceding): its chevron points left. */
+  back?: boolean
+  /** The forward side (Next): its chevron points right, at the row's end. */
   end?: boolean
 }
 
 /**
  * NeighbourRow — an ability's Preceding and Next in its tree, an entity's in
- * its listing, a chapter's in the Contents. Two half-width strips side by side where there is room
- * (stacked where there is not), each only its cut-out: the relation and the
- * neighbour's name, linked, with no body under it. The forward side's cut-out
- * sits at its end, so the pair reads back and forward. On the SRD the Page draws
- * it at its foot (`EntityPageFrame`'s `foot`).
+ * its listing, a chapter's in the Contents: quiet links on one line, the way
+ * back at its start and the way on at its end, a chevron each in place of the
+ * word (a screen reader hears the word). A relation with no direction
+ * ("Granted by") says its name. On the SRD the Page draws it at its foot
+ * (`EntityPageFrame`'s `foot`).
  */
-export function NeighbourRow({
-  neighbours,
-  as
-}: {
-  neighbours: readonly Neighbour[]
-  as?: ElementType
-}) {
+export function NeighbourRow({ neighbours }: { neighbours: readonly Neighbour[] }) {
   const shown = neighbours.filter(
     ({ entities, links }) => entities.length > 0 || (links?.length ?? 0) > 0
   )
   if (shown.length === 0) return null
   return (
-    <div className="su-grid su-entity-page__neighbour-row">
-      {shown.map(({ label, entities, links, end }) => (
-        <SlabSection
-          key={label}
-          as={as}
-          title={
-            <>
-              {/* The cut-out's line trims plain spaces: a fixed one keeps the gap. */}
-              {label}:{'\u00a0'}
-              {entities.map((entity, index) => (
-                <span key={entity.id}>
-                  {index > 0 && ', '}
-                  <Mention entityRef={entityRef(entity)} goes>
-                    {entity.name}
-                  </Mention>
-                </span>
-              ))}
-              {links?.map(link => (
-                <InlineRef key={link.href} href={link.href}>
-                  {link.name}
-                </InlineRef>
-              ))}
-            </>
-          }
-          page
-          className={cn('su-entity-page__section', end && 'su-entity-page__section--end')}
-        />
+    <ul className="su-neighbours">
+      {shown.map(({ label, entities, links, back, end }) => (
+        <li key={label} className={cn(end && 'su-neighbours__end')}>
+          {back && <ChevronLeft size={iconSize.compact} aria-hidden="true" />}
+          <span className={cn((back || end) && 'su-sr-only')}>{label}: </span>
+          {entities.map((entity, index) => (
+            <span key={entity.id}>
+              {index > 0 && ', '}
+              <Mention entityRef={entityRef(entity)} goes>
+                {entity.name}
+              </Mention>
+            </span>
+          ))}
+          {links?.map(link => (
+            <InlineRef key={link.href} href={link.href}>
+              {link.name}
+            </InlineRef>
+          ))}
+          {end && <ChevronRight size={iconSize.compact} aria-hidden="true" />}
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }

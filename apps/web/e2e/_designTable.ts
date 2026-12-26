@@ -122,7 +122,7 @@ export const designRoutes: readonly DesignRoute[] = [
  *
  * - `contentful-mini`: a contentful Mini (N3) of each kind a sheet or a Page
  *   draws: a crawler's crew, the units a mech is related to, a pilot's
- *   equipment, a class's ability track, a bio-titan's parts, an NPC's actions (`token-cutout`).
+ *   equipment, a bio-titan's parts, an NPC's actions (`token-cutout`).
  *   A chassis's patterns and a pattern's loadout are Ledger rows, no Mini.
  * - `header-mini`: a header-only Mini: a pattern's loadout where it draws them
  *   (Drontek's) (`token-cutout`).
@@ -227,7 +227,7 @@ export const REFERENCE_CORPUS: readonly CorpusPage[] = [
   page('/systems/50-cal-machine-gun/'),
   page('/modules/survey-scanner/'),
   page('/abilities/mass-field-maintenance/'),
-  page('/classes/hacker/', 'contentful-mini', 'rhythm', 'ability-trees'),
+  page('/classes/hacker/', 'rhythm', 'ability-trees'),
   page('/classes/engineer/'),
   page('/classes/fabricator/', 'ability-trees'),
   page('/bio-titans/tyrant/', 'rhythm', 'contentful-mini'),

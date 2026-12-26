@@ -305,7 +305,7 @@ describe('mechCreationStepGate', () => {
       modules: []
     })
     expect(overspent.ok).toBe(false)
-    expect(overspent.reason).toBe('Over the 20 Tech 1 Scrap budget — remove items')
+    expect(overspent.reason).toBe('Over the 20 Tech 1 Scrap budget. Remove items')
   })
 })
 
@@ -639,14 +639,14 @@ describe('the gates a restored or hand-edited draft can still trip', () => {
         systems: new Array<string>(8).fill(pod),
         modules: []
       })
-    ).toEqual({ ok: false, reason: 'Over System Slot capacity — remove Systems' })
+    ).toEqual({ ok: false, reason: 'Over System Slot capacity. Remove Systems' })
     expect(
       mechCreationStepGate('review', {
         ...mazona,
         systems: [],
         modules: new Array<string>(4).fill(comms)
       })
-    ).toEqual({ ok: false, reason: 'Over Module Slot capacity — remove Modules' })
+    ).toEqual({ ok: false, reason: 'Over Module Slot capacity. Remove Modules' })
   })
 
   it('a pilot draft with abilities but no class loses them, named', () => {

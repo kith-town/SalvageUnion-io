@@ -10,13 +10,14 @@
 
 import type { ComponentProps } from 'react'
 import type { EntityInstance, RefMetaEntity } from 'salvageunion-reference'
-import { SalvageUnionReference, toEntityModel } from 'salvageunion-reference'
+import { toEntityModel } from 'salvageunion-reference'
 import { Content, EntityRollMini, FactLine, factParts } from '../../components/index'
 import { ProseSection } from '../../components/ProseSection'
 import { stripHostParenthetical } from '../../lib/stripHostParenthetical'
 import { buildDashCopy } from '../../messages/build-dash'
 import { useRollShortcut, useRollsInOnePlace } from '../roll/rollContext.model'
 import { Cost } from './Cost'
+import { rowActions } from './rowActions.model'
 
 type Body = ComponentProps<typeof Content>['body']
 
@@ -45,11 +46,7 @@ export function RowRules({
   const inOnePlace = useRollsInOnePlace()
   const shortcut = useRollShortcut()
   const model = toEntityModel(entity, instance)
-  const actions = (SalvageUnionReference.resolveActions(entity) ?? []).filter(
-    action => !action.hidden
-  )
-  const own = actions.filter(action => action.name === entity.name)
-  const others = actions.filter(action => action.name !== entity.name)
+  const { own, others } = rowActions(entity)
   const ownContent =
     own.length > 0
       ? own.flatMap(action => action.content ?? [])

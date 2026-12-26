@@ -31,14 +31,16 @@ describe('ExoticTrade', () => {
 
   test('trades the first held resource for Scrap of its Tech Level', async () => {
     const { update } = setup({ bio: 3, chimerium: 1 })
-    expect(screen.getByTestId('exotic-trade-preview').textContent).toBe('1× Bio-Salvage → 1× T1')
+    expect(screen.getByTestId('exotic-trade-preview').textContent).toBe(
+      '1× Bio-Salvage → 1× Tech 1'
+    )
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Make the trade' }))
     })
     const call = update.mock.calls.at(-1)
     expect(call?.[2]).toEqual({ scrapPool: { bio: 2, chimerium: 1, tl1: 1 } })
     expect(call?.[3]).toEqual(PLAY_TXN)
-    expect(screen.getByRole('status').textContent).toBe('Traded 1× Bio-Salvage for 1× T1.')
+    expect(screen.getByRole('status').textContent).toBe('Traded 1× Bio-Salvage for 1× Tech 1.')
   })
 
   test('picking Chimerium trades it as Tech 6', async () => {
@@ -46,7 +48,7 @@ describe('ExoticTrade', () => {
     await act(async () => {
       fireEvent.change(screen.getByLabelText('Resource'), { target: { value: 'chimerium' } })
     })
-    expect(screen.getByTestId('exotic-trade-preview').textContent).toBe('1× Chimerium → 1× T6')
+    expect(screen.getByTestId('exotic-trade-preview').textContent).toBe('1× Chimerium → 1× Tech 6')
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Make the trade' }))
     })

@@ -39,7 +39,7 @@ export function listingNeighbours(schemaId: string, item: { id: string }): Neigh
   const before = order[at - 1] as RefMetaEntity | undefined
   const after = order[at + 1] as RefMetaEntity | undefined
   return [
-    { label: pagesCopy('previousGuide'), entities: before ? [before] : [] },
+    { label: pagesCopy('previousGuide'), entities: before ? [before] : [], back: true },
     { label: pagesCopy('nextGuide'), entities: after ? [after] : [], end: true }
   ]
 }

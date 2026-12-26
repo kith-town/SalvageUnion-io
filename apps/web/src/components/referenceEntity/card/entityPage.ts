@@ -90,7 +90,7 @@ function isBandStat(stat: BookStat): boolean {
  * "TECH LEVEL | BIO-CHASSIS" on a bio-chassis, never a bare "B". Class-granted
  * gear's fact already reads "CL", Crawler Level (`techLevelFact`).
  */
-function spelledTechLevel(value: string, entity: RefMetaEntity): string {
+export function spelledTechLevel(value: string, entity: RefMetaEntity): string {
   if (value === 'N') return 'Nanite'
   if (value !== 'B') return value
   return isChassis(entity) ? 'Bio-Chassis' : 'Bio-Tech'

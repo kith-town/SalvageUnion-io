@@ -98,10 +98,10 @@ export function CrewPlate({
   )
 }
 
-export function CrewSlot({ words, children }: { words: string; children: ReactNode }) {
+export function CrewSlot({ words, children }: { words?: string | undefined; children: ReactNode }) {
   return (
     <div className="su-crew-slot">
-      <Text variant="note">{words}</Text>
+      {words && <Text variant="note">{words}</Text>}
       {children}
     </div>
   )

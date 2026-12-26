@@ -5,7 +5,15 @@ import type { TagItem } from './tagItems'
 import { traitTags } from './tagItems'
 
 /** One fact of the line; a trait keeps its entry. */
-export type FactPart = { key: string; text: string; tag?: TagItem | undefined }
+export type FactPart = {
+  key: string
+  text: string
+  tag?: TagItem | undefined
+  /** What the fact means, over it on hover and focus. */
+  hint?: string | undefined
+  /** A choice or the Tech Level changed it from the printed one. */
+  changed?: boolean | undefined
+}
 
 type Facts = Pick<EntityFormModel, 'actionType' | 'mechActionType' | 'facts' | 'traits'>
 

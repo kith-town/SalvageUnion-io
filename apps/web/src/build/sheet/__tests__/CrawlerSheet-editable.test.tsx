@@ -358,13 +358,13 @@ describe('CrawlerSheet — Scrap Pool steppers', () => {
 
     // fakeCrawler.scrapPool = { tl2: 3, tl3: 4 } → step T2 up to 4. The pool
     // reads as counts until Adjust opens its steppers; each TL box labels its
-    // stepper `Increase T{n}`, so T2's increment is unique.
-    expect(screen.queryByRole('button', { name: /increase t2/i })).toBeNull()
+    // stepper `Increase Tech {n} Scrap`, so Tech 2's increment is unique.
+    expect(screen.queryByRole('button', { name: /increase tech 2/i })).toBeNull()
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Adjust Scrap' }))
     })
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /increase t2/i }))
+      fireEvent.click(screen.getByRole('button', { name: /increase tech 2/i }))
     })
 
     const call = update.mock.calls.at(-1) as [string, string, Record<string, unknown>] | undefined
@@ -379,7 +379,7 @@ describe('CrawlerSheet — Scrap Pool steppers', () => {
       <CrawlerSheet crawler={fakeCrawler} store={makeStubStore(fakeCrawler, { update })} readOnly />
     )
 
-    expect(screen.queryByRole('button', { name: /increase t2/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /increase tech 2/i })).toBeNull()
     expect(update).not.toHaveBeenCalled()
   })
 })

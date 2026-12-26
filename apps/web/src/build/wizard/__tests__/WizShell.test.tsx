@@ -236,33 +236,7 @@ describe('WizShell', () => {
   })
 })
 
-describe('the action bar’s prompt (r2 H1)', () => {
-  test('a press scrolls to what it points at, and the line leaves once used', () => {
-    const scrolled: ScrollIntoViewOptions[] = []
-    const view = render(
-      <WizShell
-        kind="mech"
-        eyebrow="New Mech"
-        steps={['Chassis', 'Review']}
-        active={0}
-        title="Choose your Chassis"
-        onCancel={() => {}}
-        onNext={() => {}}
-        submitLabel="Create Mech"
-        prompt={{ text: 'Or start from a Pattern', targetId: 'the-patterns' }}
-      >
-        <div id="the-patterns">Patterns</div>
-      </WizShell>
-    )
-    const target = view.container.querySelector('#the-patterns') as HTMLElement
-    target.scrollIntoView = ((options: ScrollIntoViewOptions) => {
-      scrolled.push(options)
-    }) as typeof target.scrollIntoView
-    fireEvent.click(screen.getByRole('button', { name: 'Or start from a Pattern' }))
-    expect(scrolled).toHaveLength(1)
-    expect(screen.queryByRole('button', { name: 'Or start from a Pattern' })).toBeNull()
-  })
-
+describe('a locked Next', () => {
   test('a locked Next says why beside it, and a press goes to what it waits for', () => {
     const onNext = mock(() => {})
     const view = render(

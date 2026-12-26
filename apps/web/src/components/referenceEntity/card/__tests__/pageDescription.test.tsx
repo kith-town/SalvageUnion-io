@@ -30,7 +30,7 @@ test('a chassis reads its art, stats and ability beside its words (RR6-06)', () 
   const kids = [...(main?.children ?? [])].map(kid => kid.className)
   expect(kids[0]).toContain('su-entity-page__prose')
   const side = container.querySelector('.su-manual__side')
-  for (const [at, name] of ['su-manual__art', 'su-manual__stats', 'su-manual__ability'].entries())
+  for (const [at, name] of ['su-manual__art', 'su-page-stats', 'su-manual__ability'].entries())
     expect(side?.children[at]?.classList.contains(name)).toBe(true)
   // The side comes first in the markup, so Tab reads what the eye does.
   expect(side?.compareDocumentPosition(main as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)

@@ -46,7 +46,7 @@ export const wiringCopy = messages({
   confirmCrewAssignment: 'Confirm crew assignment',
   plusAssignMech: '+ Assign Mech',
   noOtherToPick: 'No other {many} to pick.',
-  noneYetCreateOneFirst: 'No {many} yet — create one first.',
+  noneYetCreateOneFirst: 'No {many} yet. Make one first.',
   noOtherInThisGame: 'No other {many} in this Campaign.',
   noneInThisGameYet: 'No {many} in this Campaign yet.',
   noOtherInYourTrainingBay: 'No other {many} in your Builder.',

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { BookCite, ChoiceSelections, RefEquipment } from 'salvageunion-reference'
-import { formatProvenance, getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
-import { Badge, EmptyState, ReferenceEntityCard } from '../../components/index'
+import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
+import { EmptyState, ReferenceEntityCard } from '../../components/index'
 import { isPartnerEquipment } from '../../lib/rules/partnerGrants'
 import { pilotInventoryCapacity, pilotInventoryUsed } from '../../lib/rules/pilotInventory'
 import { isStartingEquipment } from '../../lib/rules/startingEquipment'
@@ -95,6 +95,7 @@ export function EquipmentStep({
       <ReferenceEntityCard
         data={item}
         size="compact"
+        readable
         selected={count >= 1}
         // A pick's card says its own rules: no lead line, no flavour.
         hide={{ lead: true, flavor: true, ...(asks ? {} : { choices: true }) }}
@@ -158,12 +159,10 @@ export function EquipmentStep({
               }}
               // The list's foot cites the step's book; an item printed in
               // another says its own book and page on its line (SB-03).
-              stamp={item =>
-                cite && item.source && item.source !== cite.source ? (
-                  <Badge shape="stamp" size="mini">
-                    {formatProvenance(item.source, undefined, item.page)}
-                  </Badge>
-                ) : undefined
+              about={item =>
+                cite && item.source && item.source !== cite.source
+                  ? buildWizardCopy('bookPage', { book: item.source, page: item.page ?? '' })
+                  : undefined
               }
               under={item => chosenChips(item, choices?.[getEntitySlug(item)])}
               detail={card}
@@ -171,10 +170,7 @@ export function EquipmentStep({
                 ? {
                     foot: {
                       cite,
-                      meta: {
-                        label: buildWizardCopy('choose'),
-                        value: buildWizardCopy('duplicatesAllowed', { count: budget })
-                      }
+                      meta: { label: buildWizardCopy('duplicatesAllowed'), value: '' }
                     }
                   }
                 : {})}
@@ -185,11 +181,9 @@ export function EquipmentStep({
         <SkipToNext />
         <div className="su-wiz-compare-detail su-wiz-compare-detail--sticky su-wiz-compare-detail--scroll su-wiz-compare-detail--desk">
           {focused && card(focused)}
-          <RecapMinis
-            label={buildWizardCopy('yourPicks')}
-            entities={picked}
-            empty={buildWizardCopy('noneYet')}
-          />
+          {picked.length > 0 && (
+            <RecapMinis label={buildWizardCopy('yourPicks')} entities={picked} />
+          )}
         </div>
       </div>
     </div>

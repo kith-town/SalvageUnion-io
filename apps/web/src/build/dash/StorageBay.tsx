@@ -101,7 +101,7 @@ function breakDown(cargo: UseCargoResult, crawlerId: string, lot: CargoLot) {
 }
 
 const STORED_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
+  { key: 'tl', label: buildSheetCopy('techHead'), title: buildSheetCopy('techLevel') },
   { key: 'units', label: buildSheetCopy('units'), phone: true }
 ]
 

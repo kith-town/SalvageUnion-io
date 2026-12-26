@@ -1,5 +1,4 @@
 /** A shelf row's ⋯ menu: its Rename (and what the dialog needs) and its Delete. */
-import type { Pilot } from 'game-domain/schemas/pilot'
 import type { HeaderMenuItem } from '../../components/index'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 
@@ -53,9 +52,4 @@ export function withCopy(
   const [first = [], ...rest] = menu
   const copy = { id: 'copy', label: buildShelvesCopy('makeACopy'), onSelect: onCopy }
   return [[...first.slice(0, 1), copy, ...first.slice(1)], ...rest]
-}
-
-/** The pilot changed last: where you left off. */
-export function lastPilot(pilots: readonly Pilot[]): Pilot | undefined {
-  return [...pilots].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0]
 }

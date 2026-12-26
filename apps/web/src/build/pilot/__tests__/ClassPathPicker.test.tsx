@@ -67,8 +67,8 @@ describe('ClassPathPicker — the ring', () => {
     renderPicker('Hacker')
     const text = document.body.textContent ?? ''
     const from = text.indexOf('From Hacker')
-    const rehome = text.indexOf('Re-home to a Core Class')
-    const offRing = text.indexOf('Not on this Pilot’s ring')
+    const rehome = text.indexOf('Change to a Core Class')
+    const offRing = text.indexOf('This Pilot can’t learn it')
     expect(from).toBeGreaterThanOrEqual(0)
     expect(rehome).toBeGreaterThan(from)
     expect(offRing).toBeGreaterThan(rehome)
@@ -99,7 +99,7 @@ describe('ClassPathPicker — consequences', () => {
     expect(screen.getByText('Lose')).toBeTruthy()
     // Other hybrids from Hacker close forever, a line each under Lose.
     const lose = screen.getByRole('region', { name: 'Lose' })
-    expect(within(lose).getAllByText(/— forever$/).length).toBeGreaterThan(1)
+    expect(within(lose).getAllByRole('listitem').length).toBeGreaterThan(1)
     expect(screen.queryByText('Where did they come from?')).toBeNull()
   })
 

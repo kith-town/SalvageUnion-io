@@ -46,13 +46,9 @@ test.describe('chassis cards show stats from the SRD', () => {
     // Mule should be present in the chassis row list.
     await expect(page.getByText(/^Mule$/).first()).toBeVisible()
 
-    // Master-detail: selecting the Mule row renders its full card in the detail
-    // pane, where ReferenceEntityCard surfaces the chassis stats as its header's
-    // `[label | value]` cells (SP, SYS, MODS, …) — the short form at every size
-    // since the one-anatomy card. Assert a stat label renders (proves
-    // the stats block mounted).
+    // Each chassis card prints its stats by name; the picked one's stand in the side too.
     await pickByName(page, 'Mule')
-    await expect(page.getByText(/^(SP|SYS|MODS)$/).first()).toBeVisible()
+    await expect(page.getByText(/^Structure$/i).first()).toBeVisible()
   })
 })
 

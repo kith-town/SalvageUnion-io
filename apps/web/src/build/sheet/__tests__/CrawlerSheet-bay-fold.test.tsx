@@ -1,10 +1,10 @@
 /**
- * CrawlerSheet — a bay is a card, in Read and in Edit, its rules and its damaged
- * clause printed on it. Real SRD bays (Pilot Bay, Trading Bay), no patched rows.
+ * CrawlerSheet — a bay is a card, in Read and in Edit: two lines of its rules, and Rules
+ * opens the rest, its damaged clause with it. Real SRD bays (Pilot Bay, Trading Bay), no patched rows.
  */
 
 import { describe, expect, test } from 'bun:test'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
@@ -35,9 +35,11 @@ const PILOT_DAMAGED = /If the Pilot Bay is damaged, you cannot train/
 
 describe('a crawler bay on the sheet', () => {
   for (const readOnly of [true, false]) {
-    test(`in ${readOnly ? 'Read' : 'Edit'} its rules are printed, with nothing to open`, () => {
+    test(`in ${readOnly ? 'Read' : 'Edit'} Rules opens the whole of its rules`, () => {
       render(<CrawlerSheet crawler={crawler} store={store()} readOnly={readOnly} />)
       expect(shown(TRAINING)).toBe(true)
+      expect(shown(PILOT_DAMAGED)).toBe(false)
+      fireEvent.click(screen.getByRole('button', { name: /Rules.*Pilot Bay|Pilot Bay.*Rules/i }))
       expect(shown(PILOT_DAMAGED)).toBe(true)
     })
   }

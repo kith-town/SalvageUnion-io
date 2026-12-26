@@ -1,13 +1,9 @@
 import type { ReactNode } from 'react'
-import { cn } from '../../lib/cn'
 import { islandsCopy } from '../../messages/components-islands'
 import type { BreadcrumbItem } from '../atoms/BreadcrumbTrail'
-import { capsLabel } from '../atoms/capsLabel'
 import type { ChapterTone } from '../atoms/chapterBandColor'
 import type { PageTab } from '../index'
 import { BreadcrumbTrail, ChapterBandTrail, PageTabs, SplitFrame } from '../index'
-
-const TITLE_CAPS = capsLabel({ tracking: 'snug' })
 
 /**
  * The page's header, drawn by the island so the view toggle can sit in
@@ -24,28 +20,6 @@ export type ListingBand = {
   trail: BreadcrumbItem[]
   /** The chapter's listings, this one among them: the page's tabs. */
   tabs?: readonly PageTab[]
-  /** What the List's short column names stand for (`SV`, Salvage Value). */
-  columns?: readonly ListingColumnKey[]
-}
-
-type ListingColumnKey = { label: string; title: string }
-
-/** The List's short column names in full, in the side half; a phone has no room to spare for them. */
-function ListingColumns({ columns }: { columns: readonly ListingColumnKey[] }) {
-  return (
-    <section className="su-listing-key" aria-labelledby="listing-key">
-      <h2 id="listing-key" className={cn('su-listing-key__title', TITLE_CAPS)}>
-        {islandsCopy('theColumns')}
-      </h2>
-      <ul className="su-listing-key__list">
-        {columns.map(({ label, title }) => (
-          <li key={label}>
-            <b>{label}</b> <span>{title}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
 }
 
 /**
@@ -83,10 +57,9 @@ export function ListingFrame({
           band.tabs.length > 1 && <PageTabs label={islandsCopy('inThisChapter')} tabs={band.tabs} />
         }
         side={
-          // The filters and their key stay beside the list as it scrolls.
+          // The filters stay beside the list as it scrolls.
           <div className="su-listing-page__side">
             {filters && <div className="su-listing-page__filters">{filters}</div>}
-            {band.columns && band.columns.length > 0 && <ListingColumns columns={band.columns} />}
           </div>
         }
       >

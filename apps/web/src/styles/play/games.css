@@ -82,11 +82,10 @@
   white-space: nowrap;
 }
 
-/* The Kit's two shelves (NPCs, Encounters) are peers: equal halves of the
-   row, not the Builder's wide-first split. */
+/* The Kit's two shelves (NPCs, Encounters), one under the other: a Campaign's name needs the width. */
 .su-mediator-kit > .su-shelf-ledgers__col,
 .su-mediator-kit > .su-shelf-ledgers__col:first-child {
-  flex: 1 1 24rem;
+  flex: 1 0 100%;
 }
 
 /* Prep's encounters and NPCs: the name, what it is in quiet words at the line's end, its menu. */

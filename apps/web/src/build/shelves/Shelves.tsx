@@ -12,8 +12,7 @@
  * at show only on the Game's page, and a Game is started or joined from Your
  * Games, the header's Games tab (ADR-066).
  *
- *  - **The side half** (`BaySide`): the pilot changed last and their Play door,
- *    the ways to make something new (the Starter Kit is the last), and **Backups** (`BackupMenu`).
+ *  - **The side half** (`BaySide`): the ways to make something new (the Starter Kit is the last), and **Backups** (`BackupMenu`).
  *  - **The tabs** (`PartTabs`), one shelf each: Pilots, a card each with the
  *    Mech they fly beside them (`PilotCards`); Mechs; Crawlers; and the
  *    user-made, dashed Patterns (where a mech is planned). NPCs and Encounters (ruleset
@@ -115,7 +114,7 @@ import { ShelfLedger } from './ShelfLedger'
 import { ShelvesTogether } from './ShelvesTogether'
 import { inGame, NPC_COLUMNS, under, underPilot, who } from './shelfColumns'
 import type { RenameSubject } from './shelfMenu.model'
-import { deleteItem, lastPilot, withCopy } from './shelfMenu.model'
+import { deleteItem, withCopy } from './shelfMenu.model'
 import { ShelvesPart } from './shelvesPart.model'
 import { TrayLeftovers } from './TrayLeftovers'
 import { copyNow, deleteMechsNow, unitMenuOf } from './unitMenu.model'
@@ -432,11 +431,9 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
     )
   }
 
-  // The side's boxes stand over the page on a phone: with none of it in hand yet,
-  // the page waits as a whole and comes in one piece.
+  // With none of it in hand yet, the page waits as a whole and comes in one piece.
   if (!ready) return <RoutePending />
 
-  const last = lastPilot(pilots)
   const cards = pilots.map((p): PilotCard => {
     const link = softLinks.find(l => l.type === 'mech-to-pilot' && l.to.id === p.id)
     const mech = mechs.find(m => m.id === link?.from.id)
@@ -470,11 +467,9 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
       name={PRODUCT.build}
       foot={<Tagline />}
       sideLabel={buildShelvesCopy('yourTrainingBay')}
-      facts={
+      side={
         <ShelvesTogether ready games={games} sharing={sharing} ghosts="side">
           <BaySide
-            pilot={last}
-            game={last && gameRelation(last, games)[0]?.value}
             newMech={newMech(buildShelvesCopy('newMech'))}
             off={off}
             backups={<BackupMenu canImport={canWrite} onResult={setImportResult} />}
@@ -483,7 +478,6 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
         </ShelvesTogether>
       }
       tabs={
-        // With the side's boxes: a Campaign's name in them would push the tabs down on a phone.
         <ShelvesTogether ready games={games} sharing={sharing} ghosts="none">
           <PartTabs
             label={buildShelvesCopy('yourTrainingBay')}

@@ -264,7 +264,7 @@ export function IndexLedger({
             ? {
                 rank: {
                   key: SORT_TECH_LEVEL,
-                  label: islandsCopy('tl'),
+                  label: islandsCopy('tech'),
                   title: islandsCopy('techLevel')
                 }
               }

@@ -44,7 +44,7 @@ export function unitName(unit: Pick<UnitRow, 'kind' | 'body'>): string | null {
   return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null
 }
 
-const UNASSIGNED = 'That entity is unassigned — it must be assigned before it can be edited'
+const UNASSIGNED = 'That one isn’t assigned to anyone. Assign it before you edit it'
 const NOT_YOURS = 'You cannot edit another player’s entity'
 export const LEAVING = 'That is on its way somewhere else; try again in a moment'
 const SERVER_ONLY = 'That change can only come from the Campaign itself'
@@ -333,7 +333,7 @@ export class GameUnits {
       if ((!self || unit.ownerId !== null) && !this.store.isTableRunner(member)) {
         throw new RoomRefusal(
           self
-            ? 'A crewmate already holds that — it has to be unassigned before anyone else can take it'
+            ? 'A crewmate already holds that. It has to be unassigned before anyone else can take it'
             : 'Only the Mediator can assign that to somebody else'
         )
       }

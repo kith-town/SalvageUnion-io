@@ -43,7 +43,7 @@ describe('the Starter Set landing', () => {
       page: 'p.12'
     })
     // The first session mixes booklets, so it names each, as the campaign book does.
-    expect(rowsOf(container, 'first-session')[0]?.page).toBe('p.14 CR')
+    expect(rowsOf(container, 'first-session')[0]?.page).toBe('Core Rulebook p.14')
   })
 
   test('a whole catalog opens filtered to the box, reprints included', () => {

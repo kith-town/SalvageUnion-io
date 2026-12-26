@@ -385,11 +385,20 @@
   padding: 0 var(--space-12) var(--space-12);
 }
 
+/* The card's own paper, tinted on every second path as the card is (`[data-rows]`). */
 .su-class-path__cite {
   background-color: var(--color-surface);
   color: var(--color-ink);
   font-size: var(--text-body);
   padding: var(--space-4) var(--space-8);
+}
+
+.su-class-path:nth-child(even) .su-class-path__cite {
+  background-color: color-mix(
+    in srgb,
+    var(--su-kind, var(--color-stamp)) 26%,
+    var(--color-surface)
+  );
 }
 
 /* The Training tiers as rows: one line each, name then what opens it. */

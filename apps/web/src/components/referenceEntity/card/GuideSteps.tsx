@@ -53,8 +53,8 @@ const CRAFT_COLUMNS: readonly LedgerColumn[] = [
     phone: true
   },
   { key: 'slots', label: compositionsCopy('slots'), statKey: 'slotsRequired', phone: true },
-  { key: 'rng', label: compositionsCopy('rng'), title: compositionsCopy('range'), kind: 'text' },
-  { key: 'dmg', label: compositionsCopy('dmg'), title: compositionsCopy('damage'), kind: 'text' }
+  { key: 'rng', label: compositionsCopy('range'), kind: 'text' },
+  { key: 'dmg', label: compositionsCopy('damage'), kind: 'text' }
 ]
 
 /** An option as a crafting step's Ledger line: its SV, Slots, range and damage. */

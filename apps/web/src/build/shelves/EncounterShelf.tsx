@@ -95,8 +95,8 @@ export function EncounterShelf({
       tone="adversary"
       columns={[
         { key: 'game', label: 'Campaign', kind: 'text' },
-        { key: 'opp', label: 'Opposition', kind: 'figure' },
-        { key: 'tables', label: 'Tables', kind: 'figure' }
+        { key: 'opp', label: buildPrepCopy('opposition'), kind: 'figure' },
+        { key: 'tables', label: buildPrepCopy('pinnedTables'), kind: 'figure' }
       ]}
       action={
         <Button

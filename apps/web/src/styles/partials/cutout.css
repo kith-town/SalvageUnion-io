@@ -68,6 +68,11 @@
   background-color: var(--color-surface);
 }
 
+/* A band over a list of cards flush on it: the hole is the first card's paper. */
+.su-slab-section:has(> .su-slab-section__body > .su-class-paths) > .su-rule-head {
+  background-color: var(--color-surface);
+}
+
 /* The panel closes in its band's paint (hard rule R38): its sides, and a foot
    as heavy as a Ledger's, drawn over its edge so nothing in it moves. */
 :is(

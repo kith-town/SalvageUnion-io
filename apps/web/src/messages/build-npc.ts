@@ -41,7 +41,7 @@ export const npcCopy = messages({
   addAnActionOrTrait: 'Add an action or trait from the reference',
   matches: 'Matches',
   noActionsMatch: 'No actions match',
-  alreadyListed: '{displayTitle} — already listed',
+  alreadyListed: '{displayTitle}, already listed',
   add: 'Add {displayTitle}',
   name: 'Name',
   position: 'Position',

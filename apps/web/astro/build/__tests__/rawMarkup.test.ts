@@ -65,11 +65,7 @@ describe('rendered pages', () => {
       'title="Hybrid"><span>Hybrid</span>'
     ],
     ['a two-roll columns table', '/roll-tables/callsign-table', 'data-island="ColumnsTableIsland"'],
-    [
-      'a server-rendered card with its trait chips',
-      '/abilities/auto-turret',
-      'data-chip-class="traits"'
-    ]
+    ['a server-rendered card with its traits', '/abilities/auto-turret', 'data-peek="traits:']
   ])('renders %s without raw markup', (_label, route, marker) => {
     const html = renderRoute(route)
     expect(renderedBody(html)).toContain(marker)
