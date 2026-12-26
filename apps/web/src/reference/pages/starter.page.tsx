@@ -79,9 +79,16 @@ function citedPage(entity: object, booklet: Booklet): number | undefined {
   return undefined
 }
 
-/** `p.14`, or `p.14 CR` on a map that mixes booklets, as the campaign book cites. */
+/** Each booklet by its name, for a map that mixes them. */
+const BOOKLET_NAMES: Partial<Record<Booklet, string>> = {
+  PH: pagesCopy('starterPilotsHandbook'),
+  PC: pagesCopy('starterPartsCatalogue'),
+  CR: pagesCopy('starterCoreRulebook')
+}
+
+/** `p.14`, or `Core Rulebook p.14` on a map that mixes booklets. */
 function pageLabel(page: number, booklet: Booklet | undefined): string {
-  return booklet ? `p.${page} ${booklet}` : `p.${page}`
+  return booklet ? `${BOOKLET_NAMES[booklet] ?? booklet} p.${page}` : `p.${page}`
 }
 
 function rowOf(line: MapLine, map: BookMap): ContentsRow | null {
@@ -267,12 +274,11 @@ function page(): PageResult {
       <SplitFrame
         name={pagesCopy('starterTitle')}
         tone="build"
-        facts={<p className="su-halves__lede">{pagesCopy('starterLede')}</p>}
         side={
-          <aside className="su-home__aside" aria-label={pagesCopy('starterOpenTheBox')}>
+          <aside className="su-home__aside" aria-label={pagesCopy('starterTitle')}>
             <StartHere
               id="open-the-box"
-              title={pagesCopy('starterOpenTheBox')}
+              title={pagesCopy('starterStart')}
               steps={STEPS}
               hrefs={hrefs}
             />

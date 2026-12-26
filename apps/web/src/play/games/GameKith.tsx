@@ -9,17 +9,14 @@
  * coming up and the last recap, with a way onto kith.town. The Game's crew,
  * seats and play stay here: Kith.town away, the section says so and the Game
  * plays on.
- *
- * Every Game's page says it is powered by kith.town (Jrvs, Dec 15), linked or not.
  */
 
-import { KITH_SITE } from 'kithtown/kith/core'
 import type { CampaignCardAnswerDetail } from 'kithtown/kith/ui/react/campaign-card'
 import { CampaignCard, memberCampaign } from 'kithtown/kith/ui/react/campaign-card'
 import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useState } from 'react'
 import { FieldError } from '../../components/app'
-import { InlineRef, SlabSection, Text } from '../../components/index'
+import { Skeleton, SlabSection, Text } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { playKithCopy } from '../../messages/play-kith'
 import { useAwaited } from '../../replica/awaited'
@@ -27,10 +24,9 @@ import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { useSettled } from '../useSettled'
 import { HUB_BODY } from './hubStyles.model'
+import { NotOnKith } from './NotOnKith'
+import { notOnKith } from './notOnKith.model'
 import type { KithSide as Side } from './useKithSide'
-
-/** Where a Game not yet on Kith.town points. */
-const KITH_HOME = `${KITH_SITE}/`
 
 /** Loads the kit's element; a failed load (a stale deploy) leaves the wrapper's plain host. */
 function define(): Promise<unknown> {
@@ -39,7 +35,6 @@ function define(): Promise<unknown> {
 
 /** Why the section has no campaign to show. */
 function whyNot(side: Side, mediator: boolean): string {
-  if (side.why === 'setup') return playKithCopy('notOnKithYet')
   if (side.why === 'away') return playKithCopy('kithAway')
   return playKithCopy(mediator ? 'notShownMediator' : 'notShownPlayer')
 }
@@ -81,27 +76,15 @@ export function GameKith({
         panel
         bodyStyle={HUB_BODY}
       >
-        <Text variant="hint">{playKithCopy('poweredByKith')}</Text>
+        <Skeleton shape="rows" label={playKithCopy('kith')} />
       </SlabSection>
     )
   const { table } = side
-  const powered = (
-    <Text variant="hint">
-      <InlineRef href={table?.url ?? KITH_HOME} target="_blank" rel="noopener">
-        {playKithCopy('poweredByKith')}
-      </InlineRef>
-    </Text>
-  )
-  return table !== null ? (
-    <>
-      <KithSection gameId={gameId} table={table} onAnswered={setSide} />
-      {powered}
-    </>
-  ) : (
+  if (table !== null) return <KithSection gameId={gameId} table={table} onAnswered={setSide} />
+  if (notOnKith(side)) return <NotOnKith />
+  return (
     <SlabSection as="h2" id="kith-heading" title={playKithCopy('kith')} panel bodyStyle={HUB_BODY}>
-      {side.why !== undefined && <Text variant="note">{whyNot(side, mediator)}</Text>}
-      {side.off === true && <Text variant="note">{playKithCopy('offKith')}</Text>}
-      {powered}
+      <Text variant="note">{whyNot(side, mediator)}</Text>
     </SlabSection>
   )
 }

@@ -26,7 +26,7 @@ import { Badge } from '../../atoms/Badge'
 import { assetSrcSetFor } from '../../compositions/assetSrcSet'
 import type { StatItem } from '../../containers/statsBarTypes'
 import type { ChipSet } from '../../entity'
-import { Chips } from '../../entity'
+import { Chips, FactLine } from '../../entity'
 import { EntitySurfaceProvider } from '../../entity/EntitySurface'
 import { useEntitySurface, useReferenceLinks } from '../../entity/entitySurfaceContext'
 import { SelectedSeal } from '../../entity/modes/select'
@@ -60,6 +60,7 @@ import {
   schemaOf,
   sectionHeadingLevel
 } from './cardHelpers'
+import { cardLine } from './cardLine'
 import { CRAWLER_ABILITY_SEAL, resolveCardSections } from './cardSections'
 import { cardStripSlots } from './cardStrip'
 import { EntityCardIdentityFooter } from './EntityCardIdentityFooter'
@@ -69,6 +70,7 @@ import { splitFacets } from './facetSplit'
 import { labelChips } from './labelChips'
 import { isLegalStartingPatternOf } from './legalStartingPattern'
 import { CardLead, CardStack } from './NestedCards'
+import { PageSubLine } from './PageSubLine'
 import { PatternList } from './PatternListRow'
 import { PatternLoadoutRows } from './PatternLoadout'
 import { PickSurface } from './PickSurface'
@@ -113,34 +115,6 @@ import type {
  * Sections that nest cards receive this card as `NestedCard`, never importing
  * it, so no section module imports back into this one.
  */
-
-/**
- * What leads a page's prose column: any `subtitleExtra`, then a "Suggested"
- * stamp. The page's chips are its chapter band's (`resolveEntityPageMeta`).
- */
-function PageSubLine({
-  extra,
-  children
-}: {
-  extra: ReactNode
-  /** The leading stamp ("Suggested"). */
-  children: ReactNode
-}) {
-  return (
-    <>
-      {extra}
-      <Chips
-        chips={NO_CHIPS}
-        size="compact"
-        marks={children}
-        align="end"
-        className="su-entity-page__tags"
-      />
-    </>
-  )
-}
-
-const NO_CHIPS: ChipSet = { durations: [], facts: [], tags: [] }
 
 function ReferenceEntityCardInner({
   data,
@@ -351,12 +325,15 @@ function ReferenceEntityCardInner({
   })
   // E17: every chip in ONE group, in the stat order (`Chips`).
   const facets = splitFacets(cells)
+  // A Peek keeps its chips; every other card says them in one quiet line under
+  // its head, the cost alone on it.
   const chips: ChipSet = {
-    durations: facets.stamps,
+    durations: insidePeek ? facets.stamps : [],
     ...(costLabel ? { cost: costLabel } : {}),
-    facts: [...effectiveHeaderStats, ...facets.facts],
-    tags: facets.tags
+    facts: insidePeek ? [...effectiveHeaderStats, ...facets.facts] : [],
+    tags: insidePeek ? facets.tags : []
   }
+  const line = insidePeek || onPage ? [] : cardLine(cells, facets, effectiveHeaderStats, entity)
   const tree = isAction || isPattern ? undefined : treeRelationNodes(entity) // its tree's chips
   // A page's chips ride its band (`resolveEntityPageMeta`); its body keeps "Suggested".
   const hasSubLine = onPage && !!suggestedNode
@@ -505,7 +482,15 @@ function ReferenceEntityCardInner({
   }
 
   const after = [afterExtraContent, rendersFooter, !hide?.patterns && patternList.length]
-  const under = [subtitleExtra, body, rollTableNode, patternSection, actionsNode, nestedGroupsNode]
+  const under = [
+    line.length,
+    subtitleExtra,
+    body,
+    rollTableNode,
+    patternSection,
+    actionsNode,
+    nestedGroupsNode
+  ]
   const lone = !depth && ![...under, ...after].some(Boolean) // +MORE alone, nested a body (C2b)
   // A Peek opened from a card below Full, or nested in one, is a Mini (E23).
   return (
@@ -514,6 +499,11 @@ function ReferenceEntityCardInner({
         {/* Paper, radius and clip are `.su-ec-frame` (ADR-046), weight, dash and band ours. */}
         <div className="su-ec-frame" style={frameStyle}>
           {!hide?.head && header(lone ? 'more' : 'body')}
+          {!hide?.head && line.length > 0 && (
+            <div style={{ padding: `${space[8]} ${compact ? space[12] : space[14]} 0` }}>
+              <FactLine parts={line} linkable={!interactive} />
+            </div>
+          )}
           {/* SLOT: subtitleExtra — an extra line under the header (absent ⇒ nothing). */}
           {subtitleExtra && (
             <div style={{ padding: `${space[4]} ${compact ? space[12] : space[14]} 0` }}>
@@ -522,7 +512,7 @@ function ReferenceEntityCardInner({
           )}
           {body}
           <CardLead
-            bare={!subtitleExtra && !body}
+            bare={!subtitleExtra && !body && line.length === 0}
             nested={!!(actionsNode || nestedGroupsNode)}
             table={rollTableNode}
             size={size}

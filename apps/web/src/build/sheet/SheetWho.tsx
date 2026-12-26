@@ -150,7 +150,10 @@ export function SheetLine({
       key: 'game',
       says: game.href ? <InlineRef href={game.href}>{game.name}</InlineRef> : game.name
     },
-    userMade && { key: 'made-by', says: userMade.madeBy }
+    userMade && {
+      key: 'made-by',
+      says: buildSheetCopy('homebrewBy', { maker: userMade.madeBy })
+    }
   ].filter(part => typeof part === 'object')
   if (parts.length === 0) return null
   return (

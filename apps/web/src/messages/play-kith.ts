@@ -4,14 +4,12 @@ import { messages } from './define'
 
 export const playKithCopy = messages({
   kith: 'Kith.town',
-  poweredByKith: 'Powered by Kith.town',
-  notOnKithYet:
-    'This Campaign isn’t on Kith.town yet, so there’s no schedule here. New ones take a moment. Its Mediator may need to sign in at kith.town.',
+  notOnKith: 'This Campaign isn’t on Kith.town.',
+  openKith: 'Open Kith.town',
   kithAway: 'Kith.town is down, so the schedule and recaps aren’t showing. Everything else works.',
   notShownMediator:
     'Kith.town doesn’t have you as this Campaign’s GM, so the schedule and recaps aren’t showing.',
   notShownPlayer: 'You may not have a seat on Kith.town. Ask your Mediator.',
   answerWanted: ', say if you can make the next session',
-  offKith: 'The Mediator took this Campaign off Kith.town.',
   answerDidNotLand: 'Your answer didn’t reach Kith.town. Try again.'
 })

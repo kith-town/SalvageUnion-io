@@ -8,22 +8,22 @@ const traits = SalvageUnionReference.findAllIn('traits', () => true) as RefMetaE
 const [first, second] = traits as [RefMetaEntity, RefMetaEntity]
 
 describe('NeighbourRow', () => {
-  test('each side is its cut-out alone, the relation and the name; the forward side at its end', () => {
+  test('the way back and the way on are quiet links, an arrow each, the word for a screen reader', () => {
     const { container } = render(
       <NeighbourRow
-        as="h2"
         neighbours={[
-          { label: 'Previous', entities: [first] },
+          { label: 'Previous', entities: [first], back: true },
           { label: 'Next', entities: [second], end: true }
         ]}
       />
     )
-    const previous = screen.getByRole('heading', { name: new RegExp(`^Previous:.${first.name}$`) })
-    expect(previous).toBeTruthy()
-    expect(screen.getByRole('heading', { name: new RegExp(`^Next:.${second.name}$`) })).toBeTruthy()
-    // No body under either cut-out.
-    expect(container.querySelector('.su-slab-section__body')).toBeNull()
-    expect(container.querySelectorAll('.su-entity-page__section--end')).toHaveLength(1)
+    expect(screen.queryByRole('heading')).toBeNull()
+    const [previous, next] = screen.getAllByRole('listitem')
+    expect(previous?.textContent).toBe(`Previous: ${first.name}`)
+    expect(next?.textContent).toBe(`Next: ${second.name}`)
+    expect(previous?.firstElementChild?.tagName.toLowerCase()).toBe('svg')
+    expect(next?.lastElementChild?.tagName.toLowerCase()).toBe('svg')
+    expect(container.querySelectorAll('.su-neighbours__end')).toHaveLength(1)
   })
 
   test('a side with several names lists them; an empty side is not drawn, and a row with none is nothing', () => {

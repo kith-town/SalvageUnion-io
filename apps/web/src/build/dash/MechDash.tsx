@@ -73,7 +73,7 @@ import { unloadLot } from './unloadLot.model'
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
 
 const CARGO_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
+  { key: 'tl', label: buildSheetCopy('techHead'), title: buildSheetCopy('techLevel') },
   { key: 'units', label: buildSheetCopy('slots'), phone: true }
 ]
 

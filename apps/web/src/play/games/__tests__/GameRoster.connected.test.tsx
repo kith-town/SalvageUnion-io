@@ -381,14 +381,12 @@ describe('what the game will accept', () => {
 })
 
 describe('the empty slot', () => {
-  test('ends the pilots, holding + New Pilot, and says so when nobody has brought anything', async () => {
+  test('ends the pilots with + New Pilot, and says so when nobody has brought anything', async () => {
     await renderAs(ME, listing({ pilots: [MY_PILOT] }))
-    const slot = screen.getByText('Room for another Pilot').parentElement as HTMLElement
-    expect(within(slot).getByRole('link', { name: '+ New Pilot' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: '+ New Pilot' })).toBeTruthy()
     cleanup()
     await renderAs(ME, listing())
     expect(screen.getByText('Nobody has added a Pilot or Mech yet.')).toBeTruthy()
-    expect(screen.queryByText('Room for another Pilot')).toBeNull()
   })
 })
 

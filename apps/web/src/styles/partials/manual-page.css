@@ -23,7 +23,7 @@
   display: contents;
 }
 
-.su-manual > .su-manual__stats {
+.su-manual > .su-page-stats {
   order: 0;
 }
 
@@ -134,39 +134,89 @@
   }
 }
 
-/* The stat column (`.su-stat-column`, its Stats' plates), four to a row: all
-   eight stats in two tight rows. A phone reads the short labels. */
-.su-stat-column.su-manual__stats {
-  --su-grid-gap: var(--space-6);
-  --su-grid-max: 4;
+/* A Page's numbers (`PageStats`): a paper tile each, two to a row, the full
+   name at the left and the number at the right, on every width. */
+.su-page-stats.su-grid {
+  --su-grid-gap: var(--space-8);
+  --su-grid-max: 2;
   list-style: none;
+  margin: 0;
   padding: 0;
+  width: 100%;
 }
 
-@media (width >= 40rem) {
-  .su-stat-column.su-manual__stats {
-    --su-grid-gap: var(--space-8);
-  }
-
-  .su-manual__stats .su-stat-column__stat > .su-stat-plate--label {
-    padding: 0 var(--space-8);
-  }
-
-  .su-manual__stats .su-stat-column__stat > .su-stat-plate--value {
-    width: 44px;
-  }
+.su-page-stats__item {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  color: var(--color-ink);
+  display: flex;
+  min-height: 40px;
+  min-width: 0;
 }
 
-@media not (width >= 40rem) {
-  .su-manual__stats .su-stat-column__stat > .su-stat-plate--label {
-    font-size: var(--text-chip);
-    justify-content: center;
-    padding: 0 var(--space-4);
-  }
+/* On the colour a tile is cream, as every box of a side is. */
+.su-halves__facts .su-page-stats__item {
+  background: var(--color-wk-bg);
+}
 
-  .su-manual__stats .su-stat-column__stat > .su-stat-plate--value {
-    width: 36px;
-  }
+/* A reading in words (a hybrid class's two requirements) takes the row. */
+.su-page-stats > .su-page-stats__item--words {
+  flex-basis: 100%;
+}
+
+.su-page-stats__item > .su-chip-link,
+.su-page-stats__item > st-button,
+.su-page-stats__item > st-button > .su-chip-link {
+  align-items: stretch;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Two classes: the Stat's own frame and plates (`atoms.css`) come later. */
+.su-page-stats .su-page-stats__stat {
+  align-items: baseline;
+  background: none;
+  border: 0;
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-8);
+  height: auto;
+  justify-content: space-between;
+  min-width: 0;
+  padding: var(--space-6) var(--space-12);
+  width: auto;
+}
+
+.su-page-stats .su-page-stats__stat > .su-stat-plate {
+  align-self: baseline;
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 0;
+  width: auto;
+}
+
+.su-page-stats .su-page-stats__stat > .su-stat-plate--label {
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+}
+
+.su-page-stats .su-page-stats__stat > .su-stat-plate--value {
+  font-size: var(--text-title);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-extrabold);
+  white-space: nowrap;
+}
+
+.su-page-stats .su-page-stats__item--words .su-stat-plate--value {
+  font-size: var(--text-body);
+  text-align: end;
+  white-space: normal;
 }
 
 /* ── The chassis ability in the side column ─────── */
@@ -214,7 +264,7 @@
   order: 2;
 }
 
-.su-manual__side > .su-manual__stats {
+.su-manual__side > .su-page-stats {
   order: 0;
 }
 
@@ -299,25 +349,4 @@
   .su-searcher__page .su-manual__side > * {
     margin-top: 0;
   }
-}
-
-/* And it reads the short labels, as a phone does: four tiles share its width. */
-.su-searcher__page .su-stat-label--long {
-  display: none;
-}
-
-.su-searcher__page .su-stat-label--short {
-  display: inline;
-}
-
-.su-searcher__page
-  .su-entity-page
-  .su-stat-column.su-stat-column
-  .su-stat-column__stat
-  > .su-stat-plate--label:has(.su-stat-label--short) {
-  --su-tile-label-size: var(--text-chip);
-}
-
-.su-searcher__page .su-manual__stats .su-stat-column__stat > .su-stat-plate--label {
-  padding: 0 var(--space-4);
 }

@@ -1,7 +1,8 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { useMemo } from 'react'
 import { getEntitySlug } from 'salvageunion-reference'
 import { space } from '../../design/tokens'
+import { SRD_CRUMB } from '../../lib/constants'
 import { PROSE } from '../../lib/docPageStyles'
 import { itemHref } from '../../lib/entityHref'
 import { schemaPluralLabel } from '../../lib/schemaLabels'
@@ -18,7 +19,15 @@ import { Highlight } from '../atoms/Highlight'
 import { InlineRef } from '../atoms/InlineRef'
 import { HeroSearchStatic } from '../HeroSearch'
 import type { ContentsRow, EntityFormModel, LedgerColumn, LedgerRow } from '../index'
-import { ContentsChapter, Ledger, Pending, Stat } from '../index'
+import {
+  BreadcrumbTrail,
+  ChapterBandTrail,
+  ContentsChapter,
+  Ledger,
+  Pending,
+  SplitFrame,
+  Stat
+} from '../index'
 import { DocumentLinks } from './DocumentLinks'
 import { IslandErrorBoundary } from './IslandErrorBoundary'
 
@@ -65,15 +74,13 @@ const COLUMNS: readonly LedgerColumn[] = [
   { key: 'kind', label: compositionsCopy('kind'), kind: 'text' },
   {
     key: 'rng',
-    label: compositionsCopy('rng'),
-    title: compositionsCopy('range'),
+    label: compositionsCopy('range'),
     kind: 'text',
     phone: true
   },
   {
     key: 'dmg',
-    label: compositionsCopy('dmg'),
-    title: compositionsCopy('damage'),
+    label: compositionsCopy('damage'),
     kind: 'text',
     phone: true
   },
@@ -135,6 +142,57 @@ const SECTIONS = {
   gap: space[24]
 } satisfies CSSProperties
 
+/** The page's trail: it stands under the Reference. */
+const TRAIL = [
+  { name: SRD_CRUMB.name, url: '/reference/' },
+  { name: pagesCopy('searchResults'), url: '/search/' }
+]
+
+const resultsId = (index: number) => `results-${index}`
+
+/**
+ * The page in the split view: the search, and how many of each kind it found,
+ * stand in the side half; a kind goes to its results. A narrow screen has the
+ * search alone there, so the results start right after.
+ */
+function SearchFrame({
+  query,
+  kinds = [],
+  children
+}: {
+  query: string | undefined
+  kinds?: ReturnType<typeof groupResults>
+  children: ReactNode
+}) {
+  return (
+    <ChapterBandTrail.Provider value={<BreadcrumbTrail breadcrumbs={TRAIL} placement="band" />}>
+      <SplitFrame
+        name={pagesCopy('searchResults')}
+        className="su-search-results"
+        side={
+          <div className="su-search-side">
+            <HeroSearchStatic query={query} shortcut="" />
+            {kinds.length > 1 && (
+              <ul className="su-search-side__kinds">
+                {kinds.map((group, i) => (
+                  <li key={group.kind}>
+                    <a href={`#${resultsId(i)}`}>
+                      <span>{group.kind}</span>
+                      <b>{group.results.length}</b>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        }
+      >
+        <div style={SECTIONS}>{children}</div>
+      </SplitFrame>
+    </ChapterBandTrail.Provider>
+  )
+}
+
 type SearchResultsIslandProps = {
   /** The address's search string; defaults to `location.search`. Tests pass their own. */
   search?: string
@@ -162,11 +220,9 @@ export function SearchResultsIsland({ search, lookups }: SearchResultsIslandProp
 
   // What was searched for stays in a field of its own, to refine (RR6-02);
   // a phone's bar has no field, only its button.
-  const refine = <HeroSearchStatic query={query} shortcut="" />
   if (!query)
     return (
-      <div style={SECTIONS}>
-        {refine}
+      <SearchFrame query={query}>
         {lookups && (
           <div className="su-grid su-search-lookups">
             <ContentsChapter
@@ -183,35 +239,33 @@ export function SearchResultsIsland({ search, lookups }: SearchResultsIslandProp
             />
           </div>
         )}
-      </div>
+      </SearchFrame>
     )
   if (!ready)
     return (
-      <div style={SECTIONS}>
-        {refine}
+      <SearchFrame query={query}>
         <Pending searching />
-      </div>
+      </SearchFrame>
     )
 
   if (results.length === 0) {
     return (
-      <div style={SECTIONS}>
-        {refine}
+      <SearchFrame query={query}>
         <p style={LINE}>
           {islandsCopy('nothingCloseTo', { query })}. {islandsCopy('searchNoneBrowse')}{' '}
           <InlineRef href="/reference/">{islandsCopy('searchNoneListings')}</InlineRef>{' '}
           {islandsCopy('searchNoneOr')}{' '}
           <InlineRef href="/rules/">{islandsCopy('searchNoneRules')}</InlineRef>.
         </p>
-      </div>
+      </SearchFrame>
     )
   }
 
+  const groups = groupResults(results)
   const count = `${results.length}${results.length >= LIMIT ? '+' : ''}`
   return (
     <IslandErrorBoundary>
-      <div style={SECTIONS}>
-        {refine}
+      <SearchFrame query={query} kinds={groups}>
         <p style={LINE} aria-live="polite">
           {results.length === 1
             ? islandsCopy('oneResultFor', { query })
@@ -220,11 +274,11 @@ export function SearchResultsIsland({ search, lookups }: SearchResultsIslandProp
         <DocumentLinks>
           {/* A result followed opens at its top, the next Tab in its content (r8 G3). */}
           <div onClickCapture={followed} style={SECTIONS}>
-            {groupResults(results).map((group, i) => {
+            {groups.map((group, i) => {
               const first = models.get(group.results[0]?.entityId ?? '')
               return (
-                <section key={group.kind} aria-labelledby={`results-${i}`}>
-                  <h2 id={`results-${i}`} className={SR_ONLY}>
+                <section key={group.kind} aria-labelledby={resultsId(i)}>
+                  <h2 id={resultsId(i)} className={SR_ONLY}>
                     {group.kind}
                   </h2>
                   <Ledger
@@ -243,7 +297,7 @@ export function SearchResultsIsland({ search, lookups }: SearchResultsIslandProp
             })}
           </div>
         </DocumentLinks>
-      </div>
+      </SearchFrame>
     </IslandErrorBoundary>
   )
 }

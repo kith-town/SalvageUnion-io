@@ -214,6 +214,9 @@ test('a Peek of every kind is terminal', { tag: '@pr' }, async ({ page }) => {
     // opener: open every row, as a reader reaching for them would.
     const shut = page.locator('.su-open__toggle[aria-expanded="false"]')
     for (let left = await shut.count(); left > 0; left--) await shut.first().click()
+    // A bay's box keeps its rules under its Rules: open each.
+    const rules = page.locator('.su-dash-more[aria-expanded="false"]').filter({ visible: true })
+    for (let left = await rules.count(); left > 0; left--) await rules.first().click()
     // A class page's Ability unfolds its rules in place (R43's one fold), the
     // roll Mini of its action among them: unfold each, as a reader would.
     const folded = page.locator('details.su-ability-open:not([open]) > summary')

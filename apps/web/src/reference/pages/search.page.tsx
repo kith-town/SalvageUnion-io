@@ -7,13 +7,11 @@
  */
 
 import { SearchResultsIsland } from '../../components/islands/SearchResultsIsland'
-import { space } from '../../design/tokens'
 import { SITE_URL, SRD_CRUMB } from '../../lib/constants'
 import { pageTitle } from '../../lib/pageTitle'
 import { atTheTable, browseTheReference } from '../../lib/tableLookups'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Island } from '../../runtime/Island'
-import { DocPage } from '../DocPage'
 import type { PageModule, PageResult } from '../types'
 
 function page(): PageResult {
@@ -29,14 +27,10 @@ function page(): PageResult {
       breadcrumbs: [SRD_CRUMB, { name: pagesCopy('searchResults'), url }]
     },
     children: (
-      <DocPage title={pagesCopy('searchResults')} measure="full" gap={space[24]}>
-        {/* Holds the list's room until it arrives (`.su-search-results`, shared.css). */}
-        <div className="su-search-results">
-          <Island name="SearchResultsIsland" client="load" props={{ lookups }}>
-            <SearchResultsIsland lookups={lookups} />
-          </Island>
-        </div>
-      </DocPage>
+      // The island draws its own frame: what it found is counted in the side half.
+      <Island name="SearchResultsIsland" client="load" props={{ lookups }}>
+        <SearchResultsIsland lookups={lookups} />
+      </Island>
     )
   }
 }

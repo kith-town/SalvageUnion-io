@@ -1,15 +1,16 @@
 /**
  * PhoneActions — what a unit can do now, one line each at the top of its sheet in
- * one column (`Strip`'s `actions`): its name, a quiet line of what it is, and one
- * button that says what it costs. The button opens the sheet's Roll on it; the
+ * one column (`Strip`'s `actions`): its name, a quiet line of what it is with its
+ * Damage first, what it costs, and one button. The button opens the sheet's Roll on it; the
  * name opens its rules in place.
  */
 
+import type { ReactNode } from 'react'
 import { useContext, useId } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { ActLine } from '../../components/app'
 import { capsLabel, cn } from '../../components/index'
-import { FACT_DOT, rangeWords } from '../../lib/factWords'
+import { damageLed, FACT_DOT, rangeWords } from '../../lib/factWords'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { actionRow } from '../../lib/rules/actionRow'
 import { stripHostParenthetical } from '../../lib/stripHostParenthetical'
@@ -17,6 +18,7 @@ import { buildDashCopy } from '../../messages/build-dash'
 import { buildRollCopy } from '../../messages/build-roll'
 import { SheetRollContext } from '../roll/rollContext.model'
 import { asks, attacks } from '../roll/sheetRoll.model'
+import { Cost } from './Cost'
 import { stated } from './itemFact.model'
 import { RowRules } from './RowRules'
 
@@ -37,13 +39,14 @@ const sentence = (parts: readonly string[]): string => {
   return line.charAt(0).toUpperCase() + line.slice(1)
 }
 
-/** What it is, whose, how far it reaches, how long it takes and how many are left. */
-function noteOf(action: PlayAction, left: number | null, techLevel: number | undefined): string {
+/** What it does to its target, first; what it is, whose, how far it reaches, how long it takes and how many are left. */
+function noteOf(action: PlayAction, left: number | null, techLevel: number | undefined): ReactNode {
   const { model } = actionRow(action, { techLevel })
   const { actionType } = action.action
   const range = model.facts.find(fact => fact.key === 'range')?.value ?? stated(model, 'range')
+  const damage = model.facts.find(fact => fact.key === 'damage')?.value ?? stated(model, 'damage')
   const whose = action.companion?.name ?? action.ownerName
-  return sentence([
+  const rest = sentence([
     whose !== action.name
       ? whose
       : action.kind === 'ability'
@@ -63,6 +66,14 @@ function noteOf(action: PlayAction, left: number | null, techLevel: number | und
             }),
     left === null ? '' : buildDashCopy('usesOf', { left, max: action.economy.maxUses })
   ])
+  if (damage === '') return rest
+  return (
+    <>
+      <b>{damageLed(String(damage))}</b>
+      {rest && FACT_DOT}
+      {rest}
+    </>
+  )
 }
 
 /** Its price in AP or EP, where it has one. */
@@ -115,7 +126,8 @@ export function PhoneActions({
               key={action.key}
               name={stripHostParenthetical(action.name, action.ownerName)}
               note={noteOf(action, host.usesLeft(action), techLevel)}
-              act={price ?? buildRollCopy(attack ? 'attack' : 'use')}
+              cost={price && <Cost cost={price} />}
+              act={buildRollCopy(attack ? 'attack' : 'use')}
               actLabel={price ? `${use}, ${price}` : use}
               opensDialog
               onPress={() => host.start([action])}

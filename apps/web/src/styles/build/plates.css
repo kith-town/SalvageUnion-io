@@ -11,6 +11,11 @@
   padding-inline: var(--su-page-gutter-inline);
 }
 
+/* Until it is known which tabs there are the row keeps its place. */
+.su-game-tabs[data-unread] {
+  visibility: hidden;
+}
+
 .su-game-tabs .su-game-tab {
   background-color: var(--color-surface);
   border: var(--bw-pill) solid var(--color-ink);
@@ -91,11 +96,15 @@
 .su-campaign-crew {
   display: flex;
   flex-wrap: wrap;
-  background-color: color-mix(in srgb, var(--color-surface) 78%, var(--color-pilot));
   gap: var(--bw-pill);
   list-style: none;
   margin: 0;
   padding: 0;
+}
+
+/* The pictures' tint is the card's, so the name's cut-out opens into it. */
+[data-handback]:has(.su-campaign-crew) {
+  background-color: color-mix(in srgb, var(--color-surface) 78%, var(--color-pilot));
 }
 
 .su-campaign-crew > li {
@@ -141,6 +150,7 @@
 
 .su-campaign-foot {
   align-items: center;
+  background-color: var(--color-surface);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-8) var(--space-16);

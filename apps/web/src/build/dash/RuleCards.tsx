@@ -3,10 +3,10 @@
  * printed: a mech's Systems and Modules, a crawler's bays, a pilot's
  * gear. It takes the open Ledger's props, so a section words its rows once: the
  * card's head is a band in the unit's colour with the name cut out of it (R45),
- * the Damage (or a crew lead's HP) and the cost big on the band beside its way
+ * a crew lead's HP and the cost big on the band beside its way
  * into the Roll, the rules under them, and the other figures, its
- * condition and Edit's controls close it. Range and the kind of action are the
- * rules' own line (`RowRules`), so a card with rules leaves their columns out.
+ * condition and Edit's controls close it. Damage, Range and the kind of action are
+ * the rules' own line (`RowRules`), so a card with rules leaves their columns out.
  * Paper prints the Ledger itself, its rules open where the section says `whole`:
  * a mech's and a crawler's do, a pilot's keeps to its two pages (r8 F2).
  */
@@ -21,7 +21,7 @@ import { usePrinting } from '../sheet/printing.model'
 /** What a card's head sets big, on the right. */
 const HEAD = new Set(['damage', 'hp', 'cost'])
 /** What a card's own rules already say. */
-const SAID = new Set(['action', 'range'])
+const SAID = new Set(['action', 'range', 'damage'])
 
 /** The name on its cut-out, in the caps every cut-out wears. */
 const NAME = cn('su-rule-card__name', capsLabel({ weight: 'inherit' }))
@@ -41,12 +41,11 @@ function RuleCard({
   const cells = columns
     .map((column, at) => ({ column, cell: row.cells[at] }))
     .filter(({ cell }) => !isBlank(cell))
-  const head = cells.filter(({ column }) => HEAD.has(column.key))
+  const said = (key: string) => row.detail !== undefined && SAID.has(key)
+  const head = cells.filter(({ column }) => HEAD.has(column.key) && !said(column.key))
   // Uses first: it is the one figure of these that play changes.
   const foot = cells
-    .filter(
-      ({ column }) => !HEAD.has(column.key) && !(row.detail !== undefined && SAID.has(column.key))
-    )
+    .filter(({ column }) => !HEAD.has(column.key) && !said(column.key))
     .sort((a, b) => Number(b.column.key === 'uses') - Number(a.column.key === 'uses'))
   // Edit's controls are many and close the card; Read's one is its way into the Roll.
   const act = edit ? undefined : row.controls

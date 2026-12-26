@@ -126,6 +126,7 @@ export function ClassAbilityStep({
     <ReferenceEntityCard
       data={ability}
       size="compact"
+      readable
       selected
       hide={{ lead: true, flavor: true, choices: true }}
     />
@@ -199,6 +200,7 @@ export function ClassAbilityStep({
           <ReferenceEntityCard
             data={selectedClass as RefClass}
             size="compact"
+            readable
             hide={{ actions: true, choices: true }}
           />
         )}

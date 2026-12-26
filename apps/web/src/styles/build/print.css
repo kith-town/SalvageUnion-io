@@ -170,9 +170,7 @@
   header:not(#\#),
   [role='dialog']:not(#\#),
   st-toaster:not(#\#),
-  button:not([data-print='keep'], .su-chip-link, .su-inline-ref, .su-numeral-field__button):not(
-    #\#
-  ),
+  button:not([data-print='keep'], .su-chip-link, .su-inline-ref):not(#\#),
   a.su-btn:not([data-print='keep']):not(#\#) {
     display: none;
   }

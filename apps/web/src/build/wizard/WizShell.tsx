@@ -3,7 +3,7 @@ import { ChevronLeft, CircleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useRef, useState } from 'react'
 import { ConfirmDialog, NextLabel, SplitPage } from '../../components/app'
-import { Button, HeaderMenu, InlineRef, tokens } from '../../components/index'
+import { Button, HeaderMenu, tokens } from '../../components/index'
 import { widthAtLeast } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { useMediaQuery } from '../../lib/useMediaQuery'
@@ -21,7 +21,6 @@ import { WizFigures } from './WizBuild'
 import { WizStartLines } from './WizStarts'
 import { WizSteps } from './WizSteps'
 import { goToAsked, WizAskedContext } from './wizAsked.model'
-import { promptShows, scrollToAsked, useInView } from './wizPrompt.model'
 import {
   ctaLockedStyle,
   ctaStyle,
@@ -118,11 +117,6 @@ type WizShellProps = {
   /** Signed out on the last step: the build kept as a file or on paper (`KeepAsFile`). */
   keepAsFile?: KeepAsFileActs | undefined
   /**
-   * Said on the action bar, beside the Next: something the step offers out of
-   * sight (`Or start from a Pattern`), and the element a press scrolls to.
-   */
-  prompt?: { text: string; targetId: string } | undefined
-  /**
    * Where the thing a locked Next waits for is (the First Ability table), when
    * it is not the step's first field or choice.
    */
@@ -174,7 +168,6 @@ export function WizShell({
   tryNote,
   signedInBack = false,
   keepAsFile,
-  prompt,
   noteTargetId,
   focusId
 }: WizShellProps) {
@@ -196,11 +189,6 @@ export function WizShell({
   // One name whatever the width draws of it.
   const nextName = `${buildWizardCopy('next')}: ${steps[active + 1] ?? ''}`
   const askCancel = () => (confirmCancel ? setConfirmingCancel(true) : onCancel())
-  // The prompt: gone once pressed, and while its target is on screen.
-  const promptKey = `${active}:${prompt?.text ?? ''}`
-  const [used, setUsed] = useState<string | null>(null)
-  const inView = useInView(prompt?.targetId)
-  const offers = prompt !== undefined && promptShows({ key: promptKey, used, inView })
   // A Next that can say why it is locked keeps its place in the tab order, and
   // a press goes to what is missing; with nothing to say it is off.
   const locked = nextDisabled && footerNote !== undefined && !busy
@@ -306,18 +294,6 @@ export function WizShell({
             {asked && <CircleAlert aria-hidden="true" size={tokens.iconSize.compact} />}
             {footerNote}
           </p>
-          {offers && (
-            <InlineRef
-              className="su-wiz-pill-prompt"
-              onOpen={() => {
-                const target = document.getElementById(prompt.targetId)
-                if (target) scrollToAsked(target)
-                setUsed(promptKey)
-              }}
-            >
-              {prompt.text}
-            </InlineRef>
-          )}
         </div>
       </div>
       <Button

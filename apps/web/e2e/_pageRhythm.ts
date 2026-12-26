@@ -73,11 +73,10 @@ const RHYTHM_SELECTORS: RhythmSelectors = {
   tokenList: '.su-entity-mini-list, .su-mini-grid',
   slab: '[data-slab]',
   parts:
-    '.su-slab-section--page, .su-class-brief, .su-entity-page__art, .su-entity-page__stats, .su-manual__art, .su-manual__stats, .su-ledger, .su-entity-page__opening, .su-entity-page__table, .su-ability-track__or, .su-class-brief__trees, .su-guide__table, .su-guide__toc-block .su-guide__toc, .su-class-contents',
+    '.su-slab-section--page, .su-class-brief, .su-entity-page__art, .su-entity-page__stats, .su-manual__art, .su-page-stats, .su-ledger, .su-entity-page__opening, .su-entity-page__table, .su-ability-track__or, .su-class-brief__trees, .su-guide__table, .su-guide__toc-block .su-guide__toc, .su-class-contents',
   prose: '.su-entity-page__prose, .su-guide__body, .su-guide__ladder-prose',
-  statValue: ':is(.su-entity-page__stats, .su-manual__stats) .su-stat-column__stat',
-  statLabel:
-    ':is(.su-entity-page__stats, .su-manual__stats) .su-stat-column__stat > .su-stat-plate--label',
+  statValue: '.su-entity-page__stats .su-stat-column__stat',
+  statLabel: '.su-entity-page__stats .su-stat-column__stat > .su-stat-plate--label',
   start: 24,
   gap: 12,
   tolerance: 1

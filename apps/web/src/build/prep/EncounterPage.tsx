@@ -59,6 +59,7 @@ import { SheetModeToggle } from '../sheet/SheetModeToggle'
 import { SheetPickerModal } from '../sheet/SheetPickerModal'
 import { useSheetModeStore } from '../sheet/sheetMode.model'
 import { undoToast } from '../sheet/undoToast.model'
+import { usePhone } from '../sheet/usePhone'
 import { AutosavedText } from './AutosavedText'
 import { deleteEncounterNow } from './deleteEncounter.model'
 import { EncounterGameField } from './EncounterGame'
@@ -245,10 +246,22 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   }
 
   const inGame = useEncounterGame(encounter, connected)
+  const phone = usePhone()
   // Where it is kept: its Game's Prep, else NPCs & Encounters.
   const home = inGame
     ? { href: inGame.href, label: buildPrepCopy('gamePrep') }
     : { href: KIT_PATH, label: buildPrepCopy('mediatorsKit') }
+  // Beside a name in one column there is room for Edit and the ⋯: it is the ⋯'s first line.
+  const wayBack = (
+    <Button
+      href={home.href}
+      back
+      variant={phone ? 'ghost' : 'ink'}
+      size={phone ? 'full' : 'compact'}
+    >
+      {home.label}
+    </Button>
+  )
 
   // At once: its notice's Undo is the way back (`deleteEncounterNow`). In its
   // turn: a save still on its way would otherwise land after it and put the row back.
@@ -271,9 +284,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                 actions: (
                   <>
                     {/* The way back to where it is kept: its Game's Prep, else the Kit. */}
-                    <Button href={home.href} back variant="ink" size="compact">
-                      {home.label}
-                    </Button>
+                    {!phone && wayBack}
                     <SheetModeToggle mode={mode} />
                   </>
                 ),
@@ -284,6 +295,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
         actions={
           connected ? (
             <SheetActionsMenu>
+              {phone && wayBack}
               <Button
                 variant="ghost"
                 onClick={deleteEncounter}
@@ -314,7 +326,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                 </>
               }
             />
-            {canWrite && <Text variant="note">{buildPrepCopy('lede')}</Text>}
             {canWrite && (
               <Field
                 label={buildPrepCopy('name')}
@@ -406,7 +417,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                         label={buildPrepCopy('yourNotes')}
                         value={encounter.notes}
                         max={ENCOUNTER_MAX_NOTES}
-                        placeholder={buildPrepCopy('notesPlaceholder')}
                         onSave={notes => write(() => ({ notes }))}
                       />
                     ) : (

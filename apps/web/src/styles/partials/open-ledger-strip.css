@@ -280,7 +280,7 @@
 }
 
 .su-row-rules__action-head {
-  align-items: baseline;
+  align-items: center;
   column-gap: var(--space-8);
   display: flex;
   flex-wrap: wrap;

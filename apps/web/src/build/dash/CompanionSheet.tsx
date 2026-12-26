@@ -70,7 +70,7 @@ const ABILITY_COLUMNS: readonly LedgerColumn[] = [
 ]
 
 const CARGO_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'tl', label: buildSheetCopy('tl'), title: buildSheetCopy('techLevel') },
+  { key: 'tl', label: buildSheetCopy('techHead'), title: buildSheetCopy('techLevel') },
   { key: 'slots', label: buildSheetCopy('slots'), phone: true }
 ]
 

@@ -34,7 +34,6 @@ import { Button } from './Button'
 import { capsLabel } from './capsLabel'
 import { FieldEditor } from './FieldEditor'
 import { FOCUS_RING } from './interaction'
-import { NumeralField } from './NumeralField'
 import { PhoneStrip } from './PhoneStrip'
 import { RuleBreakMark } from './RuleBreakMark'
 import { StatMeaningContext } from './statMeaning'
@@ -103,14 +102,7 @@ function StripVital({ vital }: { vital: PhoneVital }) {
       <p className={cn('su-strip__label', CAPS)}>{meaning ? meaning(vital.key, words) : words}</p>
       <div className="su-strip__read">
         <p className={cn('su-strip__num', CAPS)} data-over={control.over ? '' : undefined}>
-          {/* A live counter is typed as well as stepped (r6 E18): 6 TP is "6, Enter". */}
-          <b style={digitsOf(max)}>
-            {onChange && max === undefined ? (
-              <NumeralField label={name} value={shown} onSet={control.set} />
-            ) : (
-              shown
-            )}
-          </b>
+          <b style={digitsOf(max)}>{shown}</b>
           {max !== undefined &&
             (maxEdit ? (
               <i>

@@ -176,7 +176,7 @@ export function CrawlerLiveSheet({
       : [
           {
             key: 'upgrade',
-            label: buildSheetCopy('upgrade'),
+            label: buildSheetCopy('upgradePool'),
             name: buildSheetCopy('upgradePool'),
             value: crawler.upgradePool ?? 0,
             max: upgradeCost,

@@ -89,21 +89,18 @@ const noteFor = (track: TreeTrack) => (track === 'legendary' ? 'Choose 1' : unde
  * On the class page the slab is an `h2`, the card's own outline
  * (`sectionHeadingLevel`, `nestedTitleLevel` in src/components): a
  * screen-reader user jumps tree to tree rather than reading a wall of links
- * (WCAG 1.3.1, 2.4.6). At level 1 each Ability is a Compact titled with an `h3`;
- * inside a path card (`size="mini"`, level 2: N1) a contentful Mini, whose
- * pill holds no heading.
+ * (WCAG 1.3.1, 2.4.6). Each Ability is a Compact titled with an `h3`, a path
+ * card's as a Core tree's, so a class page draws one kind of tree.
  */
 function TreeSection({
   tree,
   abilities,
   track,
   note,
-  size = 'compact',
-  anchored = size === 'compact'
+  anchored = true
 }: AbilityTreeGroup & {
   track: TreeTrack
   note?: string
-  size?: 'compact' | 'mini'
   /** Its heading is where an ability's TREE chip lands (`treeAnchor`): once a page. */
   anchored?: boolean
 }) {
@@ -121,8 +118,8 @@ function TreeSection({
       <ReferenceAbilityTrack
         abilities={abilities}
         track={track}
-        size={size}
-        {...(size === 'compact' ? { titleAs: 'h3' as const, rules: abilityRules } : {})}
+        titleAs="h3"
+        rules={abilityRules}
       />
     </SlabSection>
   )
@@ -312,8 +309,7 @@ const articleFor = (name: string) => (/^[AEIOU]/i.test(name) ? 'an' : 'a')
  * same card, one column: a pilot head with its name on the paper cut-out at
  * the band's foot (a Compact's, EDL Compact) and, right of the name, what opens the
  * path and its kind; then the body, what the path is over its trees on their
- * tracks, each Ability a contentful Mini (level 2 in this level-1 card: N1,
- * N3). The class's own Advanced
+ * tracks, drawn as the Core trees are. The class's own Advanced
  * tree is no entity of its own, so its head names where it ends ("Legendary
  * Engineer") and links nowhere; a Hybrid Class's head opens its page.
  */
@@ -384,11 +380,10 @@ function PathCard({ path, classEntity }: { path: ClassPath; classEntity: RefClas
             <TreeSection
               {...path.advanced}
               track={hybrid ? 'hybrid' : 'advanced'}
-              size="mini"
               anchored={!hybrid}
             />
             {path.legendary && (
-              <TreeSection {...path.legendary} track="legendary" size="mini" anchored={!hybrid} />
+              <TreeSection {...path.legendary} track="legendary" anchored={!hybrid} />
             )}
           </div>
         </div>

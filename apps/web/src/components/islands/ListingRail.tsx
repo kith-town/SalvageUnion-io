@@ -1,6 +1,4 @@
-import { SlidersHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { iconSize } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import type { ListingFieldFacets } from '../../lib/listingFacets'
 import type { TechLevel } from '../../lib/listingGroups'
@@ -278,8 +276,7 @@ export function ListingRail({
             e.preventDefault()
             on.focusResults()
           }}
-          // The count is what is shown: the other filters' leavings (RR6-17).
-          placeholder={islandsCopy('filterByName', { count: shown })}
+          placeholder={islandsCopy('name')}
           aria-label={islandsCopy('filterItemsByName')}
           containerClassName="su-rail__search"
           glyph="full"
@@ -311,8 +308,7 @@ export function ListingRail({
           aria-expanded={viewMenuOpen}
           onClick={on.toggleViewMenu}
         >
-          <SlidersHorizontal aria-hidden="true" size={iconSize.full} />
-          {!hasToolbar && islandsCopy('view')}
+          {islandsCopy('view')}
         </Button>
       )}
       {hasViewMenu && viewMenuOpen && (
@@ -334,7 +330,7 @@ export function ListingRail({
           {hasTechLevels && (
             <Segmented label={islandsCopy('techLevel')} wrap>
               <span className="su-rail__stamp" aria-hidden="true">
-                {islandsCopy('tl')}
+                {islandsCopy('tech')}
               </span>
               <SegmentedOption pressed={filters.techLevels.size === 0} onClick={on.clearTechLevels}>
                 {islandsCopy('all')}

@@ -7,6 +7,7 @@
 //    the detail beside the list shows, and its last cell is the count's own
 //    stepper (`Stat` in edit, ruleset §6.2). A row with a copy is inked.
 import type { ReactNode } from 'react'
+import { Fragment } from 'react'
 import type { BookCite } from 'salvageunion-reference'
 import { formatCite } from 'salvageunion-reference'
 import { CiteLine, Ledger, Stat } from '../../components/index'
@@ -116,7 +117,7 @@ export function PickList<T>({
           entityRef: undefined,
           stamp: mark === undefined ? stamp?.(row) : stampOf(row, mark),
           cells: columns.map(column => column.value(row)),
-          under: underOf(picked ? under?.(row) : undefined, phoneUnder?.(row)) ?? about?.(row),
+          under: underOf(picked ? under?.(row) : undefined, phoneUnder?.(row), about?.(row)),
           ...(count ? { picked } : {}),
           ...(blocked !== undefined ? { blocked } : {}),
           ...(detail && key === selected ? { detail: detail(row) } : {}),
@@ -152,15 +153,18 @@ export function PickList<T>({
   )
 }
 
-/** What stands under a row's name: its made choices, then its phone-only line. */
-function underOf(made: ReactNode, phone: ReactNode): ReactNode {
-  if (phone === undefined || phone === null || phone === '') return made
-  return (
-    <>
-      {made}
-      <span className="su-wiz-phone-under">{phone}</span>
-    </>
-  )
+/** What stands under a row's name: what it is, its made choices, then its phone-only line. */
+function underOf(made: ReactNode, phone: ReactNode, about: ReactNode): ReactNode {
+  const lines = [
+    about,
+    made,
+    phone ? (
+      <span key="phone" className="su-wiz-phone-under">
+        {phone}
+      </span>
+    ) : undefined
+  ].filter(Boolean)
+  return lines.length > 1 ? lines.map((line, i) => <Fragment key={i}>{line}</Fragment>) : lines[0]
 }
 
 /**

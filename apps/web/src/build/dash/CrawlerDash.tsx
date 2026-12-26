@@ -25,7 +25,7 @@ import type { Mech } from 'game-domain/schemas/mech'
 import type { ComponentProps, ReactNode } from 'react'
 import { STAT_LABELS, toEntityModel } from 'salvageunion-reference'
 import { Conditions, Prose, STRIP_ART, Strip, StripFigure, StripRow } from '../../components/app'
-import type { LedgerColumn, LedgerRow, PhoneVital } from '../../components/index'
+import type { LedgerRow, PhoneVital } from '../../components/index'
 import {
   Button,
   Content,
@@ -60,9 +60,10 @@ import { useSheetTab } from '../sheet/sheetTab.model'
 import type { SheetPatch } from '../sheet/sheetViewProps.model'
 import { TypeCrewLead } from '../sheet/TypeCrewLead'
 import { BayCraft } from './BayCraft'
-import { BayControls, BayDetail } from './BayRow'
+import { BayCondition, BayControls, BayDetail } from './BayRow'
 import { LeadCell } from './bayLead'
 import { leadOf } from './bayLead.model'
+import { BAY_COLUMNS, TYPE_COLUMNS, WEAPON_COLUMNS } from './crawlerColumns.model'
 import { Dash, DashColumn, DashGroup, DashStory } from './Dash'
 import { holdsScrap } from './holdsScrap.model'
 import { itemFact } from './itemFact.model'
@@ -70,28 +71,13 @@ import type { PhoneAct } from './PhoneActions'
 import { PhoneActions } from './PhoneActions'
 import { RowRules } from './RowRules'
 import { RuleCards } from './RuleCards'
+import { otherActionNames } from './rowActions.model'
 import { ScrapBoard } from './ScrapBoard'
 import { StorageBay } from './StorageBay'
 import { StripAbility } from './StripAbility'
 
 /** A caps label: the condensed face in capitals (ruleset §3.12). */
 const CAPS = capsLabel({ weight: 'inherit', tracking: 'inherit' })
-
-const BAY_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'lead', label: buildSheetCopy('crewLeadColumn'), kind: 'text', phone: true },
-  { key: 'keepsake', label: buildSheetCopy('keepsake'), kind: 'text' },
-  { key: 'motto', label: buildSheetCopy('motto'), kind: 'text' },
-  { key: 'hp', label: buildSheetCopy('hp'), phone: true }
-]
-
-const WEAPON_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'range', label: buildSheetCopy('rng'), title: buildSheetCopy('range'), phone: true },
-  { key: 'damage', label: buildSheetCopy('dmg'), title: buildSheetCopy('damage'), phone: true }
-]
-
-const TYPE_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'hp', label: buildSheetCopy('hp'), phone: true }
-]
 
 /** Edit's writes, from `CrawlerSheet`; absent, the dashboard reads. */
 export type CrawlerDashEdit = {
@@ -171,11 +157,13 @@ export function CrawlerDash({
       controls: edit ? (
         <SheetRemoveButton name={model?.title ?? slug} onRemove={() => edit.removeWeapon(slug)} />
       ) : printing ? undefined : (
-        shortcut({ slug })
+        shortcut({ slug, except: otherActionNames(system) })
       ),
       // Traits are the rules', not the line's.
       cells: [itemFact(system, model, 'range'), itemFact(system, model, 'damage')],
-      detail: system ? <RowRules entity={system} /> : undefined
+      detail: system ? (
+        <RowRules entity={system} item={edit || printing ? undefined : slug} />
+      ) : undefined
     }
   })
   const mount = edit && (
@@ -212,7 +200,7 @@ export function CrawlerDash({
       name,
       entityRef: bay ? toEntityModel({ ...bay, npc: undefined }).ref : undefined,
       stamp:
-        damaged && !edit ? (
+        damaged && !edit && (printing || !liveCondition) ? (
           <Stat size="mini" label={buildSheetCopy('damaged')} state="critical" />
         ) : undefined,
       controls: edit ? (
@@ -224,6 +212,15 @@ export function CrawlerDash({
           tl={tl}
           store={store}
           edit={edit}
+        />
+      ) : liveCondition && !printing ? (
+        // A bay's condition is session state: it writes in Read (R11).
+        <BayCondition
+          crawlerId={crawler.id}
+          entry={entry}
+          index={index}
+          name={name}
+          store={store}
         />
       ) : undefined,
       // On screen Edit's crew lead card says all of it.
@@ -255,7 +252,6 @@ export function CrawlerDash({
                 entry={entry}
                 index={index}
                 store={store}
-                liveCondition={liveCondition}
                 edit={editing}
                 assigned={assigned}
                 dockedMech={
@@ -303,10 +299,12 @@ export function CrawlerDash({
       .filter(action => keys.includes(action.key))
       .map(action => (
         <Button key={action.key} size="compact" onClick={action.onClick}>
-          {action.label}
+          {action.key === 'upgrade' && !poolFull ? buildSheetCopy('addScrap') : action.label}
         </Button>
       ))
-  // Each press is in the box of the number it changes.
+  // Each press is in the box of the number it changes, and says what it can do now.
+  const banked = vitals.find(vital => vital.key === 'upgrade')
+  const poolFull = banked?.max !== undefined && banked.value >= banked.max
   const upgrade = press(['upgrade'])
   const gauges = vitals
     .filter(vital => vital.max !== undefined)
@@ -314,7 +312,6 @@ export function CrawlerDash({
       vital.key === 'upgrade' && upgrade.length > 0 ? { ...vital, spend: upgrade } : vital
     )
   const does = phone && !editing ? vitalActions.filter(({ key }) => key !== 'trade') : []
-  const banked = vitals.find(vital => vital.key === 'upgrade')
   const acts = does.map(
     ({ key, label, onClick }): PhoneAct => ({
       key,
@@ -344,8 +341,8 @@ export function CrawlerDash({
           action={press(['upkeep'])}
           unit={
             owed.less > 0
-              ? `${buildSheetCopy('tScrap', { tl })} ${buildSheetCopy('upkeepWorking', owed)}`
-              : buildSheetCopy('tScrap', { tl })
+              ? `${buildSheetCopy('techAndUp', { tl })} ${buildSheetCopy('upkeepWorking', owed)}`
+              : buildSheetCopy('techAndUp', { tl })
           }
         />
       )}

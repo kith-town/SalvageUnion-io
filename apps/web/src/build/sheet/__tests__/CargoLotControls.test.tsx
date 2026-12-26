@@ -149,7 +149,7 @@ describe("the crawler's Storage Bay", () => {
     const tile = await renderLot({ lot: scrap, side: 'crawler', linked: false })
     const load = tile.getByRole('button', { name: 'Load T2 Scrap' }) as HTMLButtonElement
     expect(load.disabled).toBe(true)
-    expect(load.title).toBe('No Mech assigned — nothing to load onto.')
+    expect(load.title).toBe('No Mech assigned. There’s nothing to load onto.')
   })
 
   test("a crawler the viewer may not write closes Load with the lock's reason", async () => {
@@ -202,7 +202,7 @@ describe("the mech hold's lot", () => {
     })
     const stow = chit.getByRole('button', { name: 'Stow Sealed Crate' }) as HTMLButtonElement
     expect(stow.disabled).toBe(true)
-    expect(stow.title).toBe('No crawler assigned — nothing to stow to.')
+    expect(stow.title).toBe('No Crawler assigned. There’s nothing to stow to.')
     await click(chit.getByRole('button', { name: 'Unload Sealed Crate' }))
     expect(removed).toBe(1)
   })

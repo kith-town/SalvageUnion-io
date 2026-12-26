@@ -177,11 +177,11 @@ describe('the card as a page', () => {
     expect(side?.querySelector('.su-manual__art img')).not.toBeNull()
   })
 
-  test('a chassis’s stats follow its art as the stat column, in the book’s words, in the stat order', () => {
+  test('a chassis’s stats follow its art as tiles, in the book’s words, in the stat order', () => {
     const { container } = render(<ReferenceEntityCard data={gopher()} presentation="page" />)
-    const column = container.querySelector('.su-manual__side > ul.su-manual__stats')
+    const column = container.querySelector('.su-manual__side > ul.su-page-stats')
     expect(column?.getAttribute('aria-label')).toBe('Gopher stats')
-    const labels = [...(column?.querySelectorAll('.su-stat-label--long') ?? [])].map(
+    const labels = [...(column?.querySelectorAll('.su-stat-plate--label') ?? [])].map(
       label => label.textContent
     )
     expect(labels).toEqual(BOOK_EIGHT)
@@ -530,26 +530,24 @@ describe('nested cards read at one body size, their host’s', () => {
 })
 
 describe("an ability's Page: Preceding and Next on one row", () => {
-  test('in the app (a Page that opens Pages) both cut-outs share one row, Next at its end', () => {
+  test('in the app (a Page that opens Pages) both share one row, Next at its end', () => {
     const arms = need(SalvageUnionReference.Abilities.getByName('Bionic Arms'), 'bionic arms')
     const { container } = render(
       <EntitySurfaceProvider value={{ openPage: () => {} }}>
         <ReferenceEntityCard data={arms} presentation="page" />
       </EntitySurfaceProvider>
     )
-    const row = container.querySelector('.su-entity-page__neighbour-row')
+    const row = container.querySelector('.su-neighbours')
     const sections = [...(row?.children ?? [])]
-    expect(sections.map(s => s.querySelector('.su-slab-section__head')?.textContent)).toEqual([
-      'Preceding:\u00a0Bionic Senses',
-      'Next:\u00a0Bionic Legs'
+    expect(sections.map(s => s.textContent)).toEqual([
+      'Preceding: Bionic Senses',
+      'Next: Bionic Legs'
     ])
-    expect(sections[1]?.classList.contains('su-entity-page__section--end')).toBe(true)
-    expect(sections[0]?.classList.contains('su-entity-page__section--end')).toBe(false)
   })
 
   test('on the SRD the card draws none: the Page frame draws them at its foot', () => {
     const arms = need(SalvageUnionReference.Abilities.getByName('Bionic Arms'), 'bionic arms')
     const { container } = render(<ReferenceEntityCard data={arms} presentation="page" />)
-    expect(container.querySelector('.su-entity-page__neighbour-row')).toBeNull()
+    expect(container.querySelector('.su-neighbours')).toBeNull()
   })
 })

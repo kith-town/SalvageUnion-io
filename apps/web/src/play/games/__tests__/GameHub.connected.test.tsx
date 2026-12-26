@@ -271,20 +271,20 @@ describe('a Manage page in Play (ADR-052 §5, §7)', () => {
 
   test('the sections are Slabs (solid stamps), level 2 under the page’s h1', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true } }, 'party')
-    for (const name of ['Party', 'The Campaign']) {
+    for (const name of ['Party', 'Players']) {
       expect(heading(name)).toBeTruthy()
     }
   })
 })
 
 describe('the sections under the roster', () => {
-  test('every member gets The Campaign beside the page', async () => {
+  test('every member gets Players beside the page', async () => {
     await renderHub()
 
     // Downtime runs in Play, not on the Game page.
     expect(heading('Downtime')).toBeNull()
     // The table's people stand in the side half, beside the page.
-    const people = screen.getByRole('heading', { level: 2, name: 'The Campaign' })
+    const people = screen.getByRole('heading', { level: 2, name: 'Players' })
     expect(theRail().contains(people)).toBe(true)
     const party = screen.getByRole('heading', { level: 2, name: 'Party' })
     expect(theRail().contains(party)).toBe(false)
@@ -321,7 +321,7 @@ describe('the sections under the roster', () => {
   })
 
   // r7 C2 (LG7-02, LG7-20): Members name a Pilot as Party does, and Remove names both.
-  test('Members name a Pilot by callsign, and Remove names the person and their Pilot', async () => {
+  test('Players name a Pilot by callsign, and Remove names the person and their Pilot', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true },
       'games.members': [
@@ -337,7 +337,7 @@ describe('the sections under the roster', () => {
         softLinks: []
       }
     })
-    const members = screen.getByRole('list', { name: 'Members' })
+    const members = screen.getByRole('list', { name: 'Players' })
     expect(members.textContent).toContain('Pumpkin')
     expect(members.textContent).not.toContain('Ana Vex')
     await askToRemove('Sam')
@@ -383,7 +383,7 @@ describe('the sections under the roster', () => {
       'games.get': { ...GAME, mediator: true },
       'games.waiting': [{ person: 'k-lee', name: 'Lee' }]
     })
-    const members = within(screen.getByRole('list', { name: 'Members' }))
+    const members = within(screen.getByRole('list', { name: 'Players' }))
     expect(members.getByText('Lee').closest('li')?.textContent).toContain('Not signed in here yet')
     await askToRemove('Lee')
     const removing = within(screen.getByRole('alertdialog'))
@@ -478,7 +478,8 @@ describe('the sections under the roster', () => {
     // Each member is a small social card in the page's sidebar (R50): their
     // name, their roles as chips, none of their units.
     const sidebar = theRail()
-    const members = within(sidebar).getByRole('list', { name: 'Members' })
+    const members = within(sidebar).getByRole('list', { name: 'Players' })
+    // The Mediator is in it with a Pilot of their own.
     expect(within(members).getByText('Ash (you)')).toBeTruthy()
     expect(within(members).getByText('Beefcake')).toBeTruthy()
     expect(members.querySelector('[data-entity-linked]')).toBeNull()
@@ -486,13 +487,13 @@ describe('the sections under the roster', () => {
     expect(members.hasAttribute('data-names-whole')).toBe(true)
   })
 
-  test('alone at the table, Hand over rests and says why; a nameless viewer is You', async () => {
+  test('alone at the table, Hand over rests and says why', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true },
       'games.members': [{ userId: 'u1', displayName: null, mediator: true, joinedAt: 1 }]
     })
-    const members = screen.getByRole('list', { name: 'Members' })
-    expect(within(members).getByText('You')).toBeTruthy()
+    // The Mediator with no Pilot is named over the box, and nobody else is here.
+    expect(screen.getByRole('list', { name: 'Players' }).children).toHaveLength(0)
     expect(screen.queryByText('Crewmate (you)')).toBeNull()
     await openGameMenu()
     const handOver = screen.getByRole('menuitem', { name: /^Hand over…/ })
@@ -533,7 +534,7 @@ describe('the sections under the roster', () => {
         { userId: 'u3', displayName: null, mediator: false, joinedAt: 3 }
       ]
     })
-    const members = screen.getByRole('list', { name: 'Members' })
+    const members = screen.getByRole('list', { name: 'Players' })
     expect(within(members).getByText('Player 2')).toBeTruthy()
     expect(within(members).getByText('Player 3')).toBeTruthy()
     expect(within(members).queryByText('Crewmate')).toBeNull()
@@ -547,8 +548,6 @@ describe('the sections under the roster', () => {
         { userId: 'u2', displayName: 'Beefcake', mediator: false, joinedAt: 2 }
       ]
     })
-    expect(screen.getAllByText('Ash (you)').length).toBeGreaterThan(0)
-
     await openGameMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hand over…' }))
     const dialog = screen.getByRole('alertdialog')
@@ -928,7 +927,7 @@ describe('who plays whom', () => {
       },
       'party'
     )
-    const game = screen.getByRole('region', { name: 'The Campaign' })
+    const game = screen.getByRole('region', { name: 'Players' })
     const beefcake = [...game.querySelectorAll('li')].find(li =>
       li.textContent?.includes('Beefcake')
     )
@@ -999,7 +998,7 @@ describe('Overview, for a player with no Pilot here', () => {
     ]
     await renderHub({
       ...listing(),
-      'games.get': { ...GAME, mediator: true },
+      'games.get': { ...GAME, mediator: true, description: 'Sundays, 7pm.' },
       'games.members': members
     })
     expect(box()).toBeNull()
@@ -1102,10 +1101,12 @@ function kithCard() {
 describe('Kith (ADR-070)', () => {
   const renderKith = (over: Parameters<typeof renderHub>[0]) => renderHub(over, 'kith')
 
-  test('a Campaign not linked yet says it is powered by kith.town, and asks nothing of anybody', async () => {
-    await renderKith({ 'games.get': { ...GAME, mediator: true, tableRunner: true } })
-    expect(heading('Kith.town')).toBeTruthy()
-    const powered = screen.getByRole('link', { name: 'Powered by Kith.town' })
+  test('a Campaign not linked yet says so, with the way to Kith.town, and asks nothing of anybody', async () => {
+    await renderKith({
+      'games.get': { ...GAME, mediator: true, tableRunner: true },
+      'kith.table': { campaignId: null, table: null, why: 'setup' }
+    })
+    const powered = screen.getByRole('link', { name: 'Open Kith.town' })
     expect(powered.getAttribute('href')).toBe('https://kith.town/')
     // Kith.town sets the Game up on its own: nothing to paste or link.
     expect(screen.queryByRole('textbox')).toBeNull()
@@ -1229,7 +1230,7 @@ describe('Kith (ADR-070)', () => {
       'games.get': { ...GAME, mediator: true, tableRunner: true },
       'kith.table': { campaignId: null, table: null, off: true }
     })
-    expect(await screen.findByText('The Mediator took this Campaign off Kith.town.')).toBeTruthy()
+    expect(await screen.findByText('This Campaign isn’t on Kith.town.')).toBeTruthy()
   })
 
   test("a linked Campaign shows the kit's Kith section: next session, answers, latest recap", async () => {
@@ -1266,13 +1267,13 @@ describe('Kith (ADR-070)', () => {
     jest.useFakeTimers()
     try {
       await renderKith({ 'kith.table': { campaignId: null, table: null, why: 'setup' } })
-      expect(screen.getByText(/isn’t on Kith.town yet/)).toBeTruthy()
+      expect(screen.getByText(/isn’t on Kith.town/)).toBeTruthy()
       kithSide = { campaignId: 'hollow', table: HOLLOW }
       await act(async () => {
         jest.advanceTimersByTime(10_000)
       })
       expect(document.querySelector('st-campaign-card')).not.toBeNull()
-      expect(screen.queryByText(/isn’t on Kith.town yet/)).toBeNull()
+      expect(screen.queryByText(/isn’t on Kith.town/)).toBeNull()
     } finally {
       jest.useRealTimers()
     }

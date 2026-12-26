@@ -1,7 +1,6 @@
 /**
- * EncounterTables — an encounter's "Tables to hand" (ADR-059): the roll tables
- * it pins, found with "Pin a table…", each opening to read and try
- * (`PlayRollTable`), Unpin beside it.
+ * EncounterTables — an encounter's roll tables (ADR-059): the ones
+ * it keeps, each opening to read and try (`PlayRollTable`), its Remove beside it.
  */
 
 import { ENCOUNTER_MAX_TABLES } from 'game-domain/schemas/encounter'
@@ -11,7 +10,6 @@ import { RollMini } from '../../components/entity/forms/RollMini'
 import {
   Button,
   CHAPTER_BAND_COLOR,
-  EmptyState,
   MiniGrid,
   SearchField,
   SlabSection,
@@ -21,7 +19,6 @@ import { buildPrepCopy } from '../../messages/build-prep'
 import { PlayRollTable } from '../../play/PlayRollTable'
 import { findTables } from '../../play/tables.model'
 
-/** Tables to hand: the pinned ones, each opening to read and try, and "Pin a table…". */
 export function EncounterTables({
   tables,
   canWrite,
@@ -81,9 +78,7 @@ export function EncounterTables({
           ))}
         </MiniGrid>
       )}
-      {tables.length === 0 ? (
-        <EmptyState variant="inline" body={buildPrepCopy('noTables')} />
-      ) : (
+      {tables.length > 0 && (
         <MiniGrid label={buildPrepCopy('pinnedTables')}>
           {tables.map(name => (
             <li key={name} data-choice-toggle="">

@@ -71,9 +71,9 @@ describe('classPathConsequence', () => {
 
   it('names the paths foreclosed and the trees sealed', () => {
     const c = classPathConsequence(all(), idOf('Hacker'), idOf('Cyborg'))
-    expect(c?.lose).toContain('Advanced Hacking — forever')
-    expect(c?.lose).toContain('Fabricator — forever')
-    expect(c?.lose.some(l => l.includes('Hacking and Electronics seal'))).toBe(true)
+    expect(c?.lose).toContain('Advanced Hacking')
+    expect(c?.lose).toContain('Fabricator')
+    expect(c?.lose.some(l => l.includes('pick from Hacking and Electronics any more'))).toBe(true)
   })
 
   it('always leads KEEP with the retained abilities', () => {
@@ -100,7 +100,9 @@ describe('classPathConsequence', () => {
   it('seals the other pair when reached from the other end', () => {
     const c = classPathConsequence(all(), idOf('Soldier'), idOf('Cyborg'))
     expect(c?.title).toBe('Soldier → Cyborg')
-    expect(c?.lose.some(l => l.includes('Survivalist and Tactical Warfare seal'))).toBe(true)
+    expect(
+      c?.lose.some(l => l.includes('pick from Survivalist and Tactical Warfare any more'))
+    ).toBe(true)
   })
 
   it('promises no losses for a plain Core class', () => {

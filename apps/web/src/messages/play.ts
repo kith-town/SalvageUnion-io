@@ -100,7 +100,7 @@ export const playCopy = messages({
   rollsPostToTheChannel: 'Dice rolls post to the Campaign’s channel',
   craftShort: 'You’re {short} Tech {tl}+ Scrap short.',
   craftCost: 'Scrap',
-  techShort: 'T{tl}',
+  techShort: 'Tech {tl}',
   craftFind: 'Find a Chassis, System or Module to craft',
   craftables: 'Craftable',
   craftStorageBay: 'the Storage Bay',

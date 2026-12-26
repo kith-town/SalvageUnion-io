@@ -8,14 +8,13 @@ import { messages } from './define'
 
 export const buildDashCopy = messages({
   stacked: '{name} ×{count}',
-  tl: 'TL',
+  tech: 'Tech',
   techLevel: 'Tech Level',
   uses: 'Uses',
   cost: 'Cost',
   activationCost: 'Activation cost',
   spendEpFor: 'Spend {ep} EP for {name}',
   action: 'Action',
-  rng: 'RNG',
   range: 'Range',
   actions: 'Actions',
   ability: 'Ability',
@@ -33,6 +32,5 @@ export const buildDashCopy = messages({
   systems: 'Systems',
   modules: 'Modules',
   slotsOf: '{label} {used}/{max}',
-  dmg: 'DMG',
   damage: 'Damage'
 })

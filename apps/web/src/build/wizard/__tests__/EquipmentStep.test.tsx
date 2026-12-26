@@ -26,7 +26,7 @@ describe('EquipmentStep', () => {
       if (!found) throw new Error(`no row: ${name}`)
       return found.closest('tr') as HTMLElement
     }
-    expect(row('Epoxy Gun').textContent).toContain('Rainmaker · p.77')
+    expect(row('Epoxy Gun').textContent).toContain('Rainmaker, p.77')
     expect(row('First Aid Kit').textContent).not.toContain('p.80')
     expect(row('First Aid Kit').textContent).not.toContain('Workshop Manual')
   })

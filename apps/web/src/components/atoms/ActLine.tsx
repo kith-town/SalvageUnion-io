@@ -1,6 +1,6 @@
 /**
  * ActLine — one thing a unit can do, as a line of a list (`PhoneActions`): its
- * name over a quiet line of what it is, and one button that does it. The name
+ * name over a quiet line of what it is, what it costs, and one button that does it. The name
  * is a button too where there are rules to open in place, under the line.
  */
 
@@ -11,6 +11,7 @@ import { Button } from './Button'
 export function ActLine({
   name,
   note,
+  cost,
   act,
   actLabel,
   opensDialog = false,
@@ -18,7 +19,9 @@ export function ActLine({
   rules
 }: {
   name: string
-  note: string
+  note: ReactNode
+  /** What it costs, beside the button. */
+  cost?: ReactNode
   act: string
   actLabel: string
   opensDialog?: boolean
@@ -48,6 +51,7 @@ export function ActLine({
       ) : (
         <div className="su-act__words">{words}</div>
       )}
+      {cost}
       <Button
         size="full"
         className="su-act__go"

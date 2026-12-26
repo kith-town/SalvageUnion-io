@@ -39,10 +39,7 @@ export function NotFound({ search, didYouMean, back }: NotFoundProps) {
       side={<div className="su-not-found__search">{search}</div>}
     >
       <State kind="not-found" className="su-not-found__body">
-        <p className="su-not-found__lede">
-          <strong>{componentsCopy('n404SalvageOperationFailed')}</strong>{' '}
-          {componentsCopy('thisPageWasBrokenDown')}
-        </p>
+        <p className="su-not-found__lede">{componentsCopy('itMayHaveMoved')}</p>
         {back}
         {didYouMean}
         <nav className="su-not-found__chapters" aria-labelledby="not-found-chapters">

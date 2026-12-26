@@ -189,7 +189,9 @@ describe('assignment', () => {
   test('a player takes a free unit; only the table runner reassigns a held one', () => {
     const { room } = withCrew()
     room.units.unassign(PLAYER, 'p1', AT)
-    expect(() => room.units.submit(PLAYER, [op('p1', { currentHP: 1 })])).toThrow('unassigned')
+    expect(() => room.units.submit(PLAYER, [op('p1', { currentHP: 1 })])).toThrow(
+      'assigned to anyone'
+    )
     room.units.assign(CREATOR, 'p1', AT)
     expect(() => room.units.assign(PLAYER, 'p1', AT)).toThrow('A crewmate already holds that')
     room.units.assign(MEDIATOR, 'p1', AT, PLAYER)

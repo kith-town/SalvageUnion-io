@@ -335,12 +335,6 @@
       display: flex;
     }
 
-    /* The figure you type into keeps the small dots a smaller one wears. */
-    .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-numeral-field__button {
-      text-decoration-thickness: var(--bw-pill);
-      text-underline-offset: var(--space-4);
-    }
-
     .su-kit-sheet[halves]:not([stacked]) .su-strip__vitals .su-strip__stepper {
       align-self: auto;
     }

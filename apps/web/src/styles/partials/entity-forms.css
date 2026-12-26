@@ -716,6 +716,13 @@
   flex: 1 0 100%;
 }
 
+/* Changed from the printed one: the modified frame, as a changed Stat's. */
+.su-fact-line__changed {
+  border-radius: var(--radius-badge);
+  box-shadow: 0 0 0 1px currentColor;
+  padding-inline: var(--space-4);
+}
+
 /* On a Page's side it wears the wall's words. */
 .su-halves__facts > .su-fact-line,
 .su-halves__facts > .su-fact-line > b {

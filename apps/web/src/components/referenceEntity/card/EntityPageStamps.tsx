@@ -5,6 +5,7 @@ import { relationChips } from './abilityTreeRelations'
 import type { EntityPageMeta } from './entityPage'
 import { RANGE } from './entityPage'
 import { labelChips } from './labelChips'
+import { PageStats } from './PageStats'
 
 /**
  * EntityPageStamps — what an entity Page's chapter band carries right of its
@@ -35,10 +36,12 @@ type EntityPageStampsProps = {
   meta: EntityPageMeta
   /**
    * The Page's side says the action type, the range and the traits as one
-   * quiet line over the chips (`EntityPageMeta.line`); the app's dialog, whose
-   * strip fills its band, keeps them chips.
+   * quiet line, then its numbers as tiles, damage first (`PageStats`); the
+   * app's dialog, whose strip fills its band, keeps them all chips.
    */
   line?: boolean
+  /** Whose page it is: names the list of its numbers. */
+  name?: string
   /** A pattern the book sanctions as a starting build: its stamp, the band's mark. */
   legalStartingPattern?: boolean
   /** What the entity is built on (a pattern's chassis): its relation chip, `CHASSIS | Mazona`. */
@@ -52,9 +55,20 @@ type EntityPageStampsProps = {
   madeBy?: string | undefined
 }
 
+/** A Page's numbers, its damage first. */
+function pageTiles(meta: EntityPageMeta) {
+  const facts = meta.facts.filter(fact => fact.key !== RANGE)
+  return [
+    ...facts.filter(fact => fact.key === 'damage'),
+    ...meta.stats,
+    ...facts.filter(fact => fact.key !== 'damage')
+  ]
+}
+
 export function EntityPageStamps({
   meta,
   line = false,
+  name = '',
   legalStartingPattern = false,
   parent,
   homebrew = false,
@@ -65,9 +79,11 @@ export function EntityPageStamps({
       ? `${meta.cost.value} ${meta.cost.currency}`
       : meta.cost.value
     : undefined
+  const tiles = line ? pageTiles(meta) : []
   return (
     <>
       {line && <FactLine parts={meta.line} linkable />}
+      <PageStats stats={tiles} name={name} />
       {/* Its fill, gap and alignment are `.su-entity-stamps`'. */}
       <Chips
         className="su-entity-stamps"
@@ -75,10 +91,7 @@ export function EntityPageStamps({
         linkable
         chips={{
           durations: line ? [] : meta.actionTypes,
-          facts: [
-            ...meta.stats,
-            ...(line ? meta.facts.filter(fact => fact.key !== RANGE) : meta.facts)
-          ],
+          facts: line ? [] : [...meta.stats, ...meta.facts],
           tags: line ? [] : meta.tags,
           ...(cost ? { cost } : {})
         }}

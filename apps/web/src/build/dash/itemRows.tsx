@@ -22,12 +22,13 @@ import { choicesOf, chosenChips, unmadeChoiceChip } from '../wizard/pickColumns'
 import { Cost } from './Cost'
 import { itemFact } from './itemFact.model'
 import { RowRules } from './RowRules'
+import { otherActionNames } from './rowActions.model'
 
 // THE stat order (ledger.md, `ledgerOrder.ts`): where it comes from (TL,
 // Slots, SV), then what its action does (type, Range, Damage), the cost last
 // on the row's edge, where a player hunts for it mid-turn.
 export const ITEM_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'tl', label: buildDashCopy('tl'), title: buildDashCopy('techLevel') },
+  { key: 'tl', label: buildDashCopy('tech'), title: buildDashCopy('techLevel') },
   {
     key: 'slots',
     label: STAT_LABELS.slotsRequired.short,
@@ -36,8 +37,8 @@ export const ITEM_COLUMNS: readonly LedgerColumn[] = [
   },
   { key: 'sv', label: STAT_LABELS.salvageValue.short, title: STAT_LABELS.salvageValue.label },
   { key: 'action', label: buildDashCopy('action'), kind: 'text' },
-  { key: 'range', label: buildDashCopy('rng'), title: buildDashCopy('range') },
-  { key: 'damage', label: buildDashCopy('dmg'), title: buildDashCopy('damage') },
+  { key: 'range', label: buildDashCopy('range') },
+  { key: 'damage', label: buildDashCopy('damage') },
   // A Uses count is a column, not a chip on the name (L4).
   { key: 'uses', label: buildDashCopy('uses'), phone: true },
   {
@@ -130,7 +131,7 @@ export function itemRows(
             )}
           </>
         ) : undefined,
-      controls: shortcut?.({ slug, itemKey }),
+      controls: shortcut?.({ slug, itemKey, except: otherActionNames(entity) }),
       cells: [
         entity ? <TechLevel key="tl" level={entity.techLevel} /> : '',
         entity?.slotsRequired ?? '',

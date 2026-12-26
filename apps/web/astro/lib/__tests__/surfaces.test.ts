@@ -36,9 +36,7 @@ describe('home: the front door, the parts of the site as tabs', () => {
   const parts = front.split(/<section id="home-/).slice(1)
 
   it('is titled with what the site is, in the split view', () => {
-    expect(h1s(html)).toEqual([
-      'Everything you need to play the world’s best post-apocalyptic mech TTRPG.'
-    ])
+    expect(h1s(html)).toEqual(['Everything you need to play Salvage Union.'])
     expect(front).toContain('su-halves')
   })
 
@@ -215,7 +213,7 @@ describe('a chapter’s own page: its band, then its every listing', () => {
 describe('a guide reads on in the book’s order (r5 E6)', () => {
   it('ends with the guide before it and the one after', () => {
     const html = page('/guides/heat')
-    const row = html.slice(html.indexOf('su-entity-page__neighbour-row'))
+    const row = html.slice(html.indexOf('su-neighbours'))
     expect(row).toMatch(/Previous:.*?href="\/guides\/pushing-a-mech\/"/s)
     expect(row).toMatch(/Next:.*?href="\/guides\/activating-and-shutting-down-a-mech\/"/s)
   })
@@ -284,7 +282,7 @@ describe('a sparse Page fills its side track (EDL form 5)', () => {
     const rail = html.slice(html.indexOf('su-sparse-rail'), html.indexOf('<footer'))
     expect(rail).toContain('Used by')
     // A reference entry's Page reads on through its listing (`listingNeighbours`).
-    expect(html).toMatch(/su-entity-page__neighbour-row[\s\S]*Previous:[\s\S]*Next:/)
+    expect(html).toMatch(/su-neighbours[\s\S]*Previous:[\s\S]*Next:/)
     expect(rail).toContain('Hacking Kit')
     // Every user, each with its kind, under the full count: never "and N more".
     expect(rail).toContain('22 uses')
@@ -299,10 +297,10 @@ describe('a sparse Page fills its side track (EDL form 5)', () => {
     expect(html).not.toContain('>Used by<')
   })
 
-  it('an ability keeps its Preceding and Next: cut-outs at the Page’s foot', () => {
+  it('an ability keeps its Preceding and Next at the Page’s foot', () => {
     const html = page('/abilities/bionic-arms')
     const foot = html.slice(html.indexOf('su-entity__foot'), html.indexOf('<footer'))
-    expect(foot).toContain('su-entity-page__neighbour-row')
+    expect(foot).toContain('su-neighbours')
     expect(foot).toMatch(/Preceding:[\s\S]*Bionic Senses[\s\S]*Next:[\s\S]*Bionic Legs/)
   })
 
@@ -335,8 +333,8 @@ describe('an entity page', () => {
     expect(h1s(html)).toEqual(['Gopher (Chassis)'])
   })
 
-  it('sets the stats in the book’s stat column, under their full names', () => {
-    expect(html).toContain('su-stat-column')
+  it('sets the stats in the book’s order, under their full names', () => {
+    expect(html).toContain('su-page-stats')
     expect(html).toContain('Structure Points')
     expect(html).toContain('Heat Capacity')
     expect(html).not.toContain('Structure Pts.')

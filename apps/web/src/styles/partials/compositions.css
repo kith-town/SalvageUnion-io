@@ -139,6 +139,23 @@
   --su-track-stem-x: calc(var(--bw-chrome) + var(--space-4) + 0.3rem);
 }
 
+/* A class page draws every tree one way: its tracks all wear the class's
+   orange, and a pick-one tree is as close as the others, its "or" on the same
+   stem. */
+.su-ability-tree .su-ability-track[data-track] {
+  --su-track-color: var(--color-pilot);
+  --su-track-on: var(--color-tone-ink);
+  --su-track-stem-x: 1.15rem;
+}
+
+.su-ability-tree .su-ability-track[data-track='legendary'] {
+  grid-auto-rows: auto;
+}
+
+.su-ability-tree .su-ability-track__or {
+  justify-content: flex-start;
+}
+
 /* A Compact on a track is framed in the track's hue (the UI library's
    `--su-compact-frame`). */
 .su-ability-track[data-track] > li {

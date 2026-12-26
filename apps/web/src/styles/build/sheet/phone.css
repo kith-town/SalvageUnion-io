@@ -48,28 +48,6 @@
       margin-inline-end: calc(var(--su-page-gutter-inline) - var(--space-12));
     }
 
-    /* A page with no tabs has a way back and Share among its acts: a line of their own, over the name. */
-    :is(.su-sheet--npc, .su-sheet--encounter)
-      > .su-kit-sheet[halves]
-      > .su-sheet-head
-      > .su-rail-acts {
-      grid-area: 1 / 1 / auto / -1;
-    }
-
-    :is(.su-sheet--npc, .su-sheet--encounter)
-      > .su-kit-sheet[halves]
-      > .su-sheet-head
-      > .su-chapter-band {
-      grid-row: 2;
-    }
-
-    :is(.su-sheet--npc, .su-sheet--encounter)
-      > .su-kit-sheet[halves]
-      > .su-sheet-head
-      > .su-sheet-line {
-      grid-row: 3;
-    }
-
     .su-kit-sheet[halves]::part(pages) {
       padding-block-start: 0;
     }
@@ -241,7 +219,7 @@
   color: var(--color-bad-ink);
 }
 
-.su-counter__value :is(.su-numeral-field__button, .su-vital-max__button) {
+.su-counter__value .su-vital-max__button {
   --su-counter-spare: calc(var(--space-24) - 1lh);
 
   margin-block-end: calc(var(--su-counter-spare) * -1);
@@ -463,6 +441,7 @@
   display: grid;
   grid-template-columns: /* design-tokens-ignore(item-grid): the words, then the button */
     minmax(0, 1fr)
+    auto
     auto;
   padding: var(--space-6) var(--space-12);
 }
@@ -504,8 +483,23 @@ button.su-act__words {
   line-height: 1.3;
 }
 
+.su-act__note > b {
+  color: var(--color-ink);
+}
+
+/* The words take the cost's place where there is none. */
+.su-act__words:not(:has(+ .su-cost-edge)) {
+  grid-column: span 2;
+}
+
+/* The cost is as tall as the button beside it, however many lines the words run. */
+.su-act > .su-cost-edge > .su-cost {
+  align-self: center;
+  block-size: var(--size-full);
+}
+
 .su-act__go.su-act__go {
-  min-inline-size: 4.875rem;
+  inline-size: 5.5rem;
   padding-inline: var(--space-12);
 }
 

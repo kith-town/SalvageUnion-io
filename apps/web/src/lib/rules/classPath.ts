@@ -211,7 +211,7 @@ export function classPathConsequence(
           .filter(o => o.name !== pending.name)
           .map(o => o.name)
 
-  const lose: string[] = [...foreclosed.map(n => `${n} — forever`)]
+  const lose: string[] = [...foreclosed.map(n => n)]
   if (trees.sealed.length > 0) {
     lose.push(libRulesCopy('sealNoNewPicks', { trees: trees.sealed.join(' and ') }))
   }

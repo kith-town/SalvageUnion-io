@@ -221,7 +221,7 @@ function NpcDesignerSteps({
   }
 
   const picks = [template?.name ?? (form.templateChosen ? npcCopy('startedBlank') : undefined)]
-  const build = (
+  const build = (form.templateChosen || form.name.trim() !== '') && (
     <section className="su-npc-preview" aria-label={npcCopy('livePreview')}>
       <NpcCard npc={npcFormView(form)} madeBy={madeBy} />
     </section>
@@ -423,7 +423,7 @@ function TemplateStep({
       {/* One template or none: a radio (hard rule R15), a line each (ledger L7). */}
       <div role="radiogroup" aria-label={npcCopy('template')} className="su-npc-templates">
         <PickList
-          title={npcCopy('template')}
+          title={npcCopy('name')}
           rows={[BLANK, ...shown]}
           rowKey={templateKey}
           rowName={row => (row === BLANK ? npcCopy('startBlank2') : row.entity.name)}

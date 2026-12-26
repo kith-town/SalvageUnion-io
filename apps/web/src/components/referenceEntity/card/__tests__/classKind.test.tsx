@@ -32,20 +32,18 @@ describe('class kind axis marker', () => {
 describe('class card rendering', () => {
   test('a hybrid renders its two requirement trees, joined by "or"', () => {
     render(<ReferenceEntityCard data={classByName('Cyborg')} />)
-    // A Stat cell (E17): `[REQ | Augmentation or Gladiatorial Combat]`.
-    expect(screen.getByText('REQ')).toBeTruthy()
-    expect(screen.getByText('Augmentation or Gladiatorial Combat')).toBeTruthy()
+    expect(screen.getByText(/Requires Augmentation or Gladiatorial Combat/)).toBeTruthy()
   })
 
   test('a base class renders no requirements at all', () => {
     render(<ReferenceEntityCard data={classByName('Soldier')} />)
-    expect(screen.queryByText('REQ')).toBeNull()
+    expect(screen.queryByText(/^Requires/)).toBeNull()
   })
 
   test('the Salvager stamps NON-ADVANCEABLE and asks for no trees', () => {
     render(<ReferenceEntityCard data={classByName('Salvager')} />)
     expect(screen.getByText('NON-ADVANCEABLE')).toBeTruthy()
-    expect(screen.queryByText('REQ')).toBeNull()
+    expect(screen.queryByText(/^Requires/)).toBeNull()
   })
 
   test('the [Class | KIND] pill stands in for the "Class" type stamp, never beside it', () => {

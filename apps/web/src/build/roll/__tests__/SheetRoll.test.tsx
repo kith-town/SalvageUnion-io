@@ -249,10 +249,10 @@ describe('SheetRoll', () => {
     const { calls } = sheet()
     press('Roll')
     const text = panel().textContent ?? ''
-    for (const name of ['Mini Mortar', 'Escape Hatch', 'Survey Scanner', 'Just the d20'])
+    for (const name of ['Mini Mortar', 'Escape Hatch', 'Survey Scanner', 'Other rolls'])
       expect(text).toContain(name)
     expect(text).not.toContain('At 0')
-    press(/^Just the d20/)
+    press(/^d20/)
     await screen.findByRole('status')
     expect(calls).toEqual([])
   })
@@ -865,7 +865,7 @@ test('after an Undo, Back from the next check is the list, and a field in use ke
   expect(document.activeElement).toBe(screen.getByLabelText('Note'))
   press('Attack with Mini Mortar')
   press('Back')
-  expect(panel().textContent).toContain('Just the d20')
+  expect(panel().textContent).toContain('Other rolls')
 })
 
 test('a Mech pays and Pushes by the crawler its pilot crews, not the one it is docked in', () => {

@@ -177,7 +177,7 @@ export const playGamesCopy = messages({
   remove: 'Remove',
   couldNotLeave: 'That did not work. Try again.',
   mediator: 'Mediator',
-  members: 'Members',
+  players: 'Players',
   handTheTableOver: 'Hand the table over?',
   whoeverMediatesNowStandsDown: ' Whoever mediates now stands down.',
   handOverGoes: 'They get: the Campaign, its party, and the session plans’ days and titles.',
@@ -240,10 +240,9 @@ export const playGamesCopy = messages({
   // The Game page's crew manifest.
   mechsGroup: 'Mechs with no Pilot',
   mechsAndCrawler: 'Mechs and Crawler',
-  roomForAPilot: 'Room for another Pilot',
   crawlerGroup: 'Union Crawler',
   primaryCrawlerFailed: 'That crawler could not be made primary. Try again.',
-  tl: 'TL',
+  tech: 'Tech',
   techLevel: 'Tech Level',
 
   inviteLinkCopyFailed: 'The invite link could not be copied. Select it above and copy it.',

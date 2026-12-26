@@ -138,9 +138,9 @@ export function CatalogChoiceListing({
   }
   const label = chosen ? `${choice.name}: ${chosen}` : choice.name
   return (
-    <Stack gap={6}>
-      {prompt && <Text variant="note">{prompt}</Text>}
-      <SlabSection title={label}>
+    <SlabSection title={label}>
+      <Stack gap={6}>
+        {prompt && <Text variant="note">{prompt}</Text>}
         {!insidePeek && (
           <Button size="compact" {...options.toggleProps}>
             {options.open ? referenceEntityCopy('hideOptions') : referenceEntityCopy('showOptions')}
@@ -152,7 +152,7 @@ export function CatalogChoiceListing({
             <EntityMiniList entities={entities} label={choice.name} />
           </div>
         )}
-      </SlabSection>
-    </Stack>
+      </Stack>
+    </SlabSection>
   )
 }

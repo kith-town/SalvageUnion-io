@@ -264,7 +264,8 @@ export function buildSearchIndexEntries(): CompactSearchEntry[] {
             .toLowerCase(),
           model: {
             ...rowModel(entity, pattern),
-            lead: libCopy('searchPatternOf', { host: entity.name })
+            // Its kind says whose it is ("Pattern · Mule").
+            lead: undefined
           },
           pattern: {
             href: patternHref(schema.id, getEntitySlug(entity), slug),

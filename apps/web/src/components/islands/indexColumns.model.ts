@@ -16,16 +16,35 @@ import type { LedgerColumn, LedgerSort } from '../entity/Ledger'
 export type IndexTerm = { label: string; ref?: EntityRef | undefined }
 
 type IndexColumn = LedgerColumn & {
+  /** The stat's own short name, for a line with no room for a head ("SP 12"). */
+  short?: string
   value: (item: RefEntity, model: EntityModel) => string
   /** The names the cell prints (`value`, joined), each its entry's Peek. */
   terms?: (item: RefEntity, model: EntityModel) => readonly IndexTerm[]
 }
 
+/** A stat's head, one plain word: no letters to look up. */
+const HEADS: Readonly<Record<string, string>> = {
+  'Structure Points': islandsCopy('structure'),
+  'Energy Points': islandsCopy('energy'),
+  'Hit Points': islandsCopy('hitPoints'),
+  'Salvage Value': islandsCopy('salvage'),
+  'Bio-Salvage Value': islandsCopy('bioSalvage'),
+  'Slots Required': islandsCopy('slots'),
+  'System Slots': islandsCopy('systems'),
+  'Module Slots': islandsCopy('modules'),
+  'Heat Capacity': islandsCopy('heat'),
+  'Cargo Capacity': islandsCopy('cargo'),
+  'Upkeep Cost': islandsCopy('upkeep'),
+  'Upgrade Cost': islandsCopy('upgrade')
+}
+
 /** A book stat's column, by the model's key (`book-Structure Points`). */
-function stat(label: string, title: string, key: string, phone: boolean): IndexColumn {
+function stat(short: string, title: string, key: string, phone: boolean): IndexColumn {
   return {
     key,
-    label,
+    short,
+    label: HEADS[title] ?? short,
     title,
     kind: 'figure',
     phone,
@@ -37,11 +56,10 @@ function stat(label: string, title: string, key: string, phone: boolean): IndexC
 }
 
 /** An action fact's column (`range`, `damage`). */
-function fact(label: string, title: string, key: string): IndexColumn {
+function fact(label: string, key: string): IndexColumn {
   return {
     key,
     label,
-    title,
     kind: 'text',
     value: (_item, model) => {
       const found = model.facts.find(entry => entry.key === key)
@@ -246,7 +264,7 @@ const WORDS: Readonly<Record<string, readonly IndexColumn[]>> = {
 /**
  * A listing's columns after the name and Tech Level, in §2.6 order: its words
  * (a tree, a crew), every book stat any row carries (the measures), the
- * economy (action type, RNG, DMG) where any row has one, the quiet line, and
+ * economy (action type, range, damage) where any row has one, the quiet line, and
  * the cost last. A column no row fills is not drawn.
  */
 export function indexColumns(
@@ -278,8 +296,8 @@ export function indexColumns(
     ...(WORDS[schemaId] ?? []),
     ...stats.values(),
     ACTION,
-    fact(islandsCopy('rng'), islandsCopy('range'), 'range'),
-    fact(islandsCopy('dmg'), islandsCopy('damage'), 'damage'),
+    fact(islandsCopy('range'), 'range'),
+    fact(islandsCopy('damage'), 'damage'),
     ...(WORDS[schemaId]?.some(column => column.kind === 'quiet') ? [] : [quiet]),
     COST
   ]
@@ -304,17 +322,6 @@ export function indexColumns(
     return true
   })
   return leadWithReach(schemaId, shown)
-}
-
-/** What a listing's shortened column names stand for, for the key beside the List. */
-export function listingColumnKeys(
-  schemaId: string,
-  items: readonly RefEntity[]
-): { label: string; title: string }[] {
-  const models = items.map(item => ({ item, model: toEntityModel(item as RefMetaEntity) }))
-  return indexColumns(schemaId, models).flatMap(({ label, title }) =>
-    title && title !== label ? [{ label, title }] : []
-  )
 }
 
 /**
@@ -524,6 +531,6 @@ export function indexLeadStat(
     const model = byItem.get(item)
     const value = lead && model ? lead.value(item, model) : ''
     if (value === '') return undefined
-    return measure ? `${measure.label} ${value}` : value
+    return measure ? `${measure.short ?? measure.label} ${value}` : value
   }
 }

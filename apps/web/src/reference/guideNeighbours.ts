@@ -18,7 +18,7 @@ export function guideNeighbours(schemaId: string, item: { id: string }): Neighbo
   const before = guides[at - 1]
   const after = guides[at + 1]
   return [
-    { label: pagesCopy('previousGuide'), entities: before ? [before] : [] },
+    { label: pagesCopy('previousGuide'), entities: before ? [before] : [], back: true },
     { label: pagesCopy('nextGuide'), entities: after ? [after] : [], end: true }
   ]
 }

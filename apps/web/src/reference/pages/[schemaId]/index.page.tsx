@@ -19,7 +19,6 @@
  */
 
 import type { EnhancedSchemaMetadata, RefEntity, RefMetaEntity } from 'salvageunion-reference'
-import { listingColumnKeys } from '../../../components/islands/indexColumns.model'
 import type { ListingBand } from '../../../components/islands/ListingFrame'
 import { SchemaViewerListing } from '../../../components/islands/SchemaViewerIsland'
 import { chapterForSchema, chapterListings } from '../../../lib/chapters'
@@ -89,8 +88,7 @@ function page({ params, props }: RouteContext<Params, Props>): PageResult {
       href: row.href,
       count: listingPages(row.schemaId).length,
       here: row.schemaId === schemaId
-    })),
-    columns: listingColumnKeys(schemaId, data)
+    }))
   }
   const shape: ListingShape = {
     count: data.length,

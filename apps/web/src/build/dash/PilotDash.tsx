@@ -70,6 +70,7 @@ import { AilmentsEditor, PilotAilments } from './PilotAilments'
 import { pilotVitalRows } from './pilotVitalRows.model'
 import { RowRules } from './RowRules'
 import { RuleCards } from './RuleCards'
+import { otherActionNames } from './rowActions.model'
 import { TreeTrack } from './TreeTrack'
 import { useStoryMore } from './useStoryMore'
 
@@ -89,8 +90,8 @@ const ABILITY_COLUMNS: readonly LedgerColumn[] = [
 // What the item does, as the printed sheet lists it; the kind of action it
 // takes, and its slots where they are not one, are the line under its name.
 const GEAR_COLUMNS: readonly LedgerColumn[] = [
-  { key: 'range', label: buildSheetCopy('rng'), title: buildSheetCopy('range'), phone: true },
-  { key: 'damage', label: buildSheetCopy('dmg'), title: buildSheetCopy('damage'), phone: true },
+  { key: 'range', label: buildSheetCopy('range'), phone: true },
+  { key: 'damage', label: buildSheetCopy('damage'), phone: true },
   // A Uses count is a column, not a chip on the name (L4); Edit steps it in place.
   { key: 'uses', label: buildSheetCopy('uses'), phone: true }
 ]
@@ -202,7 +203,7 @@ export function PilotDash({
           onToggleUsed={next => actions.handleAbilityUsedChange(entry.slug, next)}
         />
       ) : (
-        shortcut({ slug: entry.slug })
+        shortcut({ slug: entry.slug, except: otherActionNames(entry.ability) })
       ),
       cells: [action, ability.cost ? <Cost key="cost" cost={ability.cost} /> : ''],
       detail: <RowRules entity={entry.ability} item={edit ? undefined : entry.slug} />
@@ -293,7 +294,8 @@ export function PilotDash({
             )}
           </>
         ) : printing || condition !== 'intact' ? undefined : (
-          shortcut({ slug })
+          // Gear an ability grants prints its rules there, so its one button does them all.
+          shortcut({ slug, except: granted ? [] : otherActionNames(entity) })
         ),
         cells: [
           itemFact(entity, item, 'range'),

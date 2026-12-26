@@ -17,7 +17,6 @@ import type { CSSVarStyle } from '../../styles/cssVars'
 import { Button } from './Button'
 import { capsLabel } from './capsLabel'
 import { FOCUS_RING } from './interaction'
-import { NumeralField } from './NumeralField'
 import { StatMeaningContext } from './statMeaning'
 import { StripPhone, StripWho, useStripSlot } from './stripSlot'
 import { VitalMax } from './VitalMax'
@@ -76,11 +75,7 @@ function Counter({ vital }: { vital: PhoneVital }) {
         <div className="su-counter__read">
           <span className="su-counter__label">{meaning ? meaning(vital.key, label) : label}</span>
           <span className="su-counter__value" data-over={control.over ? '' : undefined}>
-            {onChange && max === undefined ? (
-              <NumeralField label={name} value={shown} onSet={control.set} />
-            ) : (
-              shown
-            )}
+            {shown}
             {max !== undefined && `/${max}`}
           </span>
         </div>

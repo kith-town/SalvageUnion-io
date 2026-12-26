@@ -1,6 +1,6 @@
 import type { RefEntity } from 'salvageunion-reference'
 import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
-import { Box, capsLabel, Entity, Slab } from '../components/index'
+import { Box, capsLabel, InlineRef, Slab } from '../components/index'
 import { cn } from '../lib/cn'
 import { itemHref } from '../lib/entityHref'
 import { referenceCopy } from '../messages/reference'
@@ -13,8 +13,8 @@ import { referenceCopy } from '../messages/reference'
  * Tech 1 Scrap ..."), so the level's facts are that block, read as the book
  * reads them, in a plain Box, never an infobox (R47);
  * the band carries its Tech Level and Structure Points. The
- * sidebar is the ladder, every level a header-only Compact in order, this
- * one marked, the rest linking to their Pages. Every figure is the data's
+ * sidebar is the ladder, a line a level with its Tech Level and Structure
+ * Points, this one bold, the rest linking to their Pages. Every figure is the data's
  * (`crawler-tech-levels.json`); the book's phrasing around it is the
  * catalogue's (`referenceCopy`).
  */
@@ -86,18 +86,15 @@ export function CrawlerTechLevelPage({ item }: { item: RefEntity }) {
             const here = rung.id === item.id
             return (
               <li key={rung.id} aria-current={here ? 'page' : undefined}>
-                <Entity
-                  size="compact"
-                  entity={rung}
-                  {...(here
-                    ? {}
-                    : {
-                        mode: {
-                          kind: 'link' as const,
-                          href: itemHref('crawler-tech-levels', getEntitySlug(rung))
-                        }
-                      })}
-                />
+                {here ? (
+                  <b>{rung.name}</b>
+                ) : (
+                  <InlineRef href={itemHref('crawler-tech-levels', getEntitySlug(rung))}>
+                    {rung.name}
+                  </InlineRef>
+                )}
+                <span>{referenceCopy('techNumber', { tech: rung.techLevel })}</span>
+                <b>{referenceCopy('structurePointsShort', { count: rung.structurePoints })}</b>
               </li>
             )
           })}

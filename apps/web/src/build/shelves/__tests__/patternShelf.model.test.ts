@@ -34,7 +34,7 @@ describe('a pattern’s line on its shelf (r4 E13)', () => {
   test('every column has its value: chassis, who sees it, Tech Level, slots and the day saved', () => {
     const line = patternLine(pattern({ modules: ['comms-module'] }), sharing({}), [])
     for (const column of PATTERN_COLUMNS) expect(line.values[column.key]).not.toBeUndefined()
-    expect(line.values.TL).toBe(1)
+    expect(line.values.Tech).toBe(1)
     expect(String(line.values.Mod)).toMatch(/^1\/\d+$/)
     expect(String(line.values.Sys)).toMatch(/^0\/\d+$/)
     expect(line.values.who).toBe('Only me')

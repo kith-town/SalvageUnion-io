@@ -319,16 +319,28 @@
   display: none;
 }
 
-/* An ability's Preceding and Next, siblings on one row, Next's label at the
-   row's end; one under the other where they do not fit. */
-.su-entity-page__neighbour-row {
-  --su-grid-gap: var(--space-32);
-  --su-grid-min: 20rem;
-  --su-grid-row-gap: var(--space-12);
+/* The way back and the way on, quiet links on one line. */
+.su-neighbours {
+  border-block-start: var(--bw-hairline) solid var(--color-ink-15);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  gap: var(--space-8) var(--space-24);
+  list-style: none;
+  margin: 0;
+  padding: var(--space-12) 0 0;
 }
 
-.su-entity-page__section--end > .su-slab-section__head {
-  flex-direction: row-reverse;
+.su-neighbours > li {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+}
+
+.su-neighbours__end {
+  margin-inline-start: auto;
+  text-align: end;
 }
 
 /* ── An entity page's stats, as a masthead ──────────────────────────────── */

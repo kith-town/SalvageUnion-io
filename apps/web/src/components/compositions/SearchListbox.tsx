@@ -167,15 +167,15 @@ const SEARCH_COLUMNS: readonly LedgerColumn[] = [
   { key: 'kind', label: compositionsCopy('kind'), kind: 'text', phone: true },
   {
     key: 'tl',
-    label: compositionsCopy('tl'),
+    label: compositionsCopy('tech'),
     title: compositionsCopy('techLevel'),
     kind: 'figure',
     phone: true
   },
   // How far and how hard, as the results page's chips say (RR6-04): the commonest
   // question at the table, answered without a page.
-  { key: 'rng', label: compositionsCopy('rng'), title: compositionsCopy('range'), kind: 'text' },
-  { key: 'dmg', label: compositionsCopy('dmg'), title: compositionsCopy('damage'), kind: 'text' },
+  { key: 'rng', label: compositionsCopy('range'), kind: 'text' },
+  { key: 'dmg', label: compositionsCopy('damage'), kind: 'text' },
   { key: 'cost', label: compositionsCopy('cost'), kind: 'text' }
 ]
 

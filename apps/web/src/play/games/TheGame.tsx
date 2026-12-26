@@ -1,8 +1,8 @@
 /**
- * TheGame — "The Game", the sidebar of a Game's own page
- * (docs/architecture/play.md §3): its people, each a small social card (R50):
- * a player's character over their name, or "No character yet", and the GM's
- * name beside their role. For the Mediator, the Game's GM, one button,
+ * TheGame — "Players", the sidebar of a Game's own page
+ * (docs/architecture/play.md §3): each a small social card (R50):
+ * a player's character over their name, or "No character yet". The Mediator is
+ * named over it (`GameFacts`). For the Mediator, the Game's GM, one button,
  * **Invite** (`InviteButton`); everything rarer waits in the ⋯ menu on the
  * section's head (settings, a new link, Hand over, Delete) and in each
  * player's own (Remove).
@@ -32,7 +32,7 @@ import {
   HeaderMenu,
   Select,
   SlabSection,
-  Stat,
+  Text,
   toast,
   tokens
 } from '../../components/index'
@@ -126,7 +126,7 @@ export function TheGame({
       .map(pilot => pilot.name)
       .join(' · ') || null
   /** Until the crew is read a player is their name alone: nobody is said to have no character. */
-  const characterFirst = (m: { mediator: boolean }) => !m.mediator && listing !== undefined
+  const characterFirst = listing !== undefined
   const setMediator = useGamesCall('games.setMediator')
   const { canWrite } = useSync()
   const [handing, setHanding] = useState(false)
@@ -154,6 +154,8 @@ export function TheGame({
       ? m.displayName
       : playGamesCopy('nameAndPilots', { name: m.displayName, pilots: pilots.join(', ') })
   }
+  // The Mediator is named over the box: they are in it only with a pilot of their own.
+  const players = members?.filter(m => !m.mediator || pilotNames(m.userId) !== null)
   const candidates = members?.filter(m => !m.mediator) ?? []
   return (
     <SlabSection
@@ -161,7 +163,7 @@ export function TheGame({
       bodyStyle={HUB_BODY}
       panel
       id="the-game-heading"
-      title={playGamesCopy('theGame')}
+      title={playGamesCopy('players')}
       actions={
         mediates ? (
           <>
@@ -251,15 +253,17 @@ export function TheGame({
     >
       {/* The table's people as rows — the
           name, what they run, and the pilot they hold — not painted Minis. */}
-      <ul aria-label={playGamesCopy('members')} data-names-whole="" style={LINES}>
-        {members?.map(m => (
+      {players?.length === 0 && waiting?.length === 0 && (
+        <Text variant="note">{playGamesCopy('nobodyHasJoined')}</Text>
+      )}
+      <ul aria-label={playGamesCopy('players')} data-names-whole="" style={LINES}>
+        {players?.map(m => (
           <li key={m.userId} className="su-game-member">
             {/* A player is under their character, or under that they have none yet. */}
             <span className="su-game-member__name">
-              {characterFirst(m) ? (pilotNames(m.userId) ?? playGamesCopy('noPilotYet')) : name(m)}
+              {characterFirst ? (pilotNames(m.userId) ?? playGamesCopy('noPilotYet')) : name(m)}
             </span>
             <span className="su-game-member__marks">
-              {m.mediator && <Stat label={playGamesCopy('mediator')} size="mini" />}
               {mediates && !m.mediator && (
                 <RemoveMenu
                   name={m.displayName}
@@ -272,10 +276,7 @@ export function TheGame({
                 />
               )}
             </span>
-            {characterFirst(m) && <span className="su-game-member__player">{name(m)}</span>}
-            {m.mediator && pilotNames(m.userId) !== null && (
-              <span className={cn('su-game-member__pilots', CAPS)}>{pilotNames(m.userId)}</span>
-            )}
+            {characterFirst && <span className="su-game-member__player">{name(m)}</span>}
           </li>
         ))}
         {waiting?.map(player => (

@@ -1,12 +1,11 @@
 /**
  * The card's stat/trait VOCABULARY, checked against how the rulebook prints it.
  *
- * - A qualified trait is a Tag with its parameter cell (E17): the book's
- *   "Burn (2) // Explosive (2) // Heavy // Uses (3)" becomes `[Burn | 2]`
- *   `[Explosive | 2]` `[Heavy]` `[Uses | 3]`, in the same order. A
- *   non-numeric amount (Uses/Destroy) is a parameter cell like any other.
- * - Every card labels stats with their SHORT forms (TL / SP / EP / SV / SYS /
- *   MODS): one anatomy at every size.
+ * - A qualified trait reads with its parameter on the quiet line: the book's
+ *   "Burn (2) // Explosive (2) // Heavy // Uses (3)" becomes "Burn 2 ·
+ *   Explosive 2 · Heavy · Uses 3", in the same order. A non-numeric amount
+ *   (Uses/Destroy) reads like any other.
+ * - Every card says its stats in words ("Tech 1 · 12 SP"), at every size.
  */
 import { describe, expect, test } from 'bun:test'
 import { render } from '@testing-library/react'
@@ -29,53 +28,41 @@ const mule = () => {
 const textOf = (node: Parameters<typeof render>[0]) =>
   (render(node).container.textContent ?? '').replace(/\s+/g, ' ')
 
-/** Each trait Tag's text: its name, then its parameter cell (`[Uses | 3]` reads "Uses3"). */
+/** Each trait's text: its name, then its parameter. */
 const tagsOf = (node: Parameters<typeof render>[0]) =>
   [...render(node).container.querySelectorAll<HTMLElement>('[data-tag]')].map(el => el.textContent)
 
-describe('trait rendering (E17: Tags with a parameter cell)', () => {
-  test('a NUMERIC uses amount is its parameter cell', () => {
-    expect(tagsOf(<ReferenceEntityCard data={action('Beta Fission Gun')} />)).toContain('Uses3')
+describe('trait rendering (E17: a trait with its parameter)', () => {
+  test('a NUMERIC uses amount is its parameter', () => {
+    expect(tagsOf(<ReferenceEntityCard data={action('Beta Fission Gun')} />)).toContain('Uses 3')
   })
 
-  test('a NON-NUMERIC uses amount is a parameter cell too', () => {
-    expect(tagsOf(<ReferenceEntityCard data={action('Armour Plating')} />)).toContain('UsesDestroy')
+  test('a NON-NUMERIC uses amount is a parameter too', () => {
+    expect(tagsOf(<ReferenceEntityCard data={action('Armour Plating')} />)).toContain(
+      'Uses Destroy'
+    )
   })
 
-  test('the traits are Tags, alphabetical with Uses last, with no "//" line', () => {
+  test('the traits are alphabetical with Uses last, with no "//" line', () => {
     const node = <ReferenceEntityCard data={action('Beta Fission Gun')} />
-    expect(tagsOf(node)).toEqual(['Burn2', 'Energy', 'Explosive2', 'Heavy', 'Uses3'])
+    expect(tagsOf(node)).toEqual(['Burn 2', 'Energy', 'Explosive 2', 'Heavy', 'Uses 3'])
     expect(textOf(node)).not.toContain('//')
   })
 })
 
-describe('stat label short forms', () => {
-  test('a compact card uses the abbreviations, within its budget (C3)', () => {
+describe('stats in words', () => {
+  test('a compact card says its Tech and SP, within its budget (C3)', () => {
     const text = textOf(<ReferenceEntityCard data={mule()} size="compact" />)
-    for (const label of ['TL', 'SP']) expect(text).toContain(label)
+    expect(text).toContain('Tech 1 · 12 SP')
     // A chassis's other measures are the full card's, the Page's and the Peek's.
-    for (const label of ['EP', 'SV', 'SYS', 'MODS']) expect(text).not.toContain(label)
+    for (const label of ['EP', 'Salvage Value', 'System Slots']) expect(text).not.toContain(label)
   })
 
-  test('a compact card never falls back to the half-form labels', () => {
-    // Its patterns' descriptions are prose ("a legal Tech 1 build"), not labels.
-    const text = textOf(
-      <ReferenceEntityCard data={mule()} size="compact" hide={{ patterns: true }} />
-    )
-    // "Tech" with no "Level" beside it, and bare "System"/"Module", were the
-    // three labels that read as neither the long nor the short form.
-    expect(text).not.toContain('Tech')
-    expect(text).not.toContain('System 16')
-    expect(text).not.toContain('Module 2')
-  })
-
-  test('a full card wears the same value cells — one anatomy at every size', () => {
-    // The large card's header carries the `[label | value]` cells
-    // the compact one does; the two-line value boxes are retired.
+  test('a full card says the rest, with no code to look up', () => {
     const text = textOf(<ReferenceEntityCard data={mule()} size="full" />)
-    for (const label of ['TL', 'SP', 'EP', 'SV', 'SYS', 'MODS']) {
-      expect(text).toContain(label)
-    }
-    expect(text).not.toContain('Tech Level')
+    expect(text).toContain(
+      'Tech 1 · Salvage Value 7 · 12 SP · 4 EP · 16 System Slots · 2 Module Slots'
+    )
+    for (const code of ['TL', 'SV', 'SYS', 'MODS']) expect(text).not.toContain(code)
   })
 })

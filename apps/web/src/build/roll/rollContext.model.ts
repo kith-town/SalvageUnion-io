@@ -47,6 +47,8 @@ type RolledItem = {
   itemKey?: string
   /** One action of the item, by its name; else every one it rolls. */
   action?: string
+  /** The actions its rules give a button each (`otherActionNames`), left to those. */
+  except?: readonly string[]
 }
 
 export type RollShortcut = (item: RolledItem) => ReactNode | undefined
@@ -57,11 +59,12 @@ export type RollShortcut = (item: RolledItem) => ReactNode | undefined
  */
 export function useRollShortcut(): RollShortcut {
   const host = useContext(SheetRollContext)
-  return ({ slug, itemKey, action: named }) => {
+  return ({ slug, itemKey, action: named, except = [] }) => {
     const actions = (host?.actions ?? []).filter(
       action =>
         action.companion === undefined &&
         (named === undefined || action.name === named) &&
+        !except.includes(action.name) &&
         action.slug === slug &&
         (itemKey === undefined || action.itemKey === itemKey)
     )

@@ -114,6 +114,6 @@ describe('ChoiceRegion — an editable catalog pick', () => {
     )
     const pick = tokenNamed(container, 'Red Laser')
     expect(pick).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Change — Red Laser/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Change Red Laser/ })).toBeTruthy()
   })
 })

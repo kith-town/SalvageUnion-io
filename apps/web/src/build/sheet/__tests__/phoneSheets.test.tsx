@@ -109,7 +109,11 @@ describe('a sheet on a phone', () => {
   test('a mech: uses left and Energy are said, and the button opens the Roll on it', () => {
     draw('mech', mech)
     expect(acts()).toEqual([
-      ['Mini Mortar', 'Medium Range · turn action · 5 of 5 left', 'Attack with Mini Mortar'],
+      [
+        'Mini Mortar',
+        'Damage 5 SP · Medium Range · turn action · 5 of 5 left',
+        'Attack with Mini Mortar'
+      ],
       ['Survey Scanner', 'Long Range · short action', 'Use Survey Scanner, 2 EP']
     ])
     fireEvent.click(list().getByRole('button', { name: 'Attack with Mini Mortar' }))
@@ -133,7 +137,7 @@ describe('a sheet on a phone', () => {
     expect(acts()).toEqual([
       ['Pay Upkeep', '5 Scrap, Tech 2 or better', 'Pay: Pay Upkeep'],
       ['Upgrade', '0 of 30 Scrap banked', 'Upgrade'],
-      ['120mm Cannon', 'Long Range · turn action', 'Attack with 120mm Cannon']
+      ['120mm Cannon', 'Damage 6 SP · Long Range · turn action', 'Attack with 120mm Cannon']
     ])
     fireEvent.click(screen.getByRole('button', { name: 'Pay: Pay Upkeep' }))
     expect(screen.getByRole('dialog')).toBeTruthy()
@@ -149,12 +153,12 @@ describe('a sheet on a phone', () => {
     expect(screen.queryByRole('region', { name: 'Actions' })).toBeNull()
   })
 
-  test('a crawler’s Edit: Pay Upkeep and Upgrade each stand on the line of the number they change', () => {
+  test('a crawler’s Edit: Pay Upkeep and Add Scrap each stand on the line of the number they change', () => {
     draw('crawler', crawler, { editing: true })
     const lineOf = (name: string) =>
       screen.getByRole('button', { name }).closest('.su-strip__cell')?.textContent
     expect(lineOf('Pay Upkeep')).toStartWith('Upkeep')
-    expect(lineOf('Upgrade')).toStartWith('Upgrade Pool')
+    expect(lineOf('Add Scrap')).toStartWith('Upgrade Pool')
   })
 
   test('someone else’s sheet has its numbers, and nothing to press on them', () => {

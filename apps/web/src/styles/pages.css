@@ -18,12 +18,8 @@
   min-width: 0;
 }
 
-/* On a phone the steps are their heads alone: three lines, then the index. */
+/* On a phone the steps stand close, so the index is near. */
 @media not (width >= 40rem) {
-  .su-home__aside .su-entity-index__cells {
-    display: none;
-  }
-
   .su-home__aside .su-start-here__steps {
     gap: var(--space-8);
   }
@@ -106,6 +102,25 @@
 
 .su-fitted-in__patterns {
   margin: 0;
+}
+
+/* Names alone (a crawler's Bays, what a Tech Level holds): links in columns, a hairline each. */
+.su-link-columns {
+  column-gap: var(--space-32);
+  columns: 14rem 3;
+  font-family: var(--font-cond);
+  font-size: var(--text-lede);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.25;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.su-link-columns > li {
+  border-block-end: var(--bw-hairline) solid var(--color-ink-15);
+  break-inside: avoid;
+  padding-block: var(--space-8);
 }
 
 /* An entity's Page (`EntityPageFrame`): its frame is `SplitFrame`'s.
@@ -245,13 +260,6 @@ html[data-srd-signed-in] .su-mediator-acts {
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
-
-  .su-listing-page__side > .su-listing-key {
-    flex: 0 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
 }
 
 /* A short list has no filters, and no box for them. */
@@ -269,45 +277,16 @@ html[data-srd-signed-in] .su-mediator-acts {
 
 /* The filters stand in the side half (ledger L10), in one cream box: the name,
    the facets under it, and how many are shown. */
-.su-listing-page__filters,
-.su-listing-key {
+.su-listing-page__filters {
   background-color: var(--color-wk-bg);
   border-radius: var(--radius-card);
   color: var(--color-ink);
   padding: var(--space-12);
 }
 
-.su-listing-key__title {
-  border-block-end: var(--bw-hairline) solid var(--color-ink-15);
-  font-size: var(--text-lede);
-  line-height: 1.35;
-  margin: 0 0 var(--space-8);
-  padding-block-end: var(--space-6);
-}
-
-.su-listing-key__list {
-  font-size: var(--text-body);
-  line-height: 1.5;
-  margin: 0;
-}
-
-.su-listing-key__list > li {
-  display: flex;
-  gap: var(--space-8);
-}
-
-.su-listing-key__list b {
-  flex: 0 0 4rem;
-  font-weight: var(--font-weight-bold);
-}
-
 /* A narrow screen has them under the tabs, on the page's own ground: the list
    starts right after. */
 @media not (width >= 64rem) {
-  .su-listing-key {
-    display: none;
-  }
-
   .su-listing-page > .su-halves__side {
     background-color: var(--color-wk-bg);
     padding-block: var(--space-12) 0;
@@ -672,17 +651,15 @@ html[data-srd-signed-in] .su-mediator-acts {
   }
 }
 
-/* The TL badge: its ink stamp leads the Tech Level `Segmented`, as `[TL | 2]` reads on a card. */
+/* A phone's facets are named on their own line, plain beside the options. */
 .su-rail__stamp {
   align-items: center;
-  background-color: var(--color-stamp);
-  color: var(--color-paper);
+  color: var(--color-ink);
   display: flex;
   flex: none;
   font-family: var(--font-cond);
   font-size: var(--text-body);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-caps-tight);
+  font-weight: var(--font-weight-semibold);
   padding: 0 var(--space-8);
 }
 
@@ -717,6 +694,15 @@ html[data-srd-signed-in] .su-mediator-acts {
   white-space: nowrap;
 }
 
+/* Unfiltered, the tab says how many: the count is a screen reader's alone. */
+.su-rail:not([data-filtered]) .su-rail__tally {
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
 /* The count leads the status line, as wide as its widest, so a filter
    changing it moves nothing after it (K17). */
 .su-rail__status > .su-rail__tally {
@@ -726,14 +712,9 @@ html[data-srd-signed-in] .su-mediator-acts {
 /* One voice across the rail's controls: every label the menus' size, the
    Tech Level numerals too, so the strip reads as a filter and never as a
    pager. */
-.su-rail :is(.su-seg__option, .su-rail__stamp, button[aria-pressed]) {
+.su-rail :is(.su-seg__option, button[aria-pressed]) {
   font-size: var(--text-body);
   letter-spacing: var(--tracking-caps-tight);
-}
-
-/* The stamp parts from a pressed All by a paper rule, as a card's `[TL | 2]` does. */
-.su-rail__stamp {
-  border-inline-end: var(--bw-chrome) solid var(--color-paper);
 }
 
 .su-rail .su-seg__option[data-numeral] {
@@ -773,8 +754,7 @@ html[data-srd-signed-in] .su-mediator-acts {
   }
 
   .su-rail:not([data-bare]) .su-rail__view-menu {
-    padding-inline: 0;
-    width: var(--size-full);
+    padding-inline: var(--space-12);
   }
 
   .su-rail__facets {
@@ -812,7 +792,7 @@ html[data-srd-signed-in] .su-mediator-acts {
     flex: 1 1 auto;
   }
 
-  /* Unfiltered, the count is a screen reader's alone; the order is View's. */
+  /* Unfiltered there is nothing to say; the order is View's. */
   .su-rail[data-part='filters']:not([data-filtered]) > .su-rail__status {
     clip-path: inset(50%);
     height: 1px;
@@ -1089,21 +1069,6 @@ main :is(#homebrew, #patterns) {
 
   .su-page-jump .su-page-jump__glass {
     display: none;
-  }
-
-  body:has(.su-page-contents-menu):has(.su-page-jump[data-long]) .su-footer > .su-chapter-foot {
-    padding-block-end: calc(var(--size-full) + var(--space-32));
-  }
-}
-
-/* Below a desktop the page's foot leaves the floating buttons room: its last
-   lines scroll clear of them (a button's height and its two gaps). The room
-   is the band's own, so the foot still reaches the screen's bottom in ink,
-   never a strip of page ground under it (RR6-12). Only a long page floats them
-   (`data-long`, `watchPageJump`): a short one would scroll for the room alone. */
-@media not (width >= 64rem) {
-  body:has(.su-page-jump[data-long]) .su-footer > .su-chapter-foot {
-    padding-block-end: calc(var(--size-full) + var(--space-32));
   }
 }
 

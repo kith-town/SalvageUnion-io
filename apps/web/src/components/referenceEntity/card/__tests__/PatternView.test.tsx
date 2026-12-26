@@ -44,11 +44,11 @@ describe('chassis pattern rows', () => {
     const chassis = mule()
     render(withRoutes(testPatternHref, <ReferenceEntityCard data={chassis} />))
 
-    const links = screen.getAllByRole('link', { name: /— Mule pattern$/ })
+    const links = screen.getAllByRole('link', { name: /, Mule pattern$/ })
     expect(links.length).toBe(visiblePatterns(chassis.patterns ?? []).length)
     expect(links.length).toBeGreaterThan(0)
 
-    const hauler = screen.getByRole('link', { name: 'Hauler — Mule pattern' })
+    const hauler = screen.getByRole('link', { name: 'Hauler, Mule pattern' })
     expect(hauler.getAttribute('href')).toBe('/chassis/mule/pattern/hauler')
   })
 
@@ -63,12 +63,12 @@ describe('chassis pattern rows', () => {
 
     render(withRoutes(testPatternHref, <ReferenceEntityCard data={chassis} />))
 
-    expect(screen.queryByRole('link', { name: 'Ghost — Mule pattern' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Ghost, Mule pattern' })).toBeNull()
   })
 
   test('without a href builder the row is not a link', () => {
     render(<ReferenceEntityCard data={mule()} />)
-    expect(screen.queryAllByRole('link', { name: /— Mule pattern$/ }).length).toBe(0)
+    expect(screen.queryAllByRole('link', { name: /, Mule pattern$/ }).length).toBe(0)
     // The row itself still renders — it just isn't navigable.
     expect(screen.queryAllByText(/Hauler/).length).toBeGreaterThan(0)
   })
@@ -528,7 +528,7 @@ describe('pattern cards say what each pattern changes', () => {
 
   test("in a card a pattern is a Mini with its description only: what it changes is its Peek's and Page's (E6)", () => {
     render(withRoutes(testHref, <ReferenceEntityCard data={typhon()} />))
-    expect(screen.getByRole('link', { name: 'Hill Worm — Typhon pattern' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Hill Worm, Typhon pattern' })).toBeTruthy()
     expect(screen.queryByText('Metallic Reconstitution')).toBeNull()
     cleanup()
     const { container } = render(<ReferenceEntityCard data={mule()} />)

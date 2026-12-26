@@ -289,7 +289,7 @@ describe('MechSheet — soft warnings on system removal', () => {
     // by Tech Level, and never as a cost (r4 E10, E11).
     const installed = screen.getByRole('region', { name: /^Installed/i })
     const smoke = SalvageUnionReference.Systems.getBySlug('smoke-machine')
-    const label = `Worth · T${smoke?.techLevel} Scrap`
+    const label = `Worth · Tech ${smoke?.techLevel} Scrap`
     const cost = within(installed).getByText(label).closest('.su-stat-cell')
     expect(cost?.textContent).toBe(`${label}${smoke?.salvageValue}`)
     expect(within(installed).queryByText(/Cost in Scrap/)).toBeNull()

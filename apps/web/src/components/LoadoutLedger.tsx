@@ -27,14 +27,12 @@ type MechPatternLike = {
 const COLUMNS: LedgerColumn[] = [
   {
     key: 'rng',
-    label: referenceEntityCopy('rng'),
-    title: referenceEntityCopy('range'),
+    label: referenceEntityCopy('range'),
     kind: 'text'
   },
   {
     key: 'dmg',
-    label: referenceEntityCopy('dmg'),
-    title: referenceEntityCopy('damage'),
+    label: referenceEntityCopy('damage'),
     kind: 'text'
   },
   {
@@ -86,8 +84,8 @@ function partRow(
     under:
       range || damage ? (
         <span className="su-loadout-reach">
-          {range && <Stat label={referenceEntityCopy('rng')} value={range} size="mini" />}
-          {damage && <Stat label={referenceEntityCopy('dmg')} value={damage} size="mini" />}
+          {range && <Stat label={referenceEntityCopy('range')} value={range} size="mini" />}
+          {damage && <Stat label={referenceEntityCopy('damage')} value={damage} size="mini" />}
         </span>
       ) : undefined,
     cells: [range, damage, column === 'sys' ? slots : '', column === 'mod' ? slots : '', scrap]

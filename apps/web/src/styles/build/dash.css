@@ -275,8 +275,7 @@
 }
 
 .su-vital-max__button,
-.su-vital-max__revert,
-.su-numeral-field__button {
+.su-vital-max__revert {
   background: none;
   border: 0;
   color: inherit;
@@ -293,28 +292,9 @@
   color: var(--tone-deep, var(--color-ink));
 }
 
-.su-vital-max__input,
-.su-numeral-field__input {
+.su-vital-max__input {
   font: inherit;
   inline-size: 3.5ch;
-}
-
-/* A counter's numeral is as wide and as tall typed as it is read, so opening
-   its field moves nothing. */
-.su-strip__num > b:has(> :is(.su-numeral-field__button, .su-numeral-field__input)) {
-  min-inline-size: 3.5ch;
-  text-align: start;
-}
-
-.su-strip__vitals
-  .su-strip__num
-  > b:has(> :is(.su-numeral-field__button, .su-numeral-field__input)) {
-  min-inline-size: 2.2ch;
-}
-
-.su-strip__num .su-numeral-field__input {
-  block-size: 1lh;
-  vertical-align: top;
 }
 
 /* Its ⓘ stands right after the max, 24px of its own (§4.7), with no box. Two
@@ -530,32 +510,33 @@
   margin: 0;
 }
 
-/* Scrap by Tech Level: six cells, each its level's colour over its count. */
+/* Scrap by Tech Level: "Tech 1" and its count, three a line on a hairline. */
 .su-scrap {
+  column-gap: var(--space-14);
   display: grid;
-  gap: var(--space-4);
   grid-template-columns: /* design-tokens-ignore(item-grid): the six Tech Levels, a fixed matrix */ repeat(
-      6,
+      3,
       minmax(0, 1fr)
     );
+  inline-size: 100%;
   margin: 0;
 }
 
 .su-scrap__cell {
-  border-top: var(--space-4) solid var(--tl);
+  align-items: baseline;
+  border-block-end: var(--bw-hairline) solid var(--color-ink-20);
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding-top: var(--space-4);
+  gap: var(--space-4);
+  justify-content: space-between;
+  padding-block: var(--space-4);
 }
 
 .su-scrap__cell > dt {
-  color: var(--color-ink-75);
-  font-family: var(--font-cond);
-  font-size: var(--text-chip);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-caps);
-  line-height: 1;
+  color: var(--color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .su-scrap__cell > dd {
@@ -564,13 +545,13 @@
   font-size: var(--text-title);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-extrabold);
-  line-height: 1;
+  line-height: 1.15;
   margin: 0;
 }
 
 .su-scrap__cell[data-empty] > dd {
-  font-weight: var(--font-weight-semibold);
   color: var(--color-ink-75);
+  font-weight: var(--font-weight-semibold);
 }
 
 /* A hold's slots as one line of cells. */
@@ -1255,37 +1236,6 @@
   }
 }
 
-/* ── The Storage Bay's Scrap board ─────────────── */
-.su-scrap {
-  background-color: var(--color-surface);
-
-  gap: 0;
-  border-bottom: 0;
-  border-top: 0;
-}
-
-.su-scrap .su-scrap__cell {
-  align-items: center;
-  border-top: 0;
-  flex-direction: row;
-  gap: var(--space-6);
-  justify-content: center;
-  padding: var(--space-8) var(--space-4);
-}
-
-.su-scrap .su-scrap__cell + .su-scrap__cell {
-  border-left: var(--bw-hairline) solid var(--color-ink-20);
-  border: 0;
-}
-
-.su-scrap .su-scrap__cell:nth-child(even) {
-  background-color: color-mix(
-    in srgb,
-    var(--su-kind, var(--color-stamp)) 26%,
-    var(--color-surface)
-  );
-}
-
 /* Adjust (r5 B5): each Tech Level's stepper under its chip, the cells
    wrapping into rows inside the panel, so no stepper covers a label. */
 .su-scrap--stepping {
@@ -1296,6 +1246,7 @@
 }
 
 .su-scrap--stepping .su-scrap__cell {
+  align-items: flex-start;
   flex-direction: column;
   min-width: 0;
 }
