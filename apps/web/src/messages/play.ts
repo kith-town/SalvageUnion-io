@@ -4,7 +4,6 @@ import { messages } from './define'
 
 export const playCopy = messages({
   usedAction: 'Used {name}',
-  reachedZero: '{name} is at 0 {label}: roll on {table}.',
   connectADiscordChannel: 'Connect a Discord channel',
   discordChannel: 'Discord channel',
   addTheBot: 'Add the bot to your server',
@@ -20,7 +19,6 @@ export const playCopy = messages({
   suUnbind: '/su unbind',
   onlyTheGamesMediator: 'Only the Campaign’s Mediator can bind its channel.',
   stripOffline: 'Offline',
-  accepted: 'Accepted',
   artScout: 'A Scout Pilot',
   artMazona: 'The Mazona Chassis',
   artScylla: 'The Bio-Titan Scylla',
@@ -50,8 +48,6 @@ export const playCopy = messages({
   rollFailed: 'The dice could not be rolled. Try again.',
   ep2: 'EP',
   // Where the campaign is, on a Your Games card (r7 C11).
-  proposals: 'Proposals',
-  nPending: '{n} pending',
   lastPlayed: 'Last played',
   nextPlan: 'Next',
   noGamesYet: 'No Campaigns yet. Start one, or join with an invite link.',
@@ -84,8 +80,6 @@ export const playCopy = messages({
   youNoLongerMediate: 'You no longer mediate this Campaign.',
   youNowMediateIn: 'You now mediate · {game}',
   youNowMediateBody: 'You’re the Mediator now. You can’t see the last Mediator’s notes.',
-  proposalIn: 'Proposal · {game}',
-  proposalsWait: '{count} proposals wait for your answer.',
   openCampaign: 'Open Campaign',
   youNowMediateLine: 'You now mediate this Campaign',
   youWereRemovedLine: 'You were removed from the Campaign',

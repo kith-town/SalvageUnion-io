@@ -68,8 +68,7 @@ const QUIET = {
   },
   'crew.vitals': { viewerId: 'u-me', pilots: [], mechs: [] },
   'session.state': { live: false, startedAt: null },
-  'changeLog.events': [],
-  'ops.pending': []
+  'changeLog.events': []
 }
 
 beforeAll(async () => {
@@ -288,7 +287,7 @@ describe('the Play landing', () => {
     act(() => drop('pilot', 'land-nell'))
   })
 
-  test('a card says where the campaign is: proposals open, when it last played, the next day (r7 C11)', async () => {
+  test('a card says where the campaign is: when it last played, the next day (r7 C11)', async () => {
     const ended = Date.now() - 2 * 86_400_000
     const at = (ts: number, more: Record<string, unknown>) => ({
       _id: `ev-${ts}`,
@@ -301,9 +300,6 @@ describe('the Play landing', () => {
     answerReads({
       ...QUIET,
       'games.listMine': [{ ...TENACITY, sessionDays: ['2999-01-02'] }],
-      'ops.pending': [
-        { _id: 'pr1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null }
-      ],
       'changeLog.events': [
         at(ended - 60_000, { kind: 'session', session: 'start' }),
         at(ended - 30_000, { kind: 'roll' }),
@@ -312,8 +308,6 @@ describe('the Play landing', () => {
     })
     await renderAs('live')
     const tenacity = card('Tenacity')
-    expect(tenacity.getByText('Proposals')).toBeTruthy()
-    expect(tenacity.getByText('1 pending')).toBeTruthy()
     expect(tenacity.getByText('Last played')).toBeTruthy()
     expect(tenacity.getByText('2 days ago')).toBeTruthy()
     expect(tenacity.getByText('Next')).toBeTruthy()

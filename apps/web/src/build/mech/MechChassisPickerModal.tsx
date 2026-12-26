@@ -10,16 +10,15 @@
  *
  * The chassis being read says, beside its Choose, what will not fit
  * (`loadoutOnChassis`). Choose keeps it, over the slots and marked rule
- * breaking, and "Leave them off" is the second button (r6 E7,
- * `CHASSIS_SWAP_KEEPS_OVERFLOW`; the other ruling swaps the two). Choose is the one confirming press (r2 G3: a picker that holds
- * exactly one thing has no Apply step); the caller offers Undo.
+ * breaking, and "Leave them off" is the second button (r6 E7).
+ * Choose is the one confirming press (r2 G3: a picker that holds exactly one
+ * thing has no Apply step); the caller offers Undo.
  */
 
 import { nameToSlug } from 'salvageunion-reference'
 import { Button, EntitySearcher, ModalShell, Text } from '../../components/index'
 import { droppedNames, loadoutOnChassis } from '../../lib/rules/chassisSwap'
 import { mechCopy } from '../../messages/build-mech'
-import { CHASSIS_SWAP_KEEPS_OVERFLOW } from '../rulings.model'
 import '../../styles/build/wizard.css'
 
 type MechChassisPickerModalProps = {
@@ -46,9 +45,7 @@ export function MechChassisPickerModal({
   onConfirm,
   pattern
 }: MechChassisPickerModalProps) {
-  const loadoutLine = mechCopy(
-    CHASSIS_SWAP_KEEPS_OVERFLOW ? 'yourLoadoutComesAlong' : 'yourLoadoutStaysWhereItFits'
-  )
+  const loadoutLine = mechCopy('yourLoadoutComesAlong')
   /** What `chassisRef` will not hold of the loadout: said beside its Choose. */
   const leftOff = (chassisRef: string) =>
     chassisRef === currentChassisRef
@@ -70,8 +67,8 @@ export function MechChassisPickerModal({
         // Choose applies: the searcher only ever emits a chassis that is not
         // the current one, and never an empty ref (a mech keeps a chassis).
         onToggle={ref => {
-          // Choose keeps what will not fit, over the slots (r6 E7, the ruling).
-          if (ref !== '' && ref !== currentChassisRef) onConfirm(ref, CHASSIS_SWAP_KEEPS_OVERFLOW)
+          // Choose keeps what will not fit, over the slots (r6 E7).
+          if (ref !== '' && ref !== currentChassisRef) onConfirm(ref, true)
           onOpenChange(false)
         }}
         idOf={item => nameToSlug(item.name)}
@@ -95,21 +92,17 @@ export function MechChassisPickerModal({
           const left = leftOff(ref)
           return left.length === 0 ? undefined : (
             <>
-              <Text variant="hint">
-                {mechCopy(CHASSIS_SWAP_KEEPS_OVERFLOW ? 'overTheSlots' : 'willNotFit', {
-                  names: left.join(', ')
-                })}
-              </Text>
+              <Text variant="hint">{mechCopy('overTheSlots', { names: left.join(', ') })}</Text>
               {/* The other way, second (r5 C10, r6 E7). */}
               <Button
                 variant="ghost"
                 size="compact"
                 onClick={() => {
-                  onConfirm(ref, !CHASSIS_SWAP_KEEPS_OVERFLOW)
+                  onConfirm(ref, false)
                   onOpenChange(false)
                 }}
               >
-                {mechCopy(CHASSIS_SWAP_KEEPS_OVERFLOW ? 'leaveThemOff' : 'keepEverything')}
+                {mechCopy('leaveThemOff')}
               </Button>
             </>
           )

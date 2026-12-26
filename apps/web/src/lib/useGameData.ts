@@ -33,6 +33,7 @@ const readyListeners = new Map<string, Set<() => void>>()
  * Test-only escape hatch: clears all module-level preload state so tests
  * that mock SalvageUnionReference.preload() don't leak state into each other.
  * Production code must never call this.
+ * @testOnly
  */
 export function resetPreloadForTests(): void {
   preloadStates.clear()

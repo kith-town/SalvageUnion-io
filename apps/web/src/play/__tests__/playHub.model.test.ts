@@ -133,24 +133,22 @@ describe('its crew', () => {
 })
 
 describe('where the campaign is (r7 C11)', () => {
-  test('proposals open, last played and the next plan, before the channel', () => {
+  test('last played and the next plan, before the channel', () => {
     expect(
       gameChips({
         channel: '#salvage-run',
-        pending: 2,
         played: '3 days ago',
         next: 'Sat 28 Nov'
       })
     ).toEqual([
-      { key: 'pending', label: 'Proposals', value: '2 pending' },
       { key: 'played', label: 'Last played', value: '3 days ago' },
       { key: 'next', label: 'Next', value: 'Sat 28 Nov' },
       { key: 'channel', label: '#salvage-run' }
     ])
   })
 
-  test('none of them when nothing is open, played or planned', () => {
-    expect(gameChips({ pending: 0, played: null })).toEqual([])
+  test('none of them when nothing is played or planned', () => {
+    expect(gameChips({ played: null })).toEqual([])
   })
 })
 

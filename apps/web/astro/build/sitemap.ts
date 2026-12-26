@@ -54,7 +54,10 @@ export const SITEMAP: SitemapOptions = {
   customSitemaps: [`${SITE_URL}${appPath('/sitemap.xml')}`]
 }
 
-/** Whether a route (`/chassis/mule/`) is listed in the sitemap. */
+/**
+ * Whether a route (`/chassis/mule/`) is listed in the sitemap.
+ * @testOnly
+ */
 export function inSitemap(route: string): boolean {
   return sitemapFilter(NOT_IN_SITEMAP)(`${SITE_URL}${route}`)
 }

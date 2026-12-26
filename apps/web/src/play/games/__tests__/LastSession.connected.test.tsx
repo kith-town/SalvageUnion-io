@@ -170,21 +170,4 @@ describe('Last time at the table', () => {
     expect(screen.getByText('A Downtime was held.')).toBeTruthy()
     expect(screen.getByText('Next session: The Pylon and after')).toBeTruthy()
   })
-
-  // r7 C10 (MD7-09): a pending proposal sat further down; it leads the recap now.
-  test('what is still open leads the recap', () => {
-    serve('g1', {
-      events: [
-        event(0, 'Session began', { kind: 'session', session: 'start' }),
-        event(1, 'Roach rolled 14', { kind: 'roll' }),
-        event(9, 'Session ended', { kind: 'session', session: 'end' })
-      ] as never,
-      proposals: [
-        { _id: 'op-1', targetName: 'Pickle', field: 'currentHP', after: 7, entityId: 'p1' }
-      ] as never
-    })
-    render(<Both />)
-    const open = within(screen.getByRole('list', { name: 'Still open' }))
-    expect(open.getByText('Pickle · HP → 7')).toBeTruthy()
-  })
 })

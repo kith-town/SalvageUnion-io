@@ -85,6 +85,7 @@
     "test:coverage": "bun tools/run-coverage.ts",
     "e2e": "bun --filter web e2e",
     "knip": "knip",
+    "knip:production": "knip --production --include files,exports,types,duplicates",
     "check": "bun node_modules/.bin/kithtown gates",
     "check:fast": "bun node_modules/.bin/kithtown gates --profile=fast",
     "audit": "bun audit",

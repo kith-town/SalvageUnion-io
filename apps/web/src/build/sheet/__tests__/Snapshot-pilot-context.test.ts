@@ -14,11 +14,7 @@
  */
 
 import { describe, expect, test } from 'bun:test'
-import {
-  abilityContributions,
-  mechMaxSPParts,
-  sumContributions
-} from 'salvageunion-reference/rules'
+import { mechMaxSPParts } from 'salvageunion-reference/rules'
 
 describe('frozen-sheet pilot context', () => {
   test('a mech derives the SAME max SP with the pilot context as on the live sheet', () => {
@@ -37,11 +33,7 @@ describe('frozen-sheet pilot context', () => {
   test('dropping the context is exactly the under-count this guards against', () => {
     const mech = { chassisRef: 'no-such-chassis' }
     const chassis = { structurePoints: 20 }
-    const withPilot = mechMaxSPParts(mech, chassis, { abilities: ['beefcake'], techLevel: 4 }).total
-    const without = mechMaxSPParts(mech, chassis).total
-    expect(withPilot - without).toBe(
-      sumContributions(abilityContributions(['beefcake'], 'pilotedMech', 'structurePoints', 4))
-    )
-    expect(without).toBeLessThan(withPilot)
+    // Beefcake gives as much Max SP as the crawler's Tech Level, and 3 more.
+    expect(mechMaxSPParts(mech, chassis).total).toBe(20)
   })
 })

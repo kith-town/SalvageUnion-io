@@ -13,13 +13,13 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { CargoLot } from 'game-domain/schemas/cargoLot'
 import { ToasterMount, toast } from '../../../components/index'
 import type { CargoTransferResult } from '../../../lib/cargo/cargoTransfer'
 import type { UseCargoResult } from '../../../lib/cargo/useCargo'
-import type { StorageManifestSide } from '../CargoLotItem'
-import { CargoLotItem } from '../CargoLotItem'
+import type { StorageManifestSide } from '../CargoLotControls'
+import { CargoLotControls } from '../CargoLotControls'
 
 const scrap: CargoLot = {
   id: 'lot-scrap',
@@ -39,16 +39,6 @@ const crate: CargoLot = {
   cat: 'SEALED',
   units: 3,
   code: 'SEA'
-}
-
-const relic: CargoLot = {
-  id: 'lot-relic',
-  kind: 'unit',
-  name: 'Circuitry',
-  cat: 'SCRAP',
-  tl: 3,
-  units: 1,
-  code: 'CIR'
 }
 
 type Move = { move: 'stow' | 'load' | 'takeBack'; lotId: string }
@@ -89,34 +79,24 @@ async function renderLot({
   side,
   cargo = cargoWith().cargo,
   linked = true,
-  readOnly = false,
   onRemove
 }: {
   lot: CargoLot
   side: StorageManifestSide
   cargo?: UseCargoResult
   linked?: boolean
-  readOnly?: boolean
   onRemove?: () => void
 }) {
   await act(async () => {
     render(
       <>
-        <ul>
-          <CargoLotItem
-            lot={lot}
-            side={side}
-            cargo={cargo}
-            linked={linked}
-            readOnly={readOnly}
-            onRemove={onRemove}
-          />
-        </ul>
+        <CargoLotControls lot={lot} side={side} cargo={cargo} linked={linked} onRemove={onRemove} />
+
         <ToasterMount />
       </>
     )
   })
-  return within(screen.getByRole('listitem'))
+  return screen
 }
 
 async function click(el: HTMLElement) {
@@ -133,19 +113,10 @@ afterEach(() => {
   toast.dismiss()
 })
 
-/** The lot row's label-first chips, as `LABEL value` strings. */
-function chips(): string[] {
-  return [...screen.getByRole('listitem').querySelectorAll('.su-stat-cell')].map(cell =>
-    [...cell.children].map(part => part.textContent).join(' ')
-  )
-}
-
 describe("the crawler's Storage Bay", () => {
-  test('a bulk lot reads its name and chips, and loads whole when it fits', async () => {
+  test('a bulk lot loads whole when it fits', async () => {
     const { cargo, moves } = cargoWith({ free: 10 })
     const tile = await renderLot({ lot: scrap, side: 'crawler', cargo })
-    expect(tile.getByText('T2 Scrap')).toBeTruthy()
-    expect(chips()).toEqual(['TL 2', 'Units 6'])
     const load = tile.getByRole('button', { name: 'Load T2 Scrap' })
     expect(load.textContent).toBe('Load')
     expect((load as HTMLButtonElement).disabled).toBe(false)
@@ -168,35 +139,10 @@ describe("the crawler's Storage Bay", () => {
       side: 'crawler',
       cargo: cargoWith({ free: 2 }).cargo
     })
-    expect(chips()).toEqual(['Units 3'])
     const load = tile.getByRole('button', { name: 'Load Sealed Crate' }) as HTMLButtonElement
     expect(load.disabled).toBe(true)
     expect(load.title).toBe('“Sealed Crate” doesn’t fit. 2 slots free.')
     expect(load.textContent).toBe('Load')
-  })
-
-  test('a lot is a Mini; a bulk count that is not its units is its quantity, the moves in its chip group', async () => {
-    const fuel: CargoLot = {
-      id: 'lot-fuel',
-      kind: 'bulk',
-      name: 'Fuel Cells',
-      cat: 'POWER',
-      qty: 6,
-      units: 2,
-      code: 'FUE'
-    }
-    const tile = await renderLot({ lot: fuel, side: 'crawler' })
-    const item = screen.getByRole('listitem')
-    const token = item.querySelector('.su-entity-mini')
-    expect(token).not.toBeNull()
-    expect(chips()).toEqual(['Units 2', '× 6'])
-    // C8: the move sits inside the Mini's own strip, never beside it.
-    expect(token?.contains(tile.getByRole('button', { name: 'Load Fuel Cells' }))).toBe(true)
-  })
-
-  test('a unit scrap lot reads its Tech Level', async () => {
-    await renderLot({ lot: relic, side: 'crawler' })
-    expect(chips()).toEqual(['TL 3', 'Units 1'])
   })
 
   test('with no mech docked, Load is closed and says why', async () => {
@@ -221,16 +167,6 @@ describe("the crawler's Storage Bay", () => {
     expect(removed).toBe(1)
   })
 
-  test('read-only, the row has no buttons', async () => {
-    const tile = await renderLot({
-      lot: scrap,
-      side: 'crawler',
-      readOnly: true,
-      onRemove: () => {}
-    })
-    expect(tile.queryAllByRole('button')).toHaveLength(0)
-  })
-
   test('a refused load is said as a toast', async () => {
     const { cargo } = cargoWith({ outcome: { ok: false, reason: 'The mech hold is full.' } })
     const tile = await renderLot({ lot: scrap, side: 'crawler', cargo })
@@ -240,11 +176,9 @@ describe("the crawler's Storage Bay", () => {
 })
 
 describe("the mech hold's lot", () => {
-  test('reads the same row as the bay; Stow sends it to the crawler', async () => {
+  test('Stow sends it to the crawler', async () => {
     const { cargo, moves } = cargoWith()
     const chit = await renderLot({ lot: scrap, side: 'mech', cargo })
-    expect(chit.getByText('T2 Scrap')).toBeTruthy()
-    expect(chips()).toEqual(['TL 2', 'Units 6'])
     const stow = chit.getByRole('button', { name: 'Stow T2 Scrap' })
     expect(stow.textContent).toBe('Stow')
     await click(stow)
@@ -271,10 +205,5 @@ describe("the mech hold's lot", () => {
     expect(stow.title).toBe('No crawler assigned — nothing to stow to.')
     await click(chit.getByRole('button', { name: 'Unload Sealed Crate' }))
     expect(removed).toBe(1)
-  })
-
-  test('read-only, the row has no buttons', async () => {
-    const chit = await renderLot({ lot: crate, side: 'mech', readOnly: true, onRemove: () => {} })
-    expect(chit.queryAllByRole('button')).toHaveLength(0)
   })
 })

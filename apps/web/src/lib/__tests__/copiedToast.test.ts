@@ -6,7 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { mechFixture, npcFixture, pilotFixture } from '../../components/__tests__/fixtures'
-import { ACTION_TOAST_MS, MOST_ACTION_TOASTS, toast } from '../../components/index'
+import { ACTION_TOAST_MS, MOST_ACTION_TOASTS, toast } from '../../components/containers/toast'
 import type { Confirm } from '../../components/shared/useConfirm'
 import { resetStores } from '../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../replica/__tests__/signedInBackend'

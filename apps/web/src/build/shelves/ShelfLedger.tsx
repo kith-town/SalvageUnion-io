@@ -10,7 +10,7 @@
 
 import type { ReactNode } from 'react'
 import type { HeaderMenuItem, LedgerColumn, LedgerRow, LedgerSort } from '../../components/index'
-import { Button, HeaderMenu, HomebrewStamp, InlineRef, Ledger, Text } from '../../components/index'
+import { Button, HeaderMenu, HomebrewStamp, InlineRef, Ledger } from '../../components/index'
 import { curlyQuotes } from '../../lib/curlyQuotes'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import type { ShelfSelect } from './ShelfSelect'
@@ -53,8 +53,6 @@ type ShelfLedgerProps = {
   action?: ReactNode
   /** Said when the shelf is bare (`No pilots yet.`). */
   empty: ReactNode
-  /** What the shelf is for, under it. */
-  note?: string
   /** A line under the shelf with an act of its own (the Kit's leftover rows). */
   foot?: ReactNode
   /** Its find box, atop the list (r5 D4). */
@@ -118,7 +116,6 @@ export function ShelfLedger({
   homebrew,
   action,
   empty,
-  note,
   foot,
   find,
   select,
@@ -166,7 +163,6 @@ export function ShelfLedger({
         empty={empty}
         {...(onSort ? { onSort, ...(sort ? { sort } : {}) } : {})}
       />
-      {note && <Text variant="note">{note}</Text>}
       {foot}
     </section>
   )

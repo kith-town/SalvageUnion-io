@@ -20,7 +20,6 @@ import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { EncounterNpc } from 'game-domain/schemas/encounterNpc'
 import type { Npc } from 'game-domain/schemas/npc'
-import type { MechPattern } from 'game-domain/schemas/pattern'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { resolveChassisRef, resolvePool } from 'salvageunion-reference/rules'
@@ -29,9 +28,8 @@ import { buildShelvesCopy } from '../../messages/build-shelves'
 import { resolveClassName } from '../classRef'
 import { resolveCrawlerType } from '../crawlerRefs'
 import type { PatternVisibility } from '../patterns/patterns'
-import { loadoutSlots, patternChassis } from '../patterns/patterns'
 import { readReference } from '../readReference'
-import { pairSide } from '../units/crewPair'
+import { pairSide } from '../units/pairSide'
 import { VITAL, vitalReading } from '../units/readings'
 import type { UnitReading } from '../units/unitModel'
 
@@ -95,15 +93,6 @@ export function crawlerFact(crawler: Pick<Crawler, 'type'>): string | undefined 
 /** A crawler's reading is its tech level: `TL 1`. */
 export function crawlerReading(crawler: Pick<Crawler, 'techLevel'>): UnitReading {
   return { label: 'TL', value: String(crawler.techLevel) }
-}
-
-/** A pattern's reading is how full its system slots are: `SYS 12/12`. */
-export function patternReading(
-  pattern: Pick<MechPattern, 'chassisRef' | 'systems' | 'modules'>
-): UnitReading | undefined {
-  if (patternChassis(pattern) === null) return undefined
-  const { systemSlotsUsed, systemSlotsMax } = loadoutSlots(pattern)
-  return vitalReading('SYS', systemSlotsUsed, systemSlotsMax)
 }
 
 /**

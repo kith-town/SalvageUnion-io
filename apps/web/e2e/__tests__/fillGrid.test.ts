@@ -139,9 +139,9 @@ describe('the item grids as the page draws them', () => {
   })
 
   test('a masonry with an empty column is `column`', async () => {
-    document.body.innerHTML = `<ul class="su-masonry" data-box="0,0,300,60">${item('0,0,140,20')}</ul>`
+    document.body.innerHTML = `<ul class="su-mini-grid" data-box="0,0,300,60">${item('0,0,140,20')}</ul>`
     expect(await findFillGrid(page)).toEqual([
-      { rule: 'column', detail: 'column: ul.su-masonry leaves 160px of columns empty' }
+      { rule: 'column', detail: 'column: ul.su-mini-grid leaves 160px of columns empty' }
     ])
   })
 })

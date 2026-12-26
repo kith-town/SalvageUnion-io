@@ -93,12 +93,6 @@ type FieldEditableProps = FieldCommon & {
    */
   fill?: boolean
   /**
-   * Render the value at a larger rung. For the ONE field that names the thing
-   * the card is about (a mech's Pattern Name), so it reads as the subject
-   * rather than as a peer of the meta fields under it.
-   */
-  prominent?: boolean
-  /**
    * Open the editor as it mounts, its value selected for typing: a thing just
    * made, whose name the player is about to give (r7 G5).
    */
@@ -169,8 +163,6 @@ const TYPESET_VALUE = {
 } satisfies CSSProperties
 
 const TYPESET_PROSE = { ...TYPESET_VALUE, whiteSpace: 'pre-line' } satisfies CSSProperties
-
-const TYPESET_PROMINENT = { ...TYPESET_VALUE, fontSize: fontSize.title } satisfies CSSProperties
 
 /** A read value that is a node (a Mini), not text: the value's top margin only. */
 const TYPESET_NODE = {
@@ -344,7 +336,6 @@ export function Field(props: FieldProps) {
     placeholder = '—',
     ariaLabel,
     fill = false,
-    prominent = false,
     readValue,
     startEditing = false,
     formLabel = false,
@@ -362,9 +353,7 @@ export function Field(props: FieldProps) {
         {readValue != null ? (
           <div style={TYPESET_NODE}>{readValue}</div>
         ) : (
-          <p style={prominent ? TYPESET_PROMINENT : multiline ? TYPESET_PROSE : TYPESET_VALUE}>
-            {value}
-          </p>
+          <p style={multiline ? TYPESET_PROSE : TYPESET_VALUE}>{value}</p>
         )}
       </div>
     )
@@ -425,15 +414,10 @@ export function Field(props: FieldProps) {
         startEditing={startEditing}
         maxLength={maxLength}
         ariaLabel={atomsCopy('edit', { lowerCase: labelText.toLowerCase() })}
-        // `fill` and `prominent` reach the readout through the box's class:
+        // `fill` reaches the readout through the box's class:
         // the box is a flex row, so stretching it and its child span is all
         // the readout needs to fill.
-        className={cn(
-          WRITE_CUE,
-          EDIT_CUE_HOVER_CLASS,
-          fill && 'su-field__fill',
-          prominent && 'su-field__prominent'
-        )}
+        className={cn(WRITE_CUE, EDIT_CUE_HOVER_CLASS, fill && 'su-field__fill')}
       />
     </KitField>
   )

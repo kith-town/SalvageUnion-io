@@ -16,7 +16,10 @@ let namesPromise: Promise<void> | null = null
 let namesData: CompactSearchEntry[] | null = null
 const readyListeners = new Set<() => void>()
 
-/** Test-only escape hatch, mirroring `resetPreloadForTests` in useGameData.ts. */
+/**
+ * Test-only escape hatch, mirroring `resetPreloadForTests` in useGameData.ts.
+ * @testOnly
+ */
 export function resetSearchIndexForTests(): void {
   indexPromise = null
   indexData = null

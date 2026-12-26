@@ -1,5 +1,5 @@
 import type { CSSProperties, ElementType, HTMLAttributes, ReactNode, Ref } from 'react'
-import { borderWidth, radius, space, themed } from '../../design/tokens'
+import { themed } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import type { Size } from '../../styles/sizing'
 import { DEFAULT_SIZE, SIZE_INLINE_PADDING, SIZE_TYPE } from '../../styles/sizing'
@@ -81,18 +81,6 @@ const STAMP_SURFACE: Record<StampSurface, string> = {
   dashed: 'su-badge--dashed'
 }
 
-/** The tech-level swatch: a 14px ink-ruled square before the label. */
-const SWATCH = {
-  borderColor: themed.ink,
-  borderRadius: radius.pip,
-  borderStyle: 'solid',
-  borderWidth: borderWidth.hairline,
-  display: 'block',
-  flexShrink: 0,
-  height: space[14],
-  width: space[14]
-} satisfies CSSProperties
-
 /** The rounded chip (default): a keyword / status / action-economy stamp-chip. */
 type BadgeChipProps = {
   children: ReactNode
@@ -109,12 +97,6 @@ type BadgeChipProps = {
   surface?: BadgeSurface
   /** Tone fill for `surface="tone"`. */
   tone?: BadgeTone
-  /**
-   * Optional leading 14×14 colour swatch (an inline CSS `background` value, e.g.
-   * `var(--color-tl-1)`) rendered before the label. This is the tech-level
-   * filter-chip rung — a swatch-prefixed chip, not its own component.
-   */
-  swatch?: string
   /**
    * Render as a different element. The chip's escape hatch is interactivity:
    * `as="button"` turns the chip into a toggle. When overridden the chip gains
@@ -217,7 +199,6 @@ export function Badge(props: BadgeProps) {
     children,
     surface = 'solid',
     tone,
-    swatch,
     as: Tag = 'span',
     className,
     shape: _shape,
@@ -234,7 +215,6 @@ export function Badge(props: BadgeProps) {
         // Caps at the 12px floor are snug, on every surface.
         capsLabel({ size: 'note', weight: 'semibold' }),
         'su-badge',
-        swatch != null && 'su-badge--swatch',
         interactive && cn('su-badge--interactive', FOCUS_RING),
         BADGE_SURFACE[surface],
         surface === 'tone' && tone && BADGE_TONES[tone],
@@ -243,7 +223,6 @@ export function Badge(props: BadgeProps) {
       style={{ ...(surface === 'quiet' ? QUIET_GROUND : undefined), ...style }}
       {...rest}
     >
-      {swatch != null && <i aria-hidden="true" style={{ ...SWATCH, background: swatch }} />}
       {children}
     </Tag>
   )

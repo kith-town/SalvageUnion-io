@@ -45,7 +45,6 @@ export const referenceEntityCopy = messages({
   dronesInstalled: '{value}Drones installed',
   patternActions: 'Pattern Actions',
   whenDamaged: 'When Damaged',
-  whenDamaged2: '{subject} When Damaged',
   tree: 'Tree',
   grantedBy: 'Granted by',
   crawlerAbility: 'Crawler Ability',

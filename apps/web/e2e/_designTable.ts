@@ -44,6 +44,7 @@ export type DesignFamily = keyof typeof DESIGN_FAMILIES
 /**
  * The families held at one width only, and why. Every other family has an
  * entry at both (`designRoutes.test.ts`).
+ * @testOnly
  */
 export const ONE_WIDTH: Partial<Record<DesignFamily, { width: DesignWidth; why: string }>> = {
   peek: {

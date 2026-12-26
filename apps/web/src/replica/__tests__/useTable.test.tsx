@@ -1,11 +1,10 @@
 /**
  * `useTableRead` answers a read from its room's record as the read of that
- * name does (a feed's newest `limit`, one pilot's Downtime steps, a solo
- * seat off the account room), and `useTableAct` sends an act to the room
+ * name does, and `useTableAct` sends an act to the room
  * it names, refused offline when that room is not open.
  */
 
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, spyOn, test } from 'bun:test'
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { WritesBlockedOffline } from '../sync'
 import { namedMembers, useTableAct, useTableRead } from '../useTable'
@@ -16,114 +15,79 @@ afterEach(() => {
   closeRooms()
 })
 
-const seat = (pilotId: string, downtime: object | null = null) => ({
-  pilotId,
-  mount: { kind: 'foot' },
-  range: 'Close',
-  activeEffects: [],
-  resolving: null,
-  ejected: false,
-  updatedAt: 1,
-  downtime
+const line = (id: string) => ({ _id: id, ts: 1, kind: 'join', text: id, actorId: null })
+const member = (userId: string, displayName: string | null) => ({
+  userId,
+  mediator: false,
+  joinedAt: 0,
+  displayName,
+  avatarUrl: null
 })
 
 describe('useTableRead', () => {
   test('undefined before the room’s snapshot, and while skipped', () => {
-    const { result } = renderHook(() => useTableRead('seats.forGame', { gameId: 'g1' }))
+    const { result } = renderHook(() => useTableRead('changeLog.events', { gameId: 'g1' }))
     expect(result.current).toBeUndefined()
-    act(() => serve('g1', { seats: [seat('p1')] }))
+    act(() => serve('g1', { events: [line('e1')] }))
     expect(result.current).toHaveLength(1)
-    const skipped = renderHook(() => useTableRead('seats.forGame', 'skip'))
+    const skipped = renderHook(() => useTableRead('changeLog.events', 'skip'))
     expect(skipped.result.current).toBeUndefined()
   })
 
   test('a list as the room keeps it, and the same answer until it changes', () => {
-    serve('g1', { seats: [seat('p1'), seat('p2')] })
-    const { result, rerender } = renderHook(() => useTableRead('seats.forGame', { gameId: 'g1' }))
+    serve('g1', { events: [line('e1'), line('e2')] })
+    const { result, rerender } = renderHook(() =>
+      useTableRead('changeLog.events', { gameId: 'g1' })
+    )
     const first = result.current
-    expect(first?.map(s => s.pilotId)).toEqual(['p1', 'p2'])
+    expect(first?.map(e => e._id)).toEqual(['e1', 'e2'])
     rerender()
     expect(result.current).toBe(first as never)
   })
 
-  test('a feed answers its newest `limit`', () => {
-    const rolls = [3, 2, 1].map(ts => ({ _id: `r${ts}`, ts, source: 's', description: 'd' }))
-    serve('g1', { rolls })
-    const { result } = renderHook(() => useTableRead('changeLog.rolls', { gameId: 'g1', limit: 2 }))
-    expect(result.current?.map(r => r._id)).toEqual(['r3', 'r2'])
-  })
-
   test('one row, or null once served without it', () => {
-    serve('g1', { scene: { conditions: ['fog'], hours: 2 }, salvageArea: null })
-    const scene = renderHook(() => useTableRead('scenes.current', { gameId: 'g1' }))
-    expect(scene.result.current).toEqual({ conditions: ['fog'], hours: 2 } as never)
-    const area = renderHook(() => useTableRead('salvageAreas.here', { gameId: 'g1' }))
-    expect(area.result.current).toBeNull()
+    serve('g1', { crew: { pilots: [], mechs: [] } })
+    serve('g2', {})
+    const crew = renderHook(() => useTableRead('crew.vitals', { gameId: 'g1' }))
+    expect(crew.result.current).toEqual({ pilots: [], mechs: [] } as never)
+    const none = renderHook(() => useTableRead('crew.vitals', { gameId: 'g2' }))
+    expect(none.result.current).toBeNull()
   })
 
-  test('a Campaign’s Downtime answers the steps this pilot took', () => {
-    serve('g1', {
-      downtime: {
-        running: true,
-        runId: 'run1',
-        stepIndex: 1,
-        startedAt: 5,
-        completedBy: [],
-        upkeepSpent: false,
-        doneSteps: { p1: [0], p2: [0, 1] }
-      }
-    })
-    const { result } = renderHook(() =>
-      useTableRead('downtime.state', { gameId: 'g1', pilotId: 'p2' })
-    )
-    expect(result.current).toMatchObject({ runId: 'run1', doneSteps: [0, 1] })
-  })
-
-  test('solo, the seat and its Downtime come off the account room', () => {
-    const running = { runId: '9', stepIndex: 2, startedAt: 9, upkeepSpent: true, doneSteps: [1] }
-    serve(null, { seats: [seat('p1', running), seat('p2')] })
-    const solo = renderHook(() => useTableRead('seats.solo', { gameId: null, pilotId: 'p1' }))
-    expect(solo.result.current?.pilotId).toBe('p1')
-    const busy = renderHook(() => useTableRead('downtime.state', { gameId: null, pilotId: 'p1' }))
-    expect(busy.result.current).toMatchObject({ running: true, stepIndex: 2, completedBy: [] })
-    const idle = renderHook(() => useTableRead('downtime.state', { gameId: null, pilotId: 'p2' }))
-    expect(idle.result.current).toMatchObject({ running: false, stepIndex: null })
-    const gone = renderHook(() => useTableRead('downtime.state', { gameId: null, pilotId: 'px' }))
-    expect(gone.result.current).toBeNull()
-  })
-
-  test('the running encounter, and whether the reader mediates', () => {
-    serve('g1', { mediator: { id: 'mediator', running: null } })
-    const mediates = renderHook(() => useTableRead('mediator.amMediator', { gameId: 'g1' }))
-    expect(mediates.result.current).toBe(true)
-    const running = renderHook(() => useTableRead('mediator.running', { gameId: 'g1' }))
-    expect(running.result.current).toBeNull()
+  test('the roster names a member with no name by their place, the same answer until it changes', () => {
+    // Their account names are asked of the server: here, never answered.
+    const asked = spyOn(globalThis, 'fetch').mockReturnValue(new Promise(() => {}) as never)
+    serve('g1', { members: [member('d1', 'Rook'), member('d2', null)] })
+    const { result, rerender } = renderHook(() => useTableRead('games.members', { gameId: 'g1' }))
+    expect(result.current?.map(m => m.displayName)).toEqual(['Rook', 'Player 2'])
+    const first = result.current
+    rerender()
+    expect(result.current).toBe(first as never)
+    asked.mockRestore()
   })
 })
 
 describe('useTableAct', () => {
   test('sends the act by name to the room it names, and answers its value', async () => {
     openRooms('g1')
-    answerActs(() => 'op-1')
-    const { result } = renderHook(() => useTableAct('ops.propose', 'g1'))
-    let id: unknown
+    answerActs(() => ({ wentUp: true }))
+    const { result } = renderHook(() => useTableAct('safety.liftStop', 'g1'))
+    let answer: unknown
     await act(async () => {
-      id = await result.current({ entityId: 'p1', field: 'currentHP', after: 3 })
+      answer = await result.current({ shownAt: 3 })
     })
-    expect(id).toBe('op-1')
-    expect(acts).toEqual([
-      { gameId: 'g1', name: 'ops.propose', args: { entityId: 'p1', field: 'currentHP', after: 3 } }
-    ])
+    expect(answer).toEqual({ wentUp: true })
+    expect(acts).toEqual([{ gameId: 'g1', name: 'safety.liftStop', args: { shownAt: 3 } }])
   })
 
   test('refused offline when the room is not open', async () => {
-    const { result } = renderHook(() => useTableAct('seats.eject', 'g2'))
-    await expect(result.current({ pilotId: 'p1' })).rejects.toBeInstanceOf(WritesBlockedOffline)
+    const { result } = renderHook(() => useTableAct('safety.showStop', 'g2'))
+    await expect(result.current(undefined)).rejects.toBeInstanceOf(WritesBlockedOffline)
   })
 })
 
 describe('namedMembers', () => {
-  const member = (userId: string, displayName: string) => ({
+  const named = (userId: string, displayName: string) => ({
     userId,
     mediator: false,
     joinedAt: 0,
@@ -131,7 +95,7 @@ describe('namedMembers', () => {
   })
 
   test('a member’s account name, read fresh, outranks the one the Campaign holds', () => {
-    const roster = [member('d1', 'Crewmate'), member('d2', 'stumunculus'), member('d3', 'Crewmate')]
+    const roster = [named('d1', 'Crewmate'), named('d2', 'stumunculus'), named('d3', 'Crewmate')]
     const names = { d1: 'Thicc Uotan', d2: 'stumunculus' }
     expect(namedMembers(roster, names).map(m => m.displayName)).toEqual([
       'Thicc Uotan',
@@ -143,6 +107,6 @@ describe('namedMembers', () => {
   })
 
   test('until the names land, the Campaign’s own', () => {
-    expect(namedMembers([member('d1', 'Crewmate')], undefined)[0]?.displayName).toBe('Crewmate')
+    expect(namedMembers([named('d1', 'Crewmate')], undefined)[0]?.displayName).toBe('Crewmate')
   })
 })

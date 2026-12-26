@@ -154,15 +154,7 @@ select.su-text-input--compact {
   padding-block: var(--space-12);
 }
 
-/* `prominent`: the readout one rung up (`text-xl`). */
-.su-field__prominent > span {
-  font-size: var(--text-readout);
-  line-height: calc(1.75 / 1.25);
-}
-
-/* `atoms/Radio.tsx`: the choice row fills on hover, and the stacked row
- * thickens its border (padding paying the difference) once checked, unless it
- * is bare inside a frame that already does (`WhoCanSee`'s open answer). */
+/* `atoms/Radio.tsx`: the choice row fills on hover. */
 .su-choice {
   background-color: var(--color-surface);
   border-width: var(--bw-chrome);
@@ -177,19 +169,4 @@ select.su-text-input--compact {
 
 .su-choice:active {
   background-color: var(--color-ink-20);
-}
-
-/* `bare`: no frame, fill or padding — the input and its label inline, inside
- * a frame already drawn (Play's cost choice). */
-.su-choice--bare,
-.su-choice--bare:hover,
-.su-choice--bare:active {
-  background-color: transparent;
-  border-width: 0;
-  padding: 0;
-}
-
-.su-choice--stacked:not(.su-choice--bare):has(:checked) {
-  border-width: var(--bw-entity-compact);
-  padding: calc(var(--space-8) - (var(--bw-entity-compact) - var(--bw-chrome)));
 }

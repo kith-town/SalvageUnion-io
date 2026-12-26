@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import type { UnitHome, UnitParcel } from '../../handoff'
 import { handOff, settleLease } from '../../handoff'
 import type { GameRoomLogic } from '../gameRoomLogic'
-import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, STRANGER, table } from './harness'
+import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, STRANGER, seatIn, table } from './harness'
 
 /** A Game room as the other side of a handoff sees it. */
 function home(room: GameRoomLogic): UnitHome {
@@ -171,7 +171,7 @@ describe('moving a unit between Campaigns', () => {
       b.transit.accept({ ...parcel, unit: { ...parcel.unit, ownerId: STRANGER } }, PLAYER, AT)
     ).toThrow('your own build')
     b.transit.accept(parcel, PLAYER, AT)
-    expect(b.play.seat('p7')).toMatchObject({
+    expect(seatIn(b, 'p7')).toMatchObject({
       mount: { kind: 'boarded', mechId: 'm2' },
       range: 'Far'
     })

@@ -19,7 +19,7 @@
  */
 
 import { createContext, useContext } from 'react'
-import { create } from 'zustand'
+import { createStore } from '../../lib/createStore'
 import { localStore } from '../../lib/safeLocalStorage'
 
 export type SheetMode = {
@@ -56,10 +56,10 @@ function rememberEditing(editing: boolean) {
 }
 
 /** The last tab used: held for the visit, and remembered across a reload. */
-export const useSheetModeStore = create<SheetMode>(set => ({
+export const useSheetModeStore = createStore<SheetMode>({
   editing: storedEditing(),
   setEditing: next => {
     rememberEditing(next)
-    set({ editing: next })
+    useSheetModeStore.setState({ editing: next })
   }
-}))
+})

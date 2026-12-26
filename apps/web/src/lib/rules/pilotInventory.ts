@@ -28,6 +28,9 @@ import {
 import { pilotMaxInventorySlots } from 'salvageunion-reference/rules'
 import { abilityPartnerSlugs, isPartnerEquipment } from './partnerGrants'
 
+/** The Inventory Slots one Scrap takes in a pilot's Inventory. */
+export const PILOT_SCRAP_SLOTS = 3
+
 /** Resolve a stored equipment slug (e.g. `remote-mine`) against the reference data. */
 export function resolveEquipment(slug: string): RefEquipment | null {
   return SalvageUnionReference.Equipment.getBySlug(slug) ?? null

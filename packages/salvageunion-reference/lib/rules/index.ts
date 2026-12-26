@@ -19,7 +19,7 @@ export { advancementOptionsFor, originsForHybrid, resolveAdvancementTrees } from
 export { liveAdvancementDataset, offeredAbilityTrees } from './advancementDataset'
 export { computeMechCapacity, installedSlots } from './capacity'
 export { isSchemaOnlyCatalogChoice, resolveCatalogChoiceEntities } from './choiceCatalog'
-export { abilityContributions, installedContributions, sumContributions } from './contributions'
+export { installedContributions } from './contributions'
 export type { CoreRollBand, CoreRollResult } from './coreMechanic'
 export {
   CORE_ROLL_BANDS,
@@ -96,21 +96,11 @@ export {
   resolveChassisRef,
   resolveCrawlerBayRef,
   resolveCrawlerRef,
-  resolveInstalledRef,
   resolveModuleRef,
   resolveSystemRef
 } from './resolveRefs'
 export { statesMechanicalChange } from './rulesBearing'
-export type {
-  AreaSalvageResult,
-  MechSalvageBand
-} from './salvage'
-export {
-  AREA_SALVAGE_TABLE,
-  areaSalvageResult,
-  halfSalvageValue,
-  mechSalvageAllows
-} from './salvage'
+export { halfSalvageValue } from './salvage'
 export {
   crawlerTypeDowntimeUpgradeBonus,
   crawlerUpkeepCost,

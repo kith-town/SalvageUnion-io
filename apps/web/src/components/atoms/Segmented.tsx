@@ -1,4 +1,4 @@
-import type { ComponentPropsWithRef, CSSProperties, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { createElement, useEffect } from 'react'
 import { cn } from '../../lib/cn'
 import { capsLabel } from './capsLabel'
@@ -35,11 +35,8 @@ export function Segmented({
   label,
   children,
   size = 'full',
-  fill = false,
   wrap = false,
-  id,
-  className,
-  style
+  className
 }: {
   /** The group's accessible name ("View", "Showing"). */
   label: string
@@ -47,15 +44,9 @@ export function Segmented({
   children: ReactNode
   /** The Size (`styles/sizing.ts`) of the line it sits on. */
   size?: 'full' | 'compact'
-  /** The options share the row's width (a phone's segment switch). */
-  fill?: boolean
   /** The options wrap onto more lines, for a row of many (a filter's chips). */
   wrap?: boolean
-  /** For a control that points at the group (`aria-controls`). */
-  id?: string
   className?: string
-  /** Geometry over the default; never a colour. */
-  style?: CSSProperties
 }) {
   useEffect(() => {
     import('kithtown/ui/segmented').catch(() => undefined)
@@ -69,10 +60,7 @@ export function Segmented({
       'aria-label': label,
       label,
       'data-size': size,
-      'data-fill': fill || undefined,
-      'data-wrap': wrap || undefined,
-      id,
-      style
+      'data-wrap': wrap || undefined
     },
     children
   )

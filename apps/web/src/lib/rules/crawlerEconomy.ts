@@ -345,23 +345,6 @@ function withBayDamaged<T extends { condition?: 'intact' | 'damaged' | undefined
 // Restoring the crawler (p.220)
 // ---------------------------------------------------------------------------
 
-/**
- * Restore `amount` SP for 1 Scrap of the crawler's Tech Level or higher each
- * (p.220), or null when the pool or the SP missing does not cover it.
- */
-export function restoreSpPatch(
-  crawler: Crawler,
-  amount: number
-): { patch: Pick<Crawler, 'scrapPool' | 'currentSP'>; draws: PoolDraw[] } | null {
-  const max = crawlerMaxSP(crawler)
-  const now = resolvePoolStart(crawler.currentSP, max)
-  if (amount <= 0 || now + amount > max) return null
-  const paid = drawFromPool(crawler.scrapPool ?? {}, crawler.techLevel, amount)
-  return paid === null
-    ? null
-    : { patch: { scrapPool: paid.pool, currentSP: now + amount }, draws: paid.draws }
-}
-
 // ---------------------------------------------------------------------------
 // Upgrading the crawler (p.218-219)
 // ---------------------------------------------------------------------------

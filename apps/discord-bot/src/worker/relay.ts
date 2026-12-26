@@ -2,8 +2,7 @@
  * The relay: the site Worker asking the bot to post into a bound channel, over
  * its `BOT` service binding. The kit's relay (`kithtown/bot/relay`) carries
  * the posts every game's bot shares, set in this bot's containers: a Stop Sign
- * (`stopSignContainer`), the Mediator's alert to the table
- * (`tableAlertContainer`) and the table's events (`tableEventsContainer`).
+ * (`stopSignContainer`) and the table's events (`tableEventsContainer`).
  * This game adds a sheet's roll (`channelBindings.postRoll`, wire shapes in
  * `game-domain/botWire`) and one read with the token: the places a person may
  * bind.
@@ -35,7 +34,6 @@ import { v2Reply } from '../container'
 import { encodeRollResult } from '../customId'
 import { reportError } from '../reportError'
 import { stopSignContainer } from '../stopSignContainer'
-import { tableAlertContainer } from '../tableAlertContainer'
 import { tableEventsContainer } from '../tableEventsContainer'
 import type { MessagePayload } from '../wire'
 import type { Env } from './env'
@@ -53,7 +51,6 @@ function relayMessage(payload: MessagePayload): RelayMessage {
 /** This bot's design for the kit's posts: its own containers. */
 const design: RelayDesign = {
   stop: () => v2Reply(stopSignContainer()),
-  alert: ({ message }) => v2Reply(tableAlertContainer(message)),
   events: ({ lines }) => v2Reply(tableEventsContainer(lines))
 }
 

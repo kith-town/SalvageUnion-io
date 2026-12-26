@@ -1,6 +1,6 @@
 /**
  * The account room's Shelf acts (`../shelfActs.ts`): each is told apart from
- * the solo acts, runs against the room, and answers; a refusal is the answer,
+ * the room's other acts, runs against the room, and answers; a refusal is the answer,
  * and sharing a pattern with a Game checks the shared database's members.
  */
 
@@ -66,13 +66,13 @@ function run(
 }
 
 describe('the Shelf acts', () => {
-  test('are told apart from the solo table’s', () => {
-    const solo = socketAct(
-      { type: 'act', id: '1', name: 'seats.dismount', args: { pilotId: 'p1' } },
+  test('are told apart from the room’s other acts', () => {
+    const other = socketAct(
+      { type: 'act', id: '1', name: 'removeUnit', args: { unitId: 'p1' } },
       ACCOUNT_SOCKET_ACTS
     )
-    if ('refusal' in solo) throw new Error(solo.refusal)
-    expect(isShelfAct(solo)).toBe(false)
+    if ('refusal' in other) throw new Error(other.refusal)
+    expect(isShelfAct(other)).toBe(false)
     expect(isShelfAct(asked('shelf.removeMechPattern', { patternId: 'pat1' }))).toBe(true)
   })
 

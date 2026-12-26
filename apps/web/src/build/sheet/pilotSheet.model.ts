@@ -172,7 +172,7 @@ export function usePilotSheetModel({
     entityType: 'pilot',
     entityId: pilot.id,
     // Forward the injected store snapshot so tests drive SoftLinks through the
-    // same stub; in production `storeState` is the live Zustand snapshot.
+    // same stub; in production `storeState` is the live store snapshot.
     store: storeState
   })
   const crawlerLink = outgoing.find(link => link.type === 'pilot-to-crawler')

@@ -4,12 +4,11 @@ import { EncounterNpcSchema } from './encounterNpc'
 /**
  * Encounter — one piece of a Mediator's prep (ADR-059): the opposition, the
  * roll tables to hand and private notes, built on the owner's shelf before a
- * Game sits down and run into a Game's Opposition when the fight starts.
+ * Game sits down.
  *
  * Always its maker's and only on a shelf: it is never moved into a Game.
- * Running one copies its opposition into the Game's tray as fresh
- * `encounterNpcs` and its tables and notes into the Game's running encounter
- * (`RunningEncounterSchema`), so the shelf copy stays as it was built.
+ * Groups, their waves and the briefing are no longer edited (prep.md); the
+ * schema still reads them, so an encounter saved with them opens and keeps them.
  */
 
 /** The most opposition one encounter holds; a fight bigger than this is two. */
@@ -21,13 +20,13 @@ export const ENCOUNTER_MAX_NOTES = 10_000
 /** How long an encounter's name may run. */
 export const ENCOUNTER_MAX_NAME = 80
 /** How long the briefing may run: one alert to the table, not a chapter. */
-export const ENCOUNTER_MAX_BRIEFING = 1_000
+const ENCOUNTER_MAX_BRIEFING = 1_000
 /** The most groups one encounter splits its opposition into. */
-export const ENCOUNTER_MAX_GROUPS = 12
+const ENCOUNTER_MAX_GROUPS = 12
 /** How long a group's name may run. */
-export const ENCOUNTER_MAX_GROUP_NAME = 40
+const ENCOUNTER_MAX_GROUP_NAME = 40
 /** The waves an encounter can field: the first, and two held back. */
-export const ENCOUNTER_MAX_WAVE = 3
+const ENCOUNTER_MAX_WAVE = 3
 
 /**
  * One opponent as the encounter keeps it: the tray NPC it becomes, with the
@@ -71,8 +70,6 @@ const EncounterGroupSchema = z
     wave: z.number().int().min(1).max(ENCOUNTER_MAX_WAVE)
   })
   .strict()
-
-export type EncounterGroup = z.infer<typeof EncounterGroupSchema>
 
 /** The briefing: what the Pilots see when it starts, for the Mediator to tell the table. */
 const BriefingSchema = z.string().max(ENCOUNTER_MAX_BRIEFING)
@@ -120,30 +117,3 @@ export const EncounterSchema = z
   })
 
 export type Encounter = z.infer<typeof EncounterSchema>
-
-/**
- * The encounter a Game is running: what the Mediator's Play shows beside the
- * Opposition, copied from the shelf encounter when it was run. One per Game,
- * and like the tray, the Mediator's alone.
- */
-export const RunningEncounterSchema = z
-  .object({
-    /** The shelf encounter it was run from; it may since have changed or gone. */
-    encounterId: z.string(),
-    name: NameSchema,
-    tables: TablesSchema,
-    notes: NotesSchema,
-    /** Copied when run; absent or blank, there is nothing to tell the table. */
-    briefing: BriefingSchema.optional(),
-    /** Its groups, copied when run, so a held-back wave can be named and brought in. */
-    groups: z.array(EncounterGroupSchema).max(ENCOUNTER_MAX_GROUPS).optional(),
-    /**
-     * The opposition held back to a later wave, not yet on the tray: each
-     * joins it when the Mediator brings its wave in (`mediator.bringInWave`).
-     */
-    held: z.array(EncounterOpponentSchema).max(ENCOUNTER_MAX_OPPOSITION).optional(),
-    startedAt: z.string().datetime()
-  })
-  .strict()
-
-export type RunningEncounter = z.infer<typeof RunningEncounterSchema>

@@ -2,7 +2,7 @@
  * NumeralField — a count you can type (r6 E18): the numeral is a button that
  * opens a number field, so 8 Scrap is "8, Enter" rather than eight presses of
  * +. Enter or blur sets it, Escape keeps it; the −/+ beside it still step.
- * `Stat`'s `typeable` and a counter's numeral (`Strip`, `PhoneVitals`) draw it.
+ * `Stat`'s `typeable` and a counter's numeral (`Strip`) draw it.
  */
 
 import type { KeyboardEvent, ReactNode } from 'react'

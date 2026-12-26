@@ -31,7 +31,7 @@ Canon for every primitive: a component breaking a rule is wrong; [the origin](ht
       No stepper or in-place edit; acts are Buttons in a chip group or under a Slab, destruction `confirm`. Rust is the role's door; a make (+ New) is outlined (§3.14); Open and filters are ink.
    10. **Two measures** — Reference and Manage sit on `--page-measure` (a band title's words on it); a Live Sheet and Play fill the window. A phone page's first content is on its first screen.
 2. **§2 The rendering matrix** — one primitive per role on every surface; the surface picks its skin.
-   1. **Vitals** — `VitalGauge`; a `Stat` in listings. TP is a counter, no gauge. In Play a live one's value is 24px over a small max; a read-only one stays at body size. Below 40rem a pinned vital is the plain row (`PhoneVitals`): a slim meter, the value large, − and + at the Full Size; no stamp, pip track or texture. A Live Sheet's `Strip` keeps its vitals side by side there, each number over its own Full Size − and +.
+   1. **Vitals** — `VitalGauge`; a `Stat` in listings. TP is a counter, no gauge. In Play a live one's value is 24px over a small max; a read-only one stays at body size. Below 40rem a Live Sheet's `Strip` keeps its vitals side by side, each number over its own Full Size − and +.
    2. **Caps and slots** — `Stat`; an override is a dashed, logged control.
    3. **Condition** — `ConditionMenu`: one menu naming all three, for whoever may write; `StatusBadge`, read-only, elsewhere; absent from Reference.
    4. **Rolls** — `RollTableInstrument` (R8): the number rolled large in the marked row's own range cell, over its range, no row moving (§3.4); Reference toasts it.

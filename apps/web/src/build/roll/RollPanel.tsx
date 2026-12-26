@@ -353,7 +353,6 @@ function ResultStep({
     action && attacks(action) && own === null && roll.roll >= 6
       ? factsOf(action, view.techLevel).find(fact => fact.key === 'damage')
       : undefined
-  // A Scene scales the Heat spent, never the X its damage is.
   const x = action && step.picks && asks(action).heat && !hot ? step.picks.heat : null
   const { push } = view
   const cameTo = useId()

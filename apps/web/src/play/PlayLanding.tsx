@@ -21,7 +21,7 @@
  * Game and Join wait for the connection.
  */
 
-import { pilotCallsign } from 'game-domain/pilotLabel'
+import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import { MEDIATORS_KIT_ANCHOR } from '../lib/games/gameRoster'
 import '../styles/play/play.css'
@@ -231,7 +231,7 @@ function PlayLandingView({ games, channels, connected = false }: PlayLandingView
                     // The seat's door is told apart by callsign when there are several (`gameDoors`).
                     pilots={gamePilots(pilots, game._id).map(p => ({
                       id: p.id,
-                      name: pilotCallsign(p)
+                      name: pilotLabel(p)
                     }))}
                     channel={channelOf.get(game._id) ?? null}
                   />

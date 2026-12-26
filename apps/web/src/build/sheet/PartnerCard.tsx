@@ -25,7 +25,7 @@ import type { UnitsStore } from '../../replica/units'
  * carries a nested loadout and a cargo hold, so a column would crush it — and
  * placing it beside ordinary equipment would read as one item among many rather
  * than a unit that acts on its own turn. Callers render it OUTSIDE their
- * `MasonryColumns`.
+ * item grid.
  *
  * Superseded the partner live sheet; see ADR-028.
  */
@@ -40,7 +40,9 @@ import {
   installedSlots,
   pinFor,
   resolveGauge,
-  resolvePoolStart
+  resolveModuleRef,
+  resolvePoolStart,
+  resolveSystemRef
 } from 'salvageunion-reference/rules'
 import { heatDangerFrom, linesFromBreakdown, summarizeBreakdown } from '../../components/app'
 import type { ReferenceEntityControl, StatItem } from '../../components/index'
@@ -59,7 +61,6 @@ import { occurrenceKeys } from '../../lib/occurrenceKeys'
 import type { PartnerWithHost } from '../../lib/partnerLookup'
 import { replacePartner } from '../../lib/partnerLookup'
 import { inPartnerTurn } from '../../lib/partnerTurn'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import type { PartnerStatKey } from '../../lib/rules/partnerStats'
 import {
   PARTNER_MAX_OVERRIDE,
@@ -376,7 +377,7 @@ export function PartnerCard({
                 <li key={keys[index]}>
                   <MechItemMini
                     slug={slug}
-                    entity={kind === 'system' ? resolveSystem(slug) : resolveModule(slug)}
+                    entity={kind === 'system' ? resolveSystemRef(slug) : resolveModuleRef(slug)}
                     condition={conditions[itemKey] ?? 'intact'}
                     usesRemaining={partner.itemUses?.[itemKey]}
                     scrapPool={null}

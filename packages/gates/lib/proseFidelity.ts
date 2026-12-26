@@ -587,12 +587,3 @@ export function compareWithLock<T extends LockItem>(items: T[], file: LockFile):
   const stale = [...entries.keys()].filter(k => !live.has(k))
   return { unverified, stale, malformed, entries }
 }
-
-/** Drop entries for strings that no longer exist. Needs no book: nothing is verified. */
-export function pruneLock(file: LockFile, items: LockItem[]): LockFile {
-  const live = new Set(items.map(i => i.key))
-  return {
-    ...file,
-    entries: Object.fromEntries(Object.entries(file.entries ?? {}).filter(([k]) => live.has(k)))
-  }
-}

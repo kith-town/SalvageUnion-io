@@ -5,7 +5,7 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import { draftConflict, wizardDraftSummary, wizardDrafts } from '../draftSummary'
 import { EMPTY_MECH_FORM_STATE } from '../mechFormState'
 import { EMPTY_PILOT_FORM_STATE } from '../pilotFormState'
-import { draftStorage, wizardDraftKey } from '../wizardDraft'
+import { wizardDraftKey } from '../wizardDraft'
 
 const classId = (name: string) => {
   const cls = SalvageUnionReference.Classes.getByName(name)
@@ -13,9 +13,9 @@ const classId = (name: string) => {
   return cls.id
 }
 const keep = (kind: 'pilot' | 'mech' | 'crawler', form: unknown) =>
-  draftStorage().setItem(wizardDraftKey(kind), JSON.stringify(form))
+  localStorage.setItem(wizardDraftKey(kind), JSON.stringify(form))
 
-afterEach(() => draftStorage().clear())
+afterEach(() => localStorage.clear())
 
 describe('wizardDraftSummary', () => {
   test('no draft, no line', () => {

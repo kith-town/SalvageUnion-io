@@ -1,8 +1,6 @@
 /**
- * The Opposition's picker and its two questions on their own:
- * the picker that adds from any of the Opposition's schemas (a mech as one of
- * its patterns), Rename, Delete behind its confirmation, and a refused add
- * handed to the caller.
+ * The Opposition's picker, that adds from any of the Opposition's schemas (a
+ * mech as one of its patterns), and Rename.
  *
  * Presentational: they take the NPCs and the writes as props, so this records
  * what they ask for.
@@ -19,49 +17,20 @@ import {
   pickInSearcher,
   searcherMini
 } from '../../../components/__tests__/searcherPick'
-import type { TrayWrites } from '../OppositionPicker'
-import { OppositionDialogs, OppositionPicker } from '../OppositionPicker'
+import { OppositionPicker, RenameDialog } from '../OppositionPicker'
 import type { EncounterRefSchema, SavedPattern, TrayDraw, TrayNpc } from '../opposition.model'
 import { readTrayNpc } from '../opposition.model'
 
-type Call = { name: keyof TrayWrites; args: unknown[] }
+type Write = 'add' | 'addBuilt' | 'rename'
+type Call = { name: Write; args: unknown[] }
 
 const calls: Call[] = []
-const failures: unknown[] = []
 
-function trayWrites(refuse: ReadonlySet<keyof TrayWrites> = new Set()): TrayWrites {
-  const record =
-    (name: keyof TrayWrites) =>
-    async (...args: unknown[]) => {
-      calls.push({ name, args })
-      if (refuse.has(name)) throw new Error(`${name} refused`)
-    }
-  return {
-    add: record('add'),
-    addBuilt: record('addBuilt'),
-    setHp: record('setHp'),
-    salvageRoll: record('salvageRoll'),
-    rollOn: record('rollOn'),
-    groupRoll: record('groupRoll'),
-    setImportant: record('setImportant'),
-    setReactor: record('setReactor'),
-    setUses: record('setUses'),
-    setTitanic: record('setTitanic'),
-    critical: record('critical'),
-    heatCheck: record('heatCheck'),
-    remove: record('remove'),
-    clear: record('clear'),
-    clearDowned: async () => {
-      await record('clearDowned')()
-      return { removed: 0, undo: async () => undefined }
-    },
-    rename: record('rename'),
-    field: async (...args: unknown[]) => {
-      await record('field')(...args)
-      return 0
-    }
+const record =
+  (name: Write) =>
+  async (...args: unknown[]) => {
+    calls.push({ name, args })
   }
-}
 
 const ROLLED_AT = '2026-10-09T12:00:00.000Z'
 
@@ -84,29 +53,19 @@ const fallenRaider = readTrayNpc({
     refSchema: 'npcs',
     refSlug: 'raider',
     currentHp: 0,
-    maxHp: 4,
-    lastMediatorRoll: {
-      table: 'Morale',
-      roll: 3,
-      label: 'Flee',
-      value: 'They break and run.',
-      rolledAt: ROLLED_AT
-    }
+    maxHp: 4
   }
 })
 
 /** The picker and the questions, opened as the Mediator's screen opens them. */
 function Harness({
   npcs,
-  writes,
   savedPatterns
 }: {
   npcs: readonly TrayNpc[]
-  writes: TrayWrites
   savedPatterns: readonly SavedPattern[]
 }) {
   const [picking, setPicking] = useState(false)
-  const [removing, setRemoving] = useState<TrayNpc | null>(null)
   const [renaming, setRenaming] = useState<TrayNpc | null>(null)
   return (
     <>
@@ -117,9 +76,6 @@ function Harness({
         <div key={npc.id}>
           <button type="button" onClick={() => setRenaming(npc)}>
             Rename {npc.name}
-          </button>
-          <button type="button" onClick={() => setRemoving(npc)}>
-            Delete {npc.name}
           </button>
         </div>
       ))}
@@ -133,20 +89,15 @@ function Harness({
           npcs={npcs}
           saved={savedPatterns}
           yours={[KESSLER]}
-          onAddBuilt={(npc, name) => void writes.addBuilt(npc, name)}
-          onAdd={(schema, entity, draw) =>
-            void writes.add(schema, entity, draw).catch(err => failures.push(err))
-          }
+          onAddBuilt={record('addBuilt')}
+          onAdd={record('add')}
         />
       </SheetPickerModal>
-      <OppositionDialogs
-        removing={removing}
-        renaming={renaming}
-        onClose={() => {
-          setRemoving(null)
-          setRenaming(null)
-        }}
-        writes={writes}
+      <RenameDialog
+        key={renaming?.id}
+        npc={renaming}
+        onClose={() => setRenaming(null)}
+        onRename={record('rename')}
       />
     </>
   )
@@ -165,15 +116,9 @@ const KESSLER: Npc = {
   updatedAt: ROLLED_AT
 }
 
-async function renderTab(
-  npcs: readonly TrayNpc[],
-  {
-    writes = trayWrites(),
-    savedPatterns = []
-  }: { writes?: TrayWrites; savedPatterns?: readonly SavedPattern[] } = {}
-) {
+async function renderTab(npcs: readonly TrayNpc[], savedPatterns: readonly SavedPattern[] = []) {
   await act(async () => {
-    render(<Harness npcs={npcs} writes={writes} savedPatterns={savedPatterns} />)
+    render(<Harness npcs={npcs} savedPatterns={savedPatterns} />)
   })
 }
 
@@ -185,26 +130,9 @@ async function click(el: HTMLElement) {
 
 beforeEach(() => {
   calls.length = 0
-  failures.length = 0
 })
 
-describe('Delete and Rename', () => {
-  test('Delete asks first; Cancel deletes nothing', async () => {
-    await renderTab([rifleSquad])
-    await click(screen.getByRole('button', { name: 'Delete Rifle Squad' }))
-    const dialog = within(screen.getByRole('alertdialog', { name: 'Delete Rifle Squad?' }))
-    await click(dialog.getByRole('button', { name: 'Cancel' }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    expect(calls).toEqual([])
-  })
-
-  test('Delete, confirmed, deletes that NPC', async () => {
-    await renderTab([rifleSquad, fallenRaider])
-    await click(screen.getByRole('button', { name: 'Delete Raider 2' }))
-    await click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
-    expect(calls).toEqual([{ name: 'remove', args: [fallenRaider] }])
-  })
-
+describe('Rename', () => {
   test('Rename starts from the current name and saves the new one, trimmed', async () => {
     await renderTab([rifleSquad])
     await click(screen.getByRole('button', { name: 'Rename Rifle Squad' }))
@@ -351,7 +279,7 @@ describe('+ From the reference', () => {
       name: 'Elsewhere',
       chassisRef: 'brawler'
     }
-    await renderTab([], { savedPatterns: [redLeader, onAnother] })
+    await renderTab([], [redLeader, onAnother])
     const picker = await openPicker()
     await click(picker.getByRole('button', { name: 'Mechs' }))
     await act(async () => {
@@ -391,13 +319,6 @@ describe('+ From the reference', () => {
     await add('Mule')
     expect(calls[3]?.args[2]).toEqual({})
   }, 20_000)
-
-  test('a refused add goes to onFailure', async () => {
-    await renderTab([], { writes: trayWrites(new Set(['add'])) })
-    await openPicker()
-    await add('Raider')
-    expect(failures.map(e => (e as Error).message)).toEqual(['add refused'])
-  })
 
   test('closing the picker puts it away', async () => {
     await renderTab([])

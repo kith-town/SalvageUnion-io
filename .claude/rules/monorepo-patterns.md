@@ -2,7 +2,7 @@
 paths:
   - '**/package.json'
   - 'bunfig.toml'
-  - 'knip.json'
+  - 'knip.ts'
 ---
 
 # Monorepo Patterns

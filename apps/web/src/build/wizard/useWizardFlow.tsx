@@ -35,7 +35,6 @@ import type { StepGateResult } from '../../lib/rules/creation'
 import { wizardDraftSummary } from '../../lib/wizard/draftSummary'
 import {
   clearWizardDraft,
-  DRAFT_SCOPE,
   markWizardSignIn,
   readWizardReached,
   readWizardSignIn,
@@ -216,7 +215,7 @@ export function useWizardFlow<
         const draft = wizardDraftSummary(entityType)
         if (draft)
           toast.info(
-            buildWizardCopy(DRAFT_SCOPE === 'tab' ? 'draftKept' : 'draftKeptBrowser', {
+            buildWizardCopy('draftKeptBrowser', {
               label: draft.label
             })
           )
@@ -392,10 +391,7 @@ export function useWizardFlow<
       nextDisabled: !gate.ok,
       busy: save.pending,
       signIn: { open: askSignIn, onClose: () => setAskSignIn(false) },
-      tryNote:
-        signedOut && currentIndex === 0
-          ? buildWizardCopy(DRAFT_SCOPE === 'tab' ? 'tryItNowTab' : 'tryItNow')
-          : undefined,
+      tryNote: signedOut && currentIndex === 0 ? buildWizardCopy('tryItNow') : undefined,
       signedInBack: askedSignIn && canWrite && step === submitStep && existing === undefined,
       keepAsFile:
         signedOut && step === submitStep && entityType !== 'npc'

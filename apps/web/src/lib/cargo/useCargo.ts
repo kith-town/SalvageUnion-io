@@ -47,7 +47,7 @@ type UseCargoOptions = {
   pilotAbilities?: string[]
   /** The crawler side (null/undefined when no crawler is linked). */
   crawler?: Crawler | null
-  /** Injectable store hook for testing; the real Zustand store otherwise. */
+  /** Injectable store hook for testing; the real store otherwise. */
   store?: UnitsStore
   /** When true every transfer refuses — read-only sheet contexts. */
   readOnly?: boolean

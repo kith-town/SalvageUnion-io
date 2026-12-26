@@ -9,8 +9,6 @@ export type GridProps = ComponentPropsWithoutRef<'div'> & {
    * screen narrower than this.
    */
   min: string
-  /** The most items a row holds; as many as fit when absent. */
-  max?: number
   /** The space between items, across and down: a step of `tokens.space`. */
   gap: LayoutGap
 }
@@ -21,7 +19,7 @@ export type GridProps = ComponentPropsWithoutRef<'div'> & {
  * share their row, so a short last row fills the line: no empty track, no
  * orphan cell, no media query. Anything else (an alignment) rides `style`.
  */
-export function Grid({ min, max, gap, className, style, ...rest }: GridProps) {
-  const vars: CSSVarStyle = { '--su-grid-min': min, '--su-grid-max': max, ...style }
+export function Grid({ min, gap, className, style, ...rest }: GridProps) {
+  const vars: CSSVarStyle = { '--su-grid-min': min, ...style }
   return <div {...rest} className={cn('su-grid', className)} data-gap={gap} style={vars} />
 }

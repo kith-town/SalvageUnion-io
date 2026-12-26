@@ -199,21 +199,7 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)):has(st-stop-sign, .su-shee
   }
 
   /* A page that is not split. */
-  :root:has(st-stop-sign, .su-sheet-floats)
-    #main-content:not(:has(.su-split[halves], .su-play-frame)) {
+  :root:has(st-stop-sign, .su-sheet-floats) #main-content:not(:has(.su-split[halves])) {
     padding-block-end: var(--su-afloat-room);
-  }
-}
-
-/* Play's panes scroll themselves: every one below `lg`, the bottom row's first from it. */
-@media not (width >= 64rem) {
-  :root:has(st-stop-sign) .su-play-pane {
-    padding-block-end: var(--su-stop-room);
-  }
-}
-
-@media (width >= 64rem) {
-  :root:has(st-stop-sign) .su-play-frame__end > .su-play-pane:first-child {
-    padding-block-end: var(--su-stop-room);
   }
 }

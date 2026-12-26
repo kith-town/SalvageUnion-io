@@ -18,10 +18,6 @@
   line-height: 1;
 }
 
-.su-badge--swatch {
-  gap: var(--space-6);
-}
-
 .su-badge--interactive {
   cursor: pointer;
 }

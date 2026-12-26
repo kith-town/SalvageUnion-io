@@ -13,7 +13,7 @@ export type WizStarts = {
   kind: SheetKind
   /** Go to another way to start (`?mode=blank`, `?mode=pattern`). */
   onStart: (mode: CreateMode) => void
-  /** Who the build is for ("For Nia Vale: the Mech is assigned to them…"), as the chooser said it. */
+  /** Who the build is for ("For Nia Vale: the Mech is assigned to them…"). */
   forLine: string | undefined
   /** Discard the kept draft: the wizard starts again, empty. */
   onDiscard: () => void
@@ -21,7 +21,7 @@ export type WizStarts = {
 
 export const WizStartsContext = createContext<WizStarts | null>(null)
 
-/** Who a build is for, in the chooser's words: a pilot's mech, a mech's pilot, a crawler's crew. */
+/** Who a build is for: a pilot's mech, a mech's pilot, a crawler's crew. */
 export function forLine({
   forPilot,
   forMech,

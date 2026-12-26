@@ -21,9 +21,6 @@ const PANEL = { maxWidth: '36rem', width: '100%' } satisfies CSSProperties
 const PANEL_BODY = { alignItems: 'flex-start', gap: tokens.space[16] } satisfies CSSProperties
 
 type PlayRefusalProps = {
-  /** Whose band it wears: a pilot's Play is a mode of its Builder page
-   *  (ADR-066); a Game's screens are the Games'. */
-  area?: 'build' | 'play'
   /** What is missing, as the heading under the band. */
   title: string
   body: string
@@ -42,25 +39,13 @@ type PlayRefusalProps = {
     }
 )
 
-export function PlayRefusal({
-  area = 'play',
-  title,
-  body,
-  link,
-  signInTo,
-  children
-}: PlayRefusalProps) {
+export function PlayRefusal({ title, body, link, signInTo, children }: PlayRefusalProps) {
   return (
-    <SplitPage tone={area} name={PRODUCT[area]} sideLabel={PRODUCT[area]}>
+    <SplitPage tone="play" name={PRODUCT.play} sideLabel={PRODUCT.play}>
       {/* What is missing, as a titled panel with its own padding, never flush
           on the column's edge (the signed-out and refused screens alike). */}
       <div style={PANEL}>
-        <TitledBox
-          title={title}
-          titleAs="h2"
-          tone={area === 'build' ? 'pilot' : 'crawler-band'}
-          bodyStyle={PANEL_BODY}
-        >
+        <TitledBox title={title} titleAs="h2" tone="crawler-band" bodyStyle={PANEL_BODY}>
           <Text variant="note">{body}</Text>
           {link ? (
             <Button href={link.href} back={link.back ?? true} size="compact">

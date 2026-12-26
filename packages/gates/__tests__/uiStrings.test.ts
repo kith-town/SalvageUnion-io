@@ -180,13 +180,11 @@ describe('uiStrings preflight and scan', () => {
       'apps/web/src/build/A.tsx': typed,
       'apps/web/src/build/Said.tsx':
         "import { sheetCopy } from '../messages/build-sheet'\nexport const S = () => <p>{sheetCopy('done')}</p>\n",
-      // Not shipped copy: tests, generated files, declarations, flags, and what the Worker says to itself.
+      // Not shipped copy: tests, generated files, declarations, and what the Worker says to itself.
       'apps/web/src/build/__tests__/fixture.tsx': typed,
       'apps/web/src/build/A.test.tsx': typed,
       'apps/web/src/_generated/routes.tsx': typed,
       'apps/web/src/env.d.ts': 'declare const A: string\n',
-      'apps/web/src/lib/flags.ts':
-        "export const FLAGS = { encounterSheet: 'Encounter sheet groups' }\n",
       'apps/web/src/worker/shared/db.tsx': typed,
       'apps/web/src/rooms/game/store.tsx': typed,
       'apps/web/src/worker/auth/session.tsx': typed,

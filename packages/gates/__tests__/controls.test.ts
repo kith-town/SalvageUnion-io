@@ -155,15 +155,13 @@ describe('tab-role and pressed', () => {
     '// a comment naming role="tablist" and aria-pressed'
   ].join('\n')
 
-  test('a tab role outside Tabs and aria-pressed outside Segmented and Toggle are findings', () => {
+  test('a tab role, and aria-pressed outside Segmented and Toggle are findings', () => {
     const found = switchingFindings('apps/web/src/x/Compact.tsx', source)
     expect(lines(found['tab-role'])).toEqual([1, 1, 2])
     expect(lines(found.pressed)).toEqual([4, 5])
   })
 
-  test('each role is at home in its own atom, and ONE_ON_OFF names its owner', () => {
-    const tabs = switchingFindings('apps/web/src/components/atoms/Tabs.tsx', source)
-    expect(tabs['tab-role']).toEqual([])
+  test('aria-pressed is at home in its own atoms, and ONE_ON_OFF names its owner', () => {
     expect(switchingFindings('apps/web/src/components/atoms/Toggle.tsx', source).pressed).toEqual(
       []
     )

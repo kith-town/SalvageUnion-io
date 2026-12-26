@@ -54,9 +54,6 @@ const DULL_GREY = {
   paper: 'color-mix(in srgb, var(--color-tone-ink) 70%, var(--color-paper))'
 } as const
 
-/** A DESTROYED band: flat grey, ink half-mixed into paper, whatever its tone. */
-export const GREY_HEADER = GREY_BAND
-
 /** A DAMAGED band: its own colour dulled toward grey, not
  * replaced by it, so it still reads as the same entity. Every form (Mini,
  * Compact, CompactIndex, Card, Peek) dulls the same band the same way. */
@@ -87,7 +84,7 @@ export function cardDown(status: string | undefined, hostDown: Down | undefined)
 
 /** A band as a down entity paints it: grey when destroyed, dulled when damaged. */
 export function downBand(band: string, down: Down): string {
-  return down === 'destroyed' ? GREY_HEADER : down ? dullBand(band) : band
+  return down === 'destroyed' ? GREY_BAND : down ? dullBand(band) : band
 }
 
 /**
@@ -128,7 +125,7 @@ export type CardColors = {
  *   paints the deeper crawler band and prints paper (ruleset §3.8, `textBand`).
  * - INK fill: `--color-stamp`, paper text.
  * - DAMAGED (write layer): the band dulls toward grey (`dullBand`), keeping its
- *   foreground. DESTROYED: flat grey (`GREY_HEADER`), whatever the fill.
+ *   foreground. DESTROYED: flat grey (`GREY_BAND`), whatever the fill.
  *
  * FOREGROUNDS go by WCAG contrast against the band actually painted
  * (`onTone`): "solid tones read paper" measured 1.79:1 on TL1, 2.41:1 on

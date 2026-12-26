@@ -1,8 +1,7 @@
 /**
  * GameNotices — one Game's notices for the strip every app screen shows
  * (`TableNotices`): "You now
- * mediate" after a hand over, and the proposals waiting for the viewer, with
- * the way to the Game's page, where they are answered. A change someone else made to the viewer's own
+ * mediate" after a hand over, with the way to the Game's page. A change someone else made to the viewer's own
  * unit is a toast (`useTableToasts`), a raised Stop Sign a band (`StopBand`), and so is losing the Mediator's role
  * (r3 A4).
  */
@@ -12,7 +11,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Button, toast } from '../components/index'
 import { playCopy } from '../messages/play'
 import { useTableRead } from '../replica/useTable'
-import { proposalChange } from './proposalAnswer.model'
 import type { Notice } from './TableNoticeStack'
 import { lostRole, pinnedRole } from './tableNotices.model'
 import { rememberRole, seenRoles } from './tableNoticesDom.model'
@@ -37,7 +35,6 @@ export function GameNotices({
   report: (gameId: string, notices: readonly Notice[]) => void
 }) {
   const events = useTableRead('changeLog.events', { gameId })
-  const pending = useTableRead('ops.pending', { gameId }) ?? []
   const [, redraw] = useState(0)
   useTableToasts({ events, viewerId, gameId, gameName })
 
@@ -77,24 +74,6 @@ export function GameNotices({
         redraw(n => n + 1)
       },
       sig: `role:${role._id}:${ownPage}`
-    })
-  }
-  // On the Game's page the proposals themselves stand (`ProposalInbox`).
-  const [first] = pending
-  if (first !== undefined && !ownPage) {
-    const body =
-      pending.length === 1
-        ? `${first.targetName ?? first.entityType} · ${proposalChange(first)}`
-        : playCopy('proposalsWait', { count: pending.length })
-    notices.push({
-      key: `proposals:${gameId}`,
-      kind: 'proposal',
-      rank: 'news',
-      ts: Math.max(...pending.map(p => p.ts)),
-      title: playCopy('proposalIn', { game: gameName }),
-      body,
-      actions: door,
-      sig: `proposals:${gameId}:${body}`
     })
   }
   // After every render: the strip redraws only when a notice's `sig` changed.

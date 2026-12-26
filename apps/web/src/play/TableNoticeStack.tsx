@@ -15,13 +15,12 @@ const STRONG = { fontWeight: tokens.weight.bold } satisfies React.CSSProperties
 /** One pinned notice, as the strip draws it. */
 export type Notice = StackedNotice & {
   /** What `data-table-notice` names it. */
-  kind: 'removed' | 'role' | 'proposal'
+  kind: 'removed' | 'role'
   title: string
   body?: string
   /** Its own controls, before Dismiss: a door. */
   actions?: React.ReactNode
-  /** Take it down; a proposal has none: it waits for its answer. */
-  dismiss?: () => void
+  dismiss: () => void
   /** What makes it a different notice to draw: its words and what its controls allow. */
   sig: string
 }
@@ -49,16 +48,14 @@ export function NoticeStack({
       >
         {open ? playCopy('showFewer') : playCopy('moreNotices', { count: rest.length })}
       </Button>
-      {notices.some(notice => notice.dismiss !== undefined) && (
-        <Button
-          size="compact"
-          onClick={() => {
-            for (const notice of [top, ...rest]) notice.dismiss?.()
-          }}
-        >
-          {playCopy('dismissAll')}
-        </Button>
-      )}
+      <Button
+        size="compact"
+        onClick={() => {
+          for (const notice of [top, ...rest]) notice.dismiss()
+        }}
+      >
+        {playCopy('dismissAll')}
+      </Button>
     </>
   )
   return (
@@ -99,15 +96,13 @@ function NoticeStrip({
               </span>
             )}
             {notice.actions}
-            {notice.dismiss !== undefined && (
-              <Button
-                size="compact"
-                aria-label={playCopy('dismissWhat', { what: notice.title })}
-                onClick={notice.dismiss}
-              >
-                {playCopy('dismiss')}
-              </Button>
-            )}
+            <Button
+              size="compact"
+              aria-label={playCopy('dismissWhat', { what: notice.title })}
+              onClick={notice.dismiss}
+            >
+              {playCopy('dismiss')}
+            </Button>
             {more}
           </span>
         </div>

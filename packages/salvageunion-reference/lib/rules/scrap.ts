@@ -16,7 +16,7 @@
 import { SalvageUnionReference } from '../index'
 import type { CrawlerMutationInput } from './creation'
 import { resolveCrawlerRef } from './resolveRefs'
-import type { ScrapableItem, TechLevel } from './types'
+import type { ScrapableItem } from './types'
 
 /**
  * Returns the buy (install) cost of an item in units of its own tech level's
@@ -28,40 +28,6 @@ import type { ScrapableItem, TechLevel } from './types'
 export function scrapCostFor(item: ScrapableItem): number {
   // Cost equals salvage value — items are bought and sold at the same scrap price.
   return item.salvageValue
-}
-
-/**
- * Returns the cost in scrap to upgrade a crawler from `fromTL` to `toTL`.
- *
- * Upgrade costs come from `salvageunion-reference` `crawler-tech-levels.json`
- * (SRD p.218). The `upgradeCost` multiplier on the *current* tech level record
- * gives the cost to move to the next level.
- *
- * Only sequential upgrades (fromTL → fromTL+1) are directly priced in the
- * data. Jumping multiple tiers sums each intermediate upgrade cost.
- *
- * Returns `null` when:
- * - `fromTL` equals `toTL` (no upgrade needed)
- * - `fromTL` is already at maximum (TL6 has null upgradeCost in the data)
- * - any intermediate tech-level record is not found in the dataset
- *
- * Callers should treat `null` as "cannot determine cost" and surface a
- * manual-review warning rather than blocking.
- */
-export function tierUpgradeCost(fromTL: TechLevel, toTL: TechLevel): number | null {
-  if (fromTL === toTL) return 0
-  // Upgrade costs are only defined for the numeric crawler tiers (1–6). The
-  // non-numeric equipment tiers ('B'/'N') have no sequential upgrade path.
-  if (typeof fromTL !== 'number' || typeof toTL !== 'number') return null
-  if (fromTL > toTL) return null // downgrade; use a soft warning instead
-
-  let total = 0
-  for (let tl = fromTL; tl < toTL; tl++) {
-    const record = SalvageUnionReference.CrawlerTechLevels.find(r => r.techLevel === tl)
-    if (!record || record.upgradeCost === null) return null
-    total += record.upgradeCost
-  }
-  return total
 }
 
 /**

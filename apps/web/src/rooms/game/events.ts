@@ -1,14 +1,10 @@
-import { fieldLabel, proposalValueText } from 'game-domain/games/proposals'
 import type { LinkShape } from 'game-domain/links/linkRules'
-import { downtimeStepNames } from 'game-domain/rules/downtime'
 import { unsetVital } from '../vitals'
 import type { GameActName } from './acts'
-import { carriedOver } from './carriedOver'
 import type { NamesNow, Stored } from './eventLines'
 import {
   conditionChanges,
   crewedLabel,
-  effectName,
   eventOf,
   mergeLine,
   namedNow,
@@ -20,9 +16,8 @@ import {
   withSaid
 } from './eventLines'
 import type { EventsBefore } from './eventsBefore'
-import { downtimeStepNow, eventsBefore, resolvingDone, trayNpc, unappliedOf } from './eventsBefore'
+import { eventsBefore } from './eventsBefore'
 import { isPrivateRoll, isRevealedRoll, rollLineFor } from './log'
-import { undoes } from './proposals'
 import { STOP_SAID } from './safety'
 import type { GameStore, StoredOp } from './store'
 import type { TableEvent, TableEventKind } from './tableEvent'
@@ -39,7 +34,7 @@ const KEPT = 600
 const SERVED = 200
 
 export type { TableEvent, TableEventKind } from './tableEvent'
-export { isMirrored, isUndone, MERGE_MS } from './tableEvent'
+export { isMirrored } from './tableEvent'
 
 export class GameEvents {
   constructor(
@@ -97,43 +92,9 @@ export class GameEvents {
     const say = (kind: TableEventKind, text: string, key = text) => [
       this.note(actor, at, { kind, text, key })
     ]
-    // What the act closed unapplied, a line each (r5 A7), when it had something to apply (r7 A5).
-    const closed = () =>
-      (before.unapplied ?? [])
-        .filter(u => u.owes && unappliedOf(this.store, [u.pilotId]).length === 0)
-        .map(u =>
-          this.note(actor, at, {
-            kind: 'action',
-            text: `${unit(u.pilotId)} · ${u.name}: not applied`
-          })
-        )
-    // A table act that started the group session says so first (r6 C3, `startWithPlay`).
-    const started = () =>
-      before.session === false && this.store.rows('select 1 from session where id = 1').length > 0
-        ? this.after(actor, 'session.start', undefined, true, {}, at)
-        : []
     switch (name) {
       case 'submit':
         return this.vitals(actor, value as SubmitResult, at)
-      case 'seats.board':
-        return say('board', `${unit(a.pilotId)} boards ${unit(a.mechId)}`)
-      case 'seats.dismount':
-        return say('board', `${unit(a.pilotId)} climbs out, on foot`)
-      case 'seats.eject':
-        return say('board', `${unit(a.pilotId)} ejects`)
-      case 'seats.setResolving': {
-        // Said once something is done with it (activated, rolled): an action
-        // opened and closed again is no action (r8 A7).
-        const resolving = a.resolving as { name?: unknown; activated?: unknown } | null
-        const next = resolving?.name
-        if (typeof next !== 'string' || next === '' || next === before.resolving) return []
-        return resolvingDone(resolving) ? say('action', `${unit(a.pilotId)} uses ${next}`) : []
-      }
-      case 'seats.toggleEffect': {
-        // On and off are two lines: a repeat of either counts on its own.
-        const turn = before.effectOn === true ? 'off' : 'on'
-        return say('action', `${unit(a.pilotId)} switches ${effectName(String(a.ref))} ${turn}`)
-      }
       case 'assign': {
         const toId = typeof a.userId === 'string' ? a.userId : actor
         const text = `${unit(a.unitId)} is assigned to ${this.memberName(toId)}`
@@ -174,171 +135,6 @@ export class GameEvents {
         const back = a.quiet === true ? [] : (value as string[]).map(id => unit(id))
         return back.length === 0 ? [] : say('join', `${who} is back, with ${back.join(' and ')}`)
       }
-      case 'session.start': {
-        if (value !== true) return []
-        // What the last session left open is the new one's first line (r7 C10).
-        const still = carriedOver(this.store, id => this.unitLabel(id))
-        const started = `${this.runnerName(actor)} started the group session`
-        return [
-          this.note(actor, at, {
-            kind: 'session',
-            text: still === null ? started : `${started} · ${still}`,
-            session: 'start'
-          })
-        ]
-      }
-      case 'session.end':
-        return before.session === true
-          ? [
-              ...closed(),
-              this.note(actor, at, {
-                kind: 'session',
-                text: `${this.runnerName(actor)} ended the group session`,
-                session: 'end'
-              })
-            ]
-          : []
-      // The whole table's screens change with these, so each is said (r2 E2).
-      case 'downtime.begin':
-        return value === true
-          ? [
-              ...closed(),
-              this.note(actor, at, {
-                kind: 'downtime',
-                text: `${this.runnerName(actor)} began Downtime`
-              })
-            ]
-          : []
-      // Moved, the table is told where to, and which steps were passed over (r5 A3).
-      case 'downtime.advance':
-      case 'downtime.setStep': {
-        const from = before.downtimeStep ?? null
-        const to = downtimeStepNow(this.store)
-        if (from === null || to === null || to === from) return []
-        // A step that passed by itself names nobody (r8 A4).
-        if (a.auto === true && to === from + 1) {
-          const text = `${from + 1} ${downtimeStepNames()[from] ?? ''}`.trim()
-          return [this.note(null, at, { kind: 'downtime', text: `${text} passed automatically` })]
-        }
-        const text = downtimeMoveLine(this.runnerName(actor), from, to)
-        return [this.note(actor, at, { kind: 'downtime', text })]
-      }
-      case 'downtime.end':
-        return before.downtime === true
-          ? [
-              this.note(actor, at, {
-                kind: 'downtime',
-                text: `${this.runnerName(actor)} ended Downtime`
-              })
-            ]
-          : []
-      // Tally Salvage's move and an opened area are said to the table (r6 D1, D3).
-      case 'downtime.moveScrap':
-        return value === null ? [] : say('downtime', `${unit(a.pilotId)} moved their Scrap`)
-      case 'salvageAreas.set':
-        return a.area && !before.area ? say('action', 'A salvage area is open') : []
-      case 'ops.propose': {
-        const op = this.store.op(String(value))
-        if (op === null) return []
-        // About whoever answers it: their screen pins it, so it toasts them nothing (r3 H2).
-        // By name, as every line names a person (r8 A4).
-        const text = `${who} proposes ${this.proposalLine(op)}`
-        const about = this.store.unit(op.unitId)?.ownerId ?? null
-        return [
-          this.note(actor, at, {
-            kind: 'proposal',
-            text,
-            key: text,
-            ...(about === null ? {} : { about })
-          })
-        ]
-      }
-      case 'ops.accept':
-      case 'ops.decline': {
-        const op = before.proposal
-        if (op == null || op.state !== 'proposed') return []
-        // A crewmate's own pick of a wreck's salvage says what they took (r7 D8).
-        const picked = typeof value === 'string' && value !== op.id ? this.store.op(value) : null
-        const text =
-          picked !== null
-            ? `${who} chose instead: ${this.proposalLine(picked)}`
-            : `${who} ${name === 'ops.accept' ? 'accepted' : 'declined'}: ${this.proposalLine(op)}`
-        return [
-          this.note(actor, at, {
-            kind: 'proposal',
-            text,
-            key: text,
-            ...(name === 'ops.accept' ? { answer: 'accepted' as const } : {})
-          })
-        ]
-      }
-      case 'changeLog.reveal': {
-        // The roll's own line, now whole for everyone: a veiled one's toast and
-        // Feed line rewrite in place, a private one's arrive (r3 A1).
-        if (before.revealed === true) return []
-        const row = this.store.rows('select * from change_log where id = ?', String(a.rollId))[0]
-        return row === undefined ? [] : [this.read(row, false)]
-      }
-      case 'ops.withdraw': {
-        const op = before.proposal
-        return value === true && op != null
-          ? say('proposal', `${who} withdrew: ${this.proposalLine(op)}`)
-          : []
-      }
-      case 'changeLog.withdrawAlert':
-        return [this.note(actor, at, { kind: 'withdrawn', text: `${who} withdrew an alert` })]
-      case 'scenes.setUpNow': {
-        // Giving the turn is said to the whole table (r5 A4), as ending it is.
-        const pilotId = a.pilotId
-        if (pilotId === before.upNow) return []
-        const given =
-          typeof pilotId === 'string'
-            ? [
-                this.note(actor, at, {
-                  kind: 'turn',
-                  text: `${this.runnerName(actor)} gave ${unit(pilotId)} the turn`
-                })
-              ]
-            : []
-        return [...started(), ...closed(), ...given]
-      }
-      case 'scenes.endTurn':
-        return [
-          this.note(actor, at, { kind: 'turn', text: `${unit(value)} ended their turn` }),
-          ...closed()
-        ]
-      case 'mediator.updateNpc': {
-        // An NPC's HP or SP moved: the Mediator's Feed says it, and its Down is the
-        // whole table's, so whoever hit it learns it dropped (r8 A3).
-        const was = before.npc
-        const now = trayNpc(this.store, String(a.npcId))
-        if (was == null || now === null || now.hp === null || now.hp === was.hp) return []
-        if (now.hp === 0) return say('vitals', `${now.name} · ${now.stat} → 0`)
-        const from = was.hp === null ? '' : `${was.hp} `
-        const text = `${now.name} · ${now.stat} ${from}→ ${now.hp}`
-        return [this.note(actor, at, { kind: 'vitals', text, private: true })]
-      }
-      // The fight's end is the table's to read (r8 B10); the encounter stays unnamed.
-      case 'mediator.setInitiative':
-        return a.initiative === null && before.fight === true
-          ? [
-              ...started(),
-              this.note(actor, at, {
-                kind: 'action',
-                text: `${this.runnerName(actor)} ended Group Initiative`
-              })
-            ]
-          : started()
-      case 'mediator.endEncounter':
-        return before.fight === true
-          ? [
-              ...started(),
-              this.note(actor, at, {
-                kind: 'action',
-                text: `${this.runnerName(actor)} ended the encounter`
-              })
-            ]
-          : started()
       case 'safety.showStop':
         // Nobody is named: who showed it stays in the room.
         return before.stop === true ? [] : [this.stopSign('up', at)]
@@ -349,7 +145,7 @@ export class GameEvents {
         // showed it lifting it themselves stays unnamed.
         return [this.stopSign('down', at, before.stopBy === actor ? null : actor)]
       default:
-        return started()
+        return []
     }
   }
 
@@ -413,13 +209,6 @@ export class GameEvents {
         const was = op.before?.[field]
         const from = typeof was === 'number' ? was : unsetVital(this.store, op.unitId, field)
         if (from === to) continue
-        // An accepted proposal written back is said as that, for its Mediator (r3 A5).
-        const undone = undoes(this.store, op, field)
-        if (undone !== null) {
-          const text = `${this.memberName(actor)} undid: ${this.proposalLine(undone)}`
-          out.push(this.note(actor, at, { kind: 'proposal', text, answer: 'undone' }))
-          continue
-        }
         // A − / + nudge folds into the line before it; a hit (any larger
         // change) is its own line, and ends the nudged line it follows (r2 I3).
         const key = `v:${op.unitId}:${field}`
@@ -551,35 +340,11 @@ export class GameEvents {
     return this.namesNow(userId)?.name ?? 'A member'
   }
 
-  /**
-   * Who ran the table's own act (the session, Downtime), as every Feed names
-   * them (r7 A6): by name, so one screen never has three words for one person
-   * (MD2-12, MD7-13); their own screen says "You" (`feed.model.ts`).
-   */
-  private runnerName(userId: string): string {
-    return this.namesNow(userId)?.runner ?? 'A member'
-  }
-
   private unitLabel(unitId: string): string {
     const unit = this.store.unit(unitId)
     if (unit === null) return 'A unit'
     return unitName(unit) ?? (unit.kind === 'pilot' ? 'A Pilot' : `A ${unit.kind}`)
   }
-
-  private proposalLine(op: StoredOp): string {
-    const [field = '', after = null] = Object.entries(op.patch)[0] ?? []
-    return `${this.unitLabel(op.unitId)} ${fieldLabel(field)} → ${proposalValueText(after)}`
-  }
-}
-
-/** "Mediator moved Downtime to 7 Train your Pilot, past 2–6": a step is said by its number and name. */
-function downtimeMoveLine(who: string, from: number, to: number): string {
-  const names = downtimeStepNames()
-  const where = `${to + 1} ${names[to] ?? ''}`.trim()
-  if (to < from) return `${who} moved Downtime back to ${where}`
-  const passed = to - from - 1
-  const past = passed === 0 ? '' : passed === 1 ? `, past ${from + 2}` : `, past ${from + 2}–${to}`
-  return `${who} moved Downtime to ${where}${past}`
 }
 
 /** Whose the unit was before an assignment moved it to `to`: nobody, when it stays theirs or was free. */

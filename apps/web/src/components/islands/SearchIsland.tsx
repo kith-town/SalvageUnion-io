@@ -359,7 +359,6 @@ export function SearchIsland({ navigate, variant = 'bar' }: SearchIslandProps = 
     <DocumentLinks>
       <SearchListbox
         id={listboxId}
-        size="mini"
         ready={ready || (early && !pending)}
         results={results}
         optionId={optionId}

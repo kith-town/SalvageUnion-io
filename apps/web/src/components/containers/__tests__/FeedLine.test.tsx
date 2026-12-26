@@ -23,16 +23,15 @@ describe('FeedLine', () => {
     expect(line.querySelector('.su-feed-line__end')?.textContent).toBe('Applied')
   })
 
-  test('without a head or an end it draws neither; struck marks the text', () => {
+  test('without a head or an end it draws neither', () => {
     render(
       <FeedList>
-        <FeedLine struck>Old news</FeedLine>
+        <FeedLine>Old news</FeedLine>
       </FeedList>
     )
     const line = screen.getByRole('listitem')
     expect(line.querySelector('.su-feed-line__head')).toBeNull()
     expect(line.querySelector('.su-feed-line__end')).toBeNull()
-    expect(line.querySelector('.su-feed-line__text')?.hasAttribute('data-struck')).toBe(true)
   })
 })
 

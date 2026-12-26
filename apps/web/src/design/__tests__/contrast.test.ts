@@ -2,26 +2,19 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { RefEnumSchemaName, RefMetaEntity } from 'salvageunion-reference'
-import { EntitySchemaNames, SalvageUnionReference } from 'salvageunion-reference'
+import { EntitySchemaNames, SalvageUnionReference, schemaDomain } from 'salvageunion-reference'
 import { CHAPTER_BAND_COLOR } from '../../components/atoms/chapterBandColor'
 import { rollBandColor } from '../../components/compositions/rollTableBands'
 import { resolveCardColors } from '../../components/referenceEntity/card/cardChrome'
 import type { DomainTone } from '../../components/referenceEntity/card/entityCardTone'
 import {
   entityGuideToneColor,
-  resolveCardTone,
-  resolveSchemaDomain
+  resolveCardTone
 } from '../../components/referenceEntity/card/entityCardTone'
 import { onTone, textBand } from '../../components/referenceEntity/referenceEntityHelpers'
 import { readPackageStylesheet } from '../../styles/__tests__/packageStylesheet'
 import type { Rgb } from '../contrast'
-import {
-  contrastRatio,
-  foregroundOn,
-  resolveColor,
-  resolveColorOver,
-  TEXT_CONTRAST
-} from '../contrast'
+import { contrastRatio, foregroundOn, resolveColor, TEXT_CONTRAST } from '../contrast'
 import { color, darkColor, fontSize, weight } from '../tokens'
 
 /**
@@ -100,11 +93,33 @@ describe('resolveColor', () => {
   })
 })
 
+/**
+ * What `css` paints over an opaque `ground`: an opaque colour paints itself, a
+ * translucent one (rgb with an alpha, or the token that is one) is composited
+ * by its alpha, as the browser does.
+ */
+function resolveColorOver(css: string, ground: Rgb): Rgb | undefined {
+  const opaqueColor = resolveColor(css)
+  if (opaqueColor) return opaqueColor
+  const token = css.match(/^var\(--color-([a-z0-9-]+)\)$/)?.[1]
+  if (token) {
+    const key = token.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase())
+    const value = (color as Record<string, string>)[key]
+    return value ? resolveColorOver(value, ground) : undefined
+  }
+  const rgba = css.match(/^rgb\(([\d.]+) ([\d.]+) ([\d.]+) \/ ([\d.]+)(%?)\)$/)
+  if (!rgba) return undefined
+  const alpha = Number(rgba[4]) / (rgba[5] ? 100 : 1)
+  return [1, 2, 3].map(
+    (i, at) => Number(rgba[i]) * alpha + (ground[at] ?? 0) * (1 - alpha)
+  ) as unknown as Rgb
+}
+
 /** Every tone a card wears, read off the dataset by the card's own resolver. */
 function everyCardTone(): Map<string, DomainTone> {
   const tones = new Map<string, DomainTone>()
   for (const schema of EntitySchemaNames) {
-    if (!resolveSchemaDomain(schema)) continue
+    if (!schemaDomain(schema as RefEnumSchemaName)) continue
     const name = schema as RefEnumSchemaName
     for (const entity of SalvageUnionReference.findAllIn(name, () => true)) {
       const tone = resolveCardTone(name, entity as RefMetaEntity)
@@ -386,43 +401,6 @@ describe('poster text on the sheet tones', () => {
 
   test('paper on the bare pilot tone fails even the large-text floor — the bug', () => {
     expect(contrastRatio(opaque(color.sheetPilot), PAPER)).toBeLessThan(3)
-  })
-})
-
-describe('resolveColorOver', () => {
-  const WHITE: Rgb = [255, 255, 255]
-
-  test('composites a translucent colour over its ground by its alpha', () => {
-    expect(resolveColorOver('rgb(0 0 0 / 0.5)', WHITE)).toEqual([127.5, 127.5, 127.5])
-    expect(resolveColorOver('rgb(0 0 0 / 25%)', WHITE)).toEqual([191.25, 191.25, 191.25])
-    expect(resolveColorOver('rgb(0 0 0/1)', WHITE)).toEqual([0, 0, 0])
-  })
-
-  test('reads a translucent token through its variable', () => {
-    const [r, g, b] = INK
-    const [pr, pg, pb] = PAPER
-    expect(resolveColorOver('var(--color-ink-50)', PAPER)).toEqual([
-      (r + pr) / 2,
-      (g + pg) / 2,
-      (b + pb) / 2
-    ])
-  })
-
-  test('an opaque colour paints itself, whatever the ground', () => {
-    expect(resolveColorOver('var(--color-ink)', WHITE)).toEqual(INK)
-    expect(resolveColorOver('#ff8000', [0, 0, 0])).toEqual([255, 128, 0])
-  })
-
-  test('refuses what it does not model', () => {
-    expect(resolveColorOver('var(--color-not-a-token)', WHITE)).toBeUndefined()
-    expect(resolveColorOver('red', WHITE)).toBeUndefined()
-    expect(resolveColorOver('color-mix(in srgb, black 20%, transparent)', WHITE)).toBeUndefined()
-  })
-
-  test('rejects a long run of spaces without backtracking (CodeQL js/polynomial-redos)', () => {
-    const start = performance.now()
-    expect(resolveColorOver(`rgb(1\t1\t1 /${' '.repeat(100_000)}`, WHITE)).toBeUndefined()
-    expect(performance.now() - start).toBeLessThan(500)
   })
 })
 

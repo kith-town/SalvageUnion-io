@@ -50,11 +50,9 @@ type SkeletonShape = 'card' | 'rows'
 type SkeletonProps = {
   /**
    * The form it stands in for: 'card' (default) the compact card; 'rows' a
-   * list of `count` Compacts.
+   * list of three Compacts.
    */
   shape?: SkeletonShape
-  /** 'rows' only: how many Compacts (default 3). */
-  count?: number
   /** What is loading, for the status's name: `the crew` → "Loading the crew…". */
   label?: string
 }
@@ -143,12 +141,11 @@ function CardGhost() {
  * off-white**, so the loaded content drops in with **zero layout shift**: the
  * compact (medium) card's frame / band / body by default, or a list of Compacts.
  */
-export function Skeleton({ shape = 'card', count = 3, label }: SkeletonProps) {
+export function Skeleton({ shape = 'card', label }: SkeletonProps) {
   if (shape === 'rows') {
     return (
       <SkeletonFrame as="ul" label={label} style={ROWS}>
-        {Array.from({ length: count }, (_, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: identical placeholders with no identity of their own
+        {[0, 1, 2].map(i => (
           <li key={i}>
             <GhostRow />
           </li>

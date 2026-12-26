@@ -4,7 +4,6 @@ import { cn } from '../../lib/cn'
 import { atomsCopy } from '../../messages/components-atoms'
 import type { Size } from '../../styles/sizing'
 import { Badge } from './Badge'
-import type { EntityStatus } from './entityStatus'
 import { NumeralField } from './NumeralField'
 import { StepButton } from './SmallButtons'
 import { Tooltip } from './Tooltip'
@@ -23,9 +22,6 @@ import { Tooltip } from './Tooltip'
  * (see StatBorderState). A value with a `max` reads as `current /max` (current
  * prominent, /max muted). A fill bar is `VitalGauge`.
  */
-
-/** A tri-state condition value (e.g. a crawler bay's condition). */
-export type StatState = EntityStatus
 
 /**
  * The ONE lever that changes between stat states — it drives only the cell's

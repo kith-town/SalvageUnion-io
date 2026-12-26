@@ -12,7 +12,6 @@
 import { DialogActions } from '../../components/app'
 import { Button, ModalShell, Text } from '../../components/index'
 import { hereInApp } from '../../lib/hereInApp'
-import { DRAFT_SCOPE } from '../../lib/wizard/wizardDraft'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { SignInControl } from '../account/SignInControl'
 import type { KeepAsFileActs } from './KeepAsFile'
@@ -49,11 +48,7 @@ export function SaveSignInDialog({
     >
       <div style={dialogBodyStyle}>
         <Text variant="body">
-          {pick === undefined
-            ? buildWizardCopy(
-                DRAFT_SCOPE === 'tab' ? 'yourBuildIsKeptAsADraft' : 'yourBuildIsKeptInThisBrowser'
-              )
-            : words}
+          {pick === undefined ? buildWizardCopy('yourBuildIsKeptInThisBrowser') : words}
         </Text>
         {keep && <KeepAsFile {...keep} />}
         <DialogActions>

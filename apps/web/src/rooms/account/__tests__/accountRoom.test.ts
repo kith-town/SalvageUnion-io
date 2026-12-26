@@ -1,6 +1,4 @@
 import { describe, expect, test } from 'bun:test'
-import { downtimeClaimOpId, downtimeStepOpId } from 'game-domain/ops/downtimeStep'
-import { CRAFT_STEP_NAME, downtimeStepNames } from 'game-domain/rules/downtime'
 import { migrateRoom as migrate } from 'kithtown/kith/worker/rooms'
 import { bunSql } from '../../__tests__/bunSql'
 import {
@@ -10,6 +8,7 @@ import {
   PLAYER,
   parcel,
   STRANGER,
+  seatIn,
   stubApplyOp,
   table
 } from '../../game/__tests__/harness'
@@ -212,7 +211,7 @@ describe('moving between the Shelf and a Campaign', () => {
 
     expect(room.shelf.list(PLAYER)).toEqual([])
     expect(seatOf(sql, 'p1')).toBeNull()
-    expect(game.play.seat('p1')).toMatchObject({
+    expect(seatIn(game, 'p1')).toMatchObject({
       mount: { kind: 'boarded', mechId: 'm1' },
       range: 'Far'
     })
@@ -313,123 +312,6 @@ describe('a unit handed to the Shelf', () => {
     // The same lease again changes nothing.
     room.transit.accept(home, PLAYER, AT + 1)
     expect(room.shelf.list(PLAYER).filter(u => u.id === 'p2')).toHaveLength(1)
-  })
-})
-
-describe('the solo table’s salvage area', () => {
-  const yard = { name: 'Scrapyard', techLevel: 2, supply: 2 }
-
-  test('its player sets it and spends its Supply one roll at a time', () => {
-    const { room } = shelf()
-    room.soloArea.set(PLAYER, { ...yard, name: '  Scrapyard ' }, AT)
-    expect(room.soloArea.here(PLAYER)).toEqual(yard)
-    expect(room.soloArea.here(STRANGER)).toBeNull()
-    expect(room.soloArea.spend(PLAYER, 'p1', AT)).toEqual({ techLevel: 2, supply: 1 })
-    expect(room.soloArea.spend(PLAYER, 'p1', AT)).toEqual({ techLevel: 2, supply: 0 })
-    expect(() => room.soloArea.spend(PLAYER, 'p1', AT)).toThrow('This area is picked clean')
-    room.soloArea.set(PLAYER, null, AT)
-    expect(room.soloArea.here(PLAYER)).toBeNull()
-    expect(() => room.soloArea.spend(PLAYER, 'p1', AT)).toThrow('There is no area to salvage here')
-  })
-
-  test('refuses anyone else, a mech’s roll, and an area out of range', () => {
-    const { room } = shelf()
-    expect(() => room.soloArea.set(STRANGER, yard, AT)).toThrow()
-    expect(() => room.soloArea.set(PLAYER, { ...yard, techLevel: 9 }, AT)).toThrow('Tech Level')
-    room.soloArea.set(PLAYER, yard, AT)
-    expect(() => room.soloArea.spend(PLAYER, 'm1', AT)).toThrow('That is not a Pilot')
-    expect(() => room.soloArea.spend(STRANGER, 'p1', AT)).toThrow()
-  })
-})
-
-describe('the solo table’s seats and Downtime', () => {
-  test('every Shelf pilot has a seat its player plays, and a seat boarded off the Shelf is on foot', () => {
-    const { room } = shelf()
-    expect(room.solo.soloSeats(PLAYER)).toMatchObject([
-      { pilotId: 'p1', mount: { kind: 'boarded', mechId: 'm1' }, range: 'Far', downtime: null }
-    ])
-    expect(room.solo.soloSeats(STRANGER)).toEqual([])
-    room.solo.setRange(PLAYER, 'p1', 'Long', AT)
-    room.solo.toggleEffect(PLAYER, 'p1', 'smoke', AT)
-    expect(room.solo.soloSeats(PLAYER)[0]).toMatchObject({
-      range: 'Long',
-      activeEffects: ['smoke']
-    })
-    expect(() => room.solo.board(PLAYER, 'p1', 'p1', AT)).toThrow('That is not a Mech')
-    expect(() => room.solo.eject(STRANGER, 'p1', AT)).toThrow()
-    room.shelf.store.rows("delete from units where id = 'm1'")
-    expect(room.solo.soloSeats(PLAYER)[0]?.mount).toEqual({ kind: 'foot' })
-  })
-
-  test('its player runs a pilot’s Downtime, its steps read back off their ops', () => {
-    const { room } = shelf()
-    expect(() => room.solo.advanceDowntime(PLAYER, 'p1')).toThrow('Downtime is not running')
-    // True only for the press that began it: the usage signal counts that one.
-    expect(room.solo.beginDowntime(PLAYER, 'p1', AT)).toBe(true)
-    expect(room.solo.beginDowntime(PLAYER, 'p1', AT + 1)).toBe(false)
-    room.shelf.submit(PLAYER, [
-      op('p1', {}, { id: downtimeStepOpId(String(AT), 'p1', 0), source: 'downtime' })
-    ])
-    room.solo.advanceDowntime(PLAYER, 'p1')
-    expect(room.solo.soloSeats(PLAYER)[0]?.downtime).toEqual({
-      runId: String(AT),
-      stepIndex: 1,
-      startedAt: AT,
-      upkeepSpent: false,
-      doneSteps: [0]
-    })
-    // The seat keeps what was played on it.
-    expect(room.solo.soloSeats(PLAYER)[0]?.range).toBe('Far')
-    room.solo.endDowntime(PLAYER, 'p1')
-    expect(room.solo.soloSeats(PLAYER)[0]?.downtime).toBeNull()
-  })
-
-  test('a solo Downtime processes its Nanites once; a seat that claimed them under the old flag is done', () => {
-    const { room } = shelf()
-    room.shelf.create(PLAYER, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
-    const craft = downtimeStepNames().indexOf(CRAFT_STEP_NAME)
-    room.solo.beginDowntime(PLAYER, 'p1', AT)
-    room.solo.setDowntimeStep(PLAYER, 'p1', craft)
-    room.shelf.store.rows(
-      'update seats set downtime_state = ? where pilot_id = ?',
-      JSON.stringify({ runId: String(AT), stepIndex: craft, startedAt: AT, nanitesSpent: true }),
-      'p1'
-    )
-    const processed = op(
-      'c1',
-      { scrapPool: {} },
-      { id: downtimeClaimOpId(String(AT), 'nanites'), baseSeq: null }
-    )
-    expect(() => room.solo.claim(PLAYER, 'p1', 'nanites', { ...processed, unitId: 'm1' })).toThrow(
-      'not a crawler'
-    )
-    // Claimed before claims were ops: done, and still done after a step move.
-    room.solo.setDowntimeStep(PLAYER, 'p1', craft + 1)
-    room.solo.setDowntimeStep(PLAYER, 'p1', craft)
-    expect(room.solo.claim(PLAYER, 'p1', 'nanites', processed)).toBe(false)
-    expect(room.solo.soloSeats(PLAYER)[0]?.downtime?.upkeepSpent).toBe(false)
-    // A fresh Downtime claims them by its op, once.
-    room.solo.endDowntime(PLAYER, 'p1')
-    room.solo.beginDowntime(PLAYER, 'p1', AT + 1)
-    room.solo.setDowntimeStep(PLAYER, 'p1', craft)
-    const next = { ...processed, id: downtimeClaimOpId(String(AT + 1), 'nanites') }
-    expect(room.solo.claim(PLAYER, 'p1', 'nanites', next)).toBe(true)
-    expect(room.solo.claim(PLAYER, 'p1', 'nanites', next)).toBe(false)
-  })
-
-  // r6 D1 (LG6-12): solo, the player's own press moves their Scrap into their crawler.
-  test('a solo Tally Salvage moves the pilot’s carried Scrap into the crawler once', () => {
-    const { room } = shelf()
-    room.shelf.create(PLAYER, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
-    room.shelf.submit(PLAYER, [
-      op('p1', { genericInventory: [{ id: 'a', name: 'Tech 1 Scrap', slotCost: 3, qty: 4 }] })
-    ])
-    room.solo.beginDowntime(PLAYER, 'p1', AT)
-    const args = { pilotId: 'p1', mechId: null, crawlerId: 'c1' }
-    expect(room.solo.moveScrap(PLAYER, args, AT)).toEqual({ 1: 4 })
-    expect(room.shelf.store.unit('c1')?.body).toMatchObject({ scrapPool: { tl1: 4 } })
-    expect(room.solo.moveScrap(PLAYER, args, AT)).toBeNull()
-    expect(room.solo.soloSeats(PLAYER)[0]?.downtime?.doneSteps).toEqual([0])
   })
 })
 

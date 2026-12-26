@@ -190,12 +190,10 @@ export {
   linkTraitReferences,
   rangeLabel
 } from './view/discordCard'
-export type { HomebrewPattern } from './view/discordEntryCard'
 export {
   COMPONENT_EMBED_MAX_BYTES,
   componentEmbedJson,
   discordEntryCard,
-  discordHomebrewPatternCard,
   escapeMarkdown
 } from './view/discordEntryCard'
 // The entity VIEW MODEL (docs/design-system/entity-display-language.md): an

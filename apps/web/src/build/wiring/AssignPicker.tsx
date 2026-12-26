@@ -177,7 +177,7 @@ type AssignPickerProps = {
   exclude?: readonly string[]
   /** Trigger size: `compact` in an empty slot's foot, `mini` beside a row's View. */
   size?: 'compact' | 'mini'
-  /** Inject to avoid the Zustand global in tests. */
+  /** Inject to avoid the global store in tests. */
   store?: AssignPickerStore
   onAssigned?: () => void
   /**

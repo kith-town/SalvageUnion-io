@@ -181,7 +181,7 @@ describe('full pattern view reading order', () => {
   })
 
   test('a system installed six times renders six badges, not one', () => {
-    // The end-to-end guard for multiplicity in `resolvePatternGroups`. Atlas's
+    // The end-to-end guard for multiplicity in `patternGroups`. Atlas's
     // Thunder Storm prints as ".50 Cal Machine Gun x6" in the book; a loadout
     // de-duplicated by entity id renders a single machine gun and reads as a
     // far lighter build than it is.

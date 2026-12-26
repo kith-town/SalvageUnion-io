@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { create } from 'zustand'
+import { createStore } from '../lib/createStore'
 
 /**
  * What the app's page foot (`SiteFooter`) cites for the route on screen. The
@@ -12,7 +12,7 @@ import { create } from 'zustand'
  */
 type PageCreditState = { credit: string | undefined }
 
-export const usePageCredit = create<PageCreditState>(() => ({ credit: undefined }))
+export const usePageCredit = createStore<PageCreditState>({ credit: undefined })
 
 /** Cite `credit` on the page's foot while the calling page is mounted. */
 export function useCitePageCredit(credit: string | undefined): void {

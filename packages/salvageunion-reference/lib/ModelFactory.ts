@@ -210,6 +210,7 @@ export function getDataMaps(): {
  * zodSchemaMap, which it imports from the generated module directly: a
  * static import of that module here would put the schemas back in every
  * client bundle.
+ * @testOnly
  */
 export const _registryKeySets = {
   dataLoaders: Object.keys(dataLoaders),

@@ -14,11 +14,10 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { fireEvent, render, screen, within } from '@testing-library/react'
-import { SalvageUnionReference } from 'salvageunion-reference'
+import { isDoEntity, SalvageUnionReference } from 'salvageunion-reference'
 import { Entity } from '../../../entity/Entity'
 import { InsidePeekContext } from '../../../entity/peekContext'
 import { hideShownProse, proseKey } from '../bodyBlocks'
-import { isDoEntity } from '../entityCardTone'
 import { ReferenceEntityCard } from '../ReferenceEntityCard'
 
 const need = <T,>(value: T | undefined, label: string): T => {

@@ -229,7 +229,6 @@ function ClassBrief({ plan }: { plan: Exclude<ClassPlan, { kind: 'none' }> }) {
       <Slab
         label={componentsCopy('training')}
         count={`p.${GAINING_ABILITIES_PAGE}`}
-        flush
         actions={
           <Stat
             label={componentsCopy('abilities')}
@@ -424,7 +423,7 @@ export function ClassContents({ classEntity }: ClassAbilityTreeProps) {
       aria-label={componentsCopy('onThisPage')}
       data-page-contents=""
     >
-      <Slab label={componentsCopy('onThisPage')} flush />
+      <Slab label={componentsCopy('onThisPage')} />
       <ul className="su-class-contents__list">
         {entries.map(entry => (
           <li key={entry.href}>

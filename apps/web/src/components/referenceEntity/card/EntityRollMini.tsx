@@ -6,8 +6,8 @@ import { CardRollTable } from './CardRollTable'
 /**
  * An entity's own ROLL TABLE as its Mini (hard rule R8: nested in a card, a
  * Mini), for a host that draws the entity as a Mini rather than a Card: a
- * crawler bay's Trading Bay Table, on the line under the bay's Mini in its
- * `MiniGroup`, never inside the Mini (E6). Its name Peeks the rows; its
+ * crawler bay's Trading Bay Table, on the line under the bay's Mini,
+ * never inside the Mini (E6). Its name Peeks the rows; its
  * roll is in its strip. Only sheets draw it, under the item's own name, so a
  * roll that is off (the entity is down, or the sheet's Roll makes it) leaves
  * no words behind, and a whole table (`full`) is its rows, never named twice.

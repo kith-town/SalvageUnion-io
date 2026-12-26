@@ -9,7 +9,7 @@ import type { UnitsState } from '../../replica/units'
  * `entityStore.list()` does — so hook consumers never see stale-empty data
  * that would only appear after some *other* component happened to hydrate.
  *
- * Selector-equality notes (Zustand v5 uses Object.is on the selected value):
+ * Selector-equality notes (the store hook uses Object.is on the selected value):
  *   - List hooks select the store's array reference directly — stable until a
  *     write to that type. No `useShallow` needed.
  *

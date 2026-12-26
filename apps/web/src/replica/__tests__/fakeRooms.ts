@@ -105,7 +105,7 @@ export function answerActs(next: Answer): void {
 /**
  * A room's records, whole, as its snapshot serves them: a list of bodies per
  * table, or one body (or none) for a one-row table. A body's app id is its
- * `_id`, `pilotId`, `userId` or `id`.
+ * `_id`, `userId` or `id`.
  */
 export function serve(
   gameId: string | null,
@@ -121,7 +121,7 @@ export function serve(
 }
 
 function appIdOf(body: Body, index: number): string {
-  const id = body._id ?? body.pilotId ?? body.userId ?? body.id ?? body.appId
+  const id = body._id ?? body.userId ?? body.id ?? body.appId
   return typeof id === 'string' ? id : String(index)
 }
 
@@ -139,19 +139,7 @@ export function closeRooms(): void {
 /** The record table each read answers from, with how its answer becomes the records. */
 const READ_TABLES: Record<string, { table: StateTable; records: (answer: unknown) => Body[] }> = {
   'games.members': { table: 'members', records: list },
-  'scenes.current': { table: 'scene', records: one },
-  'salvageAreas.here': { table: 'salvageArea', records: one },
   'safety.stopSign': { table: 'safety', records: one },
-  'session.state': { table: 'session', records: one },
-  'mediator.npcs': {
-    table: 'opposition',
-    records: answer => list(answer).map(npc => ({ ...(npc.body as Body), id: npc._id }))
-  },
-  'seats.forGame': { table: 'seats', records: list },
-  'ops.pending': { table: 'proposals', records: list },
-  'ops.sent': { table: 'sentProposals', records: list },
-  'changeLog.rolls': { table: 'rolls', records: list },
-  'changeLog.alerts': { table: 'alerts', records: list },
   'changeLog.events': { table: 'events', records: list },
   'crew.vitals': { table: 'crew', records: one },
   'shelf.patternSharing': { table: 'sharing', records: list }
@@ -166,23 +154,14 @@ function list(answer: unknown): Body[] {
 
 /**
  * Serve a room's records (a Game's, or the account room's for `null`) from what its reads answer, keyed as the server
- * mock's answers are (`'seats.forGame'`); keys that are not a table read are
- * left out. `downtime.state` is the Game's Downtime with `pilotId`'s steps.
+ * mock's answers are (`'crew.vitals'`); keys that are not a table read are
+ * left out.
  */
-export function serveReads(
-  gameId: string | null,
-  answers: Record<string, unknown>,
-  pilotId = ''
-): void {
+export function serveReads(gameId: string | null, answers: Record<string, unknown>): void {
   const tables: Partial<Record<StateTable, Body[]>> = {}
   for (const [name, answer] of Object.entries(answers)) {
     const read = READ_TABLES[name]
     if (read !== undefined && answer !== undefined) tables[read.table] = read.records(answer)
-  }
-  const downtime = answers['downtime.state'] as (Body & { doneSteps?: number[] }) | undefined
-  if (downtime !== undefined) {
-    tables.downtime =
-      downtime === null ? [] : [{ ...downtime, doneSteps: { [pilotId]: downtime.doneSteps ?? [] } }]
   }
   tables.events ??= []
   serve(gameId, tables)

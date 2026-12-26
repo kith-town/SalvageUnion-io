@@ -48,7 +48,7 @@ const MediatorTableIdSchema = z.enum([
  * HeatCheckResult. `label`/`value` are copied verbatim from the reference
  * roll-table entry at roll time.
  */
-export const MediatorRollResultSchema = z
+const MediatorRollResultSchema = z
   .object({
     table: MediatorTableIdSchema,
     roll: z.number().int().min(1).max(20),

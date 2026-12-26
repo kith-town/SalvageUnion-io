@@ -6,7 +6,7 @@ import { fromFaults } from './_findings'
  * The frame-colour law (ruleset §4.3, hard rule R38) as the
  * rendered page draws it: every entity's frame (a Compact's, CompactIndex's, Card's,
  * a contentful Mini's pill and body) wears its head's band paint (`--su-band`),
- * never the old neutral grey; a frame with no band (a `Box`, a MiniGroup) wears
+ * never the old neutral grey; a frame with no band (a `Box`) wears
  * the subtle `--color-ink-40`. `--su-compact-frame` overrides both: an
  * ability tree's tier, a pattern's colour. `findFrames` returns one
  * `frame:` line per frame whose drawn edges are another colour, and a
@@ -19,20 +19,15 @@ const ENTITY_FRAMES = [
   '.su-entity-index__frame',
   '.su-ec-frame',
   '.su-entity-mini__pill',
-  '.su-entity-mini__body',
-  '.su-mini-group'
+  '.su-entity-mini__body'
 ].join(',')
 
-/** `--color-ink-40` as computed: warm ink at 0.4. */
-const SUBTLE = 'rgba(40, 32, 25, 0.4)'
-
 /** Runs in the page; returns plain data. */
-function scanFrames({ frames, subtle }: { frames: string; subtle: string }): string[] {
+function scanFrames(frames: string): string[] {
   const faults: string[] = []
   // The colour this frame owes: its band's, resolved by a probe that reads the
-  // same `--su-band` the frame inherits; a MiniGroup has no head, so no band.
+  // same `--su-band` the frame inherits.
   const owed = (el: Element) => {
-    if (el.matches('.su-mini-group')) return subtle
     const probe = document.createElement('i')
     probe.style.cssText =
       'position:absolute;visibility:hidden;border-top:1px solid var(--su-band, var(--color-ink-40))'
@@ -87,5 +82,5 @@ function scanFrames({ frames, subtle }: { frames: string; subtle: string }): str
 
 /** Every entity frame on the page that does not wear its band's colour. */
 export async function findFrames(page: Page): Promise<Finding[]> {
-  return fromFaults(await page.evaluate(scanFrames, { frames: ENTITY_FRAMES, subtle: SUBTLE }))
+  return fromFaults(await page.evaluate(scanFrames, ENTITY_FRAMES))
 }

@@ -13,9 +13,8 @@ const CHOICES: ContainerChoice[] = [
 ]
 
 describe('ContainerPicker', () => {
-  test('select: the shelf, then the Campaigns under "Campaigns", then the actions', () => {
+  test('select: the shelf, then the Campaigns under "Campaigns"', () => {
     const picks: ContainerChoice[] = []
-    let made = 0
     render(
       <ContainerPicker
         variant="select"
@@ -24,21 +23,16 @@ describe('ContainerPicker', () => {
         value={{ kind: 'shelf' }}
         choices={CHOICES}
         onPick={c => picks.push(c)}
-        actions={[{ id: 'new-game', label: '+ New Campaign', onSelect: () => made++ }]}
       />
     )
     const select = screen.getByLabelText('Where') as HTMLSelectElement
     expect([...select.options].map(o => o.textContent)).toEqual([
       'Builder',
-      'Union Crawler #430 · Mediator',
-      '+ New Campaign'
+      'Union Crawler #430 · Mediator'
     ])
     expect(select.querySelector('optgroup')?.getAttribute('label')).toBe('Campaigns')
     fireEvent.change(select, { target: { value: 'game:g1' } })
     expect(picks.map(c => c.container)).toEqual([{ kind: 'game', gameId: 'g1' }])
-    fireEvent.change(select, { target: { value: 'new-game' } })
-    expect(made).toBe(1)
-    expect(picks).toHaveLength(1)
   })
 
   test('list: a Compact per choice, its hint a chip; loading pends, and with none it says why', () => {

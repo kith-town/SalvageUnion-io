@@ -58,21 +58,19 @@ export function pushMech(
     pilot,
     crawler,
     roll,
-    heatScale,
     as,
     pilotIsTheirs = true
   }: Crew & {
     store: Store
     mech: Mech
     roll: Roll
-    heatScale: number
     as?: ChangeMeta
     pilotIsTheirs?: boolean
   },
   onApplied: (pushed: Pushed) => void,
   onRefused?: () => void
 ): Pushed | null {
-  const pushed = mechPush(store.get('mech', mech.id) ?? mech, pilot?.abilities, roll, heatScale)
+  const pushed = mechPush(store.get('mech', mech.id) ?? mech, pilot?.abilities, roll)
   if (pushed === null) return null
   runWrite(
     () => store.update('mech', mech.id, pushed.patch, as ?? PLAY_TXN),

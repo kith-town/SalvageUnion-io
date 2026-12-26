@@ -24,7 +24,7 @@ export type LinkedUnit = {
  * unit's sheet, its readings and pairing as its chips. They lead the entity's
  * body (`<Entity linked>`): a
  * Compact's children as Minis (E6), and a Mini's the one named exception
- * (hard rules). A pilot and its mech are one Mini (`crewPair`).
+ * (hard rules). A pilot and its mech are one Mini (`pairSide`).
  */
 export function LinkedUnits({ linked }: { linked: readonly LinkedUnit[] }) {
   return (

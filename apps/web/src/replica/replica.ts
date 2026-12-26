@@ -560,7 +560,10 @@ export function setRows(
   notifyArrival()
 }
 
-/** A unit test's reset: empty, nothing arrived. */
+/**
+ * A unit test's reset: empty, nothing arrived.
+ * @testOnly
+ */
 export function resetReplica(): void {
   for (const table of TABLES) tableOf(table).clear()
   tableViews.clear()

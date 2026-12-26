@@ -4,6 +4,8 @@ import { NATIVE_FETCH_GLOBALS } from '../../../test/env'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import { bunSql } from '../../rooms/__tests__/bunSql'
 import { parcel } from '../../rooms/game/__tests__/harness'
+import { followCopy } from '../../rooms/game/copied'
+import type { GameRoomLogic } from '../../rooms/game/gameRoomLogic'
 import { ROOM_GONE } from '../../rooms/protocol'
 import { serveAccountSocket, serveGameSocket, serveRoomsHealth } from '../roomRoutes'
 import { AccountRoom, GameRoom } from '../rooms'
@@ -150,29 +152,6 @@ describe('an account room', () => {
     ])
   })
 
-  test('its player’s solo area acts are answered, and their Shelf carries the area', async () => {
-    const rook = sock('d-rook')
-    const room = shelf(rook)
-    const act = (id: string, name: string, args?: unknown) =>
-      room.webSocketMessage(rook as never, JSON.stringify({ type: 'act', id, name, args }))
-    act('a-1', 'salvageAreas.set', { area: { name: 'Yard', techLevel: 3, supply: 1 } })
-    act('a-2', 'salvageAreas.spend', { pilotId: 'p1' })
-    act('a-3', 'salvageAreas.spend', { pilotId: 'p1' })
-    act('a-4', 'scenes.passHour')
-    // An account room's acts answer once their (possibly awaited) work is done.
-    await new Promise(resolve => setTimeout(resolve, 0))
-    const heard = received(rook)
-    expect(heard.filter(m => m.type !== 'snapshot')).toEqual([
-      { type: 'answered', id: 'a-1' },
-      { type: 'answered', id: 'a-2', value: { techLevel: 3, supply: 0 } },
-      { type: 'refused', id: 'a-3', reason: 'This area is picked clean' },
-      { type: 'refused', id: 'a-4', reason: 'Not an act this room takes' }
-    ])
-    expect(heard.filter(m => m.type === 'snapshot').at(-1)).toMatchObject({
-      records: { salvageArea: [{ appId: 'salvageArea', body: { name: 'Yard', supply: 0 } }] }
-    })
-  })
-
   test('its player makes, wires and deletes units by act; a stranger is refused', () => {
     const rook = sock('d-rook')
     const wren = sock('d-wren')
@@ -254,9 +233,7 @@ describe('a Campaign room’s socket', () => {
   test('an act that changes the Campaign sends every socket its snapshot', () => {
     const { room, org, player } = seated()
     room.act('d-player', 'removeUnit', { unitId: 'p1' })
-    expect(received(org)).toMatchObject([
-      { type: 'snapshot', units: [], records: { opposition: [] }, links: [] }
-    ])
+    expect(received(org)).toMatchObject([{ type: 'snapshot', units: [], links: [] }])
     expect(received(player).map(m => m.type)).toEqual(['snapshot'])
     room.act('d-player', 'read', undefined as never)
     expect(player.sent).toHaveLength(1)
@@ -315,12 +292,6 @@ describe('a Campaign room’s socket', () => {
     expect(
       room.act('d-org', 'plan.set', { plan: plan('Laptop.'), was: [1], saveId: 'save-2' })
     ).toEqual(kept)
-  })
-
-  test('a Downtime step’s op sends the Campaign again, so its step reads as taken', () => {
-    const { room, org, player } = seated()
-    room.webSocketMessage(player as never, batch('downtime:run:p1:0'))
-    expect(received(org).map(m => m.type)).toEqual(['applied', 'snapshot'])
   })
 
   test('a batch the room refuses, or a message it cannot read, is declined', () => {
@@ -386,21 +357,24 @@ describe('a Campaign room’s socket', () => {
 
   test('a Mediator who deletes their account hands the table on without their private notes', async () => {
     const { room } = seated()
-    const encounter = {
-      id: 'e1',
-      schemaVersion: 1,
-      name: 'Ambush',
-      opposition: [],
-      tables: [],
-      createdAt: '2026-12-01T00:00:00Z',
-      updatedAt: '2026-12-01T00:00:00Z',
-      notes: 'Vex lies.'
-    }
-    const ran = room.act('d-org', 'mediator.runEncounter', { encounter, clear: false })
-    if (!ran.ok) throw new Error(ran.refusal)
+    const encounter = { id: 'e1', name: 'Ambush', notes: 'Vex lies.' }
+    const { store } = (room as unknown as { logic: GameRoomLogic }).logic
+    store.rows('insert into running_encounter (id, body) values (1, ?)', JSON.stringify(encounter))
     await room.forget('d-org')
-    const running = room.act('d-player', 'mediator.running', undefined as never)
-    expect(running).toMatchObject({ ok: true, value: { name: 'Ambush', notes: '' } })
+    const [running] = store.rows('select body from running_encounter')
+    expect(JSON.parse(String(running?.body))).toEqual({ ...encounter, notes: '' })
+  })
+
+  test('a hand over made on Kith.town leaves the old Mediator’s private notes behind too', () => {
+    const { room } = seated()
+    const { logic } = room as unknown as { logic: GameRoomLogic }
+    logic.store.rows(
+      'insert into running_encounter (id, body) values (1, ?)',
+      JSON.stringify({ id: 'e1', notes: 'Vex lies.' })
+    )
+    followCopy(logic, { number: 1, name: 'Hollow', mediator: 'd-player', joins: [], goes: [] }, 1)
+    const [running] = logic.store.rows('select body from running_encounter')
+    expect(JSON.parse(String(running?.body))).toEqual({ id: 'e1', notes: '' })
   })
 
   test('an act is answered to its sender, and every socket hears the Campaign change', () => {
@@ -415,16 +389,14 @@ describe('a Campaign room’s socket', () => {
 
   test('an act the room refuses, or will not take from a socket, is refused by id', () => {
     const { room, player } = seated()
-    room.webSocketMessage(player as never, act('a-2', 'scenes.passHour'))
+    room.webSocketMessage(player as never, act('a-2', 'changeLog.forEntity', { entity: 'p1' }))
     room.webSocketMessage(
       player as never,
       act('a-3', 'setMediator', { userId: 'p1', mediator: true })
     )
-    room.webSocketMessage(player as never, act('a-4', 'salvageAreas.spend', { pilot: 'p1' }))
     expect(received(player)).toEqual([
-      expect.objectContaining({ type: 'refused', id: 'a-2' }),
-      { type: 'refused', id: 'a-3', reason: 'Not an act this room takes' },
-      { type: 'refused', id: 'a-4', reason: 'Not what that act takes' }
+      { type: 'refused', id: 'a-2', reason: 'Not what that act takes' },
+      { type: 'refused', id: 'a-3', reason: 'Not an act this room takes' }
     ])
   })
 })

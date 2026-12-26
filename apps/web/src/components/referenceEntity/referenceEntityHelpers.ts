@@ -3,18 +3,6 @@ import { foregroundOn } from '../../design/contrast'
 import { color } from '../../design/tokens'
 
 /**
- * Deeper (darker) tint of the card's accent (header) colour — the "deep" variant:
- * the sub-header and footer bands, and the white body box's 3px left accent border.
- *
- * 60% tone, not the 65% it was: the footer prints 12px text on this band, which
- * owes 4.5:1, and TL1's deep shade at 65% gave its best foreground (paper) only
- * 4.05:1. At 60% every card tone clears 4.5:1 — `design/__tests__/contrast.test.ts` holds it.
- */
-export function accentDeepColor(tone: string | undefined): string | undefined {
-  return tone ? `color-mix(in srgb, ${tone} 60%, black)` : undefined
-}
-
-/**
  * Tones that carry neither ink nor paper at 4.5:1, each with the deeper band
  * painted in its place wherever text sits on it (ruleset §3.8). Crawler pink
  * is the one: ink measures 4.2:1 on it and paper 3.7:1, so a crawler band that

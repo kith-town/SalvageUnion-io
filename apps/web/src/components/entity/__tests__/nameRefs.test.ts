@@ -4,8 +4,8 @@
  * namesakes but never joining the link, each entry once per text.
  */
 import { describe, expect, test } from 'bun:test'
-import type { EntityRef, EntitySchemaName } from 'salvageunion-reference'
-import type { NameRefCandidate, NameRefIndex } from '../nameRefs'
+import type { EntityRef, EntitySchemaName, NameRefCandidate } from 'salvageunion-reference'
+import type { NameRefIndex } from '../nameRefs'
 import { findNameRefs } from '../nameRefs'
 
 const ref = (schemaName: EntitySchemaName, name: string): EntityRef => ({

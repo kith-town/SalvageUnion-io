@@ -1,37 +1,26 @@
 /**
  * EncounterPage — `/encounters/:id`, one of the Mediator's encounters
- * (ADR-059), built ahead of the session and run later from a Game's Play.
+ * (ADR-059), built ahead of the session.
  *
  * A Live Sheet as an NPC's is (hard rule R11), split as every sheet is: Denizens
  * navy, hatched as user-made, "Made by You" on it, Read | Edit and the "⋯"
- * (Delete) in its corner; on its side half how many it fields and a threat read
- * against a crew the Mediator picks. Read is the printed encounter, its empty sections left out; Edit
+ * (Delete) in its corner; on its side half how many it fields. Read is the printed encounter, its empty sections left out; Edit
  * gives the name field, the + buttons and every row's "⋯" back. Then
  *
  *  - **Opposition**: what it fields, each a Compact with its HP or SP to count down (`OpponentRow`) and a
- *    "⋯" menu (Rename…, Remove), drawn with + Add from the same picker
- *    Play's Opposition uses (`OppositionPicker`), the Mediator's own saved
+ *    "⋯" menu (Rename…, Remove), drawn with + Add from a picker
+ *    (`OppositionPicker`), the Mediator's own saved
  *    patterns included;
- *  - **Tables to hand**: the roll tables it pins in Play (`EncounterTables`);
- *  - **Notes**: the Mediator's own, never shown to players;
- *  - **Briefing**: what the Pilots see, which Play offers to tell the table
- *    (both save as they are typed, `AutosavedText`, r6 B2);
- *  - **Spoils**: what the opposition could leave behind (`EncounterThreat`).
- *
- * Opponents can be put in groups, each arriving in a wave (`EncounterGroups`).
- * Groups, the briefing, the threat read and the spoils are behind the
- * `encounterSheet` flag (ADR-060).
+ *  - **Tables to hand**: the roll tables it pins (`EncounterTables`);
+ *  - **Notes**: the Mediator's own, never shown to players, saved as
+ *    they are typed (`AutosavedText`, r6 B2).
  *
  * Every edit is one store write (server-first, ADR-034), run one after
  * another so two quick adds both land.
  */
 
-import type { Encounter, EncounterGroup, EncounterOpponent } from 'game-domain/schemas/encounter'
-import {
-  ENCOUNTER_MAX_BRIEFING,
-  ENCOUNTER_MAX_NAME,
-  ENCOUNTER_MAX_NOTES
-} from 'game-domain/schemas/encounter'
+import type { Encounter, EncounterOpponent } from 'game-domain/schemas/encounter'
+import { ENCOUNTER_MAX_NAME, ENCOUNTER_MAX_NOTES } from 'game-domain/schemas/encounter'
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Grid, Strip, StripFigure } from '../../components/app'
@@ -51,7 +40,6 @@ import {
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { useGo } from '../../components/shared/useGo'
 import { useOwnUnits } from '../../lib/entities/entities'
-import { flagOn } from '../../lib/flags'
 import { areaTitle } from '../../lib/pageTitle'
 import { reportWriteFailure } from '../../lib/runWrite'
 import { useTabTitle } from '../../lib/useTabTitle'
@@ -59,11 +47,10 @@ import { buildPrepCopy } from '../../messages/build-prep'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { routesCopy } from '../../messages/routes'
 import { KIT_PATH } from '../../play/games/prep/gamePrep.model'
-import { OppositionDialogs, OppositionPicker } from '../../play/mediator/OppositionPicker'
+import { OppositionPicker, RenameDialog } from '../../play/mediator/OppositionPicker'
 import type { SavedPattern, TrayNpc } from '../../play/mediator/opposition.model'
 import { newBuiltTrayNpc, newTrayNpc } from '../../play/mediator/opposition.model'
 import { useEncounters, usePatterns } from '../../replica/collections'
-import { useGameListing } from '../../replica/gameListing'
 import { useSync } from '../../replica/syncContext'
 import { LiveSheet } from '../sheet/LiveSheet'
 import { nameAwaitsTyping, nameTyped } from '../sheet/nameOnArrival.model'
@@ -75,34 +62,22 @@ import { undoToast } from '../sheet/undoToast.model'
 import { AutosavedText } from './AutosavedText'
 import { deleteEncounterNow } from './deleteEncounter.model'
 import { EncounterGameField } from './EncounterGame'
-import { GroupedOpposition, GroupNameDialog } from './EncounterGroups'
 import { EncounterTables } from './EncounterTables'
-import { EncounterSpoils, ThreatReadLine } from './EncounterThreat'
 import {
-  addGroup,
   duplicateOpponent,
-  groupsOf,
   hasRoomFor,
-  hasRoomForGroup,
   hpLeft,
   hpOf,
   hpPutBack,
-  moveMenu,
-  moveToGroup,
   opponentAsTray,
-  oppositionBlocks,
   pinTable,
-  removeGroup,
-  renameGroup,
   restoredOpponent,
-  setGroupWave,
   unpinTable,
   withCopies,
   withHp
 } from './encounter.model'
 import { OpponentRow } from './OpponentRow'
-import { crawlerTech } from './threat.model'
-import { useEncounterGame, useRunGames } from './useEncounterGame'
+import { useEncounterGame } from './useEncounterGame'
 import { useHpCounts } from './useHpCounts'
 
 const LIST = {
@@ -170,15 +145,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
   const ownNpcs = useOwnUnits('npc')
   const [picking, setPicking] = useState(false)
   const [renaming, setRenaming] = useState<TrayNpc | null>(null)
-  // The group being named: `null` for a new one, absent when the dialog is shut.
-  const [naming, setNaming] = useState<EncounterGroup | null | undefined>(undefined)
-  const grouping = flagOn('encounterSheet')
-  const groups = groupsOf(encounter)
-  // The Game it is prepared for, where the viewer runs it: its Pilots are the crew a threat is read against.
-  const gameCrew = useRunGames(connected).find(g => g._id === encounter.gameId)?.pilotCount
-  // Its crew's Tech Level: the Game's primary crawler's (r7 C13), which bounds what they field.
-  const listing = useGameListing(gameCrew === undefined ? null : (encounter.gameId ?? null))
-  const gameTech = crawlerTech(listing)
   // Writes go one after another, each from the store's latest copy, so two
   // quick adds do not both start from the same opposition and drop one.
   const queue = useRef<Promise<unknown>>(Promise.resolve())
@@ -229,14 +195,8 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
     )
   }
 
-  const move = (opponent: EncounterOpponent, groupId: string | null) =>
-    fire(current => ({
-      opposition: moveToGroup(current.opposition, opponent.id, groupId)
-    }))
-
   const opponentMenu = (opponent: EncounterOpponent): HeaderMenuItem[][] => {
     if (!canWrite) return []
-    const moves = grouping ? moveMenu(opponent, groups, groupId => move(opponent, groupId)) : []
     return [
       [
         {
@@ -255,8 +215,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
             : undefined
         },
         { id: 'remove', label: 'Remove', onSelect: () => remove(opponent) }
-      ],
-      ...(moves.length > 0 ? [moves] : [])
+      ]
     ]
   }
 
@@ -283,16 +242,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
     const had = hpLeft(worn)
     count(Object.fromEntries(worn.map(o => [o.id, o.maxHp])))
     undoToast(buildPrepCopy('allBackToFull'), () => count(hpPutBack(latest(), had)), encounter.id)
-  }
-
-  const saveGroupName = async (name: string) => {
-    if (naming === undefined) return
-    const renamed = naming
-    await write(current =>
-      renamed === null
-        ? { groups: addGroup(current, name, crypto.randomUUID()) }
-        : { groups: renameGroup(groupsOf(current), renamed.id, name) }
-    )
   }
 
   const inGame = useEncounterGame(encounter, connected)
@@ -364,18 +313,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                   />
                 </>
               }
-              row={
-                grouping && encounter.opposition.length > 0 ? (
-                  <div className="su-strip__panel">
-                    <ThreatReadLine
-                      encounter={encounter}
-                      editing={canWrite}
-                      gameCrew={gameCrew}
-                      gameTech={gameTech}
-                    />
-                  </div>
-                ) : undefined
-              }
             />
             {canWrite && <Text variant="note">{buildPrepCopy('lede')}</Text>}
             {canWrite && (
@@ -419,16 +356,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                             {buildPrepCopy('allToFull')}
                           </Button>
                         )}
-                        {canWrite && grouping && (
-                          <Button
-                            size="mini"
-                            disabled={!hasRoomForGroup(encounter)}
-                            aria-label={buildPrepCopy('addAGroup')}
-                            onClick={() => setNaming(null)}
-                          >
-                            {buildPrepCopy('addGroup')}
-                          </Button>
-                        )}
                         {canWrite && (
                           <Button
                             size="mini"
@@ -442,21 +369,7 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                       </>
                     }
                   >
-                    {grouping && groups.length > 0 ? (
-                      <GroupedOpposition
-                        blocks={oppositionBlocks(encounter)}
-                        row={opponentRow}
-                        canWrite={canWrite}
-                        writes={{
-                          rename: group => setNaming(group),
-                          setWave: (group, wave) =>
-                            fire(current => ({
-                              groups: setGroupWave(groupsOf(current), group.id, wave)
-                            })),
-                          remove: group => fire(current => removeGroup(current, group.id))
-                        }}
-                      />
-                    ) : encounter.opposition.length === 0 ? (
+                    {encounter.opposition.length === 0 ? (
                       <EmptyState variant="inline" body={buildPrepCopy('noOpposition')} />
                     ) : (
                       <ul style={LIST} aria-label={buildPrepCopy('opposition')}>
@@ -501,29 +414,6 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
                     )}
                   </SlabSection>
                 )}
-                {grouping && (canWrite || (encounter.briefing ?? '').trim() !== '') && (
-                  <SlabSection
-                    as="h2"
-                    id="encounter-briefing"
-                    title={buildPrepCopy('briefing')}
-                    lined
-                    actions={<Stat label={buildPrepCopy('playersSeeThis')} size="compact" />}
-                  >
-                    {canWrite ? (
-                      <AutosavedText
-                        label={buildPrepCopy('whatThePilotsSee')}
-                        value={encounter.briefing ?? ''}
-                        max={ENCOUNTER_MAX_BRIEFING}
-                        rows={3}
-                        placeholder={buildPrepCopy('briefingPlaceholder')}
-                        onSave={briefing => write(() => ({ briefing }))}
-                      />
-                    ) : (
-                      <Words text={encounter.briefing ?? ''} />
-                    )}
-                  </SlabSection>
-                )}
-                {grouping && <EncounterSpoils encounter={encounter} editing={canWrite} />}
               </Stack>
             </Grid>
           </section>
@@ -556,24 +446,15 @@ function EncounterBody({ encounter }: { encounter: Encounter }) {
           }
         />
       </SheetPickerModal>
-      <OppositionDialogs
-        removing={null}
-        renaming={renaming}
+      <RenameDialog
+        key={renaming?.id ?? ''}
+        npc={renaming}
         onClose={() => setRenaming(null)}
-        writes={{
-          remove: async () => undefined,
-          rename: (npc, name) =>
-            write(current => ({
-              opposition: current.opposition.map(o => (o.id === npc.id ? { ...o, name } : o))
-            }))
-        }}
-      />
-      <GroupNameDialog
-        key={naming === undefined ? 'shut' : (naming?.id ?? 'new')}
-        open={naming !== undefined}
-        group={naming ?? null}
-        onClose={() => setNaming(undefined)}
-        onSave={saveGroupName}
+        onRename={(npc, name) =>
+          write(current => ({
+            opposition: current.opposition.map(o => (o.id === npc.id ? { ...o, name } : o))
+          }))
+        }
       />
     </>
   )

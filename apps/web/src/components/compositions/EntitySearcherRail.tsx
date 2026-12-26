@@ -249,7 +249,7 @@ export function SelectionRail({
     return (
       <section aria-labelledby={headingId} className="su-searcher__rail" style={RAIL_STYLE}>
         <div style={HEAD_STYLE}>
-          <Slab as="h2" id={headingId} ref={headingRef} tabIndex={-1} label={heading} flush />
+          <Slab as="h2" id={headingId} ref={headingRef} tabIndex={-1} label={heading} />
           {whose}
           {budgetNode}
         </div>
@@ -267,7 +267,6 @@ export function SelectionRail({
           <Slab
             as="h2"
             id={headingId}
-            flush
             label={heading}
             actions={
               // The fold, as a SlabSection's (R1): the Compact `iconOnly` ghost.

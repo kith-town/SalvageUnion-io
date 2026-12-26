@@ -36,19 +36,19 @@ export function followCopy(
   copy: KeptRoster,
   at: number
 ): TableEvent[] | null {
-  const { store, roster, opposition } = logic
+  const { store, roster } = logic
   return store.sql.transaction(() => {
     store.rows('update game set kith_number = ? where id = 1', copy.number)
     const joined = copy.joins.filter(one => store.member(one.userId) === null)
     for (const one of joined) store.putMember({ mediator: false, joinedAt: at, ...one })
     const runs = store.members().filter(member => member.mediator)
-    const already = opposition.mediates(copy.mediator)
+    const already = runs.some(member => member.userId === copy.mediator)
     const handed = store.member(copy.mediator) !== null && !(already && runs.length === 1)
     if (handed) {
       // As `setMediator`: notes from before they had authors stay with whoever ran it.
       logic.plan.settle(at)
       roster.handTo(copy.mediator)
-      opposition.handOver(copy.mediator, already)
+      if (!already) logic.dropRunNotes()
     }
     const renamed = roster.renamed(copy.name)
     if (joined.length === 0 && !handed && !renamed) return null

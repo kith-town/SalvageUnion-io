@@ -134,7 +134,10 @@ export function guardLeaving(
   }
 }
 
-/** A unit test's reset. */
+/**
+ * A unit test's reset.
+ * @testOnly
+ */
 export function resetUnsaved(): void {
   serial = 0
   forgetUnsaved()

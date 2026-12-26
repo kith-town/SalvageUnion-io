@@ -2,13 +2,9 @@ import type { ApplyOp } from '../ops'
 import type { RoomSql } from '../sql'
 import type { GameEvents, TableEvent } from './events'
 import { GameLog } from './log'
-import { GameOpposition } from './opposition'
 import { GamePlanStore } from './plan'
-import { GamePlay } from './play'
-import { GameProposals } from './proposals'
 import { GameRoster, randomInviteCode } from './roster'
 import { GameSafety } from './safety'
-import { GameScene } from './scene'
 import { GameSession, SESSION_ENDS_IDLE_MS } from './session'
 import { StandInEvents } from './standInEvents'
 import { GameStore } from './store'
@@ -23,17 +19,13 @@ export class GameRoomLogic {
   readonly store: GameStore
   readonly roster: GameRoster
   readonly units: GameUnits
-  readonly proposals: GameProposals
-  readonly play: GamePlay
-  readonly opposition: GameOpposition
   readonly transit: GameTransit
-  readonly scene: GameScene
   readonly safety: GameSafety
   readonly session: GameSession
   readonly plan: GamePlanStore
   readonly log: GameLog
   readonly events: GameEvents
-  /** Mints an id for what the room makes (a proposal's op). */
+  /** Mints an id for what the room makes (a Stop Sign's press). */
   readonly newId: () => string
 
   constructor(
@@ -45,15 +37,11 @@ export class GameRoomLogic {
     const newId = deps.newId ?? (() => crypto.randomUUID())
     this.newId = newId
     this.units = new GameUnits(store, deps.applyOp, newId)
-    this.proposals = new GameProposals(store, this.units)
     this.plan = new GamePlanStore(store)
     this.roster = new GameRoster(store, this.units, deps.mintCode ?? randomInviteCode, from =>
       this.plan.sessionDays(from)
     )
-    this.play = new GamePlay(store, this.units, newId)
-    this.opposition = new GameOpposition(store, newId)
-    this.transit = new GameTransit(store, this.units, this.play)
-    this.scene = new GameScene(store, this.units)
+    this.transit = new GameTransit(store, this.units)
     this.safety = new GameSafety(store)
     this.session = new GameSession(store)
     this.log = new GameLog(store, newId)
@@ -61,29 +49,37 @@ export class GameRoomLogic {
   }
 
   /**
-   * A group session nobody played in for `SESSION_ENDS_IDLE_MS` ends, as
-   * End group session ends one (r8 B12): at the moment it ran out, with the
-   * plan it played marked, and a line for the table, which this answers.
-   * The room calls it before each act, so Home stops saying Session live.
-   */
-  /**
    * Forget a member (they left, or deleted their account). When they were the
    * last Mediator, whoever takes the table gets it as the `setMediator` act
    * hands it: notes kept before they had authors settle on the one leaving
-   * first, so the next GM never reads them, and the running encounter comes
-   * across without its private notes (r6 B1).
+   * first, so the next GM never reads them, and the encounter left running
+   * loses its private ones.
    */
   forget(userId: string, at: number): { empty: boolean; promoted?: string } {
     if (this.store.member(userId)?.mediator === true) this.plan.settle(at)
     this.safety.forget(userId)
     const forgot = this.roster.forgetMember(userId)
-    if (forgot.promoted !== undefined) this.opposition.handOver(forgot.promoted, false)
+    if (forgot.promoted !== undefined) this.dropRunNotes()
     return forgot
   }
 
+  /**
+   * A new Mediator never gets the last one's private notes (r6 B1): those of
+   * the encounter left running when Play went away go when the table changes hands.
+   */
+  dropRunNotes(): void {
+    this.store.rows("update running_encounter set body = json_set(body, '$.notes', '')")
+  }
+
+  /**
+   * A group session left running when Play went away ends once nobody has
+   * played for `SESSION_ENDS_IDLE_MS` (r8 B12): at the moment it ran out, with
+   * the plan it played marked, and a line for the table, which this answers.
+   * The room calls it before each act. Nothing starts one now.
+   */
   endIdleSession(at: number): TableEvent[] {
     const played = this.session.played()
-    if (SESSION_ENDS_IDLE_MS === null || played === null) return []
+    if (played === null) return []
     const ended = played.lastPlayed + SESSION_ENDS_IDLE_MS
     if (at < ended) return []
     // A message to the table between games starts a session too, and plays no plan. Asked before
@@ -91,9 +87,6 @@ export class GameRoomLogic {
     const onlyAMessage = this.session.onlyAMessage(played.startedAt)
     this.store.sql.transaction(() => {
       this.session.endIdle()
-      this.scene.clearUpNow(ended)
-      this.opposition.endInitiative(ended)
-      this.play.closeUnapplied(null, ended)
       if (!onlyAMessage) {
         const day = new Date(played.lastPlayed).toISOString().slice(0, 10)
         this.plan.markPlayed(day, played, played.lastPlayed, ended)

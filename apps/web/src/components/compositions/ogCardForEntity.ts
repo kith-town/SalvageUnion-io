@@ -15,6 +15,7 @@ import {
   getArtUrl,
   getReferenceEntityName,
   isAbility,
+  isDoEntity,
   splitStatLine,
   toEntityModel
 } from 'salvageunion-reference'
@@ -22,7 +23,6 @@ import { assetDerivativeUrl } from 'salvageunion-reference/assetDerivatives'
 import { chapterForSchema } from '../../lib/chapters'
 import { CHAPTER_BAND_COLOR } from '../atoms/chapterBandColor'
 import { actionTypeStamps } from '../entity'
-import { isDoEntity } from '../referenceEntity/card/entityCardTone'
 import type { OgCardProps, OgCardStat } from './ogCardText'
 import { OG_ART_SOURCE_WIDTH } from './ogCardText'
 

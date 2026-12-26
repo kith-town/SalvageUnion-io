@@ -15,8 +15,6 @@ import type { RefMetaEntity, RefObjectAnyPattern } from 'salvageunion-reference'
 import { componentEmbedJson, discordEntryCard } from 'salvageunion-reference'
 import { SITE_URL } from './constants'
 
-export { COMPONENT_EMBED_MAX_BYTES } from 'salvageunion-reference'
-
 /**
  * The embed's JSON for an entity, or one of its patterns on the pattern's own
  * page. Its links are on the origin the page is served from, so a Worker

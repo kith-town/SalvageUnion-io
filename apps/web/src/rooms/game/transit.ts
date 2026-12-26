@@ -1,8 +1,7 @@
 import type { HomeAddress, LeaseOutcome, ParcelSeat, UnitParcel } from '../handoff'
 import { Leases, MOVED_OFF } from '../leases'
 import { RoomRefusal } from '../refusal'
-import { isDestroyedMech } from '../seats'
-import type { GamePlay } from './play'
+import { isDestroyedMech, putSeat } from '../seats'
 import type { GameStore, UnitRow } from './store'
 import { fromJson } from './store'
 import type { GameUnits } from './units'
@@ -24,8 +23,7 @@ export class GameTransit {
 
   constructor(
     private readonly store: GameStore,
-    private readonly units: GameUnits,
-    private readonly play: GamePlay
+    private readonly units: GameUnits
   ) {
     this.leases = new Leases(store)
   }
@@ -160,7 +158,7 @@ export class GameTransit {
         !aboard
       if (!ok) mount = { kind: 'foot' }
     }
-    this.play.putSeat({
+    putSeat(this.store, {
       pilotId,
       mount,
       range: seat.range as never,

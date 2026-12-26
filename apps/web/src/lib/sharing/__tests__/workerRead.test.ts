@@ -6,6 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { act, renderHook } from '@testing-library/react'
+import { photoPath } from 'game-domain/schemas/photo'
 import { RoomDeclined } from '../../../replica/roomSocket'
 import {
   dropSharedByLink,
@@ -14,7 +15,7 @@ import {
   useSharedByLinkRooms
 } from '../../../replica/sharedByLink'
 import { forgetWorkerReads, workerWrite } from '../../connection/workerRead'
-import { PHOTOS_PATH, photoPath, sharedPaths } from '../paths'
+import { PHOTOS_PATH, sharedPaths } from '../paths'
 
 const realFetch = globalThis.fetch
 let answer: Response

@@ -272,7 +272,7 @@ function ShelvesPage({ games, sharing, sharedByLink }: ServerFacts) {
   }
 
   const patternMenu = (pattern: MechPattern) =>
-    patternMenuOf(pattern, { go, confirm, canWrite, rename: setRenaming, share: setSharingPattern })
+    patternMenuOf(pattern, { go, canWrite, rename: setRenaming, share: setSharingPattern })
 
   // -- the shelves ------------------------------------------------------------
 

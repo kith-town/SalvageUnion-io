@@ -13,7 +13,7 @@
 import { useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { createContext, useContext, useEffect, useState } from 'react'
-import { create } from 'zustand'
+import { createStore } from '../../lib/createStore'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { useSheetInset } from './sheetInset.model'
 
@@ -120,7 +120,7 @@ export function useTabbedName(name: string): string {
 }
 
 /** The tab on show, as the page's own sheet settled it: an address can ask for one it lacks. */
-const useShownTab = create<{ tab: SheetTab }>(() => ({ tab: 'sheet' }))
+const useShownTab = createStore<{ tab: SheetTab }>({ tab: 'sheet' })
 
 /** `LiveSheet` says which of its tabs it shows; one inside another's page says nothing. */
 export function useSayShownTab(tab: SheetTab): void {

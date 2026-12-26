@@ -144,7 +144,6 @@ st-button[native] {
 /* A section's strip is a band's colour too: a rust control on it keys the same. */
 :is(
     .su-chapter-band,
-    .su-play-bar,
     .su-rule-head,
     .su-open thead,
     .su-ledger,
@@ -276,24 +275,6 @@ st-button[native] {
   border-color: var(--color-ink);
 }
 
-/* On Play's coloured band it prints as the band does, until its fill. */
-.su-play-band:not([data-ground='ink']) .su-btn--instrument.su-btn--ghost {
-  border-color: color-mix(in srgb, var(--color-tone-ink) 30%, transparent);
-  color: var(--color-tone-ink);
-}
-
-@media (hover: hover) {
-  .su-play-band:not([data-ground='ink']) .su-btn--instrument.su-btn--ghost:hover:not(:disabled) {
-    border-color: var(--color-ink-50);
-    color: var(--color-ink);
-  }
-}
-
-.su-play-band:not([data-ground='ink']) .su-btn--instrument.su-btn--ghost:active:not(:disabled) {
-  border-color: var(--color-ink);
-  color: var(--color-ink);
-}
-
 /*
  * The on-ink ghost: on an ink ground (the frame's `data-ground='ink'`, chrome
  * K1: Shelves' and the Roster's band, a wizard's ink pill) the outlined
@@ -316,32 +297,6 @@ st-button[native] {
 
 [data-ground='ink'] :is(.su-btn--default, .su-btn--ghost):active:not(:disabled) {
   background-color: var(--color-paper-30);
-}
-
-/* A plate: a paper button on every band, an ink one too (the Mediator's
-   two controls), so no stamp and no tab looks like it. */
-.su-btn.su-btn--default.su-btn--plate {
-  background-color: var(--color-surface);
-  border-color: var(--color-ink);
-  color: var(--color-ink);
-}
-
-@media (hover: hover) {
-  .su-btn.su-btn--default.su-btn--plate:hover:not(:disabled) {
-    background-color: color-mix(
-      in srgb,
-      var(--color-ink) 10%,
-      var(--color-surface)
-    ); /* design-tokens-ignore(ink-mix): opaque, over a coloured band too */
-  }
-}
-
-.su-btn.su-btn--default.su-btn--plate:active:not(:disabled) {
-  background-color: color-mix(
-    in srgb,
-    var(--color-ink) 20%,
-    var(--color-surface)
-  ); /* design-tokens-ignore(ink-mix): opaque, over a coloured band too */
 }
 
 /* ── The Sizes (styles/sizing.ts). Each Size's height is exactly its

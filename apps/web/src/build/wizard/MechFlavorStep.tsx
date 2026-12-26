@@ -1,18 +1,9 @@
-import type { CSSProperties } from 'react'
-import { tokens } from '../../components/index'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { RollTableButton } from './RollTableButton'
 import type { MechRollField, RollTableDeps } from './rollTableHelpers.model'
 import { MECH_ROLL_TABLE_NAMES } from './rollTableHelpers.model'
 import { WizTextField } from './WizTextField'
 import { stepColumnStyle } from './wizardStyles.model'
-
-const noteStyle = {
-  color: 'currentcolor',
-  fontFamily: tokens.font.body,
-  fontSize: tokens.fontSize.body,
-  margin: 0
-} satisfies CSSProperties
 
 type MechFlavorStepProps = {
   /** Which flavor fact this step edits (also picks the d20 roll table). */
@@ -25,8 +16,6 @@ type MechFlavorStepProps = {
   multiline?: boolean
   /** The field its step waits for (the Mech's name); the rest may be left empty. */
   required?: boolean
-  /** Optional helper line under the field (e.g. the name-IS-pattern note). */
-  note?: string
   /** Enter in the field: the step's own act (r8 E8). */
   onEnter?: (() => void) | undefined
   /** Injectable roll deps for testing. */
@@ -47,7 +36,6 @@ export function MechFlavorStep({
   placeholder,
   multiline = false,
   required = false,
-  note,
   onEnter,
   _deps
 }: MechFlavorStepProps) {
@@ -72,7 +60,6 @@ export function MechFlavorStep({
           />
         }
       />
-      {note && <p style={noteStyle}>{note}</p>}
     </div>
   )
 }

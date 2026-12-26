@@ -1,3 +1,4 @@
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import type { UnitsStore } from '../../replica/units'
 /**
  * useMechSheetActions — every write the mech Live Sheet can make, in one place.
@@ -40,7 +41,6 @@ import { lotOfInstalled } from '../../lib/cargo/partLots'
 import { reportCargo } from '../../lib/cargo/reportCargo'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import { drawFromPool } from '../../lib/rules/crawlerEconomy'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { mechRuleBreaks, ruleBreaksMade } from '../../lib/rules/ruleBreaks'
 import { landed, runWrite } from '../../lib/runWrite'
 import { loadoutTurn, scrapTurn, writeInTurn } from '../../lib/writeInTurn'
@@ -277,7 +277,8 @@ export function useMechSheetActions({
         }
       )
     }
-    const name = (slug && (kind === 'system' ? resolveSystem : resolveModule)(slug)?.name) || slug
+    const name =
+      (slug && (kind === 'system' ? resolveSystemRef : resolveModuleRef)(slug)?.name) || slug
     const patch = removeCopy(fresh, kind, index)
     const remove = () => {
       const off = removals.current(fresh, kind, index, writeParts)
@@ -352,7 +353,8 @@ export function useMechSheetActions({
     // Landing on 'destroyed' offers a one-tap Undo (mis-tap mid-combat).
     if (marked && next === 'destroyed' && was.condition !== 'destroyed') {
       const slug = slugOfCopy(itemKey)
-      const name = (kind === 'system' ? resolveSystem(slug) : resolveModule(slug))?.name ?? slug
+      const name =
+        (kind === 'system' ? resolveSystemRef(slug) : resolveModuleRef(slug))?.name ?? slug
       const seen = freshMech()
       destroyedUndoToast(name, () => {
         const back = (now: Mech) =>

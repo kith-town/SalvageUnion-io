@@ -35,8 +35,6 @@ import type { SharedDb } from '../shared/db'
 import type { Named } from '../shared/people'
 import { named } from '../shared/people'
 
-export { discordAvatar } from 'kithtown/worker/auth'
-
 export type AuthDeps = {
   sql: Sql
   /** Unset, nobody can sign in with Discord. */

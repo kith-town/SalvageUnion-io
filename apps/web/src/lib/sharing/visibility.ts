@@ -24,7 +24,6 @@
 import type { PublicKind } from 'game-domain/entityKinds'
 import type { Visibility as KitVisibility } from 'kithtown'
 import { visibilityOf } from 'kithtown'
-import { CREDIT_EVERY_PUBLIC_PATTERN } from '../../build/rulings.model'
 import { libSharingCopy } from '../../messages/lib-sharing'
 
 /** The kinds of player thing a player can share. */
@@ -140,10 +139,9 @@ export function patternChoices(args: {
     {
       value: 'link',
       label: LABEL.link,
-      // Public credits its maker by display name (r6 E11, `CREDIT_EVERY_PUBLIC_PATTERN`).
-      description: !CREDIT_EVERY_PUBLIC_PATTERN
-        ? libSharingCopy('patternLink')
-        : args.maker === null
+      // Public credits its maker by display name (r6 E11).
+      description:
+        args.maker === null
           ? libSharingCopy('patternLinkNoName')
           : args.maker === undefined
             ? libSharingCopy('patternLinkCredited')

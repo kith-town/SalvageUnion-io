@@ -62,28 +62,6 @@ export function builtToast(mech: { id: string; name: string }, past = false): vo
   })
 }
 
-/**
- * What deleting a pattern says of the mechs built from it (r3 G3): how many
- * of the maker's own there are and that they keep their loadout, then that
- * the pattern's page goes with it.
- */
-export function deletePatternLines(patternId: string): string[] {
-  const built = useUnits
-    .getState()
-    .list('mech')
-    .filter(mech => mech.sourcePattern === patternId).length
-  return [
-    ...(built === 0
-      ? []
-      : [
-          built === 1
-            ? mechCopy('oneMechBuiltFromIt')
-            : mechCopy('mechsBuiltFromIt', { count: built })
-        ]),
-    mechCopy('patternPageGoes')
-  ]
-}
-
 /** Whether a saved pattern already wears this name, however it is cased or spaced (r4 E13). */
 export function patternNameTaken(name: string, held: readonly { name: string }[]): boolean {
   const wanted = name.trim().toLowerCase()

@@ -8,8 +8,6 @@ import { describe, expect, test } from 'bun:test'
 import { act, renderHook } from '@testing-library/react'
 import {
   clearWizardDraft,
-  DRAFT_SCOPE,
-  draftStorage,
   readWizardDraft,
   useWizardDraftSync,
   wizardDraftKey
@@ -19,11 +17,6 @@ type Form = { name: string; items: string[] }
 const EMPTY: Form = { name: '', items: [] }
 
 describe('wizardDraft', () => {
-  test('the r6 F6 ruling: a draft is kept in this browser, in every tab (localStorage)', () => {
-    expect(DRAFT_SCOPE).toBe('browser')
-    expect(draftStorage()).toBe(localStorage)
-  })
-
   test('keys one draft slot per wizard kind', () => {
     expect(wizardDraftKey('pilot')).toBe('app-wizard-draft:pilot:new')
     expect(wizardDraftKey('mech')).toBe('app-wizard-draft:mech:new')
@@ -48,15 +41,15 @@ describe('wizardDraft', () => {
 
   test('clearWizardDraft removes the stored draft', () => {
     const key = wizardDraftKey('crawler')
-    draftStorage().setItem(key, JSON.stringify({ name: 'X', items: [] }))
+    localStorage.setItem(key, JSON.stringify({ name: 'X', items: [] }))
     clearWizardDraft(key)
     expect(readWizardDraft<Form>(key)).toBeNull()
   })
 
   test('corrupt drafts read as null and self-clear', () => {
     const key = wizardDraftKey('mech')
-    draftStorage().setItem(key, '{not json')
+    localStorage.setItem(key, '{not json')
     expect(readWizardDraft<Form>(key)).toBeNull()
-    expect(draftStorage().getItem(key)).toBeNull()
+    expect(localStorage.getItem(key)).toBeNull()
   })
 })

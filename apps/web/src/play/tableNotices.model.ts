@@ -131,6 +131,7 @@ export function lostRole(before: boolean | null, now: boolean, gameId: string): 
  * Forget every leave and stand-down marked on purpose. Tests only: a test that
  * presses Leave or Delete leaves its Game marked here for every later file in
  * the process, which would then hear nothing of that Game going.
+ * @testOnly
  */
 export function resetOwnActsForTests(): void {
   ownLeaving.clear()

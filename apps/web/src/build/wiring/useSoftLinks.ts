@@ -46,12 +46,12 @@ export type SoftLinkStore = {
 type UseSoftLinksOptions = {
   entityType: EntityRef['type']
   entityId: string
-  /** Injectable store snapshot for testing. When omitted, real Zustand store is used. */
+  /** Injectable store snapshot for testing. When omitted, the real store is used. */
   store?: SoftLinkStore
 }
 
 /**
- * useSoftLinks hook — subscribe-to-Zustand path (production).
+ * useSoftLinks hook — store-subscribing path (production).
  * When `store` is injected (tests), the hook still calls useUnits but
  * ignores its links in favour of the injected snapshot.
  */

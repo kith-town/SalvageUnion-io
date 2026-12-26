@@ -112,7 +112,6 @@ export function RuleCards({ edit = false, ...ledger }: RuleCardsProps) {
       as={as ?? 'h2'}
       title={title}
       count={note ?? tally}
-      countAt="label"
       actions={actions}
       className="su-rule-cards"
     >

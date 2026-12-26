@@ -67,11 +67,11 @@ describe('entityHref', () => {
 
   it('declines a record assembled for display, which has no page', () => {
     // A crawler bay's commander: its bay's embedded `npc` object, dressed as an
-    // `npcs` entity by `resolveNestedEntities`. It has no `id` and no page, so
+    // `npcs` entity by `nestedEntityGroups`. It has no `id` and no page, so
     // a name-built link (`/npcs/princeps/`) would 404.
     const bay = SalvageUnionReference.CrawlerBays.all().find(b => 'npc' in b && b.npc)
     if (!bay || !('npc' in bay) || !bay.npc) throw new Error('no crawler bay carries an npc')
-    // Built exactly as `resolveNestedEntities` builds it, cast included.
+    // Built exactly as `nestedEntityGroups` builds it, cast included.
     const commander = {
       ...bay.npc,
       name: 'position' in bay.npc ? bay.npc.position : 'NPC',

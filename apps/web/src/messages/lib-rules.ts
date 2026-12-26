@@ -5,7 +5,6 @@ import { messages } from './define'
 export const libRulesCopy = messages({
   majorInjury: 'Major Injury',
   minorInjury: 'Minor Injury',
-  statByThisMechs: '{stat} by this Mech’s {from}',
   rehomeToACoreClass: 'Re-home to a Core Class',
   coreClasses: 'Core Classes',
   notOnThisPilotsRing: 'Not on this Pilot’s ring',

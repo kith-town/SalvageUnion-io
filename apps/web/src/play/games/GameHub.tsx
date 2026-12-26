@@ -7,8 +7,7 @@
  *  - **The side half**, the same on every tab: who runs it
  *    (`GameFacts`), then The Game (`TheGame`), the table's people, with
  *    the Mediator's Invite and their menu. On a phone it follows the page.
- *  - **The page**, one tab of it. Overview (`GameOverview`): what is going on,
- *    the proposals both ways among it. Party (`GameRoster`): a plate for each
+ *  - **The page**, one tab of it. Overview (`GameOverview`): what is going on. Party (`GameRoster`): a plate for each
  *    pilot with its seat (its HP, its mech), then the mechs and the crawler,
  *    each linking out to its sheet in Build (ADR-052 §3). Prep (`GamePrep`),
  *    the Mediator's alone. Wiki (`GameWiki`). Safety. Kith.town: everything of Kith.town's
@@ -30,6 +29,7 @@ import { SideGhosts, SplitPage } from '../../components/app'
 import { Button, Skeleton, Stack, Text } from '../../components/index'
 import { Together } from '../../components/shared/Together'
 import { readLastGame, writeLastGame } from '../../lib/accountHint'
+import { useMyPerson } from '../../lib/auth/session'
 import { areaTitle } from '../../lib/pageTitle'
 import { localStore } from '../../lib/safeLocalStorage'
 import { useTabTitle } from '../../lib/useTabTitle'
@@ -37,7 +37,7 @@ import { playGamesCopy } from '../../messages/play-games'
 import { routesCopy } from '../../messages/routes'
 import { useAwaited } from '../../replica/awaited'
 import type { GameCallResult } from '../../replica/roomCalls'
-import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
+import { useGamesQuery } from '../../replica/roomCalls'
 import { DeleteGameDialog } from './DeleteGameDialog'
 import { FormerNotes } from './FormerNotes'
 import { GameFacts } from './GameHead'
@@ -103,7 +103,7 @@ function GameSide({ game, onDelete }: { game: Game; onDelete: () => void }) {
   // Probed rather than required: component tests render the page without a
   // RouterProvider, and `AppLink` degrades the same way.
   const router = useRouter({ warn: false })
-  const viewerId = useViewerId()
+  const viewerId = useMyPerson()
   return (
     <>
       <TheGame

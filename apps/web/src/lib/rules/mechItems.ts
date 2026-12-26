@@ -9,18 +9,9 @@
 
 import type { RefMetaAction, RefModule, RefSystem } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { halfSalvageValue, resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
+import { halfSalvageValue } from 'salvageunion-reference/rules'
 
 export type MechItem = RefSystem | RefModule
-
-/** Installed system/module refs are slugs (`escape-hatch`), resolved by the package (ADR-006). */
-export function resolveSystem(slug: string): RefSystem | null {
-  return resolveSystemRef(slug)
-}
-
-export function resolveModule(slug: string): RefModule | null {
-  return resolveModuleRef(slug)
-}
 
 /**
  * What one activation of this item costs / produces, mined from its resolved

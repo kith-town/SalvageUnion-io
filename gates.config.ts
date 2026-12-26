@@ -98,6 +98,14 @@ export const CHECKS: readonly CheckSpec[] = [
     profiles: ALL,
   },
   {
+    id: 'knip-production',
+    guards: 'nothing that only its own tests still use',
+    fix: 'delete what it lists with its tests; docs/ARCHITECTURE.md#dead-code covers the exceptions',
+    cmd: ['bun', 'run', 'knip:production'],
+    areas: ['code'],
+    profiles: ALL,
+  },
+  {
     id: 'biome',
     guards:
       'lint, format, import order and the GritQL rules in packages/gates/biome/ (`biome ci .`)',
@@ -201,7 +209,7 @@ export const CHECKS: readonly CheckSpec[] = [
     // file shrinks, delete it once within 600. Never raise one, never add one: split the file.
     overBudget: {
       'apps/discord-bot/src/gameCards.ts': 647,
-      'apps/web/src/lib/rules/creation.ts': 713,
+      'apps/web/src/lib/rules/creation.ts': 709,
       'packages/gates/lib/statFidelity.ts': 780,
       'packages/gates/rules/stylingOwnership.ts': 610,
       'tools/check-rules-fidelity.ts': 990,

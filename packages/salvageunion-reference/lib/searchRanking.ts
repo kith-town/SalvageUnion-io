@@ -20,7 +20,6 @@ export {
   searchOneSlipAway,
   searchSquashedName,
   searchWordForm,
-  searchWordStem,
   suggestSearchQuery,
   tokenizeSearchQuery
 } from 'kithtown'

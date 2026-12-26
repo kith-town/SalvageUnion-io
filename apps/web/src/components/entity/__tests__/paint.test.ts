@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { GREY_HEADER } from '../../referenceEntity/card/cardChrome'
+import { GREY_BAND } from '../../atoms/wallPaint'
 import { paintFor } from '../parts/paint'
 
 /**
@@ -58,7 +58,7 @@ describe('paintFor: a destroyed band', () => {
   test('is flat grey whatever its tone, its foreground measured on the grey', () => {
     for (const tone of ['ink', 'pilot', 'tl-1', 'tl-6']) {
       const down = paintFor(tone, { down: 'destroyed', texture: false })
-      expect(down.background).toBe(GREY_HEADER)
+      expect(down.background).toBe(GREY_BAND)
       expect(down.color).toBe('var(--color-tone-ink)')
     }
   })

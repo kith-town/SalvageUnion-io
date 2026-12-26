@@ -38,7 +38,6 @@ import {
   EntitySurfaceProvider,
   KindLabel,
   LinkedUnits,
-  Text,
   tokens
 } from '../../components/index'
 import { curlyQuotes } from '../../lib/curlyQuotes'
@@ -322,7 +321,6 @@ export function LiveSheet({
       {actions}
     </RailActs>
   )
-  const doorNote = band?.doorNote && <Text variant="note">{band.doorNote}</Text>
 
   if (inset !== null) {
     return (
@@ -479,7 +477,6 @@ export function LiveSheet({
               split ? undefined : (
                 <>
                   <SheetBandStamps {...about} />
-                  {doorNote}
                   {unitSwitch}
                 </>
               )
@@ -544,14 +541,7 @@ export function LiveSheet({
               <StatMeanings>
                 <StripSlot.Provider value={stats}>
                   <StripWho.Provider
-                    value={
-                      split && (
-                        <>
-                          {phone ? <SheetMarks {...about} /> : <SheetWho {...about} />}
-                          {doorNote}
-                        </>
-                      )
-                    }
+                    value={split && (phone ? <SheetMarks {...about} /> : <SheetWho {...about} />)}
                   >
                     <StripPhone.Provider
                       value={phone ? (shown === 'sheet' ? 'marks' : 'counters') : null}

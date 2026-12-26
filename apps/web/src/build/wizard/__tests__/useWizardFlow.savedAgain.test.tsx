@@ -9,7 +9,6 @@ import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { acceptingRooms, roomActs, roomAnswer } from '../../../../test/roomsStub'
 import { EMPTY_MECH_FORM_STATE, mechFormToCreateInput } from '../../../lib/wizard/mechFormState'
-import { draftStorage } from '../../../lib/wizard/wizardDraft'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import { WritesBlockedOffline } from '../../../replica/sync'
@@ -19,7 +18,7 @@ import { useWizardFlow } from '../useWizardFlow'
 withSignedInBackend()
 
 const reset = () => {
-  draftStorage().clear()
+  localStorage.clear()
   resetStores()
   acceptingRooms()
 }

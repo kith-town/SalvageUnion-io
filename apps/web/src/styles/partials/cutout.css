@@ -17,7 +17,7 @@
    the band round itself, above, left and right, never below, in the kind's
    colour and speckle (ruleset §3.5). The strip clips that paint at its top
    and sides only, so a menu under it is never cut off. */
-.su-rule-head:not(.su-rule-head--sub) {
+.su-rule-head.su-rule-head {
   --su-strip-grain: var(--su-kind-grain);
   /* The paint is an image to a contrast checker, as a chapter band's is. */
   background-image: linear-gradient(transparent 0 0); /* design-tokens-ignore(gradient): clear */
@@ -26,7 +26,7 @@
   overflow-x: clip;
 }
 
-.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label {
+.su-rule-head.su-rule-head > .su-rule-head__label {
   background-color: transparent;
   position: relative;
 }
@@ -98,7 +98,7 @@
 /* The paint round a section band's cut-out, a Ledger's tab or a rule card's
    name (`RuleCards`): one box 100vmax
    larger above and to each side, its shape cut out round the tab. */
-.su-rule-head:not(.su-rule-head--sub) > .su-rule-head__label::before,
+.su-rule-head.su-rule-head > .su-rule-head__label::before,
 .su-open:not(.su-open--sub) thead .su-open__title > .su-rule-head__label::before,
 .su-rule-card__name::before {
   background-color: var(--su-strip);

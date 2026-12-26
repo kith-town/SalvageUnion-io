@@ -1,5 +1,4 @@
 // eslint-disable-next-line react-refresh/only-export-components
-export { toast } from './toast'
 
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Toaster } from './KitToaster'

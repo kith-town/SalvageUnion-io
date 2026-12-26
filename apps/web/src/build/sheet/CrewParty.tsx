@@ -1,7 +1,7 @@
 /**
  * CrewParty — the Party page of a pilot's sheet in a Game (`crewParty`): one Mini
  * per crewmate, their pilot by name opening its sheet, each Mech they bring a
- * MECH relation chip opening its own (C11, as `crewPair` draws a pair), and
+ * MECH relation chip opening its own (C11), and
  * who plays them its head's chip. Read-only in Read and Edit alike: a
  * crewmate's units are theirs.
  *
@@ -20,10 +20,10 @@ import {
   Stat,
   Text
 } from '../../components/index'
+import { useMyPerson } from '../../lib/auth/session'
 import { unitRowModel } from '../../lib/units/unitModel'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { useGameListing } from '../../replica/gameListing'
-import { useViewerId } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { useTableRead } from '../../replica/useTable'
 import { crewParty } from './crewParty.model'
@@ -40,7 +40,7 @@ export function CrewParty({
 }) {
   const listing = useGameListing(gameId)
   const members = useTableRead('games.members', { gameId })
-  const viewerId = useViewerId()
+  const viewerId = useMyPerson()
   const { status } = useSync()
   const party = useMemo(() => {
     if (!listing) return null

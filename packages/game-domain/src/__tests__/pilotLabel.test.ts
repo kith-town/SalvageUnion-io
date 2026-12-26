@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { callsignPatch, pilotCallsign, pilotLabel, pilotLabelOf } from '../pilotLabel'
+import { callsignPatch, pilotLabel, pilotLabelOf } from '../pilotLabel'
 
 /** A pilot's one name everywhere: the callsign (glossary §14, r8 F1). */
 describe('pilotLabel', () => {
@@ -17,14 +17,6 @@ describe('pilotLabel', () => {
     expect(pilotLabelOf({ name: 7 })).toBeNull()
     expect(pilotLabelOf(null)).toBeNull()
     expect(pilotLabel(undefined)).toBe('Pilot')
-  })
-})
-
-describe('pilotCallsign', () => {
-  test('the same name as pilotLabel', () => {
-    expect(pilotCallsign({ callsign: 'GHOST', name: 'Mara Voss' })).toBe('GHOST')
-    expect(pilotCallsign({ callsign: '', name: 'Mara Voss' })).toBe('Mara Voss')
-    expect(pilotCallsign({})).toBe('Pilot')
   })
 })
 

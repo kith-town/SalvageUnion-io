@@ -111,8 +111,6 @@ export type LedgerRow = {
   detail?: ReactNode
   /** Open form: the opener's name ("Command Bay rules"). */
   detailLabel?: string
-  /** Open form: the row starts open (the pilot's taken abilities read without a press). */
-  defaultOpen?: boolean
 }
 
 /** An open form's sub-group (Turn, a tree): its rows under a small caps label. */
@@ -153,7 +151,7 @@ export type LedgerOpenProps = {
 }
 
 /** A picker (L7): each row a radio of one group. */
-export type LedgerSelect = {
+type LedgerSelect = {
   /** The selected row's id. */
   selected: string | undefined
   onSelect: (id: string) => void

@@ -90,7 +90,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
   const {
     canExpand,
     nestedGroups,
-    patternGroups,
+    loadoutGroups,
     patternActions,
     droneInfos,
     droneSystems,
@@ -168,7 +168,7 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
     asideLeadRequested,
     hasTrailingSection: !!afterExtraContent
   })
-  const inFlowGroups = isPattern ? patternGroups : nestedGroups
+  const inFlowGroups = isPattern ? loadoutGroups : nestedGroups
 
   const anchorNode: ReactNode =
     showImage && assetUrl ? (
@@ -296,10 +296,10 @@ export function resolveCardSections(input: CardBodyInput, resolved: BodyProse) {
   const damagedNode: ReactNode =
     !hide?.damagedEffect && damagedEffect ? (
       onPage ? (
-        <WhenDamaged effect={damagedEffect} subject={entityName} onPage />
+        <WhenDamaged effect={damagedEffect} onPage />
       ) : (
         <CardStack size={size}>
-          <WhenDamaged effect={damagedEffect} subject={entityName} />
+          <WhenDamaged effect={damagedEffect} />
         </CardStack>
       )
     ) : null

@@ -35,8 +35,6 @@ type PopoverPanelProps = {
   side?: 'top' | 'bottom'
   /** Flush to the trigger's end edge (the default), or centred on it. */
   align?: 'center' | 'end'
-  /** The gap to the trigger, in px. */
-  sideOffset?: number
   /** The panel's own chrome, in place of the paper panel's. */
   panelStyle?: CSSProperties
 }
@@ -70,7 +68,6 @@ export function PopoverPanel({
   openOnHover = false,
   side = 'bottom',
   align = 'end',
-  sideOffset = 6,
   panelStyle = PANEL
 }: PopoverPanelProps) {
   const [shown, setShown] = useState(false)
@@ -145,7 +142,7 @@ export function PopoverPanel({
       label,
       side,
       align,
-      offset: sideOffset,
+      offset: 6,
       hover: openOnHover || undefined
     },
     // The kit finds the control in this holder (the site's own button, under a native st-button).

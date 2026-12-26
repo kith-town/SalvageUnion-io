@@ -9,13 +9,14 @@ import { gamePath } from 'game-domain/entityKinds'
 import { UnitDown } from '../components/entity/UnitDown'
 import { InlineRef, Stat, Text, TitledBox } from '../components/index'
 import { PilotPortrait } from '../components/shared/PilotFace'
+import { useMyPerson } from '../lib/auth/session'
 import { curlyQuotes } from '../lib/curlyQuotes'
 import { formatAgo, todayDay } from '../lib/formatDate'
 import { playCopy } from '../messages/play'
 import { useAwaited } from '../replica/awaited'
 import { useGameListing } from '../replica/gameListing'
 import type { GameCallResult } from '../replica/roomCalls'
-import { useGamesQuery, useViewerId } from '../replica/roomCalls'
+import { useGamesQuery } from '../replica/roomCalls'
 import { useTableRead } from '../replica/useTable'
 import { lastSession } from './games/lastSession.model'
 import { sessionPlans } from './games/useNextSession'
@@ -25,16 +26,12 @@ import { useSettled } from './useSettled'
 export type GameSummary = GameCallResult<'games.listMine'>[number]
 
 /**
- * Where a Game's campaign is (r7 C11, MD7-17): the proposals still open (the
- * viewer's to answer and the ones they sent), when the table last played
- * (`lastSession`) and the next plan (`sessionPlans`; the plan is the table
+ * Where a Game's campaign is (r7 C11, MD7-17): when the table last played (`lastSession`) and the next plan (`sessionPlans`; the plan is the table
  * runner's alone).
  */
 function useCampaign(game: GameSummary) {
   const gameId = game._id
   const events = useTableRead('changeLog.events', { gameId })
-  const waiting = useTableRead('ops.pending', { gameId })
-  const sent = useTableRead('ops.sent', { gameId })
   const plan = useGamesQuery('plan.get', game.tableRunner ? { gameId } : 'skip')
   const record = events === undefined ? null : lastSession(events)
   const endedAt = record?.endedAt ?? null
@@ -45,8 +42,7 @@ function useCampaign(game: GameSummary) {
     endedAt === null ? null : todayDay(new Date(endedAt))
   )
   return {
-    read: events !== undefined && waiting !== undefined,
-    pending: (waiting?.length ?? 0) + (sent ?? []).filter(p => p.state === 'proposed').length,
+    read: events !== undefined,
     played: endedAt === null ? null : formatAgo(endedAt, Date.now()),
     next: plans.next
   }
@@ -65,7 +61,7 @@ export function CampaignCard({
   const gameId = game._id
   const listing = useGameListing(gameId)
   const vitals = useTableRead('crew.vitals', { gameId })
-  const viewerId = useViewerId()
+  const viewerId = useMyPerson()
   const campaign = useCampaign(game)
   // Its crew and record come from separate reads. Drawn as each
   // answers, the card rearranged itself under the pointer; it waits for them.

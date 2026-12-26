@@ -26,9 +26,7 @@ const EFFECT_CARD = { ...EFFECT, fontSize: fontSize.chip } satisfies CSSProperti
  * (hard rule R18): a section of the bay, so a Slab over its effect
  * (ruleset §5, N5), on the bay's own Page, in its card, in a Peek and in the
  * live sheet's bay alike. It is the bay's last section, under its Bay Info
- * and its crew NPC. On a live sheet it folds
- * (`fold`, the state it starts in); on the reference and inside a Peek it
- * does not. Only the type size follows the
+ * and its crew NPC. Only the type size follows the
  * place: the page's reading size on a Page, the card body's elsewhere. Its
  * text comes from `damagedEffectOf` (`whenDamaged.model.ts`), the one reader
  * of its field. The damage reads as a treatment on the bay's rules, not as a
@@ -37,28 +35,17 @@ const EFFECT_CARD = { ...EFFECT, fontSize: fontSize.chip } satisfies CSSProperti
  */
 export function WhenDamaged({
   effect,
-  subject,
-  onPage = false,
-  fold,
-  size
+  onPage = false
 }: {
   effect: string
-  /** The bay's name, so each bay's fold is named for it ("Expand Pilot Bay When Damaged"). */
-  subject: string
   /** The bay's own Page (`ReferenceEntityCard`'s `onPage`): the page's reading size. */
   onPage?: boolean
-  /** A fold control, and the state the section starts in. */
-  fold?: 'open' | 'closed'
-  /** `mini`: inside the bay's contentful Mini (a live sheet), at its Size. */
-  size?: 'mini'
 }) {
   // On a Page it is one of the page's sections, as its Actions are.
   if (onPage) {
     return (
       <SlabSection
         title={referenceEntityCopy('whenDamaged')}
-        fold={fold}
-        foldLabel={referenceEntityCopy('whenDamaged2', { subject })}
         page
         className="su-entity-page__section"
         bodyClassName="su-entity-page__section-body su-entity-page__prose"
@@ -70,13 +57,7 @@ export function WhenDamaged({
     )
   }
   return (
-    <SlabSection
-      title={referenceEntityCopy('whenDamaged')}
-      fold={fold}
-      foldLabel={referenceEntityCopy('whenDamaged2', { subject })}
-      size={size}
-      className="su-ec-block"
-    >
+    <SlabSection title={referenceEntityCopy('whenDamaged')} className="su-ec-block">
       <p style={EFFECT_CARD}>
         <TraitProse text={effect} />
       </p>

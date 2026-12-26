@@ -15,16 +15,6 @@ describe('Grid', () => {
     expect(grid.style.getPropertyValue('--su-grid-min')).toBe('26rem')
   })
 
-  test('caps a row at max items', () => {
-    const { container } = render(
-      <Grid min="12rem" max={3} gap={12}>
-        <div />
-      </Grid>
-    )
-    const grid = container.firstElementChild as HTMLElement
-    expect(grid.style.getPropertyValue('--su-grid-max')).toBe('3')
-  })
-
   test('keeps the caller style beside the measure', () => {
     const { container } = render(
       <Grid min="18rem" gap={16} style={{ alignItems: 'start' }}>

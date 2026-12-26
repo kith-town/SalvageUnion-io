@@ -1,10 +1,9 @@
 /**
- * SearchListbox — the one list a search's results hang in: a Ledger or Compacts by
- * `size`, a category line that links or acts by `target`, and the searcher's
- * empty line (chrome K8).
+ * SearchListbox — the one list a search's results hang in: a Ledger of the
+ * entities, a category line that links by `target`, and the searcher's empty line (chrome K8).
  */
 import { describe, expect, test } from 'bun:test'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { unitRowModel } from '../../../lib/units/unitModel'
 import { SearchListbox } from '../SearchListbox'
 import { NO_RESULTS } from '../searchCopy'
@@ -33,7 +32,6 @@ function list(props: Partial<Parameters<typeof SearchListbox>[0]> = {}) {
   return render(
     <SearchListbox
       id="results"
-      size="compact"
       ready
       results={[MULE, CHASSIS]}
       optionId={i => `opt-${i}`}
@@ -51,34 +49,16 @@ describe('SearchListbox', () => {
     expect(options.map(o => o.id)).toEqual(['opt-0', 'opt-1'])
   })
 
-  test('size picks the entity form: a Compact each, or one Ledger', () => {
-    const { container, unmount } = list({ size: 'compact' })
-    expect(container.querySelector('.su-entity-compact')).not.toBeNull()
-    expect(container.querySelector('.su-search-ledger')).toBeNull()
-    unmount()
-    const ledger = list({ size: 'mini' })
-    expect(ledger.container.querySelectorAll('.su-search-ledger tbody tr')).toHaveLength(1)
-  })
-
   test('a Ledger keeps the search’s order: a category first stays first', () => {
-    list({ size: 'mini', results: [CHASSIS, MULE] })
+    list({ results: [CHASSIS, MULE] })
     const options = screen.getAllByRole('option')
     expect(options.map(o => o.id)).toEqual(['opt-0', 'opt-1'])
     expect(options[0]?.textContent).toContain('Category')
   })
 
-  test('a link target makes the category a link; an act target, an act', () => {
-    const { unmount } = list()
-    expect(screen.getByRole('option', { name: /Chassis/ }).getAttribute('href')).toBe(
-      '/schema:chassis'
-    )
-    unmount()
-    const opened: string[] = []
-    list({ target: { open: r => opened.push(r.id) } })
-    const category = screen.getByRole('option', { name: /Chassis/ })
-    expect(category.getAttribute('href')).toBeNull()
-    fireEvent.click(category)
-    expect(opened).toEqual(['schema:chassis'])
+  test('a category is a link to its page', () => {
+    list()
+    expect(screen.getAllByRole('option')[1]?.getAttribute('href')).toBe('/schema:chassis')
   })
 
   test('nothing matched says so in the searcher’s words', () => {
@@ -87,32 +67,9 @@ describe('SearchListbox', () => {
   })
 
   test('a Ledger row says what kind of thing it is, in a column beside its name', () => {
-    list({ size: 'mini' })
+    list()
     const mule = screen.getAllByRole('option')[0]
     expect(mule?.closest('tr')?.textContent).toContain('Chassis')
-  })
-
-  test('two Compacts of one name say their kind; a name of its own does not (r5 E3)', () => {
-    const heat = (id: string, group: string, stamp: string) => ({
-      result: { ...MULE, id, title: 'Heat', group } as SearchComboboxResult,
-      model: { ...model, title: 'Heat', kind: { ...model.kind, stamp } }
-    })
-    const rows = [heat('g', 'Guides', 'Guide'), heat('k', 'Keywords', 'Keyword')]
-    list({
-      results: [...rows.map(r => r.result), MULE],
-      modelOf: r => rows.find(row => row.result.id === r.id)?.model ?? model
-    })
-    // What the eye reads: the screen reader's own kind label left out.
-    const seen = (option: HTMLElement | undefined) => {
-      const row = option?.closest('.su-entity-compact')?.cloneNode(true)
-      if (!(row instanceof HTMLElement)) return ''
-      for (const sr of row.querySelectorAll('.su-sr-only')) sr.remove()
-      return row.textContent ?? ''
-    }
-    const [guide, keyword, mule] = screen.getAllByRole('option')
-    expect(seen(guide)).toContain('Guide')
-    expect(seen(keyword)).toContain('Keyword')
-    expect(seen(mule)).toBe('Mule')
   })
 
   test('a dropdown row answers in place: its range and damage, a term its meaning, a shared name its kind (RR6-04, RR6-15)', () => {
@@ -141,7 +98,6 @@ describe('SearchListbox', () => {
       heat('g', 'guides')
     ]
     list({
-      size: 'mini',
       results: rows.map(r => r.result as SearchComboboxResult),
       modelOf: r => rows.find(row => row.result.id === r.id)?.model as typeof model
     })

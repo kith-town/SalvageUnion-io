@@ -150,7 +150,7 @@
     gap: var(--space-8);
   }
 
-  .su-kit-sheet[halves] .su-mast.su-mast :is(.su-strip__foot, .su-strip__panel) {
+  .su-kit-sheet[halves] .su-mast.su-mast .su-strip__foot {
     background-color: var(--color-wk-bg);
     border: 0;
     border-radius: var(--radius-card);
@@ -355,12 +355,6 @@
     }
   }
 
-  /* Play's pane is shorter than most side halves, and its Units column holds the
-     live numbers: there it scrolls with its page, so all of it can be reached. */
-  .su-play-sheet .su-kit-sheet[halves]::part(stats) {
-    position: static;
-  }
-
   @media (width >= 64rem) {
     .su-kit-sheet[halves]::part(sheet) {
       --su-split-hatch-top: var(--su-rail-h);
@@ -368,8 +362,7 @@
       padding-block-start: var(--su-over-name);
     }
 
-    /* Play's pane has no rail over it; nor has a sheet under a banner. */
-    .su-play-sheet .su-kit-sheet[halves]::part(sheet),
+    /* A sheet under a banner has no rail over it. */
     .su-sheet-lead + .su-kit-sheet[halves]::part(sheet) {
       --su-split-hatch-top: 0;
       margin-block-start: 0;

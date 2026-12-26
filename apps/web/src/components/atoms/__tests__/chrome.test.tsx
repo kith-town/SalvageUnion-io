@@ -1,6 +1,5 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import type { ReactElement } from 'react'
 import { themed } from '../../../design/tokens'
 import { Badge } from '../Badge'
 import { Button } from '../Button'
@@ -14,7 +13,6 @@ import { Slab } from '../Slab'
 // biome-ignore lint/style/noRestrictedImports: the atom's own test; its hosts are Stat and VitalGauge (R12)
 import { StepButton } from '../SmallButtons'
 import { StatusBadge } from '../StatusBadge'
-import { SlabLookProvider } from '../slabLook'
 
 /** Native whether or not another test registered the kit element: a defined
  * element holds `native` as its property (reflected only after its update),
@@ -156,11 +154,6 @@ describe('Badge tone / quiet preset', () => {
 })
 
 describe('Slab', () => {
-  // A section head is the rule look by default (`auto`); these hold the stamp
-  // a Mini Slab and a stamp surface still wear.
-  const inStamp = (ui: ReactElement) =>
-    render(<SlabLookProvider value="stamp">{ui}</SlabLookProvider>)
-
   test('a section head is a label on a rule by default; a Mini Slab keeps the stamp', () => {
     render(<Slab label="Gear" />)
     expect(screen.getByText('Gear').className).toContain('su-rule-head__label')
@@ -169,26 +162,19 @@ describe('Slab', () => {
   })
 
   test('slab renders label and count', () => {
-    inStamp(<Slab label="Systems" count="2" />)
+    render(<Slab label="Systems" count="2" />)
     expect(screen.getByText('Systems')).toBeTruthy()
     expect(screen.getByText('2')).toBeTruthy()
   })
 
-  test('every slab is the solid ink stamp (R1): a dashed head reads as user-made', () => {
-    inStamp(<Slab label="Abilities" />)
-    expect(screen.getByText('Abilities').className).toContain(POSTER_STAMP)
-  })
-
-  test('the count is muted, or takes the ground ink with countInk="inherit"', () => {
-    inStamp(<Slab label="Classes" count="Choose 1" />)
+  test('the count is muted', () => {
+    render(<Slab label="Classes" count="Choose 1" size="mini" />)
     expect(screen.getByText('Choose 1').style.color).toBe(themed.wkMuted)
-    inStamp(<Slab label="Types" count="Pick one" countInk="inherit" />)
-    expect(screen.getByText('Pick one').style.color).toBe('currentcolor')
   })
 
-  test('a value count is a label-first Stat chip, not trailing text', () => {
-    const { container } = inStamp(
-      <Slab label="Systems" count={{ label: 'Slots', value: 3, max: 6 }} />
+  test('at the Mini Size a value count is a label-first Stat chip, not trailing text', () => {
+    const { container } = render(
+      <Slab label="Systems" size="mini" count={{ label: 'Slots', value: 3, max: 6 }} />
     )
     const chip = container.querySelector('.su-stat-cell')
     expect(chip).not.toBeNull()
@@ -198,9 +184,10 @@ describe('Slab', () => {
   })
 
   test('an over-cap value count rides the critical border, its note after the chip', () => {
-    const { container } = inStamp(
+    const { container } = render(
       <Slab
         label="Systems"
+        size="mini"
         count={{ label: 'Slots', value: 7, max: 6, state: 'critical', note: 'as printed' }}
       />
     )

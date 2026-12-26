@@ -14,7 +14,7 @@ import { fromFaults } from './_findings'
  * - `orphan`: a CSS grid of equal tracks (`display: grid`, two or more tracks
  *   of one width) whose last row leaves a track empty: a hand-built item grid,
  *   which is `.su-grid`'s job;
- * - `column`: a masonry (`.su-masonry`, `.su-mini-grid`) with an empty column.
+ * - `column`: a masonry (`.su-mini-grid`) with an empty column.
  *
  * `findFillGrid` reads the page: `measureGrids` takes the rendered boxes as
  * plain data and `findFillGridFaults`, pure, so
@@ -137,7 +137,7 @@ function measureGrids(page: Page): Promise<GridBoxes[]> {
             list: content(el),
             cells: cells.map(c => box(c.getBoundingClientRect()))
           })
-      } else if (el.matches('.su-masonry, .su-mini-grid')) {
+      } else if (el.matches('.su-mini-grid')) {
         out.push({
           kind: 'column',
           label: name(el),

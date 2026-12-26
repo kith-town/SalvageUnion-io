@@ -18,7 +18,6 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
 import { must } from '../../../components/__tests__/must'
 import { isStartingEquipment } from '../../../lib/rules/startingEquipment'
-import { draftStorage } from '../../../lib/wizard/wizardDraft'
 import { useUnits } from '../../../replica/units'
 import {
   clickButton,
@@ -260,7 +259,7 @@ describe('PilotWizard — draft restore clamps to the 1/2 budgets', () => {
     const a2 = nameToSlug('Jury Rig')
     const a3 = nameToSlug('Mass Field Maintenance')
     const item = firstTech1Equipment()
-    draftStorage().setItem(
+    localStorage.setItem(
       'app-wizard-draft:pilot:new',
       JSON.stringify({
         name: 'Legacy',
@@ -300,7 +299,7 @@ describe('PilotWizard — session drafts', () => {
     await act(async () => {
       unmount()
     })
-    expect(draftStorage().getItem('app-wizard-draft:pilot:new')).not.toBeNull()
+    expect(localStorage.getItem('app-wizard-draft:pilot:new')).not.toBeNull()
 
     const onCancel = mock(() => {})
     render(<PilotWizard onComplete={() => {}} onCancel={onCancel} />)
@@ -311,7 +310,7 @@ describe('PilotWizard — session drafts', () => {
     await clickButton('Cancel')
     await clickButton('Discard')
     expect(onCancel).toHaveBeenCalledTimes(1)
-    expect(draftStorage().getItem('app-wizard-draft:pilot:new')).toBeNull()
+    expect(localStorage.getItem('app-wizard-draft:pilot:new')).toBeNull()
   })
 
   it('a reload reopens at the furthest step reached, and every step up to it is open', async () => {

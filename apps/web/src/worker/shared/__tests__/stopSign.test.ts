@@ -1,12 +1,8 @@
 import { describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import {
-  RELAY_POST_ALERT_PATH,
-  RELAY_POST_EVENTS_PATH,
-  RELAY_POST_STOP_PATH
-} from 'kithtown/bot/relay'
-import { postStopSign, postTableAlert, postTableEvents, stopHeard, stopLinked } from '../stopSign'
+import { RELAY_POST_EVENTS_PATH, RELAY_POST_STOP_PATH } from 'kithtown/bot/relay'
+import { postStopSign, postTableEvents, stopHeard, stopLinked } from '../stopSign'
 import { testDb } from './d1'
 
 function bound() {
@@ -169,30 +165,6 @@ describe('posting the table’s events', () => {
     expect(await postTableEvents({ SHARED: db, BOT }, 'g-2', [heat])).toBe('none')
     expect(calls.map(c => JSON.parse(String(c.init?.body)))).toEqual([
       { channelId: 'c-med', lines: [lifted] }
-    ])
-  })
-})
-
-describe('posting the Mediator’s alert', () => {
-  test('asks the bot to post its words in the table’s channel, or a runner’s own', async () => {
-    const db = bound()
-    db.sqlite
-      .query(
-        `insert into channel_bindings (channel_id, game_id, bound_by, channel_name, bound_at)
-         values ('c-med', null, 'd-med', 'haven', 0)`
-      )
-      .run()
-    const { calls, BOT } = relay(ok)
-    await postTableAlert({ SHARED: db, BOT }, 'g-1', 'Dust storm')
-    await postTableAlert({ SHARED: db, BOT }, 'g-2', 'Dust storm', ['d-med'])
-    await postTableAlert({ SHARED: db, BOT }, 'g-2', 'Dust storm')
-    expect(calls.map(c => new URL(c.url).pathname)).toEqual([
-      RELAY_POST_ALERT_PATH,
-      RELAY_POST_ALERT_PATH
-    ])
-    expect(calls.map(c => JSON.parse(String(c.init?.body)))).toEqual([
-      { channelId: 'c-1', message: 'Dust storm' },
-      { channelId: 'c-med', message: 'Dust storm' }
     ])
   })
 })

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { borderWidth, fontSize, space } from '../../design/tokens'
-import { C_LABEL, C_VALUE } from './vitalGaugeCompact'
+import { C_VALUE } from './vitalGaugeCompact'
 
 /** VitalGauge's mini-form style objects (a label, a square grid of cells, the value under it). */
 
@@ -12,7 +12,6 @@ export const M_SHELL = {
   flexDirection: 'column',
   gap: space[4]
 } satisfies CSSProperties
-export const M_LABEL = C_LABEL
 /** The value under the cells, a rung smaller than the compact read-out's. */
 export const M_VALUE = { ...C_VALUE, fontSize: fontSize.chip } satisfies CSSProperties
 export const M_GRID = {

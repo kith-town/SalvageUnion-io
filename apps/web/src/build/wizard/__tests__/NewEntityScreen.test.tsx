@@ -23,7 +23,7 @@ import { SalvageUnionReference } from 'salvageunion-reference'
 import { installServerMocks } from '../../../components/__tests__/serverMock'
 import type { CreateMode } from '../../../lib/wizard/createMode'
 import { parseCreateMode } from '../../../lib/wizard/createMode'
-import { draftStorage, wizardDraftKey } from '../../../lib/wizard/wizardDraft'
+import { wizardDraftKey } from '../../../lib/wizard/wizardDraft'
 import type { SyncState } from '../../../replica/syncContext'
 
 // Module scope, before the imports below — see `serverMock.ts`. The signed-out
@@ -498,7 +498,7 @@ describe('BlankCreateDialog — blank pilot create', () => {
   })
 
   test('a kept draft is one quiet line on the wizard; Start over asks, then clears it', async () => {
-    draftStorage().setItem(wizardDraftKey('mech'), JSON.stringify({ name: 'Half built' }))
+    localStorage.setItem(wizardDraftKey('mech'), JSON.stringify({ name: 'Half built' }))
     render(
       <NewEntityScreen
         kind="mech"
@@ -512,11 +512,11 @@ describe('BlankCreateDialog — blank pilot create', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     // It asks first, as Cancel does.
     const ask = within(screen.getByRole('alertdialog', { name: 'Discard this draft?' }))
-    expect(draftStorage().getItem(wizardDraftKey('mech'))).not.toBeNull()
+    expect(localStorage.getItem(wizardDraftKey('mech'))).not.toBeNull()
     await act(async () => {
       fireEvent.click(ask.getByRole('button', { name: 'Start over' }))
     })
-    expect(draftStorage().getItem(wizardDraftKey('mech'))).toBeNull()
+    expect(localStorage.getItem(wizardDraftKey('mech'))).toBeNull()
     // The wizard starts again, with no draft to speak of.
     expect(screen.queryByText('Draft restored.')).toBeNull()
   })

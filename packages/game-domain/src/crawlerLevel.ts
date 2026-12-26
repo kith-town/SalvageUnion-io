@@ -20,11 +20,6 @@
 import type { Crawler } from './schemas/crawler'
 import type { Pilot } from './schemas/pilot'
 
-/** A crawler's Tech Level, or Tech 1 with no crawler. */
-export function crawlerTechLevelOf(crawler: Pick<Crawler, 'techLevel'> | null | undefined): number {
-  return crawler?.techLevel ?? 1
-}
-
 /**
  * Compute the effective Crawler Tech Level for a pilot.
  *

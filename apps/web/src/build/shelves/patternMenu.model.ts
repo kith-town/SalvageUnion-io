@@ -5,21 +5,18 @@
 import type { MechPattern } from 'game-domain/schemas/pattern'
 import type { HeaderMenuItem } from '../../components/index'
 import { toast } from '../../components/index'
-import type { Confirm } from '../../components/shared/useConfirm'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { refreshWorkerReads } from '../../lib/connection/workerRead'
 import { copyPattern } from '../../lib/copiedToast'
 import { buildPatternExport } from '../../lib/export/buildExportBundle'
 import { downloadJson, exportFileName } from '../../lib/export/downloadJson'
-import { ROW_ACTION_COPY } from '../../lib/games/rowActionCopy'
 import { mechFromPattern, pastStartingRules, savedPatternHref } from '../../lib/patterns/patterns'
 import { sharedPaths } from '../../lib/sharing/paths'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 import { usePatterns } from '../../replica/collections'
 import { readTableState } from '../../replica/tableState'
 import { useUnits } from '../../replica/units'
-import { builtToast, deletePatternLines, mechNamesTaken } from '../mech/Pattern/buildConfirm.model'
-import { PATTERN_DELETE_SKIPS_CONFIRM } from '../rulings.model'
+import { builtToast, mechNamesTaken } from '../mech/Pattern/buildConfirm.model'
 import { holdDelete } from './heldDeletes.model'
 import type { RenameSubject } from './shelfMenu.model'
 import { deleteItem, renameItem } from './shelfMenu.model'
@@ -47,12 +44,6 @@ export function buildFromPattern(
       )
   }
   return { label: buildShelvesCopy('buildWithThis'), onSelect }
-}
-
-/** The delete confirm, naming the mechs built from the pattern (r3 G3). */
-export function deletePatternCopy(pattern: MechPattern) {
-  const copy = ROW_ACTION_COPY.deleteBuild(pattern.name)
-  return { ...copy, body: [...copy.body, ...deletePatternLines(pattern.id)] }
 }
 
 /** Delete a saved pattern: its page answers nothing after, and a mech's chip reads so at once. */
@@ -139,7 +130,6 @@ export function patternMenuOf(
   pattern: MechPattern,
   host: {
     go: (href: string) => void
-    confirm: Confirm
     /** Write verbs exist only where a write could land. */
     canWrite: boolean
     rename: (subject: RenameSubject) => void
@@ -147,7 +137,7 @@ export function patternMenuOf(
     share?: ((pattern: MechPattern) => void) | undefined
   }
 ): HeaderMenuItem[][] {
-  const { go, confirm, canWrite } = host
+  const { go, canWrite } = host
   const writable = (run: () => void): (() => void) | undefined => (canWrite ? run : undefined)
   return [
     [
@@ -172,17 +162,10 @@ export function patternMenuOf(
       }
     ],
     [
-      // With Undo it asks nothing (r6 E3, `PATTERN_DELETE_SKIPS_CONFIRM`).
+      // With Undo it asks nothing (r6 E3).
       deleteItem(
-        writable(() =>
-          PATTERN_DELETE_SKIPS_CONFIRM
-            ? deletePatternsHeld([pattern])
-            : confirm({
-                ...deletePatternCopy(pattern),
-                onConfirm: () => deletePatternsHeld([pattern])
-              })
-        ),
-        PATTERN_DELETE_SKIPS_CONFIRM
+        writable(() => deletePatternsHeld([pattern])),
+        true
       )
     ]
   ]

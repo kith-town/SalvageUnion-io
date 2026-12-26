@@ -23,7 +23,6 @@ export const libSharingCopy = messages({
   patternPrivate: 'Only you can see this.',
   patternNoGame: 'Join or start a Campaign to share with its crew.',
   patternGame: 'Everyone in {game} can see it and build from it.',
-  patternLink: 'A public page anyone can read and copy.',
   patternLinkCredited: 'A public page anyone can read and copy. It shows your display name.',
   patternLinkCreditedAs: 'A public page anyone can read and copy. It says {name} made it.',
   patternLinkNoName:

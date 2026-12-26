@@ -1,9 +1,9 @@
 import { PRODUCT } from 'game-domain/product'
 import { APP_BASE } from '../lib/appBase'
 import { componentsCopy } from '../messages/components'
+import { GREY_BAND } from './atoms/wallPaint'
 import { State } from './containers/State'
 import { Button, SplitFrame } from './index'
-import { GREY_HEADER } from './referenceEntity/card/cardChrome'
 
 /**
  * The offline content (`reference/pages/offline.page.tsx`): the not-found
@@ -19,7 +19,7 @@ import { GREY_HEADER } from './referenceEntity/card/cardChrome'
  */
 export function Offline() {
   return (
-    <SplitFrame name={componentsCopy('offline')} fill={GREY_HEADER}>
+    <SplitFrame name={componentsCopy('offline')} fill={GREY_BAND}>
       <State
         kind="offline"
         className="su-not-found__body"

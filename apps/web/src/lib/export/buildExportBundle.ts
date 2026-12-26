@@ -7,7 +7,7 @@ import type { ExportBundle } from '../schemas/exportBundle'
 
 /**
  * Minimal store interface required by the build functions.
- * Accepts either the real Zustand entityStore or a test double.
+ * Accepts either the real entityStore or a test double.
  */
 type ExportStore = {
   hydrate: (type: EntityType) => Promise<void>
@@ -24,7 +24,7 @@ type ExportPatternStore = {
 
 /**
  * Minimal encounter-NPC source for export. Like patterns, encounterNpcs are
- * not in entityStore — they live in their own Zustand store;
+ * not in entityStore — they live in their own store;
  * tests may pass a double.
  */
 type ExportEncounterNpcStore = {

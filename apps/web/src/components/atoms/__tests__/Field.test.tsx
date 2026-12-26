@@ -46,7 +46,7 @@ describe('Field', () => {
 
   test('edit-in-place: an inline editor that saves the string', () => {
     const onSave = mock((_: string) => {})
-    render(<Field label="Pattern name" value="Mule" onSave={onSave} prominent fill />)
+    render(<Field label="Pattern name" value="Mule" onSave={onSave} fill />)
     expect(screen.getByLabelText('Edit pattern name')).toBeTruthy()
   })
 })

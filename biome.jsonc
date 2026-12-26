@@ -717,8 +717,7 @@
                     "importNames": ["forwardRef"],
                     "message": "React 19 passes `ref` as an ordinary prop: type it with ComponentPropsWithRef<…> (or `ref?: Ref<T>`) and take it from props. forwardRef is slated for deprecation."
                   },
-                  "@tanstack/react-router": "A static page never routes: it links with a plain href.",
-                  "zustand": "A static page holds no store; an island keeps its state in React."
+                  "@tanstack/react-router": "A static page never routes: it links with a plain href."
                 },
                 "patterns": [
                   {
@@ -780,8 +779,7 @@
                     "importNames": ["forwardRef"],
                     "message": "React 19 passes `ref` as an ordinary prop: type it with ComponentPropsWithRef<…> (or `ref?: Ref<T>`) and take it from props. forwardRef is slated for deprecation."
                   },
-                  "@tanstack/react-router": "A static page never routes: it links with a plain href.",
-                  "zustand": "A static page holds no store; an island keeps its state in React."
+                  "@tanstack/react-router": "A static page never routes: it links with a plain href."
                 },
                 "patterns": [
                   {
@@ -843,8 +841,7 @@
                   "react": {
                     "importNames": ["forwardRef"],
                     "message": "React 19 passes `ref` as an ordinary prop: type it with ComponentPropsWithRef<…> (or `ref?: Ref<T>`) and take it from props. forwardRef is slated for deprecation."
-                  },
-                  "zustand": "The display layer takes its data as props; a product folder wires the stores."
+                  }
                 },
                 "patterns": [
                   {
@@ -968,8 +965,7 @@
                   "react": {
                     "importNames": ["forwardRef"],
                     "message": "React 19 passes `ref` as an ordinary prop: type it with ComponentPropsWithRef<…> (or `ref?: Ref<T>`) and take it from props. forwardRef is slated for deprecation."
-                  },
-                  "zustand": "The display layer takes its data as props; a product folder wires the stores."
+                  }
                 },
                 "patterns": [
                   {
@@ -1026,8 +1022,7 @@
                   "react": {
                     "importNames": ["forwardRef"],
                     "message": "React 19 passes `ref` as an ordinary prop: type it with ComponentPropsWithRef<…> (or `ref?: Ref<T>`) and take it from props. forwardRef is slated for deprecation."
-                  },
-                  "zustand": "The display layer takes its data as props; a product folder wires the stores."
+                  }
                 },
                 "patterns": [
                   {

@@ -351,7 +351,6 @@ describe('ending a Campaign', () => {
     room.units.create(PLAYER, { id: 'p2', kind: 'pilot', body: bodies.pilot('p2'), at: AT })
     room.units.unassign(PLAYER, 'p2', AT)
     room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
-    room.opposition.addNpc(MEDIATOR, { name: 'Raider' }, AT)
 
     expect(() => room.roster.disband(CREATOR, AT)).toThrow('Only the Mediator')
     const first = room.roster.disband(MEDIATOR, AT)
@@ -361,8 +360,6 @@ describe('ending a Campaign', () => {
       ['p2', MEDIATOR]
     ])
     expect(first.deliveries[0]?.parcel.links).toEqual([])
-    // MD3-03: what is on the field goes with the Game, handed to nobody.
-    expect(first).toEqual({ deliveries: first.deliveries })
     expect(() => room.units.submit(PLAYER, [])).not.toThrow()
     expect(() =>
       room.units.create(PLAYER, { id: 'p3', kind: 'pilot', body: bodies.pilot('p3'), at: AT })

@@ -9,18 +9,6 @@ type RadioProps = Omit<ComponentPropsWithRef<'input'>, 'type'> & {
   label: ReactNode
   /** Optional secondary line (muted) — a callsign, tech level, chassis, … */
   description?: ReactNode
-  /**
-   * Stack the bold label over its hint (a column) instead of setting them side
-   * by side, and mark the chosen option with a 2px ink border. The pattern
-   * visibility picker uses it: side by side, a narrow phone wraps the label
-   * one word per line.
-   */
-  stacked?: boolean
-  /**
-   * No frame of its own: the input and its label, inline, for a compact pair
-   * inside a frame that is already drawn (Play's EP-or-AP cost choice).
-   */
-  bare?: boolean
 }
 
 /**
@@ -41,12 +29,8 @@ const CHOICE_ROW = {
   gap: space[8]
 } satisfies CSSProperties
 
-/** Stacked: the label sits on the hint's first line, not centred on the pair. */
-const CHOICE_ROW_STACKED = { ...CHOICE_ROW, alignItems: 'flex-start' } satisfies CSSProperties
-
 /** The native input in the form vocabulary: an ink fill. */
 const CHOICE_INPUT = { accentColor: themed.ink } satisfies CSSProperties
-const CHOICE_INPUT_STACKED = { ...CHOICE_INPUT, marginTop: space[2] } satisfies CSSProperties
 
 const LABEL_TEXT = {
   color: themed.ink,
@@ -55,20 +39,12 @@ const LABEL_TEXT = {
   fontWeight: weight.medium,
   lineHeight: 'calc(1.25 / 0.875)'
 } satisfies CSSProperties
-const LABEL_TEXT_STACKED = { ...LABEL_TEXT, fontWeight: weight.bold } satisfies CSSProperties
 
 const DESCRIPTION = {
   color: themed.wkMuted,
   fontFamily: font.body,
   fontSize: fontSize.chip,
   lineHeight: 'calc(1 / 0.75)'
-} satisfies CSSProperties
-
-const STACK = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: space[2],
-  minWidth: 0
 } satisfies CSSProperties
 
 /**
@@ -79,18 +55,10 @@ const STACK = {
  * natively). Same paper / 1.5px-ink chrome and focus ring as `Input`. Use for a
  * one-of-many selector dialog.
  */
-export function Radio({
-  label,
-  description,
-  stacked = false,
-  bare = false,
-  className,
-  style,
-  ...props
-}: RadioProps) {
+export function Radio({ label, description, className, style, ...props }: RadioProps) {
   const text = (
     <>
-      <span style={stacked ? LABEL_TEXT_STACKED : LABEL_TEXT}>{label}</span>
+      <span style={LABEL_TEXT}>{label}</span>
       {description != null && <span style={DESCRIPTION}>{description}</span>}
     </>
   )
@@ -100,25 +68,17 @@ export function Radio({
   // `st-radio[native]` is `display: contents` (partials/atoms-fields.css).
   return (
     // biome-ignore lint/a11y/noLabelWithoutControl: the input is inside, through createElement('st-radio'), which the rule cannot see
-    <label
-      className={cn(
-        'su-choice',
-        stacked && 'su-choice--stacked',
-        bare && 'su-choice--bare',
-        className
-      )}
-      style={stacked ? CHOICE_ROW_STACKED : CHOICE_ROW}
-    >
+    <label className={cn('su-choice', className)} style={CHOICE_ROW}>
       {createElement(
         'st-radio',
         { native: true },
         <input
           type="radio"
           className={INPUT_FOCUS}
-          style={{ ...(stacked ? CHOICE_INPUT_STACKED : CHOICE_INPUT), ...style }}
+          style={{ ...CHOICE_INPUT, ...style }}
           {...props}
         />,
-        stacked ? <span style={STACK}>{text}</span> : text
+        text
       )}
     </label>
   )

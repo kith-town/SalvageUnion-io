@@ -11,9 +11,12 @@ import type { CargoLot } from 'game-domain/schemas/cargoLot'
 import { makeUnitLot } from 'game-domain/schemas/cargoLot'
 import type { Mech } from 'game-domain/schemas/mech'
 import { nameToSlug } from 'salvageunion-reference'
-import { isNumericTechLevel } from 'salvageunion-reference/rules'
+import {
+  isNumericTechLevel,
+  resolveModuleRef,
+  resolveSystemRef
+} from 'salvageunion-reference/rules'
 import type { MechItem } from '../rules/mechItems'
-import { resolveModule, resolveSystem } from '../rules/mechItems'
 
 /** The part a lot is. */
 export type LotPart = NonNullable<CargoLot['part']>
@@ -22,7 +25,7 @@ const DAMAGED = ' (Damaged)'
 
 /** The reference System or Module, or null when the data no longer holds it. */
 export function partEntity(part: Pick<LotPart, 'kind' | 'slug'>): MechItem | null {
-  return part.kind === 'system' ? resolveSystem(part.slug) : resolveModule(part.slug)
+  return part.kind === 'system' ? resolveSystemRef(part.slug) : resolveModuleRef(part.slug)
 }
 
 /** A System or Module as a lot, or null when the reference does not hold it. */

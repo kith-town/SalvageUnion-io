@@ -6,14 +6,14 @@
 import { describe, expect, test } from 'bun:test'
 import { render } from '@testing-library/react'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { resolveSystem } from '../../../lib/rules/mechItems'
+import { resolveSystemRef } from 'salvageunion-reference/rules'
 import { itemRows } from '../itemRows'
 
 const TURRET = 'automated-weapon-turret'
 
 /** The turret's Turret Model choice and its first model. */
 function turretModel() {
-  const system = resolveSystem(TURRET)
+  const system = resolveSystemRef(TURRET)
   const action = system ? (SalvageUnionReference.resolveActions(system) ?? [])[0] : undefined
   const choice = action?.choices?.find(c => c.source?.kind === 'systemVariant')
   const option = choice?.source?.kind === 'systemVariant' ? choice.source.options[0] : undefined

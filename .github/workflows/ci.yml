@@ -65,7 +65,7 @@ jobs:
               - 'packages/salvageunion-reference/**'
               - 'package.json'
               - 'bun.lock'
-              - 'knip.json'
+              - 'knip.ts'
               - 'tsconfig*.json'
               - 'biome.jsonc'
               - 'lefthook.yml'

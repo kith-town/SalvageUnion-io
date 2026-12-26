@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import {
-  bumpUsage,
-  dropAccountTotals,
-  putAccountTotals,
-  readMetrics,
-  touchGuild,
-  weekStartOf
-} from '../signals'
+import { bumpUsage, putAccountTotals, readMetrics, touchGuild, weekStartOf } from '../signals'
 import { publishGame, testDb } from './d1'
 
 /** Usage metrics in the shared database (ADR-057): counts, never who. */
@@ -59,15 +52,6 @@ describe('the totals', () => {
       npcs: 4,
       patterns: 0
     })
-    await putAccountTotals(db, {
-      discordId: 'u-3',
-      pilots: 9,
-      mechs: 9,
-      crawlers: 9,
-      npcs: 9,
-      patterns: 9
-    })
-    await dropAccountTotals(db, 'u-3')
     await publishGame(db, 'g-1', {
       name: 'Together',
       mediatedBy: null,

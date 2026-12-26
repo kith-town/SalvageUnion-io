@@ -104,7 +104,7 @@ describe('the Campaign room over RPC', () => {
       { id: 'p1', body: { motto: 'Keep moving' } }
     ])
     expect(await room.unit(PLAYER, 'p1')).toMatchObject({ ownerName: 'Player' })
-    expect(await room.act('d-stranger', 'downtime.begin', undefined as never)).toEqual({
+    expect(await room.act('d-stranger', 'safety.showStop', undefined as never)).toEqual({
       ok: false,
       refusal: 'Not a member of this Campaign'
     })
@@ -149,21 +149,9 @@ describe('the Campaign room over RPC', () => {
 })
 
 describe('the table’s state', () => {
-  it('keeps its Scene, area and Safety Protocols in the room’s own SQLite', async () => {
+  it('keeps its Stop Sign in the room’s own SQLite', async () => {
     const room = await game('g-table')
     await room.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
-    await room.act(CREATOR, 'scenes.setConditions', { conditions: ['freezing'] })
-    expect(await room.act(CREATOR, 'scenes.passHour', undefined as never)).toEqual({
-      ok: true,
-      value: 1
-    })
-    await room.act(CREATOR, 'salvageAreas.set', {
-      area: { name: 'Camp', techLevel: 2, supply: 3 }
-    })
-    expect(await room.act(PLAYER, 'salvageAreas.spend', { pilotId: 'p1' })).toEqual({
-      ok: true,
-      value: { techLevel: 2, supply: 2 }
-    })
     await room.act(PLAYER, 'safety.showStop', undefined as never)
     expect(await room.act(CREATOR, 'safety.stopSign', undefined as never)).toMatchObject({
       value: { stop: { mine: false }, mayLift: true }

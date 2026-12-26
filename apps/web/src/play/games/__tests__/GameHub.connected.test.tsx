@@ -148,10 +148,8 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
     ],
     'games.listing': { pilots: [], mechs: [], crawlers: [], softLinks: [] },
     'crew.vitals': undefined,
-    'ops.pending': [],
     'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
     'mediator.amMediator': false,
-    'ops.sent': [],
     // A column's "Move in…" checks its moves against your Games.
     'games.listMine': [],
     'safety.stopSign': { stop: null, mayLift: false },
@@ -280,16 +278,9 @@ describe('a Manage page in Play (ADR-052 §5, §7)', () => {
 })
 
 describe('the sections under the roster', () => {
-  test('every member gets the answer queue on Overview, and The Campaign beside it', async () => {
-    await renderHub({
-      'ops.pending': [
-        { _id: 'c1', entityType: 'pilot', field: 'currentHP', after: 3, reason: null }
-      ]
-    })
+  test('every member gets The Campaign beside the page', async () => {
+    await renderHub()
 
-    for (const name of ['Awaiting your answer', 'The Campaign']) {
-      expect(heading(name)).toBeTruthy()
-    }
     // Downtime runs in Play, not on the Game page.
     expect(heading('Downtime')).toBeNull()
     // The table's people stand in the side half, beside the page.
@@ -915,36 +906,6 @@ describe('the Mediator on the Campaign page', () => {
     expect(screen.getByRole('link', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
     expect(screen.queryByRole('region', { name: /Encounters/ })).toBeNull()
   })
-
-  test('the Mediator reads the proposals they sent, and has no door to a live screen', async () => {
-    await renderHub(
-      {
-        'games.get': { ...GAME, mediator: true },
-        'ops.sent': [
-          {
-            _id: 'c1',
-            entityId: 'p1',
-            entityType: 'pilot',
-            targetName: 'Judge',
-            field: 'currentHP',
-            after: 4,
-            reason: 'Ejection burn',
-            state: 'proposed',
-            ts: Date.now(),
-            mine: true,
-            actorName: null
-          }
-        ]
-      },
-      'overview'
-    )
-
-    expect(heading('Proposals you sent')).toBeTruthy()
-    expect(screen.getByText('Judge · HP → 4 · “Ejection burn”')).toBeTruthy()
-    expect(screen.getByText('Pending')).toBeTruthy()
-    // It answers and lists proposals; making one is not offered.
-    expect(screen.queryByRole('button', { name: 'Propose' })).toBeNull()
-  })
 })
 
 describe('who plays whom', () => {
@@ -982,7 +943,7 @@ describe('who plays whom', () => {
 
 describe('the Mediator before they have proposed anything', () => {
   test('has no empty queue on Overview, theirs or the ones they sent', async () => {
-    await renderHub({ 'games.get': { ...GAME, mediator: true }, 'ops.sent': [] })
+    await renderHub({ 'games.get': { ...GAME, mediator: true } })
     expect(heading('Proposals you sent')).toBeNull()
     expect(heading('Awaiting your answer')).toBeNull()
   })

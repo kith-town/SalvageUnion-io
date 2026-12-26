@@ -9,7 +9,6 @@ import { Eyebrow } from '../atoms/Eyebrow'
 import { FOCUS_RING } from '../atoms/interaction'
 import { ITEM, ITEM_LABEL, SEPARATOR, TRIGGER, TRIGGER_CAPS } from '../atoms/menuLook'
 import { POPUP_SURFACE } from '../atoms/popupSurface'
-import { SegmentedOption } from '../atoms/Segmented'
 import { useOverlayRoot } from './dialogContext'
 
 /**
@@ -76,21 +75,14 @@ type HeaderMenuProps = {
   /** Draw the ▾ after the trigger content. On by default; off for an avatar-only trigger. */
   chevron?: boolean
   /**
-   * The menu is where you are: the trigger takes the nav links' here-state
-   * (`aria-current`, full paper and a rule beneath), as a link to this page would.
-   */
-  active?: boolean
-  /**
    * `masthead` (default) — the Union bar's nav-link trigger. `overflow` — the
    * ⋯ (`Ellipsis`) action chip (a listed unit's menu, its Compact's last chip; a
    * bar's ⋯ at `size="compact"`); it shows the glyph, so pass `label` to
    * name it, and `trigger` is not drawn. `button` —
    * the shared Button as an action chip, for a menu that is a section's action
-   * (a shelf's "+ From a mech"). `segment` — one option of a `Segmented`
-   * control whose choice is a menu (Play's "Boarded · <mech> ▾"), pressed when
-   * `pressed`.
+   * (a shelf's "+ From a mech").
    */
-  variant?: 'masthead' | 'overflow' | 'button' | 'segment'
+  variant?: 'masthead' | 'overflow' | 'button'
   /** Extra classes for the trigger of the `button` and `overflow` variants. */
   className?: string
   /**
@@ -100,9 +92,7 @@ type HeaderMenuProps = {
    * glyphs take the same Size (`iconSize`, chrome K11).
    */
   size?: 'mini' | 'compact' | 'full'
-  /** The `segment` trigger is pressed (its `SegmentedOption`'s): its option is the chosen one. */
-  pressed?: boolean
-  /** The trigger opens nothing (a `segment` with nothing to choose). */
+  /** The trigger opens nothing. */
   disabled?: boolean
   /** Told when the menu opens or closes: a row that names what it will do asks then (a sheet's Undo). */
   onOpenChange?: (open: boolean) => void
@@ -138,11 +128,9 @@ export function HeaderMenu({
   label,
   sections,
   chevron = true,
-  active = false,
   variant = 'masthead',
   className,
   size = 'mini',
-  pressed,
   disabled,
   onOpenChange
 }: HeaderMenuProps) {
@@ -150,17 +138,13 @@ export function HeaderMenu({
   const overlayRoot = useOverlayRoot()
   const filled = sections.filter(section => section.length > 0)
   const overflow = variant === 'overflow'
-  // The button variant is the shared Button's own classes, focus ring included;
-  // the segment variant IS a `SegmentedOption` (its `render`), so `aria-pressed`
-  // stays Segmented's (chrome K10).
+  // The button variant is the shared Button's own classes, focus ring included.
   const triggerClass =
     variant === 'button'
       ? `${buttonVariants({ size })}${className ? ` ${className}` : ''}`
-      : variant === 'segment'
-        ? undefined
-        : overflow
-          ? cn(overflowTriggerClass(size), className)
-          : `su-header-menu-trigger ${FOCUS_RING}`
+      : overflow
+        ? cn(overflowTriggerClass(size), className)
+        : `su-header-menu-trigger ${FOCUS_RING}`
   const triggerStyle = variant === 'masthead' ? TRIGGER : undefined
 
   return (
@@ -169,17 +153,7 @@ export function HeaderMenu({
         className={variant === 'masthead' ? cn(triggerClass, TRIGGER_CAPS) : triggerClass}
         style={triggerStyle}
         aria-label={label}
-        aria-current={active ? 'page' : undefined}
         disabled={disabled}
-        render={
-          variant === 'segment'
-            ? ({ className: _className, children, ...props }) => (
-                <SegmentedOption {...props} pressed={pressed === true}>
-                  {children}
-                </SegmentedOption>
-              )
-            : undefined
-        }
       >
         {overflow ? (
           <Ellipsis size={iconSize[size]} aria-hidden="true" />

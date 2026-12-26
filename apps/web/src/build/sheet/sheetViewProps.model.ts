@@ -38,8 +38,6 @@ export type SheetBand = {
   game?: { name: string; href: string } | undefined
   /** On a tab of its pilot's sheet: its own page. */
   page?: string | undefined
-  /** In a Game, under the door: solo play is now that Game's table (r5 A15). */
-  doorNote?: string | undefined
 }
 
 export type SheetViewCommonProps = {

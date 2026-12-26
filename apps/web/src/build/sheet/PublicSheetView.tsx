@@ -28,13 +28,13 @@ import { segmentNames, shareSegment } from 'kithtown'
 import { useEffect } from 'react'
 import { NotFoundPanel } from '../../components/shared/RouteFallbacks'
 import { useMe } from '../../lib/account/accountApi'
+import { useMyPerson } from '../../lib/auth/session'
 import { areaTitle } from '../../lib/pageTitle'
 import type { PublicPatternPage } from '../../lib/sharing/reads'
 import { usePatternSharing, usePublicPattern, usePublicSheet } from '../../lib/sharing/reads'
 import { useTabTitle } from '../../lib/useTabTitle'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { usePatterns } from '../../replica/collections'
-import { useViewerId } from '../../replica/roomCalls'
 import { PublicPattern } from '../mech/Pattern/PublicPattern'
 import { NpcSheet } from '../npc/NpcSheet'
 import { PublicSheet } from './PublicSheet'
@@ -106,7 +106,7 @@ function useOwnPattern(
   segment: string,
   shared: PublicPatternPage | null | undefined
 ): PublicPatternPage | null | undefined {
-  const viewer = useViewerId()
+  const viewer = useMyPerson()
   const own = usePatterns(s => s.mechPatterns.find(p => segmentNames(segment, p.id)))
   const hydrated = usePatterns(s => s.hydrated)
   const sharing = usePatternSharing()?.find(s => s.appId === own?.id)

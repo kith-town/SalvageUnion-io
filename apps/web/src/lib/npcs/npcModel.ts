@@ -74,11 +74,6 @@ export function npcActionName(slug: string): string {
   return resolveNpcAction(slug)?.name ?? slug
 }
 
-/** The slug an action name is stored by (Q3: "a stored ref is a slug, and only a slug"). */
-export function npcActionSlug(name: string): string {
-  return nameToSlug(name)
-}
-
 /**
  * The Tech Level and Salvage Value an entry or a design is scrapped for, each
  * where it has one Scrap has a bucket for (Tech 1 to 6).
@@ -288,12 +283,12 @@ export function statFillFromReference(
       ref.damageType ?? (ref.hitPoints === undefined && ref.structurePoints ? 'SP' : 'HP'),
     actions: [
       ...new Set([
-        ...(ref.actions ?? []).map(npcActionSlug),
+        ...(ref.actions ?? []).map(nameToSlug),
         // What it carries is what it does: a drone's gun is its System's (p.294).
         ...ownItems(ref).flatMap(item =>
           (SalvageUnionReference.resolveActions(item) ?? [])
             .filter(action => !action.hidden)
-            .map(action => npcActionSlug(action.name))
+            .map(action => nameToSlug(action.name))
         )
       ])
     ],

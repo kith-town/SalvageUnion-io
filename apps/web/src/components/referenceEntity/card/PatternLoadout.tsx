@@ -1,9 +1,9 @@
 import type { CSSProperties, ElementType } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { getReferenceEntityName, toEntityModel } from 'salvageunion-reference'
+import { resolveModuleRef } from 'salvageunion-reference/rules'
 import { ITEM_COLUMNS, itemRows } from '../../../build/dash/itemRows'
 import { space } from '../../../design/tokens'
-import { resolveModule } from '../../../lib/rules/mechItems'
 import { referenceEntityCopy } from '../../../messages/components-reference-entity'
 import { Slab } from '../../atoms/Slab'
 import { MiniGrid } from '../../containers/MiniGrid'
@@ -169,7 +169,7 @@ function PatternDrones({
  * at a glance; the Mini opens its Page and Peeks its whole card.
  *
  * MULTIPLES REPEAT. Six machine guns are six lines, matching the loadout the
- * pattern actually installs (and `resolvePatternGroups`, which emits one entry
+ * pattern actually installs (and `patternGroups`, which emits one entry
  * per copy) — a "x6" count would compress the shape of the build out of a list
  * whose whole job is showing it.
  *
@@ -234,7 +234,7 @@ export function PatternLoadoutRows({
     <div className="su-entity-page__loadout" style={LOADOUT_PAGE}>
       {groups.map(group => {
         const slugs = group.entities.map(item => toEntityModel(item as RefMetaEntity).ref.slug)
-        const modules = slugs.every(slug => resolveModule(slug) !== null)
+        const modules = slugs.every(slug => resolveModuleRef(slug) !== null)
         const counts = new Map<string, number>()
         for (const slug of slugs) counts.set(slug, (counts.get(slug) ?? 0) + 1)
         const once = [...counts.keys()]

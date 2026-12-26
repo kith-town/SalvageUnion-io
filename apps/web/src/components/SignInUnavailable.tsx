@@ -1,7 +1,7 @@
 import { componentsCopy } from '../messages/components'
+import { GREY_BAND } from './atoms/wallPaint'
 import { State } from './containers/State'
 import { Button, SplitFrame } from './index'
-import { GREY_HEADER } from './referenceEntity/card/cardChrome'
 
 /**
  * What a press of Sign in answers where this copy of the site has no Discord
@@ -12,7 +12,7 @@ import { GREY_HEADER } from './referenceEntity/card/cardChrome'
  */
 export function SignInUnavailable() {
   return (
-    <SplitFrame name={componentsCopy('signInUnavailable')} fill={GREY_HEADER}>
+    <SplitFrame name={componentsCopy('signInUnavailable')} fill={GREY_BAND}>
       <State
         kind="sign-in-unavailable"
         className="su-not-found__body"

@@ -58,7 +58,7 @@ type MechSheetProps = {
   chassis?: ChassisLike | null
   /**
    * Injectable store — defaults to useUnits.
-   * Pass a stub in tests to avoid Zustand side effects.
+   * Pass a stub in tests to avoid the real store's side effects.
    */
   store?: UnitsStore
   /** The viewer may write it, so Read keeps the vitals live (R11). */

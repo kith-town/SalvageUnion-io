@@ -12,7 +12,6 @@
  */
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
-import { useMyPerson } from '../lib/auth/session'
 import { captureException } from '../lib/observability'
 import { ROOMS_CALL_PATH } from '../rooms/routes'
 import type { GameCallArgs, GameCallName, GameCallResult } from '../worker/shared/gameCalls'
@@ -187,11 +186,6 @@ export function useGamesCall<
       ),
     [name, scopeText]
   )
-}
-
-/** The player as a Games read names its members and holders: their Discord id. */
-export function useViewerId(): string | null {
-  return useMyPerson()
 }
 
 /** Forget every answer: the session ended (they were its account's), or a test starts afresh. */

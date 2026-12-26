@@ -5,9 +5,8 @@
  */
 
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { resolveChassisRef } from 'salvageunion-reference/rules'
+import { resolveChassisRef, resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { resolveClass } from '../../lib/classRef'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
 import { buildLogCopy } from '../../messages/build-log'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -39,8 +38,8 @@ type NameOf = (slug: string) => string | undefined
 
 /** Fields that hold a list of the book's things, and how each is named. */
 const LISTS: Record<string, NameOf> = {
-  systems: slug => resolveSystem(slug)?.name,
-  modules: slug => resolveModule(slug)?.name,
+  systems: slug => resolveSystemRef(slug)?.name,
+  modules: slug => resolveModuleRef(slug)?.name,
   abilities: slug => SalvageUnionReference.Abilities.getBySlug(slug)?.name,
   equipment: slug => resolveEquipment(slug)?.name,
   // Each already in words (`injuriesNamed`).

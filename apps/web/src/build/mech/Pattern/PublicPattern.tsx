@@ -71,7 +71,6 @@ import { useUnits } from '../../../replica/units'
 import { useCitePageCredit } from '../../../stores/pageCredit'
 import { SignInControl } from '../../account/SignInControl'
 import { HomebrewControls } from '../../homebrew/HomebrewControls'
-import { CREDIT_EVERY_PUBLIC_PATTERN } from '../../rulings.model'
 import { ShareStatusDialog } from '../../sharing/ShareStatusDialog'
 import { RailActs } from '../../sheet/RailActs'
 import { builtToast, mechNamesTaken } from './buildConfirm.model'
@@ -169,9 +168,8 @@ export function PublicPattern({ answer }: { answer: PublicPatternAnswer }) {
   // Where a book page cites its printings, this one credits its maker.
   useCitePageCredit(mechCopy('homebrewMadeBy', { madeBy }))
 
-  // Public: read by link (not its maker), or its maker's set so. With the
-  // other ruling only a pattern on the Reference credits, as its foot does.
-  const credited = CREDIT_EVERY_PUBLIC_PATTERN && (!mine || visibility === 'link')
+  // Public: read by link (not its maker), or its maker's set so.
+  const credited = !mine || visibility === 'link'
   const chassis = patternChassis(pattern)
   const refPattern = pagePattern(pattern)
   const meta = chassis ? resolveEntityPageMeta(chassis, refPattern) : undefined

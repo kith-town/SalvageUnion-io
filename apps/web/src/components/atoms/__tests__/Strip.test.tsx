@@ -8,8 +8,8 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render } from '@testing-library/react'
 import { noteWrite } from '../../../replica/unsaved'
-import type { PhoneVital } from '../PhoneVitals'
 import { Strip } from '../Strip'
+import type { PhoneVital } from '../vitalControl'
 
 function renderVital(over: Partial<PhoneVital> = {}) {
   const onChange = mock((_next: number) => {})

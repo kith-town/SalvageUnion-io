@@ -98,6 +98,7 @@ export const shadow = {
  * shadow), `base` for a move (transform, a slide, a float), `phase` a screen's
  * phase changing (Play's bar and foot recolouring with the Situation), `loop`
  * the period of a loading loop (`--dur-*`).
+ * @testOnly
  */
 export const duration = {
   fast: '120ms',

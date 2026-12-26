@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import type { StatGroup } from 'salvageunion-reference'
 import { cn } from '../../lib/cn'
 import { Stat } from './Stat'
@@ -40,10 +39,6 @@ type StatColumnProps = {
   stats: StatColumnCell[]
   /** Names the list (`aria-label`), e.g. "Gopher stats". */
   label: string
-  /** The compact cells, for a narrow column beside other content (the app mech sheet's hero). */
-  compact?: boolean
-  /** A cell's own style, by its index (a band's fill order, `EntityPageStamps`). */
-  cellStyle?: (index: number) => CSSProperties
 }
 
 /**
@@ -62,20 +57,16 @@ function loneStatCells(stats: readonly Pick<StatColumnCell, 'group'>[]): boolean
   return lone
 }
 
-export function StatColumn({ stats, label, compact = false, cellStyle }: StatColumnProps) {
+export function StatColumn({ stats, label }: StatColumnProps) {
   if (stats.length === 0) return null
   const lone = loneStatCells(stats)
   return (
-    <ul
-      className={cn('su-grid su-stat-column', compact && 'su-stat-column--compact')}
-      aria-label={label}
-    >
+    <ul className="su-grid su-stat-column" aria-label={label}>
       {stats.map((stat, index) => (
         <li
           key={stat.key}
           className={cn('su-stat-column__cell', lone[index] && 'su-stat-column__cell--lone')}
           title={stat.hoverText}
-          style={cellStyle?.(index)}
         >
           <Stat label={stat.label} value={stat.value} className="su-stat-column__stat" />
         </li>

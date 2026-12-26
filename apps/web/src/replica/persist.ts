@@ -108,7 +108,10 @@ const indexedDbStorage: ReplicaStorage = {
 
 let storage: ReplicaStorage = indexedDbStorage
 
-/** A unit test's own storage; `null` puts the browser's back. */
+/**
+ * A unit test's own storage; `null` puts the browser's back.
+ * @testOnly
+ */
 export function setReplicaStorage(next: ReplicaStorage | null): void {
   storage = next ?? indexedDbStorage
 }
@@ -275,7 +278,10 @@ export async function keepOutbox(
   return stored
 }
 
-/** A unit test's reset. */
+/**
+ * A unit test's reset.
+ * @testOnly
+ */
 export function resetPersist(): void {
   stopKeeping?.()
   stopKeeping = null

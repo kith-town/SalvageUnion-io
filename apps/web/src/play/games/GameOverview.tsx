@@ -1,28 +1,25 @@
 /**
  * GameOverview — a Game page's first tab (play.md §3): what is going on. A
  * player with no pilot here is asked for one first, with one button. Then what
- * the Game is and when it next meets, an ended session's recap, the proposals
- * waiting for the reader and the ones a Mediator sent, and how many players
+ * the Game is and when it next meets, an ended session's recap, and how many players
  * have a pilot. Who they are is the Party tab's, never repeated here.
  */
 
 import type { CSSProperties } from 'react'
 import { Button, SlabSection, Stat, Text, TitledBox, tokens } from '../../components/index'
 import { useConfirm } from '../../components/shared/useConfirm'
+import { useMyPerson } from '../../lib/auth/session'
 import { useHydrateEntities, useOwnUnits } from '../../lib/entities'
 import { formatDay, todayDay } from '../../lib/formatDate'
 import { newInGameHref } from '../../lib/wizard/fromGame'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
 import type { GameCallResult } from '../../replica/roomCalls'
-import { useViewerId } from '../../replica/roomCalls'
 import { useTableRead } from '../../replica/useTable'
 import { AddFromTrainingBay } from './AddFromTrainingBay'
 import { bringChoices } from './addFromTrainingBay.model'
 import { gameTabPath } from './gameTabs.model'
 import { LastSession } from './LastSession'
-import { ProposalInbox } from './ProposalInbox'
-import { ProposalsSent } from './ProposalsSent'
 import { playersReady, readyWords } from './seatRows.model'
 import { useNextSession } from './useNextSession'
 
@@ -66,7 +63,7 @@ function AboutGame({ game, kithDay }: { game: Game; kithDay: string | undefined 
  */
 function BringAPilot({ game }: { game: Game }) {
   const gameId = game._id
-  const viewerId = useViewerId()
+  const viewerId = useMyPerson()
   const members = useTableRead('games.members', { gameId })
   const listing = useGameListing(gameId)
   useHydrateEntities(['pilot', 'mech', 'softLink'])
@@ -150,10 +147,6 @@ export function GameOverview({ game, kithDay }: { game: Game; kithDay: string | 
       <AboutGame game={game} kithDay={kithDay} />
       {/* An ended session's recap stands until the next one starts (r6 C1). */}
       <LastSession gameId={gameId} place="lead" plans={plans} />
-      {/* Renders nothing until the Mediator has asked something. */}
-      <ProposalInbox gameId={gameId} />
-      {/* `ops.sent` is the Mediator's alone (`requireMediator`). */}
-      {game.mediator && <ProposalsSent gameId={gameId} />}
       <PartyReady gameId={gameId} />
       {/* The table's record: nothing until the Game has been played. */}
       <LastSession gameId={gameId} place="after" />

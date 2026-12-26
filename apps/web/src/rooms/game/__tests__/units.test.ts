@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, STRANGER, table } from './harness'
+import { AT, bodies, CREATOR, MEDIATOR, op, PLAYER, STRANGER, seat, seatIn, table } from './harness'
 
 function withCrew() {
   const made = table()
@@ -100,17 +100,6 @@ describe('writing by ops', () => {
     )
   })
 
-  test('a stand-in boards an away pilot only into its own player’s Mech, and ends their turn', () => {
-    const { room } = withCrew()
-    room.units.create(CREATOR, { id: 'm9', kind: 'mech', body: bodies.mech('m9'), at: AT })
-    room.units.seeWhoIsHere(() => new Set([MEDIATOR]))
-    expect(() => room.play.board(MEDIATOR, 'p1', 'm9', AT)).toThrow('not this Pilot’s player’s')
-    room.play.board(MEDIATOR, 'p1', 'm1', AT)
-    expect(room.play.seat('p1')?.mount).toEqual({ kind: 'boarded', mechId: 'm1' })
-    room.scene.setUpNow(MEDIATOR, 'p1', AT + 1)
-    expect(room.scene.endTurn(MEDIATOR, AT + 2)).toBe('p1')
-  })
-
   test('standing in is play only: a player, or a room that has not said who is here, stands in for nobody', () => {
     const { room } = withCrew()
     expect(() => room.units.submit(MEDIATOR, [op('p1', { currentHP: 1 })])).toThrow(
@@ -196,96 +185,6 @@ describe('writing by ops', () => {
   })
 })
 
-describe('proposals', () => {
-  test('the Mediator proposes, the holder applies, and a newer proposal supersedes', () => {
-    const { room } = withCrew()
-    expect(() =>
-      room.proposals.propose(PLAYER, {
-        id: 'x',
-        unitId: 'p1',
-        field: 'currentHP',
-        value: 1,
-        at: AT
-      })
-    ).toThrow('Only the Mediator')
-    room.proposals.propose(MEDIATOR, {
-      id: 'pr1',
-      unitId: 'p1',
-      field: 'currentHP',
-      value: 2,
-      at: AT
-    })
-    room.proposals.propose(MEDIATOR, {
-      id: 'pr2',
-      unitId: 'p1',
-      field: 'currentHP',
-      value: 1,
-      reason: '  Rifle volley ',
-      at: AT + 1
-    })
-    expect(room.proposals.pending(PLAYER).map(p => [p._id, p.after, p.reason])).toEqual([
-      ['pr2', 1, 'Rifle volley']
-    ])
-    expect(room.proposals.pending(CREATOR)).toEqual([])
-    expect(room.proposals.sent(MEDIATOR).map(p => [p._id, p.state])).toEqual([
-      ['pr2', 'proposed'],
-      ['pr1', 'superseded']
-    ])
-    expect(() => room.proposals.applyProposal(MEDIATOR, 'pr2', AT + 2)).toThrow('Only the owner')
-    expect(room.proposals.applyProposal(PLAYER, 'pr2', AT + 2).ok).toBe(true)
-    expect(room.units.list(PLAYER).find(u => u.id === 'p1')?.body.currentHP).toBe(1)
-    expect(() => room.proposals.applyProposal(PLAYER, 'pr2', AT + 3)).toThrow(
-      'already been answered'
-    )
-  })
-
-  test('a proposal applies over the holder’s own later edit, and a decline is kept', () => {
-    const { room } = withCrew()
-    room.proposals.propose(MEDIATOR, {
-      id: 'pr1',
-      unitId: 'p1',
-      field: 'currentHP',
-      value: 2,
-      at: AT
-    })
-    room.units.submit(PLAYER, [op('p1', { currentHP: 5 })])
-    expect(room.proposals.applyProposal(PLAYER, 'pr1', AT + 1).ok).toBe(true)
-    room.proposals.propose(MEDIATOR, {
-      id: 'pr2',
-      unitId: 'm1',
-      field: 'currentSP',
-      value: 1,
-      at: AT
-    })
-    room.proposals.declineProposal(PLAYER, 'pr2')
-    expect(room.proposals.sent(MEDIATOR).find(p => p._id === 'pr2')?.state).toBe('declined')
-  })
-
-  test('an unassigned unit takes no proposal, and a long reason is refused, not cut', () => {
-    const { room } = withCrew()
-    room.units.unassign(PLAYER, 'p1', AT)
-    expect(() =>
-      room.proposals.propose(MEDIATOR, {
-        id: 'a',
-        unitId: 'p1',
-        field: 'currentHP',
-        value: 1,
-        at: AT
-      })
-    ).toThrow('unassigned')
-    expect(() =>
-      room.proposals.propose(MEDIATOR, {
-        id: 'b',
-        unitId: 'm1',
-        field: 'currentSP',
-        value: 1,
-        reason: 'x'.repeat(141),
-        at: AT
-      })
-    ).toThrow('at most 140')
-  })
-})
-
 describe('assignment', () => {
   test('a player takes a free unit; only the table runner reassigns a held one', () => {
     const { room } = withCrew()
@@ -311,9 +210,9 @@ describe('removing', () => {
       from: { type: 'mech', id: 'm1' },
       to: { type: 'pilot', id: 'p1' }
     })
-    room.play.board(PLAYER, 'p1', 'm1', AT)
+    seat(room, 'p1', 'm1')
     room.units.remove(PLAYER, 'm1')
-    expect(room.play.seat('p1')?.mount).toEqual({ kind: 'foot' })
+    expect(seatIn(room, 'p1')?.mount).toEqual({ kind: 'foot' })
     expect(room.units.history(PLAYER, 'm1')).toEqual([])
   })
 

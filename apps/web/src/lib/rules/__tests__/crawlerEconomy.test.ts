@@ -28,8 +28,6 @@ import {
   payUpkeep,
   performDeterioration,
   poolAvailableAtOrAbove,
-  refundDraws,
-  restoreSpPatch,
   upkeepOwed,
   upkeepShortfall
 } from '../crawlerEconomy'
@@ -340,26 +338,6 @@ describe('convertScrap', () => {
   it('returns null when the from-bucket is short or the rate is inexact', () => {
     expect(convertScrap({ tl1: 3 }, 1, 4, 4)).toBeNull()
     expect(convertScrap({ tl1: 3 }, 1, 3, 4)).toBeNull()
-  })
-})
-
-describe('restoreSpPatch (p.220)', () => {
-  const crawler = crawlerFixture({
-    id: 'c',
-    name: 'Calypso',
-    techLevel: 2,
-    currentSP: 10,
-    scrapPool: { tl1: 9, tl2: 2, tl3: 1 }
-  })
-  it('takes 1 Scrap of the crawler’s Tech Level or higher for each SP', () => {
-    const paid = restoreSpPatch(crawler, 3)
-    expect(paid?.patch).toEqual({ scrapPool: { tl1: 9, tl2: 0, tl3: 0 }, currentSP: 13 })
-    expect(refundDraws({ tl2: 1 }, paid?.draws ?? [])).toEqual({ tl2: 3, tl3: 1 })
-  })
-  it('is refused past the pool or the maximum', () => {
-    expect(restoreSpPatch(crawler, 4)).toBeNull()
-    const full = { ...crawler, currentSP: undefined, scrapPool: { tl2: 9 } }
-    expect(restoreSpPatch(full, 1)).toBeNull()
   })
 })
 

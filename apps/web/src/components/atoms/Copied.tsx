@@ -5,34 +5,20 @@ import { atomsCopy } from '../../messages/components-atoms'
 
 /**
  * The copy control's own icon (chrome K5): `icon` at rest, a `Check` of the
- * same size for the moment after a copy lands (`useCopied`), with the word
- * "Copied" where `word` asks for it.
+ * same size for the moment after a copy lands (`useCopied`).
  */
 export function CopiedIcon({
   copied,
   icon,
-  size,
-  word = false
+  size
 }: {
   copied: boolean
   /** The control's resting icon, `aria-hidden`. */
   icon: ReactNode
   /** The line's Size, the resting icon's (`iconSize`), which the Check takes. */
   size: keyof typeof iconSize
-  /**
-   * Say "Copied" beside the Check, where an icon-only control gave a sighted
-   * reader too little to see (r3 L6). Hidden from a screen reader, which
-   * hears `CopiedStatus`.
-   */
-  word?: boolean
 }) {
-  if (!copied) return icon
-  return (
-    <>
-      <Check aria-hidden="true" size={iconSize[size]} />
-      {word && <span aria-hidden="true">{atomsCopy('copied')}</span>}
-    </>
-  )
+  return copied ? <Check aria-hidden="true" size={iconSize[size]} /> : icon
 }
 
 /**

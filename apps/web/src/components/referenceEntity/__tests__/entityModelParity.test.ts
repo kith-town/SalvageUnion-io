@@ -20,6 +20,7 @@ import type {
   RefObjectTable
 } from 'salvageunion-reference'
 import {
+  droneOwnLoadout,
   EntitySchemaNames,
   extractVisibleActions,
   firstParagraphText,
@@ -34,6 +35,8 @@ import {
   isAbility,
   isTitanicAction,
   MEASURED_KEYWORD_SHORT,
+  nestedEntityGroups,
+  patternGroups,
   plainTraitText,
   resolveGrantedEntities,
   resolveTable,
@@ -48,11 +51,6 @@ import { resolveCardTone } from '../card/entityCardTone'
 import { resolveEntityPageMeta } from '../card/entityPage'
 import { resolveNestedSections } from '../card/nestedSections'
 import type { ActionFields } from '../card/referenceEntityCardTypes'
-import {
-  resolveDroneOwnLoadout,
-  resolveNestedEntities,
-  resolvePatternGroups
-} from '../card/resolveNestedEntities'
 import { buildReferenceEntityStats } from '../referenceEntityStatsConfig'
 
 type Schema = RefEnumSchemaName | 'actions'
@@ -303,11 +301,9 @@ describe('toEntityModel parity, every entity', () => {
       const { schemaName, entity } = row
       const model = toEntityModel(entity)
       const droneLoadout =
-        schemaName === 'drones' || schemaName === 'vehicles'
-          ? resolveDroneOwnLoadout(entity)
-          : undefined
+        schemaName === 'drones' || schemaName === 'vehicles' ? droneOwnLoadout(entity) : undefined
       const expectedGroups = [
-        ...resolveNestedEntities(entity).map(g => [g.label, g.entities.map(nameOf)]),
+        ...nestedEntityGroups(entity).map(g => [g.label, g.entities.map(nameOf)]),
         ...(droneLoadout && droneLoadout.systems.length > 0
           ? [['Systems', droneLoadout.systems.map(nameOf)]]
           : []),
@@ -379,7 +375,7 @@ describe('toEntityModel parity, every chassis pattern', () => {
       agree(
         id,
         model.children.map(g => [g.label, g.items.map(i => i.name)]),
-        resolvePatternGroups(pattern).map(g => [g.label, g.entities.map(nameOf)])
+        patternGroups(pattern).map(g => [g.label, g.entities.map(nameOf)])
       )
     }
   })

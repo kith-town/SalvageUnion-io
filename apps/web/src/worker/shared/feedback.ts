@@ -53,11 +53,6 @@ export function acceptFeedback(
   return desk.accept(db, note, now)
 }
 
-/** Every note one sender sent: the account is going. */
-export function dropFeedbackOf(db: SharedDb, senders: string[]): Promise<void> {
-  return desk.dropOf(db, senders)
-}
-
 export type { FeedbackMailBinding, SweepResult }
 
 /**

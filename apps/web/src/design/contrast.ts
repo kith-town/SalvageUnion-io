@@ -91,8 +91,7 @@ function colorToken(value: string): string | undefined | null {
 /**
  * The opaque sRGB a CSS colour string paints, or `undefined` when it cannot be
  * known without the page: an unknown variable, a translucent colour (its ground
- * decides: `resolveColorOver` composites it over a known one), or a syntax
- * this does not model. Understands rgb and six-digit hex, `black`/`white`,
+ * decides), or a syntax this does not model. Understands rgb and six-digit hex, `black`/`white`,
  * `var(--color-*)` over the token scale, and `color-mix(in srgb, …)` of any of
  * those.
  */
@@ -112,30 +111,6 @@ export function resolveColor(css: string): Rgb | undefined {
   const mix = value.match(/^color-mix\((.*)\)$/)
   if (mix) return resolveMix(mix[1] ?? '')
   return undefined
-}
-
-/**
- * The opaque sRGB a CSS colour paints over a KNOWN opaque `ground`: what
- * `resolveColor` refuses because the page decides it, decided. An opaque
- * colour paints itself; a translucent rgb colour with an alpha — directly or
- * via a `var(--color-*)` token, such as the `ink50` rung — is composited over
- * the ground by its alpha, as the browser does. `undefined` for what neither
- * models.
- */
-export function resolveColorOver(css: string, ground: Rgb): Rgb | undefined {
-  const opaque = resolveColor(css)
-  if (opaque) return opaque
-  const value = css.trim()
-  const token = colorToken(value)
-  if (token !== null) return token ? resolveColorOver(token, ground) : undefined
-  const rgba = value.match(
-    /^rgb\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*\/\s*([\d.]+)(%?)\s*\)$/
-  )
-  if (!rgba) return undefined
-  const alpha = Math.min(1, Number(rgba[4]) / (rgba[5] ? 100 : 1))
-  return [1, 2, 3].map(
-    (i, at) => Number(rgba[i]) * alpha + (ground[at] ?? 0) * (1 - alpha)
-  ) as unknown as Rgb
 }
 
 /** The two foregrounds a band may print in, by token name. */
@@ -168,5 +143,8 @@ export function foregroundOn(band: string | undefined, fallback: Foreground = 'p
     : 'paper'
 }
 
-/** WCAG AA for body text: the ratio a foreground must reach to print on a band. */
+/**
+ * WCAG AA for body text: the ratio a foreground must reach to print on a band.
+ * @testOnly
+ */
 export const TEXT_CONTRAST = 4.5

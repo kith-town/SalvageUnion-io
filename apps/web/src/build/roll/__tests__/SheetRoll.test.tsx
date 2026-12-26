@@ -435,20 +435,6 @@ describe('SheetRoll', () => {
     expect(screen.getByRole('button', { name: /^Green Laser/ }).textContent).toContain('+2 Heat')
   })
 
-  test('a Scene scales the Heat a roll makes', () => {
-    const mech = mechFixture({ id: 'mech-roll-3', chassisRef: 'mazona', systems: ['green-laser'] })
-    const units = { store: stubStore(mech).store as never, pilot: null, mech, crawler: null }
-    const [laser] = rollChoices({
-      kind: 'mech',
-      mech,
-      pilot: null,
-      pilotIsTheirs: false,
-      crawler: null
-    }).attacks
-    if (!laser) throw new Error('no Green Laser')
-    expect(rollCost(units, laser, leastOf(laser), 2).parts).toEqual(['+4 Heat'])
-  })
-
   test('a cost of X is asked, then paid', async () => {
     const { calls } = sheet({ modules: ['mech-scrambler'] })
     press('Roll')
@@ -541,8 +527,8 @@ describe('SheetRoll', () => {
 })
 
 test('a table in an opened row reads on the sheet, and rolls where there is no Roll', async () => {
-  const { resolveSystem } = await import('../../../lib/rules/mechItems')
-  const hatch = resolveSystem('escape-hatch')
+  const { resolveSystemRef } = await import('salvageunion-reference/rules')
+  const hatch = resolveSystemRef('escape-hatch')
   if (!hatch) throw new Error('fixture: no Escape Hatch')
   const mech = mechFixture({ id: 'm', chassisRef: 'mazona', systems: ['escape-hatch'] })
   const alone = render(<RowRules entity={hatch} />)
@@ -609,7 +595,7 @@ test('Heat printed as dice is asked, never paid as 1 unasked', () => {
   const [cannon] = rollChoices(mechUnit(mech)).attacks
   if (!cannon) throw new Error('no cannon')
   expect(asks(cannon).heat).toBe(true)
-  expect(rollEconomy(cannon, { ...leastOf(cannon), heat: 7 }, 1).heat).toBe(7)
+  expect(rollEconomy(cannon, { ...leastOf(cannon), heat: 7 }).heat).toBe(7)
 })
 
 test('a pilot’s gear: two of one weapon are one line, and damage in its text attacks', () => {
@@ -637,7 +623,7 @@ test('the Siege Ram’s X is Heat: it attacks, and no EP is asked', () => {
   const ram = rollChoices(mechUnit(mech)).attacks.find(({ name }) => name === 'Siege Ram')
   if (!ram) throw new Error('no Siege Ram')
   expect(asks(ram)).toEqual({ heat: true, cost: false })
-  expect(rollEconomy(ram, { heat: 4, cost: 1 }, 1)).toMatchObject({ heat: 4, epCost: 0 })
+  expect(rollEconomy(ram, { heat: 4, cost: 1 })).toMatchObject({ heat: 4, epCost: 0 })
 })
 
 test('a Trade Caravan’s Trading Bay rolls on its own table', () => {
@@ -706,11 +692,11 @@ test('one payment rolls for each attack it covers', () => {
   const picks = { heat: 3, cost: 4 }
   expect(rollsLeft(named('Rotary Minigun'), picks)).toBe(1)
   expect(rollsLeft(named('Multi-Targeter'), picks)).toBe(3)
-  expect(rollEconomy(named('Multi-Targeter'), picks, 1).epCost).toBe(4)
+  expect(rollEconomy(named('Multi-Targeter'), picks).epCost).toBe(4)
   expect(rollsLeft(named('Weapon Link'), picks)).toBe(2)
   // Its EP and its Heat are one number: the weapons fired.
   expect(asks(named('Alpha Strike Module'))).toEqual({ cost: true, heat: false })
-  expect(rollEconomy(named('Alpha Strike Module'), picks, 1)).toMatchObject({ epCost: 4, heat: 4 })
+  expect(rollEconomy(named('Alpha Strike Module'), picks)).toMatchObject({ epCost: 4, heat: 4 })
 })
 
 test('targets that share a roll have one; an Ally rolls their own', () => {
@@ -728,7 +714,7 @@ test('targets that share a roll have one; an Ally rolls their own', () => {
   const [first] = attacks
   if (!first) throw new Error('no attack')
   const units = { store: stubStore(pilot).store as never, pilot, mech: null, crawler: null }
-  expect(rollCost(units, first, leastOf(first), 1).down).toContain('at 0 HP')
+  expect(rollCost(units, first, leastOf(first)).down).toContain('at 0 HP')
 })
 
 test('a working Meld Regenerator, and an added Reinforced Chassis, replace Critical Damage', () => {

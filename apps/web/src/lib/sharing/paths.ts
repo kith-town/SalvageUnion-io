@@ -8,7 +8,7 @@
  * can read.
  */
 
-export { PHOTOS_PATH, photoPath } from 'game-domain/schemas/photo'
+export { PHOTOS_PATH } from 'game-domain/schemas/photo'
 
 export const SHARED_PATH = '/__shared'
 

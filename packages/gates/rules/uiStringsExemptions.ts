@@ -155,9 +155,8 @@ export const EXEMPTIONS: readonly StringExemption[] = [
   },
   {
     file: 'apps/web/src/lib/rules/actionPatches.ts',
-    strings: ['Core Mechanic', 'EP or AP'],
-    reason:
-      "A roll-table lookup key, and the dataset's activationCurrency value compared against: machine keys."
+    strings: ['Core Mechanic'],
+    reason: 'A roll-table lookup key: a machine key.'
   },
   {
     file: 'apps/web/src/build/sheet/liveSheetBarStyles.model.ts',
@@ -296,18 +295,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'CSS `color-mix()` values: band colours, never drawn as words.'
   },
   {
-    file: 'apps/web/src/components/referenceEntity/card/cardGrain.ts',
-    strings: [
-      "<filter id='",
-      "<feTurbulence type='fractalNoise' baseFrequency='",
-      "<feColorMatrix in='n' type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0",
-      "<feComposite in='SourceGraphic' in2='m' operator='in'/>",
-      "<rect width='100%' height='100%' fill='",
-      "<svg xmlns='http://www.w3.org/2000/svg' aria-hidden='true' width='100%' height='100%'>"
-    ],
-    reason: "The grain texture's SVG, built as a string for a CSS background: markup."
-  },
-  {
     file: 'apps/web/src/components/referenceEntity/card/choiceAnchoring.ts',
     strings: ['per tech level', 'tech level'],
     reason:
@@ -320,11 +307,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     ],
     reason:
       "The book's own words, printed under each of the five such patterns (Salvage Union Core Book pp.101, 103, 105, 107, 109): game text, which stays the book's."
-  },
-  {
-    file: 'apps/web/src/components/referenceEntity/referenceEntityHelpers.ts',
-    strings: ['color-mix(in srgb,'],
-    reason: 'The head of a CSS `color-mix()` value.'
   },
   {
     file: 'apps/web/src/components/shared/EntityPhoto.tsx',

@@ -32,28 +32,16 @@ import { WritesBlockedOffline } from './sync'
 import { dropTableState, isStateTable, putTableState, serveTableState } from './tableState'
 
 /**
- * The replica's table for each record table a room keeps. What the table
- * plays under, the table in play, and a Game's Opposition and running
- * encounter, are held apart, per room (`tableState.ts`).
+ * The replica's table for each record table a room keeps. A table's
+ * own state is held apart, per room (`tableState.ts`).
  */
 const RECORD_TABLE: Record<RecordTable, Table | null> = {
   patterns: 'mechPattern',
   encounters: 'encounter',
   npcTray: 'encounterNpc',
-  opposition: null,
-  mediator: null,
-  scene: null,
-  salvageArea: null,
   safety: null,
-  session: null,
   game: null,
   members: null,
-  seats: null,
-  downtime: null,
-  proposals: null,
-  sentProposals: null,
-  rolls: null,
-  alerts: null,
   events: null,
   crew: null,
   sharing: null
@@ -238,7 +226,10 @@ export function beforeReopening(work: () => Promise<unknown>): () => void {
 /** A unit test's stand-in for each room it has not opened (`test/roomsStub.ts`); none in the app. */
 let standIn: ((gameId: string | null) => Room | null) | null = null
 
-/** Answer `roomOf` for every room not open with `rooms`: a unit test's seam, so its writes land. */
+/**
+ * Answer `roomOf` for every room not open with `rooms`: a unit test's seam, so its writes land.
+ * @testOnly
+ */
 export function standInRooms(rooms: ((gameId: string | null) => Room | null) | null): void {
   standIn = rooms
 }

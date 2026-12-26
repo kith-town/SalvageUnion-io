@@ -6,30 +6,25 @@
  */
 
 import { describe, expect, test } from 'bun:test'
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { must } from '../../../components/__tests__/must'
-import {
-  itemEconomy,
-  itemUsesRemaining,
-  repairScrapCost,
-  resolveModule,
-  resolveSystem
-} from '../mechItems'
+import { itemEconomy, itemUsesRemaining, repairScrapCost } from '../mechItems'
 
 describe('itemEconomy', () => {
   test('Smoke Machine: EP cost 2, no heat, no uses', () => {
-    const entity = resolveSystem('smoke-machine')
+    const entity = resolveSystemRef('smoke-machine')
     expect(entity).toBeTruthy()
     expect(itemEconomy(must(entity))).toEqual({ epCost: 2, heat: 0, maxUses: 0 })
   })
 
   test('AFF Coolant Foam: EP cost 1 with Uses 5', () => {
-    const entity = resolveSystem('aff-coolant-foam')
+    const entity = resolveSystemRef('aff-coolant-foam')
     expect(entity).toBeTruthy()
     expect(itemEconomy(must(entity))).toEqual({ epCost: 1, heat: 0, maxUses: 5 })
   })
 
   test('Mini Mortar: no EP cost, Uses 5', () => {
-    const entity = resolveSystem('mini-mortar')
+    const entity = resolveSystemRef('mini-mortar')
     expect(entity).toBeTruthy()
     const economy = itemEconomy(must(entity))
     expect(economy.epCost).toBe(0)
@@ -37,7 +32,7 @@ describe('itemEconomy', () => {
   })
 
   test('Green Laser: Hot weapon — no EP cost, +2 heat per use', () => {
-    const entity = resolveSystem('green-laser')
+    const entity = resolveSystemRef('green-laser')
     expect(entity).toBeTruthy()
     const economy = itemEconomy(must(entity))
     expect(economy.epCost).toBe(0)
@@ -45,23 +40,23 @@ describe('itemEconomy', () => {
   })
 })
 
-describe('resolveSystem / resolveModule ref forms', () => {
+describe('resolveSystemRef / resolveModuleRef ref forms', () => {
   // Installed loadout refs are stored as slugs, and only slugs resolve.
-  test('resolveSystem matches a slug ref, and not the display name', () => {
-    const bySlug = resolveSystem('mini-mortar')
+  test('resolveSystemRef matches a slug ref, and not the display name', () => {
+    const bySlug = resolveSystemRef('mini-mortar')
     expect(bySlug).toBeTruthy()
     expect(bySlug?.name).toBe('Mini Mortar')
-    expect(resolveSystem('Mini Mortar')).toBeNull()
+    expect(resolveSystemRef('Mini Mortar')).toBeNull()
   })
 
-  test('resolveModule matches a slug ref', () => {
-    const bySlug = resolveModule('comms-module')
+  test('resolveModuleRef matches a slug ref', () => {
+    const bySlug = resolveModuleRef('comms-module')
     expect(bySlug).toBeTruthy()
     expect(bySlug?.name).toBe('Comms Module')
   })
 
   test('unresolvable ref returns null (no throw)', () => {
-    expect(resolveSystem('not-a-real-system')).toBeNull()
+    expect(resolveSystemRef('not-a-real-system')).toBeNull()
   })
 })
 

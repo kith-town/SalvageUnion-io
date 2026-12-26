@@ -1,12 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { font, fontSize, space } from '../../design/tokens'
-import { cn } from '../../lib/cn'
 
 type FieldErrorProps = {
   /** The message. Renders nothing when null/undefined/false/'' — call sites can pass a bare expression. */
   children?: ReactNode
-  /** Call-site classes (spacing only). Never restyle colour or type here. */
-  className?: string
   /** Call-site spacing: the margin above the line, a step of the space scale. */
   spaceAbove?: keyof typeof space
   /**
@@ -49,7 +46,7 @@ const LINE = {
  * A block-level `<span>`, not a `<p>`, so it is valid inside phrasing content
  * such as a field's wrapper.
  */
-export function FieldError({ children, className, spaceAbove, id }: FieldErrorProps) {
+export function FieldError({ children, spaceAbove, id }: FieldErrorProps) {
   // An empty live region still announces on some screen readers.
   if (children === null || children === undefined || children === false || children === '') {
     return null
@@ -58,7 +55,7 @@ export function FieldError({ children, className, spaceAbove, id }: FieldErrorPr
     <span
       id={id}
       role="alert"
-      className={cn('su-message--bad', className)}
+      className="su-message--bad"
       style={spaceAbove === undefined ? LINE : { ...LINE, marginTop: space[spaceAbove] }}
     >
       {children}

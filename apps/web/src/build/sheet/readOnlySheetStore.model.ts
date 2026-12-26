@@ -45,7 +45,7 @@ import type { Mech } from 'game-domain/schemas/mech'
 import type { Npc } from 'game-domain/schemas/npc'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { SoftLink } from 'game-domain/schemas/softLink'
-import { create } from 'zustand'
+import { createStore } from '../../lib/createStore'
 import type { ServerCrawler, ServerOwnable } from '../../lib/games/gameRoster'
 import { softLinkOf } from '../../lib/links/linkSync'
 import { parseFrozenEntity } from '../../lib/schemas/frozenEntity'
@@ -227,5 +227,5 @@ export function makeReadOnlySheetStore(data: ReadOnlySheetData): UnitsStore {
     transfer: readOnlyWrite
   }
 
-  return create<UnitsState>(() => state)
+  return createStore(state)
 }

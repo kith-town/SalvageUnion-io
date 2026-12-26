@@ -6,8 +6,7 @@
  *    crawler's Tech Level or lower (one higher once per Downtime for a Research
  *    Engineer, p.216) costs its Salvage Value in Scrap of its Tech Level or
  *    higher from the crawler's pool. Short, nothing is spent and the shortfall
- *    is said. Crafting spends Scrap in Play's panel alone (`DOWNTIME_RULINGS.craftSpends`;
- *    the crawler sheet's Crafting Bay opens the same panel, r7 D7):
+ *    is said. Crafting spends Scrap in the Crafting Bay's panel alone (r7 D7):
  *    the Live Sheet's Manage Systems stays free hand-editing (surfaces §2).
  *  - **Trade** (p.223): after the availability roll the wares are picked at
  *    random at the rolled Tech Level (the rules allow random or the

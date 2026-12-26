@@ -3,12 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { isCutoutUrl } from 'salvageunion-reference'
 import { ease } from '../../design/tokens'
 import { cn } from '../../lib/cn'
-import {
-  CARD_IMAGE_CONTAINER_WIDTH,
-  cardImageSizes,
-  heroImageSizes,
-  plateImageSizes
-} from './cardImageSizes'
+import { CARD_IMAGE_CONTAINER_WIDTH, cardImageSizes, heroImageSizes } from './cardImageSizes'
 import { heroArtCrop } from './heroArtCrop'
 
 type CardImageProps = {
@@ -39,11 +34,6 @@ type CardImageProps = {
    * page's preload must repeat.
    */
   hero?: boolean
-  /**
-   * With `hero`: the plate's height is capped (the front door's art plate), so
-   * its `sizes` is `plateImageSizes`, not the column's.
-   */
-  plate?: boolean
   /** With `hero`: the art stands bare, with no paper plate or hairline frame (a book's cover). */
   bare?: boolean
   /** With `hero`: the line under the plate that names the art and whose it is. */
@@ -75,7 +65,6 @@ export function CardImage({
   compact,
   aside,
   hero,
-  plate,
   bare = false,
   caption
 }: CardImageProps) {
@@ -132,7 +121,7 @@ export function CardImage({
         ref={imgRef}
         src={url}
         srcSet={srcSet}
-        sizes={srcSet ? (plate ? plateImageSizes() : heroImageSizes(url)) : undefined}
+        sizes={srcSet ? heroImageSizes(url) : undefined}
         alt={alt}
         className={crop ? 'su-entity-hero__img su-entity-hero__img--crop' : 'su-entity-hero__img'}
         style={{ ...crop?.image, opacity: loaded ? 1 : 0 }}

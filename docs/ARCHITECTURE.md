@@ -23,7 +23,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
    One entry, `apps/web/src/styles/entry.css` (tokens, `layer(su-reset)`, `layer(su-base)`), imported by both render modes; app stylesheets stay unlayered, so they win.
 6. **One app, static pages (Astro)** · ADR-050, ADR-065 · [spec](architecture/one-app.md) <a id="ssg"></a>
    One app, one build, Worker, head, install and checks; Astro 7, its islands React (`@astrojs/react`, [DESIGN.md](../apps/web/astro/DESIGN.md)); `apps/web/astro/pages/` lists every page and endpoint, each a shell over a `.tsx` module.
-   Pages link one stylesheet of their own (`astro/layouts/Page.astro`); no auth, router or Zustand.
+   Pages link one stylesheet of their own (`astro/layouts/Page.astro`); no auth, router or store.
 7. **Dataset API** · ADR-014, ADR-040, ADR-043, ADR-056 · [spec](architecture/dataset-api.md) <a id="dataset-api"></a>
    The dataset's public interface: static files at `/api/v1/` from the committed data, additive only, a break is `/api/v2/`; never an npm package, no release stream.
    `/schema/*` serves the same files byte for byte, the unversioned alias; each schema's `$id` is the URL it is served at; CORS on.
@@ -100,7 +100,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
     `bun run audit` fails any advisory (PRs touching manifests, and nightly); it ignores nothing.
     `overrides`: `sharp` is a floor and `miniflare`'s `undici` and `@cloudflare/vitest-plugin`'s `zod` pins until each asks for the fix. `ws` (dev, build) likewise. `css-what` 8.1.0 and `css-select` 7.0.0 (`svgo`, build; the latter brings `domutils` 4) fix eight advisories; drop when `svgo` asks for them. `parse5` 8.1.1 (`@lit-labs/ssr`, build) likewise.
 32. **Dead code** <a id="dead-code"></a>
-    `bun run knip` with `includeEntryExports`; delete what it flags; `@public` and `@knipignore` are the only escape hatches.
+    `bun run knip` with `includeEntryExports`, and `bun run knip:production`, which leaves the tests out: code only its own tests call fails. Delete what they flag; `@public`, `@knipignore` and `@testOnly` (a helper tests need, by name) are the only escape hatches.
 33. **MCP servers** <a id="mcp"></a>
     `.mcp.json` is secret-free: `cloudflare-bindings`, `cloudflare-observability`, `context7`.
     Only `context7` is enabled; opt into the OAuth two in `.claude/settings.local.json`. `claude mcp list` proves one works.
@@ -128,10 +128,10 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 41. **Kith** · ADR-070 · [spec](architecture/kith.md) <a id="kith"></a>
     A Game links to a table on kith.town (`KITH` binding), which keeps its schedule, answers, recaps and Discord channel; the Game keeps its crew and play.
 42. **Accounts, Games and the Builder** · ADR-030, ADR-037, ADR-052, ADR-055, ADR-066 · [spec](architecture/games.md) <a id="games"></a>
-    A unit is in one Game or on one Shelf; in a Game its assigned member edits it, the crew reads it, and the Mediator proposes, never writes.
+    A unit is in one Game or on one Shelf; in a Game its assigned member edits it, the crew reads it, and the Mediator never writes it.
     A Game has one Mediator and players. The Builder lists what you own; Games live under `/campaigns/` and link to each character's sheet.
 43. **Play** · ADR-038, ADR-051, ADR-068 · [rules](architecture/table.md), [as built](architecture/play.md) <a id="play"></a>
-    Its live screens and every online display are away for now; the rooms keep what they held, and a Campaign links to its characters' sheets.
+    Its live screens, their room acts and every online display are away for now; the rooms keep the rows they held, and a Campaign links to its characters' sheets.
     What the players may not read never leaves the room; play state is the seat's, never a sheet's.
 44. **Built NPCs** · ADR-044 · [spec](architecture/npc-builder.md) <a id="npcs"></a>
     An `npcs` record like a pilot, linked to a crawler's slot (`npc-to-crawler`), authorised by the crawler's writer.
@@ -140,7 +140,7 @@ An Area's headline names the ADRs folded into it; its detail is the spec doc it 
 46. **Usage signals and feedback** · ADR-057 · [spec](architecture/signals.md) <a id="signals"></a>
     Aggregate counts only, never a log of people; feedback is emailed to feedback@salvageunion.io with no name.
 47. **Feature flags** · ADR-060 <a id="flags"></a>
-    `src/lib/flags.ts`: an unfinished surface merges dark, off on production's origin and on in staging, dev and test builds. Build-time and all-or-nothing, never a kill switch; the PR that finishes the surface deletes its flag.
+    None now, and no flag code: a surface that must merge unfinished takes `flags.ts` back from git (`4417fe8`). It is off on production's origin and on elsewhere, build-time, never a kill switch; the PR that finishes the surface deletes it.
     The Worker and rooms are not flagged: a flagged surface's calls must be safe live, its schema changes additive.
 
 ## Decisions

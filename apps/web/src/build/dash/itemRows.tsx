@@ -8,16 +8,12 @@ import { copyKeys, slugOfCopy } from 'game-domain/itemCopies'
 import type { ItemCondition } from 'game-domain/schemas/itemCondition'
 import type { Mech } from 'game-domain/schemas/mech'
 import { CONDITION_LABELS, STAT_LABELS, toEntityModel } from 'salvageunion-reference'
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import type { LedgerColumn, LedgerRow } from '../../components/index'
 import { ChipButton, Stat, TechLevel } from '../../components/index'
 import { damageLed, FACT_DOT, rangeWords } from '../../lib/factWords'
 import { occurrenceKeys } from '../../lib/occurrenceKeys'
-import {
-  itemEconomy,
-  itemUsesRemaining,
-  resolveModule,
-  resolveSystem
-} from '../../lib/rules/mechItems'
+import { itemEconomy, itemUsesRemaining } from '../../lib/rules/mechItems'
 import { buildDashCopy } from '../../messages/build-dash'
 import type { RollShortcut } from '../roll/rollContext.model'
 import type { ItemKind } from '../sheet/mechSheetActions.model'
@@ -82,7 +78,7 @@ export function itemRows(
   const keys = occurrenceKeys(slugs)
   const itemKeys = copyKeys(slugs)
   return slugs.map((slug, index) => {
-    const entity = kind === 'system' ? resolveSystem(slug) : resolveModule(slug)
+    const entity = kind === 'system' ? resolveSystemRef(slug) : resolveModuleRef(slug)
     const itemKey = itemKeys[index] ?? slug
     const condition = conditions[itemKey] ?? 'intact'
     const economy = entity ? itemEconomy(entity) : undefined

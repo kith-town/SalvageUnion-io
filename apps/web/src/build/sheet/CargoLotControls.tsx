@@ -1,7 +1,6 @@
 /**
- * CargoLotItem — one lot in a hold, on either side of the
- * mech ⇄ crawler boundary, with the cap-checked move affordance both sides
- * share.
+ * CargoLotControls — a lot's buttons in a hold, on either side of the
+ * mech ⇄ crawler boundary, with the cap-checked move both sides share.
  */
 
 import type { CargoLot } from 'game-domain/schemas/cargoLot'
@@ -11,7 +10,6 @@ import { loadableQty, scrapYield } from '../../lib/cargo/cargoTransfer'
 import { reportCargo as report } from '../../lib/cargo/reportCargo'
 import type { UseCargoResult } from '../../lib/cargo/useCargo'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import { CargoLotLine } from './CargoLotLine'
 import { PartLotControls } from './PartLotControls'
 import { undoToast } from './undoToast.model'
 
@@ -61,13 +59,12 @@ function moveAffordance(
   return { label, disabledReason }
 }
 
-type CargoLotItemProps = {
+type CargoLotControlsProps = {
   lot: CargoLot
   side: StorageManifestSide
   cargo: UseCargoResult
   /** Whether the receiving side of the boundary is linked. */
   linked: boolean
-  readOnly: boolean
   /**
    * Drop the lot out of its container entirely — rendered as 'Unload' on the
    * mech chit, 'Unstow' on the Storage Bay tile. Omitted → no remove button.
@@ -82,33 +79,6 @@ type CargoLotItemProps = {
 }
 
 /**
- * CargoLotItem — one lot, on either side of the mech ⇄ crawler boundary: the
- * one lot line (`CargoLotLine`) with this side's buttons in its chip group.
- *   - `side === 'mech'`    → 'Stow' to the crawler's Storage Bay, and 'Unload'.
- *   - `side === 'crawler'` → the cap-checked 'Load' onto the docked mech, and
- *     'Unstow'.
- * The label + disabled reason come from the shared `moveAffordance`.
- */
-export function CargoLotItem({ lot, side, cargo, linked, readOnly, onRemove }: CargoLotItemProps) {
-  return (
-    <CargoLotLine
-      lot={lot}
-      actions={
-        readOnly ? undefined : (
-          <CargoLotControls
-            lot={lot}
-            side={side}
-            cargo={cargo}
-            linked={linked}
-            {...(onRemove ? { onRemove } : {})}
-          />
-        )
-      }
-    />
-  )
-}
-
-/**
  * A lot's Edit controls, wherever its line is drawn (its `CargoLotLine`, a
  * Ledger's row): a part's Repair or Fit, this side's cap-checked move, and its
  * remove.
@@ -120,7 +90,7 @@ export function CargoLotControls({
   linked,
   onRemove,
   onScrap
-}: Omit<CargoLotItemProps, 'readOnly'>) {
+}: CargoLotControlsProps) {
   const { label, disabledReason } = moveAffordance(lot, side, cargo, linked)
   const scrap = onScrap ? scrapYield(lot) : null
 

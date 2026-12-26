@@ -36,8 +36,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "salvageunion-reference": "workspace:*",
-    "kithtown": "catalog:",
-    "zustand": "5.0.15"
+    "kithtown": "catalog:"
   },
   "devDependencies": {
     "@astrojs/cloudflare": "15.0.0",

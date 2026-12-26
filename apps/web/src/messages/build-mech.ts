@@ -8,9 +8,6 @@ export const mechCopy = messages({
   costs: 'Costs',
   changeChassis: 'Change Chassis',
   chosen: 'Chosen',
-  yourLoadoutStaysWhereItFits: 'We’ll keep whatever fits the new Chassis.',
-  willNotFit: 'These don’t fit and come off: {names}.',
-  keepEverything: 'Keep everything (rule breaking)',
   yourLoadoutComesAlong: 'Your Systems and Modules come with you, even if they don’t fit.',
   leavesPattern: '{subtitle} It won’t be linked to {pattern} any more.',
   overTheSlots: 'These don’t fit: {names}. You can keep them and break the rule.',
@@ -27,9 +24,6 @@ export const mechCopy = messages({
   noPrefillCraftYourSystems: 'Start empty and pick your own Systems and Modules.',
   systems: 'Systems',
   modules: 'Modules',
-  oneMechBuiltFromIt: '1 Mech was built from this pattern. It keeps its loadout.',
-  mechsBuiltFromIt: '{count} Mechs were built from this pattern. They keep their loadout.',
-  patternPageGoes: 'Links to this pattern will stop working.',
   scrapLeftOverGoesIntoHold:
     '{count} Scrap left over goes in this Mech’s hold. Don’t add it to the Scrap Pool too.',
   scrapLeftOverSplit:

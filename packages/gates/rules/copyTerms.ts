@@ -64,7 +64,7 @@ import { apostropheFindings } from './copyApostrophe'
 import { isApostropheExempt, notExempt } from './copyExemptions'
 import * as glyphs from './copyGlyphs'
 import type { Node } from './copyWalk'
-import { attrName, isNode, isSkippedCall, lineIndex, NON_COPY_ATTRS, PROSE } from './copyWalk'
+import { isNode, isSkippedCall, lineIndex, PROSE, walkCopy } from './copyWalk'
 import { loneSignFindings } from './loneSign'
 import { CATALOGUE_DIR as CATALOGUE } from './uiStrings'
 
@@ -93,45 +93,17 @@ export function extractCopy(file: string, source: string): CopyString[] {
     const trimmed = text.replace(/\s+/g, ' ').trim()
     if (trimmed) out.push({ file, line: lineOf(Number(start)), text: trimmed })
   }
-  const visit = (v: unknown): void => {
-    if (Array.isArray(v)) {
-      for (const x of v) visit(x)
-      return
+  walkCopy(file, source, {
+    jsxText: (text, start) => {
+      if (/[A-Za-z]/.test(text)) push(text, start)
+    },
+    literal: (text, start) => {
+      if (PROSE.test(words(text))) push(words(text), start)
+    },
+    template: chunks => {
+      for (const { text, start } of chunks) if (PROSE.test(text)) push(text, start)
     }
-    if (!isNode(v)) return
-    switch (v.type) {
-      case 'ImportDeclaration':
-      case 'ExportAllDeclaration':
-      case 'ImportExpression':
-      case 'TSImportType':
-      case 'TSExternalModuleReference':
-        return
-      case 'ExportNamedDeclaration':
-        visit(v.declaration)
-        return
-      case 'CallExpression':
-        if (isSkippedCall(v.callee)) return
-        break
-      case 'JSXAttribute': {
-        const name = attrName(v)
-        if (name && (NON_COPY_ATTRS.has(name) || name.startsWith('data-'))) return
-        break
-      }
-      case 'JSXText':
-        if (typeof v.value === 'string' && /[A-Za-z]/.test(v.value)) push(v.value, v.start)
-        return
-      case 'Literal':
-        if (typeof v.value === 'string' && PROSE.test(words(v.value))) push(words(v.value), v.start)
-        return
-      case 'TemplateElement': {
-        const cooked = (v.value as { cooked?: unknown } | undefined)?.cooked
-        if (typeof cooked === 'string' && PROSE.test(cooked)) push(cooked, v.start)
-        return
-      }
-    }
-    for (const [k, x] of Object.entries(v)) if (k !== 'parent') visit(x)
-  }
-  visit(parseSync(file, source).program)
+  })
   return out
 }
 

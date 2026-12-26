@@ -12,7 +12,7 @@ import {
 import { readerOf } from '../readers'
 import { AT, bodies, MEDIATOR, op, PLAYER, STRANGER, table } from './harness'
 
-/** A Game with a pilot boarded in a mech and one NPC on the tray. */
+/** A Game with a pilot and their mech. */
 function wired() {
   const made = table('g1')
   const { room } = made
@@ -23,7 +23,6 @@ function wired() {
     from: { type: 'mech', id: 'm1' },
     to: { type: 'pilot', id: 'p1' }
   })
-  room.opposition.addNpc(MEDIATOR, { name: 'Raider' }, AT)
   return made
 }
 
@@ -40,7 +39,6 @@ describe('what a Campaign room tells a socket', () => {
       expect.objectContaining({ id: 'mech-to-pilot:m1:p1:', from: { type: 'mech', id: 'm1' } })
     ])
     expect(Date.parse(snapshot.links[0]?.createdAt ?? '')).toBeGreaterThan(0)
-    expect(snapshot.records).toMatchObject({ opposition: [], salvageArea: [] })
     expect(snapshot.records.game).toEqual([
       { appId: 'game', body: { primaryCrawlerId: null }, updatedAt: 0 }
     ])
@@ -102,16 +100,12 @@ describe('what a Campaign room tells a socket', () => {
     expect(snapshot.records.game?.[0]?.body).toEqual({ primaryCrawlerId: 'c1' })
   })
 
-  test('the table’s state rides as records, each read for its reader, never naming who', () => {
+  test('the Stop Sign rides as a record, read for its reader, never naming who', () => {
     const { room } = wired()
-    room.scene.setConditions(MEDIATOR, ['freezing'], AT)
-    room.scene.setSalvageArea(MEDIATOR, { name: 'Camp', techLevel: 2, supply: 3 }, AT)
     room.safety.showStop(PLAYER, 's1', AT + 1)
     const mine = ServerMessageSchema.parse(gameSnapshot(room, PLAYER, 'g1'))
     expect(mine).toMatchObject({
       records: {
-        scene: [{ appId: 'scene', body: { conditions: ['freezing'], hours: 0 }, updatedAt: AT }],
-        salvageArea: [{ body: { name: 'Camp', techLevel: 2, supply: 3 } }],
         safety: [{ body: { stop: { shownAt: AT + 1, mine: true } }, updatedAt: AT + 1 }]
       }
     })
@@ -125,32 +119,14 @@ describe('what a Campaign room tells a socket', () => {
     expect(JSON.stringify(theirs.records.safety)).not.toContain(PLAYER)
   })
 
-  test('the table in play rides as records too: roster, seats, Downtime, proposals and feed', () => {
+  test('the roster and the crew ride as records too', () => {
     const { room } = wired()
-    room.play.board(PLAYER, 'p1', 'm1', AT)
-    room.play.beginDowntime(MEDIATOR, AT)
-    room.proposals.propose(MEDIATOR, {
-      id: 'pr1',
-      unitId: 'p1',
-      field: 'motto',
-      value: 'Go',
-      at: AT
-    })
-    room.log.broadcast(MEDIATOR, 'Incoming', AT)
     const mine = ServerMessageSchema.parse(gameSnapshot(room, PLAYER, 'g1'))
     expect(mine).toMatchObject({
       records: {
         members: expect.arrayContaining([
           { appId: PLAYER, body: expect.objectContaining({ userId: PLAYER }), updatedAt: AT + 1 }
         ]),
-        seats: [{ appId: 'p1', body: { mount: { kind: 'boarded', mechId: 'm1' } }, updatedAt: AT }],
-        downtime: [
-          { appId: 'downtime', body: { running: true, stepIndex: 0, doneSteps: { p1: [] } } }
-        ],
-        proposals: [{ appId: 'pr1', body: { entityId: 'p1', after: 'Go' } }],
-        sentProposals: [],
-        rolls: [],
-        alerts: [{ body: { message: 'Incoming', actorId: MEDIATOR } }],
         crew: [
           {
             appId: 'crew',
@@ -162,17 +138,10 @@ describe('what a Campaign room tells a socket', () => {
         ]
       }
     })
-    expect(gameSnapshot(room, MEDIATOR, 'g1')).toMatchObject({
-      records: { proposals: [], sentProposals: [{ appId: 'pr1', body: { mine: true } }] }
-    })
   })
 
-  test('only a Mediator’s holds the Opposition; a stranger’s holds nothing', () => {
+  test('a stranger’s holds nothing', () => {
     const { room } = wired()
-    const mediator = gameSnapshot(room, MEDIATOR, 'g1')
-    expect(mediator).toMatchObject({
-      records: { opposition: [{ body: { name: 'Raider' }, updatedAt: AT }] }
-    })
     expect(gameSnapshot(room, STRANGER, 'g1')).toEqual({
       type: 'snapshot',
       units: [],

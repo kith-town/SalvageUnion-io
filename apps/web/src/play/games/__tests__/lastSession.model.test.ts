@@ -53,8 +53,9 @@ test('a session with nothing in it does not replace a real one', () => {
   expect(live).toMatchObject({ startedAt: 1, endedAt: 3, rolls: 1 })
 })
 
-// r5 A10 (MD5-18): three minutes in Mediate after the session replaced it.
-test('play after the session ended, with none started, does not replace it', () => {
+// No screen starts a group session any more: a Campaign that once held one
+// showed it as its last session for good, whatever was played since.
+test('play after the last group session is the newest, and replaces it', () => {
   const record = lastSession([
     e(1, { kind: 'session', session: 'start' }),
     e(2, { kind: 'roll' }),
@@ -62,18 +63,18 @@ test('play after the session ended, with none started, does not replace it', () 
     e(4, { kind: 'session', session: 'end' }),
     e(10, { kind: 'role' }),
     e(11, { kind: 'roll' }),
-    e(12, { kind: 'role' })
+    e(12, { kind: 'roll' })
   ])
-  expect(record).toMatchObject({ startedAt: 1, endedAt: 4, rolls: 1, changes: 1 })
-  // Started again, that play belongs to the new session.
-  const next = lastSession([
+  expect(record).toMatchObject({ startedAt: 11, endedAt: 12, rolls: 2, changes: 0 })
+  // Somebody joining, or being handed the Mediator's seat, is not play.
+  const joined = lastSession([
     e(1, { kind: 'session', session: 'start' }),
     e(2, { kind: 'roll' }),
     e(4, { kind: 'session', session: 'end' }),
-    e(11, { kind: 'roll' }),
-    e(20, { kind: 'session', session: 'start' })
+    e(10, { kind: 'role' }),
+    e(11, { kind: 'join' })
   ])
-  expect(next).toMatchObject({ startedAt: 11, endedAt: null, rolls: 1 })
+  expect(joined).toMatchObject({ startedAt: 1, endedAt: 4, rolls: 1 })
 })
 
 test('with no play anywhere, the newest session shows, empty as it is', () => {

@@ -13,7 +13,7 @@
  * route loaders already do).
  */
 
-import type { RefAbility, RefClass, RefEquipment, RefSystem } from 'salvageunion-reference'
+import type { RefAbility, RefClass, RefEquipment } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import type { CrawlerMutationInput, MechCreationBudget } from 'salvageunion-reference/rules'
 import {
@@ -585,13 +585,9 @@ export function crawlerWeaponSlotsFor(typeRef: string | null): number {
   return crawlerWeaponSlots(crawlerTypeMutationsOf(typeRef))
 }
 
-function findCrawlerWeapon(ref: string): RefSystem | null {
-  return resolveSystemRef(ref)
-}
-
 /** A creation-legal Armament-Bay mount: a resolvable Tech 1 WEAPONS system. */
 function isLegalCrawlerWeaponRef(ref: string): boolean {
-  const system = findCrawlerWeapon(ref)
+  const system = resolveSystemRef(ref)
   return system !== null && isWeaponSystem(system) && isLegalCreationCrawlerWeapon(system.techLevel)
 }
 
@@ -671,7 +667,7 @@ export type CrawlerDraftClampResult = {
 }
 
 function crawlerWeaponName(ref: string): string {
-  return findCrawlerWeapon(ref)?.name ?? ref
+  return resolveSystemRef(ref)?.name ?? ref
 }
 
 /**

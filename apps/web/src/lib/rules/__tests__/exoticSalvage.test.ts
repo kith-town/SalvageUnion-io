@@ -4,20 +4,7 @@
  * Here First! pp.9-10, p.61; False Flag p.66).
  */
 import { describe, expect, it } from 'bun:test'
-import {
-  addToExotic,
-  exoticBucket,
-  hasExotic,
-  naniteProcessingGate,
-  processNanites,
-  tradeExotic
-} from '../exoticSalvage'
-
-/** A d20 that rolls `rolls` in turn. */
-const dice = (...rolls: number[]) => {
-  let i = 0
-  return () => rolls[i++] ?? 1
-}
+import { addToExotic, exoticBucket, hasExotic, tradeExotic } from '../exoticSalvage'
 
 describe('buckets', () => {
   it('reads an absent resource as 0 and floors a spend at 0', () => {
@@ -50,37 +37,5 @@ describe('tradeExotic', () => {
     expect(tradeExotic({ bio: 1 }, 'bio', 2)).toBeNull()
     expect(tradeExotic({ bio: 1 }, 'bio', 0)).toBeNull()
     expect(tradeExotic({ bio: 3 }, 'bio', 1.5)).toBeNull()
-  })
-})
-
-describe('processNanites (False Flag p.66)', () => {
-  it('rolls a d20 a pile, spends every pile, and a 20 is an Active Meld Nanite', () => {
-    const result = processNanites({ inertNanites: 3, activeNanites: 1 }, dice(20, 7, 20))
-    expect(result.processed).toBe(3)
-    expect(result.rolls).toEqual([20, 7, 20])
-    expect(result.found).toBe(2)
-    expect(result.pool).toEqual({ inertNanites: 0, activeNanites: 3 })
-  })
-
-  it('processes nothing with no piles', () => {
-    const result = processNanites({}, dice())
-    expect(result).toEqual({
-      processed: 0,
-      found: 0,
-      rolls: [],
-      pool: { inertNanites: 0, activeNanites: 0 }
-    })
-  })
-
-  it('needs an Intact Nanite Processing Bay', () => {
-    expect(naniteProcessingGate({ crawlerBays: [] }).present).toBe(false)
-    const damaged = {
-      crawlerBays: [{ bayRef: 'nanite-processing-bay', condition: 'damaged' as const }]
-    }
-    expect(naniteProcessingGate(damaged)).toEqual({
-      present: true,
-      damaged: true,
-      operational: false
-    })
   })
 })

@@ -1,43 +1,16 @@
 import type { EntityKind } from 'game-domain/entityKinds'
-import type { SalvageOffer } from 'game-domain/games/proposals'
 import type { LinkShape } from 'game-domain/links/linkRules'
-import type { DowntimeClaim } from 'game-domain/ops/downtimeStep'
-import type { SalvageArea } from 'game-domain/schemas/salvageArea'
-import { isFirstRound } from '../../lib/rules/initiative'
 import type { OpInput } from '../ops'
 import { entityLog } from '../ops'
-import { answerOrRefuse, RoomRefusal } from '../refusal'
+import { answerOrRefuse } from '../refusal'
 import type { GameRoomLogic } from './gameRoomLogic'
 import type { LogEntry } from './log'
-import type { TrayPatch } from './opposition'
 import { noteReturned, owedTo } from './rejoin'
 import type { Profile } from './roster'
-import type { PutOnTable } from './scene'
 import { seedTemplate } from './template'
 
 /** Who is acting, in which Game, and when: the Worker vouches for the first, the room supplies the rest. */
 type ActContext = { room: GameRoomLogic; actor: string; gameId: string; at: number }
-
-/** Ended this soon with nothing played, a session a message opened is one the table never sat down to. */
-const A_MESSAGE_MS = 10 * 60 * 1000
-
-/** A table act that played: it starts the group session when none is live (r6 C3, `startWithPlay`). */
-function withPlay<T>(c: ActContext, value: T): T {
-  c.room.session.startWithPlay(c.actor, c.at)
-  return value
-}
-
-/** A seat write's address. */
-type SeatArgs = { pilotId: string }
-
-/** What `ops.propose` takes. */
-type ProposeArgs = {
-  entityId: string
-  field: string
-  after: unknown
-  reason?: string
-  offer?: SalvageOffer
-}
 
 /** A unit as a reader outside the room sees it (the bot's sheets, ADR-064 §5). */
 export type UnitSheet = { id: string; kind: EntityKind; body: Record<string, unknown> }
@@ -71,10 +44,9 @@ const GAME_ACTS = {
   setMediator: (c: ActContext, a: { userId: string; mediator: boolean }) => {
     // Notes written before they had authors stay with whoever runs the table now.
     c.room.plan.settle(c.at)
-    const already = c.room.opposition.mediates(a.userId)
+    const already = c.room.store.member(a.userId)?.mediator === true
     c.room.roster.setMediator(c.actor, a.userId, a.mediator)
-    // A new Mediator starts with empty notes, the running encounter's too (r6 B1).
-    if (a.mediator) c.room.opposition.handOver(a.userId, already)
+    if (a.mediator && !already) c.room.dropRunNotes()
   },
   updateSettings: (c: ActContext, a: { name?: string; description?: string }) =>
     c.room.roster.updateSettings(c.actor, a),
@@ -105,159 +77,12 @@ const GAME_ACTS = {
   setPrimaryCrawler: (c: ActContext, a: { crawlerId: string }) =>
     c.room.units.setPrimaryCrawler(c.actor, a.crawlerId),
 
-  // The table in play, under the names a client's act
-  // carries, with their args (`gameId` is the room's own, so it is ignored).
-  'ops.propose': (c: ActContext, a: ProposeArgs) => {
-    const id = c.room.newId()
-    c.room.proposals.propose(c.actor, {
-      id,
-      unitId: a.entityId,
-      field: a.field,
-      value: a.after,
-      ...(a.reason === undefined ? {} : { reason: a.reason }),
-      ...(a.offer === undefined ? {} : { offer: a.offer }),
-      at: c.at
-    })
-    return id
-  },
-  'ops.pending': (c: ActContext) => c.room.proposals.pending(c.actor),
-  'ops.sent': (c: ActContext) => c.room.proposals.sent(c.actor),
-  // Answers the id of the op it wrote: another than `opId` for a changed salvage pick (r7 D8).
-  'ops.accept': (c: ActContext, a: { opId: string; picked?: string[] }) => {
-    const result = c.room.proposals.applyProposal(c.actor, a.opId, c.at, a.picked)
-    if (!result.ok) throw new RoomRefusal('That changed since it was proposed; ask for it again')
-    return result.applied[0]?.id ?? a.opId
-  },
-  'ops.decline': (c: ActContext, a: { opId: string }) =>
-    c.room.proposals.declineProposal(c.actor, a.opId),
-  'ops.withdraw': (c: ActContext, a: { opId: string }) =>
-    c.room.proposals.withdraw(c.actor, a.opId),
-
-  'seats.forGame': (c: ActContext) => c.room.play.seats(c.actor),
-  'seats.board': (c: ActContext, a: SeatArgs & { mechId: string }) =>
-    c.room.play.board(c.actor, a.pilotId, a.mechId, c.at),
-  'seats.dismount': (c: ActContext, a: SeatArgs) => c.room.play.dismount(c.actor, a.pilotId, c.at),
-  'seats.eject': (c: ActContext, a: SeatArgs) => c.room.play.eject(c.actor, a.pilotId, c.at),
-  'seats.setRange': (c: ActContext, a: SeatArgs & { range: string }) =>
-    c.room.play.setRange(c.actor, a.pilotId, a.range, c.at),
-  'seats.toggleEffect': (c: ActContext, a: SeatArgs & { ref: string }) =>
-    c.room.play.toggleEffect(c.actor, a.pilotId, a.ref, c.at),
-  'seats.setResolving': (c: ActContext, a: SeatArgs & { resolving: unknown; follows?: unknown }) =>
-    c.room.play.setResolving(c.actor, a.pilotId, a.resolving, c.at, a.follows),
-  'seats.clearResolving': (c: ActContext, a: SeatArgs & { follows?: unknown }) =>
-    c.room.play.clearResolving(c.actor, a.pilotId, c.at, a.follows),
-
-  'downtime.state': (c: ActContext) => c.room.play.downtime(c.actor),
-  'downtime.begin': (c: ActContext) => {
-    const was = c.room.scene.scene(c.actor).upNow
-    const began = c.room.play.beginDowntime(c.actor, c.at)
-    // A turn is a Scene's: nobody is up in Downtime (r2 E1), and the turn's resolve is closed (r5 A7).
-    if (began) c.room.scene.clearUpNow(c.at)
-    if (began) c.room.opposition.endInitiative(c.at)
-    if (began && was !== undefined) c.room.play.closeUnapplied([was], c.at)
-    return began
-  },
-  'downtime.advance': (c: ActContext) => c.room.play.advanceDowntime(c.actor),
-  'downtime.setStep': (c: ActContext, a: { stepIndex: number }) =>
-    c.room.play.setDowntimeStep(c.actor, a.stepIndex),
-  'downtime.end': (c: ActContext) => c.room.play.endDowntime(c.actor),
-  'downtime.claim': (c: ActContext, a: { claim: DowntimeClaim; op: OpInput }) =>
-    c.room.play.claim(c.actor, a.claim, a.op),
-  'downtime.moveScrap': (
-    c: ActContext,
-    a: { pilotId: string; mechId: string | null; crawlerId: string }
-  ) => c.room.play.moveScrap(c.actor, a, c.at),
-
+  // The table's log, under the names a client's act carries, with their args.
   'changeLog.appendChangeLog': (c: ActContext, a: { entries: LogEntry[] }) =>
     c.room.log.append(c.actor, a.entries),
-  'changeLog.broadcast': (c: ActContext, a: { message: string }) => {
-    const said = c.room.log.broadcast(c.actor, a.message, c.at)
-    c.room.session.startWithMessage(c.actor, c.at)
-    return said
-  },
-  'changeLog.withdrawAlert': (c: ActContext, a: { alertId: string }) =>
-    c.room.log.withdrawAlert(c.actor, a.alertId),
-  'changeLog.reveal': (c: ActContext, a: { rollId: string }) =>
-    c.room.log.reveal(c.actor, a.rollId),
-  'changeLog.rolls': (c: ActContext) => c.room.log.rolls(c.actor),
-  'changeLog.alerts': (c: ActContext) => c.room.log.alerts(c.actor),
   'changeLog.events': (c: ActContext) => c.room.events.list(c.actor),
   'changeLog.forEntity': (c: ActContext, a: { entityId: string }) =>
     entityLog(c.room.units.history(c.actor, a.entityId)),
-
-  // The Mediator's tray and running encounter, under the names a client's act carries.
-  'mediator.npcs': (c: ActContext) => c.room.opposition.tray(c.actor),
-  'mediator.amMediator': (c: ActContext) => c.room.opposition.mediates(c.actor),
-  'mediator.addNpc': (c: ActContext, a: { body: unknown }) =>
-    c.room.opposition.addNpc(c.actor, a.body, c.at),
-  'mediator.removeNpc': (c: ActContext, a: { npcId: string }) =>
-    c.room.opposition.removeNpc(c.actor, a.npcId),
-  'mediator.updateNpc': (c: ActContext, a: { npcId: string; patch: TrayPatch }) =>
-    c.room.opposition.updateNpc(c.actor, a.npcId, a.patch, c.at),
-  'mediator.recordGroupRoll': (c: ActContext, a: { groupId: string; roll: unknown }) =>
-    c.room.opposition.recordGroupRoll(c.actor, a.groupId, a.roll, c.at),
-  'mediator.running': (c: ActContext) => c.room.opposition.running(c.actor),
-  'mediator.runEncounter': (
-    c: ActContext,
-    a: { encounter: unknown; clear: boolean; waves?: boolean; startSession?: boolean }
-  ) => {
-    const ran = c.room.opposition.runEncounter(c.actor, a.encounter, a, c.at)
-    // The Run dialog says it starts the session, and a test run can say not to (r7 C6).
-    return a.startSession === false ? ran : withPlay(c, ran)
-  },
-  'mediator.bringInWave': (c: ActContext, a: { wave: number }) =>
-    c.room.opposition.bringInWave(c.actor, a.wave, c.at),
-  'mediator.endEncounter': (c: ActContext, a?: { clear?: boolean }) =>
-    c.room.opposition.endEncounter(c.actor, { clear: a?.clear === true }),
-  'mediator.clearTray': (c: ActContext) => c.room.opposition.clearTray(c.actor),
-  'mediator.initiative': (c: ActContext) => c.room.opposition.initiative(c.actor),
-  'mediator.ran': (c: ActContext) => c.room.opposition.ran(c.actor),
-  'mediator.setInitiative': (c: ActContext, a: { initiative: unknown }) => {
-    const { opposition } = c.room
-    const kept = opposition.initiative(c.actor)
-    const set = opposition.setInitiative(c.actor, a.initiative, c.at)
-    // Its start is play, as giving the turn is. Its next move is not, even where
-    // the tracker went with a session nobody ended.
-    const starts = kept === null && isFirstRound(opposition.initiative(c.actor))
-    return starts ? withPlay(c, set) : set
-  },
-
-  // The table's state, under the names a client's act carries.
-  'scenes.current': (c: ActContext) => c.room.scene.scene(c.actor),
-  'scenes.setConditions': (c: ActContext, a: { conditions: string[] }) =>
-    c.room.scene.setConditions(c.actor, a.conditions, c.at),
-  'scenes.passHour': (c: ActContext) => c.room.scene.passHour(c.actor, c.at),
-  'scenes.setUpNow': (c: ActContext, a: { pilotId: string | null }) => {
-    const was = c.room.scene.scene(c.actor).upNow
-    c.room.scene.setUpNow(c.actor, a.pilotId, c.at)
-    // The turn moved on: what its pilot left unapplied is closed (r5 A7), and
-    // they have acted this round (r6 B4).
-    if (was !== undefined && was !== a.pilotId) {
-      c.room.play.closeUnapplied([was], c.at)
-      c.room.opposition.markActed(was, c.at)
-    }
-    // Giving the turn is playing (r6 C3); taking it back is not.
-    if (a.pilotId !== null) withPlay(c, undefined)
-  },
-  'scenes.endTurn': (c: ActContext) => {
-    const pilotId = c.room.scene.endTurn(c.actor, c.at)
-    c.room.play.closeUnapplied([pilotId], c.at)
-    c.room.opposition.markActed(pilotId, c.at)
-    return pilotId
-  },
-  'scenes.putOnTable': (c: ActContext, a: { put: PutOnTable | null }) =>
-    c.room.scene.putOnTable(c.actor, a.put, c.at),
-  'scenes.hold': (c: ActContext, a: { hold: boolean }) =>
-    c.room.scene.setHold(c.actor, a.hold, c.at),
-  'scenes.askRoll': (c: ActContext, a: { pilotId: string; table: string | null }) =>
-    c.room.scene.askRoll(c.actor, a.pilotId, a.table, c.at),
-  'scenes.answerAsk': (c: ActContext, a: { pilotId: string }) =>
-    c.room.scene.answerAsk(c.actor, a.pilotId, c.at),
-  'salvageAreas.here': (c: ActContext) => c.room.scene.salvageArea(c.actor),
-  'salvageAreas.set': (c: ActContext, a: { area: SalvageArea | null }) =>
-    c.room.scene.setSalvageArea(c.actor, a.area, c.at),
-  'salvageAreas.spend': (c: ActContext, a: { pilotId: string }) =>
-    c.room.scene.spendSupply(c.actor, a.pilotId, c.at),
 
   'safety.stopSign': (c: ActContext) => c.room.safety.stopSign(c.actor),
   'plan.get': (c: ActContext) => c.room.plan.read(c.actor),
@@ -266,25 +91,6 @@ const GAME_ACTS = {
     c: ActContext,
     a: { plan: unknown; was?: number[] | undefined; saveId?: string | undefined }
   ) => c.room.plan.write(c.actor, a.plan, c.at, a),
-  'session.state': (c: ActContext) => c.room.session.session(c.actor),
-  'session.start': (c: ActContext) => c.room.session.start(c.actor, c.at),
-  'session.end': (c: ActContext, a?: { day?: string }) => {
-    const played = c.room.session.played()
-    // One a message opened, ended soon after with nothing played in it, was no evening at the table.
-    const told =
-      played !== null &&
-      c.at - played.startedAt < A_MESSAGE_MS &&
-      c.room.session.onlyAMessage(played.startedAt)
-    c.room.session.end(c.actor)
-    // The plan just played is played (r8 B8), by the Mediator's day, else the room's;
-    // only once, so a second End (or one after an idle end) marks nothing.
-    if (played !== null && !told)
-      c.room.plan.markPlayed(a?.day ?? new Date(c.at).toISOString().slice(0, 10), played, c.at)
-    // The table got up: nobody is up now (r2 E1), and nothing is left resolving (r5 A7).
-    c.room.scene.clearUpNow(c.at)
-    c.room.opposition.endInitiative(c.at)
-    c.room.play.closeUnapplied(null, c.at)
-  },
   'safety.showStop': (c: ActContext) => c.room.safety.showStop(c.actor, c.room.newId(), c.at),
   'safety.liftStop': (c: ActContext, a?: { shownAt: number }) =>
     c.room.safety.liftStop(c.actor, c.at, a?.shownAt),
@@ -330,25 +136,11 @@ export const GAME_READ_ACTS: ReadonlySet<GameActName> = new Set<GameActName>([
   'inviteCode',
   'units',
   'links',
-  'ops.pending',
-  'ops.sent',
-  'seats.forGame',
-  'downtime.state',
-  'changeLog.rolls',
-  'changeLog.alerts',
   'changeLog.events',
   'changeLog.forEntity',
-  'mediator.npcs',
-  'mediator.amMediator',
-  'mediator.running',
-  'mediator.initiative',
-  'mediator.ran',
   'unitsFor',
   'unit',
-  'scenes.current',
-  'salvageAreas.here',
   'safety.stopSign',
-  'session.state',
   'plan.get',
   'plan.mine',
   'plan.set'
