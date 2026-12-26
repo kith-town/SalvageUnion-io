@@ -227,15 +227,8 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
       db.prepare('delete from kith_provisions where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_adoptions where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_seat_removals where game_id = ?1').bind(gameId),
-      db.prepare('delete from kith_seat_asks where game_id = ?1').bind(gameId),
-      // Not `kith_leaves`: what Kith.town has not heard of a leaving outlives the Game.
-      db.prepare('delete from kith_joins where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_unlinked where game_id = ?1').bind(gameId),
-      // No longer written: a Mediator can't hide the Kith.town tab.
-      db.prepare('delete from kith_hidden where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_channels where game_id = ?1').bind(gameId),
-      db.prepare('delete from kith_hand_backs where game_id = ?1').bind(gameId),
-      db.prepare('delete from kith_names_owed where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_picks where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_copies where game_id = ?1').bind(gameId),
       db.prepare('delete from games where game_id = ?1').bind(gameId)

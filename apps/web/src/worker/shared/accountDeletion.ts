@@ -100,13 +100,8 @@ export async function deleteRoomAccount(
       db.prepare('delete from memberships where discord_id = ?1').bind(person),
       db.prepare('delete from kith_provisions where discord_id = ?1').bind(person),
       db.prepare('delete from kith_adoptions where discord_id = ?1').bind(person),
-      db.prepare('delete from kith_seat_asks where discord_id = ?1').bind(person),
       db.prepare('delete from kith_linked where discord_id = ?1').bind(person),
       db.prepare('delete from kith_picks where discord_id = ?1').bind(person),
-      db.prepare('delete from kith_leaves where person = ?1').bind(person),
-      db.prepare('delete from kith_joins where person = ?1').bind(person),
-      db.prepare('delete from kith_hand_backs where discord_id = ?1').bind(person),
-      db.prepare('update kith_hand_backs set asked_by = null where asked_by = ?1').bind(person),
       // The copies before the ones held name whoever has come off since. Those held are Kith.town's word.
       db
         .prepare('update kith_copies set before = null where instr(before, ?1) > 0')

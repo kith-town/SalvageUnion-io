@@ -166,7 +166,7 @@ describe('deleteRoomAccount', () => {
 
   test('after the move to account ids, the names from before it go too', async () => {
     db.sqlite.run("insert into person_ids values ('d-1', 'u-1'), ('d-2', 'u-2')")
-    for (const table of ['memberships', 'account_totals', 'kith_provisions', 'kith_seat_asks'])
+    for (const table of ['memberships', 'account_totals', 'kith_provisions'])
       db.sqlite.run(`update ${table} set discord_id = 'u-1' where discord_id = 'd-1'`)
     expect(await deleteRoomAccount({ ...WHO, person: 'u-1' }, deps())).toBeNull()
     expect(calls).toContain('forget g-shared u-1')
