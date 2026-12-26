@@ -357,7 +357,8 @@ export const pagesCopy = messages({
   whereItIsKept: 'Where it is kept',
   sitePrivacyHosting:
     'Cloudflare hosts SalvageUnion.io and stores accounts, Campaigns, sheets and feedback (in Durable Objects and D1) and the photos you upload (in R2).',
-  sitePrivacyBackups: 'We back up sheets and Campaigns every night to a private store.',
+  sitePrivacyBackups:
+    'We back up sheets and Campaigns every night to a private store, and delete each backup after 90 days. The site’s database, which holds your account, is copied every night too, and each copy is deleted after 30 days.',
   whoCanSeeIt: 'Who can see it',
   sitePrivacySeeShelfLabel: 'A sheet in your Builder:',
   sitePrivacySeeShelf: 'only you.',
@@ -404,6 +405,8 @@ export const pagesCopy = messages({
     'Kith.town’s change history keeps what it showed, and so may a campaign that ended there or was deleted here. Deleting your account here removes those too. For anything else Kith.town has, use its own Delete my data.',
   sitePrivacyCloudflare:
     'hosts SalvageUnion.io, stores what is listed above, logs its errors, counts its page loads and sends us your feedback.',
+  backblaze: 'Backblaze',
+  sitePrivacyBackblaze: 'keeps an encrypted second copy of each night’s backups, for 30 days.',
   koFi: 'Ko-fi',
   sitePrivacyKoFi: 'makes the support button on the About page, which loads from Ko-fi.',
   exportAndDelete: 'Export and delete',
