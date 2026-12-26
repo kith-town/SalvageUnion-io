@@ -47,10 +47,6 @@ export function world(over: Partial<CallDeps> = {}) {
       act: async (actor: string, name: GameActName, args: never) =>
         runAct({ room: logic, actor, gameId, at: Date.now() }, name, args),
       republish: () => publisher.republish(),
-      renamed: async (name: string) => {
-        logic.roster.renamed(name)
-        await publisher.republish()
-      },
       // The room's own disband also delivers each unit home; here it only ends the Game and its shared rows.
       disband: async (actor: string, opts?: { dropTemplateUnits?: boolean }) => {
         try {

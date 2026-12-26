@@ -1,9 +1,8 @@
 /**
  * Kith's door into salvageunion.io (ADR-070, [kith.md §6](../../../../../docs/architecture/kith.md)):
  * a Mediator who makes a table on Kith and picks Salvage Union may have it made
- * here too. Kith calls `KithSite.provision` (`../kithSite.ts`, a service
- * binding) with who they are on Discord and the Kith table, and gets back the
- * Game's address.
+ * here too. Kith calls `KithSite.link` (`../kithSite.ts`, a service binding) with who
+ * they are and the Kith table (`./kithLink.ts`), and gets back the Game.
  *
  * Provisioning makes, for them:
  *
@@ -19,15 +18,8 @@
  * unless Kith asks.
  */
 
-import type { ProvisionInput, Seated, SeatedInput, SeatInput } from 'kithtown/kith/worker'
-import {
-  adoptInput,
-  kithNames,
-  kithNamesHere,
-  ProvisionRefusal,
-  provisionInput,
-  seatedOf
-} from 'kithtown/kith/worker'
+import type { ProvisionInput } from 'kithtown/kith/worker'
+import { adoptInput, kithNamesHere, ProvisionRefusal, provisionInput } from 'kithtown/kith/worker'
 import {
   accountById,
   accountForPerson,
@@ -40,17 +32,15 @@ import { HAND_OFF } from '../auth'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
 import { gameCall } from './gameCalls'
-import { isAway } from './kithAway'
 import { handedThere, sayNow } from './kithSay'
-import { gameFor, handLinked } from './kithSeats'
+import { handLinked } from './kithSeats'
 import { beingMade } from './kithStart'
 import type { Named } from './people'
-import { named, outwardName } from './people'
+import { named } from './people'
 
 /** A Game its Mediator took off Kith.town (`kith_unlinked`): Kith hears this. */
 const TAKEN_OFF = 'Its Mediator took that Campaign off Kith.town'
 
-export type { SeatInput }
 export { ProvisionRefusal }
 
 /** The Game made (or found) here for a Kith table. */
@@ -398,128 +388,4 @@ export async function adopt(
     }
   }
   return { gameId, url: gameUrl(gameId) }
-}
-
-/**
- * Seat a player who joined the Kith table on the Game here linked to it, as
- * its own invite link seats them (`invites.redeem`): their account found by
- * Discord id, or made as their first sign-in makes it (made even when the Game
- * then refuses, as a first sign-in makes one). A Game with no invite link yet,
- * or one reset as they join, gets the one its Mediator would get on asking. Seating a member
- * changes nothing. Refused when nothing here is linked to the table, when
- * more than one Game is and Kith made none of them for its Mediator now (which is the table's is unknown here, and a player
- * seated in the wrong one would see another Mediator's Game), or as the Game
- * refuses its own invite (ending, say), or when its Mediator is not the `gm`
- * Kith checked runs the table (Kith asks `seated` first).
- * A player the Mediator removed here is refused (`kith_seat_removals`) until
- * an invite brings them back.
- */
-export async function seat(
-  raw: SeatInput,
-  deps: KithSiteDeps,
-  now: number = Date.now()
-): Promise<Provisioned> {
-  const names = await kithNamesHere(deps.sql, kithNames(raw))
-  if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
-  const kithCampaignId = seatedOf(raw)?.kithCampaignId
-  if (kithCampaignId === undefined) throw new ProvisionRefusal('Not a Kith table')
-  const game = await gameFor(deps.db, kithCampaignId)
-  if (game === null)
-    throw new ProvisionRefusal('No Campaign here is linked to that Kith.town campaign')
-  if (game === 'ambiguous')
-    throw new ProvisionRefusal('More than one Campaign here is linked to that Kith.town campaign')
-  // Only the Game whose Mediator Kith checked: one handed on since, or a stale link, takes nobody.
-  const gm = game.mediator === null ? null : await outwardName(deps.db, game.mediator)
-  if (typeof raw.gm !== 'string' || gm !== raw.gm)
-    throw new ProvisionRefusal('That Campaign’s Mediator is not the one Kith checked')
-  const answer = { gameId: game.gameId, url: gameUrl(game.gameId) }
-  // As the rooms here name them: their account's name, or, before they have one, the
-  // name it is made under (Kith's first: `accountForPerson`).
-  const name = names[0] as string
-  const here = await personHere(deps, names)
-  const person = here?.person ?? name
-  const member = await deps.db
-    .prepare('select 1 from memberships where game_id = ?1 and discord_id = ?2')
-    .bind(game.gameId, person)
-    .first()
-  if (member !== null) return answer
-  // Not a refusal, which Kith would keep: asked again, once the Game shows.
-  if (await isAway(deps.db, game.gameId)) throw new Error('That Campaign is hidden just now')
-  // A removal the Mediator made here holds: only the Game's own invite brings them back.
-  const removed = await deps.db
-    .prepare('select 1 from kith_seat_removals where game_id = ?1 and discord_id = ?2')
-    .bind(game.gameId, here?.discordId ?? name)
-    .first()
-  if (removed !== null)
-    throw new ProvisionRefusal('The Mediator removed them from that Campaign here')
-  const input = provisionInput(
-    {
-      ...raw,
-      discordId: here?.discordId ?? name,
-      kithCampaignId,
-      campaignName: '-'
-    },
-    { game: 'Campaign', withoutDiscord: true }
-  )
-  const who = await accountOf(deps, input, now)
-  // Their account came to be under another name since the checks above (a first
-  // sign-in just now): seated under it unchecked would split them, so not now.
-  // An account made just now has nothing under its id yet to check.
-  const checked = here === null && who.person === who.accountId ? who.person : person
-  if (who.person !== checked) throw new ProvisionRefusal('They signed in here just now: ask again')
-  /** The Game's invite as its Mediator would get it now, minted if it has none. */
-  const minted = async (): Promise<string> => {
-    if (game.mediator === null || gm === null)
-      throw new ProvisionRefusal('That Campaign has no Mediator')
-    const mediator = {
-      discordId: gm,
-      person: game.mediator,
-      // Minting reads only who they are on Discord; the account, when there is one.
-      accountId: (await accountIdOfPerson(deps.sql, gm, HAND_OFF)) ?? ''
-    }
-    // The room's own code, whatever Kith's is.
-    const own = { ...deps, fromKith: true } as const
-    const link = await gameCall('invites.link', { gameId: game.gameId }, mediator, own)
-    if (link === null || !link.ok)
-      throw new ProvisionRefusal(link?.ok === false ? link.refusal : 'No invite link')
-    return String(link.value)
-  }
-  const redeem = (code: string) =>
-    gameCall('invites.redeem', { code }, who, { ...deps, fromKith: true })
-  const shared = await deps.db
-    .prepare('select code from invites where game_id = ?1')
-    .bind(game.gameId)
-    .first<{ code: string }>()
-  let joined = await redeem(shared?.code ?? (await minted()))
-  // The shared copy can trail a reset: once more, with the code the room has now.
-  if (shared !== null && joined !== null && !joined.ok) joined = await redeem(await minted())
-  if (joined === null || !joined.ok)
-    throw new ProvisionRefusal(
-      joined?.ok === false ? joined.refusal : 'The seat could not be taken'
-    )
-  return answer
-}
-
-/**
- * Whether somebody plays (not mediates) in the Game here linked to the Kith
- * table, and its Mediator on Discord: how Kith checks this site's word before
- * it seats somebody there because they joined here.
- */
-export async function seated(db: SharedDb, sql: Sql, raw: SeatedInput): Promise<Seated> {
-  const asked = seatedOf(raw)
-  if (asked === null) return { seated: false, gm: null }
-  const { names, kithCampaignId } = asked
-  const game = await gameFor(db, kithCampaignId)
-  if (game === 'ambiguous') return { seated: false, gm: null, several: true }
-  if (game === null) return { seated: false, gm: null }
-  // Kith is told the Mediator as it names them.
-  const gm = game.mediator === null ? null : await outwardName(db, game.mediator)
-  // As the rooms here name them; nobody here signs in as them, and they sit nowhere.
-  const here = await personHere({ sql }, names)
-  if (here === null) return { seated: false, gm }
-  const row = await db
-    .prepare('select 1 from memberships where game_id = ?1 and discord_id = ?2 and mediator = 0')
-    .bind(game.gameId, here.person)
-    .first()
-  return { seated: row !== null, gm }
 }

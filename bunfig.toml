@@ -31,7 +31,7 @@ minimumReleaseAge = 259200 # 3 days, in seconds
 # install scripts and no runtime code (type declarations only), so the cooldown
 # buys nothing here that it does not already cost.
 #
-# The owner's own libraries (kithtown, every @kithtown/* and @randsum/* package) are
+# The owner's own libraries (kithtown, and every @randsum/* package) are
 # exempt too: they are published from the owner's own repos with provenance,
 # and the sites take each release the day it ships. The list names each one
 # installed here, because the exclude matches package names, not scopes.
@@ -41,15 +41,6 @@ minimumReleaseAgeExcludes = [
   "@randsum/games",
   "@randsum/roller",
   "@randsum/ui",
-  "@kithtown/api",
-  "@kithtown/astro",
-  "@kithtown/bot",
-  "@kithtown/core",
-  "@kithtown/client",
-  "@kithtown/gates",
-  "@kithtown/rules",
-  "@kithtown/ui",
-  "@kithtown/worker",
   "kithtown"
 ]
 

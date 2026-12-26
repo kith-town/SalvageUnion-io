@@ -9,11 +9,9 @@ import type { CallDeps } from '../gameCalls'
 import { gameCall } from '../gameCalls'
 import { invitePreview, memberAccountNames } from '../games'
 import { setUpAfter } from '../kith'
-import { unseat } from '../kithLeaves'
-import { gameFor, noteKithRemoval } from '../kithSeats'
-import { adopt, ProvisionRefusal, provision, seat, seated } from '../kithSite'
+import { gameFor } from '../kithSeats'
+import { adopt, ProvisionRefusal, provision } from '../kithSite'
 import { START_REFUSALS } from '../kithStart'
-import { act } from '../unitHomes'
 import { publish, signedIn } from './d1'
 import { KITH_BOT, ORG, PLAYER, world } from './gameWorld'
 
@@ -1199,6 +1197,29 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     expect((await gameFor(db, INPUT.kithCampaignId)) as object).toMatchObject({ gameId: adopted })
   })
 
+  test('of two Campaigns two people made for one table, neither is the table’s', async () => {
+    const { db, deps } = kithWorld()
+    expect(await gameFor(db, INPUT.kithCampaignId)).toBeNull()
+    await provision(INPUT, deps)
+    await provision({ ...INPUT, discordId: '222222222222222222' }, deps)
+    expect(await gameFor(db, INPUT.kithCampaignId)).toBe('ambiguous')
+  })
+
+  test('takes a Mediator without Discord as Kith names them, and finds them by a Discord attached since', async () => {
+    const { db, deps } = kithWorld()
+    const made = await provision({ ...INPUT, discordId: 'account:k-gm' }, deps)
+    // Made ahead, tied to their Kith account, so their first Sign in with Kith lands in it.
+    const gm = await db
+      .prepare("select account_id, discord_id from accounts where central_id = 'kith:k-gm'")
+      .first<{ account_id: string; discord_id: string | null }>()
+    expect(gm?.discord_id).toBeNull()
+    expect((await memberAccountNames(db, made.gameId)).map(m => m.person)).toEqual([
+      gm?.account_id ?? ''
+    ])
+    // Kith names the Discord attached since beside their account: the same Game, not a second one.
+    expect(await provision({ ...INPUT, accountId: 'k-gm' }, deps)).toEqual(made)
+  })
+
   test('keeps no avatar that is not their Discord avatar', async () => {
     const { db, deps } = kithWorld()
     await provision(
@@ -1380,238 +1401,5 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
       'Not a Kith.town campaign'
     )
     await expect(adopt({ ...ok, gameId: '' }, deps)).rejects.toThrow('Not a Campaign')
-  })
-})
-
-describe('a player seated here because they joined the Kith table (ADR-070 §6)', () => {
-  const GM = {
-    discordId: '111111111111111111',
-    name: 'Morgan',
-    avatarUrl: null,
-    kithCampaignId: 'hollow-crown',
-    campaignName: 'The Hollow Crown'
-  }
-  const RILEY = {
-    discordId: '333333333333333333',
-    name: 'Riley',
-    avatarUrl: null,
-    kithCampaignId: 'hollow-crown',
-    gm: '111111111111111111'
-  }
-  const kithWorld = () => {
-    const w = world()
-    const deps = { ...w.deps, sql: d1Sql(w.db as never) }
-    return { ...w, deps }
-  }
-  const memberOf = (db: ReturnType<typeof world>['db'], gameId: string, person: string) =>
-    db
-      .prepare('select mediator from memberships where game_id = ?1 and discord_id = ?2')
-      .bind(gameId, person)
-      .first<{ mediator: number }>()
-  /** Somebody with an account here, as a call names its caller. */
-  const callerOf = async (sql: ReturnType<typeof d1Sql>, discordId: string) => {
-    const accountId = await accountIdOf(sql, discordId)
-    if (accountId === null) throw new Error(`${discordId} has no account`)
-    return { discordId, person: accountId, accountId }
-  }
-
-  test('joins them as a player through the Campaign’s own invite, minting it if need be', async () => {
-    const { db, deps, notesOf } = kithWorld()
-    const made = await provision(GM, deps)
-    expect(await db.prepare('select 1 from invites').first()).toBeNull()
-    expect(await seat(RILEY, deps, 9)).toEqual(made)
-    const { person } = await callerOf(deps.sql, RILEY.discordId)
-    expect(await memberOf(db, made.gameId, person)).toEqual({ mediator: 0 })
-    const account = await db
-      .prepare('select name from accounts where discord_id = ?1')
-      .bind(RILEY.discordId)
-      .first<{ name: string }>()
-    expect(account?.name).toBe('Riley')
-    expect(notesOf(person).has(made.gameId)).toBe(true)
-    expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: true, gm: GM.discordId })
-    expect(await seated(db, deps.sql, { ...RILEY, discordId: GM.discordId })).toEqual({
-      seated: false,
-      gm: GM.discordId
-    })
-  })
-
-  test('uses the invite the Campaign has, and seats a member no further', async () => {
-    const { db, deps, game } = kithWorld()
-    const made = await provision(GM, deps)
-    const me = await callerOf(deps.sql, GM.discordId)
-    const code = await act(game(made.gameId), me.person, 'inviteCode', undefined as never)
-    await seat(RILEY, deps)
-    await seat(RILEY, deps)
-    await seat({ ...RILEY, discordId: GM.discordId }, deps)
-    const invite = await db.prepare('select code from invites').first<{ code: string }>()
-    expect(invite?.code).toBe(code)
-    expect(await memberOf(db, made.gameId, me.person)).toEqual({ mediator: 1 })
-    const n = await db.prepare('select count(*) as n from memberships').first<{ n: number }>()
-    expect(n?.n).toBe(2)
-  })
-
-  test('refuses when nothing here, or more than one Campaign, is linked to the table', async () => {
-    const { db, deps } = kithWorld()
-    await expect(seat(RILEY, deps)).rejects.toThrow(
-      'No Campaign here is linked to that Kith.town campaign'
-    )
-    expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: false, gm: null })
-    await provision(GM, deps)
-    await provision({ ...GM, discordId: '222222222222222222' }, deps)
-    await expect(seat(RILEY, deps)).rejects.toThrow('More than one Campaign')
-    await expect(seat(RILEY, deps)).rejects.toBeInstanceOf(ProvisionRefusal)
-    expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: false, gm: null, several: true })
-    await expect(seat({ ...RILEY, discordId: 'x' }, deps)).rejects.toThrow(
-      'Not a Kith.town account'
-    )
-    await expect(seat({ ...RILEY, kithCampaignId: 'a b' }, deps)).rejects.toThrow(
-      'Not a Kith table'
-    )
-    expect(await seated(db, deps.sql, { ...RILEY, discordId: 'x' })).toEqual({
-      seated: false,
-      gm: null
-    })
-  })
-
-  test('refuses unless the Campaign’s Mediator is the one Kith checked', async () => {
-    const { db, deps } = kithWorld()
-    await provision(GM, deps)
-    await expect(seat({ ...RILEY, gm: '999999999999999999' }, deps)).rejects.toThrow(
-      'not the one Kith checked'
-    )
-    await expect(seat({ ...RILEY, gm: undefined as never }, deps)).rejects.toThrow(
-      'not the one Kith checked'
-    )
-    const n = await db.prepare('select count(*) as n from memberships').first<{ n: number }>()
-    expect(n?.n).toBe(1)
-  })
-
-  test('seats somebody without Discord as Kith names them, and finds them by a Discord attached since', async () => {
-    const { db, deps } = kithWorld()
-    const made = await provision({ ...GM, discordId: 'account:k-gm' }, deps)
-    // Made ahead, tied to their Kith account, so their first Sign in with Kith lands in it.
-    const gm = await db
-      .prepare(
-        "select account_id, discord_id, central_id from accounts where central_id = 'kith:k-gm'"
-      )
-      .first<{ account_id: string; discord_id: string | null }>()
-    expect(gm?.discord_id).toBeNull()
-    expect(await memberOf(db, made.gameId, gm?.account_id ?? '')).toEqual({ mediator: 1 })
-    const riley = { ...RILEY, discordId: 'account:k-riley', gm: 'account:k-gm' }
-    expect(await seat(riley, deps)).toEqual(made)
-    const theirs = await db
-      .prepare("select account_id from accounts where central_id = 'kith:k-riley'")
-      .first<{ account_id: string }>()
-    const rileyId = theirs?.account_id ?? ''
-    expect(await memberOf(db, made.gameId, rileyId)).toEqual({ mediator: 0 })
-    expect(await seated(db, deps.sql, riley)).toEqual({ seated: true, gm: 'account:k-gm' })
-    // Named in the Game's roster by their sign-in, as anybody with Discord is.
-    expect((await memberAccountNames(db, made.gameId)).find(m => m.person === rileyId)?.name).toBe(
-      RILEY.name
-    )
-    // Riley attached Discord on Kith since: Kith names it beside their account.
-    const attached = {
-      ...riley,
-      accountId: 'k-riley',
-      discordId: undefined,
-      attachedDiscord: RILEY.discordId
-    }
-    expect(await seated(db, deps.sql, attached)).toEqual({ seated: true, gm: 'account:k-gm' })
-    expect(await seat(attached, deps)).toEqual(made)
-    const n = await db.prepare('select count(*) as n from memberships').first<{ n: number }>()
-    expect(n?.n).toBe(2)
-    // The GM likewise: the same Game, not a second one.
-    expect(await provision({ ...GM, accountId: 'k-gm' }, deps)).toEqual(made)
-  })
-
-  test('takes the Campaign Kith made for the table over one linked by hand', async () => {
-    const { db, deps, call } = kithWorld()
-    const made = await provision(GM, deps)
-    const other = (await call('games.create', { name: 'Old' })) as string
-    await db
-      .prepare('insert into kith_links (game_id, kith_campaign_id, linked_at) values (?1, ?2, 0)')
-      .bind(other, GM.kithCampaignId)
-      .run()
-    expect(await seat(RILEY, deps)).toEqual(made)
-    const { person } = await callerOf(deps.sql, RILEY.discordId)
-    expect(await memberOf(db, other, person)).toBeNull()
-    expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: true, gm: GM.discordId })
-  })
-
-  test('takes the Campaign Kith adopted for the table over one linked by hand', async () => {
-    const { db, deps, call } = kithWorld()
-    const me = { discordId: GM.discordId, person: 'a-me', accountId: 'a-me' }
-    signedIn(db, { ...me, name: 'Morgan' })
-    const own = (await call('games.create', { name: 'Mine' }, me)) as string
-    await adopt({ discordId: GM.discordId, gameId: own, kithCampaignId: GM.kithCampaignId }, deps)
-    const other = (await call('games.create', { name: 'Old' })) as string
-    await db
-      .prepare('insert into kith_links (game_id, kith_campaign_id, linked_at) values (?1, ?2, 0)')
-      .bind(other, GM.kithCampaignId)
-      .run()
-    expect((await seat(RILEY, deps)).gameId).toBe(own)
-    const { person } = await callerOf(deps.sql, RILEY.discordId)
-    expect(await memberOf(db, other, person)).toBeNull()
-  })
-
-  test('seats nobody its Mediator took off, though their account goes, until they are back', async () => {
-    const { db, deps, game } = kithWorld()
-    const made = await provision(GM, deps)
-    await seat(RILEY, deps)
-    const me = await callerOf(deps.sql, GM.discordId)
-    const riley = await callerOf(deps.sql, RILEY.discordId)
-    await noteKithRemoval(db, made.gameId, RILEY.discordId, true)
-    // A member stays seated even if a removal lingers (a clear that missed).
-    expect(await seat(RILEY, deps)).toEqual(made)
-    await game(made.gameId).dismiss(me.person, riley.person)
-    await game(made.gameId).republish()
-    await expect(seat(RILEY, deps)).rejects.toThrow('removed them')
-    expect(await memberOf(db, made.gameId, riley.person)).toBeNull()
-    db.sqlite.exec(`delete from accounts where account_id = '${riley.person}'`)
-    await expect(seat(RILEY, deps)).rejects.toThrow('removed them')
-  })
-
-  test('tries again with the room’s own code when the shared copy trails a reset', async () => {
-    const { db, deps } = kithWorld()
-    const made = await provision(GM, deps)
-    await db
-      .prepare("insert into invites (code, game_id, created_at) values ('STALE', ?1, 0)")
-      .bind(made.gameId)
-      .run()
-    expect(await seat(RILEY, deps)).toEqual(made)
-    const { person } = await callerOf(deps.sql, RILEY.discordId)
-    expect(await memberOf(db, made.gameId, person)).toEqual({ mediator: 0 })
-  })
-
-  describe('coming off the Kith table', () => {
-    const riley = async () => {
-      const w = kithWorld()
-      const { gameId } = await provision(GM, w.deps)
-      await seat(RILEY, w.deps)
-      const me = await callerOf(w.deps.sql, GM.discordId)
-      const { person } = await callerOf(w.deps.sql, RILEY.discordId)
-      return { ...w, gameId, me, here: async () => (await memberOf(w.db, gameId, person)) !== null }
-    }
-
-    test('comes off here, with no removal kept', async () => {
-      const w = await riley()
-      const leftAt = Math.floor(Date.now() / 1000) + 5
-      await expect(unseat({ ...RILEY, gm: '999', leftAt }, w.deps)).rejects.toThrow(
-        'not the one Kith checked'
-      )
-      expect(await unseat({ ...RILEY, leftAt }, w.deps)).toEqual({})
-      expect(await w.here()).toBe(false)
-      expect(await w.db.prepare('select 1 from kith_seat_removals').first()).toBeNull()
-      // Already off, or its Mediator: fine as they are.
-      expect(await unseat({ ...RILEY, leftAt }, w.deps)).toEqual({})
-      expect(await unseat({ ...RILEY, discordId: GM.discordId, leftAt }, w.deps)).toEqual({})
-      expect(await memberOf(w.db, w.gameId, w.me.person)).toEqual({ mediator: 1 })
-    })
-
-    test('one who joined here since they left there stays', async () => {
-      const w = await riley()
-      await unseat({ ...RILEY, leftAt: Math.floor(Date.now() / 1000) - 60 }, w.deps)
-      expect(await w.here()).toBe(true)
-    })
   })
 })

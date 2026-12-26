@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import type { Caller } from '../gameCalls'
-import { CHANGE_REFUSALS, letCampaignsGo, renamed } from '../kithChange'
+import { CHANGE_REFUSALS, letCampaignsGo } from '../kithChange'
 import { linkUp } from '../kithLink'
 import { GM, KIT, LOCAL, linked, person, RAE, who, world } from './kithed'
 
@@ -393,38 +393,5 @@ describe('deleting an account', () => {
       Response.json({ error: { code: 'forbidden', message: 'No.' } }, { status: 403 })
     await letGo(w, GM)
     await letGo(w, who('nobody', '777777777777777777'))
-  })
-})
-
-describe('a campaign renamed on Kith.town', () => {
-  const linkedTo = (campaignId: string | null) => {
-    const { deps, db } = world()
-    db.sqlite.exec(
-      "insert into games (game_id, name, updated_at) values ('g1', 'Rust', 1), ('g2', 'Other', 1)"
-    )
-    if (campaignId !== null)
-      db.sqlite.query("insert into kith_links values ('g1', ?, 1)").run(campaignId)
-    const log: unknown[] = []
-    const game = (gameId: string) => ({
-      renamed: async (name: string) => void log.push([gameId, name])
-    })
-    return { db, log, deps: { ...deps, game } }
-  }
-
-  test('renames every Campaign linked to it, and no other', async () => {
-    const { deps, log } = linkedTo('k1')
-    expect(await renamed(deps, { kithCampaignId: 'k1', name: ' Iron Coast ' })).toEqual({
-      ok: true
-    })
-    expect(log).toEqual([['g1', 'Iron Coast']])
-    await expect(renamed(deps, { kithCampaignId: 'k1', name: ' ' })).rejects.toThrow('ill-formed')
-  })
-
-  test('waits for one being made for it, but not for one never finished', async () => {
-    const { db, deps } = linkedTo(null)
-    db.sqlite.exec("insert into kith_provisions values ('a-gm', 'k1', 'g1', 1000, null)")
-    const told = { kithCampaignId: 'k1', name: 'Iron Coast' }
-    await expect(renamed(deps, told, 2000)).rejects.toThrow('still being made')
-    expect(await renamed(deps, told, 3_600_000)).toEqual({ ok: true })
   })
 })

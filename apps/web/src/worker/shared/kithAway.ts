@@ -1,7 +1,7 @@
 /**
  * Games that come and go with Kith.town (kith.md §9). Deleting a Kith.town
  * account hides the campaigns only that person runs, there and here, until
- * they sign in to Kith.town again (`KithSite.shown`); every player's own
+ * they sign in to Kith.town again (the copy's `shown`, `./kithCopy.ts`); every player's own
  * pilots and mechs wait in their Builder meanwhile.
  */
 
@@ -67,21 +67,6 @@ export async function closeIfAway(
   gameId: string
 ): Promise<void> {
   if (await isAway(deps.db, gameId)) await deps.game(gameId).sendHome()
-}
-
-/** The same for every Game linked to a Kith campaign. */
-export async function closeAllAway(
-  deps: Pick<CallDeps, 'db' | 'game'>,
-  kithCampaignId: string
-): Promise<void> {
-  const { results } = await deps.db
-    .prepare(
-      `select l.game_id from kith_links l join kith_away a on a.kith_campaign_id = l.kith_campaign_id
-       where l.kith_campaign_id = ?1`
-    )
-    .bind(kithCampaignId)
-    .all<{ game_id: string }>()
-  for (const { game_id } of results) await deps.game(game_id).sendHome()
 }
 
 /**

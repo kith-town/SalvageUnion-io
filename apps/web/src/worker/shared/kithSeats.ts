@@ -8,7 +8,7 @@ import type { SharedDb } from './db'
 
 /**
  * The Mediator removed someone here (`removed`), or they came back: the table is told of a
- * removal as Kith's copy takes them off, and Kith seats nobody taken off (`KithSite.seat`).
+ * removal as Kith's copy takes them off, and an ended campaign's copy never has them back.
  * Kept by the name Kith knows them by (`discordId`), which outlives their account here.
  * Best effort, after the act it follows: a miss never undoes the removal or the join.
  */
@@ -37,17 +37,17 @@ export async function noteKithRemoval(
 }
 
 /**
- * The Game linked to a Kith table, and its Mediator, as the rooms name them. More than one Game here
+ * The Game linked to a Kith table. More than one Game here
  * may link one table (a link is per Game): then which is the table's is
  * unknown, and `'ambiguous'` says so.
  */
 export async function gameFor(
   db: SharedDb,
   kithCampaignId: string
-): Promise<{ gameId: string; mediator: string | null } | null | 'ambiguous'> {
+): Promise<{ gameId: string } | null | 'ambiguous'> {
   const { results } = await db
     .prepare(
-      `select k.game_id, m.discord_id, (exists (select 1 from kith_provisions p
+      `select k.game_id, (exists (select 1 from kith_provisions p
          where p.kith_campaign_id = ?1 and p.game_id = k.game_id
            and p.discord_id = m.discord_id)
          or exists (select 1 from kith_adoptions a
@@ -59,7 +59,7 @@ export async function gameFor(
        where k.kith_campaign_id = ?1 order by k.linked_at, k.game_id`
     )
     .bind(kithCampaignId)
-    .all<{ game_id: string; discord_id: string | null; provisioned: number }>()
+    .all<{ game_id: string; provisioned: number }>()
   const games = new Set(results.map(r => r.game_id))
   // Several linked: the one Kith made (or adopted) here for the table now (a Game made again after its
   // Mediator left the first leaves that one linked for those still in it).
@@ -69,7 +69,7 @@ export async function gameFor(
   const [first] = pick ?? []
   if (games.size === 0) return null
   if (first === undefined) return 'ambiguous'
-  return { gameId: first.game_id, mediator: first.discord_id }
+  return { gameId: first.game_id }
 }
 
 /** A Game they mediate that they linked to the Kith table themselves: the one Kith adopted for it, else first linked. */

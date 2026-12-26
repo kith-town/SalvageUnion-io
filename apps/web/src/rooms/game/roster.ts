@@ -407,7 +407,7 @@ export class GameRoster {
   }
 
   /**
-   * The name Kith.town gives the Game's campaign (`KithSite.renamed`), cut to
+   * The name Kith.town gives the Game's campaign (`copied.ts`), cut to
    * what a Game's name holds. Whether anything changed: a Game that never
    * began, or has the name already, is left as it is.
    */

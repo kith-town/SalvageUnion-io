@@ -10,7 +10,8 @@ import { rooms } from '../src/worker/roomStubs'
 import type { SharedDb } from '../src/worker/shared/db'
 import type { CallDeps } from '../src/worker/shared/gameCalls'
 import { gameCall } from '../src/worker/shared/gameCalls'
-import { provision, seat, seated } from '../src/worker/shared/kithSite'
+import { comeIn, takeCopy, waitingOn } from '../src/worker/shared/kithCopy'
+import { provision } from '../src/worker/shared/kithSite'
 import { named } from '../src/worker/shared/people'
 
 /** People by their account ids over real rooms. */
@@ -31,12 +32,14 @@ const shelfOf = async (person: string): Promise<string[]> => {
 const MORGAN = { accountId: 'a-morgan', discordId: '111111111111111111' }
 /** Signs in with email: Kith's account is the only name anybody knows them by. */
 const TAM = { accountId: 'a-tam', discordId: 'account:0b0d3f7e-3c5e-4a52-9d6e-0a1b2c3d4e5f' }
-const RILEY = {
-  discordId: '444444444444444444',
-  name: 'Riley',
+const RILEY = { accountId: 'a-riley', discordId: '444444444444444444' }
+/** The table Kith makes a Game here for. */
+const TABLE = {
+  discordId: MORGAN.discordId,
+  name: 'Morgan',
   avatarUrl: null,
   kithCampaignId: 'hollow-crown',
-  gm: MORGAN.discordId
+  campaignName: 'The Hollow Crown'
 }
 
 const deps: CallDeps & { sql: ReturnType<typeof d1Sql> } = {
@@ -72,20 +75,24 @@ beforeAll(async () => {
       "insert into accounts (account_id, central_id, name, created_at, updated_at) values ('a-tam', ?1, 'Tam', 1, 1)"
     ).bind(`kith:${TAM.discordId.slice(8)}`)
   ])
-  gameId = (
-    await provision(
-      {
-        discordId: MORGAN.discordId,
-        name: 'Morgan',
-        avatarUrl: null,
-        kithCampaignId: 'hollow-crown',
-        campaignName: 'The Hollow Crown'
-      },
-      deps
-    )
-  ).gameId
+  gameId = (await provision(TABLE, deps)).gameId
   // Linked, so its players come from Kith.town.
-  await seat({ ...RILEY, discordId: TAM.discordId, name: 'Tam' }, deps)
+  await takeCopy(deps, {
+    link: 'l-1',
+    number: 1,
+    campaignId: TABLE.kithCampaignId,
+    siteCampaignId: gameId,
+    name: TABLE.campaignName,
+    state: 'running',
+    shown: true,
+    gm: { person: 'k-morgan', discordId: MORGAN.discordId, name: 'Morgan', avatarUrl: null },
+    players: [
+      { person: 'k-tam', accountId: TAM.discordId.slice(8), name: 'Tam', avatarUrl: null },
+      { person: 'k-riley', discordId: RILEY.discordId, name: 'Riley', avatarUrl: null }
+    ],
+    invite: null,
+    channel: null
+  })
   await game(gameId).act(TAM.accountId, 'createUnit', {
     id: 'p-tam',
     kind: 'pilot',
@@ -110,23 +117,19 @@ describe('people named by their account id', () => {
   })
 
   it('answers Kith.town and the bot by the names they know', async () => {
-    const ask = { ...RILEY, discordId: TAM.discordId }
-    expect(await seated(db, deps.sql, ask)).toEqual({ seated: true, gm: MORGAN.discordId })
-    expect(await seated(db, deps.sql, RILEY)).toEqual({ seated: false, gm: MORGAN.discordId })
-    // A player new here is seated under the account made for them.
-    expect(await seat(RILEY, deps)).toMatchObject({ gameId })
-    expect(await seat(RILEY, deps)).toMatchObject({ gameId })
-    expect(await seated(db, deps.sql, RILEY)).toMatchObject({ seated: true })
-    const riley = await SHARED.prepare(
-      'select 1 as yes from memberships m join accounts a on a.account_id = m.discord_id where a.discord_id = ?1'
+    // A player new here waits, and comes in under their account with their first sign-in.
+    expect(await waitingOn(db, gameId)).toEqual([{ person: 'k-riley', name: 'Riley' }])
+    await SHARED.prepare(
+      "insert into accounts (account_id, discord_id, name, created_at, updated_at) values ('a-riley', ?1, 'Riley', 1, 1)"
     )
       .bind(RILEY.discordId)
-      .first()
-    expect(riley).toEqual({ yes: 1 })
-    await expect(seat({ ...RILEY, gm: 'a-morgan' }, deps)).rejects.toThrow('not the one Kith')
+      .run()
+    await comeIn(deps, named(RILEY))
+    expect(await call(RILEY, 'games.listMine', {})).toMatchObject([
+      { _id: gameId, mediator: false }
+    ])
     // Asked again for the same table, Kith gets the same Game.
-    const again = { ...RILEY, discordId: MORGAN.discordId, campaignName: 'The Hollow Crown' }
-    expect(await provision(again, deps)).toMatchObject({ gameId })
+    expect(await provision(TABLE, deps)).toMatchObject({ gameId })
 
     const bot = await answerBot(db, 'me', { discordId: MORGAN.discordId })
     expect(bot).toMatchObject({ ok: true, user: { userId: 'a-morgan' }, games: [{ gameId }] })

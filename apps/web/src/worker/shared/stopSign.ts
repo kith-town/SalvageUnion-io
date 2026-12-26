@@ -3,7 +3,7 @@ import type { RelayClient, RelayPostResult } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
 import type { StoppedAnswer } from 'kithtown/kith/worker'
-import { KITH_CAMPAIGN_ID, stoppedOf } from 'kithtown/kith/worker'
+import { stoppedOf } from 'kithtown/kith/worker'
 import type { StopHeard } from '../../rooms/game/safety'
 import { reportError } from '../errorReports'
 import type { SharedDb } from './db'
@@ -147,13 +147,6 @@ async function gamesOn(db: SharedDb, kithCampaignId: string): Promise<string[]> 
     .bind(kithCampaignId)
     .all<{ game_id: string }>()
   return results.map(row => row.game_id)
-}
-
-/** Whether a Kith.town campaign is played here (`KithSite.linked`): asked before it says who pressed. */
-export async function stopLinked(db: SharedDb, raw: unknown): Promise<boolean> {
-  const { kithCampaignId } = (raw ?? {}) as { kithCampaignId?: unknown }
-  if (typeof kithCampaignId !== 'string' || !KITH_CAMPAIGN_ID.test(kithCampaignId)) return false
-  return (await gamesOn(db, kithCampaignId)).length > 0
 }
 
 /**

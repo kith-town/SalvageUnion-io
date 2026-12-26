@@ -473,12 +473,6 @@ export class GameRoom extends Room {
     closeGone(this.ctx, () => false)
   }
 
-  /** Kith.town's new name for the campaign, on every screen; told again, rows that never landed land. */
-  async renamed(name: string): Promise<void> {
-    if (this.logic.roster.renamed(name)) this.broadcastSnapshots()
-    await this.republish()
-  }
-
   /** An unused pre-gen leaves the roster, and its Undo (`shelving.ts`, LG4-20). */
   async shelve(actor: string, pilotId: string): Promise<GameActAnswer<string[]>> {
     return shelved(
