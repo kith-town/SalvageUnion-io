@@ -38,7 +38,7 @@ jobs:
 
       # The script imports nothing installed, so no `bun install`.
       - name: Set up Bun
-        uses: alxjrvs/ci/setup-bun@da03adcdfc136afe686ba624cd65c4179cc98856 # v1
+        uses: alxjrvs/ci/setup-bun@9afc4f394f4d6615ee76741f3a28cc4bf68e3674 # v1
         with:
           cache: 'false'
           install: 'false'
