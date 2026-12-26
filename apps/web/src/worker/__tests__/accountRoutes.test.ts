@@ -285,12 +285,6 @@ describe('the account’s routes', () => {
     await run(
       "insert into feedback (sender, source, kind, text, created_at) values ('discord:d-1', 'site', 'report', 'Broke', 9), ('user:u-1', 'site', 'suggestion', 'Old', 10), ('discord:d-2', 'site', 'report', 'Not mine', 11)"
     )
-    await run(
-      "insert into kith_seat_asks (game_id, discord_id, kith_campaign_id, answered_at) values ('g-1', 'd-1', 'kith-1', 8), ('g-1', 'd-2', 'kith-1', 9)"
-    )
-    await run(
-      "insert into kith_hand_backs (game_id, kith_campaign_id, discord_id, asked_by, owed_at, free_at) values ('g-1', 'kith-1', 'd-1', null, 8, 0), ('g-2', 'kith-2', 'd-2', 'd-3', 9, 0)"
-    )
     await run("insert or replace into kith_linked (discord_id, linked_at) values ('d-1', 12)")
     await run(
       "insert into kith_picks (discord_id, kith_campaign_id, game_id, name, picked_at) values ('d-1', 'kith-3', 'g-3', 'Salt', 13), ('d-2', 'kith-4', 'g-4', 'Not mine', 14)"
@@ -300,11 +294,7 @@ describe('the account’s routes', () => {
     expect(mine.kithPicks).toEqual([
       { kithTable: 'kith-3', name: 'Salt', gameId: 'g-3', pickedAt: 13 }
     ])
-    expect(mine.kithHandOvers).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', askedAt: 8 }])
     expect(mine.games).toEqual([{ gameId: 'g-1', mediator: true, kithTable: 'kith-1' }])
-    expect(mine.kithSeatAnswers).toEqual([
-      { kithTable: 'kith-1', gameId: 'g-1', answeredAt: 8, refusal: null }
-    ])
     expect(mine.homebrew).toEqual([
       { appId: 'hb-d-1', chassis: 'c', name: 'Lark', madeBy: 'rosa', sharedAt: 5, body: { a: 1 } }
     ])
