@@ -14,7 +14,7 @@
 import type { CampaignCardAnswerDetail } from 'kithtown/kith/ui/react/campaign-card'
 import { CampaignCard, memberCampaign } from 'kithtown/kith/ui/react/campaign-card'
 import type { CSSProperties } from 'react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { FieldError } from '../../components/app'
 import { Skeleton, SlabSection, Text } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -120,18 +120,35 @@ function KithSection({
   const { canWrite } = useSync()
   const answer = useServerAction(send, { failure: playKithCopy('answerDidNotLand') })
   const next = table.next
-  // A pick dropped while one is saving, or while offline: drawn again, so the card shows the saved answer.
+  // Shown as picked while it saves. One picked meanwhile is sent after it, the last pick alone.
+  const [picked, setPicked] = useState<CampaignCardAnswerDetail['answer'] | null>(null)
+  const saving = useRef(false)
+  const waiting = useRef<Parameters<typeof send>[0] | null>(null)
+  // A pick dropped while offline: drawn again, so the card shows the saved answer.
   const [, redraw] = useState(0)
+  const { run } = answer
   const onStAnswer = useCallback(
-    (event: CustomEvent<CampaignCardAnswerDetail>) => {
-      if (next === null || answer.pending || !canWrite) {
+    async (event: CustomEvent<CampaignCardAnswerDetail>) => {
+      if (next === null || !canWrite) {
         redraw(n => n + 1)
         return
       }
-      void answer.run({ sessionId: next.sessionId, intent: event.detail.answer })
+      const intent = event.detail.answer
+      waiting.current = { sessionId: next.sessionId, intent }
+      setPicked(intent)
+      if (saving.current) return
+      saving.current = true
+      while (waiting.current) {
+        const pick = waiting.current
+        waiting.current = null
+        await run(pick)
+      }
+      saving.current = false
+      setPicked(null)
     },
-    [next, answer, canWrite]
+    [next, run, canWrite]
   )
+  const campaign = memberCampaign(table)
   return (
     <section aria-labelledby="kith-heading">
       <h2 id="kith-heading" className="su-sr-only">
@@ -143,7 +160,11 @@ function KithSection({
           <FieldError>{answer.error}</FieldError>
         </div>
       )}
-      <CampaignCard variant="member" campaign={memberCampaign(table)} onStAnswer={onStAnswer} />
+      <CampaignCard
+        variant="member"
+        campaign={picked ? { ...campaign, answer: picked } : campaign}
+        onStAnswer={onStAnswer}
+      />
     </section>
   )
 }

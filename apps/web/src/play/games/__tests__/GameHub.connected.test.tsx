@@ -1295,6 +1295,27 @@ describe('Kith (ADR-070)', () => {
     })
   })
 
+  test('an answer changed while the first is still being saved is sent after it, and shown at once', async () => {
+    await renderKith({ 'kith.table': { campaignId: 'hollow', table: HOLLOW } })
+    await waitFor(() => kithCard())
+    const before = mutations.length
+    const pick = (answer: string) =>
+      kithCard().dispatchEvent(
+        new CustomEvent('st-answer', { detail: { answer }, bubbles: true, composed: true })
+      )
+    act(() => {
+      pick('out')
+      pick('in')
+      pick('maybe')
+    })
+    expect(kithCard().campaign).toMatchObject({ answer: 'maybe' })
+    await waitFor(() =>
+      expect(
+        mutations.slice(before).map(({ args }) => (args as { intent?: string }).intent)
+      ).toEqual(['out', 'maybe'])
+    )
+  })
+
   test('a Campaign just made asks once more, by when Kith.town has set it up', async () => {
     jest.useFakeTimers()
     try {

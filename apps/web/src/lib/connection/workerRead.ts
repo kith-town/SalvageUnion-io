@@ -78,10 +78,15 @@ export function useWorkerRead<T>(path: string | null): T | undefined {
   return value
 }
 
-/** Ask again every held read whose address starts with `prefix`. */
+/**
+ * Ask again every held read whose address starts with `prefix`. One already out may have been
+ * answered before the write this follows, so the new ask waits for it rather than joining it.
+ */
 export function refreshWorkerReads(prefix: string): Promise<void> {
   return Promise.all(
-    [...answers.keys()].filter(path => path.startsWith(prefix)).map(path => ask(path))
+    [...answers.keys()]
+      .filter(path => path.startsWith(prefix))
+      .map(path => asking.get(path)?.then(() => ask(path)) ?? ask(path))
   ).then(() => undefined)
 }
 
