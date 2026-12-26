@@ -23,7 +23,7 @@ const BODY = proseColumn(space[16])
 const LIST = bulletList(space[4], 'padding')
 const AFTER_LIST = { marginTop: space[8] }
 
-const LAST_UPDATED = '25 December 2026'
+const LAST_UPDATED = '26 December 2026'
 
 /** What every Kith Framework family site says the same way: who runs it, email, rights and the rest. */
 const BASICS = privacyBasics({
@@ -192,6 +192,9 @@ function page(): PageResult {
               </li>
               <li>
                 <strong>{pagesCopy('cloudflare')}</strong> {pagesCopy('sitePrivacyCloudflare')}
+              </li>
+              <li>
+                <strong>{pagesCopy('backblaze')}</strong> {pagesCopy('sitePrivacyBackblaze')}
               </li>
               <li>
                 <strong>{pagesCopy('google')}</strong> {pagesCopy('holdsOurInbox')}
