@@ -7,7 +7,7 @@
  */
 
 import { publicPath } from 'game-domain/entityKinds'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { Cluster } from '../../components/app'
 import { Button, InlineRef, SlabSection, Stack, Text, toast, tokens } from '../../components/index'
 import { useServerAction } from '../../lib/connection/useServerAction'
@@ -37,20 +37,26 @@ const REASONS = {
 
 const NAME = { fontFamily: tokens.font.body, fontWeight: 600 } satisfies CSSProperties
 
-export function HomebrewModeration({ queue }: { queue: Queue }) {
+/** One pattern's buttons, with an action of their own: a save on it holds up no other row. */
+function Verbs({
+  item,
+  children
+}: {
+  item: Moderated
+  children: (pending: boolean, run: (verb: Verb) => void) => ReactNode
+}) {
   const setHidden = useHomebrewSetHidden()
   const dismiss = useHomebrewDismiss()
   const act = useServerAction(
-    async (verb: Verb, item: Moderated) => {
+    async (verb: Verb) => {
       if (verb === 'dismiss') await dismiss({ appId: item.appId })
       else await setHidden({ appId: item.appId, hidden: verb === 'hide' })
-      return verb
     },
-    { failure: buildHomebrewCopy('didNotSave'), toastId: 'homebrew-moderation' }
+    { failure: buildHomebrewCopy('didNotSave'), toastId: `homebrew-moderation-${item.appId}` }
   )
 
-  async function run(verb: Verb, item: Moderated) {
-    const result = await act.run(verb, item)
+  async function run(verb: Verb) {
+    const result = await act.run(verb)
     if (!result.ok) return
     const name = item.name
     if (verb === 'hide') toast.success(buildHomebrewCopy('hidFromHomebrew', { name }))
@@ -58,6 +64,10 @@ export function HomebrewModeration({ queue }: { queue: Queue }) {
     else toast.success(buildHomebrewCopy('putBack', { name }))
   }
 
+  return children(act.pending, verb => void run(verb))
+}
+
+export function HomebrewModeration({ queue }: { queue: Queue }) {
   const line = (item: Moderated) => (
     <Cluster gap={8}>
       <InlineRef href={publicPath('pattern', item.appId, item.name)} style={NAME}>
@@ -88,25 +98,25 @@ export function HomebrewModeration({ queue }: { queue: Queue }) {
                       <li key={i}>{reason}</li>
                     ))}
                   </ul>
-                  <Cluster gap={8}>
-                    <Button
-                      size="compact"
-                      disabled={act.pending}
-                      onClick={() => void run('hide', item)}
-                    >
-                      {buildHomebrewCopy('hide')}
-                    </Button>
-                    <Button
-                      size="compact"
-                      variant="ghost"
-                      disabled={act.pending}
-                      onClick={() => void run('dismiss', item)}
-                    >
-                      {item.reportCount === 1
-                        ? buildHomebrewCopy('dismissOne')
-                        : buildHomebrewCopy('dismissMany', { count: item.reportCount })}
-                    </Button>
-                  </Cluster>
+                  <Verbs item={item}>
+                    {(pending, run) => (
+                      <Cluster gap={8}>
+                        <Button size="compact" disabled={pending} onClick={() => run('hide')}>
+                          {buildHomebrewCopy('hide')}
+                        </Button>
+                        <Button
+                          size="compact"
+                          variant="ghost"
+                          disabled={pending}
+                          onClick={() => run('dismiss')}
+                        >
+                          {item.reportCount === 1
+                            ? buildHomebrewCopy('dismissOne')
+                            : buildHomebrewCopy('dismissMany', { count: item.reportCount })}
+                        </Button>
+                      </Cluster>
+                    )}
+                  </Verbs>
                 </Stack>
               </li>
             ))}
@@ -120,14 +130,18 @@ export function HomebrewModeration({ queue }: { queue: Queue }) {
               <li key={item.appId}>
                 <Cluster gap={8}>
                   {line(item)}
-                  <Button
-                    size="compact"
-                    variant="ghost"
-                    disabled={act.pending}
-                    onClick={() => void run('restore', item)}
-                  >
-                    {buildHomebrewCopy('putBackButton')}
-                  </Button>
+                  <Verbs item={item}>
+                    {(pending, run) => (
+                      <Button
+                        size="compact"
+                        variant="ghost"
+                        disabled={pending}
+                        onClick={() => run('restore')}
+                      >
+                        {buildHomebrewCopy('putBackButton')}
+                      </Button>
+                    )}
+                  </Verbs>
                 </Cluster>
               </li>
             ))}
