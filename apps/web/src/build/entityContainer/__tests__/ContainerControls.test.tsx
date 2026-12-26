@@ -140,10 +140,9 @@ describe('MoveToContainerControl', () => {
 
   test('a move re-homes the same entity — same id, new gameId, sent to the server', async () => {
     const pilot = await heldPilot(null)
-    let changed = 0
     wrap(
       <>
-        <MoveHarness entityType="pilot" entityId="p1" entity={pilot} onChanged={() => changed++} />
+        <MoveHarness entityType="pilot" entityId="p1" entity={pilot} />
         <ToasterMount />
       </>
     )
@@ -152,7 +151,7 @@ describe('MoveToContainerControl', () => {
       target: { value: 'game:g1' }
     })
 
-    await waitFor(() => expect(changed).toBe(1))
+    await waitFor(() => expect(serverWrites.some(w => w.name === 'entities.move')).toBe(true))
     // The move says where it went, as a shelf row's does (MD2-14).
     expect(await screen.findByText('Moved Mira Cole to Union Crawler #430.')).toBeTruthy()
     // Into a Game from the Shelf, with nothing to clear: no confirm.
@@ -179,15 +178,7 @@ describe('MoveToContainerControl', () => {
     const crawler = crawlerFixture({ id: 'c1', gameId: null })
     setSyncStatus('live')
     await useUnits.getState().adopt('crawler', crawler)
-    let changed = 0
-    wrap(
-      <MoveHarness
-        entityType="crawler"
-        entityId="c1"
-        entity={crawler}
-        onChanged={() => changed++}
-      />
-    )
+    wrap(<MoveHarness entityType="crawler" entityId="c1" entity={crawler} />)
 
     const select = screen.getByLabelText('Move to a Campaign or your Builder') as HTMLSelectElement
     // Only a Game this user runs is on offer for a crawler (ADR-037).
@@ -195,7 +186,7 @@ describe('MoveToContainerControl', () => {
 
     fireEvent.change(select, { target: { value: 'game:g1' } })
 
-    await waitFor(() => expect(changed).toBe(1))
+    await waitFor(() => expect(serverWrites.some(w => w.name === 'entities.move')).toBe(true))
     expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({
       kind: 'crawler',
       appId: 'c1',
@@ -270,17 +261,14 @@ describe('MoveToContainerControl — moving into a Campaign clears an assignment
   test('confirming moves it, and clears exactly what the dialog named', async () => {
     const pilot = await heldPilot(null)
     await pairedWithShelfMech()
-    let changed = 0
-    wrap(
-      <MoveHarness entityType="pilot" entityId="p1" entity={pilot} onChanged={() => changed++} />
-    )
+    wrap(<MoveHarness entityType="pilot" entityId="p1" entity={pilot} />)
 
     fireEvent.change(select(), { target: { value: 'game:g1' } })
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Move' }))
     })
 
-    await waitFor(() => expect(changed).toBe(1))
+    await waitFor(() => expect(serverWrites.some(w => w.name === 'entities.move')).toBe(true))
     expect(gameIdOf()).toBe('g1')
     expect(linkIds()).toEqual([])
     expect(serverWrites.find(w => w.name === 'entities.move')?.args).toEqual({

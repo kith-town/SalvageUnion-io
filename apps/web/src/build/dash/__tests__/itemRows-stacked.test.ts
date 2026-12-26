@@ -5,7 +5,8 @@
 
 import { describe, expect, test } from 'bun:test'
 import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
-import { itemEconomy, resolveSystem } from '../../../lib/rules/mechItems'
+import { resolveSystemRef } from 'salvageunion-reference/rules'
+import { itemEconomy } from '../../../lib/rules/mechItems'
 import { itemRows, stackedRows, USES_AT } from '../itemRows'
 
 describe('stackedRows', () => {
@@ -13,10 +14,10 @@ describe('stackedRows', () => {
     const systems = ['armour-plating', 'floodlights', 'armour-plating']
     const mech = { systems, modules: [] }
     const rows = stackedRows(itemRows(mech, 'system'), mech, 'system')
-    const plating = resolveSystem('armour-plating')
+    const plating = resolveSystemRef('armour-plating')
     expect(rows.map(row => row.name)).toEqual([
       `${plating?.name} ×2`,
-      resolveSystem('floodlights')?.name
+      resolveSystemRef('floodlights')?.name
     ])
     expect(rows[0]?.cells[1]).toBe((plating?.slotsRequired ?? 0) * 2)
     expect(rows[0]?.cells[2]).toBe((plating?.salvageValue ?? 0) * 2)
@@ -36,7 +37,7 @@ describe('stackedRows', () => {
       systemConditions: { 'armour-plating#2': 'damaged' as const }
     }
     const rows = stackedRows(itemRows(mech, 'system'), mech, 'system')
-    const name = resolveSystem('armour-plating')?.name
+    const name = resolveSystemRef('armour-plating')?.name
     expect(rows.map(row => row.name)).toEqual([`${name} ×2`, name])
     expect(rows[0]?.stamp).toBeUndefined()
     expect(rows[1]?.stamp).toBeDefined()

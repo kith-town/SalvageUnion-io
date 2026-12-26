@@ -1,62 +1,7 @@
 /*
- * The package stylesheet: Tabs, the condensed-caps label,
- * overlays, the entity-searcher picker and Segmented. `../index.css` imports the parts
+ * The package stylesheet: the condensed-caps label, overlays, the entity-searcher picker and Segmented. `../index.css` imports the parts
  * in cascade order.
  */
-
-/* ══ Tabs (`components/atoms/Tabs.tsx`) ════════════════════════════════════
- *
- * Colour here: geometry and type are the component's style objects. All three
- * colour properties change on hover or selection, so each keeps its RESTING
- * value here. `Tabs` marks the open tab `data-active`. Unselected text is
- * ink-75, not ink-50, which fails AA at this size on paper. The one exception
- * is the kit's own look, taken back first: its `st-tab` is set as the button
- * it replaced, and its tablist box takes the row's layout from the
- * `st-tab-list` around it (the style objects land on that element).
- */
-/* `st-tab` (`components/atoms/Tabs.tsx`) set as the button it replaced:
-   the site's type, its content centred, no tap-target floor of the kit's. */
-.su-tab {
-  font: inherit;
-  min-block-size: 0;
-  text-align: center;
-  user-select: auto;
-}
-.su-tab-list::part(tablist) {
-  align-items: inherit;
-  align-self: stretch;
-  border: 0;
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: inherit;
-  gap: inherit;
-  justify-content: inherit;
-  margin: 0;
-  min-width: 0;
-  overflow: visible;
-}
-
-.su-tab {
-  background-color: var(--color-surface);
-  border-color: var(--color-ink-20);
-  color: var(--color-ink-75);
-}
-
-@media (hover: hover) {
-  .su-tab:hover {
-    border-color: var(--color-ink-50);
-  }
-}
-
-.su-tab:active {
-  border-color: var(--color-ink);
-}
-
-.su-tab[data-active] {
-  background-color: var(--color-picked);
-  border-color: var(--color-picked);
-  color: var(--color-on-picked);
-}
 
 /* ══ The condensed-caps label ═══════════════════════════════════════════════
  *
@@ -572,15 +517,6 @@
   padding: 0 var(--space-12);
   white-space: nowrap;
 }
-/* A name an option carries (the Mech boarded) keeps to a few letters' room:
-   a long one is cut with an ellipsis, never the options beside it (C5). */
-.su-seg__name {
-  display: inline-block;
-  max-width: 14ch;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: bottom;
-}
 .su-seg__option + .su-seg__option {
   border-left: var(--bw-hairline) solid var(--color-ink-30);
 }
@@ -609,18 +545,11 @@
   color: var(--color-on-picked);
 }
 
-.su-seg[data-fill] {
-  display: flex;
-}
-
-/* A row of many options (a filter's chips, Play's effects) wraps onto more
+/* A row of many options (a filter's chips) wraps onto more
    lines inside its frame rather than scrolling them out of sight (C5). */
 .su-seg[data-wrap] {
   flex-wrap: wrap;
   overflow-x: visible;
-}
-.su-seg[data-fill] > .su-seg__option {
-  flex: 1 1 0;
 }
 
 [data-ground='ink'] .su-seg {

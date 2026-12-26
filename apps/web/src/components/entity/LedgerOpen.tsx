@@ -49,11 +49,8 @@ function Row({
   /** The cream band of the zebra (every second row of its group). */
   band: boolean
 }) {
-  // Until it is pressed a row is open where it starts open: derived, not
-  // stored, so a row whose rules arrive after its first render still opens.
-  const [pressed, setPressed] = useState<boolean | null>(null)
-  const starts = row.defaultOpen === true || whole
-  const open = row.detail !== undefined && (whole || (pressed ?? starts))
+  const [pressed, setPressed] = useState(false)
+  const open = row.detail !== undefined && (whole || pressed)
   const setOpen = (next: (value: boolean) => boolean) => setPressed(next(open))
   const panel = useId()
   const banded = band ? '' : undefined

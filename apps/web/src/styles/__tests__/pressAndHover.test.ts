@@ -96,9 +96,8 @@ describe('hover and pressed', () => {
     expect(variants.filter(variant => !has(`${variant}:active:not(:disabled)`))).toEqual([])
   })
 
-  test('the other pressed controls answer a press: tab, option, step, picker, choice', () => {
+  test('the other pressed controls answer a press: option, step, picker, choice', () => {
     const controls = [
-      '.su-tab',
       '.su-seg__option',
       "[data-ground='ink'] .su-seg > .su-seg__option",
       '.su-step-btn',

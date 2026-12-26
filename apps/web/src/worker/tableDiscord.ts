@@ -1,6 +1,6 @@
 /**
  * What a Game's room posts to its table's Discord channel (`./rooms.ts`): the
- * Stop Sign, the Mediator's alert and the table's events. Kith.town runs the
+ * Stop Sign and the table's events. Kith.town runs the
  * Stop Sign for a linked Game: it is told of each showing and lifting, and
  * posts both itself; the bot posts only where Kith.town can't. What says whether the
  * table is stopped goes in order, waiting for nothing else; a post that does
@@ -15,7 +15,7 @@ import type { GameRoomLogic } from '../rooms/game/gameRoomLogic'
 import type { StopShown } from '../rooms/game/safety'
 import { reportError } from './errorReports'
 import type { Heard, StopSignEnv } from './shared/stopSign'
-import { kithOf, postStopSign, postTableAlert, postTableEvents } from './shared/stopSign'
+import { kithOf, postStopSign, postTableEvents } from './shared/stopSign'
 import { TableMirror } from './tableMirror'
 
 /** How long after a Stop Sign that did not land it is tried once more. */
@@ -46,14 +46,6 @@ export class TableDiscord {
 
   add(events: readonly TableEvent[]): void {
     this.mirror.add(events)
-  }
-
-  /** The Mediator's alert. */
-  alert(message: string): void {
-    this.post(
-      () => postTableAlert(this.room.env, this.room.gameId(), message, this.runners()),
-      true
-    )
   }
 
   /** `actor`'s act, where it showed or lifted the Stop Sign. */

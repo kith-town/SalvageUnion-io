@@ -6,6 +6,7 @@ import {
   firstParagraphText,
   isBioTitanPattern,
   normalizePatternName,
+  patternGroups,
   toEntityModel
 } from 'salvageunion-reference'
 import { Box } from '../../containers/Box'
@@ -21,7 +22,7 @@ import { isLegalStartingPatternOf } from './legalStartingPattern'
 import { PatternLoadout } from './PatternLoadout'
 import { PatternUniques } from './PatternUniques'
 import type { NestedCard, ReferenceCardEntity } from './referenceEntityCardTypes'
-import { resolvePatternDrones, resolvePatternGroups } from './resolveNestedEntities'
+import { resolvePatternDrones } from './resolveNestedEntities'
 
 /**
  * A pattern's page, where the surface has routes (the reference site's `hrefFor`): the
@@ -201,7 +202,7 @@ export function PatternListing({
   const description = firstParagraphText(pattern.content)
   // Its drones leave the groups: each carries its own loadout, listed under it.
   const loadout = useMemo(
-    () => resolvePatternGroups(pattern).filter(group => group.label !== 'Drones'),
+    () => patternGroups(pattern).filter(group => group.label !== 'Drones'),
     [pattern]
   )
   const drones = useMemo(() => resolvePatternDrones(pattern), [pattern])

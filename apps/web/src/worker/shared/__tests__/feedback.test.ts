@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { FEEDBACK_DAILY_LIMIT, FEEDBACK_MAX } from 'game-domain/feedback'
 import type { FeedbackMailBinding, FeedbackNote } from '../feedback'
-import { acceptFeedback, dropFeedbackOf, sweepFeedback } from '../feedback'
+import { acceptFeedback, sweepFeedback } from '../feedback'
 import { testDb } from './d1'
 
 /** Feedback waits in the shared database, then the hourly cron emails it (ADR-057). */
@@ -101,14 +101,5 @@ describe('sweepFeedback', () => {
     expect((await sweepFeedback(db, undefined, { now: NOW + DAY + 1 })).dropped).toBe(1)
     expect((await sweepFeedback(db, undefined, { now: NOW + 7 * DAY + 1 })).dropped).toBe(1)
     expect(rows(db)).toEqual([])
-  })
-
-  it("an account's going takes its notes", async () => {
-    const db = testDb()
-    await acceptFeedback(db, note(), NOW)
-    await acceptFeedback(db, note({ sender: 'discord:42', source: 'bot' }), NOW)
-    await acceptFeedback(db, note({ sender: 'user:u-2' }), NOW)
-    await dropFeedbackOf(db, ['user:u-1', 'discord:42'])
-    expect(rows(db)).toHaveLength(1)
   })
 })

@@ -7,7 +7,6 @@
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
 import type { SheetVitals } from 'game-domain/botWire'
 import { applyOp } from 'game-domain/ops/applyOp'
-import { isDowntimeStepOp } from 'game-domain/ops/downtimeStep'
 import type { SocketPresence } from 'kithtown/kith/worker/rooms'
 import { AccountRoomLogic } from '../rooms/account/accountRoomLogic'
 import { ACCOUNT_ACTS, ACCOUNT_READ_ACTS } from '../rooms/account/acts'
@@ -22,7 +21,6 @@ import type {
 } from '../rooms/game/acts'
 import { GAME_READ_ACTS, runAct } from '../rooms/game/acts'
 import type { KeptRoster } from '../rooms/game/copied'
-import { isUndone } from '../rooms/game/events'
 import {
   appliedMessages,
   batchAnswer,
@@ -147,8 +145,8 @@ export class AccountRoom extends Room {
   }
 
   /**
-   * The player's `ops` batch (applied all or none) or `act` (their solo
-   * area's or their Shelf's, `./shelfActs.ts`), answered on its socket, heard
+   * The player's `ops` batch (applied all or none) or `act` (their
+   * units' or their Shelf's, `./shelfActs.ts`), answered on its socket, heard
    * by all of theirs.
    */
   protected heard(ws: RoomSocket, member: string, said: ClientMessage): void {
@@ -162,7 +160,7 @@ export class AccountRoom extends Room {
         const broken = () => sendQuietly(ws, JSON.stringify(defectAnswer(said)))
         runShelfAct(this.logic, sharedDb(this.env), member, act, answered, broken)
       } else {
-        const answer = 'refusal' in act ? { ok: false as const, ...act } : this.soloAct(member, act)
+        const answer = 'refusal' in act ? { ok: false as const, ...act } : this.unitAct(member, act)
         ws.send(JSON.stringify(actAnswer(said.id, answer)))
       }
       return
@@ -178,15 +176,13 @@ export class AccountRoom extends Room {
     if (result.ok) {
       const ids = result.applied.map(op => op.id)
       sendEach(this.ctx, appliedMessages(this.logic.shelf.store, ids, null), m => this.mine(m))
-      // A solo Downtime step is read back off its op (the seat's `doneSteps`).
-      if (ids.some(isDowntimeStepOp)) this.broadcastSnapshots()
-      else this.published()
+      this.published()
     }
     ws.send(JSON.stringify(batchAnswer(opIds, result)))
   }
 
-  /** One act on the player's solo table (not the Shelf's); every socket of theirs then hears their Shelf. */
-  private soloAct(
+  /** One act on the player's units (not their Shelf's records); every socket of theirs then hears their Shelf. */
+  private unitAct(
     member: string,
     act: Exclude<ReturnType<typeof socketAct<typeof ACCOUNT_SOCKET_ACTS>>, { refusal: string }>
   ): GameActAnswer<unknown> {
@@ -197,9 +193,6 @@ export class AccountRoom extends Room {
       run({ room: this.logic, actor: member, at: Date.now() }, act.args)
     )
     if (answer.ok && !ACCOUNT_READ_ACTS.has(name)) this.broadcastSnapshots()
-    if (answer.ok && name === 'downtime.begin' && answer.value === true) {
-      this.countUsage('downtime:solo')
-    }
     if (answer.ok && built !== null) {
       countPatternBuild(this, sharedDb(this.env), accountHome, built, member)
     }
@@ -331,7 +324,6 @@ export class GameRoom extends Room {
     const idle = this.logic.endIdleSession(at)
     if (idle.length > 0) this.broadcastSnapshots()
     const before = GAME_READ_ACTS.has(name) ? null : this.logic.events.before(name, args)
-    const wasLive = this.logic.session.isLive()
     const answer = runAct({ room: this.logic, actor, gameId, at }, name, args)
     // What the act did, as the table's events: the Feed, the toasts, Discord.
     const events =
@@ -340,15 +332,6 @@ export class GameRoom extends Room {
         : []
     this.discord.add([...idle, ...events])
     this.discord.stopActed(name, answer, actor)
-    if (name === 'changeLog.broadcast' && answer.ok) {
-      const { message } = args as GameActArgs<'changeLog.broadcast'>
-      this.discord.alert(message.trim())
-    }
-    if (name === 'downtime.begin' && answer.ok && answer.value === true) {
-      this.countUsage('downtime:game')
-    }
-    // However it began: Start session, or the Mediator playing (`startWithPlay`).
-    if (!wasLive && this.logic.session.isLive()) this.countUsage('session:game')
     if (name === 'plan.set' && answer.ok && answer.value === null) {
       // The plan rides no socket: its author's other screens hear a change, and read it again.
       const heard = {
@@ -365,20 +348,16 @@ export class GameRoom extends Room {
       else if (result.ok) {
         const ids = result.applied.map(op => op.id)
         sendToCrew(this.ctx, this.logic.store, appliedMessages(this.logic.store, ids, this.gameId))
-        // A Downtime step is read back off its op (`doneSteps`); a proposal's Undo off its row.
-        if (ids.some(isDowntimeStepOp) || events.some(isUndone)) this.broadcastSnapshots()
-        else {
-          sendToCrew(this.ctx, this.logic.store, [
-            { type: 'record', table: 'crew', record: crewRecord(this.logic) },
-            // A vital's change is no private event, so every member hears the same record.
-            ...events.map(event => ({
-              type: 'record' as const,
-              table: 'events' as const,
-              record: { appId: event._id, body: { ...event }, updatedAt: event.ts }
-            }))
-          ])
-          this.published()
-        }
+        sendToCrew(this.ctx, this.logic.store, [
+          { type: 'record', table: 'crew', record: crewRecord(this.logic) },
+          // A vital's change is no private event, so every member hears the same record.
+          ...events.map(event => ({
+            type: 'record' as const,
+            table: 'events' as const,
+            record: { appId: event._id, body: { ...event }, updatedAt: event.ts }
+          }))
+        ])
+        this.published()
       }
     }
     return answer

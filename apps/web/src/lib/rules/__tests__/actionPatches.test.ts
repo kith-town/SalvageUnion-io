@@ -12,31 +12,17 @@ import { getEntitySlug, SalvageUnionReference, toEntityModel } from 'salvageunio
 import type { Roll } from 'salvageunion-reference/rules'
 import { mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
 import type { PlayAction } from '../actionList'
+import { buildMechActions, buildPilotActions, ownRollTable } from '../actionList'
 import {
-  buildMechActions,
-  buildPilotActions,
-  isAreaSalvage,
-  isReadOnlyAction,
-  ownRollTable
-} from '../actionList'
-import {
-  actionInRange,
-  actionReachable,
   activationHeatGate,
   activationPatch,
   coreMechanicRowText,
-  economyForActivation,
-  economyUnderScene,
-  hasCurrencyChoice,
   hasVariableHot,
-  heatCheckOncePatch,
   isDestructiveOutcome,
   mechPush,
   pilotActivationPatch,
   pilotOverloadPatch,
-  pushPatch,
-  shutdownTogglePatch,
-  ventPatch
+  pushPatch
 } from '../actionPatches'
 import { actionEconomy } from '../mechItems'
 
@@ -93,66 +79,6 @@ describe('reactor patches', () => {
     expect(meltdown).toBe(true)
     // Destroyed must NOT auto-apply — Play gates it (ADR-007).
     expect(patch.conditions ?? []).not.toContain('Destroyed')
-  })
-
-  test('heatCheckOncePatch: no +2, persists current Heat; meltdown gated', () => {
-    const passed = heatCheckOncePatch({
-      heat: 6,
-      currentSP: 5,
-      conditions: [],
-      roll: seqRoll([20])
-    })
-    expect(passed.patch.currentHeat).toBe(6)
-    expect(passed.patch.conditions).toBeUndefined()
-    expect(passed.meltdown).toBe(false)
-    const melt = heatCheckOncePatch({
-      heat: 20,
-      currentSP: 5,
-      conditions: [],
-      roll: seqRoll([1, 1])
-    })
-    expect(melt.meltdown).toBe(true)
-    expect(melt.patch.conditions ?? []).not.toContain('Destroyed')
-  })
-
-  test('ventPatch dumps Heat to 0 + Vulnerable, no auto-shutdown (Vent ≠ Shutdown, play.md §8)', () => {
-    expect(ventPatch(['Prone'])).toEqual({ currentHeat: 0, conditions: ['Prone', 'Vulnerable'] })
-  })
-
-  test('shutdownTogglePatch flips Shutdown and the Vulnerable that comes with it (p.235)', () => {
-    expect(shutdownTogglePatch([])).toEqual({ conditions: ['Shutdown', 'Vulnerable'] })
-    expect(shutdownTogglePatch(['Prone', 'shutdown', 'Vulnerable'])).toEqual({
-      conditions: ['Prone']
-    })
-  })
-})
-
-describe('under a Scene’s conditions (Workshop Manual p.306, False Flag p.9)', () => {
-  // A Mule's Heat Capacity is 6.
-  const mule = (currentHeat: number) =>
-    mechFixture({ id: 'm-scene', name: 'Rig', chassisRef: 'mule', currentHeat })
-
-  test('a Push in a Radiation Storm adds 4 Heat, and says so', () => {
-    const pushed = mechPush(mule(1), undefined, seqRoll([20]), 2)
-    expect(pushed?.patch.currentHeat).toBe(5)
-    expect(pushed?.text.startsWith('+4 Heat → 5.')).toBe(true)
-  })
-
-  test('Freezing halves it: a Push adds 1', () => {
-    expect(mechPush(mule(3), undefined, seqRoll([20]), 0.5)?.patch.currentHeat).toBe(4)
-  })
-
-  test('no Push where the scaled Heat would pass the Heat Cap', () => {
-    const hot = mule(4)
-    expect(mechPush(hot, undefined, seqRoll([20]))).not.toBeNull()
-    expect(mechPush(hot, undefined, seqRoll([20]), 2)).toBeNull()
-  })
-
-  test('Hot Heat scales, rounded down; EP and uses do not', () => {
-    const base = { epCost: 2, heat: 3, maxUses: 1 }
-    expect(economyUnderScene(base, 2)).toEqual({ epCost: 2, heat: 6, maxUses: 1 })
-    expect(economyUnderScene(base, 0.5)).toEqual({ epCost: 2, heat: 1, maxUses: 1 })
-    expect(economyUnderScene(base, 1)).toBe(base)
   })
 })
 
@@ -293,13 +219,8 @@ describe('buildPilotActions', () => {
       'Patch Up',
       'Load'
     ])
-    expect(deck[0] && isAreaSalvage(deck[0].action)).toBe(true)
     // Area Salvage sits with the pilot's own; the rest are the everyday group's.
     expect(deck[0]?.everyday).toBeUndefined()
-    // Only Mech Salvage of them rolls.
-    expect(deck.filter(pa => pa.everyday && !isReadOnlyAction(pa)).map(pa => pa.name)).toEqual([
-      'Mech Salvage'
-    ])
   })
 
   test('aboard, they read as the mech does them: a Short Area Salvage at 1 EP (p.248)', () => {
@@ -377,59 +298,6 @@ describe('buildPilotActions', () => {
   })
 })
 
-describe('range', () => {
-  function mkAction(over: Partial<PlayAction['action']>): PlayAction {
-    return {
-      key: `k:${over.name ?? over.id ?? Math.random()}`,
-      name: (over.name as string) ?? 'A',
-      kind: 'system',
-      stamp: 'SYS',
-      currency: 'EP',
-      ownerName: 'Owner',
-      slug: 'slug',
-      economy: { epCost: 0, heat: 0, maxUses: 0 },
-      action: { id: 'a', name: 'A', ...over } as PlayAction['action'],
-      condition: 'intact'
-    }
-  }
-
-  test('actionInRange: no declared range = always in range; else any band inside it', () => {
-    const utility = mkAction({})
-    const close = mkAction({ range: ['Close'] })
-    expect(actionInRange(utility.action, 'Far')).toBe(true)
-    expect(actionInRange(close.action, 'Close')).toBe(true)
-    expect(actionInRange(close.action, 'Far')).toBe(false)
-  })
-
-  test('actionInRange: a range band reaches every nearer band (Core Book p.237)', () => {
-    const medium = mkAction({ range: ['Medium'] })
-    expect(actionInRange(medium.action, 'Close')).toBe(true)
-    expect(actionInRange(medium.action, 'Medium')).toBe(true)
-    expect(actionInRange(medium.action, 'Long')).toBe(false)
-    const far = mkAction({ range: ['Far'] })
-    for (const band of ['Close', 'Medium', 'Long', 'Far'] as const)
-      expect(actionInRange(far.action, band)).toBe(true)
-    // Two bands listed: the farther one is the reach.
-    const two = mkAction({ range: ['Close', 'Long'] })
-    expect(actionInRange(two.action, 'Medium')).toBe(true)
-    expect(actionInRange(two.action, 'Far')).toBe(false)
-  })
-
-  test('actionReachable: destroyed, out-of-range, and heat-locked all fail', () => {
-    const ok = mkAction({ range: ['Close'] })
-    expect(actionReachable(ok, 'Close', 0, 10)).toBe(true)
-    expect(actionReachable(ok, 'Far', 0, 10)).toBe(false)
-
-    const destroyed = { ...ok, condition: 'destroyed' as const }
-    expect(actionReachable(destroyed, 'Close', 0, 10)).toBe(false)
-
-    const hot = mkAction({ range: ['Close'], traits: [{ type: 'Hot', amount: 5 }] })
-    hot.economy = { epCost: 0, heat: 5, maxUses: 0 }
-    expect(actionReachable(hot, 'Close', 8, 10)).toBe(false) // 8 + 5 > 10
-    expect(actionReachable(hot, 'Close', 3, 10)).toBe(true) // 3 + 5 <= 10
-  })
-})
-
 describe('pilotActivationPatch', () => {
   test('spends AP, clamped at 0; no-op for zero cost', () => {
     expect(pilotActivationPatch({ apCost: 2, currentAP: 5 })).toEqual({ currentAP: 3 })
@@ -441,12 +309,6 @@ describe('pilotActivationPatch', () => {
 describe('resolve flow helpers', () => {
   type Act = PlayAction['action']
   const act = (over: Partial<Act>): Act => ({ id: 'a', name: 'A', ...over }) as Act
-
-  test('hasCurrencyChoice: only for EP-or-AP actions', () => {
-    expect(hasCurrencyChoice(act({ activationCurrency: 'EP or AP' }))).toBe(true)
-    expect(hasCurrencyChoice(act({ activationCurrency: 'SP or HP' }))).toBe(false)
-    expect(hasCurrencyChoice(act({}))).toBe(false)
-  })
 
   test('hasVariableHot: only when a Hot trait carries amount "X"', () => {
     expect(hasVariableHot(act({ traits: [{ type: 'Hot', amount: 'X' }] }))).toBe(true)
@@ -473,14 +335,6 @@ describe('resolve flow helpers', () => {
       )
     ).toBe(7)
     expect(heatAt(act({}), 4)).toBe(0)
-  })
-
-  test('economyForActivation: overrides Heat only for variable Hot, else passes through', () => {
-    const base = { epCost: 2, heat: 1, maxUses: 0 }
-    const variable = act({ traits: [{ type: 'Hot', amount: 'X' }] })
-    expect(economyForActivation(base, variable, 3)).toEqual({ epCost: 2, heat: 3, maxUses: 0 })
-    const fixed = act({ traits: [{ type: 'Hot', amount: 2 }] })
-    expect(economyForActivation(base, fixed, 3)).toBe(base)
   })
 
   test('isDestructiveOutcome: only Cascade Failure is destructive', () => {
@@ -562,15 +416,5 @@ describe('a Bio-Chassis overloads on its own table (We Were Here First p.79)', (
     const tl1 = burnt && pilotOverloadPatch(fresh, null, burnt.effect)
     const tl3 = burnt && pilotOverloadPatch(fresh, { techLevel: 3 }, burnt.effect)
     expect((tl3?.currentHP ?? 0) - (tl1?.currentHP ?? 0)).toBe(4)
-  })
-
-  test("a mech's Reactor Overload leaves the Pilot alone", () => {
-    const { effect } = heatCheckOncePatch({
-      heat: 6,
-      currentSP: 10,
-      conditions: [],
-      roll: seqRoll([3, 15])
-    })
-    expect(pilotOverloadPatch(pilotFixture({ id: 'p' }), null, effect)).toBeNull()
   })
 })

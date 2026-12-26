@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { act, render, screen, waitFor } from '@testing-library/react'
-import { ToasterMount, toast } from '../Toaster'
+import { ToasterMount } from '../Toaster'
+import { toast } from '../toast'
 import { holdToastsOnTop } from '../toastPlacement'
 
 const regions = () => document.body.querySelectorAll('st-toaster')

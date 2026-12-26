@@ -7,8 +7,8 @@
 
 import type { CrawlerNpcState } from 'game-domain/schemas/crawler'
 import { SalvageUnionReference } from 'salvageunion-reference'
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { resolveCrawlerBay } from '../../lib/crawlerRefs'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
 import { buildLogCopy } from '../../messages/build-log'
 
@@ -46,7 +46,7 @@ function part(resolve: (slug: string) => { name: string } | null | undefined) {
   }
 }
 
-const mechPart = part(slug => resolveSystem(slug) ?? resolveModule(slug))
+const mechPart = part(slug => resolveSystemRef(slug) ?? resolveModuleRef(slug))
 const equipment = part(resolveEquipment)
 const usesOf = (name: (key: string) => string) => (key: string) =>
   buildLogCopy('uses', { name: name(key) })
@@ -63,8 +63,8 @@ const RECORDS: Record<string, Entry> = {
     label: key => EXOTIC[key] ?? buildLogCopy('techScrap', { tl: key.replace('tl', '') }),
     say: count
   },
-  systemConditions: { label: part(resolveSystem), say: condition },
-  moduleConditions: { label: part(resolveModule), say: condition },
+  systemConditions: { label: part(resolveSystemRef), say: condition },
+  moduleConditions: { label: part(resolveModuleRef), say: condition },
   equipmentConditions: { label: equipment, say: condition },
   itemUses: { label: usesOf(mechPart), say: usesLeft },
   equipmentUses: { label: usesOf(equipment), say: usesLeft }

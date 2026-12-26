@@ -63,7 +63,7 @@ export type StripControlSelectors = {
    */
   card: string
   /**
-   * A `MiniGroup` (or a sheet's rule card): an entity's Mini and the Minis that belong to it in one
+   * A sheet's rule card: an entity's Mini and the Minis that belong to it in one
    * border. A control in it outside every Mini (its When Damaged's fold, a
    * choice) is the group's own section, as a Card's body is the Card's.
    */
@@ -108,7 +108,7 @@ export const STRIP_CONTROL_SELECTORS: StripControlSelectors = {
   body: '.su-entity-mini[data-contentful] > .su-entity-mini__body, .su-pilot-card',
   mention: '.su-inline-ref',
   card: '.su-ec-frame, .su-rule-card',
-  tokenGroup: '.su-mini-group, .su-rule-card',
+  tokenGroup: '.su-rule-card',
   section:
     'section, article, aside, nav, main, header, footer, form, dialog, fieldset, [role="group"], [role="region"], [role="tabpanel"], [role="dialog"]',
   prepCard: '[data-prep-card]',

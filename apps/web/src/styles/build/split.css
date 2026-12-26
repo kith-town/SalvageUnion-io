@@ -78,14 +78,6 @@
     overflow-wrap: anywhere;
   }
 
-  /* What a fact means, in small words under it. */
-  .su-split-who__hint {
-    display: block;
-    font-size: var(--text-body);
-    font-weight: var(--font-weight-normal);
-    line-height: 1.35;
-  }
-
   /* Where the unit came from ("Starter Set"), quieter than what it is. */
   .su-split-who__source {
     font-size: var(--text-body);

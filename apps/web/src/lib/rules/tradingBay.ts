@@ -55,17 +55,6 @@ export function tradingTable(typeRef: string | undefined): string {
 }
 
 /**
- * What a ware of `salvageValue` costs at this type's Trading Bay: its Salvage
- * Value (p.223), less the Savvy Trader's 1 Scrap to a minimum of one where the
- * type has the Improved Trading Bay (p.217).
- */
-export function tradePrice(salvageValue: number, typeRef: string | undefined): number {
-  return tradingTable(typeRef) === IMPROVED_TRADING_BAY_TABLE
-    ? Math.max(1, salvageValue - 1)
-    : salvageValue
-}
-
-/**
  * The Tech Level the type's Research Engineer crafts at, once per Downtime:
  * one above the crawler's (Engineering, p.216). Null for every other type and
  * at the top level.

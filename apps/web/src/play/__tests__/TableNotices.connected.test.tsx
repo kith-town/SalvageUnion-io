@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 
 /**
  * `TableNotices` — what a member's Games tell them on every screen of the app
- * (play.md §5): the pinned Stop Sign, proposal and role notices, and a
+ * (play.md §5): the pinned Stop Sign and role notices, and a
  * toast for every other member's act. The Games reads are answered by
  * name (`serverMock.ts`); the Game's room serves the rest (`fakeRooms.ts`).
  */
@@ -59,7 +59,6 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
     'games.listMine': [GAME],
     'safety.stopSign': { stop: null, mayLift: false },
     'session.state': { live: false, startedAt: null },
-    'ops.pending': [],
     'changeLog.events': [],
     'scenes.current': { conditions: [], hours: 0 },
     ...over
@@ -110,41 +109,6 @@ describe('the pinned notices', () => {
       bandButton('Resume play')?.click()
     })
     expect(mutations).toEqual([{ name: 'safety.liftStop', args: {} }])
-  })
-
-  test('a proposal waiting for the viewer says so, with the way to its Campaign, but not there', async () => {
-    const asks = (id: string, ts: number) => ({
-      _id: id,
-      entityId: 'p1',
-      entityType: 'pilot',
-      targetName: 'Bonesaw',
-      field: 'currentHP',
-      after: 3,
-      current: 7,
-      reason: null,
-      ts
-    })
-    await renderNotices({ 'ops.pending': [asks('o1', 1)] })
-    expect(notice('proposal')?.textContent).toContain('Proposal · Tenacity')
-    expect(notice('proposal')?.textContent).toContain('Bonesaw · HP 7 → 3')
-    expect(screen.getByRole('link', { name: 'Open Campaign' }).getAttribute('href')).toBe(
-      '/campaigns/g1'
-    )
-    cleanup()
-    await renderNotices({ 'ops.pending': [asks('o1', 1), asks('o2', 2)] })
-    expect(notice('proposal')?.textContent).toContain('2 proposals wait for your answer.')
-    cleanup()
-    // Beside a Stop Sign it still shows; it can't be dismissed, so nothing offers to.
-    await renderNotices({
-      'ops.pending': [asks('o1', 1)],
-      'safety.stopSign': { stop: { shownAt: 1, mine: true }, mayLift: true }
-    })
-    expect(notice('proposal')).not.toBeNull()
-    expect(band()).not.toBeNull()
-    expect(screen.queryByRole('button', { name: 'Dismiss all' })).toBeNull()
-    cleanup()
-    await renderNotices({ 'ops.pending': [asks('o1', 1)] }, '/campaigns/g1')
-    expect(notice('proposal')).toBeNull()
   })
 
   test('the red button floats on a Campaign’s pages and the sheets in it, and nowhere else', async () => {

@@ -5,15 +5,15 @@
  * keeps it, so its shared links never stopped working. Several held at once
  * (a bulk delete) share one notice and one Undo.
  */
-import { create } from 'zustand'
 import { toast } from '../../components/index'
 import { failureMessage } from '../../lib/connection/useServerAction'
+import { createStore } from '../../lib/createStore'
 import { buildShelvesCopy } from '../../messages/build-shelves'
 
 type Held = { held: ReadonlySet<string> }
 
 /** The ids whose delete is held: the shelf leaves them out. */
-export const useHeldDeletes = create<Held>(() => ({ held: new Set() }))
+export const useHeldDeletes = createStore<Held>({ held: new Set() })
 
 const setHeld = (ids: readonly string[], on: boolean) =>
   useHeldDeletes.setState(({ held }) => {

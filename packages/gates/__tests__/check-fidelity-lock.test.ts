@@ -11,7 +11,6 @@ import {
   formatLockEntry,
   parseLockEntry,
   proseHash,
-  pruneLock,
   readLockFile,
   serializeLock,
   toLockFile,
@@ -248,14 +247,6 @@ describe('compareWithLock', () => {
     ])
     expect(d.stale).toEqual(['systems.json#gone.name'])
     expect(d.malformed.map(m => m.key)).toEqual(['systems.json#bad.name'])
-  })
-
-  test('--prune drops only entries for strings that no longer exist', () => {
-    const entries = {
-      ...full.entries,
-      'systems.json#gone.name': `${proseHash('x')} 000000000000 verbatim`
-    }
-    expect(pruneLock({ ...full, entries }, items).entries).toEqual(full.entries)
   })
 
   test('fails free text outside entries: an edition, the comment, an extra key', () => {

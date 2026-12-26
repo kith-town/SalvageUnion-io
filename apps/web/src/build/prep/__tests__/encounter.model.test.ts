@@ -127,8 +127,8 @@ describe('its opposition', () => {
     expect(opponent).toEqual({ ...band, id: 'o9', refPattern: 'Ambush Pattern' })
   })
 
-  test('reads as a tray row at full HP', () => {
-    expect(opponentAsTray(band)).toMatchObject({ name: 'Raider Band', currentHp: 6, maxHp: 6 })
+  test('reads as a tray row', () => {
+    expect(opponentAsTray(band)).toMatchObject({ name: 'Raider Band', refSlug: 'raider-band' })
   })
 
   test('has room up to its limit', () => {
@@ -299,10 +299,9 @@ describe('redesignedOpposition', () => {
 
 // MD2-20: Remove's Undo.
 describe('restoredOpponent', () => {
-  const o = (id: string, groupId?: string) =>
-    ({ id, name: id, ...(groupId ? { groupId } : {}) }) as unknown as EncounterOpponent
+  const o = (id: string) => ({ id, name: id }) as unknown as EncounterOpponent
 
-  test('puts it back where it stood, once, and alone when its group has gone', () => {
+  test('puts it back where it stood, once', () => {
     const rest = [o('a'), o('c')]
     expect(restoredOpponent({ opposition: rest }, o('b'), 1).map(x => x.id)).toEqual([
       'a',
@@ -310,15 +309,6 @@ describe('restoredOpponent', () => {
       'c'
     ])
     expect(restoredOpponent({ opposition: [o('a'), o('b')] }, o('b'), 0)).toHaveLength(2)
-    const kept = restoredOpponent(
-      { opposition: rest, groups: [{ id: 'g', name: 'G', wave: 1 }] },
-      o('b', 'g'),
-      9
-    )
-    expect(kept[2]).toMatchObject({ id: 'b', groupId: 'g' })
-    expect(restoredOpponent({ opposition: rest }, o('b', 'gone'), 0)[0]).not.toHaveProperty(
-      'groupId'
-    )
   })
 })
 

@@ -135,12 +135,6 @@ export function sameLink(a: LinkShape, b: LinkShape): boolean {
   )
 }
 
-/** A stable key for a link's identity — its (type, from, to) triple, plus its slot. */
-export function linkKey(link: LinkShape): string {
-  const slot = slotKey(link.slot)
-  return `${link.type}|${link.from.id}|${link.to.id}${slot === '' ? '' : `|${slot}`}`
-}
-
 /** Whether a link type names a crew slot (`npc-to-crawler`). */
 export function isSlotted(type: SoftLinkType): boolean {
   return LINK_ENDS[type].slotted

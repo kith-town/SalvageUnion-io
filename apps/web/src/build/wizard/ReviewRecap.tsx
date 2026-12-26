@@ -9,7 +9,6 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useId } from 'react'
 import type { RefMetaEntity } from 'salvageunion-reference'
 import { Facts } from '../../components/app'
-import type { EntityFormModel } from '../../components/index'
 import { capsLabel, Entity, InlineRef, SlabSection, tokens } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { buildWizardCopy } from '../../messages/build-wizard'
@@ -84,17 +83,13 @@ export function ReviewGroup({
 export function RecapMinis({
   label,
   entities,
-  models,
   empty = 'None'
 }: {
   label: string
-  /** Reference entities, each drawn from its own model. */
-  entities?: readonly RefMetaEntity[]
-  /** Or models resolved elsewhere (a player's crew NPCs). */
-  models?: readonly EntityFormModel[]
+  entities: readonly RefMetaEntity[]
   empty?: string
 }) {
-  const count = (entities?.length ?? 0) + (models?.length ?? 0)
+  const count = entities.length
   return (
     <SlabSection
       title={label}
@@ -104,16 +99,10 @@ export function RecapMinis({
     >
       {count > 0 && (
         <ul className="su-entity-mini-list">
-          {entities?.map((entity, index) => (
+          {entities.map((entity, index) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a build may pick the same entity twice
             <li key={`${entity.id}-${index}`}>
               <Entity size="mini" context="loadout" entity={entity} mode={{ kind: 'link' }} />
-            </li>
-          ))}
-          {models?.map((model, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: two crew may share a name
-            <li key={`${model.ref.id}-${index}`}>
-              <Entity size="mini" context="roster" model={model} />
             </li>
           ))}
         </ul>

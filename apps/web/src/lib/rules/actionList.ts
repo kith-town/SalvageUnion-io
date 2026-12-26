@@ -32,11 +32,11 @@ import {
   SalvageUnionReference,
   toEntityModel
 } from 'salvageunion-reference'
-import { AREA_SALVAGE_TABLE, resolveChassisRef } from 'salvageunion-reference/rules'
+import { resolveChassisRef, resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { actionEffect } from './actionEffect'
 import { copiesOf, copyCondition } from './equipmentCopies'
 import type { MechItemEconomy } from './mechItems'
-import { actionEconomy, resolveModule, resolveSystem } from './mechItems'
+import { actionEconomy } from './mechItems'
 import { isPartnerEquipment } from './partnerGrants'
 import { resolvePartnerStatBlock } from './partnerStats'
 import { carriedEquipment, resolveEquipment } from './pilotInventory'
@@ -196,7 +196,7 @@ function itemActions(args: {
     for (const itemKey of copyKeys(slugs)) {
       const slug = slugOfCopy(itemKey)
       const owner = args.keyOf(kind, itemKey)
-      const item = kind === 'system' ? resolveSystem(slug) : resolveModule(slug)
+      const item = kind === 'system' ? resolveSystemRef(slug) : resolveModuleRef(slug)
       if (!item) continue
       const condition = conditions?.[itemKey] ?? 'intact'
       const base = {
@@ -344,11 +344,6 @@ const EVERYDAY_ABILITIES: readonly string[] = [
 ]
 const INTRINSIC_ABILITIES: readonly string[] = ['area-salvage', ...EVERYDAY_ABILITIES]
 
-/** Whether an action is an Area Salvage, which rolls its own table (p.248) and pays out Scrap. */
-export function isAreaSalvage(action: RefMetaAction): boolean {
-  return action.tableName === AREA_SALVAGE_TABLE
-}
-
 /** Tables rolled only once the attack has hit: the attack itself is the Core Mechanic's. */
 const ON_A_HIT: readonly string[] = ['blinding-blue-laser-rifle', 'morph-scythes']
 
@@ -371,24 +366,6 @@ export function ownRollTable(action: RefMetaAction): string | null {
 /** The table an attack rolls on once it has hit (`ON_A_HIT`); null for every other action. */
 export function onAHitTable(action: RefMetaAction): string | null {
   return ON_A_HIT.includes(nameToSlug(action.name)) ? (action.tableName ?? null) : null
-}
-
-/** An everyday action that rolls nothing (Repair, Load): its row states the rule, with nothing to press. */
-export function isReadOnlyAction(action: PlayAction): boolean {
-  return action.everyday === true && !actionRolls(action.action)
-}
-
-/**
- * Whether an action rolls (r8 A6): an attack (it deals damage), one with its
- * own table (Area Salvage), or one whose text says to roll. An item whose
- * action does not (a First Aid Kit's heal) is used, never rolled: Play draws
- * it no Core Mechanic table.
- */
-export function actionRolls(action: RefMetaAction): boolean {
-  if (action.damage !== undefined || action.tableName !== undefined) return true
-  return (action.content ?? []).some(
-    block => typeof block.value === 'string' && /\broll/i.test(block.value)
-  )
 }
 
 /**
@@ -496,9 +473,9 @@ export function actionSource(pa: Pick<PlayAction, 'kind' | 'slug'>): RefMetaEnti
     pa.kind === 'chassis'
       ? resolveChassisRef(pa.slug)
       : pa.kind === 'system'
-        ? resolveSystem(pa.slug)
+        ? resolveSystemRef(pa.slug)
         : pa.kind === 'module'
-          ? resolveModule(pa.slug)
+          ? resolveModuleRef(pa.slug)
           : pa.kind === 'ability'
             ? resolveAbilityBySlug(pa.slug)
             : resolveEquipment(pa.slug)

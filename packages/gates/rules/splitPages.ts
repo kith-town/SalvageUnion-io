@@ -51,7 +51,6 @@ const SHEETS = [
 const COMPANION = ['build/dash/CompanionSheet.tsx']
 const WIZARD = [
   'build/account/SignInToBuild.tsx',
-  'build/wizard/CreateModeChooser.tsx',
   'build/wizard/DraftGate.tsx',
   'build/wizard/PatternStart.tsx',
   'build/wizard/WizShell.tsx'

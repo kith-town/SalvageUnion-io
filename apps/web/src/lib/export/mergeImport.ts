@@ -23,7 +23,7 @@ type MergeEntityStore = {
 
 /**
  * Minimal pattern store for import. Patterns are not in entityStore — they have
- * their own Zustand store; tests may pass a double.
+ * their own store; tests may pass a double.
  *
  * `hydrate` is part of the contract, not a convenience. These stores list
  * synchronously from memory, so deduping before the account's rows have

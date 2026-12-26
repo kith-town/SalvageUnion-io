@@ -1,7 +1,7 @@
 /**
  * A Game's page — /campaigns/:gameId (ADR-052 §5)
  *
- * The Game's page: its party, proposals,
+ * The Game's page: its party,
  * the invite, the Mediator, their Prep and the Game's settings (`GamePage`). Who may see it is `games.get`'s question, asked live in
  * the component: a Game you are not in reads as an explanation.
  */

@@ -7,9 +7,13 @@
 
 import type { CSSProperties } from 'react'
 import { useMemo, useState } from 'react'
-import { displayTitle, isSchemaName, SalvageUnionReference } from 'salvageunion-reference'
+import {
+  displayTitle,
+  isSchemaName,
+  nameToSlug,
+  SalvageUnionReference
+} from 'salvageunion-reference'
 import { Button, SearchField, tokens } from '../../components/index'
-import { npcActionSlug } from '../../lib/npcs/npcModel'
 import { readReference } from '../../lib/readReference'
 import { npcCopy } from '../../messages/build-npc'
 import { COLUMN, LIST } from './npcStyles.model'
@@ -89,7 +93,7 @@ export function ReferenceAdder({
       {matches.length > 0 && (
         <ul style={LIST} aria-label={npcCopy('matches')}>
           {matches.map(m => {
-            const slug = m.kind === 'Action' ? npcActionSlug(m.name) : m.name
+            const slug = m.kind === 'Action' ? nameToSlug(m.name) : m.name
             const has =
               m.kind === 'Action' ? carriedActions.includes(slug) : carriedTraits.includes(m.name)
             return (

@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react'
 import type { ChoiceSelections, RefMetaEntity } from 'salvageunion-reference'
 import { nameToSlug } from 'salvageunion-reference'
-import { CiteLine, Ledger } from '../../components/index'
+import { Ledger } from '../../components/index'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { chosenChips, modelOf } from './pickColumns'
 import type { PickColumn } from './pickLedger.model'
@@ -23,7 +23,6 @@ type ReviewLedgerProps<T extends RefMetaEntity> = {
   empty: string
   /** The sums line, a cell a column (`''` leaves one bare). */
   total?: (rows: readonly { entity: T; count: number }[]) => readonly ReactNode[]
-  cite?: string
   /** Back to the step it was picked on. */
   onEdit: () => void
 }
@@ -35,7 +34,6 @@ export function ReviewLedger<T extends RefMetaEntity>({
   choices,
   empty,
   total,
-  cite,
   onEdit
 }: ReviewLedgerProps<T>) {
   const rows: { entity: T; count: number }[] = []
@@ -65,7 +63,6 @@ export function ReviewLedger<T extends RefMetaEntity>({
       action={<EditStep what={title} onEdit={onEdit} />}
       empty={empty}
       {...(total ? { total: { label: 'Total', cells: total(rows) } } : {})}
-      {...(cite ? { foot: <CiteLine text={cite} /> } : {})}
     />
   )
 }

@@ -23,13 +23,9 @@ const ROSTER = {
     'TitledBox', // §5.2 Frame, cut-out
     'Callout', // §5.2 a note
     'Stat', // §5.4 Well
-    'StatColumn', // §5.4 Wells at the book's scale (§3.7)
     'VitalGauge', // §5.5 Gauge
     'Button', // §5.6 Btn
-    'buttonVariants', // §5.6 Btn's recipe
     'Slab', // §5.7 Slab
-    'SlabLookProvider', // §5.7 Slab: its look, set once a surface
-    'useSlabLook', // §5.7 Slab: its look, read
     'SlabSection', // §6.4 Section
     'RollTableInstrument', // §5.8 RollTable
     'ActLine', // R16 a line that opens its rules, beside its one act
@@ -58,10 +54,8 @@ const ROSTER = {
     // K5 notices
     'ToasterMount',
     'toast',
-    'ACTION_TOAST_MS', // K5 a toast with an action stays 20s
     'MOST_ACTION_TOASTS', // K5 one toast at a time (r7 A4)
     'toastRoll',
-    'holdToastsOnTop', // K5 a screen whose foot is controls (a search) holds its toasts at the top
     'Banner',
     'FieldError',
     'CopiedIcon',
@@ -70,11 +64,8 @@ const ROSTER = {
     // K6 loading
     'Pending',
     'Skeleton',
-    'SkeletonFrame',
     'RosterSkeleton',
     'SideGhosts',
-    'Ghost',
-    'loadingCopy',
     // K7 dialogs
     'ModalShell',
     'ConfirmDialog',
@@ -87,15 +78,10 @@ const ROSTER = {
     'FOCUS_RING',
     'SkipLink',
     // K10 tabs, segmented, toggle
-    'Tabs',
-    'TabList',
-    'Tab',
-    'TabPanel',
     'Segmented',
     'SegmentedOption',
     'Switch', // K10: a standing setting drawn on or off
     'Toggle',
-    'ToggleCard', // R16: an on/off whose face is a card (a choice's option)
     'ListPick', // R16: a line of a list the reader picks from (a sheet's Roll)
     'TrackStep', // R16: a step on a numbered track (the wizard rail, the Downtime track)
     // R16 one component per chrome role
@@ -130,26 +116,22 @@ const ROSTER = {
     'CHAPTER_BAND_COLOR',
     'CiteLine', // Source 2 the foot's citations, a bold `//` between
     'ToneStrip',
-    'Speckle', // §3.5.1 the speckle on a band or an ink ground
     'SplitPage', // the split view every app page wears
     'PartTabs', // an app page's own parts, as tabs in its header
     'Part',
     'SplitFrame', // the split view a static page wears
     'sideNameSize', // its name's size, by how much of it there is
-    'KofiButton',
     'Text',
     // Layout: a column, a wrapping row, equal columns, masonry
     'Stack',
     'Cluster',
     'Grid',
-    'MasonryColumns',
     'MiniGrid' // EDL Mini, contentful (N3): a list of them as masonry
   ],
   /** The EDL's forms and modes, the entity module's face, and the Card and Page. */
   edl: [
     'Entity',
     'NeighbourRow', // a Page's neighbours: the foot's cut-outs (EDL form 5)
-    'MiniGroup', // a Mini and the Minis that belong to it, one border (no nesting, E6)
     'Mention',
     'PeekHost',
     'EntitySurfaceProvider',
@@ -157,20 +139,16 @@ const ROSTER = {
     'ReferenceEntityCard',
     'Content',
     'EntityDetailDialog', // the Page in a dialog (the app's open-in-place reading)
-    'ActionMinis',
     'PatternListing',
     'EntityCardIdentityFooter', // Source 2: the foot band and its cite cut-out
     'EntityPageStamps',
     'resolveEntityPageMeta',
     'isLegalStartingPatternOf',
-    'WhenDamaged',
     'EntityRollMini',
-    'TokenChips', // a contentful Mini's facts and traits as a strip of their own (Play's open action)
     'EntityChoices',
     'LinkedUnits', // EDL: a linked unit is its header-only Mini, never a chip
     'damagedEffectOf',
     'Chips',
-    'Art',
     'Head',
     'KindLabel',
     'Tag',
@@ -184,7 +162,6 @@ const ROSTER = {
     'HomebrewStamp',
     'USER_MADE_HATCH',
     'quotePatternName',
-    'navigateControl',
     'useDetailModal'
   ],
   /** Named compositions: product surfaces built from the above. */
@@ -203,13 +180,8 @@ const ROSTER = {
     'ogCardTitle',
     'ogReferenceAddressFits',
     'ContentsChapter',
-    'CardImage', // an entity's art plate, the home page's hero
-    'PhoneVitals', // a phone sheet's pinned vitals block
     'FrontPitch', // the home page's pitch
     'EntitySearcher',
-    'SearchBox', // the kit's st-search driving a search's own field and list
-    'defineSearchBox',
-    'SearchListbox',
     'useSearchCombobox',
     'StartHere',
     'StatMeanings', // a sheet's stat labels open what the number means (r4 E21)
@@ -247,8 +219,7 @@ const ROSTER = {
     'rollD20',
     'rollForTable',
     'StripPhone',
-    'useDisclosure',
-    'useMediaQuery'
+    'useDisclosure'
   ]
 } as const satisfies Record<string, readonly string[]>
 

@@ -17,16 +17,10 @@
  *   its Salvage Value, in a Nanite Processing Bay or a Tech 6 Crafting Bay
  *   (False Flag p.66).
  *
- * Processing reads "to find Active Meld Nanites within them" as using the
- * pile up: every pile processed is spent, and a 20 leaves an Active Meld
- * Nanite in its place. Otherwise the same dust could be processed again every
- * Downtime.
- *
- * PURE: no React, no store. The d20 is injected.
+ * PURE: no React, no store.
  */
 
-import type { Crawler, ScrapPool } from 'game-domain/schemas/crawler'
-import { bayGate } from './crawlerEconomy'
+import type { ScrapPool } from 'game-domain/schemas/crawler'
 
 export type ExoticKey = 'bio' | 'chimerium' | 'inertNanites' | 'activeNanites'
 
@@ -43,11 +37,6 @@ export const EXOTIC_RESOURCES: readonly ExoticResource[] = [
   { key: 'inertNanites', tradeTl: 1 },
   { key: 'activeNanites', tradeTl: 6 }
 ]
-
-const NANITE_PROCESSING_BAY = 'nanite-processing-bay'
-
-/** The die that finds an Active Meld Nanite in a pile (False Flag p.66). */
-const ACTIVE_ON = 20
 
 /** Read one resource. Absent reads as 0 (schema contract). */
 export function exoticBucket(pool: ScrapPool, key: ExoticKey): number {
@@ -69,10 +58,6 @@ function exoticResource(key: ExoticKey): ExoticResource {
   return EXOTIC_RESOURCES.find(r => r.key === key) ?? (EXOTIC_RESOURCES[0] as ExoticResource)
 }
 
-// ---------------------------------------------------------------------------
-// Trade
-// ---------------------------------------------------------------------------
-
 /**
  * Trade `count` pieces of a resource for Scrap: each piece is one Scrap of
  * its trade Tech Level. Null when the bucket is short or `count` is not a
@@ -89,43 +74,4 @@ export function tradeExotic(
   const tlKey = `tl${tradeTl}` as const
   const next = addToExotic(pool, key, -count)
   return { pool: { ...next, [tlKey]: (next[tlKey] ?? 0) + count }, tl: tradeTl, scrap: count }
-}
-
-// ---------------------------------------------------------------------------
-// Process Inert Meld Nanites (False Flag p.66)
-// ---------------------------------------------------------------------------
-
-export type NaniteProcessing = {
-  /** Piles processed (every Inert pile in the pool). */
-  processed: number
-  /** Active Meld Nanites found: the 20s. */
-  found: number
-  /** Each pile's d20, in order. */
-  rolls: number[]
-  pool: ScrapPool
-}
-
-/**
- * The Active Meld Nanites among these dice: the 20s, of piles processed or of
- * a Meld's Nanite Salvage as it is found (Core Book p.288).
- */
-function activeAmong(rolls: readonly number[]): number {
-  return rolls.filter(roll => roll >= ACTIVE_ON).length
-}
-
-/** The crawler's Nanite Processing Bay: installed, and not Damaged. */
-export function naniteProcessingGate(crawler: Pick<Crawler, 'crawlerBays'>) {
-  return bayGate(crawler, NANITE_PROCESSING_BAY)
-}
-
-/**
- * Process every Inert pile: a d20 each, a 20 an Active Meld Nanite. Each pile
- * is spent whatever it rolls (see the header).
- */
-export function processNanites(pool: ScrapPool, rollD20: () => number): NaniteProcessing {
-  const processed = exoticBucket(pool, 'inertNanites')
-  const rolls = Array.from({ length: processed }, () => rollD20())
-  const found = activeAmong(rolls)
-  const next = addToExotic(addToExotic(pool, 'inertNanites', -processed), 'activeNanites', found)
-  return { processed, found, rolls, pool: next }
 }

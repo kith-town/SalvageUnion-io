@@ -35,7 +35,7 @@ import type { EntityRef, NameRefCandidate, NameRefIndex } from 'salvageunion-ref
 export const ProseOwnerContext = createContext<string | undefined>(undefined)
 
 /** The index's shape is the package's, which builds it (`nameRefIndex`). */
-export type { NameRefCandidate, NameRefIndex }
+export type { NameRefIndex }
 
 /** A name found in a run of prose and the entry it means. */
 export type NameRefMatch = { start: number; end: number; ref: EntityRef }

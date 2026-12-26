@@ -1,6 +1,7 @@
 import type { EntityKind } from 'game-domain/entityKinds'
 import type { LinkShape } from 'game-domain/links/linkRules'
 import type { SeatRead } from '../../seats'
+import { putSeat } from '../../seats'
 import type { AccountRoomLogic } from '../accountRoomLogic'
 import type { ShelfRecord } from '../shelf'
 
@@ -43,7 +44,7 @@ export function seedShelf(room: AccountRoomLogic, seed: ShelfSeed, at: number): 
   }
   for (const link of seed.links ?? []) store.putLink(link, at)
   for (const seat of seed.seats ?? []) {
-    room.solo.putSeat({
+    putSeat(store, {
       activeEffects: [],
       resolving: null,
       ejected: false,

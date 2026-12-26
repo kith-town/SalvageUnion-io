@@ -34,7 +34,7 @@ html[data-signed-out-view]:not([data-signed-out-fonts]) .su-signed-out-static {
 /*
  * The table's notices (`play/TableNotices.tsx`): pinned on every
  * screen of the app while a Game of the reader's has something to say (a
- * handover, a proposal, a Game gone). Empty, it takes no room.
+ * handover, a Game gone). Empty, it takes no room.
  */
 .su-table-notices {
   display: flex;

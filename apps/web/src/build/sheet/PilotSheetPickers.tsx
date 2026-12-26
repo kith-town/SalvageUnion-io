@@ -58,8 +58,7 @@ export function PilotSheetPickers({
   model,
   actions,
   store,
-  spendOnly = false,
-  techLevel
+  spendOnly = false
 }: {
   /** Which collection's picker is open. */
   picker: PilotPicker | null
@@ -75,11 +74,6 @@ export function PilotSheetPickers({
    * house rule. Off, the sheet's Free Edit: every add stays free.
    */
   spendOnly?: boolean
-  /**
-   * The Crawler's Tech Level, where equipment is drawn from its Armoury
-   * (Downtime): the list opens on that level and lower, the rest a press away.
-   */
-  techLevel?: number
 }) {
   // Equipment that asks a choice asks it as it is added, as a mech's Systems
   // do: its Page opens over the picker (hidden meanwhile, so two dialogs never
@@ -210,7 +204,6 @@ export function PilotSheetPickers({
           schema="equipment"
           // Granted-only gear comes from its ability, never added on its own (R63).
           filter={item => !isGrantedOnly('equipment', item)}
-          techLevel={techLevel}
           selected={pilot.equipment}
           onToggle={toggleEquipment}
           idOf={item => nameToSlug(item.name)}

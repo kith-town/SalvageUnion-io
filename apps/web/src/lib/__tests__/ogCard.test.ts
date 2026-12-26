@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { tokens } from '../../components/index'
-import { OG_HEIGHT, OG_WIDTH, ogAddress, ogCardFor, ogImagePath, ogMetaFor } from '../ogCard'
+import { OG_CARD_HEIGHT, OG_CARD_WIDTH, tokens } from '../../components/index'
+import { ogAddress, ogCardFor, ogImagePath, ogMetaFor } from '../ogCard'
 
 describe('the og canvas', () => {
   it('is the 1200×630 BaseLayout declares for every og:image', () => {
-    expect([OG_WIDTH, OG_HEIGHT]).toEqual([1200, 630])
+    expect([OG_CARD_WIDTH, OG_CARD_HEIGHT]).toEqual([1200, 630])
   })
 })
 

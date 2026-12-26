@@ -4,7 +4,6 @@ import { relayUrl } from 'kithtown/bot/relay'
 import { fakeKith as kithAnswering } from 'kithtown/client/testing'
 import { accountIdOf } from 'kithtown/worker/auth'
 import { d1Sql } from 'kithtown/worker/d1'
-import { pilotFixture } from '../../../components/__tests__/fixtures'
 import type { GameRoomStub } from '../../roomStubs'
 import type { CallDeps } from '../gameCalls'
 import { gameCall } from '../gameCalls'
@@ -25,32 +24,6 @@ import { KITH_BOT, ORG, PLAYER, world } from './gameWorld'
  */
 
 describe('the Campaigns calls', () => {
-  test('games.liveSessions names the caller’s Campaigns with a session running, and no others (r2 I1)', async () => {
-    const { call, game } = world()
-    const quiet = (await call('games.create', { name: 'Quiet' })) as string
-    const live = (await call('games.create', { name: 'Rust Choir' })) as string
-    expect(await call('games.liveSessions', {})).toEqual([])
-    await game(live).act(ORG.discordId, 'session.start', {} as never)
-    // Its creator is its Mediator: their door is Mediate.
-    expect(await call('games.liveSessions', {})).toEqual([
-      { gameId: live, name: 'Rust Choir', startedAt: expect.any(Number), mediator: true }
-    ])
-    // Somebody who is in neither Game hears of none.
-    expect(await call('games.liveSessions', {}, PLAYER)).toEqual([])
-    // Whose door it is (r3 H3): a player's one pilot there is their seat; a Mediator's is Mediate.
-    const code = (await call('invites.link', { gameId: live })) as string
-    await call('invites.redeem', { code }, PLAYER)
-    await game(live).act(PLAYER.discordId, 'createUnit', {
-      id: 'p1',
-      kind: 'pilot',
-      body: pilotFixture({ id: 'p1', name: 'Brick' })
-    } as never)
-    expect(await call('games.liveSessions', {}, PLAYER)).toEqual([
-      { gameId: live, name: 'Rust Choir', startedAt: expect.any(Number), pilotId: 'p1' }
-    ])
-    expect(quiet).not.toBe(live)
-  })
-
   test('a room that fails its first call is asked again, so one Campaign never costs the list', async () => {
     const { call, deps, game } = world()
     const gameId = (await call('games.create', { name: 'Tenacity' })) as string

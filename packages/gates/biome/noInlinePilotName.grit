@@ -15,5 +15,5 @@ or {
     `$object.$field.trim()`
   },
   $field <: r"callsign",
-  register_diagnostic(span=$expr, message="Name a pilot through pilotLabel (its callsign) or pilotCallsign from 'game-domain/pilotLabel', never a callsign-or-name fallback written here (glossary: Pilot names).", severity="error")
+  register_diagnostic(span=$expr, message="Name a pilot through pilotLabel from 'game-domain/pilotLabel', never a callsign-or-name fallback written here (glossary: Pilot names).", severity="error")
 }

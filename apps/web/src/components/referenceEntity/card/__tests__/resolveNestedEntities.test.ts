@@ -1,5 +1,5 @@
 /**
- * `resolveNestedEntities` and its siblings are the single collection point for
+ * `nestedEntityGroups` and its siblings are the single collection point for
  * every nested entity a card surfaces — grants, chassis-ability drones, a
  * crawler's embedded commander, and a pattern's systems/modules/drone loadout.
  * If a resolver silently returns nothing the card renders a *plausible* page
@@ -9,15 +9,14 @@
  */
 import { describe, expect, test } from 'bun:test'
 import type { RefEntity, RefMetaEntity, RefObjectPattern } from 'salvageunion-reference'
-import { SalvageUnionReference } from 'salvageunion-reference'
-import { malformed } from 'salvageunion-reference/testing'
 import {
-  resolveChassisDrone,
-  resolveDroneOwnLoadout,
-  resolveNestedEntities,
-  resolvePatternDrones,
-  resolvePatternGroups
-} from '../resolveNestedEntities'
+  droneOwnLoadout,
+  nestedEntityGroups,
+  patternGroups,
+  SalvageUnionReference
+} from 'salvageunion-reference'
+import { malformed } from 'salvageunion-reference/testing'
+import { resolveChassisDrone, resolvePatternDrones } from '../resolveNestedEntities'
 
 const chassis = (name: string): RefMetaEntity => {
   const match = SalvageUnionReference.Chassis.getByName(name)
@@ -35,17 +34,17 @@ const pattern = (chassisName: string, patternName: string): RefObjectPattern => 
 const names = (entities: readonly RefEntity[]): string[] =>
   entities.map(e => ('name' in e && typeof e.name === 'string' ? e.name : '?'))
 
-const group = (groups: ReturnType<typeof resolveNestedEntities>, label: string) =>
+const group = (groups: ReturnType<typeof nestedEntityGroups>, label: string) =>
   groups.find(g => g.label === label)
 
-describe('resolveNestedEntities', () => {
+describe('nestedEntityGroups', () => {
   test('an OBJECT-shaped chassis ability naming a drone resolves it into "Drones"', () => {
     // In the shipped dataset `chassisAbilities` is an array of id STRINGS, so
     // this branch only fires for the object-shaped form the type permits (and
     // that `resolveChassisDrone`, which goes through `getChassisAbilities`,
     // handles for real chassis — see the drone-loadout suite below).
     // `null` is not a legal entry; it is here to prove the reader skips it.
-    const groups = resolveNestedEntities(
+    const groups = nestedEntityGroups(
       malformed<RefMetaEntity>({
         chassisAbilities: [
           'some-ability-id',
@@ -59,7 +58,7 @@ describe('resolveNestedEntities', () => {
   })
 
   test('the same drone named by two abilities is listed once', () => {
-    const groups = resolveNestedEntities(
+    const groups = nestedEntityGroups(
       malformed<RefMetaEntity>({
         chassisAbilities: [
           { drone: 'Sestra Drone' },
@@ -72,11 +71,11 @@ describe('resolveNestedEntities', () => {
   })
 
   test('a chassis carries no embedded commander, so no NPCs group', () => {
-    expect(group(resolveNestedEntities(chassis('Big Brother')), 'NPCs')).toBeUndefined()
+    expect(group(nestedEntityGroups(chassis('Big Brother')), 'NPCs')).toBeUndefined()
   })
 
   test("a crawler's embedded commander is synthesized into an npcs-schema entity", () => {
-    const groups = resolveNestedEntities(
+    const groups = nestedEntityGroups(
       SalvageUnionReference.Crawlers.getByName('Augmented') as RefMetaEntity
     )
     const npcs = group(groups, 'NPCs')
@@ -92,20 +91,20 @@ describe('resolveNestedEntities', () => {
   test('an ability that grants equipment surfaces it under "Grants"', () => {
     const ability = SalvageUnionReference.Abilities.getByName('Auto-Turret')
     if (!ability) throw new Error('fixture missing: Auto-Turret')
-    const grants = group(resolveNestedEntities(ability as RefMetaEntity), 'Grants')
+    const grants = group(nestedEntityGroups(ability as RefMetaEntity), 'Grants')
     expect(names(grants?.entities ?? [])).toContain('Auto-Turret')
   })
 
   test('an entity with nothing nested resolves to no groups at all', () => {
     const plain = SalvageUnionReference.Systems.getByName('Red Laser')
     if (!plain) throw new Error('fixture missing: Red Laser')
-    expect(resolveNestedEntities(plain as RefMetaEntity)).toEqual([])
+    expect(nestedEntityGroups(plain as RefMetaEntity)).toEqual([])
   })
 })
 
-describe('resolvePatternGroups', () => {
+describe('patternGroups', () => {
   test("a pattern's systems, modules and drones each resolve into their own group", () => {
-    const groups = resolvePatternGroups(pattern('Little Sestra', 'Surveyor'))
+    const groups = patternGroups(pattern('Little Sestra', 'Surveyor'))
     expect(groups.map(g => g.label)).toEqual(['Systems', 'Modules', 'Drones'])
     expect(names(group(groups, 'Systems')?.entities ?? [])).toEqual([
       'Green Laser',
@@ -121,7 +120,7 @@ describe('resolvePatternGroups', () => {
   })
 
   test('a name that resolves to nothing is dropped rather than rendered blank', () => {
-    const groups = resolvePatternGroups({
+    const groups = patternGroups({
       name: 'Fake',
       systems: [{ name: 'Green Laser' }, { name: 'No Such System' }]
     } as RefObjectPattern)
@@ -132,7 +131,7 @@ describe('resolvePatternGroups', () => {
     // Atlas's Thunder Storm is the printed case: the book's pattern block reads
     // ".50 Cal Machine Gun x6". De-duplicated by entity id, all six collapse
     // into one card and the pattern silently under-reports its armament.
-    const groups = resolvePatternGroups(pattern('Atlas', 'Thunder Storm'))
+    const groups = patternGroups(pattern('Atlas', 'Thunder Storm'))
     expect(names(group(groups, 'Systems')?.entities ?? [])).toEqual([
       '.50 Cal Machine Gun',
       '.50 Cal Machine Gun',
@@ -152,7 +151,7 @@ describe('resolvePatternGroups', () => {
     // Leviathan's Destroyer is the heaviest case in the dataset: three separate
     // counted weapons, which the old de-dupe flattened to one card each.
     const systems = names(
-      group(resolvePatternGroups(pattern('Leviathan', 'Destroyer')), 'Systems')?.entities ?? []
+      group(patternGroups(pattern('Leviathan', 'Destroyer')), 'Systems')?.entities ?? []
     )
     expect(systems.filter(n => n === '.50 Cal Machine Gun')).toHaveLength(6)
     expect(systems.filter(n => n === 'Red Laser')).toHaveLength(3)
@@ -165,14 +164,14 @@ describe('resolvePatternGroups', () => {
     // entries rather than carrying a `count`, so a fix that only reads `count`
     // would still drop these.
     const systems = names(
-      group(resolvePatternGroups(pattern('Trooper', 'DronTek')), 'Systems')?.entities ?? []
+      group(patternGroups(pattern('Trooper', 'DronTek')), 'Systems')?.entities ?? []
     )
     expect(systems.filter(n => n === 'Articulated Rigging Arm')).toHaveLength(2)
     expect(systems.filter(n => n === 'Chaff Launcher')).toHaveLength(2)
   })
 
   test('a count of 1 (or none) still renders exactly one card', () => {
-    const groups = resolvePatternGroups({
+    const groups = patternGroups({
       name: 'Fake',
       systems: [{ name: 'Green Laser', count: 1 }, { name: 'Escape Hatch' }]
     } as RefObjectPattern)
@@ -182,7 +181,7 @@ describe('resolvePatternGroups', () => {
   test('an explicit `count` of 0 renders nothing, rather than one card', () => {
     // The schema permits 0, and "zero installed" must not be clamped up to one —
     // that would invent a card the loadout does not hold.
-    const groups = resolvePatternGroups({
+    const groups = patternGroups({
       name: 'Fake',
       systems: [{ name: 'Green Laser', count: 0 }, { name: 'Escape Hatch' }]
     } as RefObjectPattern)
@@ -190,7 +189,7 @@ describe('resolvePatternGroups', () => {
   })
 
   test('a group whose every entry has count 0 is dropped entirely', () => {
-    const groups = resolvePatternGroups({
+    const groups = patternGroups({
       name: 'Fake',
       systems: [{ name: 'Green Laser', count: 0 }]
     } as RefObjectPattern)
@@ -198,7 +197,7 @@ describe('resolvePatternGroups', () => {
   })
 
   test('a module `count` expands the same way a system count does', () => {
-    const groups = resolvePatternGroups({
+    const groups = patternGroups({
       name: 'Fake',
       modules: [{ name: 'Comms Module', count: 3 }]
     } as RefObjectPattern)
@@ -206,7 +205,7 @@ describe('resolvePatternGroups', () => {
   })
 
   test('an empty pattern yields no groups', () => {
-    expect(resolvePatternGroups({ name: 'Fake' } as RefObjectPattern)).toEqual([])
+    expect(patternGroups({ name: 'Fake' } as RefObjectPattern)).toEqual([])
   })
 })
 
@@ -294,18 +293,18 @@ describe('drone loadouts', () => {
     expect(loadouts[0]?.instanceName).toBe('Shield Drone')
   })
 
-  test("resolveDroneOwnLoadout reads the drone entity's own name arrays", () => {
+  test("droneOwnLoadout reads the drone entity's own name arrays", () => {
     const drone = SalvageUnionReference.findIn('drones', d => d.name === 'Sestra Drone')
     if (!drone) throw new Error('fixture missing: Sestra Drone')
-    const loadout = resolveDroneOwnLoadout(drone as RefMetaEntity)
+    const loadout = droneOwnLoadout(drone as RefMetaEntity)
     expect(names(loadout.systems)).toEqual(['Hover Locomotion System'])
     expect(loadout.modules).toEqual([])
   })
 
-  test('resolveDroneOwnLoadout tolerates missing / non-array loadout fields', () => {
-    expect(resolveDroneOwnLoadout({} as RefMetaEntity)).toEqual({ systems: [], modules: [] })
+  test('droneOwnLoadout tolerates missing / non-array loadout fields', () => {
+    expect(droneOwnLoadout({} as RefMetaEntity)).toEqual({ systems: [], modules: [] })
     expect(
-      resolveDroneOwnLoadout(malformed<RefMetaEntity>({ systems: 'Green Laser', modules: null }))
+      droneOwnLoadout(malformed<RefMetaEntity>({ systems: 'Green Laser', modules: null }))
     ).toEqual({ systems: [], modules: [] })
   })
 })

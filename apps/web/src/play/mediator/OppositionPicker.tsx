@@ -9,13 +9,12 @@
  * one, or the name typed in the rail (cleared once used), so the table can
  * tell its opposition apart. The preview is the entity's Reference card,
  * weapons included. An entity with patterns (a chassis, a Bio-Titan)
- * offers them beside its Add: one step. Delete asks first and is never done for you
- * (ADR-007); Rename gives an NPC a name of the Mediator's own.
+ * offers them beside its Add: one step. Rename gives an NPC a name of the
+ * Mediator's own.
  *
  * Presentational: its host holds the Opposition and makes the writes.
  */
 
-import type { RosterLine } from 'game-domain/rules/encounterRoster'
 import type { Npc } from 'game-domain/schemas/npc'
 import type { ComponentProps, CSSProperties } from 'react'
 import { useId, useMemo, useRef, useState } from 'react'
@@ -45,46 +44,6 @@ import {
 } from './opposition.model'
 
 const { space } = tokens
-
-/** What the Mediator's screen can ask of the Opposition. */
-export type TrayWrites = {
-  add: (schema: EncounterRefSchema, entity: RefEntity, draw?: TrayDraw) => Promise<unknown>
-  /** Field one of the Mediator's own designed NPCs, as a snapshot (ADR-067 §1). */
-  addBuilt: (npc: Npc, name: string) => Promise<unknown>
-  setHp: (npc: TrayNpc, next: number) => Promise<unknown>
-  /** Keep a downed Mech's Mech Salvage roll, or a Meld's nanite dice, with its wreck (r5 B1). */
-  salvageRoll: (npc: TrayNpc, rolled: number | readonly number[]) => Promise<unknown>
-  /** One Reaction or Morale roll for a unit alone (p.267-268), kept on it. */
-  rollOn: (npc: TrayNpc, table: 'reaction' | 'morale') => Promise<unknown>
-  /** One Reaction or Morale roll for a whole group, kept on each member standing (p.267-268). */
-  groupRoll: (group: { id: string; name: string }, table: 'reaction' | 'morale') => Promise<unknown>
-  /** Mark it important or not (Workshop Manual p.255). */
-  setImportant: (npc: TrayNpc, important: boolean) => Promise<unknown>
-  /** An important mech's EP or Heat. */
-  setReactor: (
-    npc: TrayNpc,
-    patch: { currentEp?: number; currentHeat?: number }
-  ) => Promise<unknown>
-  /** What a limited action has spent of its Uses, by `usesKey` (r8 B3). */
-  setUses: (npc: TrayNpc, key: string, spent: number) => Promise<unknown>
-  /** The Titanic Actions a Bio-Titan has spent in `round` (r8 B3). */
-  setTitanic: (npc: TrayNpc, spent: number, round: number) => Promise<unknown>
-  /** An important NPC's Critical roll at 0. */
-  critical: (npc: TrayNpc) => Promise<unknown>
-  /** An important mech's Heat Check. */
-  heatCheck: (npc: TrayNpc) => Promise<unknown>
-  remove: (npc: TrayNpc) => Promise<unknown>
-  /** Clear the field: every NPC leaves the tray at once. */
-  clear: () => Promise<unknown>
-  /**
-   * Clear the downed (r6 B8): every downed NPC leaves the tray in one press;
-   * `undo` puts each back as it was.
-   */
-  clearDowned: () => Promise<{ removed: number; undo: () => Promise<void> }>
-  rename: (npc: TrayNpc, name: string) => Promise<unknown>
-  /** Field an encounter row's roster (p.270): every line it names, how many it says. */
-  field: (lines: readonly RosterLine[]) => Promise<number>
-}
 
 /** Why Rename refuses a blank name; the server would refuse it too. */
 const EMPTY_NAME = mediatorCopy('nameCannotBeBlank')
@@ -332,52 +291,16 @@ export function OppositionPicker({
   )
 }
 
-/**
- * Delete (asks first: the NPC leaves the Opposition for good, ADR-007) and Rename
- * (a name of the Mediator's own, never blank) for one NPC, asked from its box.
- */
-export function OppositionDialogs({
-  removing,
-  renaming,
-  onClose,
-  writes
-}: {
-  /** The NPC Delete asks about, or null. */
-  removing: TrayNpc | null
-  /** The NPC being renamed, or null. */
-  renaming: TrayNpc | null
-  onClose: () => void
-  writes: Pick<TrayWrites, 'remove' | 'rename'>
-}) {
-  return (
-    <>
-      <ConfirmDialog
-        open={removing !== null}
-        onOpenChange={open => {
-          if (!open) onClose()
-        }}
-        tone="danger"
-        title={mediatorCopy('deleteNpcTitle', { name: removing?.name ?? mediatorCopy('thisNpc') })}
-        body={mediatorCopy('itLeavesTheOppositionFor')}
-        confirmLabel={mediatorCopy('delete')}
-        onConfirm={async () => {
-          if (removing !== null) await writes.remove(removing)
-        }}
-      />
-      <RenameDialog key={renaming?.id ?? ''} npc={renaming} onClose={onClose} writes={writes} />
-    </>
-  )
-}
-
 /** Rename, starting from the NPC's own name (keyed by the NPC, so it starts afresh). */
-function RenameDialog({
+export function RenameDialog({
   npc,
   onClose,
-  writes
+  onRename
 }: {
+  /** The NPC being renamed, or null. */
   npc: TrayNpc | null
   onClose: () => void
-  writes: Pick<TrayWrites, 'rename'>
+  onRename: (npc: TrayNpc, name: string) => Promise<unknown>
 }) {
   const renameId = useId()
   const [newName, setNewName] = useState(npc?.name ?? '')
@@ -410,7 +333,7 @@ function RenameDialog({
       confirmLabel={mediatorCopy('rename')}
       onConfirm={async () => {
         if (newName.trim() === '') throw new Error(EMPTY_NAME)
-        if (npc !== null) await writes.rename(npc, newName.trim())
+        if (npc !== null) await onRename(npc, newName.trim())
       }}
       describeError={err =>
         err instanceof Error && err.message === EMPTY_NAME

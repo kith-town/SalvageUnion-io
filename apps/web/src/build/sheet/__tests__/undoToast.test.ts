@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
-import { ACTION_TOAST_MS, toast } from '../../../components/index'
+import { toast } from '../../../components/index'
 import { changeUndoToast } from '../../../lib/changeUndoToast'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { units } from '../../../replica/units'
@@ -28,7 +28,7 @@ describe('undoToast', () => {
     undoToast('Chassis changed to Mazona', () => {}, 'm1')
     const lines = toast.getToasts().filter(t => t.id === 'undo:m1')
     expect(lines).toHaveLength(1)
-    expect((lines[0] as { duration?: number }).duration).toBe(ACTION_TOAST_MS)
+    expect((lines[0] as { duration?: number }).duration).toBe(20_000)
     expect((lines[0] as { closeButton?: boolean }).closeButton).toBe(true)
   })
 

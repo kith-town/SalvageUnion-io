@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { CHAPTER_REFS } from '../lib/chapters'
 import { componentsCopy } from '../messages/components'
+import { GREY_BAND } from './atoms/wallPaint'
 import { State } from './containers/State'
 import { CHAPTER_BAND_COLOR, Slab, SplitFrame, ToneStrip } from './index'
-import { GREY_HEADER } from './referenceEntity/card/cardChrome'
 
 type NotFoundProps = {
   /**
@@ -35,7 +35,7 @@ export function NotFound({ search, didYouMean, back }: NotFoundProps) {
     // The search leads: under the name, over the 404's words on a phone.
     <SplitFrame
       name={componentsCopy('pageNotFound')}
-      fill={GREY_HEADER}
+      fill={GREY_BAND}
       side={<div className="su-not-found__search">{search}</div>}
     >
       <State kind="not-found" className="su-not-found__body">
@@ -46,7 +46,7 @@ export function NotFound({ search, didYouMean, back }: NotFoundProps) {
         {back}
         {didYouMean}
         <nav className="su-not-found__chapters" aria-labelledby="not-found-chapters">
-          <Slab as="h2" id="not-found-chapters" label={componentsCopy('orOpenAChapter')} flush />
+          <Slab as="h2" id="not-found-chapters" label={componentsCopy('orOpenAChapter')} />
           <ul className="su-grid su-not-found__chapter-list">
             {CHAPTER_REFS.map(chapter => (
               <li key={chapter.id}>

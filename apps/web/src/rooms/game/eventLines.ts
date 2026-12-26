@@ -1,12 +1,7 @@
 import { slugOfCopy } from 'game-domain/itemCopies'
 import { memberName } from 'game-domain/memberName'
-import { pilotCallsign } from 'game-domain/pilotLabel'
-import { SalvageUnionReference } from 'salvageunion-reference'
-import {
-  resolveInstalledRef,
-  resolveModuleRef,
-  resolveSystemRef
-} from 'salvageunion-reference/rules'
+import { pilotLabel } from 'game-domain/pilotLabel'
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { seatOf } from '../seats'
 import type { TableEvent, TableEventKind } from './events'
 import type { GameStore } from './store'
@@ -136,31 +131,12 @@ export function signedBy(line: string, rollerName: string | null): string {
   return `${rollerName} · ${line.slice(MEDIATOR_SIGNED.length)}`
 }
 
-/** What a switched effect is called: the system, module or ability that declares it. */
-export function effectName(ref: string): string {
-  try {
-    const item = resolveInstalledRef(ref) as { name?: string } | null
-    return item?.name ?? SalvageUnionReference.Abilities.getBySlug(ref)?.name ?? ref
-  } catch {
-    return ref
-  }
-}
-
 /**
  * The source of an op a toast's Undo wrote (`replica/provenance.ts`'s
  * `PLAY_UNDO`): its line says so, so the table reads a hit taken back as
  * taken back, never as a second change (r3 B2).
  */
 export const UNDO_SOURCE = 'play-undo'
-
-/**
- * Whether an op is an Undo: a Play toast's, or a sheet's own (`sheetUndo`,
- * `live-sheet-undo:<change id>`). Only one of these takes an accepted proposal
- * back (r5 A2): a heal that reaches the old value is a heal.
- */
-export function isUndoSource(source: string): boolean {
-  return source === UNDO_SOURCE || source.startsWith('live-sheet-undo:')
-}
 
 /** A vital's change as an event stores it. */
 export type VitalChange = {
@@ -194,7 +170,7 @@ export function crewedLabel(store: GameStore, unitId: string, label: string): st
   const pilotId =
     aboard ?? store.linksTouching(unitId).find(link => link.type === 'mech-to-pilot')?.to.id
   const pilot = pilotId === undefined ? null : store.unit(pilotId)
-  return pilot === null ? label : `${label} (${pilotCallsign(pilot.body)})`
+  return pilot === null ? label : `${label} (${pilotLabel(pilot.body)})`
 }
 
 /** A repeat folded into the line it follows: a vital keeps where it started, any other line counts. */

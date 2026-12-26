@@ -7,7 +7,7 @@ import type { SessionAnswer } from '../../lib/auth/paths'
 import { AUTH_PATHS, KITH } from '../../lib/auth/paths'
 import { SIGN_IN_AWAY, SIGN_IN_FAILED } from '../../lib/auth/signInMark'
 import type { AuthDeps } from '../auth/index'
-import { discordAvatar, handleAuth, identityOf } from '../auth/index'
+import { handleAuth, identityOf } from '../auth/index'
 import type { Env } from '../env'
 import { testDb } from '../shared/__tests__/d1'
 import { worker } from './worker'
@@ -414,19 +414,6 @@ describe("Discord's round trip", () => {
     // The page's script reads the mark, so it is not HttpOnly; it is one fixed word, briefly.
     expect(failedMarkOf(back)).toBe(FAILED_MARK)
     expect(back.headers.getSetCookie().join('\n')).not.toMatch(/access_denied|secret-detail/)
-  })
-})
-
-describe('discordAvatar', () => {
-  it("draws Discord's CDN avatar, animated or not, or its default", () => {
-    const id = '80351110224678912'
-    expect(discordAvatar({ id, username: 'r', avatar: 'abc' })).toBe(
-      `https://cdn.discordapp.com/avatars/${id}/abc.png`
-    )
-    expect(discordAvatar({ id, username: 'r', avatar: 'a_abc' })).toEndWith('/a_abc.gif')
-    expect(discordAvatar({ id, username: 'r', discriminator: '1337' })).toBe(
-      'https://cdn.discordapp.com/embed/avatars/2.png'
-    )
   })
 })
 

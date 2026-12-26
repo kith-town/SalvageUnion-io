@@ -3,54 +3,35 @@ import { fontSize, space, themed, weight } from '../../design/tokens'
 import { schemaLabel } from '../../lib/schemaLabels'
 import { compositionsCopy } from '../../messages/components-compositions'
 import { Highlight } from '../atoms/Highlight'
-import { activateOnKey } from '../atoms/interaction'
-import { Stat } from '../atoms/Stat'
 import { EmptyState } from '../containers/EmptyState'
 import { Pending } from '../containers/Pending'
 import type { Paint } from '../entity'
-import { Entity } from '../entity/Entity'
 import type { LedgerColumn } from '../entity/Ledger'
 import { Ledger } from '../entity/Ledger'
 import type { EntityFormModel } from '../entity/types'
 import { NO_RESULTS } from './searchCopy'
 import type { SearchComboboxResult } from './useSearchCombobox'
 
-/** Where a result goes: a link to its page, or an act in place (the Mediator's Reference drills in). */
-type SearchTarget =
-  | { href: (result: SearchComboboxResult) => string }
-  | { open: (result: SearchComboboxResult) => void }
-
-type LinkTarget = Extract<SearchTarget, { href: unknown }>
+/** Where a result goes: a link to its page. */
+type SearchTarget = { href: (result: SearchComboboxResult) => string }
 
 type SearchListboxProps = {
   /** The combobox's `aria-controls`. */
   id: string
-  /** Names the list where nothing else does. */
-  label?: string
   /** The index is loaded; until then the list pends. */
   ready: boolean
   results: readonly SearchComboboxResult[]
   optionId: (index: number) => string
   /** The model an entity result draws; none, and it is drawn as a category line. */
   modelOf: (result: SearchComboboxResult) => EntityFormModel | undefined
-  /** The host's placement: a popup under its field, or a scrolling panel. */
+  /** What the reader typed: its words are marked in each result's name (`Highlight`). */
+  query?: string
+  target: SearchTarget
+  /** The host's placement: a popup under its field. */
   style?: CSSProperties
   /** Under the empty line, the host's next step: a "Did you mean", or the ways on. */
   none?: ReactNode
-  /** What the reader typed: its words are marked in each result's name (`Highlight`). */
-  query?: string
-} & (
-  | {
-      /** In a dropdown hung under a field (the Union bar's): the entity results are a Ledger, each a link. */
-      size: 'mini'
-      target: LinkTarget
-    }
-  | {
-      /** Where the results have the room of a panel (the Mediator's Reference): each entity a Compact. */
-      size: 'compact'
-      target: SearchTarget
-    }
-)
+}
 
 /** The loading and empty lines' place in the list. */
 const STATUS = {
@@ -66,9 +47,6 @@ const STATUS_NEXT = {
   gap: space[8]
 } satisfies CSSProperties
 
-/** Compacts one a line, 8px apart. */
-const ROWS = { display: 'flex', flexDirection: 'column', gap: space[8] } satisfies CSSProperties
-
 /** A category result; its hover and highlight ground is `.su-search__category`. */
 const CATEGORY = {
   display: 'block',
@@ -77,8 +55,6 @@ const CATEGORY = {
   paddingBlock: space[12],
   paddingInline: space[16]
 } satisfies CSSProperties
-
-const CATEGORY_ACT = { ...CATEGORY, cursor: 'pointer' } satisfies CSSProperties
 
 const CATEGORY_TITLE = { color: themed.ink, fontWeight: weight.medium } satisfies CSSProperties
 
@@ -109,106 +85,48 @@ function runs(
 }
 
 /**
- * SearchListbox — the one list a search's results hang in, under the Union
- * bar's field and in the Mediator's Reference alike: the entities a Ledger
- * (a line each, its kind, Tech Level and cost in columns) or a Compact each
- * (`size`), each schema hit a category line, all in the search's own order,
+ * SearchListbox — the list a search's results hang in, under the Union bar's
+ * field: the entities a Ledger (a line each, its kind, Tech Level and cost in
+ * columns), each schema hit a category line, all in the search's own order,
  * each line a `role="option"` the kit's `st-search` (`SearchBox`) marks
  * `aria-selected` as the arrow keys reach it; the index pending,
  * then a search that matched nothing saying so in the searcher's words
- * (`searchCopy`, chrome K8). Every result is a link to its page, or, where the
- * host drills in place, an act.
+ * (`searchCopy`, chrome K8). Every result is a link to its page.
  */
 export function SearchListbox({
   id,
-  label,
   ready,
   results,
   optionId,
   modelOf,
-  style,
-  none,
   query,
-  ...form
+  target,
+  style,
+  none
 }: SearchListboxProps) {
-  const { target } = form
-  /** What a line does: follows `target`, a link or an act. */
-  const actOf = (result: SearchComboboxResult) =>
-    'open' in target ? () => target.open(result) : undefined
-  const option = (index: number) =>
-    ({
-      id: optionId(index),
-      role: 'option',
-      // A link stays a link; an act is reached through the combobox alone.
-      ...('open' in target ? { tabIndex: -1 } : {})
-    }) as const
-  const line = ({ result, index }: Indexed) => {
-    const body = (
-      <>
-        <div style={CATEGORY_TITLE}>
-          <Highlight text={result.title} query={query} />
-        </div>
-        {result.group && <div style={CATEGORY_GROUP}>{result.group}</div>}
-      </>
-    )
-    const act = actOf(result)
-    return 'href' in target && !act ? (
-      <a
-        key={result.id}
-        {...option(index)}
-        href={target.href(result)}
-        className="su-search__category"
-        data-more={result.kind === 'more' || undefined}
-        style={CATEGORY}
-      >
-        {body}
-      </a>
-    ) : (
-      <div
-        key={result.id}
-        {...option(index)}
-        role="option"
-        tabIndex={-1}
-        className="su-search__category"
-        data-more={result.kind === 'more' || undefined}
-        style={CATEGORY_ACT}
-        onClick={act}
-        onKeyDown={act && activateOnKey(act)}
-      >
-        {body}
+  const option = (index: number) => ({ id: optionId(index), role: 'option' }) as const
+  const line = ({ result, index }: Indexed) => (
+    <a
+      key={result.id}
+      {...option(index)}
+      href={target.href(result)}
+      className="su-search__category"
+      data-more={result.kind === 'more' || undefined}
+      style={CATEGORY}
+    >
+      <div style={CATEGORY_TITLE}>
+        <Highlight text={result.title} query={query} />
       </div>
-    )
-  }
-  const entity = ({ result, index }: Indexed) => {
-    const model = modelOf(result)
-    if (!model) return line({ result, index })
-    const link =
-      'href' in target ? { href: target.href(result) } : { onOpen: () => target.open(result) }
-    return (
-      <Entity
-        key={result.id}
-        size="compact"
-        model={model}
-        mode={{ kind: 'link', ...link, attrs: option(index) }}
-        // Two results of one name (Heat, the guide and the keyword) say their kind.
-        labels={
-          shared.has(result.title) ? (
-            <Stat label={model.kind.stamp ?? result.group} size="mini" />
-          ) : undefined
-        }
-      />
-    )
-  }
-  // The names more than one result carries.
-  const titles = results.map(result => result.title)
-  const shared = new Set(titles.filter((title, i) => titles.indexOf(title) !== i))
+      {result.group && <div style={CATEGORY_GROUP}>{result.group}</div>}
+    </a>
+  )
   const isEntity = (result: SearchComboboxResult) =>
     result.kind === 'entity' && modelOf(result) !== undefined
   const last = results.at(-1)
   const more = last?.kind === 'more' ? last : undefined
   const rows = more ? results.slice(0, -1) : results
   return (
-    <div id={id} role="listbox" aria-label={label} style={style}>
+    <div id={id} role="listbox" aria-label={compositionsCopy('results')} style={style}>
       {!ready ? (
         <div style={STATUS}>
           <Pending searching />
@@ -218,7 +136,7 @@ export function SearchListbox({
           <EmptyState variant="inline" body={NO_RESULTS} />
           {none}
         </div>
-      ) : form.size === 'mini' ? (
+      ) : (
         // The rows scroll on their own, so "See all" stands whole under them and the
         // arrow keys never land on a row it covers.
         <>
@@ -230,7 +148,7 @@ export function SearchListbox({
                   run={run.entities}
                   optionId={optionId}
                   modelOf={modelOf}
-                  target={form.target}
+                  target={target}
                   query={query}
                 />
               ) : (
@@ -240,12 +158,6 @@ export function SearchListbox({
           </div>
           {more && line({ result: more, index: rows.length })}
         </>
-      ) : (
-        <div style={ROWS}>
-          {results.map((result, index) =>
-            isEntity(result) ? entity({ result, index }) : line({ result, index })
-          )}
-        </div>
       )}
     </div>
   )
@@ -290,7 +202,7 @@ function SearchLedger({
   query
 }: Pick<SearchListboxProps, 'optionId' | 'modelOf' | 'query'> & {
   run: readonly Indexed[]
-  target: LinkTarget
+  target: SearchTarget
 }) {
   // Two results of one name carry their kind in it: "Heat · Keyword" (RR6-15).
   const titles = run.map(({ result }) => result.title)

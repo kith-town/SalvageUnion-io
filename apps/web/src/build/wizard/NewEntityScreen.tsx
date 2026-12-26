@@ -3,22 +3,21 @@
  * Router-agnostic so the three routes stay thin and the routing
  * behaviour is testable without a RouterProvider:
  *
- *   mode absent    → the wizard on its first step (r6 F2: `OPENS_ON_FIRST_STEP`;
- *                    false, CreateModeChooser's Guided vs Blank doors)
+ *   mode absent    → the wizard on its first step (r6 F2)
  *   mode 'guided'  → the EXISTING wizard, rendered unchanged (`wizard` slot)
- *   mode 'blank'   → the Blank dialog open over the wizard (or the chooser)
+ *   mode 'blank'   → the Blank dialog open over the wizard
  *   mode 'pattern' → a mech's patterns (`PatternStart`)
  *
  * Opening on the step, the wizard's head carries the other starts and a kept
  * draft's Continue · Discard (`WizStarts`, provided here).
  *
- * Signed out, the chooser and the guided wizard still run (ADR-034 as
+ * Signed out, the guided wizard still runs (ADR-034 as
  * amended): a guided build is a session draft, and its Save asks for the
  * account (`SaveSignInDialog`). What writes at once has no draft to keep, so
- * the Blank door and the NPC designer answer with the sign-in panel
+ * the Blank dialog and the NPC designer answer with the sign-in panel
  * (`showsSignedOutView`).
  *
- * An NPC has no Blank door (P7 D4): the designer carries its own "Start blank"
+ * An NPC has no Blank start (P7 D4): the designer carries its own "Start blank"
  * tile, because a blank NPC made outside it could never gain the actions only
  * the designer picks. `kind="npc"` is the guided wizard at every `mode`.
  */
@@ -30,7 +29,7 @@ import { GameDataGate } from '../../components/GameDataGate'
 import { InlineRef } from '../../components/index'
 import { RoutePending } from '../../components/shared/RouteFallbacks'
 import type { CreateMode } from '../../lib/wizard/createMode'
-import { drawsWizard, OPENS_ON_FIRST_STEP, shownMode } from '../../lib/wizard/createMode'
+import { shownMode } from '../../lib/wizard/createMode'
 import { clearWizardDraft, wizardDraftKey } from '../../lib/wizard/wizardDraft'
 import { buildAccountCopy } from '../../messages/build-account'
 import { buildWizardCopy } from '../../messages/build-wizard'
@@ -41,8 +40,8 @@ import { showsSignedOutView } from '../account/signedOutView.model'
 import type { WizStarts } from './wizStarts.model'
 import { forLine, WizStartsContext } from './wizStarts.model'
 
-/** The doors and the Blank dialog, with the pattern lists they carry: not the guided wizard's to download. */
-const CreateDoors = lazy(() => import('./CreateDoors').then(m => ({ default: m.CreateDoors })))
+/** A mech's patterns, with the lists they carry: not the guided wizard's to download. */
+const PatternStart = lazy(() => import('./PatternStart').then(m => ({ default: m.PatternStart })))
 /** The Blank dialog over the wizard: only after its link is pressed. */
 const BlankCreateDialog = lazy(() =>
   import('./BlankCreateDialog').then(m => ({ default: m.BlankCreateDialog }))
@@ -64,13 +63,13 @@ type NewEntityScreenProps = {
   returnTo?: string
   /** The Game a Blank create lands in (`?game=<id>`, ADR-052 §3); unset, the store decides. */
   gameId?: string | undefined
-  /** A mech built for a pilot: that pilot's name, on the chooser. */
+  /** A mech built for a pilot: that pilot's name. */
   forPilot?: string | undefined
-  /** A pilot made for a mech: that mech's name, on the chooser. */
+  /** A pilot made for a mech: that mech's name. */
   forMech?: string | undefined
-  /** A crawler made from a pilot's or mech's "+ Create": who is assigned to it, on the chooser. */
+  /** A crawler made from a pilot's or mech's "+ Create": who is assigned to it. */
   forCrew?: string | undefined
-  /** `/mechs/new`: the book pattern its deep link names, for the chooser. */
+  /** `/mechs/new`: the book pattern its deep link names. */
   book?: { chassis?: string | undefined; pattern?: string | undefined } | undefined
 }
 
@@ -103,7 +102,7 @@ export function NewEntityScreen({
     )
   }
   const starts: WizStarts | null =
-    kind === 'npc' || !OPENS_ON_FIRST_STEP
+    kind === 'npc'
       ? null
       : {
           kind,
@@ -126,7 +125,7 @@ export function NewEntityScreen({
     <GameDataGate fallback={<RoutePending label={sharedCopy('referenceData')} />}>
       {kind === 'npc' ? (
         wizard
-      ) : drawsWizard(mode) ? (
+      ) : mode !== 'pattern' ? (
         <>
           <WizStartsContext.Provider value={starts}>
             <Fragment key={run}>{wizard}</Fragment>
@@ -147,16 +146,12 @@ export function NewEntityScreen({
         </>
       ) : (
         <Suspense fallback={<RoutePending />}>
-          <CreateDoors
-            kind={kind}
-            mode={mode}
-            onModeChange={onModeChange}
-            onCreated={onCreated}
+          <PatternStart
+            onBuilt={onCreated}
+            onGuided={() => onModeChange('guided')}
             gameId={gameId}
-            forPilot={forPilot}
-            forMech={forMech}
-            forCrew={forCrew}
             book={book}
+            forLine={forLine({ forPilot })}
           />
         </Suspense>
       )}

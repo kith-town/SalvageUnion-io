@@ -80,10 +80,6 @@ function isOwnStat(key: string): boolean {
  * for its provenance, Tech Level and Salvage Value, which ride the band
  * beside the title as every other page's do.
  */
-function statsInBody(entity: RefMetaEntity): boolean {
-  return isChassis(entity)
-}
-
 /** Whether a book stat rides a chassis page's band, out of its body: its provenance. */
 function isBandStat(stat: BookStat): boolean {
   return stat.group === 'provenance'
@@ -97,7 +93,7 @@ function isBandStat(stat: BookStat): boolean {
 function spelledTechLevel(value: string, entity: RefMetaEntity): string {
   if (value === 'N') return 'Nanite'
   if (value !== 'B') return value
-  return statsInBody(entity) ? 'Bio-Chassis' : 'Bio-Tech'
+  return isChassis(entity) ? 'Bio-Chassis' : 'Bio-Tech'
 }
 
 function bookStatsOf(model: EntityModel, entity: RefMetaEntity): BookStat[] {
@@ -113,7 +109,7 @@ function bookStatsOf(model: EntityModel, entity: RefMetaEntity): BookStat[] {
 
 /** The stats that lead a page's body, inline: a chassis's, less its Tech Level and Salvage Value; nothing else's. */
 export function pageBodyStats(entity: RefMetaEntity): BookStat[] {
-  return statsInBody(entity)
+  return isChassis(entity)
     ? bookStatsOf(toEntityModel(entity), entity).filter(stat => !isBandStat(stat))
     : []
 }
@@ -124,7 +120,7 @@ export function pageBodyStats(entity: RefMetaEntity): BookStat[] {
  * stats ride its band, so its body repeats none.
  */
 export function pageStatLine(entity: RefMetaEntity): BookStat[] {
-  if (!statsInBody(entity)) return []
+  if (!isChassis(entity)) return []
   // The numeral's frame holds a letter, not a word: a Bio-Chassis reads `B`.
   return bookStatsOf(toEntityModel(entity), entity).map(stat =>
     stat.key === 'tech-level' ? { ...stat, value: String(stat.value).charAt(0) } : stat
@@ -153,7 +149,7 @@ export function resolveEntityPageMeta(
     techLevel: model.techLevel != null ? String(model.techLevel) : undefined,
     // A chassis's stats (and its patterns') are tiles at the head of its
     // body (`pageStatLine`); every other Page's ride its band as stamps.
-    stats: statsInBody(entity) ? [] : bookStatsOf(model, entity),
+    stats: isChassis(entity) ? [] : bookStatsOf(model, entity),
     numeral: model.tier,
     actionTypes: actionTypeStamps(model.actionType, model.mechActionType),
     facts: [

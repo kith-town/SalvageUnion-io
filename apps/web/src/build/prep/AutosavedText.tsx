@@ -25,14 +25,12 @@ export function AutosavedText({
   label,
   value,
   max,
-  rows = 6,
   placeholder,
   onSave
 }: {
   label: string
   value: string
   max: number
-  rows?: number
   placeholder?: string
   /** Keep the text; rejects when refused. */
   onSave: (text: string) => Promise<unknown>
@@ -42,7 +40,7 @@ export function AutosavedText({
     <>
       <Textarea
         aria-label={label}
-        rows={rows}
+        rows={6}
         value={text.value}
         maxLength={max}
         placeholder={placeholder}

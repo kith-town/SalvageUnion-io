@@ -26,7 +26,7 @@
  * this page gets the same bytes through the sanctioned seam.
  */
 
-import { OG_HEIGHT, OG_WIDTH } from '../../lib/ogCard'
+import { OG_CARD_HEIGHT, OG_CARD_WIDTH } from '../../components/index'
 import { pagesCopy } from '../../messages/reference-pages'
 import { Island } from '../../runtime/Island'
 import type { PageModule, PageResult } from '../types'
@@ -41,8 +41,8 @@ body {
   padding: 0;
 }
 #og-card {
-  width: ${OG_WIDTH}px;
-  height: ${OG_HEIGHT}px;
+  width: ${OG_CARD_WIDTH}px;
+  height: ${OG_CARD_HEIGHT}px;
   overflow: hidden;
 }`
 

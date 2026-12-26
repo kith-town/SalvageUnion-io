@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { bindChannel, bindingForGame, soloBinding, unbindChannel } from '../channelBindings'
+import { bindChannel, gameBindingView, soloBindingView, unbindChannel } from '../channelBindings'
 import { publishGame, testDb } from './d1'
 
 /** Rosa mediates Reclamation; Tam plays in it; Ines is in no Game. */
@@ -40,7 +40,7 @@ describe('channel bindings', () => {
       },
       previousChannelId: null
     })
-    expect(await bindingForGame(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
+    expect(await gameBindingView(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
   })
 
   it('refuses a player who is not the Mediator, and a stranger', async () => {
@@ -95,7 +95,7 @@ describe('channel bindings', () => {
     expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))).toMatchObject({
       reason: 'forbidden'
     })
-    expect(await bindingForGame(db, 'g-2')).toMatchObject({ channelId: 'c-1' })
+    expect(await gameBindingView(db, 'g-2')).toMatchObject({ channelId: 'c-1' })
   })
 
   it('binds one solo channel per account, managed by that account alone', async () => {
@@ -104,13 +104,13 @@ describe('channel bindings', () => {
     expect(await bindChannel(db, 'ines', bindGame(null, 'c-8'))).toMatchObject({
       previousChannelId: 'c-9'
     })
-    expect(await soloBinding(db, 'ines')).toMatchObject({ channelId: 'c-8', gameId: null })
+    expect(await soloBindingView(db, 'ines')).toMatchObject({ channelId: 'c-8' })
     expect(await unbindChannel(db, 'rosa', 'c-8')).toMatchObject({ reason: 'forbidden' })
     expect(await unbindChannel(db, 'ines', 'c-8')).toMatchObject({
       ok: true,
       unbound: { channelId: 'c-8' }
     })
-    expect(await soloBinding(db, 'ines')).toBeNull()
+    expect(await soloBindingView(db, 'ines')).toBeNull()
   })
 
   it('a Campaign’s bind never asks Manage Channels; a solo bind in a server does', async () => {
@@ -121,7 +121,7 @@ describe('channel bindings', () => {
     expect(
       await bindChannel(db, 'ines', { ...bindGame(null, 'c-9'), manageChannels: false })
     ).toMatchObject({ reason: 'forbidden', message: expect.stringContaining('Manage Channels') })
-    expect(await soloBinding(db, 'ines')).toBeNull()
+    expect(await soloBindingView(db, 'ines')).toBeNull()
     expect(
       await bindChannel(db, 'ines', { ...bindGame(null, 'c-9'), manageChannels: true })
     ).toMatchObject({ ok: true })
@@ -137,7 +137,7 @@ describe('channel bindings', () => {
     expect(
       await bindChannel(db, 'tam', { ...bindGame('g-2', 'c-1'), manageChannels: true })
     ).toMatchObject({ reason: 'forbidden' })
-    expect(await bindingForGame(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
+    expect(await gameBindingView(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
   })
 
   it('lets someone with Manage Channels unbind a channel there, and no more', async () => {
@@ -179,7 +179,7 @@ describe('a Campaign’s category (ADR-068 §6)', () => {
     expect(
       await bindChannel(db, 'tam', { ...inCategory('g-2', 'c-2', 'cat-1'), manageChannels: true })
     ).toMatchObject({ ok: false, reason: 'forbidden' })
-    expect(await bindingForGame(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
+    expect(await gameBindingView(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
     // Once its Mediator lets it go, the category is free.
     await unbindChannel(db, 'rosa', 'c-1')
     expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({

@@ -16,16 +16,13 @@ import type { GameStore, Member, StoredOp, UnitRow } from './store'
 
 /**
  * A Game's units and their op logs (ADR-063): creating one, writing it by
- * ops, proposals, assignment, scrapping, and the links between units
+ * ops, assignment, scrapping, and the links between units
  * (ADR-037, ADR-044).
  *
  * In a room every unit has one id, the one its body carries: a Game is its
  * own namespace, so a template pre-gen whose id repeats in every Game made
  * from the template is no longer a special case.
  */
-
-/** The source a Mediator's proposal carries; no client op may. */
-export const PROPOSAL_SOURCE = 'mediator-proposal'
 
 /** A body parsed with its kind's schema, carrying `id`; or a defect thrown. */
 export function parseUnitBody(
@@ -40,7 +37,7 @@ export function parseUnitBody(
   return result.data as Record<string, unknown>
 }
 
-/** What a sheet is called on a roster or a proposal: a pilot's callsign, then their name (`pilotLabelOf`). */
+/** What a sheet is called on a roster: a pilot's callsign, then their name (`pilotLabelOf`). */
 export function unitName(unit: Pick<UnitRow, 'kind' | 'body'>): string | null {
   if (unit.kind === 'pilot') return pilotLabelOf(unit.body)
   const value = unit.body.name
@@ -52,11 +49,11 @@ const NOT_YOURS = 'You cannot edit another player’s entity'
 export const LEAVING = 'That is on its way somewhere else; try again in a moment'
 const SERVER_ONLY = 'That change can only come from the Campaign itself'
 /**
- * Op sources only the room writes: a proposal (`propose`) and an assignment
- * (`reassign`). `ledger` marks the retired Factions and Jobs pay-outs still in
- * older op logs, so no client may claim it either.
+ * Op sources only the room writes: an assignment (`reassign`). The other two
+ * mark retired writes still in older op logs, a Mediator's proposal and the
+ * Factions and Jobs pay-outs, so no client may claim them either.
  */
-const SERVER_SOURCES: ReadonlySet<string> = new Set([PROPOSAL_SOURCE, 'ownership', 'ledger'])
+const SERVER_SOURCES: ReadonlySet<string> = new Set(['mediator-proposal', 'ownership', 'ledger'])
 const ONLINE_ONLY = 'You need to be online for that. Try again.'
 const CREW_REFUSAL =
   'Only the Mediator assigns the crew. You can make an NPC and move it into the Campaign.'
@@ -74,7 +71,7 @@ export type SubmitResult =
 type Refused = Extract<SubmitResult, { ok: false }>
 
 /** Thrown inside a batch's transaction to roll it back, and caught outside it. */
-export class BatchRefused extends Error {
+class BatchRefused extends Error {
   constructor(readonly result: Refused) {
     super(result.reason)
   }
@@ -199,7 +196,7 @@ export class GameUnits {
   }
 
   /** Run `input` through `applyOp` and store the op and the new snapshot, or refuse the batch. */
-  applyTo(unit: UnitRow, input: OpInput, author: string, reason?: string): number {
+  private applyTo(unit: UnitRow, input: OpInput, author: string): number {
     const result = this.applyOp(this.store.asUnit(unit), input)
     if (!result.ok) {
       throw new BatchRefused(
@@ -220,7 +217,6 @@ export class GameUnits {
       state: 'applied',
       seq: result.seq,
       before: result.before,
-      ...(reason === undefined ? {} : { reason }),
       supersededBy: null
     })
     this.store.putUnit({
@@ -260,8 +256,8 @@ export class GameUnits {
 
   /**
    * Who may write a unit: a crawler's table runner (ADR-038 §5), and
-   * otherwise only the member it is assigned to. A Mediator writes a present
-   * player's sheet only by a proposal (an away one's: `assertMayPlay`).
+   * otherwise only the member it is assigned to. A Mediator writes only an
+   * away player's sheet (`assertMayPlay`).
    */
   assertMayWrite(actor: string, unit: UnitRow): Member {
     if (unit.leaseId !== null) throw new RoomRefusal(LEAVING)

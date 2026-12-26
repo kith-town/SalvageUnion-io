@@ -148,19 +148,6 @@ describe('LiveSheet — the chapter band', () => {
     expect(openPage).toHaveBeenCalledTimes(1)
   })
 
-  // r5 A15 (SB5-19): moved into a Game, Play solo became Open table with no word why.
-  test('in a Campaign the side half says solo play is now its table', () => {
-    renderShell({
-      band: {
-        game: { name: 'Tenacity', href: '/campaigns/g1' },
-        doorNote: 'Solo play is now Tenacity’s table: Open table plays here.'
-      }
-    })
-    expect(
-      screen.getByText('Solo play is now Tenacity’s table: Open table plays here.')
-    ).toBeTruthy()
-  })
-
   test('a detail is stamped even when it repeats the name (ADR-066: explicit)', () => {
     renderShell({ name: 'Scrapper', kindDetail: { label: 'Chassis', name: 'Scrapper' } })
     expect(must(screen.getByText('Chassis').closest('.su-split-who__fact')).textContent).toBe(

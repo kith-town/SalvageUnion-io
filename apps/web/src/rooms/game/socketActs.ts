@@ -1,11 +1,8 @@
 import { ENTITY_KINDS } from 'game-domain/entityKinds'
-import { DOWNTIME_CLAIMS } from 'game-domain/ops/downtimeStep'
 import { EntityRefSchema } from 'game-domain/schemas/entity'
 import { CrewSlotSchema, SoftLinkSchema } from 'game-domain/schemas/softLink'
 import { z } from 'salvageunion-reference/zod'
-import { InitiativeSchema } from '../../lib/rules/initiative'
 import type { ClientMessage, ServerMessage } from '../protocol'
-import { OpInputSchema } from '../protocol'
 import type { GameActAnswer, GameActName } from './acts'
 
 /**
@@ -17,29 +14,10 @@ import type { GameActAnswer, GameActName } from './acts'
 const NONE = z.unknown()
 const ENTRY = z.looseObject({ id: z.string() })
 
-const SALVAGE_AREA_SET = z.object({
-  area: z.object({ name: z.string(), techLevel: z.number(), supply: z.number() }).nullable()
-})
-const SALVAGE_AREA_SPEND = z.object({ pilotId: z.string() })
 const SET_PUBLIC = z.object({
   kind: z.enum(['pilot', 'mech', 'crawler', 'npc']),
   appId: z.string(),
   isPublic: z.boolean()
-})
-
-/** What a wreck's salvage proposal offers the crew (r7 D8): its band, parts and pick. */
-const SALVAGE_OFFER = z.object({
-  band: z.enum(['ashes', 'nuts', 'bits', 'meat', 'lions']),
-  parts: z.array(
-    z.object({
-      key: z.string(),
-      kind: z.enum(['chassis', 'system', 'module']),
-      name: z.string(),
-      techLevel: z.number().optional(),
-      salvageValue: z.number()
-    })
-  ),
-  picked: z.array(z.string())
 })
 
 /** A unit made, or deleted, in the room it lives in; its body is the kind's schema's to check. */
@@ -63,136 +41,14 @@ const UNIT_ACTS = {
   removeLink: LINK
 }
 
-/** A tray NPC's fight patch (`opposition.ts`'s `TrayPatch`); what each field may hold is the act's to refuse. */
-const TRAY_PATCH = z.object({
-  currentHp: z.number().optional(),
-  conditions: z.array(z.string()).optional(),
-  name: z.string().optional(),
-  lastMediatorRoll: z.unknown().optional(),
-  salvaged: z.literal(true).optional(),
-  salvageRoll: z.unknown().optional(),
-  naniteRolls: z.unknown().optional(),
-  important: z.boolean().optional(),
-  maxEp: z.number().optional(),
-  heatCap: z.number().optional(),
-  currentEp: z.number().optional(),
-  currentHeat: z.number().optional(),
-  lastImportantRoll: z.unknown().optional(),
-  usesSpent: z.record(z.string(), z.number()).optional(),
-  titanicSpent: z.unknown().optional()
-})
-
-const SEAT = z.object({ pilotId: z.string() })
-/** A seat at either table: the Game's, or (an account room's) the solo pilot's. */
-const SEAT_ACTS = {
-  'seats.board': SEAT.extend({ mechId: z.string() }),
-  'seats.dismount': SEAT,
-  'seats.eject': SEAT,
-  'seats.setRange': SEAT.extend({ range: z.string() }),
-  'seats.toggleEffect': SEAT.extend({ ref: z.string() }),
-  // `follows`: the step a held one was taken after (r6 A14), refused if the seat moved on.
-  'seats.setResolving': SEAT.extend({ resolving: z.unknown(), follows: z.unknown().optional() }),
-  'seats.clearResolving': SEAT.extend({ follows: z.unknown().optional() })
-}
-
-/** A Downtime's moves; solo, `pilotId` names the pilot whose it is. */
-const PLACE = z.object({ pilotId: z.string().optional() })
-const DOWNTIME_ACTS = {
-  'downtime.begin': PLACE,
-  // `auto`: the Mediator's screen passing a step nobody can act in (r7 D3), said as that (r8 A4).
-  'downtime.advance': PLACE.extend({ auto: z.boolean().optional() }),
-  'downtime.setStep': PLACE.extend({ stepIndex: z.number() }),
-  'downtime.end': PLACE,
-  'downtime.claim': PLACE.extend({
-    claim: z.enum(DOWNTIME_CLAIMS),
-    op: OpInputSchema
-  }),
-  /** Tally Salvage: a pilot's carried Scrap into the crawler (r6 D1); the room builds the patches. */
-  'downtime.moveScrap': z.object({
-    pilotId: z.string(),
-    mechId: z.string().nullable(),
-    crawlerId: z.string()
-  })
-}
-
 /** A unit's Change Log, as the drawer reads it. */
 const FOR_ENTITY = z.object({ entityId: z.string() })
 
-/** A Game room's: its units, its table's 4.3 state, the Mediator's tray and running encounter, its seats, Downtime, proposals and feed. */
+/** A Game room's: its units, its Stop Sign and a unit's Change Log. */
 export const GAME_SOCKET_ACTS = {
   ...UNIT_ACTS,
-  'mediator.addNpc': z.object({ body: z.unknown() }),
-  'mediator.removeNpc': z.object({ npcId: z.string() }),
-  'mediator.updateNpc': z.object({ npcId: z.string(), patch: TRAY_PATCH }),
-  'mediator.recordGroupRoll': z.object({ groupId: z.string(), roll: z.unknown() }),
-  /** The Mediator's own encounter rides along: the room cannot read their shelf. */
-  'mediator.runEncounter': z.object({
-    encounter: z.unknown(),
-    clear: z.boolean(),
-    waves: z.boolean().optional(),
-    /** False: a test run, with no group session started for it (r7 C6). */
-    startSession: z.boolean().optional()
-  }),
-  'mediator.bringInWave': z.object({ wave: z.number().int() }),
-  'mediator.endEncounter': z.object({ clear: z.boolean().optional() }).optional(),
-  'mediator.clearTray': NONE,
-  'mediator.setInitiative': z.object({ initiative: InitiativeSchema.nullable() }),
-  'scenes.setConditions': z.object({ conditions: z.array(z.string()) }),
-  'scenes.passHour': NONE,
-  'scenes.setUpNow': z.object({ pilotId: z.string().nullable() }),
-  'scenes.endTurn': NONE,
-  'scenes.putOnTable': z.object({
-    put: z
-      .discriminatedUnion('kind', [
-        z.object({ kind: z.literal('npc'), npcId: z.string().min(1) }),
-        z.object({ kind: z.literal('table'), name: z.string().min(1) })
-      ])
-      .nullable()
-  }),
-  'scenes.hold': z.object({ hold: z.boolean() }),
-  'scenes.askRoll': z.object({ pilotId: z.string().min(1), table: z.string().min(1).nullable() }),
-  'scenes.answerAsk': z.object({ pilotId: z.string().min(1) }),
-  'salvageAreas.set': SALVAGE_AREA_SET,
-  'salvageAreas.spend': SALVAGE_AREA_SPEND,
   'safety.showStop': NONE,
   'safety.liftStop': NONE,
-  'session.start': NONE,
-  /** The day by the Mediator's clock, for the plan it marks played (r8 B8). */
-  'session.end': z
-    .object({
-      day: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .optional()
-    })
-    .optional(),
-
-  ...SEAT_ACTS,
-  ...DOWNTIME_ACTS,
-  'ops.propose': z.object({
-    entityId: z.string(),
-    field: z.string(),
-    after: z.unknown(),
-    reason: z.string().optional(),
-    offer: SALVAGE_OFFER.optional()
-  }),
-  'ops.accept': z.object({ opId: z.string(), picked: z.array(z.string()).optional() }),
-  'ops.decline': z.object({ opId: z.string() }),
-  'ops.withdraw': z.object({ opId: z.string() }),
-  'changeLog.appendChangeLog': z.object({
-    entries: z.array(
-      z.object({
-        entityType: z.string(),
-        field: z.string(),
-        after: z.unknown().optional(),
-        source: z.string(),
-        ts: z.number()
-      })
-    )
-  }),
-  'changeLog.broadcast': z.object({ message: z.string() }),
-  'changeLog.withdrawAlert': z.object({ alertId: z.string() }),
-  'changeLog.reveal': z.object({ rollId: z.string() }),
   'changeLog.forEntity': FOR_ENTITY,
   'publicSheet.setPublic': SET_PUBLIC
 } satisfies Partial<Record<GameActName, z.ZodType>>
@@ -214,14 +70,10 @@ export const SHELF_ACTS = {
   'publicSheet.setPublic': SET_PUBLIC
 }
 
-/** An account room's: its player's units and solo table, its seats, Downtime and salvage area, and its Shelf's records. */
+/** An account room's: its player's units, and its Shelf's records. */
 export const ACCOUNT_SOCKET_ACTS = {
   ...UNIT_ACTS,
   ...SHELF_ACTS,
-  'salvageAreas.set': SALVAGE_AREA_SET,
-  'salvageAreas.spend': SALVAGE_AREA_SPEND,
-  ...SEAT_ACTS,
-  ...DOWNTIME_ACTS,
   'changeLog.forEntity': FOR_ENTITY
 }
 

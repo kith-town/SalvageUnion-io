@@ -7,8 +7,8 @@
 import type { Mech } from 'game-domain/schemas/mech'
 import { useState } from 'react'
 import { nameToSlug, SalvageUnionReference } from 'salvageunion-reference'
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { Button, EntitySearcher } from '../../components/index'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { mechScrap } from '../../lib/rules/mechScrap'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { UnitsStore } from '../../replica/units'
@@ -88,12 +88,12 @@ export function MechSheetPickers({
   })
   const askingEntity = asking
     ? asking.kind === 'system'
-      ? resolveSystem(asking.slug)
-      : resolveModule(asking.slug)
+      ? resolveSystemRef(asking.slug)
+      : resolveModuleRef(asking.slug)
     : null
   function add(kind: ItemKind, slug: string) {
     actions.addItem(kind, slug)
-    const entity = kind === 'system' ? resolveSystem(slug) : resolveModule(slug)
+    const entity = kind === 'system' ? resolveSystemRef(slug) : resolveModuleRef(slug)
     if (entity && choicesOf(entity).length > 0 && !mech.itemChoices?.[slug]) {
       setAsking({ kind, slug })
     }

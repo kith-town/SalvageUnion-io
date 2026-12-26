@@ -91,17 +91,13 @@ type MoveToContainerControlProps = {
    * a move asks" above.
    */
   confirm: Confirm
-  onChanged?: () => void
-  className?: string
 }
 
 function ConnectedMoveToContainerControl({
   entityType,
   entityId,
   entity,
-  confirm,
-  onChanged,
-  className
+  confirm
 }: MoveToContainerControlProps) {
   const games = useGamesQuery('games.listMine', {})
 
@@ -126,7 +122,6 @@ function ConnectedMoveToContainerControl({
     if (label !== undefined) {
       toast.success(buildShelvesCopy('movedTo', { name: entity.name, label }))
     }
-    onChanged?.()
   }
 
   const moveNow = useServerAction(move, { failure: entityContainerCopy('buildNotMoved') })
@@ -150,7 +145,7 @@ function ConnectedMoveToContainerControl({
   }
 
   return (
-    <div className={className}>
+    <div>
       {/* The one label treatment (R16): `Field`'s, over the select. */}
       <Field label={entityContainerCopy('in')} htmlFor={`container-move-${entityId}`}>
         {/* A record left in a container that is not among the user's Games —

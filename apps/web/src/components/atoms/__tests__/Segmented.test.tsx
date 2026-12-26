@@ -31,9 +31,9 @@ describe('Segmented', () => {
     expect(picks).toEqual(['free'])
   })
 
-  it('carries the Compact Size, the fill and a numeral', () => {
+  it('carries the Compact Size and a numeral', () => {
     render(
-      <Segmented label="Tech Level" size="compact" fill className="extra">
+      <Segmented label="Tech Level" size="compact" className="extra">
         <SegmentedOption pressed={false} numeral>
           1
         </SegmentedOption>
@@ -42,7 +42,6 @@ describe('Segmented', () => {
     const group = screen.getByRole('group', { name: 'Tech Level' })
     expect(group.className).toBe('su-seg extra')
     expect(group.getAttribute('data-size')).toBe('compact')
-    expect(group.hasAttribute('data-fill')).toBe(true)
     expect(screen.getByRole('button', { name: '1' }).hasAttribute('data-numeral')).toBe(true)
   })
 })

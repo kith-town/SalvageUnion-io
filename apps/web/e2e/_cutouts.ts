@@ -112,7 +112,7 @@ function readCutouts(page: Page): Promise<CutoutRead[]> {
       const name = head.querySelector(':scope > .su-rule-card__name')
       if (name) foot(head, name, 'rule card')
     }
-    for (const band of document.querySelectorAll('.su-rule-head:not(.su-rule-head--sub)')) {
+    for (const band of document.querySelectorAll('.su-rule-head')) {
       if (band.closest('thead')) continue
       for (const label of band.querySelectorAll(':scope > .su-rule-head__label')) {
         // A cut-out is a hole (cutout.css): the label paints the strip round

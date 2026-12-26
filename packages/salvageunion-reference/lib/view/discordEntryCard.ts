@@ -19,7 +19,6 @@ import {
   componentEmbedBytes,
   componentEmbedJson as containerEmbedJson
 } from 'kithtown/bot/components'
-import { sourceField } from 'kithtown/bot/credit'
 import { SRD_SITE_URL } from '../origin'
 import type { RefMetaEntity, RefObjectAnyPattern } from '../schemas/index'
 import { discordAccent } from './discordAccents'
@@ -113,46 +112,7 @@ export function discordEntryCard(
   return cardWithinBudget(parts, options.srdOrigin)
 }
 
-/** A player's saved pattern: where its page is, and who made it. */
-export type HomebrewPattern = {
-  /** The pattern's own page in the app (`/p/pattern/:id`), absolute. */
-  url: string
-  /** The maker's display name, as the page credits them. */
-  madeBy: string
-}
-
 /** Escape what would read as Discord markdown in a player-typed name. */
 export function escapeMarkdown(text: string): string {
   return text.replace(/[\\`*_~|[\]()<>#]/g, '\\$&')
-}
-
-/**
- * A player's saved pattern as the card its book patterns get, for its page's
- * Component Embed: the same blocks, read off its chassis and the pattern's
- * name, description and loadout, marked as homebrew three ways, as its page
- * is (ruleset §3.9): HOMEBREW leads the kicker, the title links to its own
- * page, and the foot credits "Homebrew // Made by [user]" where a book card
- * cites its printings.
- */
-export function discordHomebrewPatternCard(
-  chassis: RefMetaEntity,
-  pattern: RefObjectAnyPattern,
-  homebrew: HomebrewPattern,
-  options: DiscordEntryCardOptions = {}
-): DiscordCard {
-  const parts = discordCardParts(toEntityModel(chassis, undefined, { pattern }))
-  const bookUrl = parts.url
-  const head = parts.head.map(line => {
-    if (line.startsWith('-# ')) return `-# HOMEBREW · ${line.slice(3)}`
-    if (line.startsWith('## ') && bookUrl)
-      return line.replace(`](${bookUrl})`, `](${homebrew.url})`)
-    return line
-  })
-  const own = {
-    ...parts,
-    url: homebrew.url,
-    head,
-    cite: sourceField(`Homebrew // Made by ${escapeMarkdown(homebrew.madeBy)}`)
-  }
-  return cardWithinBudget(own, options.srdOrigin)
 }

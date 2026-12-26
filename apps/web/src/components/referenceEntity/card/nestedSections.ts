@@ -12,23 +12,20 @@ import type {
   RefObjectAnyPattern
 } from 'salvageunion-reference'
 import {
+  droneOwnLoadout,
   extractPatternActions,
   extractVisibleActions,
   getChassisAbilities,
   getPatterns,
   isChassis,
   isTitanicAction,
+  nestedEntityGroups,
+  patternGroups,
   vehicleSystemNames
 } from 'salvageunion-reference'
 import { MAX_DEPTH } from './cardHelpers'
 import type { DroneLoadout } from './resolveNestedEntities'
-import {
-  resolveChassisDrone,
-  resolveDroneOwnLoadout,
-  resolveNestedEntities,
-  resolvePatternDrones,
-  resolvePatternGroups
-} from './resolveNestedEntities'
+import { resolveChassisDrone, resolvePatternDrones } from './resolveNestedEntities'
 
 export function resolveNestedSections({
   entity,
@@ -63,7 +60,7 @@ export function resolveNestedSections({
   // bounded by MAX_DEPTH.
   const canExpand = !isAction && depth < MAX_DEPTH
   const canExpandEntity = canExpand && !isPattern
-  const nestedGroups = canExpandEntity ? resolveNestedEntities(entity) : []
+  const nestedGroups = canExpandEntity ? nestedEntityGroups(entity) : []
   // Chassis abilities are name refs into the ACTIONS schema (resolved by
   // `getChassisAbilities`), NOT the pilot-abilities schema. They show ONLY on a
   // page: the chassis page and its pattern pages (a pattern's `entity` IS its
@@ -85,8 +82,8 @@ export function resolveNestedSections({
   // as drone cards instead), or the actions a Bio-Titan pattern adds. BASIC
   // host: the list of patterns. In the body, a pattern is always the FULL view
   // (a listing row returns before the body).
-  const patternGroups = pattern
-    ? resolvePatternGroups(pattern).filter(group => group.label !== 'Drones')
+  const loadoutGroups = pattern
+    ? patternGroups(pattern).filter(group => group.label !== 'Drones')
     : []
   const patternActions: RefMetaAction[] = pattern && canExpand ? extractPatternActions(pattern) : []
   const patternList: RefObjectAnyPattern[] = !isPattern ? (getPatterns(entity) ?? []) : []
@@ -117,13 +114,13 @@ export function resolveNestedSections({
   // parent-provided `droneLoadout`, else its own systems/modules, which are
   // empty for anything else. Rendered as listings INSIDE this card's body —
   // never leaked to the parent (chassis) body.
-  const ownDroneLoadout = droneLoadout ?? (canExpand ? resolveDroneOwnLoadout(entity) : undefined)
+  const ownDroneLoadout = droneLoadout ?? (canExpand ? droneOwnLoadout(entity) : undefined)
 
   return {
     canExpand,
     nestedGroups,
     chassisAbilityEntities,
-    patternGroups,
+    loadoutGroups,
     patternActions,
     patternList,
     titanicActions,

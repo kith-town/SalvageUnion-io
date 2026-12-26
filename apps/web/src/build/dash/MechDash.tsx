@@ -29,6 +29,7 @@ import {
   STAT_LABELS,
   toEntityModel
 } from 'salvageunion-reference'
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { Conditions, Prose, STRIP_ART, Strip, StripFigure, StripNote } from '../../components/app'
 import type { Content, LedgerColumn, LedgerRow } from '../../components/index'
 import { Button, capsLabel, Ledger, Mention, TechLevel, toast } from '../../components/index'
@@ -38,7 +39,6 @@ import { changeUndoToast } from '../../lib/changeUndoToast'
 import { cn } from '../../lib/cn'
 import { chassisArt } from '../../lib/photos/defaultArt'
 import { CHASSIS_MODDER } from '../../lib/rules/chassisModder'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
 import { mechScrap } from '../../lib/rules/mechScrap'
 import { runWrite } from '../../lib/runWrite'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -46,7 +46,7 @@ import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import type { UnitsStore } from '../../replica/units'
 import { useDueRolls, useRollShortcut } from '../roll/rollContext.model'
 import { CargoCatTag } from '../sheet/CargoCatTag'
-import { CargoLotControls } from '../sheet/CargoLotItem'
+import { CargoLotControls } from '../sheet/CargoLotControls'
 import { ChassisModderControl } from '../sheet/chassisControls'
 import { HoldAdder } from '../sheet/HoldAdder'
 import { MechConditionsEditor } from '../sheet/MechConditionsEditor'
@@ -269,7 +269,7 @@ export function MechDash({
         controls: (
           <MechItemControls
             slug={slug}
-            entity={kind === 'system' ? resolveSystem(slug) : resolveModule(slug)}
+            entity={kind === 'system' ? resolveSystemRef(slug) : resolveModuleRef(slug)}
             condition={held[itemKey] ?? 'intact'}
             usesRemaining={mech.itemUses?.[itemKey]}
             scrapPool={model.scrapPool}

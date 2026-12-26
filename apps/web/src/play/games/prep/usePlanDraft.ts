@@ -15,6 +15,7 @@ import type { GamePlan } from 'game-domain/schemas/gamePlan'
 import { EMPTY_GAME_PLAN } from 'game-domain/schemas/gamePlan'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { toast } from '../../../components/index'
+import { useMyPerson } from '../../../lib/auth/session'
 import { planVersion } from '../../../lib/games/planVersion'
 import { reportWriteFailure } from '../../../lib/runWrite'
 import { componentsCopy } from '../../../messages/components'
@@ -29,7 +30,7 @@ import {
   showPlanDesk
 } from '../../../replica/planDesk'
 import type { RoomCallOptions } from '../../../replica/roomCalls'
-import { gamesReadAt, useGamesCall, useViewerId } from '../../../replica/roomCalls'
+import { gamesReadAt, useGamesCall } from '../../../replica/roomCalls'
 import { roomChangeCount } from '../../../replica/roomChanges'
 
 /** How long typing rests before the draft is saved. */
@@ -40,7 +41,7 @@ export type PlanSaveSign = { at: string; state: 'saving' | 'saved' | 'failed' }
 
 export function usePlanDraft(gameId: string, kept: GamePlan | null | undefined) {
   const setPlan = useGamesCall('plan.set', { gameId })
-  const key = planDeskKey(useViewerId(), gameId)
+  const key = planDeskKey(useMyPerson(), gameId)
   const desk = planDesk(key)
   const keptNow = useRef(kept)
   keptNow.current = kept

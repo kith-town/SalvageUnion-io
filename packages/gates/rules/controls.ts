@@ -22,13 +22,15 @@
  *
  * ## Tabs, Segmented, Toggle by job (chrome K10)
  *
- * `Tabs` switch what a region shows, `Segmented` sets a value, `Toggle` is one
+ * A row of links switches the view, `Segmented` sets a value, `Toggle` is one
  * on/off. Six controls overlapped before this: Tabs, a Tab-look `Toggle` in a
  * `ToggleGroup`, Segmented, HeaderMenu's own `aria-pressed` segment, the
  * searcher's `aria-pressed` Badge pills and hand-made pressed buttons, so a
  * reader met the same job drawn three ways.
  *
- * - `tab-role`: `role="tablist"` or `role="tab"` only in `Tabs` (the kit's `st-tabs`).
+ * - `tab-role`: no `role="tablist"` or `role="tab"`: every tab row here is links
+ *   (`PartTabs`, a sheet's, a Game's). One that switches a region in place is the
+ *   kit's `st-tabs`, which sets the roles itself.
  * - `pressed`: `aria-pressed` only in `Segmented` (the options of a value) and
  *   `Toggle` (one on/off), bar `ONE_ON_OFF`: each a single control's pressed
  *   state that another rule owns (a picker card's select is R15's).
@@ -165,8 +167,7 @@ function scanIconSize(root: string): Finding[] {
   return out
 }
 
-/** The one home of each switching role. */
-const TABS_HOME = 'apps/web/src/components/atoms/Tabs.tsx'
+/** The homes of `aria-pressed`. */
 const PRESSED_HOMES = new Set([
   'apps/web/src/components/atoms/Segmented.tsx',
   'apps/web/src/components/atoms/Toggle.tsx'
@@ -210,16 +211,14 @@ type SwitchingFindings = { 'tab-role': Finding[]; pressed: Finding[] }
 
 const TAB_ROLE = /^\{?\s*["'`]tab(?:list)?["'`]\s*\}?$/
 
-/** `role="tablist"` / `role="tab"` outside Tabs, and `aria-pressed` outside its homes. Pure. */
+/** `role="tablist"` / `role="tab"` anywhere, and `aria-pressed` outside its homes. Pure. */
 export function switchingFindings(file: string, source: string): SwitchingFindings {
   const found: SwitchingFindings = { 'tab-role': [], pressed: [] }
   if (!/role|aria-pressed/.test(source)) return found
   const program = parseSync(file, source).program
-  if (file !== TABS_HOME) {
-    for (const { line, value } of attributes(source, program, 'role')) {
-      if (TAB_ROLE.test(value)) {
-        found['tab-role'].push({ file, line, detail: `role=${value}: a tab row is Tabs` })
-      }
+  for (const { line, value } of attributes(source, program, 'role')) {
+    if (TAB_ROLE.test(value)) {
+      found['tab-role'].push({ file, line, detail: `role=${value}: a tab row is links` })
     }
   }
   if (!PRESSED_HOMES.has(file) && !(file in ONE_ON_OFF)) {
@@ -265,8 +264,8 @@ const RULES: ControlRule[] = [
   {
     id: 'tab-role',
     mode: 'zero',
-    rule: 'chrome K10 — a row of tabs switches what a region shows, and is `Tabs`: `role="tablist"` and `role="tab"` live only in Tabs.tsx',
-    fix: 'Compose `Tabs` › `TabList` › `Tab`, one `TabPanel` per tab. If the row sets a value rather than switching a region, it is a `Segmented`.',
+    rule: 'chrome K10 — a row of tabs is links to its views: no hand-set `role="tablist"` or `role="tab"`',
+    fix: 'Make each tab a link with `aria-current` (`PartTabs`). If the row sets a value rather than picking a view, it is a `Segmented`.',
     scan: root => scanSwitching(root)['tab-role']
   },
   {

@@ -35,8 +35,6 @@ type FactsProps = {
   className?: string
   /** Each field's class: `su-dash-fact` unless the list names its own. */
   itemClassName?: string
-  /** Laid over each label's caps (`su-mast-id__label`). */
-  labelClassName?: string
   /** The labels in capitals (the default), or as they are written: a review's rows. */
   caps?: boolean
   /** Names the list for assistive tech: "Scrap by Tech Level". */
@@ -47,7 +45,6 @@ export function Facts({
   facts,
   className,
   itemClassName = 'su-dash-fact',
-  labelClassName,
   caps = true,
   label
 }: FactsProps) {
@@ -65,7 +62,7 @@ export function Facts({
           data-empty={fact.empty ? '' : undefined}
           style={fact.style as CSSProperties | undefined}
         >
-          <dt className={cn(labelClassName, caps && CAPS)}>{fact.label}</dt>
+          <dt className={caps ? CAPS : undefined}>{fact.label}</dt>
           <dd>{fact.value}</dd>
         </div>
       ))}

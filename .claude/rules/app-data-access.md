@@ -44,5 +44,5 @@ await units.update('pilot', id, { hp: next }, meta) // an op, server-first
 - Add a table to the replica without a `RECORD_KINDS` entry and an `outbox`
   send.
 - Keep server rows anywhere but the replica: `src/stores/` is UI state only.
-- Duplicate what the rooms own (membership, ownership, invites, proposals, crew
+- Duplicate what the rooms own (membership, ownership, invites, crew
   vitals): check `apps/web/src/rooms/` first.

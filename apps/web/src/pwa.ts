@@ -103,7 +103,10 @@ export const SHELL_PAGES = ['/', APP_SHELL, OFFLINE_PAGE] as const
 /** The app's roots: the builder, the Games, the account, the feedback form and Play's retired roots. */
 export const APP_ROOTS: readonly string[] = [APP_BASE, ...SITE_ROOTS, ...RETIRED_ROOTS]
 
-/** What `routeInApp` reads as the app, as one pattern. */
+/**
+ * What `routeInApp` reads as the app, as one pattern.
+ * @testOnly
+ */
 export const APP_PATH = new RegExp(`^(${APP_ROOTS.join('|')})(/|$)`)
 
 /**

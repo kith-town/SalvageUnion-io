@@ -128,7 +128,7 @@
   --color-wall-mech: rgb(122, 151, 138);
   --color-wall-crawler: rgb(184, 74, 134);
   --color-wall-adversary: rgb(140, 75, 56);
-  --color-wall-none: rgb(146, 141, 136); /* a page in no section, the grey of `GREY_HEADER` */
+  --color-wall-none: rgb(146, 141, 136); /* a page in no section, the grey of `GREY_BAND` */
   --color-wall-ink: rgb(40, 32, 25);
 
   /* Status (Intact / Damaged / Destroyed) — the warm state ramp. The Discord
@@ -532,8 +532,7 @@
 }
 
 /* POSTER TEXT ON THE TONE — the `onTone` rule (ruleset §3.8) as two
-   variables per sheet, for the bands that carry text: the wizard banner and
-   the mode chooser's h1.
+   variables per sheet, for the bands that carry text: the wizard banner.
      --tone-band     the band a tone paints when it carries text (`textBand`):
                      the tone itself, or crawler pink's deeper crawler band.
      --on-tone-band  the foreground on it (`onTone`): ink or paper, whichever

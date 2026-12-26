@@ -7,7 +7,6 @@
  * a refused change is never carried along by the next.
  */
 
-import { subscribeSync, syncStatus } from '../replica/sync'
 import { noteWrite } from '../replica/unsaved'
 import { inPartnerTurn } from './partnerTurn'
 
@@ -15,8 +14,8 @@ import { inPartnerTurn } from './partnerTurn'
 const last = new Map<string, Promise<unknown>>()
 
 /**
- * The turn a pilot's Used marks, injuries and equipment are written in: a
- * Downtime step moves several in one write, so they share it.
+ * The turn a pilot's Used marks, injuries and equipment are written in: one
+ * write can move several, so they share it.
  */
 export const pilotTurn = (pilotId: string): string => `${pilotId}:pilot`
 
@@ -80,31 +79,6 @@ export function inUnitTurns<T>(
     )
   ]
   return turns.reduceRight<() => Promise<T>>((inner, turn) => () => turn(inner), write)()
-}
-
-/**
- * As `writeInTurn`, for a write that waits out a dropped connection rather than
- * be refused (`sendStep`): the turn ends when the tab goes offline, so the
- * writes after it go to the outbox instead of standing behind it unsent.
- */
-export async function stepInTurn<T>(key: string, write: () => Promise<T>): Promise<T> {
-  const { sent } = await writeInTurn(key, async () => {
-    const sent = start(write)
-    let stop: () => void = () => undefined
-    const offline = new Promise<void>(resolve => {
-      const heard = () => (syncStatus() === 'offline' ? resolve() : undefined)
-      stop = subscribeSync(heard)
-      heard()
-    })
-    const answered = sent.then(
-      () => undefined,
-      () => undefined
-    )
-    await Promise.race([answered, offline]).finally(() => stop())
-    // Held in a box: a promise returned bare would be waited for.
-    return { sent }
-  })
-  return sent
 }
 
 /** `write` begun now, a throw before its first await read as a refusal. */

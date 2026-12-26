@@ -9,7 +9,7 @@
  * act() hygiene: a lazy hydration (and a delete's stubbed server commit)
  * resolves after the initial act() block, so async store work is driven to completion with
  * settle() — repeated small act() blocks with the condition polled between
- * them — and afterEach unmounts before it resets the Zustand store. State
+ * them — and afterEach unmounts before it resets the entity store. State
  * updates land inside act; no warnings.
  */
 

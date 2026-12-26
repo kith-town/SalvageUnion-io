@@ -61,8 +61,8 @@ export const STRIP_ART = { aspectRatio: '1 / 1' } satisfies CSSProperties
 const SOLID_PAST = 30
 
 /**
- * A live number: label, numeral, − | +, and its meter, stepping through the
- * one control `PhoneVitals` shares (`useVitalControl`). In Edit its max is
+ * A live number: label, numeral, − | +, and its meter, stepping through
+ * `useVitalControl`. In Edit its max is
  * `VitalMax`, a field a press away.
  */
 function StripVital({ vital }: { vital: PhoneVital }) {

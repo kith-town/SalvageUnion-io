@@ -165,8 +165,8 @@ export function unitNamed(name: string, lead = ''): RegExp {
 export type WizardKind = 'pilots' | 'mechs' | 'crawlers'
 
 /**
- * Open a `/new` wizard on its first step: `?mode=guided` skips the
- * `CreateModeChooser` ("Guided vs Blank") gate in front of every wizard, and
+ * Open a `/new` wizard on its first step: `?mode=guided` names the
+ * guided build, and
  * `game` builds into that Game (`?game=`, ADR-052 §3).
  */
 export async function openWizard(page: Page, kind: WizardKind, game?: string): Promise<void> {
@@ -184,9 +184,8 @@ function unselectedOptions(page: Page): Locator {
  * Advance a guided wizard forward until `target` shows up, then stop.
  *
  * A spec that wants to exercise ONE step must not `goto('/<kind>/new')` and
- * assume that step is the landing step: a `CreateModeChooser` gate stands in
- * front of every wizard (hence `?mode=guided`), and a wizard may
- * gain a step ahead of the one a spec wants. A spec that assumed either sat
+ * assume that step is the landing step: a wizard may
+ * gain a step ahead of the one a spec wants. A spec that assumed it sat
  * waiting for an element that was one
  * click away until it burned its whole timeout.
  *
@@ -345,8 +344,7 @@ function isLandingPage(pathname: string): boolean {
  * built in a Game finishes too.
  *
  * Deliberately step-AGNOSTIC. These wizards have been restructured repeatedly —
- * the pilot went from 6 steps to 9, the mech to 9, the crawler to 6, and a
- * `CreateModeChooser` ("Guided vs Blank") gate was added in front of all three —
+ * the pilot went from 6 steps to 9, the mech to 9, the crawler to 6 —
  * and the previous hard-coded builders broke silently at the first pick every
  * time. The builders' only contract is "produce a valid entity for the specs
  * that follow", so this walks whatever steps exist: advance while Next is

@@ -3,6 +3,7 @@ import { useContext } from 'react'
 import type { RefEntity, RefMetaEntity } from 'salvageunion-reference'
 import {
   actionCostCurrency,
+  entityStamp,
   extractVisibleActions,
   foldedActionOf,
   formatCost,
@@ -13,7 +14,8 @@ import {
   isCrawler,
   isTitanicAction,
   resolveGrantedEntities,
-  resolveProvenance
+  resolveProvenance,
+  tierNumeral
 } from 'salvageunion-reference'
 import { BAND_FOREGROUND } from '../../../design/contrast'
 import { space } from '../../../design/tokens'
@@ -62,12 +64,7 @@ import { CRAWLER_ABILITY_SEAL, resolveCardSections } from './cardSections'
 import { cardStripSlots } from './cardStrip'
 import { EntityCardIdentityFooter } from './EntityCardIdentityFooter'
 import type { AxisMarker } from './entityCardTone'
-import {
-  resolveAxisMarkers,
-  resolveCardTone,
-  resolveSeamLabel,
-  resolveTierNumeral
-} from './entityCardTone'
+import { resolveAxisMarkers, resolveCardTone } from './entityCardTone'
 import { splitFacets } from './facetSplit'
 import { labelChips } from './labelChips'
 import { isLegalStartingPatternOf } from './legalStartingPattern'
@@ -262,7 +259,7 @@ function ReferenceEntityCardInner({
   // title carries it for screen readers. A caller's `kicker` that says more
   // ("From Veteran") is a label. Nor is it on the foot: only a Page's foot
   // stamps the kind (E9; the app's detail dialog draws its own).
-  const kind = isPattern ? 'Pattern' : resolveSeamLabel(schemaName, entity)
+  const kind = isPattern ? 'Pattern' : entityStamp(schemaName, entity)
   const provenance = resolveProvenance(entity, pattern)
   const chassisMarker = resolvedChassisName
     ? [{ label: 'Chassis', value: resolvedChassisName }]
@@ -271,7 +268,7 @@ function ReferenceEntityCardInner({
     isAction || hide?.axisMarkers ? [] : isPattern ? chassisMarker : resolveAxisMarkers(entity)
   // "Legal Starting Pattern" is a STORED data tag on the pattern.
   const isLegalStartingPatternCard = isPattern && isLegalStartingPatternOf(pattern)
-  const numeral = resolveTierNumeral(entity)
+  const numeral = tierNumeral(entity)
 
   // The SELF-action (named like its entity) folds into the card: its content is
   // the body, its facets the "//" line (`foldedActionOf`). Others sit inline.

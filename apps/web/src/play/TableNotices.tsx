@@ -1,7 +1,7 @@
 /**
  * TableNotices — what a member's Games tell them wherever they are in the app:
  * mounted once, in the root route, above every screen. One strip for them all
- * (`TableNoticeStack`): each Game's hand over and proposals (`GameNotices`),
+ * (`TableNoticeStack`): each Game's hand over (`GameNotices`),
  * and a Game the viewer was removed from, which would otherwise just vanish.
  * It stands at the window's foot, or on the page's docked bar where it has one
  * (`tableStripSlot.model.ts`). Offline it keeps what it last showed, marked
@@ -13,9 +13,10 @@
 import { gamePath, sheetPath } from 'game-domain/entityKinds'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useMyPerson } from '../lib/auth/session'
 import { useOwnUnits } from '../lib/entities'
 import { playCopy } from '../messages/play'
-import { roomCall, useGamesQuery, useViewerId } from '../replica/roomCalls'
+import { roomCall, useGamesQuery } from '../replica/roomCalls'
 import { useSync } from '../replica/syncContext'
 import { GameNotices } from './GameNotices'
 import { gamePilots } from './play.model'
@@ -35,7 +36,7 @@ type GoneGame = KnownGame & { at: number }
 export function TableNotices({ pathname }: { pathname: string }) {
   const measured = useNoticesHeight()
   const { status } = useSync()
-  const person = useViewerId()
+  const person = useMyPerson()
   const served = useGamesQuery('games.listMine', status === 'live' && person !== null ? {} : 'skip')
   // Offline, or while it reconnects, the strip and the Stop Sign keep the Games it last read (r6 A14).
   const lastGames = useRef(served)

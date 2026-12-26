@@ -21,8 +21,8 @@
  *    the `ack` says which ids it applied `fresh`. A batch
  *    made offline is `replayed`, and a Game room takes it only on the
  *    sender's own units (ADR-063 decision 9).
- *  - Or an `act`: one named write the room has to decide (spending the last
- *    Supply, passing an hour, showing the Stop Sign), answered by `answered`
+ *  - Or an `act`: one named write the room has to decide (making a
+ *    unit, showing the Stop Sign), answered by `answered`
  *    with its value or `refused` with why, naming the act's id. Its effect
  *    reaches every socket as `record` deltas, as any other write's does.
  *  - A message the room fails on (a defect) is still answered, `declined` or
@@ -95,25 +95,12 @@ export type RoomUnit = z.infer<typeof RoomUnitSchema>
 /**
  * The op-less bodies a room holds, each addressed by the id in its body.
  * @public A Game room's table state, one record each unless named:
- *  - `scene`: `{ conditions, hours }`.
- *  - `salvageArea`: `{ name, techLevel, supply }`, none when unset; an
- *    account room keeps its player's solo table's.
  *  - `safety`: `{ stop: { shownAt, mine } | null, mayLift }`.
- *  - `session`: `{ live, startedAt }`, the group session (`session.state`).
  *  - `game`: `{ primaryCrawlerId }`, the crawler the crew rides, or null.
- *  - `opposition`: one record per tray NPC, its body; the Mediator's only.
- *  - `mediator`: one record, `{ running }`, the encounter being run or null;
- *    served to the Mediator only, so a reader without it does not mediate.
  * Who showed the Stop Sign never reaches a socket: each
  * reader gets `mine` and what it may do, so these records are per reader.
- * @public And the table in play, each as its read answers:
+ * @public And the table, each as its read answers:
  *  - `members`: one per member, by Discord id (`games.members`).
- *  - `seats`: one per pilot (`seats.forGame`; an account room's, each Shelf
- *    pilot's solo seat with its Downtime, `seats.solo`).
- *  - `downtime`: `downtime.state`, with each pilot's `doneSteps` by pilot id.
- *  - `proposals`: those waiting on this reader (`ops.pending`);
- *    `sentProposals`: every Mediator's, for a Mediator (`ops.sent`).
- *  - `rolls` and `alerts`: the newest of each (`changeLog.rolls`, `.alerts`).
  *  - `events`: the table's event stream, newest first (`changeLog.events`).
  *  - `crew`: every crewmate's vitals (`crew.vitals`), one record for all.
  *  - `sharing`: an account room's, one record per saved pattern, by its id:
@@ -123,20 +110,9 @@ export const RECORD_TABLES = [
   'patterns',
   'encounters',
   'npcTray',
-  'opposition',
-  'mediator',
-  'scene',
-  'salvageArea',
   'safety',
-  'session',
   'game',
   'members',
-  'seats',
-  'downtime',
-  'proposals',
-  'sentProposals',
-  'rolls',
-  'alerts',
   'events',
   'crew',
   'sharing'
@@ -165,7 +141,7 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('snapshot'),
     units: z.array(RoomUnitSchema),
-    /** Every table the room keeps; a Game room's `opposition` reaches its Mediator only. */
+    /** Every table the room serves this reader. */
     records: z.partialRecord(z.enum(RECORD_TABLES), z.array(RoomRecordSchema)),
     links: z.array(RoomLinkSchema)
   }),
@@ -204,7 +180,7 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
     /** Made offline and sent from the outbox: only the sender's own units. */
     replayed: z.literal(true).optional()
   }),
-  /** `name` is one of the room's acts, named as the client calls it (`salvageAreas.spend`, `scenes.passHour`, …). */
+  /** `name` is one of the room's acts, named as the client calls it (`safety.showStop`, `changeLog.forEntity`, …). */
   z.object({
     type: z.literal('act'),
     id: z.string(),

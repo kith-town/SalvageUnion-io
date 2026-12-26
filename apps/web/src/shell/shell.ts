@@ -141,8 +141,9 @@ export function shellParts(root = '', holds: BarHolds = {}): { head: string; bod
 }
 
 /**
- * The shell as the dev server serves it, its entry from source (`appShellInDev`).
- * The build's page writes the look's script (`THEME_SCRIPT`) in its own first script.
+ * The shell as one whole document, for the tests that read it. The build's page
+ * writes the look's script (`THEME_SCRIPT`) in its own first script.
+ * @testOnly
  */
 export function renderShell(): string {
   return [

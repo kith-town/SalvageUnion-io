@@ -1,10 +1,7 @@
 import type { RefEntity, RefMetaEntity, RefObjectAnyPattern } from 'salvageunion-reference'
 import {
-  droneOwnLoadout,
   getChassisAbilities,
   isBioTitanPattern,
-  nestedEntityGroups,
-  patternGroups,
   resolveLoadout,
   SalvageUnionReference
 } from 'salvageunion-reference'
@@ -12,21 +9,6 @@ import {
 /** A labelled group of nested entities — rendered as a `Slab` separator + a
  * grid of depth+1 cards. */
 export type { NestedGroup } from 'salvageunion-reference'
-
-/**
- * Every NESTED reference entity a card surfaces, GROUPED for the body's
- * `Slab`-separated sections: Grants, chassis-ability Drones, and a crawler's
- * commander as an NPC. The entity model resolves them (`nestedEntityGroups`
- * in `salvageunion-reference`, `lib/view/parts/children.ts`).
- */
-export const resolveNestedEntities = nestedEntityGroups
-
-/**
- * A single pattern's loadout, grouped for the PATTERN view, MULTIPLICITY
- * PRESERVED — one card per installed copy (Leviathan's Destroyer shows six
- * .50 Cals). The entity model's (`patternGroups`).
- */
-export const resolvePatternGroups = patternGroups
 
 /** A drone plus its resolved systems/modules loadout — on a Page, a compact
  * drone card with a Mini for each system and module; elsewhere a Mini (N1). */
@@ -85,7 +67,3 @@ export function resolvePatternDrones(pattern: RefObjectAnyPattern): DroneLoadout
     ]
   })
 }
-
-/** A drone's OWN systems/modules loadout (from its `systems`/`modules` name
- * arrays) — used when a drone card renders standalone. The entity model's. */
-export const resolveDroneOwnLoadout = droneOwnLoadout

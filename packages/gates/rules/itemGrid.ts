@@ -33,10 +33,7 @@ const itemGridCss = (decls: CssDecl[], _blocks: unknown, rel: string) =>
         .map(d => ({ line: d.line, detail: `${d.context.at(-1)} { ${d.prop}: ${d.value} }` }))
 
 /** The gauges: a pip track is one reading split into rows (ruleset §4.5), no list of items. */
-const PIP_TRACKS: readonly string[] = [
-  'apps/web/src/components/atoms/VitalGauge.tsx',
-  'apps/web/src/components/atoms/PhoneVitals.tsx'
-]
+const PIP_TRACKS: readonly string[] = ['apps/web/src/components/atoms/VitalGauge.tsx']
 
 /** A style object's `gridTemplateColumns` of repeated tracks. */
 const itemGridScript = (text: string, rel: string) =>

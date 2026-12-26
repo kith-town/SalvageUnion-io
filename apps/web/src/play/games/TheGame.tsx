@@ -22,7 +22,7 @@
  */
 
 import { mayBindChannel } from 'game-domain/games/discord'
-import { pilotCallsign, pilotLabelOf } from 'game-domain/pilotLabel'
+import { pilotLabel, pilotLabelOf } from 'game-domain/pilotLabel'
 import type { CSSProperties } from 'react'
 import { useId, useState } from 'react'
 import { ConfirmDialog } from '../../components/app'
@@ -119,7 +119,7 @@ export function TheGame({
     (listing?.pilots ?? [])
       .filter(p => p.ownerId === userId && pilotLabelOf(p.body as Named) !== null)
       // By callsign, as Party names them (r7 C2, LG7-02).
-      .map(p => ({ id: p._id, name: pilotCallsign(p.body as Named) }))
+      .map(p => ({ id: p._id, name: pilotLabel(p.body as Named) }))
   /** "Pumpkin · Wrench", or null for none. */
   const pilotNames = (userId: string) =>
     pilotsOf(userId)

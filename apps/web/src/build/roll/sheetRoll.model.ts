@@ -40,11 +40,7 @@ import {
   onAHitTable,
   ownRollTable
 } from '../../lib/rules/actionList'
-import {
-  activationHeatGate,
-  economyUnderScene,
-  hasVariableHot
-} from '../../lib/rules/actionPatches'
+import { activationHeatGate, hasVariableHot } from '../../lib/rules/actionPatches'
 import { moddedChassisAbility } from '../../lib/rules/chassisModder'
 import { bayGate } from '../../lib/rules/crawlerEconomy'
 import { resolveCrawlerSystem } from '../../lib/rules/crawlerItems'
@@ -397,18 +393,11 @@ export function atTwentyTable({ tableName }: RefMetaAction): string | null {
   return only ? tableName : null
 }
 
-/** What one roll of an action spends, with the player's picks for its X, its Heat at the Scene's scale. */
-export function rollEconomy(
-  action: PlayAction,
-  picks: RollPicks,
-  heatScale: number
-): PlayAction['economy'] {
+/** What one roll of an action spends, with the player's picks for its X. */
+export function rollEconomy(action: PlayAction, picks: RollPicks): PlayAction['economy'] {
   const { cost, heat } = asks(action)
   const made = heat ? picks.heat : cost && hasVariableHot(action.action) ? picks.cost : null
-  const economy = economyUnderScene(
-    made === null ? action.economy : { ...action.economy, heat: made },
-    heatScale
-  )
+  const economy = made === null ? action.economy : { ...action.economy, heat: made }
   return cost ? { ...economy, epCost: picks.cost } : economy
 }
 
@@ -488,13 +477,8 @@ function downNow(units: ActivationUnits, { companion, currency }: PlayAction): s
 }
 
 /** What rolling `action` now spends, with the player's picks for its X. */
-export function rollCost(
-  units: ActivationUnits,
-  action: PlayAction,
-  picks: RollPicks,
-  heatScale: number
-): RollCost {
-  const economy = rollEconomy(action, picks, heatScale)
+export function rollCost(units: ActivationUnits, action: PlayAction, picks: RollPicks): RollCost {
+  const economy = rollEconomy(action, picks)
   const { currency } = action
   const uses = actionUsesLeft(units, action)
   const have = pool(units, action)

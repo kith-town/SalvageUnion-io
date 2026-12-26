@@ -76,8 +76,7 @@ type CallAnswer = (name: string, args: unknown) => unknown
 /**
  * The Games hooks on this double: a read from `setQueryAnswers` (or the file's
  * `query`), a write and a `roomCall` through the file's `call`, a write with
- * its screen's scope under its own arguments. `useViewerId` is `account.me`'s
- * id where the file answers it, else the session's person.
+ * its screen's scope under its own arguments.
  */
 function roomCallsMock(
   real: Record<string, unknown>,
@@ -96,16 +95,6 @@ function roomCallsMock(
         async (args: object) => call(name, { ...JSON.parse(scopeText), ...args }),
         [name, scopeText]
       )
-    },
-    useViewerId: () => {
-      const person = (real.useViewerId as () => string | null)()
-      try {
-        const me = query('account.me', {}) as { _id?: string } | null | undefined
-        return me?._id ?? null
-      } catch {
-        // A file that answers no `account.me` reads the session's person.
-        return person
-      }
     }
   }
 }
@@ -197,6 +186,12 @@ export async function installServerMocks(options: InstallOptions = {}): Promise<
     ...realSession,
     useSession: () => ({ isAuthenticated: true, isLoading: false }),
     useSessionUnreachable: () => false,
+    // `account.me`'s id where the file answers it, else the session's person.
+    useMyPerson: () => {
+      const person = realSession.useMyPerson()
+      if (!('account.me' in answers)) return person
+      return (answers['account.me'] as { _id?: string } | null | undefined)?._id ?? null
+    },
     signIn: (...args: unknown[]) => {
       signIns.push(args)
     },

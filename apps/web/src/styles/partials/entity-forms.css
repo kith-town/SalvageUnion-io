@@ -1367,10 +1367,6 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   padding: 0;
 }
 
-.su-entity-index__overflow {
-  padding: var(--space-6) var(--space-8) 0;
-}
-
 /* +MORE (`MoreChip`, C5): a header-only head's last chip, once a chip did
    not fit beside its name; the cost right before it. */
 .su-chip-more {
@@ -1552,12 +1548,6 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   }
 }
 
-@container play not (width >= 64rem) {
-  .su-play-root .su-entity-mini-list .su-entity-mini__pill {
-    min-height: var(--size-full);
-  }
-}
-
 /* A Mini with controls on its line (`.su-entity-mini-line`: the app's installed
    sheet items): a phone gives the Mini its own line and the controls the one
    under it; from `sm` they share one, and the pill takes the line's height. */
@@ -1668,38 +1658,6 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
   :is(a, button, input, [role='button'], [tabindex], [data-peek]):not(.su-card-title-link) {
   position: relative;
   z-index: 1;
-}
-
-/* An index CompactIndex's chips (`.su-entity-index__chips`): items of the band's
-   lines, in reading order, no margin of their own, each its own width, so a
-   line that has no room wraps it up over the name. Last in the file, after
-   the grid's `> *` rules it outranks. */
-.su-entity-index__band > .su-entity-index__chips > :not(.su-chip-lane),
-.su-entity-index__band > .su-entity-index__chips > .su-chip-lane > *,
-.su-entity-index__band > .su-entity-index__chips > .su-chip-lane > st-button > * {
-  display: inline-flex;
-  flex: none;
-  margin: 0;
-}
-
-/* A MiniGroup (`forms/MiniGroup.tsx`): an entity's contentful Mini and the
-   Minis that belong to it, one subtle ink-40 border round them all (R38), a step of
-   paper inside it; no head, so no frame and no level. */
-.su-mini-group {
-  border: var(--bw-chrome) solid var(--color-ink-40);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-  min-width: 0;
-  padding: var(--space-6);
-}
-
-/* A group of one (a crawler bay, whose crew and sections are inside its
-   Mini's body) draws no second frame round the
-   Mini's own. */
-.su-mini-group:has(> :only-child) {
-  border-width: 0;
-  padding: 0;
 }
 
 /* THE OUT STATE (C2b, C5), last in the file: a state the fit writes outranks
@@ -2002,19 +1960,6 @@ ul:has(> li > .su-entity-index:not(.su-entity-index--bare))
 
 [data-rows] .su-entity-mini :is(.su-entity-mini__body, .su-entity-mini__head) {
   background-color: transparent;
-}
-
-/* On Play a box's long name (a unit's) takes two lines of its box's head at most, so the head
-   never grows taller than the gauges it stands over. */
-.su-play-root
-  .su-box
-  .su-entity-compact__heading--cut
-  .su-entity-compact__title:not(.su-entity-compact:not(.su-box) *) {
-  -webkit-box-orient: vertical;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
 }
 
 /* ── THE CUT-OUT IS A HOLE (`Head`'s tab; `partials/cutout.css` for bands)

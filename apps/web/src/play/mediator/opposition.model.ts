@@ -1,7 +1,7 @@
 /**
- * The Opposition's view-model (docs/architecture/games.md §4):
- * what an NPC row reads as, and how a reference entity becomes an instance. The rules it reads — what an NPC tracks, when it is down, the
- * Morale roll — live in `src/lib/rules/opposition.ts`.
+ * The Opposition's view-model (docs/architecture/prep.md §1): what an
+ * opponent's row reads as, and how a reference entity becomes one. What it
+ * tracks, HP or SP, is `src/lib/rules/opposition.ts`.
  *
  * Pure apart from the reference lookups.
  */
@@ -21,8 +21,7 @@ import {
 } from 'salvageunion-reference'
 import { npcAsReferenceEntity, salvageOf, templateSalvage } from '../../lib/npcs/npcModel'
 import { asReferencePattern } from '../../lib/patterns/patterns'
-import type { ImportantRoll, ImportantTrack, MoraleRoll } from '../../lib/rules/opposition'
-import { importantTrackOf, isDown, isImportantRoll, trackOf } from '../../lib/rules/opposition'
+import { trackOf } from '../../lib/rules/opposition'
 
 export type EncounterRefSchema = (typeof ENCOUNTER_REF_SCHEMAS)[number]
 
@@ -38,7 +37,7 @@ export const OPPOSITION_SCHEMAS: ReadonlyArray<{ schema: EncounterRefSchema; lab
   { schema: 'meld', label: 'Meld' }
 ]
 
-/** One tray row as the tab reads it. An older row may carry only a name. */
+/** One opponent as its row reads it. An older row may carry only a name. */
 export type TrayNpc = {
   id: string
   name: string
@@ -51,28 +50,6 @@ export type TrayNpc = {
    * "Hill Worm" pattern. `entity` is then the host, which supplies its stats.
    */
   pattern: RefObjectAnyPattern | null
-  currentHp: number
-  maxHp: number
-  statKind: 'hp' | 'sp'
-  /** At 0 HP or SP: shown as down, never removed for you (ADR-007). */
-  down: boolean
-  /** Its wreck has been salvaged or scrapped: nothing is left to take. */
-  salvaged: boolean
-  /** Its wreck's Mech Salvage roll, kept until it is salvaged (r5 B1); null before one. */
-  salvageRoll: number | null
-  /** A downed Meld's Nanite Salvage dice, kept as they fell; null before they are rolled. */
-  naniteRolls: readonly number[] | null
-  lastRoll: MoraleRoll | null
-  /** What marking it important adds; null when it cannot be (a Bio-Titan, Meld). */
-  track: ImportantTrack | null
-  /** Marked important (Workshop Manual p.255): the Mediator tracks more of it. */
-  important: boolean
-  /** An important mech's EP and Heat; null while it is not one. */
-  reactor: { ep: number; maxEp: number; heat: number; heatCap: number } | null
-  /** Its last Critical roll or Heat Check. */
-  lastImportantRoll: ImportantRoll | null
-  /** The encounter group it fights in (ADR-059 §5), or null when it fights alone. */
-  group: { id: string; name: string } | null
   /** The schema it came from, for the picker's counts. */
   refSchema: EncounterRefSchema | null
   refSlug: string | null
@@ -80,10 +57,6 @@ export type TrayNpc = {
   builtFrom: string | null
   /** The kind of denizen that design was built from, where it was not a plain NPC. */
   builtKind: NpcTemplateKind | null
-  /** The Uses its limited actions have spent, by action id (r8 B3). */
-  usesSpent: Record<string, number>
-  /** The Titanic Actions it spent, and in which round (r8 B3); null before any. */
-  titanicSpent: { round: number; spent: number } | null
 }
 
 const isRefSchema = (value: unknown): value is EncounterRefSchema =>
@@ -92,13 +65,7 @@ const isRefSchema = (value: unknown): value is EncounterRefSchema =>
 const num = (value: unknown, fallback: number): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback
 
-/** A kept Mech Salvage die, 1–20, or null. */
-function readSalvageRoll(value: unknown): number | null {
-  const roll = (value as { roll?: unknown } | null)?.roll
-  return typeof roll === 'number' && Number.isInteger(roll) && roll >= 1 && roll <= 20 ? roll : null
-}
-
-/** Read a `mediator.npcs` row without trusting its body's shape. */
+/** Read a stored opponent without trusting its body's shape. */
 export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
   const body = (row.body ?? {}) as Record<string, unknown>
   const refSchema = isRefSchema(body.refSchema) ? body.refSchema : null
@@ -132,53 +99,16 @@ export function readTrayNpc(row: { _id: string; body: unknown }): TrayNpc {
       : typeof body.refPattern === 'string'
         ? patternBySlug(live, body.refPattern)
         : null
-  const currentHp = num(body.currentHp, maxHp)
-  const roll = body.lastMediatorRoll as MoraleRoll | undefined
-  const track = importantTrackOf(refSchema, entity, statKind, picked)
-  const important = body.important === true && track !== null
-  const maxEp = num(body.maxEp, track?.reactor?.maxEp ?? 0)
-  const heatCap = num(body.heatCap, track?.reactor?.heatCap ?? 0)
   return {
     id: row._id,
     name,
     entity,
     pattern: picked ?? former?.pattern ?? null,
-    currentHp,
-    maxHp,
-    statKind,
-    down: isDown(currentHp, maxHp),
-    salvaged: body.salvaged === true,
-    salvageRoll: readSalvageRoll(body.salvageRoll),
-    naniteRolls: Array.isArray(body.naniteRolls) ? body.naniteRolls : null,
-    lastRoll: roll && typeof roll.roll === 'number' ? roll : null,
-    track,
-    important,
-    reactor:
-      important && track?.reactor
-        ? { ep: num(body.currentEp, maxEp), maxEp, heat: num(body.currentHeat, 0), heatCap }
-        : null,
-    lastImportantRoll:
-      important && isImportantRoll(body.lastImportantRoll) ? body.lastImportantRoll : null,
-    group: readGroup(body.group),
     refSchema,
     refSlug,
     builtFrom: built?.npcId ?? null,
-    builtKind: built?.kind ?? null,
-    usesSpent: readCounts(body.usesSpent),
-    titanicSpent: readTitanic(body.titanicSpent)
+    builtKind: built?.kind ?? null
   }
-}
-
-function readCounts(value: unknown): Record<string, number> {
-  if (typeof value !== 'object' || value === null) return {}
-  return Object.fromEntries(
-    Object.entries(value).filter((e): e is [string, number] => typeof e[1] === 'number')
-  )
-}
-
-function readTitanic(value: unknown): TrayNpc['titanicSpent'] {
-  const { round, spent } = (value ?? {}) as { round?: unknown; spent?: unknown }
-  return typeof round === 'number' && typeof spent === 'number' ? { round, spent } : null
 }
 
 function readBuilt(value: unknown): NonNullable<EncounterNpc['built']> | null {
@@ -218,12 +148,6 @@ export function builtSnapshot(
     ...(npc.bioSalvageValue === undefined ? {} : { bioSalvageValue: npc.bioSalvageValue }),
     ...templateSalvage(npc.templateRef)
   }
-}
-
-function readGroup(value: unknown): TrayNpc['group'] {
-  if (typeof value !== 'object' || value === null) return null
-  const { id, name } = value as Record<string, unknown>
-  return typeof id === 'string' && typeof name === 'string' && name !== '' ? { id, name } : null
 }
 
 /** A saved mech pattern the Mediator may field: theirs, or shared with the Game. */

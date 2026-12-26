@@ -97,24 +97,6 @@ export function bindingBy(
   return db.prepare(`${BINDING} where ${BINDING_BY[by]}`).bind(value).first<BindingColumns>()
 }
 
-/** The channel a Game's Mediator bound, for its rolls and its page; null when none. */
-export async function bindingForGame(
-  db: SharedDb,
-  gameId: string
-): Promise<ChannelBindingSummary | null> {
-  const row = await bindingBy(db, 'game', gameId)
-  return row === null ? null : summaryOf(row)
-}
-
-/** The channel an account's solo play is bound to; null when none. */
-export async function soloBinding(
-  db: SharedDb,
-  discordId: string
-): Promise<ChannelBindingSummary | null> {
-  const row = await bindingBy(db, 'solo', discordId)
-  return row === null ? null : summaryOf(row)
-}
-
 /** Whether `discordId` may bind over this binding: a Game's Mediator, or a solo binding's manager. */
 async function mayTake(
   db: SharedDb,

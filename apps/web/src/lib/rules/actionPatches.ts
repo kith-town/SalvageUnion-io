@@ -13,14 +13,11 @@
  * patch — it stays an explicit player call at the UI layer.
  */
 
-import { hasCondition, withCondition } from 'game-domain/mechConditions'
+import { withCondition } from 'game-domain/mechConditions'
 import { mechMaxima, pilotMaxima } from 'game-domain/rules/crewStatus'
-import { pushHeatAt, scaleHeat } from 'game-domain/rules/sceneConditions'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
-import type { RangeBand } from 'game-domain/schemas/seat'
-import { RANGE_BANDS } from 'game-domain/schemas/seat'
 import type { RefMetaAction } from 'salvageunion-reference'
 import { resultForTable, SalvageUnionReference } from 'salvageunion-reference'
 import type {
@@ -36,15 +33,12 @@ import {
   describePushOutcome,
   overloadTableName,
   overloadTableOf,
-  performHeatCheck,
   performPush,
   resolveGauge,
   resolvePoolStart
 } from 'salvageunion-reference/rules'
-import type { PlayAction, PlayActionCurrency } from './actionList'
-import { itemWorks } from './actionList'
+import type { PlayActionCurrency } from './actionList'
 import type { MechItemEconomy } from './mechItems'
-import { actionEconomy } from './mechItems'
 
 // ---------------------------------------------------------------------------
 // Reactor — Push / Heat Check / Vent / Shutdown (play.md §8)
@@ -84,8 +78,6 @@ export function pushPatch(args: {
   /** The mech's conditions now: an overheat adds Shutdown and Vulnerable to them. */
   conditions: readonly string[]
   roll: Roll
-  /** The Push's Heat where a Scene scales it (`pushHeatAt`); 2 by default. */
-  gain?: number
   table?: OverloadTable
 }): {
   patch: Partial<Mech>
@@ -101,16 +93,13 @@ export function pushPatch(args: {
 /**
  * A Push on `mech` as it stands (the caller reads it fresh from the store): the
  * patch, what it came to and whether it melted down, or null where +2 Heat
- * would pass the Heat Cap (Core Book p.234). Under a Scene's
- * conditions the Push's Heat is scaled (`heatScale`: 4 in a Radiation Storm,
- * 1 Freezing; `pushHeatAt`). The pilot's abilities raise the maxima the
- * mech starts from (Beefcake, `mechMaxima`).
+ * would pass the Heat Cap (Core Book p.234). The pilot's
+ * abilities raise the maxima the mech starts from (Beefcake, `mechMaxima`).
  */
 export function mechPush(
   mech: Mech,
   pilotAbilities: string[] | undefined,
-  roll: Roll,
-  heatScale = 1
+  roll: Roll
 ): {
   patch: Partial<Mech>
   text: string
@@ -122,13 +111,11 @@ export function mechPush(
 } | null {
   const { chassis, maxSP, maxHeat: heatCap } = mechMaxima(mech, pilotAbilities, [])
   const heat = resolveGauge(mech.currentHeat, heatCap)
-  const gain = pushHeatAt(heatScale)
-  if (!canPush(heat, heatCap, gain)) return null
+  if (!canPush(heat, heatCap)) return null
   const table = overloadTableOf(chassis)
   const { patch, effect, nextHeat, meltdown } = pushPatch({
     heat,
     heatCap,
-    gain,
     // Unrecorded SP means undamaged. At 0 an Overheat wrote the mech straight
     // to SP 0 — one hit from destroyed — without it ever having taken damage.
     currentSP: resolvePoolStart(mech.currentSP, maxSP),
@@ -139,7 +126,7 @@ export function mechPush(
   const { overloadRoll } = effect.result
   return {
     patch,
-    text: describePushOutcome(nextHeat, effect, gain, table),
+    text: describePushOutcome(nextHeat, effect, table),
     meltdown,
     effect,
     ...(overloadRoll === undefined ? {} : { overloadRoll })
@@ -172,89 +159,9 @@ export function pilotOverloadPatch(
   return Object.keys(patch).length === 0 ? null : patch
 }
 
-/** A standalone Heat Check at current Heat (no +2). Meltdown is player-confirmed. */
-export function heatCheckOncePatch(args: {
-  heat: number
-  currentSP: number
-  conditions: readonly string[]
-  roll: Roll
-  table?: OverloadTable
-}): {
-  patch: Partial<Mech>
-  effect: HeatCheckEffect
-  meltdown: boolean
-} {
-  const effect = performHeatCheck(args)
-  const { patch, meltdown } = reactorPatch(effect, args.heat, args.conditions)
-  return { patch, effect, meltdown }
-}
-
-/**
- * Emergency Vent: dump Heat to 0 and become Vulnerable (Vent and
- * Shutdown are distinct controls: Vent sets Heat→0 + Vulnerable,
- * Shutdown toggles its condition). NB the tabletop rule folds a full shutdown into
- * venting; these keep them separate — hit Shutdown too for
- * the strict-SRD sequence.
- */
-export function ventPatch(conditions: readonly string[]): Partial<Mech> {
-  return { currentHeat: 0, conditions: withCondition(conditions, 'Vulnerable', true) }
-}
-
-/**
- * Toggle the Shutdown condition (reversible bookkeeping). A shut down Mech is
- * Vulnerable (Core Book p.235): the two come and go together.
- */
-export function shutdownTogglePatch(conditions: readonly string[]): Partial<Mech> {
-  const shut = !hasCondition(conditions, 'Shutdown')
-  return {
-    conditions: withCondition(withCondition(conditions, 'Shutdown', shut), 'Vulnerable', shut)
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Range (pure — the UI reads these)
-// ---------------------------------------------------------------------------
-
-/**
- * Whether an action's declared range covers the given band. A range is a band:
- * the action reaches any distance inside it, so Medium reaches Close (Core Book
- * p.237). Actions with NO declared range (utility / passive) are always in range.
- */
-export function actionInRange(action: RefMetaAction, band: RangeBand): boolean {
-  const ranges = action.range
-  if (!ranges || ranges.length === 0) return true
-  const reach = Math.max(...ranges.map(r => RANGE_BANDS.indexOf(r as RangeBand)))
-  return RANGE_BANDS.indexOf(band) <= reach
-}
-
-/**
- * Whether an action is currently usable: its item Intact, in range for the band,
- * and its Hot cost would not push heat past the cap (`canActivateAction`). Pilot
- * actions carry no heat, so pass heatCap large / heat 0 for those.
- */
-export function actionReachable(
-  pa: PlayAction,
-  band: RangeBand,
-  currentHeat: number,
-  heatCap: number
-): boolean {
-  if (!itemWorks(pa)) return false
-  if (!actionInRange(pa.action, band)) return false
-  return canActivateAction(currentHeat, pa.economy.heat, heatCap)
-}
-
 // ---------------------------------------------------------------------------
 // Resolve flow — cost choice, variable Hot, Apply outcome (play.md §8)
 // ---------------------------------------------------------------------------
-
-/**
- * Whether the action offers a genuine EP-vs-AP currency choice (§4.2). The
- * `activationCurrency` enum is descriptive text no rules helper consumes; a real
- * choice ('EP or AP') is authored in Play's resolve as a radio pair.
- */
-export function hasCurrencyChoice(action: RefMetaAction): boolean {
-  return action.activationCurrency === 'EP or AP'
-}
 
 /**
  * Whether the action's Hot cost is variable — a trait `{type:'Hot', amount:'X'}`.
@@ -263,25 +170,6 @@ export function hasCurrencyChoice(action: RefMetaAction): boolean {
  */
 export function hasVariableHot(action: RefMetaAction): boolean {
   return (action.traits ?? []).some(t => t.type === 'Hot' && t.amount === 'X')
-}
-
-/**
- * Per-activation economy with a player-picked X folded in. When the action has a
- * variable Hot ('X'), the Heat is recomputed from `hotX`; otherwise the base
- * economy passes through unchanged. EP/uses are untouched (only Hot is variable).
- */
-export function economyForActivation(
-  base: MechItemEconomy,
-  action: RefMetaAction,
-  hotX: number
-): MechItemEconomy {
-  if (!hasVariableHot(action)) return base
-  return { ...base, heat: actionEconomy(action, hotX).heat }
-}
-
-/** The economy with its Hot Heat scaled by a Scene's conditions (`sceneHeatScale`), rounded down. */
-export function economyUnderScene(base: MechItemEconomy, heatScale: number): MechItemEconomy {
-  return heatScale === 1 ? base : { ...base, heat: scaleHeat(base.heat, heatScale) }
 }
 
 /** Whether one activation's Hot Heat applies, and whether it fits under the Heat Cap. */

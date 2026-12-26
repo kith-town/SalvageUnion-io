@@ -9,7 +9,7 @@
  */
 
 import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'
-import { callsignPatch, pilotCallsign } from 'game-domain/pilotLabel'
+import { callsignPatch, pilotLabel } from 'game-domain/pilotLabel'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { isPilotDead, pilotMaxAP, pilotMaxHP, resolvePool } from 'salvageunion-reference/rules'
 import { Stat, Text } from '../../components/index'
@@ -98,7 +98,7 @@ export function PilotLiveSheet({
 
   // The band's title is the callsign; a real name that differs follows it as
   // plain words.
-  const callsign = pilotCallsign(pilot)
+  const callsign = pilotLabel(pilot)
   const givenName = pilot.name.trim()
   const realName =
     givenName !== '' && givenName.toLowerCase() !== callsign.toLowerCase() ? givenName : undefined

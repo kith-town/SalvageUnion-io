@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test'
-import { MechPatternSchema } from 'game-domain/schemas/pattern'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { crawlerFixture, FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import {
@@ -10,8 +9,7 @@ import {
   gameRelation,
   linkChip,
   npcChips,
-  patternChips,
-  patternReading
+  patternChips
 } from '../shelfItems'
 
 /**
@@ -159,18 +157,7 @@ describe('the line', () => {
     expect(chassisFact('scrapper')).toBe('Scrapper')
   })
 
-  test('a crawler reads its tech level; a pattern how full its system slots are', () => {
+  test('a crawler reads its tech level', () => {
     expect(crawlerReading({ techLevel: 1 })).toEqual({ label: 'TL', value: '1' })
-    const towRig = MechPatternSchema.parse({
-      id: 'pat-tow-rig',
-      schemaVersion: 1,
-      name: 'Tow Rig',
-      chassisRef: 'scrapper',
-      systems: [],
-      modules: [],
-      createdAt: FIXTURE_NOW
-    })
-    expect(patternReading(towRig)?.label).toBe('SYS')
-    expect(patternReading(towRig)?.value).toMatch(/^0\/\d+$/)
   })
 })

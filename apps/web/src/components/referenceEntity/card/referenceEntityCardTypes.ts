@@ -142,7 +142,7 @@ export type ReferenceEntityCardProps = {
    * `selected` + a card click, the interactive wrapper announces the selection
    * state natively: `'toggle'` → `role="button"` + `aria-pressed`, `'radio'` →
    * a `RadioCard` (`role="radio"` + `aria-checked`; put it in a
-   * `RadioCardGroup`, or MasonryColumns' `radio`, for the arrow keys).
+   * `RadioCardGroup` for the arrow keys).
    * Navigation/add cards leave it unset and stay a plain `role="button"`.
    */
   selectionRole?: 'toggle' | 'radio'

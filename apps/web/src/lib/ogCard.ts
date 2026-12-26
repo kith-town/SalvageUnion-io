@@ -11,8 +11,6 @@ import type { RefEnumSchemaName, RefMetaEntity, RefObjectAnyPattern } from 'salv
 import { displayTitle } from 'salvageunion-reference'
 import type { OgCardProps } from '../components/index'
 import {
-  OG_CARD_HEIGHT,
-  OG_CARD_WIDTH,
   ogCardDescription,
   ogCardForEntity,
   ogCardThemeColor,
@@ -22,15 +20,6 @@ import {
 import { libCopy } from '../messages/lib'
 import { itemHref, patternHref } from './entityHref'
 import { pageTitle } from './pageTitle'
-
-/**
- * og:image canvas. 1200×630 is the size BaseLayout declares for every image the
- * site emits (`og:image:width` / `:height`), and the ratio Slack/Discord/X/
- * Facebook render a "large" link card at. It is OgCard's own size, so the
- * card is screenshotted 1:1 with no fitting or resampling.
- */
-export const OG_WIDTH = OG_CARD_WIDTH
-export const OG_HEIGHT = OG_CARD_HEIGHT
 
 /** What a page's link preview card says, for one entity or chassis pattern. */
 export function ogCardFor(

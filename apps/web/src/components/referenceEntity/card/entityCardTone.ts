@@ -2,31 +2,20 @@ import type { EntityDomain, RefEnumSchemaName, RefMetaEntity } from 'salvageunio
 import {
   bayKind,
   classKind,
-  entityStamp,
   entityTone,
   guideTone,
   isAbility,
-  isDoEntity as isDoRecord,
-  schemaDomain,
-  tierNumeral
+  schemaDomain
 } from 'salvageunion-reference'
 import type { Size } from '../../../styles/sizing'
+
 /** The six card domains + `action` — the entity model's (`EntityDomain`). */
-export type CardDomain = EntityDomain
+type CardDomain = EntityDomain
 
 /* The sizes a card renders at are NOT declared here. They live once, as the
  * app-wide `Size` (`styles/sizing.ts`), and the entity card imports
  * `Size` directly — an alias here would just be the second name that let
  * `head` and `listing` drift apart in the first place. */
-
-/**
- * The schema → domain lookup, for surfaces that need the GROUPING without the
- * card's tone resolution (e.g. the SRD catalog tiles). The map itself is the
- * entity model's (`schemaDomain`), exhaustive over the schema enum.
- */
-export function resolveSchemaDomain(schemaName: string): CardDomain | undefined {
-  return schemaDomain(schemaName)
-}
 
 export type DomainTone = {
   domain: CardDomain
@@ -105,24 +94,6 @@ export function resolveCardTone(
   return resolveDomainTone(schemaName, entity)
 }
 
-/** HAVE vs DO (ruleset §5), by data shape — the entity model's. */
-export function isDoEntity(entity: RefMetaEntity): boolean {
-  return isDoRecord(entity)
-}
-
-/** The ability TIER NUMERAL the book prints at the left of an ability banner. */
-export function resolveTierNumeral(entity: RefMetaEntity): string | undefined {
-  return tierNumeral(entity)
-}
-
-/** The TYPE STAMP's wording ("Ability · Forging Tree"). */
-export function resolveSeamLabel(
-  schemaName: RefEnumSchemaName | 'actions',
-  entity: RefMetaEntity
-): string {
-  return entityStamp(schemaName, entity)
-}
-
 /**
  * The size a NESTED child renders at: compact — nested is at least medium —
  * except inside a mini card, whose children stay mini so a
@@ -157,8 +128,8 @@ export type AxisMarker = { label: string; value?: string }
  */
 export function resolveAxisMarkers(entity: RefMetaEntity): AxisMarker[] {
   // An ABILITY carries no pill: its tree rides the type stamp and its
-  // level is the banner's tier numeral (`resolveSeamLabel`,
-  // `resolveTierNumeral`). TECH LEVEL is a header stat.
+  // level is the banner's tier numeral (`entityStamp`,
+  // `tierNumeral`). TECH LEVEL is a header stat.
   if (isAbility(entity)) return []
   // CLASS KIND — WHICH KIND of class it is (base / hybrid / non-advanceable)
   // is the single most load-bearing fact on a class card: a hybrid can't be

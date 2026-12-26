@@ -7,7 +7,7 @@ import { removalMadeAgain, sameCopies, slugOfCopy } from 'game-domain/itemCopies
 import type { Mech } from 'game-domain/schemas/mech'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { resolveModule, resolveSystem } from '../../lib/rules/mechItems'
+import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
 import { buildAccountCopy } from '../../messages/build-account'
 import { buildSheetCopy } from '../../messages/build-sheet'
@@ -99,7 +99,7 @@ const ABSENT: Record<string, string> = {
 function keyName(key: string): string | undefined {
   if (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(key)) return undefined
   const slug = slugOfCopy(key)
-  const part = resolveSystem(slug) ?? resolveModule(slug)
+  const part = resolveSystemRef(slug) ?? resolveModuleRef(slug)
   if (part && slug !== key) {
     return buildAccountCopy('refusedCopy', { name: part.name, copy: key.slice(slug.length + 1) })
   }
@@ -130,7 +130,7 @@ function leafValue(value: unknown): string {
   if (value === 'damaged') return buildAccountCopy('refusedDamaged')
   if (value === 'destroyed') return buildAccountCopy('refusedDestroyed')
   return typeof value === 'string'
-    ? (resolveSystem(value)?.name ?? resolveModule(value)?.name ?? value)
+    ? (resolveSystemRef(value)?.name ?? resolveModuleRef(value)?.name ?? value)
     : String(value)
 }
 

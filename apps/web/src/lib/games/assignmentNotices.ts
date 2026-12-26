@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'react'
 import { toast } from '../../components/containers/toast'
 import { libGamesCopy } from '../../messages/lib-games'
 import { gameScope, rowsOf, subscribe } from '../../replica/replica'
-import { useViewerId } from '../../replica/roomCalls'
+import { useMyPerson } from '../auth/session'
 
 /** A Game's pilot or mech, and who its room says holds it. */
 export type HeldUnit = { kind: 'pilot' | 'mech'; id: string; name: string; owner: string | null }
@@ -94,7 +94,7 @@ function heldIn(gameId: string): HeldUnit[] {
 
 /** Toast each assignment the player loses in `gameId` while this is mounted. */
 export function useAssignmentNotices(gameId: string): void {
-  const me = useViewerId()
+  const me = useMyPerson()
   const before = useRef<HeldUnit[] | null>(null)
   useEffect(() => {
     before.current = heldIn(gameId)

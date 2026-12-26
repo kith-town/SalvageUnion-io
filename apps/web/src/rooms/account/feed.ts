@@ -6,10 +6,8 @@ import { SHELF_RECORDS } from './shelf'
 
 /**
  * What an account room tells its player's sockets (`../protocol.ts`): the
- * whole Shelf (with the solo table: its salvage area, as a Game's
- * `salvageArea` record, and each Shelf pilot's solo seat; and each pattern's
- * sharing as a `sharing` record) on connect and after a unit, record or seat
- * changes, else one `applied` per op (`appliedMessages`, shared with the Game
+ * whole Shelf (with each pattern's sharing as a `sharing` record) on connect
+ * and after a unit or record changes, else one `applied` per op (`appliedMessages`, shared with the Game
  * room). Anyone
  * but the room's player is told nothing.
  */
@@ -28,22 +26,11 @@ export function shelfSnapshot(room: AccountRoomLogic, actor: string): ServerMess
         }))
     ])
   )
-  const area = room.soloArea.here(actor)
-  const salvageArea =
-    area === null
-      ? []
-      : [{ appId: 'salvageArea', body: { ...area }, updatedAt: room.soloArea.updatedAt() }]
   return {
     type: 'snapshot',
     units: shelf.list(actor).map(unit => roomUnit(unit, null)),
     records: {
       ...records,
-      salvageArea,
-      seats: room.solo.soloSeats(actor).map(seat => ({
-        appId: seat.pilotId,
-        body: { ...seat },
-        updatedAt: seat.updatedAt ?? 0
-      })),
       sharing: room.sharing.patternSharing(actor).map(({ appId, sharing }) => ({
         appId,
         body: { ...sharing },

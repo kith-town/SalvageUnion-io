@@ -98,10 +98,6 @@ export type RollTableInstrumentProps = {
   hint?: ReactNode
   /** The host's controls, before the roll at the bar's far end. */
   actions?: ReactNode
-  /** Whether the bands show (a card folds them behind its Table toggle). */
-  open?: boolean
-  /** The bands' DOM id: what that toggle's `aria-controls` names. */
-  panelId?: string
   /** `box`: its own ink frame (a page, a guide step); `rule`: flush in a card. */
   frame?: 'box' | 'rule'
   /** The rows alone, where the host already names the table and rolls it elsewhere. */
@@ -131,14 +127,12 @@ export function RollTableInstrument({
   title,
   hint,
   actions,
-  open = true,
-  panelId,
   frame = 'box',
   bare = false,
   density
 }: RollTableInstrumentProps) {
   const root = useRef<HTMLDivElement>(null)
-  // A Roll on an open table notes the mark it leaves; the first render that
+  // A Roll notes the mark it leaves; the first render that
   // marks anew reveals it. The host may mark later (its die loads first), and
   // may re-render before then, so the old mark is never what is revealed.
   const reveal = useRef<{ before: string } | null>(null)
@@ -159,7 +153,7 @@ export function RollTableInstrument({
   })
   const rollAndReveal = onRoll
     ? () => {
-        reveal.current = open ? { before: markOf(marked()) } : null
+        reveal.current = { before: markOf(marked()) }
         onRoll()
       }
     : undefined
@@ -213,12 +207,11 @@ export function RollTableInstrument({
           {roll}
         </div>
       )}
-      {open &&
-        (table.kind === 'bands' ? (
-          <Bands id={panelId} name={name} table={table} />
-        ) : (
-          <Columns id={panelId} name={name} table={table} />
-        ))}
+      {table.kind === 'bands' ? (
+        <Bands name={name} table={table} />
+      ) : (
+        <Columns name={name} table={table} />
+      )}
     </div>
   )
 }
@@ -286,13 +279,12 @@ export function RollControl({
   )
 }
 
-function Bands({ id, name, table }: { id?: string; name: string; table: BandsTable }) {
+function Bands({ name, table }: { name: string; table: BandsTable }) {
   const { rows, mark, split } = table
   const half = Math.ceil(rows.length / 2)
   const halves = split ? [rows.slice(0, half), rows.slice(half)] : [rows]
   return (
     <div
-      id={id}
       className="su-roll__bands"
       data-split={halves.length > 1 ? 'true' : undefined}
       // The halves share one row track per pair (`grid-template-rows: subgrid`),
@@ -348,12 +340,12 @@ function Bands({ id, name, table }: { id?: string; name: string; table: BandsTab
   )
 }
 
-function Columns({ id, name, table }: { id?: string; name: string; table: ColumnsTable }) {
+function Columns({ name, table }: { name: string; table: ColumnsTable }) {
   const { columns, mark } = table
   // The entry numbers down the edges are the first column's, as the book prints them.
   const entryKeys = columns[0]?.entries.map(entry => entry.key) ?? []
   return (
-    <div id={id} className="su-roll__grid">
+    <div className="su-roll__grid">
       <table className="su-roll__table">
         <caption className="su-sr-only">{name}</caption>
         <thead>

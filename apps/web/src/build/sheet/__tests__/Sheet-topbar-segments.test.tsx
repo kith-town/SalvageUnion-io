@@ -20,7 +20,6 @@ import {
   makeEntityLookupMock,
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
-import { buttonVariants } from '../../../components/index'
 import { Sheet } from '../Sheet'
 import { fakeCrawler, fakeMech, fakePilot, mechToPilot, pilotToCrawler } from './sheetFixtures'
 
@@ -152,12 +151,8 @@ describe('Sheet — mobile segment switch', () => {
     const active = nav.querySelector('[aria-current="page"]')
     expect(active?.textContent).toBe('Mech')
     // An ink plate, never the rust primary (a here-state is ink), and not a link.
-    const variantClass = (variant: 'primary' | 'ink') =>
-      buttonVariants({ variant })
-        .split(' ')
-        .find(c => c.startsWith('su-btn--')) as string
-    expect(active?.className).not.toContain(variantClass('primary'))
-    expect(active?.className).toContain(variantClass('ink'))
+    expect(active?.className).not.toContain('su-btn--primary')
+    expect(active?.className).toContain('su-btn--ink')
     expect(active?.tagName).not.toBe('A')
     const links = Array.from(nav.querySelectorAll('a')).map(a => a.getAttribute('href'))
     expect(links).toEqual(['/pilots/pilot-1'])

@@ -1,8 +1,7 @@
 /** The copy set's `straight-apostrophe` rule (`copyTerms.ts` says what it holds). */
 
-import { parseSync } from 'oxc-parser'
 import type { Finding } from '../lib/ruleEngine'
-import { attrName, isNode, isSkippedCall, lineIndex, NON_COPY_ATTRS, PROSE } from './copyWalk'
+import { lineIndex, PROSE, walkCopy } from './copyWalk'
 import { CATALOGUE_DIR as CATALOGUE } from './uiStrings'
 
 /** A straight apostrophe between letters, or after a `{name}` or a template's `${…}`: the word it sits in. */
@@ -31,50 +30,15 @@ export function apostropheFindings(file: string, source: string): ApostropheFind
       })
     }
   }
-  const visit = (v: unknown): void => {
-    if (Array.isArray(v)) {
-      for (const x of v) visit(x)
-      return
+  walkCopy(file, source, {
+    jsxText: check,
+    literal: (text, start) => {
+      if (inCatalogue || PROSE.test(text)) check(text, start)
+    },
+    template: (chunks, start) => {
+      const texts = chunks.map(chunk => chunk.text)
+      if (inCatalogue || PROSE.test(texts.join(' '))) check(texts.join('{}'), start)
     }
-    if (!isNode(v)) return
-    switch (v.type) {
-      case 'ImportDeclaration':
-      case 'ExportAllDeclaration':
-      case 'ImportExpression':
-      case 'TSImportType':
-      case 'TSExternalModuleReference':
-        return
-      case 'ExportNamedDeclaration':
-        visit(v.declaration)
-        return
-      case 'CallExpression':
-        if (isSkippedCall(v.callee)) return
-        break
-      case 'JSXAttribute': {
-        const name = attrName(v)
-        if (name && (NON_COPY_ATTRS.has(name) || name.startsWith('data-'))) return
-        break
-      }
-      case 'JSXText':
-        if (typeof v.value === 'string') check(v.value, v.start)
-        return
-      case 'Literal':
-        if (typeof v.value === 'string' && (inCatalogue || PROSE.test(v.value))) {
-          check(v.value, v.start)
-        }
-        return
-      case 'TemplateLiteral': {
-        const quasis = Array.isArray(v.quasis) ? v.quasis : []
-        const text = quasis
-          .map(q => (isNode(q) ? (q.value as { cooked?: unknown } | undefined)?.cooked : ''))
-          .join('{}')
-        if (inCatalogue || PROSE.test(text.replace(/\{\}/g, ' '))) check(text, v.start)
-        visit(v.expressions)
-        return
-      }
-    }
-    for (const [k, x] of Object.entries(v)) if (k !== 'parent') visit(x)
-  }
-  visit(parseSync(file, source).program)
+  })
   return out
 }

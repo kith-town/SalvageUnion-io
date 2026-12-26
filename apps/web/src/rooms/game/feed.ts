@@ -12,8 +12,7 @@ import type { SubmitResult } from './units'
  * What a Game room tells a member's socket (`../protocol.ts`): the whole
  * Game on connect and after any act that changes more than one unit's body,
  * else one `applied` per op. Members see every pilot, mech and crawler and
- * their links; an NPC only as `readerOf` allows (r3 A3); only a
- * Mediator sees the Opposition.
+ * their links; an NPC only as `readerOf` allows (r3 A3).
  */
 
 export function gameSnapshot(room: GameRoomLogic, actor: string, gameId: string): ServerMessage {
@@ -25,8 +24,6 @@ export function gameSnapshot(room: GameRoomLogic, actor: string, gameId: string)
     type: 'snapshot',
     units: room.units.list(actor).map(unit => roomUnit(unit, gameId)),
     records: {
-      opposition: room.opposition.trayRecords(actor),
-      mediator: room.opposition.mediatorRecords(actor),
       ...tableRecords(room, actor),
       ...playRecords(room, actor)
     },
@@ -35,69 +32,31 @@ export function gameSnapshot(room: GameRoomLogic, actor: string, gameId: string)
 }
 
 /**
- * What the table plays under, as each member reads it: one record each for the
- * Scene, the area, the Stop Sign, the group session and the primary
- * crawler. Who showed the Stop Sign stays in the room (`safety.ts`).
+ * One record each for the Stop Sign and the primary crawler, as each member
+ * reads them. Who showed the Stop Sign stays in the room (`safety.ts`).
  */
 function tableRecords(room: GameRoomLogic, actor: string) {
-  const area = room.scene.salvageArea(actor)
   const safety = room.safety.stopSign(actor)
-  const session = room.session.session(actor)
   const one = (appId: string, body: object | null, updatedAt: number) =>
     body === null ? [] : [{ appId, body: { ...body }, updatedAt }]
   return {
-    scene: one('scene', room.scene.scene(actor), room.scene.updatedAt('scene')),
-    salvageArea: one('salvageArea', area, room.scene.updatedAt('salvage_area')),
     safety: one('safety', safety, room.safety.updatedAt()),
-    session: one('session', session, session.startedAt ?? 0),
     game: one('game', { primaryCrawlerId: room.units.primaryCrawler()?.id ?? null }, 0)
   }
 }
 
 /**
- * The table in play, as each member reads it: the roster, every pilot's
- * seat, the Downtime, the proposals waiting on them (and, for a Mediator,
- * every one sent), the newest rolls and alerts, the table's events (`events.ts`)
- * and the crew's vitals.
+ * The table, as each member reads it: the roster, its events (`events.ts`) and
+ * the crew's vitals.
  */
 function playRecords(room: GameRoomLogic, actor: string) {
   const by = <T extends object>(rows: T[], appId: (row: T) => string, at: (row: T) => number) =>
     rows.map(row => ({ appId: appId(row), body: { ...row }, updatedAt: at(row) }))
-  const downtime = room.play.downtime(actor)
   return {
     members: by(
       room.roster.members(actor),
       m => m.userId,
       m => m.joinedAt
-    ),
-    seats: by(
-      room.play.seats(actor),
-      s => s.pilotId,
-      s => s.updatedAt ?? 0
-    ),
-    downtime:
-      downtime === null
-        ? []
-        : [{ appId: 'downtime', body: { ...downtime }, updatedAt: downtime.startedAt ?? 0 }],
-    proposals: by(
-      room.proposals.pending(actor),
-      p => p._id,
-      p => p.ts
-    ),
-    sentProposals: by(
-      room.proposals.sent(actor),
-      p => p._id,
-      p => p.ts
-    ),
-    rolls: by(
-      room.log.rolls(actor),
-      r => r._id,
-      r => r.ts
-    ),
-    alerts: by(
-      room.log.alerts(actor),
-      a => a._id,
-      a => a.ts
     ),
     events: by(
       room.events.list(actor),

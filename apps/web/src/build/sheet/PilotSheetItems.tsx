@@ -13,7 +13,7 @@ import { AdderBox, AdderField } from '../../components/app'
 import { Button, Content, Entity, HeaderMenu, Input } from '../../components/index'
 import { ProseSection } from '../../components/ProseSection'
 import { resolveAbilityApCost } from '../../lib/abilityCost'
-import { PILOT_SCRAP_SLOTS } from '../../lib/rules/downtimeEconomy'
+import { PILOT_SCRAP_SLOTS } from '../../lib/rules/pilotInventory'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { SheetItemLine } from './SheetItemLine'
 

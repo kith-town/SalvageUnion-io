@@ -34,6 +34,7 @@ import { pilotLabel } from 'game-domain/pilotLabel'
 import { PRODUCT } from 'game-domain/product'
 import { useEffect, useMemo } from 'react'
 import { useMe } from '../../lib/account/accountApi'
+import { useMyPerson } from '../../lib/auth/session'
 import type { ServerCrawler, ServerOwnable } from '../../lib/games/gameRoster'
 import { areaTitle } from '../../lib/pageTitle'
 import { useTabTitle } from '../../lib/useTabTitle'
@@ -41,7 +42,7 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 import { routesCopy } from '../../messages/routes'
 import { gameTabPath } from '../../play/games/gameTabs.model'
 import { useGameListing } from '../../replica/gameListing'
-import { useGamesQuery, useViewerId } from '../../replica/roomCalls'
+import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import { useTableRead } from '../../replica/useTable'
@@ -84,7 +85,7 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
   const listing = useGameListing(gameId)
   const members = useTableRead('games.members', gameId === null ? 'skip' : { gameId })
   const me = useMe(online)
-  const viewerId = useViewerId()
+  const viewerId = useMyPerson()
 
   // Names the tab after the entity, and follows a rename. The route's `head`
   // can only say "Sheet": it runs once per navigation, and a loader may not

@@ -151,40 +151,30 @@ describe('rolling a standard table', () => {
     expect(screen.queryByText('Core Mechanic: rolled 7 (2–10)')).toBeNull()
   })
 
-  test('a roll on no row is still a roll: No effect, reported', async () => {
-    const reported: Array<[string, string]> = []
+  test('a roll on no row is still a roll, and marks none', async () => {
     queued = [5]
     render(
       <>
         <PlayRollTable
           table={{ type: 'standard', '11-20': 'Something happens' } as never}
           name="Gapped"
-          onRollResult={(text, key) => reported.push([text, key])}
         />
         <ToasterMount />
       </>
     )
     await roll()
     expect(marked()).toHaveLength(0)
-    expect(reported).toEqual([['No effect', '']])
     expect(screen.queryByText('Gapped: rolled 5')).toBeNull()
   })
 
   test('one throw at a time, however often it is pressed', async () => {
-    const told: string[] = []
     queued = [7, 7]
-    render(
-      <PlayRollTable
-        table={RANGE_TABLE}
-        name="Core Mechanic"
-        onRollResult={(_text, key) => told.push(key)}
-      />
-    )
+    render(<PlayRollTable table={RANGE_TABLE} name="Core Mechanic" />)
     const button = screen.getByRole('button', { name: ROLL_BUTTON })
     fireEvent.click(button)
     fireEvent.click(button)
     await act(async () => Promise.resolve())
-    expect(told).toHaveLength(1)
+    expect(asked).toEqual(['Core Mechanic'])
   })
 
   test('the table asks for its own die by name', async () => {
@@ -193,22 +183,6 @@ describe('rolling a standard table', () => {
     await roll()
     expect(asked).toEqual(['Core Mechanic'])
     expect(queued).toEqual([])
-  })
-
-  test('the result is reported to the consumer (the Campaign log) with its label folded in', async () => {
-    const reported: Array<[string, string]> = []
-    queued = [20]
-    render(
-      <PlayRollTable
-        table={RANGE_TABLE}
-        name="Core Mechanic"
-        onRollResult={(text, key) => reported.push([text, key])}
-      />
-    )
-
-    await roll()
-
-    expect(reported).toEqual([['Nailed It: nothing goes wrong', '20']])
   })
 
   test('the Roll the Die button is the one roll control, before and after a roll', async () => {
@@ -255,18 +229,10 @@ describe('rolling a standard table', () => {
 
   test('a flat 1-20 table resolves on the rolled number itself', async () => {
     queued = [13]
-    const reported: string[] = []
-    render(
-      <PlayRollTable
-        table={FLAT_TABLE}
-        name="Flat"
-        onRollResult={(_text, key) => reported.push(key)}
-      />
-    )
+    render(<PlayRollTable table={FLAT_TABLE} name="Flat" />)
 
     await roll()
 
-    expect(reported).toEqual(['13'])
     expect(marked()[0]?.textContent).toContain('it happens 13')
   })
 
@@ -283,14 +249,9 @@ describe('the columns variant', () => {
   test('two rolls pick the column and the entry, and exactly that cell is marked', async () => {
     // 9 lands in the 9-12 column; 3 picks entry 3 within it.
     queued = [9, 3]
-    const reported: Array<[string, string]> = []
     render(
       <>
-        <PlayRollTable
-          table={COLUMNS_TABLE}
-          name="NPC Generator"
-          onRollResult={(text, key) => reported.push([text, key])}
-        />
+        <PlayRollTable table={COLUMNS_TABLE} name="NPC Generator" />
         <ToasterMount />
       </>
     )
@@ -301,7 +262,6 @@ describe('the columns variant', () => {
     expect(marked()).toHaveLength(1)
     expect(marked()[0]?.textContent).toBe('9-12 entry 3')
     expect(document.querySelector('th[data-rolled="true"]')?.textContent).toBe('9–12')
-    expect(reported).toEqual([['9-12 entry 3', '3']])
     expect(screen.queryByText('NPC Generator: rolled 3 (column 9–12)')).toBeNull()
   })
 

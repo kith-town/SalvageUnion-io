@@ -107,11 +107,6 @@ export async function putAccountTotals(db: SharedDb, totals: AccountTotals, now 
     .run()
 }
 
-/** An account is gone: it counts no more. */
-export async function dropAccountTotals(db: SharedDb, discordId: string) {
-  await db.prepare('delete from account_totals where discord_id = ?1').bind(discordId).run()
-}
-
 /** Today's totals, counted at `now`: every unit, on a Shelf or in a Game. */
 async function countTotals(db: SharedDb, now: number): Promise<MetricsCounts> {
   const counts = await db

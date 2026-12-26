@@ -18,7 +18,10 @@
 /** Held at no wait by the unit tests (test/env.ts). */
 const wait: { ms?: number } = {}
 
-/** Sets how long the dice are in the air: 0 for none, nothing for the kit's own time. */
+/**
+ * Sets how long the dice are in the air: 0 for none, nothing for the kit's own time.
+ * @testOnly
+ */
 export function holdRollsFor(ms?: number): void {
   if (ms === undefined) delete wait.ms
   else wait.ms = ms

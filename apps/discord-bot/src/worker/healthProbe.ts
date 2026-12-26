@@ -14,7 +14,10 @@ const PROBE_TTL_MS = 60_000
  */
 let lastProbe: { token: string; at: number; probe: Probe } | null = null
 
-/** Forget the cached probe, so a test's stubbed Discord is asked. */
+/**
+ * Forget the cached probe, so a test's stubbed Discord is asked.
+ * @testOnly
+ */
 export function resetHealthProbe(): void {
   lastProbe = null
 }

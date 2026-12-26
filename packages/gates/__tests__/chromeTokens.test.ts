@@ -463,7 +463,7 @@ describe('chrome-tokens/entity-frame-ink', () => {
       'apps/web/src/styles/x.css',
       [
         '.su-entity-compact__frame { border-color: var(--su-compact-frame, var(--color-ink)); }',
-        '.su-mini-group { border: var(--bw-chrome) solid var(--color-ink); }',
+        '.su-entity-index__frame { border: var(--bw-chrome) solid var(--color-ink); }',
         '.x .su-entity-mini__body, .y { border-top-color: var(--color-ink-deep); }',
         '.su-ec-frame[data-x] { border-color: var(--color-ink-2); }'
       ].join('\n')

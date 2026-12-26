@@ -5,18 +5,17 @@
  * its place calls for:
  *
  * - `select` — a faux-select (the sheet's "In:"): the shelf leads, the Games
- *   follow under "Games", then any actions.
+ *   follow under "Games".
  * - `list` — a column of Compacts (ruleset §1.9: a Game is a Compact), the whole Compact
- *   the pick (the Move dialog); an action is a button.
+ *   the pick (the Move dialog).
  *
  * Every variant writes a choice the same way: its label, then its hint after a
- * middle dot (a role). `actions` are entries that act rather than pick
- * ("+ New Game").
+ * middle dot (a role).
  */
 
 import type { Container } from 'game-domain/container'
 import type { ChangeEvent, CSSProperties } from 'react'
-import { Button, EmptyState, Entity, Pending, Select, Stat, tokens } from '../../components/index'
+import { EmptyState, Entity, Pending, Select, Stat, tokens } from '../../components/index'
 import { gameRowModel, hangarRowModel } from '../../lib/games/containerRow.model'
 import { entityContainerCopy } from '../../messages/build-entity-container'
 import { serializeContainer } from './containerKey.model'
@@ -24,17 +23,10 @@ import { serializeContainer } from './containerKey.model'
 /** One container on offer: what it is called and, optionally, a quieter hint (a role). */
 export type ContainerChoice = { container: Container; label: string; hint?: string }
 
-/**
- * An entry that acts rather than picks ("+ New Game"). Its `id` is its
- * option's value, so it is never a container's (`shelf`, `game:…`).
- */
-type ContainerPickerAction = { id: string; label: string; onSelect: () => void }
-
 type CommonProps = {
   /** What is on offer; undefined while it loads. */
   choices: readonly ContainerChoice[] | undefined
   onPick: (choice: ContainerChoice) => void
-  actions?: readonly ContainerPickerAction[]
 }
 
 type SelectVariantProps = CommonProps & {
@@ -63,9 +55,6 @@ type ListVariantProps = CommonProps & {
 
 type ContainerPickerProps = SelectVariantProps | ListVariantProps
 
-/** An action's button spans the list, as the Compacts above it do. */
-const LIST_ACTION = { width: '100%' } satisfies CSSProperties
-
 const LIST = {
   display: 'flex',
   flexDirection: 'column',
@@ -78,7 +67,6 @@ const LIST = {
 function PickerSelect({
   choices,
   onPick,
-  actions = [],
   value,
   id,
   label,
@@ -89,14 +77,9 @@ function PickerSelect({
   const all = choices ?? []
   const shelf = all.filter(c => c.container.kind === 'shelf')
   const games = all.filter(c => c.container.kind === 'game')
-  // Option values ARE the serialized container; an action's value is its id.
+  // Option values ARE the serialized container.
   function handleChange(e: ChangeEvent<HTMLSelectElement>) {
     const raw = e.target.value
-    const action = actions.find(a => a.id === raw)
-    if (action) {
-      action.onSelect()
-      return
-    }
     const choice = all.find(c => serializeContainer(c.container) === raw)
     if (choice) onPick(choice)
   }
@@ -125,18 +108,13 @@ function PickerSelect({
           ))}
         </optgroup>
       )}
-      {actions.map(a => (
-        <option key={a.id} value={a.id}>
-          {a.label}
-        </option>
-      ))}
     </Select>
   )
 }
 
-function PickerList({ choices, onPick, actions = [], label, loading, empty }: ListVariantProps) {
+function PickerList({ choices, onPick, label, loading, empty }: ListVariantProps) {
   if (choices === undefined) return <Pending label={loading} />
-  if (choices.length === 0 && actions.length === 0) {
+  if (choices.length === 0) {
     return <EmptyState variant="inline" body={empty} />
   }
   return (
@@ -149,13 +127,6 @@ function PickerList({ choices, onPick, actions = [], label, loading, empty }: Li
             mode={{ kind: 'link', onOpen: () => onPick(c) }}
             labels={c.hint ? <Stat label={c.hint} size="mini" /> : undefined}
           />
-        </li>
-      ))}
-      {actions.map(a => (
-        <li key={a.id}>
-          <Button variant="ghost" style={LIST_ACTION} onClick={a.onSelect}>
-            {a.label}
-          </Button>
         </li>
       ))}
     </ul>

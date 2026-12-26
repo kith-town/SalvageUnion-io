@@ -399,7 +399,7 @@ export function GuideSteps({
         aria-label={referenceEntityCopy('onThisPage')}
         data-page-contents=""
       >
-        <Slab label={referenceEntityCopy('onThisPage')} flush />
+        <Slab label={referenceEntityCopy('onThisPage')} />
         {contents}
       </nav>
       <div className="su-guide__flow">{body}</div>
@@ -500,7 +500,6 @@ function StepHead({
       id={id}
       className="su-guide__head"
       // Flush: the step's own gap spaces it, not the slab's margin.
-      flush
       label={
         number === undefined ? (
           name

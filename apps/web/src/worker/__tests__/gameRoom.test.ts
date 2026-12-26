@@ -3,7 +3,9 @@ import { describe, expect, setSystemTime, spyOn, test } from 'bun:test'
 import { exports } from 'cloudflare:workers'
 import { fakeKith } from 'kithtown/client/testing'
 import { crawlerFixture, mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
+import type { GameRoomLogic } from '../../rooms/game/gameRoomLogic'
 import type { UnitParcel } from '../../rooms/handoff'
+import { putSeat } from '../../rooms/seats'
 import { GameRoom } from '../rooms'
 import { testDb } from '../shared/__tests__/d1'
 import { characters } from '../shared/kithPlayed'
@@ -218,16 +220,12 @@ describe('the Campaign room Durable Object', () => {
 
   test('ending a Campaign hands everything to a Builder and wipes the room', async () => {
     const { game } = await seeded('g-end')
-    game.act(CREATOR, 'mediator.addNpc', { body: { name: 'Raider' } })
     expect(await game.disband(PLAYER)).toEqual({
       ok: false,
       refusal: 'Only the Mediator can do that'
     })
     expect(await game.disband(CREATOR)).toEqual({ ok: true, value: null })
     expect(shelves.get(PLAYER)?.parcels.map(p => p.unit.id)).toEqual(['p1'])
-    // What was on the field went with the Game (MD3-03): a shelf here has no
-    // act that takes a tray, so handing one over would have failed the ending.
-    expect(shelves.get(CREATOR)?.parcels.map(p => p.unit.kind)).not.toContain('npc')
     // Each member's room drops the Game from its list.
     expect(shelves.get(CREATOR)?.left).toEqual(['g-end'])
     expect(shelves.get(PLAYER)?.left).toEqual(['g-end'])
@@ -451,7 +449,16 @@ describe('the Campaign room Durable Object', () => {
       to: { type: 'pilot' as const, id: 'p1' }
     }
     expect(game.act(PLAYER, 'drawLink', { link: pairing })).toMatchObject({ ok: true })
-    game.act(PLAYER, 'seats.setRange', { pilotId: 'p1', range: 'Long' })
+    const { store } = (game as unknown as { logic: GameRoomLogic }).logic
+    putSeat(store, {
+      pilotId: 'p1',
+      mount: { kind: 'boarded', mechId: 'm1' },
+      range: 'Long',
+      activeEffects: [],
+      resolving: null,
+      ejected: false,
+      updatedAt: 1
+    })
     await game.sendHome()
     // Each on its own, its link lost on the way.
     for (const parcel of shelves.get(PLAYER)?.parcels ?? []) {
@@ -460,9 +467,9 @@ describe('the Campaign room Durable Object', () => {
     }
     await game.shownAgain()
     expect(game.act(CREATOR, 'links', undefined as never)).toMatchObject({ value: [pairing] })
-    expect(game.act(CREATOR, 'seats.forGame', undefined as never)).toMatchObject({
-      value: expect.arrayContaining([expect.objectContaining({ pilotId: 'p1', range: 'Long' })])
-    })
+    expect(store.rows("select range_band from seats where pilot_id = 'p1'")).toEqual([
+      { range_band: 'Long' }
+    ])
   })
 
   test('a half-deleted Campaign hands nothing over when it is hidden: its deletion does', async () => {
@@ -637,46 +644,6 @@ describe('the Campaign room Durable Object', () => {
     expect(game.act(CREATOR, 'read', undefined as never)).toEqual({ ok: true, value: null })
   })
 
-  test('a Downtime begun and a group session started each count once toward the weekly usage signals', async () => {
-    const db = testDb()
-    const { game } = await seeded('g-usage', { SHARED: db })
-    game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
-    expect(game.act(CREATOR, 'downtime.begin', undefined as never)).toEqual({
-      ok: true,
-      value: true
-    })
-    // A second press while it runs begins nothing, so counts nothing.
-    expect(game.act(CREATOR, 'downtime.begin', undefined as never)).toEqual({
-      ok: true,
-      value: false
-    })
-    // A group session started counts too, once.
-    expect(game.act(CREATOR, 'session.start', undefined as never)).toEqual({
-      ok: true,
-      value: true
-    })
-    game.act(CREATOR, 'session.start', undefined as never)
-    await new Promise(resolve => setTimeout(resolve, 0))
-    expect(db.sqlite.query('select key, count from usage_counts order by key').all()).toEqual([
-      { key: 'downtime:game', count: 1 },
-      { key: 'session:game', count: 1 }
-    ])
-  })
-
-  test('a session that began by the Mediator playing counts as one started by its button does', async () => {
-    const db = testDb()
-    const { game } = await seeded('g-usage-auto', { SHARED: db })
-    game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
-    game.act(CREATOR, 'changeLog.broadcast', { message: 'Dust storm' })
-    game.act(CREATOR, 'changeLog.broadcast', { message: 'It passes' })
-    game.act(CREATOR, 'session.end', undefined as never)
-    game.act(CREATOR, 'session.start', undefined as never)
-    await new Promise(resolve => setTimeout(resolve, 0))
-    expect(db.sqlite.query('select key, count from usage_counts').all()).toEqual([
-      { key: 'session:game', count: 2 }
-    ])
-  })
-
   /** The lines that wait for a quiet table, posted now. */
   const posted = ({ game }: { game: GameRoom }) =>
     (game as unknown as { discord: { mirror: TableMirror } }).discord.mirror.flush()
@@ -800,11 +767,6 @@ describe('the Campaign room Durable Object', () => {
       expect(posts).toEqual([lifted, '/relay/post-stop'])
       await lifting
       expect(told()).toBe(1)
-      // Told however lately another miss was.
-      answer = () => Response.json({ ok: false, status: 404, message: 'Gone.' }, { status: 502 })
-      game.act(CREATOR, 'changeLog.broadcast', { message: 'Back in five' })
-      await Promise.all(waiting)
-      expect(told()).toBe(2)
     } finally {
       warn.mockRestore()
     }
@@ -891,20 +853,6 @@ describe('the Campaign room Durable Object', () => {
     // Shown again by them while it is up, it changes nothing.
     game.act(PLAYER, 'safety.showStop', undefined as never)
     expect(waiting).toHaveLength(3)
-  })
-
-  test('the Mediator’s alert is posted after the act; a refused one is not', async () => {
-    const { game, waiting } = await seeded('g-alert')
-    expect(game.act(PLAYER, 'changeLog.broadcast', { message: 'Dust storm' })).toMatchObject({
-      ok: false
-    })
-    expect(waiting).toHaveLength(0)
-    game.act(CREATOR, 'setMediator', { userId: CREATOR, mediator: true })
-    expect(game.act(CREATOR, 'changeLog.broadcast', { message: 'Dust storm' })).toMatchObject({
-      ok: true
-    })
-    expect(waiting).toHaveLength(1)
-    await Promise.all(waiting)
   })
 
   test('a lease the alarm cannot settle is logged and tried again; a socket needs the Worker’s headers', async () => {

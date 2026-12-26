@@ -61,7 +61,7 @@ export function hasPage(schemaName: string): boolean {
  * Only a dataset record of a schema with pages has one. A record with no `id`
  * was assembled for display (a crawler bay's commander is its bay's embedded
  * `npc` object, dressed as an `npcs` entity so it wears the NPC card,
- * `resolveNestedEntities`), and a meta schema has no pages; a link built for
+ * `nestedEntityGroups`), and a meta schema has no pages; a link built for
  * either would 404, so it gets none and renders unlinked.
  */
 export function entityHref(entity: RefEntity): string | undefined {

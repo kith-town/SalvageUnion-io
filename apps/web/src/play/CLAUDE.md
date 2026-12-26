@@ -6,5 +6,5 @@ sheet's Roll borrows. A Campaign links to its characters' sheets and writes none
 
 - Files: the hub `PlayLanding.tsx`; a Game's page, invites and Prep `games/`;
   notices `TableNotices.tsx`, `GameNotices.tsx`; Stop Sign `useStopSign.ts`;
-  NPC picking and proposals `mediator/`; crafting `CraftingBay.tsx`.
+  NPC picking `mediator/`; crafting `CraftingBay.tsx`.
 - Shot: `:game`, `:invite`, signed in.

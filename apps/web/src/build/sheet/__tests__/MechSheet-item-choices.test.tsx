@@ -12,10 +12,10 @@
 import { describe, expect, mock, test } from 'bun:test'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Mech } from 'game-domain/schemas/mech'
+import { resolveSystemRef } from 'salvageunion-reference/rules'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
-import { resolveSystem } from '../../../lib/rules/mechItems'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { choicesOf } from '../../wizard/pickColumns'
 import { MechSheet } from '../MechSheet'
@@ -138,7 +138,7 @@ describe('MechSheet — an item’s chosen options', () => {
     }
     expect(read(makeMech({ systems: [TURRET] }))).toContain('Choice not made')
     expect(read(makeMech({ systems: [PLAIN] }))).not.toContain('Choice not made')
-    const turret = must(resolveSystem(TURRET))
+    const turret = must(resolveSystemRef(TURRET))
     const picks = Object.fromEntries(choicesOf(turret).map(choice => [choice.id, ['Picked']]))
     expect(read(makeMech({ systems: [TURRET], itemChoices: { [TURRET]: picks } }))).not.toContain(
       'Choice not made'

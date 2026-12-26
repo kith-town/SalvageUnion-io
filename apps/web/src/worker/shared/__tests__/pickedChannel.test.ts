@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import type { BotRelay } from 'game-domain/botWire'
 import { BOT_RELAY_PLACES_PATH } from 'game-domain/botWire'
-import { bindingForGame } from '../channelBindings'
+import { gameBindingView } from '../channelBindings'
 import {
   bindablePlaces,
   bindPicked,
@@ -73,7 +73,7 @@ describe('binding a channel picked on the site', () => {
       gameId: 'g-1',
       gameName: 'Reclamation'
     })
-    expect(await bindingForGame(db, 'g-1')).toMatchObject({
+    expect(await gameBindingView(db, 'g-1')).toMatchObject({
       channelId: '300',
       channelName: 'rolls'
     })

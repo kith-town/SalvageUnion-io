@@ -1,7 +1,6 @@
 /**
- * useVitalControl — how a live number steps, wherever it is drawn: the sheet's
- * header strip (`Strip`) and the phone's vitals block (`PhoneVitals`) share
- * it, so a vital words, clamps and writes one way (R12: one stepper).
+ * useVitalControl — how a live number steps, in the sheet's header strip (`Strip`):
+ * a vital words, clamps and writes one way (R12: one stepper).
  *
  * Writes are server-first: the replica keeps the old value until the server
  * answers, one write after another. The kit's `Stepper` draws the value last
@@ -22,7 +21,7 @@ import type { TrackSegmentState } from './pipRows'
 import { pipClickValue, trackSegmentState } from './pipRows'
 import type { ProvenanceLine } from './StatProvenance'
 
-/** A live number's row: the shape `Strip` and `PhoneVitals` both take. */
+/** A live number's row, as `Strip` takes it. */
 export type PhoneVital = {
   /** The row's key, and its `data-vital`. */
   key: string

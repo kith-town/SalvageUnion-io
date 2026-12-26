@@ -5,7 +5,7 @@
  * callsign; nothing else joins the two.
  *
  * The one place a pilot is named: the Builder, the wizards, menus,
- * toasts, downloads, a Game's Crew, Play, the rooms' rosters and proposals and
+ * toasts, downloads, a Game's Crew, Play, the rooms' rosters and
  * the bot's cards all read it, so a pilot never goes by one name in a list and
  * another on a seat. The `noInlinePilotName` lint rule holds the app to it.
  */
@@ -25,11 +25,6 @@ export function pilotLabel(pilot: Named | null | undefined): string {
   return pilotLabelOf(pilot) ?? 'Pilot'
 }
 
-/** The same name where a line has room for one word (a door: "Play GHOST"). */
-export function pilotCallsign(pilot: Named | null | undefined): string {
-  return pilotLabel(pilot)
-}
-
 /**
  * What a new callsign writes. A name left blank was stored as the callsign, so
  * while the two still match both change: else the old callsign stays behind as
@@ -39,6 +34,6 @@ export function callsignPatch(
   pilot: { callsign?: string; name?: string },
   callsign: string
 ): { callsign: string; name?: string } {
-  const matched = (pilot.name ?? '').trim().toLowerCase() === pilotCallsign(pilot).toLowerCase()
+  const matched = (pilot.name ?? '').trim().toLowerCase() === pilotLabel(pilot).toLowerCase()
   return matched ? { callsign, name: callsign } : { callsign }
 }

@@ -18,30 +18,19 @@ import { pilotMechIds } from './games/seatRows.model'
 export type HubChip = { key: string; label: string; value?: string }
 
 /**
- * A Game's chips, in order: its open proposals, when it last played, its next
- * plan, and its Discord channel, once one is bound.
+ * A Game's chips, in order: when it last played, its next plan,
+ * and its Discord channel, once one is bound.
  */
 export function gameChips(args: {
   /** The bound channel as `#salvage-run`; null or absent with none. */
   channel?: string | null
-  /** Proposals still open: the viewer's to answer and the ones they sent (r7 C11). */
-  pending?: number
   /** When the table last played, as it reads (`2 days ago`); null or absent when it never has. */
   played?: string | null
   /** The next plan (`sessionPlans`); null or absent with none. */
   next?: string | null
 }): HubChip[] {
-  const { channel, pending = 0, played, next } = args
+  const { channel, played, next } = args
   return [
-    ...(pending > 0
-      ? [
-          {
-            key: 'pending',
-            label: playCopy('proposals'),
-            value: playCopy('nPending', { n: pending })
-          }
-        ]
-      : []),
     ...(played ? [{ key: 'played', label: playCopy('lastPlayed'), value: played }] : []),
     ...(next ? [{ key: 'next', label: playCopy('nextPlan'), value: next }] : []),
     ...(channel ? [{ key: 'channel', label: channel }] : [])

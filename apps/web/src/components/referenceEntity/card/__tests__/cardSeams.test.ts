@@ -6,15 +6,16 @@
  * suites and by the reference output gate; these pin the rules directly, so a change
  * to one fails here, next to the rule, rather than as a text diff on a page.
  */
+
 import { describe, expect, test } from 'bun:test'
 import type { RefMetaEntity, RefObjectContentBlock } from 'salvageunion-reference'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { entityFixture } from 'salvageunion-reference/testing'
+import { GREY_BAND } from '../../../atoms/wallPaint'
 import { resolveBodyBlocks, resolveBodyLayout } from '../bodyBlocks'
 import { bonusCells, buildHeaderStats, resolveTechScaling } from '../cardCells'
 import {
   dullBand,
-  GREY_HEADER,
   resolveCardColors,
   resolveCardInteraction,
   resolveFrameWidth,
@@ -221,7 +222,7 @@ describe('cardChrome', () => {
     for (const fill of ['tone', 'ink'] as const) {
       expect(resolveCardColors({ tone, isDown: 'destroyed', fill })).toEqual({
         onBand: 'ink',
-        bandColor: GREY_HEADER
+        bandColor: GREY_BAND
       })
     }
   })

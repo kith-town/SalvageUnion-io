@@ -7,7 +7,6 @@ import {
   searchNameWords,
   searchOneSlipAway,
   searchSquashedName,
-  searchWordStem,
   suggestSearchQuery,
   tokenizeSearchQuery
 } from '../searchRanking'
@@ -251,19 +250,6 @@ describe('question filler and word forms', () => {
     expect(matchSearchTokens(['carried'], [], has('carry weight')).matches).toBe(true)
     expect(matchSearchTokens(['carried'], [], has('you (carry it')).matches).toBe(true)
     expect(matchSearchTokens(['str/dex'], [], has('str dex')).matches).toBe(true)
-  })
-
-  test('a word is cut back to a stem another form holds', () => {
-    expect(searchWordStem('salvaging')).toBe('salvag')
-    expect(searchWordStem('overheating')).toBe('overheat')
-    expect(searchWordStem('abilities')).toBe('ability')
-    expect(searchWordStem('damaged')).toBe('damag')
-    expect(searchWordStem('mechs')).toBe('mech')
-    expect(searchWordStem('chassis')).toBe('chassis')
-    // Too short to cut, or nothing to cut.
-    expect(searchWordStem('ring')).toBe('ring')
-    expect(searchWordStem('boss')).toBe('boss')
-    expect(searchWordStem('heat')).toBe('heat')
   })
 
   test('a token matches through its stem', () => {

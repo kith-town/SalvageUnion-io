@@ -47,7 +47,7 @@ export function NewUnitRoute({
   kind: SheetKind
   search: NewUnitSearch
   wizard: (props: UnitWizardProps) => ReactNode
-  /** `/mechs/new` only: the book pattern its deep link names, for the chooser. */
+  /** `/mechs/new` only: the book pattern its deep link names. */
   book?: { chassis?: string | undefined; pattern?: string | undefined }
 }) {
   const navigate = useNavigate()

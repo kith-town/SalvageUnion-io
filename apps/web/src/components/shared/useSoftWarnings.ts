@@ -71,7 +71,7 @@ type UseSoftWarningsOptions<T extends Exclude<EntityKind, 'npc'>> = {
   evaluate?: typeof defaultEvaluate
   /**
    * Injectable store hook — defaults to useUnits.
-   * Pass a stub in tests to avoid Zustand side effects.
+   * Pass a stub in tests to avoid the real store's side effects.
    */
   store?: UnitsStore
 }

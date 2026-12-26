@@ -92,8 +92,6 @@ type AnyNpcDesignerProps = {
   gameId?: string | undefined
   /** The page's tabs, Any NPC | Crawler crew. */
   tabs?: ReactNode
-  /** The page's acts, in the header. */
-  acts?: ReactNode
 }
 
 /** A template waiting to be applied: the denizen and the kind it is. */
@@ -147,6 +145,8 @@ function NpcDesignerSteps({
   draft,
   existing
 }: AnyNpcDesignerProps & {
+  /** The page's acts, in the header. */
+  acts?: ReactNode
   draft: WizardDraft<NpcFormState>
   /** The saved NPC being redesigned; absent, a new one is designed. */
   existing?: Npc

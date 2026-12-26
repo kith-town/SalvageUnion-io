@@ -37,7 +37,7 @@ const noteStyle = { ...dialogNoteStyle, margin: 0 } satisfies CSSProperties
 type BlankCreateDialogProps = {
   kind: SheetKind
   open: boolean
-  /** Dismissed without creating — navigate back to the chooser. */
+  /** Dismissed without creating — navigate back to the wizard. */
   onClose: () => void
   /** Created — navigate to /{kind}s/{id}. */
   onCreated: (id: string) => void

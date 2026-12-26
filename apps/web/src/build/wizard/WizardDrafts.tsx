@@ -13,7 +13,7 @@ import { ConfirmDialog } from '../../components/app'
 import { Button, Callout, tokens } from '../../components/index'
 import { useGo } from '../../components/shared/useGo'
 import { wizardDrafts } from '../../lib/wizard/draftSummary'
-import { clearWizardDraft, DRAFT_SCOPE, wizardDraftKey } from '../../lib/wizard/wizardDraft'
+import { clearWizardDraft, wizardDraftKey } from '../../lib/wizard/wizardDraft'
 import { buildWizardCopy } from '../../messages/build-wizard'
 
 const NEW_PATH: Record<SheetKind, string> = {
@@ -60,12 +60,7 @@ export function WizardDrafts({ onDiscard }: { onDiscard?: (() => void) | undefin
           onDiscard?.()
         }}
       />
-      <ul
-        aria-label={buildWizardCopy(
-          DRAFT_SCOPE === 'tab' ? 'draftsInThisTab' : 'draftsInThisBrowser'
-        )}
-        style={LIST}
-      >
+      <ul aria-label={buildWizardCopy('draftsInThisBrowser')} style={LIST}>
         {drafts.map(draft => (
           <li key={draft.kind} style={LINE}>
             <span>{buildWizardCopy('draftLine', { label: draft.label })}</span>

@@ -21,10 +21,10 @@ import { RootErrorComponent } from '../components/shared/RouteErrors'
 import { SiteFooter } from '../components/shared/SiteFooter'
 import { SyncLine } from '../components/shared/SyncLine'
 import { UnionBarSlots } from '../components/shared/UnionBarSlots'
+import { useMyPerson } from '../lib/auth/session'
 import { areaTitle } from '../lib/pageTitle'
 import { preloadGameData } from '../lib/useGameData'
 import { ReplicaSync } from '../replica/ReplicaSync'
-import { useViewerId } from '../replica/roomCalls'
 import { SyncProvider } from '../replica/SyncProvider'
 import { useSync } from '../replica/syncContext'
 import { AfloatStrip } from '../shell/Afloat'
@@ -98,7 +98,7 @@ const TableNotices = lazy(() =>
 )
 
 function TableNoticesMount({ pathname }: { pathname: string }) {
-  const person = useViewerId()
+  const person = useMyPerson()
   if (person === null) return null
   return (
     <Suspense fallback={null}>

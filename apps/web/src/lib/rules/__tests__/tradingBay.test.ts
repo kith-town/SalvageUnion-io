@@ -4,7 +4,6 @@ import type { Roll } from 'salvageunion-reference/rules'
 import {
   performTradingRoll,
   researchCraftTl,
-  tradePrice,
   tradingAvailability,
   tradingSourceTl
 } from '../tradingBay'
@@ -59,13 +58,6 @@ describe('the Trade Caravan’s Improved Trading Bay (p.217)', () => {
     expect(asked).toHaveLength(2)
     expect((await roll('trade-caravan', 1, 1)).availability).toBe('nothing')
     expect(await roll('battle', 1, 7)).toEqual({ roll: 1, availability: 'nothing', sourceTl: 3 })
-  })
-
-  it('takes the Savvy Trader’s 1 Scrap off, to a minimum of one', () => {
-    expect(tradePrice(5, 'trade-caravan')).toBe(4)
-    expect(tradePrice(1, 'trade-caravan')).toBe(1)
-    expect(tradePrice(5, 'battle')).toBe(5)
-    expect(tradePrice(5, undefined)).toBe(5)
   })
 })
 

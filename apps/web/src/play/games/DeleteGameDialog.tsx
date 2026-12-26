@@ -41,11 +41,12 @@ import { PRODUCT } from 'game-domain/product'
 import { useState } from 'react'
 import { ConfirmDialog } from '../../components/app'
 import { Checkbox, toast } from '../../components/index'
+import { useMyPerson } from '../../lib/auth/session'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { handedBack } from '../../lib/games/assignmentNotices'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
-import { useGamesCall, useViewerId } from '../../replica/roomCalls'
+import { useGamesCall } from '../../replica/roomCalls'
 import { leavingOnPurpose } from '../tableNotices.model'
 
 /** The little a confirm needs to know: what it is ending, and how big it is. */
@@ -75,7 +76,7 @@ const unitCount = (n: number) => `${n} ${n === 1 ? 'unit' : 'units'}`
 
 export function DeleteGameDialog({ game, onClose, onDeleted }: Props) {
   const destroy = useGamesCall('games.destroy')
-  const viewerId = useViewerId()
+  const viewerId = useMyPerson()
   // What is unassigned comes to the Mediator: counted for the one toast that says so.
   const listing = useGameListing(game?._id ?? null)
   const came = game?.templateUnits?.came ?? 0

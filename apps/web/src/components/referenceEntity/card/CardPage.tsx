@@ -461,7 +461,7 @@ export function CardPage({
             {opening && <div className="su-entity-page__opening">{opening}</div>}
             {(subLine || body) && (
               <div className="su-entity-page__prose">
-                {bodyLabel && <Slab as={sectionAs} label={bodyLabel} flush />}
+                {bodyLabel && <Slab as={sectionAs} label={bodyLabel} />}
                 {subLine}
                 {/* The opening is a section: a term links once (`ProseSection`). */}
                 <ProseSection>{body}</ProseSection>

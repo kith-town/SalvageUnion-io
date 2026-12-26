@@ -63,6 +63,7 @@ export type Area = keyof typeof AREA_NAV
  * area's landing page, signed in and signed out: a link with no target only
  * changes the address (MD-03, SB-07, PT-22). The landing pages' tests check
  * every one.
+ * @testOnly
  */
 export function areaAnchors(area: Area): string[] {
   return AREA_NAV[area].links.flatMap(link => {

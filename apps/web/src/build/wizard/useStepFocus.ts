@@ -1,6 +1,6 @@
 /**
  * Every wizard step opens at the top with focus on its heading (WCAG 2.4.3),
- * the first included where another page of the app led here (the chooser, left
+ * the first included where another page of the app led here (a list, left
  * scrolled). A builder the browser opened afresh moves no focus: the keyboard
  * starts at the top of the page, as on any other. A step whose one ask is a
  * field opens on it instead (`focusId`: the NPC's name on a template's one

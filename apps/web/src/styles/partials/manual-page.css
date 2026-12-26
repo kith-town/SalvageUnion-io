@@ -169,15 +169,6 @@
   }
 }
 
-/* The lore: quieter than the rules it follows. */
-.su-manual__lore-prose {
-  color: var(--color-ink-2);
-  font-size: var(--text-lede);
-  font-style: italic;
-  line-height: 1.5;
-  max-width: 39.6em; /* 66ch in Barlow; `ch` would follow the stand-in too */
-}
-
 /* ── The chassis ability in the side column ─────── */
 
 /* A phone reads it with the numbers, before the words. */
@@ -321,7 +312,7 @@
 
 .su-searcher__page
   .su-entity-page
-  .su-stat-column:not(.su-stat-column--compact)
+  .su-stat-column.su-stat-column
   .su-stat-column__stat
   > .su-stat-plate--label:has(.su-stat-label--short) {
   --su-tile-label-size: var(--text-chip);

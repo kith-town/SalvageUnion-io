@@ -34,16 +34,13 @@ type Landed =
  * - A named table rolls through @randsum/games/salvageunion (`dieForTable`), any
  *   other on a plain d20; `rollOnTable` reads the row by the same total, or
  *   for a COLUMNS table (Callsign) two d20s: the column, then the entry.
- * - Every roll is handed to `onRollResult`, which Play records on its roll
- *   log (ruleset §1.3), a roll on no row as `NO_EFFECT`. No toast repeats
- *   it: the marked row is the result, shown once (r6 A4).
+ * - No toast repeats the roll: the marked row is the result, shown once (r6 A4).
  */
 export function PlayRollTable({
   table,
   name,
   size = 'full',
-  tone,
-  onRollResult
+  tone
 }: {
   table: RollTableType
   /** The table's name: the bar's title and its die. */
@@ -52,17 +49,12 @@ export function PlayRollTable({
   size?: 'full' | 'mini'
   /** The surface's tone (a CSS colour), whose band paints every other row. */
   tone?: string
-  /**
-   * Called with the outcome's text, its roll key and the dice (one d20, or the
-   * column's and the entry's for a COLUMNS table) on every roll.
-   */
-  onRollResult?: (text: string, key: string, dice: number[]) => void
 }) {
   const [landed, setLanded] = useState<Landed | null>(null)
   const isColumns = table.type === 'columns'
   const rows = isColumns ? [] : digestRollTable(table)
 
-  const standing = useStanding({ onRollResult })
+  const standing = useStanding(true)
 
   /**
    * One roll on the table (`rollOnTable` owns the flat-vs-columns branch, as
@@ -77,20 +69,17 @@ export function PlayRollTable({
     dieForTable(name)
       .then(d20 => {
         // Another table is open by now: this one's dice were never thrown.
-        const here = standing.current
-        if (here === null) return
+        if (standing.current === null) return
         const outcome = rollOnTable(table as RefObjectTable, d20)
         if (!outcome.success) return
         if (outcome.kind === 'columns') {
-          const { columnKey, columnRoll, entryRoll, value } = outcome
+          const { columnKey, value } = outcome
           const entryKey = String(outcome.entryKey)
           setLanded({ kind: 'columns', column: columnKey, entry: entryKey, text: value })
-          here.onRollResult?.(value, entryKey, [columnRoll, entryRoll])
           return
         }
         if (outcome.kind === 'no-effect') {
           setLanded({ kind: 'none', roll: outcome.roll, text: NO_EFFECT })
-          here.onRollResult?.(NO_EFFECT, '', [outcome.roll])
           return
         }
         const { key, roll: die } = outcome
@@ -101,7 +90,6 @@ export function PlayRollTable({
         }
         const text = entry.label ? `${entry.label}: ${entry.value}` : entry.value
         setLanded({ kind: 'bands', key, roll: die, text })
-        here.onRollResult?.(text, key, [die])
       })
       .catch(() => toast(playCopy('rollFailed')))
       .finally(() => {

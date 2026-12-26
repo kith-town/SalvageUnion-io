@@ -1,9 +1,7 @@
 /**
- * What a table plays under, as its room serves it (`rooms/protocol.ts`): the
- * Scene, the area being salvaged and the Stop Sign; the table in play: the roster, the seats, the Downtime, the
- * proposals, the rolls and alerts and the crew's vitals; for its Mediator only, the
- * Opposition tray and the encounter being run; and, from the account room, who
- * may read each saved pattern. Each record is per reader (who showed the Stop Sign never leaves the
+ * A table's state, as its room serves it (`rooms/protocol.ts`): the Stop
+ * Sign, the primary crawler, the roster, the events and the crew's vitals;
+ * and, from the account room, who may read each saved pattern. Each record is per reader (who showed the Stop Sign never leaves the
  * room) and only means anything live, so it is held in memory per room scope
  * rather than in the replica's tables: a reload starts from the room's next
  * snapshot, and offline a screen shows none of it.
@@ -15,38 +13,11 @@
 import type { RecordTable } from '../rooms/protocol'
 import type { Scope } from './replica'
 
-const STATE_TABLES = [
-  'scene',
-  'salvageArea',
-  'safety',
-  'session',
-  'game',
-  'opposition',
-  'mediator',
-  'members',
-  'seats',
-  'downtime',
-  'proposals',
-  'sentProposals',
-  'rolls',
-  'alerts',
-  'events',
-  'crew',
-  'sharing'
-] as const
+const STATE_TABLES = ['safety', 'game', 'members', 'events', 'crew', 'sharing'] as const
 export type StateTable = (typeof STATE_TABLES)[number]
 
 /** The tables a query answered with one row (or null); every other answered a list. */
-const ONE_ROW: ReadonlySet<StateTable> = new Set([
-  'scene',
-  'salvageArea',
-  'safety',
-  'session',
-  'game',
-  'downtime',
-  'mediator',
-  'crew'
-])
+const ONE_ROW: ReadonlySet<StateTable> = new Set(['safety', 'game', 'crew'])
 
 type Body = Record<string, unknown>
 type StateRecord = { appId: string; body: Body }
@@ -99,8 +70,7 @@ export function forgetTableState(scope?: Scope): void {
 
 /**
  * The table as its read answers: undefined before the scope's
- * snapshot, then the one record or null, or every record (the Opposition, `{ _id, body }` per NPC as
- * `mediator.npcs` answered; sharing, each pattern's with its id as `appId`).
+ * snapshot, then the one record or null, or every record (sharing, each pattern's with its id as `appId`).
  * Stable between changes, for `useSyncExternalStore`.
  */
 export function readTableState(scope: Scope, table: StateTable): unknown {
@@ -112,13 +82,7 @@ export function readTableState(scope: Scope, table: StateTable): unknown {
       ? undefined
       : ONE_ROW.has(table)
         ? ([...rows.values()][0] ?? null)
-        : [...rows].map(([id, body]) =>
-            table === 'opposition'
-              ? { _id: id, body }
-              : table === 'sharing'
-                ? { ...body, appId: id }
-                : body
-          )
+        : [...rows].map(([id, body]) => (table === 'sharing' ? { ...body, appId: id } : body))
   answers.set(key, answer)
   return answer
 }

@@ -73,10 +73,10 @@ describe('strip-control scan', () => {
     expect(scan()).toEqual([])
   })
 
-  test("a MiniGroup's own sections are the group's, not a strip's", () => {
+  test("a rule card's own sections are the group's, not a strip's", () => {
     // A bay: its Mini, then its When Damaged fold, in one bordered group.
     const token = `<div class="su-entity-mini"><span class="su-entity-mini__pill"><span class="su-entity-mini__name">Mech Bay</span><span data-chip-group><button>Dock</button></span></span></div>`
-    document.body.innerHTML = `<ul><li data-top="0"><div class="su-mini-group">${token}<section><button>Expand Mech Bay When Damaged</button></section></div></li></ul>`
+    document.body.innerHTML = `<ul><li data-top="0"><div class="su-rule-card">${token}<section><button>Expand Mech Bay When Damaged</button></section></div></li></ul>`
     expect(scan()).toEqual([])
   })
 

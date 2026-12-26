@@ -51,7 +51,7 @@ type PilotSheetProps = {
   pilot: Pilot
   /**
    * Injectable store — defaults to useUnits.
-   * Pass a stub in tests to avoid Zustand side effects.
+   * Pass a stub in tests to avoid the real store's side effects.
    */
   store?: UnitsStore
   /** When true, every edit affordance is suppressed (a sheet the viewer cannot write (public, crewmate's, Starter Set, or Read)). */

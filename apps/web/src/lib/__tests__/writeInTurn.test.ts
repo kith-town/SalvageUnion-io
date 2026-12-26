@@ -1,41 +1,11 @@
 /** A step that waits out a dropped connection does not hold back the writes after it. */
 
 import { afterEach, expect, test } from 'bun:test'
-import { resetSync, setSyncStatus } from '../../replica/sync'
+import { resetSync } from '../../replica/sync'
 import { inPartnerTurn } from '../partnerTurn'
-import {
-  inUnitTurns,
-  loadoutTurn,
-  pilotTurn,
-  scrapTurn,
-  stepInTurn,
-  writeInTurn
-} from '../writeInTurn'
+import { inUnitTurns, loadoutTurn, pilotTurn, scrapTurn, writeInTurn } from '../writeInTurn'
 
 afterEach(() => resetSync())
-
-test('the next write waits for the step online, and goes on once the tab is offline', async () => {
-  setSyncStatus('live')
-  const ran: string[] = []
-  let answer: (made: boolean) => void = () => {}
-  const step = stepInTurn('p:pilot', () => new Promise<boolean>(done => (answer = done)))
-  const mark = writeInTurn('p:pilot', async () => ran.push('mark'))
-  await Bun.sleep(0)
-  expect(ran).toEqual([])
-  setSyncStatus('offline')
-  await mark
-  expect(ran).toEqual(['mark'])
-  // The step is still the room's to answer.
-  answer(true)
-  expect(await step).toBe(true)
-})
-
-test('a refused step says so, and the next write goes on', async () => {
-  const step = stepInTurn('p:pilot', () => Promise.reject(new Error('refused')))
-  const mark = writeInTurn('p:pilot', async () => 'made')
-  expect(step).rejects.toThrow('refused')
-  expect(await mark).toBe('made')
-})
 
 test('a change to several units waits for each of their turns, and takes none twice', async () => {
   const lands: (() => void)[] = []

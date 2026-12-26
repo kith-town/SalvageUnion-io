@@ -13,8 +13,7 @@ import { outwardName } from './people'
 /**
  * A Game room's posts to the table's Discord channel, through the bot Worker's
  * relay (`apps/discord-bot/src/worker/relay.ts`): the Stop Sign (the bot's
- * fixed words), the Mediator's alert (Tell the table, its words) and the
- * table's events (what members did, one line each). While a
+ * fixed words) and the table's events (what members did, one line each). While a
  * channel is bound everything posts there, with no opt-in; unbinding is how it
  * stops.
  *
@@ -64,18 +63,6 @@ export function postStopSign(
 ): Promise<Heard> {
   return postToTable(env, gameId, runners, 'stopSign', (relay, channelId) =>
     relay.stop({ channelId })
-  )
-}
-
-/** The Mediator's alert (Tell the table), to the table's channel. */
-export function postTableAlert(
-  env: StopSignEnv,
-  gameId: string,
-  message: string,
-  runners: readonly string[] = []
-): Promise<Heard> {
-  return postToTable(env, gameId, runners, 'alert', (relay, channelId) =>
-    relay.alert({ channelId, message })
   )
 }
 

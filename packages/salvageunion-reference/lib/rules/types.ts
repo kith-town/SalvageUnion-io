@@ -17,7 +17,7 @@
  * Per the Core Book "TECH LEVELS" box (p.3), TECH 6 covers "BIO AND NANITE TECH";
  * Bio/Nanite systems & modules exist in the catalog and must be selectable.
  */
-export type TechLevel = 1 | 2 | 3 | 4 | 5 | 6 | 'B' | 'N' | 'C'
+type TechLevel = 1 | 2 | 3 | 4 | 5 | 6 | 'B' | 'N' | 'C'
 
 /** The numeric Tech Levels, in order: the one home for the 1–6 range (Scrap pool buckets, steppers). */
 export const NUMERIC_TECH_LEVELS = [1, 2, 3, 4, 5, 6] as const

@@ -22,11 +22,9 @@ export { dieForTable, rollD20, rollForTable } from '../lib/dice'
 // THE show/hide fold: open state plus the toggle's aria-expanded / aria-controls.
 export { useDisclosure } from '../lib/useDisclosure'
 // The one viewport media-query hook (a breakpoint read in JS, not CSS).
-export { useMediaQuery } from '../lib/useMediaQuery'
 /** `CSSProperties` that also admits `--custom-property` keys (see styles/cssVars). */
 export type { CSSVarStyle } from '../styles/cssVars'
 export { ActivationCost } from './atoms/ActivationCost'
-export type { BadgeTone } from './atoms/Badge'
 // Badge — the unified stamp-chip family: the quiet keyword chip is
 // `surface="quiet"`, the status badge is StatusBadge (domain vocabulary), and a
 // pill is `Badge surface="outline"`/`"tone"`.
@@ -34,7 +32,6 @@ export { Badge } from './atoms/Badge'
 // BreadcrumbTrail — a page's trail, for the Union bar or a page's band (`ChapterBandTrail`)
 export { BreadcrumbTrail } from './atoms/BreadcrumbTrail'
 export { Button } from './atoms/Button'
-export { buttonVariants } from './atoms/buttonVariants'
 // ChapterBand — the page title notched into a band in the chapter's colour
 export { ChapterBand } from './atoms/ChapterBand'
 export { ChapterBandTrail } from './atoms/ChapterBandTrail'
@@ -48,16 +45,13 @@ export { CloseButton } from './atoms/CloseButton'
 // chip-well editor (`ChipListEditor`) composes it.
 // Copied — a copy control's own Check swap and polite status (chrome K5).
 // capsLabel — the one caps recipe (§3.12): a label in caps asks it for its class.
-export type { CapsLabelProps } from './atoms/capsLabel'
 export { capsLabel } from './atoms/capsLabel'
 export type { ChapterTone } from './atoms/chapterBandColor'
 export { CHAPTER_BAND_COLOR } from './atoms/chapterBandColor'
 export { Eyebrow } from './atoms/Eyebrow'
-export type { Fact } from './atoms/Facts'
 export { Field, Select } from './atoms/Field'
 // FieldError — the one single-message validation line (role="alert", danger tone)
 // Skeletons
-export { Ghost } from './atoms/Ghost'
 // The one link look (ruleset §3.1): rust is painted only by Button and by
 // InlineRef, so a prose link in either app is an InlineRef.
 export { InlineRef } from './atoms/InlineRef'
@@ -65,10 +59,6 @@ export { Input, Textarea } from './atoms/inputs'
 // The focus vocabulary — exported so the apps' focus treatment uses these
 // rungs rather than their own.
 export { FOCUS_RING } from './atoms/interaction'
-// KofiButton — the Ko-fi support widget, with a plain link until its script loads
-export { KofiButton } from './atoms/KofiButton'
-// A phone's vitals block, for the sheets and Play.
-export type { PhoneVital, VitalLimit } from './atoms/PhoneVitals'
 export { PlateCite } from './atoms/PlateCite'
 export { ScrapSplit } from './atoms/ScrapSplit'
 export { SearchField } from './atoms/SearchField'
@@ -78,26 +68,21 @@ export type { SlabCount } from './atoms/Slab'
 export { Slab } from './atoms/Slab'
 // Cargo / inventory — dashed addressable slot cells (ruleset §5, atom 10)
 // Speckle — the light speckle on a colour band or ink ground (ruleset §3.5.1).
-export { Speckle } from './atoms/Speckle'
-export type { StatState } from './atoms/Stat'
 export { Stat } from './atoms/Stat'
-export { StatColumn } from './atoms/StatColumn'
 export type { ProvenanceLine } from './atoms/StatProvenance'
 export { StatusBadge } from './atoms/StatusBadge'
-export type { StripFigureProps } from './atoms/Strip'
-// How a surface draws its section heads (stamp | rule).
-export type { SlabLook } from './atoms/slabLook'
-export { SlabLookProvider, useSlabLook } from './atoms/slabLook'
 // Base typography
 export { Text } from './atoms/Text'
 export { Toggle } from './atoms/Toggle'
-export { ToggleCard } from './atoms/ToggleCard'
 // ToneStrip — the 8px colour band that opens a section from above (§3.10).
 export { ToneStrip } from './atoms/ToneStrip'
 export { useModKeyHint } from './atoms/useModKeyHint'
 // USER_MADE_HATCH — the hatch a user-made page wears on its colour bands
 // (ruleset §3.9): ChapterBand's `userMade`, and the page's hatched foot.
 export { USER_MADE_HATCH } from './atoms/userMadeHatch'
+// KofiButton — the Ko-fi support widget, with a plain link until its script loads
+// A phone's vitals block, for the sheets and Play.
+export type { PhoneVital, VitalLimit } from './atoms/vitalControl'
 // Stat trackers (The app design handoff — design-spec §2.7)
 // AbilityTrack — an ability tree on its track (tier numerals, a Legendary
 // tree's "or"): the SRD's class page and abilities Tree, the app's pilot sheet.
@@ -116,12 +101,10 @@ export { BrandCard } from './compositions/BrandCard'
 // EntitySearcher (The app's SheetPickerModal applies it itself).
 // ContentsChapter — a chapter of the Contents: the SRD home's index, the Mediator's Reference
 // CardImage — an entity's art plate (a card's image, the home page's hero).
-export { CardImage } from './compositions/CardImage'
 export type { ContentsGroup, ContentsRow } from './compositions/ContentsChapter'
 export { ContentsChapter } from './compositions/ContentsChapter'
 export { heroImageSizes } from './compositions/cardImageSizes'
 // SearchBox — the kit's st-search driving a search's own field and list.
-export { defineSearchBox } from './compositions/defineSearchBox'
 // digestRollTable — a banded d20 table as rows, highest first (the book's order);
 // digestColumnsTable — a two-roll columns table (Callsign) as its columns
 export type {
@@ -161,9 +144,7 @@ export {
 export { RollTableInstrument } from './compositions/RollTableInstrument'
 // rollRangeLabel — a row's key as a roll's toast prints it ("11–19").
 export { rollRangeLabel } from './compositions/rollTableBands'
-export { SearchBox } from './compositions/SearchBox'
 // SearchListbox — the one list a search's results hang in (Minis or Compacts, `form`).
-export { SearchListbox } from './compositions/SearchListbox'
 // StartHere — the one onboarding block, on the SRD's home and the app's front door
 export type { StartHereStep } from './compositions/StartHere'
 export type { TreeTrack } from './compositions/treeTrack'
@@ -185,15 +166,13 @@ export { useOverlayRoot } from './containers/dialogContext'
 // DialogActions — a dialog's buttons, right-aligned and wrapping.
 // EmptyState — dashed stamp-headline empty slot (ruleset §"Empty state")
 export { EmptyState } from './containers/EmptyState'
-// FeedLine — one entry in a feed (a roll, an alert, a proposal, a change) in
+// FeedLine — one entry in a feed (a roll, an alert, a change) in
 // a FeedList; FeedTime writes its time in the format that feed reads in.
 // HeaderMenu — a dropdown menu (Base UI's menu button): the Union bar's account
 // and Games menus, and the "⋯" overflow on a row.
 export type { HeaderMenuItem } from './containers/HeaderMenu'
 export { HeaderMenu } from './containers/HeaderMenu'
 // loadingCopy — the one "Loading <thing>…" wording Pending, Skeleton and RoutePending share (K6)
-export { loadingCopy } from './containers/loadingCopy'
-export { MasonryColumns } from './containers/MasonryColumns'
 // MiniGrid — contentful Minis as a masonry grid by the room it has (a sheet's
 // abilities, actions, systems and modules; a pattern's loadout)
 export { MiniGrid } from './containers/MiniGrid'
@@ -212,7 +191,7 @@ export { RadioCardGroup } from './containers/RadioCardGroup'
 // action) behind the reference site's island error boundary and the app's root error component.
 export { RecoveryPanel } from './containers/RecoveryPanel'
 export { RowSection } from './containers/RowSection'
-export { Skeleton, SkeletonFrame } from './containers/Skeleton'
+export { Skeleton } from './containers/Skeleton'
 export { SlabSection } from './containers/SlabSection'
 export { SplitFrame } from './containers/SplitFrame'
 export { Stack } from './containers/Stack'
@@ -224,27 +203,22 @@ export type { StatItem } from './containers/statsBarTypes'
 export { TitledBox } from './containers/TitledBox'
 // ToasterMount — the document's one Toaster (K5); `toast` raises an act's notice
 export { ToasterMount } from './containers/Toaster'
-export { ACTION_TOAST_MS, MOST_ACTION_TOASTS, toast } from './containers/toast'
-export { holdToastsOnTop } from './containers/toastPlacement'
+export { MOST_ACTION_TOASTS, toast } from './containers/toast'
 export type { AnnouncedRoll } from './containers/toastRoll'
 export { toastRoll } from './containers/toastRoll'
 // THE ENTITY MODULE'S FACE (`entity/index.ts`, R7): the forms' shared parts,
 // never taken by their paths.
 // - `Chips`: every chip strip, in the class order (C2), a host's own strip
 //   (a Play unit box's relation chips, C11) included.
-// - `Art`: a Compact's art window in its head, a `TitledBox`'s `art` (a sheet's chassis callout).
 // - `Head`: a Compact's band, cut out, the name on a paper tab and the
 //   chips right of it; a page's own cut-out card (the changelog, a class's
 //   paths) heads with it.
 // - `TagItem`, `Tag`, `Tags`, `relation`, `traitTags`: one trait or relation as a
 //   chip (an SRD page's band sets its entity's traits with them; a sheet's
 //   `CLASS | Engineer` is one relation `Tag`, which opens and Peeks it).
-// - `TokenChips`: a contentful Mini's facts and traits as a strip, for a host that
-//   draws the text without the head (Play's open action).
 // - `mentionRef`: the glossary entry a `[[Name]]` names, a trait or a keyword.
 export type { Paint, TagItem } from './entity'
 export {
-  Art,
   Chips,
   FactLine,
   factParts,
@@ -254,7 +228,6 @@ export {
   relation,
   Tag,
   Tags,
-  TokenChips,
   traitTags
 } from './entity'
 // THE ENTITY DISPLAY LANGUAGE (docs/design-system/entity-display-language.md):
@@ -267,15 +240,11 @@ export type { EntitySurfaceValue } from './entity/entitySurfaceContext'
 // host for the read-only card a mention or a trait tag shows on hover, focus
 // or long-press.
 export { Mention } from './entity/forms/Mention'
-// MiniGroup — an entity's contentful Mini and the Minis that belong to it
-// in one subtle border (a crawler bay and its crew), no nesting
 // Ledger — a compared or picked list's one framed table (ledger.md L1 to L9).
 export type {
   LedgerColumn,
-  LedgerGroup,
   LedgerOpenProps,
   LedgerRow,
-  LedgerSelect,
   LedgerSort
 } from './entity/Ledger'
 export { Ledger } from './entity/Ledger'
@@ -283,7 +252,7 @@ export type { LinkedUnit } from './entity/LinkedUnits'
 export { LinkedUnits } from './entity/LinkedUnits'
 // Select mode's one dim (hard rule R15): a pick an app draws by hand dims with it.
 export { SELECT_DIM } from './entity/modes/selectedRing'
-export type { NameRefCandidate, NameRefIndex, NameRefMatch } from './entity/nameRefs'
+export type { NameRefIndex } from './entity/nameRefs'
 export { findNameRefs } from './entity/nameRefs'
 export type { PeekLoader } from './entity/Peek'
 export { PeekHost } from './entity/Peek'
@@ -317,14 +286,11 @@ export { HomebrewStamp } from './referenceEntity/card/HomebrewStamp'
 // The stored-tag test for the book's starting builds, for a page band that
 // wears the stamp (`EntityPageStamps`) outside the card.
 export { isLegalStartingPatternOf } from './referenceEntity/card/legalStartingPattern'
-export { ActionMinis } from './referenceEntity/card/NestedCards'
 // A chassis page's pattern, listed: a player's pattern too, in Edit while they save it.
 export { PatternListing } from './referenceEntity/card/PatternListRow'
 // Entity display system
 export { ReferenceEntityCard } from './referenceEntity/card/ReferenceEntityCard'
-export type { CardFootMeta } from './referenceEntity/card/referenceEntityCardTypes'
 // WhenDamaged — a crawler bay's WHEN DAMAGED block, one renderer on the Page, the card and the live sheet (R18).
-export { WhenDamaged } from './referenceEntity/card/WhenDamaged'
 export { damagedEffectOf } from './referenceEntity/card/whenDamaged.model'
 // Interactive choice cards (granted-equipment choices)
 export type { ChoiceSelections } from './referenceEntity/choiceCard/choiceSelectionHelpers'
@@ -332,7 +298,6 @@ export type { ChoiceSelections } from './referenceEntity/choiceCard/choiceSelect
 export { EntityDetailDialog } from './referenceEntity/EntityDetailDialog'
 export { quotePatternName } from './referenceEntity/pattern/quotePatternName'
 // Entity controls: the live preset (navigateControl).
-export { navigateControl } from './referenceEntity/referenceEntityControls'
 export type { ReferenceEntityControl } from './referenceEntity/referenceEntityControlTypes'
 // TraitProse — prose whose trait and entity names resolve as it renders, one per row.
 export { TraitProse } from './TraitProse'

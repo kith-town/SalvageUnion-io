@@ -1,6 +1,6 @@
 import type { UnitsStore } from '../../replica/units'
 /**
- * makeEntityStoreMock — builds a REAL Zustand store typed exactly as the
+ * makeEntityStoreMock — builds a real store (`createStore`) typed exactly as the
  * production `useUnits` hook, so tests inject it with no
  * through-`unknown` double-cast.
  *
@@ -18,9 +18,9 @@ import type { Mech } from 'game-domain/schemas/mech'
 import type { Npc } from 'game-domain/schemas/npc'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import type { SoftLink } from 'game-domain/schemas/softLink'
-import { create } from 'zustand'
 import type { EntityLookup } from '../../build/sheet/composition.model'
 import type { SoftLinkStore } from '../../build/wiring/useSoftLinks'
+import { createStore } from '../../lib/createStore'
 import type { CreateInput, EntityForType, EntityType } from '../../replica/types'
 import type { ChangeMeta, UnitsState } from '../../replica/units'
 
@@ -130,7 +130,7 @@ export function makeEntityStoreMock(overrides: EntityStoreMockOverrides = {}): U
       })
   }
 
-  return create<UnitsState>(() => state)
+  return createStore(state)
 }
 
 type Unit = Pilot | Mech | Crawler

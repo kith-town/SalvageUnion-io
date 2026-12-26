@@ -1,11 +1,11 @@
 /*
  * The guided builders' stylesheet: the wizard shell and steps
  * (`build/wizard/`), the mech, crawler and pilot builders, and the
- * Guided/Blank chooser. Everything static is a style object over `tokens`;
+ * page of patterns a mech starts from. Everything static is a style object over `tokens`;
  * what is here is what a style object cannot hold (ADR-046): a responsive or
  * stateful value (resting value included, since an inline `style=` beats
  * every rule here) and child-selector stacks. Imported by `WizShell` and by
- * each component that renders outside the shell (the chooser, the Blank
+ * each component that renders outside the shell (the patterns, the Blank
  * dialog, the sheet's pickers); not from `app.css`. Unlayered, like the app's
  * other stylesheets. Breakpoints: sm 40rem, md 48rem, lg 64rem, xl 80rem.
  */
@@ -28,17 +28,7 @@
   margin-block-end: var(--space-20);
 }
 
-/* — The ways to go on (`WizChoice`): side by side where they fit — */
-.su-wiz-choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-32);
-}
-
-.su-wiz-choices > * {
-  flex: 1 1 18rem;
-}
-
+/* — A way to go on (`WizChoice`) — */
 .su-wiz-choice {
   align-items: stretch;
   display: flex;
@@ -55,15 +45,9 @@
   padding-block-end: var(--space-6);
 }
 
-.su-wiz-choice__words,
-.su-wiz-choice__cite {
+.su-wiz-choice__words {
   margin: 0;
   max-width: 70ch;
-}
-
-.su-wiz-choice__cite {
-  color: var(--color-ink-2);
-  font-size: var(--text-body);
 }
 
 .su-wiz-choice__acts {

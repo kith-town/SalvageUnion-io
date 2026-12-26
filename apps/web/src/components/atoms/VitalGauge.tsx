@@ -48,15 +48,7 @@ import {
   STEPPERS_FULL,
   SUB_LABEL
 } from './vitalGaugeFull'
-import {
-  M_CELL,
-  M_CELL_SIDE,
-  M_GRID,
-  M_LABEL,
-  M_SHELL,
-  M_VALUE,
-  miniColumns
-} from './vitalGaugeMini'
+import { M_CELL, M_CELL_SIDE, M_GRID, M_SHELL, M_VALUE, miniColumns } from './vitalGaugeMini'
 import { segment } from './vitalGaugeSegment'
 
 /**
@@ -327,7 +319,7 @@ export function VitalGauge({
         className={className}
         style={{ ...M_SHELL, ...style }}
       >
-        <span className={capsLabel({ size: 'note' })} style={{ ...M_LABEL, color: themed.ink }}>
+        <span className={capsLabel({ size: 'note' })} style={{ ...C_LABEL, color: themed.ink }}>
           {label}
         </span>
         {editable ? slider(gridStyle, cells) : <div style={gridStyle}>{cells}</div>}

@@ -26,17 +26,15 @@ type FeedLineProps = {
   children: ReactNode
   /** Right of the text, wrapping under it when narrow: the time, a state word, actions. */
   end?: ReactNode
-  /** A line no longer in force (a superseded proposal): its text struck through. */
-  struck?: boolean
 }
 
 /**
- * FEED LINE — one entry in a feed: a roll, an alert, a proposal, a change.
+ * FEED LINE — one entry in a feed: a roll, an alert, a change.
  * A paper line in a 1.5px ink-20 frame, its text in body caption; an optional
  * caps head over it and an `end` group at its right. Times go in through
  * `FeedTime`, so every feed writes a time the same way in the format it asks for.
  */
-export function FeedLine({ head, children, end, struck = false }: FeedLineProps) {
+export function FeedLine({ head, children, end }: FeedLineProps) {
   return (
     <li className="su-feed-line">
       {head !== undefined && (
@@ -45,9 +43,7 @@ export function FeedLine({ head, children, end, struck = false }: FeedLineProps)
         </Eyebrow>
       )}
       <div className="su-feed-line__row">
-        <div className="su-feed-line__text" data-struck={struck || undefined}>
-          {children}
-        </div>
+        <div className="su-feed-line__text">{children}</div>
         {end !== undefined && <div className="su-feed-line__end">{end}</div>}
       </div>
     </li>

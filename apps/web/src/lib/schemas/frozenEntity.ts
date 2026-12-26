@@ -3,10 +3,10 @@
  *
  * ## Why this is its own module
  *
- * It began beside the read-only Zustand store that renders the result (now
+ * It began beside the read-only store that renders the result (now
  * `build/sheet/readOnlySheetStore.model.ts`). It moved here when the snapshot
  * publish handler in the Cloudflare Worker needed the same parse, because that
- * store imports `zustand` and the entity store and esbuild follows the module,
+ * store imports the entity store and esbuild follows the module,
  * not the call. Publishing is retired (ADR-036), so today every caller is a
  * renderer again — but a parse that imports nothing but the schemas is still
  * the right shape for a module both platforms could reach, so it stays, and

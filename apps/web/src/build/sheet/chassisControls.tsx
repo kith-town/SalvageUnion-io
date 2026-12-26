@@ -3,7 +3,7 @@
  *
  *   - `ChangeChassis`: the chassis swap, the sheet header's one button (r6 E7).
  *     The picker names what will not fit; Choose keeps it, over the slots, or
- *     "Leave them off" drops it (`CHASSIS_SWAP_KEEPS_OVERFLOW`), and the toast
+ *     "Leave them off" drops it, and the toast
  *     that follows says which, its Undo putting the old chassis and loadout
  *     back. A mech still named for its chassis takes the new one's name (r5 C10).
  *   - `ChassisModderControl`: in the Chassis Ability group's head (C8), the

@@ -106,7 +106,7 @@ type SheetProps = {
   entityStore?: EntityLookup
   /** Injectable soft-link snapshot for testing; the live store when omitted. */
   softLinkStore?: SoftLinkStore
-  /** Injectable store hook (writes); the real Zustand store when omitted. */
+  /** Injectable store hook (writes); the real store when omitted. */
   store?: UnitsStore
   /**
    * Hides Share + disables all stat editing (a sheet the viewer cannot write:

@@ -53,6 +53,7 @@ import {
 import type { UnitRow } from '../../components/shared/UnitRow'
 import { useConfirm } from '../../components/shared/useConfirm'
 import { useGo } from '../../components/shared/useGo'
+import { useMyPerson } from '../../lib/auth/session'
 import { resolveClass } from '../../lib/classRef'
 import { useServerAction } from '../../lib/connection/useServerAction'
 import { useCrawlers, useHydrateEntities, useMechs, usePilots } from '../../lib/entities'
@@ -66,12 +67,11 @@ import {
   rosterSheetHref,
   tableCapabilities
 } from '../../lib/games/gameRoster'
-import { gauge, pool } from '../../lib/units/crewPair'
-import { techLevelReading, VITAL } from '../../lib/units/readings'
+import { gauge, pool, techLevelReading, VITAL } from '../../lib/units/readings'
 import { newInGameHref } from '../../lib/wizard/fromGame'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
-import { useGamesCall, useViewerId } from '../../replica/roomCalls'
+import { useGamesCall } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
 import { useTableRead } from '../../replica/useTable'
@@ -131,7 +131,7 @@ export function GameRoster({ gameId, gameName, pregens }: GameRosterProps) {
   const localMechs: Mech[] = useMechs()
   const localCrawlers: Crawler[] = useCrawlers()
 
-  const viewerId = useViewerId()
+  const viewerId = useMyPerson()
   const roster = members ?? []
   const caps = tableCapabilities({
     viewerId,

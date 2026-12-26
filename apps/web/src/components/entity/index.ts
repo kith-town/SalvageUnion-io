@@ -12,7 +12,6 @@
  * forms' no-React halves from `staticRuntime.ts`.
  */
 
-export { Art } from './parts/Art'
 export { actionTypeStamps } from './parts/actionStamps'
 export { Chips } from './parts/Chips'
 export type { ChipSet } from './parts/chipSet'
@@ -32,7 +31,6 @@ export { cutoutPlace, holeBand, pageBandPaint, paintFor } from './parts/paint'
 export { statTerm, TRAINING_POINTS } from './parts/statTerms'
 export { ChipLink, Tag, Tags } from './parts/Tags'
 export { TermChip } from './parts/TermChip'
-export { TokenChips } from './parts/TokenChips'
 export type { TagItem } from './parts/tagItems'
 export { mentionRef, relation, traitTags } from './parts/tagItems'
 export { tileFacts } from './parts/tileFacts'

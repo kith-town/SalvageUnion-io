@@ -18,16 +18,14 @@ const ENTITY_FRAME_CLASSES = [
   'su-entity-index__frame',
   'su-ec-frame',
   'su-entity-mini__pill',
-  'su-entity-mini__body',
-  'su-mini-group'
+  'su-entity-mini__body'
 ]
 
-/** Where a style object paints an entity's frame (a Card's, a choice option's, a contentful Mini's body, a MiniGroup's). */
+/** Where a style object paints an entity's frame (a Card's, a choice option's, a contentful Mini's body). */
 export const ENTITY_FRAME_STYLE_FILES: readonly string[] = [
   'apps/web/src/components/referenceEntity/card/cardChrome.ts',
   'apps/web/src/components/referenceEntity/choiceCard/ChoiceGroups.tsx',
-  'apps/web/src/components/entity/forms/Mini.tsx',
-  'apps/web/src/components/entity/forms/MiniGroup.tsx'
+  'apps/web/src/components/entity/forms/Mini.tsx'
 ]
 
 const FRAME_COLOUR_PROP =

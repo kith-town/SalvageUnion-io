@@ -18,7 +18,7 @@ describe('a Push', () => {
     const { store, calls } = stubStore(mech, pilot)
     const onApplied = mock(() => {})
     const pushed = pushMech(
-      { store, mech, pilot, crawler: null, roll: dice(2, 12), heatScale: 1, ...over },
+      { store, mech, pilot, crawler: null, roll: dice(2, 12), ...over },
       onApplied
     )
     return { calls, onApplied, pushed }

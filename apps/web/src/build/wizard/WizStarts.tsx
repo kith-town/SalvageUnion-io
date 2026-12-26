@@ -7,7 +7,7 @@
  *    out: "Saving needs a free sign-in.", said once, r7 F5);
  *  - a kept draft: "Draft restored. Start over", one quiet line on the step the
  *    wizard reopened on; Start over asks first, as Cancel does;
- *  - who the build is for (a mech built for a pilot), as the chooser said it.
+ *  - who the build is for (a mech built for a pilot).
  *
  * `NewEntityScreen` provides it around the wizard (`wizStarts.model.ts`); a
  * wizard with none (the NPC designer, a redesign) shows neither.

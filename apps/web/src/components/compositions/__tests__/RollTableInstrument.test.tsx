@@ -159,13 +159,12 @@ describe('RollTableInstrument — a roll brings its row on screen', () => {
     Element.prototype.getBoundingClientRect = realRect
   })
 
-  function Host({ start, open }: { start?: string; open?: boolean }) {
+  function Host({ start }: { start?: string }) {
     const [key, setKey] = useState(start)
     return (
       <RollTableInstrument
         name="Core Mechanic"
         size="full"
-        open={open}
         onRoll={() => setKey('1-19')}
         table={{ kind: 'bands', rows, mark: key ? { key, roll: 7 } : undefined }}
       />
@@ -210,12 +209,6 @@ describe('RollTableInstrument — a roll brings its row on screen', () => {
 
   test('a restored roll does not move the page on load', () => {
     render(<Host start="20" />)
-    expect(scrolled).toEqual([])
-  })
-
-  test('a folded table rolls without scrolling', () => {
-    render(<Host open={false} />)
-    roll()
     expect(scrolled).toEqual([])
   })
 })

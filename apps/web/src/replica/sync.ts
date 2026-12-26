@@ -77,7 +77,10 @@ export function subscribeSync(listener: () => void): () => void {
   }
 }
 
-/** A unit test's reset. */
+/**
+ * A unit test's reset.
+ * @testOnly
+ */
 export function resetSync(next: SyncStatus = 'signedOut'): void {
   current = next
   outdated = false

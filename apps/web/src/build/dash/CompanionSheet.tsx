@@ -19,7 +19,7 @@
 
 import { resolveEffectiveCrawlerLevel } from 'game-domain/crawlerLevel'
 import { sheetPath } from 'game-domain/entityKinds'
-import { pilotCallsign } from 'game-domain/pilotLabel'
+import { pilotLabel } from 'game-domain/pilotLabel'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
 import type { CSSProperties } from 'react'
 import { useMemo } from 'react'
@@ -172,7 +172,7 @@ export function CompanionSheet({
   const entity = block as RefMetaEntity
   const model = toEntityModel(entity)
   const name = partnerDisplayName(partner)
-  const hostName = 'callsign' in host ? pilotCallsign(host) : host.name
+  const hostName = 'callsign' in host ? pilotLabel(host) : host.name
   const techLevel = partnerTechLevel(
     partner,
     'callsign' in host

@@ -63,6 +63,7 @@ import { applyMeta, hideUnionBar, markUnionRoute } from './shellMeta'
  * `cloudflare.config.ts`'s `runWorkerFirst`. A positive list only: a negative
  * pattern sends its matches straight to the assets, and `true` would run the
  * script for every SRD page.
+ * @testOnly
  */
 export const RUN_WORKER_FIRST = [
   APP_BASE,

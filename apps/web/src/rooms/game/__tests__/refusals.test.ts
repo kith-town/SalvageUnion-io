@@ -25,15 +25,6 @@ describe('what the room refuses', () => {
     const { room } = crewed()
     expect(() => room.units.unassign(CREATOR, 'p1', AT)).toThrow('Only its holder')
     expect(() => room.units.setPrimaryCrawler(MEDIATOR, 'p1')).toThrow('not in this Campaign')
-    expect(() =>
-      room.proposals.propose(MEDIATOR, {
-        id: 'pr-c',
-        unitId: 'c1',
-        field: 'name',
-        value: 'x',
-        at: AT
-      })
-    ).toThrow('Only a Pilot or a Mech')
   })
 
   test('a player takes a free sheet for themselves, and only that', () => {
@@ -41,38 +32,6 @@ describe('what the room refuses', () => {
     room.units.create(MEDIATOR, { id: 'p3', kind: 'pilot', body: bodies.pilot('p3'), at: AT })
     expect(() => room.units.assign(PLAYER, 'p3', AT)).toThrow('A crewmate already holds that')
     expect(() => room.units.assign(PLAYER, 'p1', AT, MEDIATOR)).toThrow('Only the Mediator')
-  })
-
-  test('a proposal that no longer fits the sheet is refused when applied', () => {
-    const { room } = crewed()
-    room.proposals.propose(MEDIATOR, {
-      id: 'pr1',
-      unitId: 'p1',
-      field: 'invalid',
-      value: 1,
-      at: AT
-    })
-    expect(() => room.proposals.applyProposal(PLAYER, 'pr1', AT)).toThrow('does not fit this sheet')
-  })
-
-  test('a seat answers for its pilot, and a Mech takes one pilot', () => {
-    const { room } = crewed()
-    expect(() => room.play.setRange(PLAYER, 'm1', 'Long', AT)).toThrow('That Pilot is not')
-    room.play.board(PLAYER, 'p1', 'm1', AT)
-    expect(() => room.play.board(PLAYER, 'p2', 'm1', AT)).toThrow('already aboard')
-    room.play.dismount(PLAYER, 'p1', AT)
-    room.units.submit(PLAYER, [
-      {
-        id: 'wreck',
-        unitId: 'm1',
-        baseSeq: null,
-        at: AT,
-        kind: 'manual',
-        source: 'live-sheet',
-        patch: { destroyed: true }
-      }
-    ])
-    expect(() => room.play.board(PLAYER, 'p1', 'm1', AT)).toThrow('destroyed')
   })
 
   test('a link whose ends do not fit its type is a defect', () => {

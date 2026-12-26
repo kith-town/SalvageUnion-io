@@ -61,7 +61,6 @@ const STRIP = [
   '.su-entity-stamps',
   '[data-chip-group]',
   '[data-chip-overflow]',
-  '.su-entity-index__chips',
   '.su-entity-mini__chips'
 ].join(',')
 

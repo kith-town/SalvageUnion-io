@@ -17,15 +17,13 @@ import type { MechPattern } from 'game-domain/schemas/pattern'
 import { useState } from 'react'
 import { nameToSlug } from 'salvageunion-reference'
 import { EntitySearcher, HeaderMenu } from '../../../components/index'
-import { useConfirm } from '../../../components/shared/useConfirm'
 import { loadoutSlots, patternChassis } from '../../../lib/patterns/patterns'
 import { mechRuleBreaks, ruleBreaksMade } from '../../../lib/rules/ruleBreaks'
 import { mechCopy } from '../../../messages/build-mech'
 import { usePatterns } from '../../../replica/collections'
-import { PATTERN_DELETE_SKIPS_CONFIRM } from '../../rulings.model'
 import { ruleBreakToast } from '../../sheet/ruleBreakToast.model'
 import { SheetPickerModal } from '../../sheet/SheetPickerModal'
-import { deletePatternCopy, deletePatternsHeld } from '../../shelves/patternMenu.model'
+import { deletePatternsHeld } from '../../shelves/patternMenu.model'
 import { RenameDialog } from '../../shelves/RenameDialog'
 import { PatternDescriptionDialog } from './PatternDescriptionDialog'
 
@@ -63,7 +61,6 @@ async function patchPattern(id: string, patch: Partial<MechPattern>): Promise<vo
 export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
   const [renaming, setRenaming] = useState(false)
   const [describing, setDescribing] = useState(false)
-  const { confirm, dialog } = useConfirm()
   const navigate = useNavigate()
   const [editing, setEditing] = useState<Part | null>(null)
   // The shelf's copy, live under the picker; the page's own until it arrives.
@@ -104,21 +101,15 @@ export function PatternEditControls({ pattern }: { pattern: MechPattern }) {
               id: 'delete',
               label: mechCopy('delete'),
               tone: 'danger' as const,
-              // Its notice undoes it, so it asks nothing (r6 E3,
-              // `PATTERN_DELETE_SKIPS_CONFIRM`); the shelf it leaves for drops it.
+              // Its notice undoes it, so it asks nothing (r6 E3); the shelf it leaves for drops it.
               onSelect: () => {
-                const leave = () => {
-                  deletePatternsHeld([own])
-                  void navigate({ to: '/patterns' })
-                }
-                if (PATTERN_DELETE_SKIPS_CONFIRM) leave()
-                else confirm({ ...deletePatternCopy(own), onConfirm: leave })
+                deletePatternsHeld([own])
+                void navigate({ to: '/patterns' })
               }
             }
           ]
         ]}
       />
-      {dialog}
       <PatternDescriptionDialog
         open={describing}
         onClose={() => setDescribing(false)}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { SalvageUnionReference } from 'salvageunion-reference'
-import { COMPONENT_EMBED_MAX_BYTES, componentEmbedFor } from '../componentEmbed'
+import { componentEmbedFor } from '../componentEmbed'
 import { escapeJsonForScript } from '../escapeJsonForScript'
 import { getItemStaticPaths, getPatternStaticPaths } from '../staticPaths'
 
@@ -32,7 +32,7 @@ describe('componentEmbedFor', () => {
     ]
     expect(pages.length).toBeGreaterThan(500)
     for (const json of pages) {
-      expect(bytes(json)).toBeLessThanOrEqual(COMPONENT_EMBED_MAX_BYTES)
+      expect(bytes(json)).toBeLessThanOrEqual(3_000)
       const { component } = parse(json)
       expect(component.components.every(child => child.type !== 17)).toBe(true)
     }

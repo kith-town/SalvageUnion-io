@@ -173,11 +173,9 @@ function describeOverloadOutcome(
 export function describePushOutcome(
   nextHeat: number,
   effect: HeatCheckEffect,
-  /** The Heat the Push added, where a Scene scales it. */
-  gain: number = PUSH_HEAT,
   overloadTable: OverloadTable = 'reactor'
 ): string {
   const r = effect.result
-  const head = `+${gain} Heat → ${nextHeat}. Heat Check ${r.heatCheckRoll} vs Heat ${r.heatAtCheck}`
+  const head = `+${PUSH_HEAT} Heat → ${nextHeat}. Heat Check ${r.heatCheckRoll} vs Heat ${r.heatAtCheck}`
   return `${head} — ${describeOverloadOutcome(r, overloadTable)}`
 }

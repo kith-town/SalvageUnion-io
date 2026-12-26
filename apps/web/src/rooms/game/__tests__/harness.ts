@@ -9,6 +9,7 @@ import { bunSql } from '../../__tests__/bunSql'
 import type { UnitParcel } from '../../handoff'
 import type { ApplyOp, OpInput } from '../../ops'
 import { GAME_ROOM } from '../../schemas'
+import { putSeat, seatOf } from '../../seats'
 import { GameRoomLogic } from '../gameRoomLogic'
 
 /**
@@ -119,4 +120,41 @@ export function parcel(
     links: [],
     seat: null
   }
+}
+
+/** A pilot's seat as Play left it: no act writes one now. */
+export function seat(room: GameRoomLogic, pilotId: string, mechId: string) {
+  putSeat(room.store, {
+    pilotId,
+    mount: { kind: 'boarded', mechId },
+    range: 'Close',
+    activeEffects: [],
+    resolving: null,
+    ejected: false,
+    updatedAt: AT
+  })
+}
+
+/** The seat a pilot has, read as the room keeps it. */
+export function seatIn(room: GameRoomLogic, pilotId: string) {
+  const row = room.store.rows('select * from seats where pilot_id = ?', pilotId)[0]
+  return row === undefined ? null : seatOf(row)
+}
+
+/** A group session left running when Play went away. */
+export function startSession(room: GameRoomLogic, at: number) {
+  room.store.rows("insert into session (id, started_at, started_by) values (1, ?, '')", at)
+}
+
+/** A line of the log as Play kept it. */
+export function logged(room: GameRoomLogic, field: string, after: unknown, at: number) {
+  room.store.rows(
+    'insert into change_log (id, field, after, source, actor_id, ts) values (?, ?, ?, ?, ?, ?)',
+    `id-${++ids}`,
+    field,
+    JSON.stringify(after),
+    'table',
+    MEDIATOR,
+    at
+  )
 }

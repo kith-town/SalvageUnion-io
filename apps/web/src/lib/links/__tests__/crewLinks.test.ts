@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import type { LinkShape } from 'game-domain/links/linkRules'
-import { conflictingLinks, linkKey, linkTypeFor, sameLink } from 'game-domain/links/linkRules'
+import { conflictingLinks, linkTypeFor, sameLink } from 'game-domain/links/linkRules'
 import type { CrewSlot } from 'game-domain/schemas/softLink'
 import { SoftLinkSchema } from 'game-domain/schemas/softLink'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
@@ -32,7 +32,6 @@ describe('the crew link', () => {
   test('the slot is part of its identity', () => {
     expect(sameLink(crew('n1', 'c1', MED), crew('n1', 'c1', MED))).toBe(true)
     expect(sameLink(crew('n1', 'c1', MED), crew('n1', 'c1', MECH))).toBe(false)
-    expect(linkKey(crew('n1', 'c1', MED))).not.toBe(linkKey(crew('n1', 'c1', MECH)))
   })
 
   test('moving an NPC to another slot replaces its old one', () => {

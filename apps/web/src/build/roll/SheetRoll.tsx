@@ -16,7 +16,6 @@
  * On the unit's own page, for whoever may write it.
  */
 
-import { pushHeatAt } from 'game-domain/rules/sceneConditions'
 import type { ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { SalvageUnionReference } from 'salvageunion-reference'
@@ -25,6 +24,7 @@ import {
   mechMaxHeat,
   overloadTableName,
   overloadTableOf,
+  PUSH_HEAT,
   performHeatCheck,
   resolveChassisRef,
   resolveGauge
@@ -172,9 +172,6 @@ function OwnSheetRoll({
   const [kept, setStep] = useState<RollStep | null>(null)
   const step = standing(kept, sheetOps)
 
-  // Scenes were set on the Mediator's desk, which is away: one left on scales nothing.
-  const heatScale = 1
-
   const mech = unit.kind === 'mech' ? unit.mech : null
   const choices = rollChoices(unit)
   const actions = [...choices.attacks, ...choices.uses]
@@ -185,7 +182,7 @@ function OwnSheetRoll({
     ...(did ? { as: liveSheetFor } : {})
   })
   const costOf = (action: PlayAction, picks = leastOf(action)): RollCost => {
-    const cost = rollCost(units(), action, picks, heatScale)
+    const cost = rollCost(units(), action, picks)
     // The sheet behind the panel can break or remove what the panel is about.
     if (!actions.some(({ key }) => key === action.key))
       return { ...cost, refused: buildRollCopy('gone') }
@@ -324,7 +321,7 @@ function OwnSheetRoll({
             units(action),
             action,
             action.currency,
-            rollEconomy(action, picks, latest.current.heatScale),
+            rollEconomy(action, picks),
             () => resolve(true),
             () => resolve(false)
           )
@@ -405,8 +402,7 @@ function OwnSheetRoll({
     if (action ? action.companion !== undefined : step.table !== CORE_MECHANIC_TABLE) return null
     if (!mechCanAct(mech)) return null
     const cap = mechMaxHeat(mech, resolveChassisRef(mech.chassisRef))
-    const heat = pushHeatAt(heatScale)
-    return { heat, refused: !canPush(resolveGauge(mech.currentHeat), cap, heat) }
+    return { heat: PUSH_HEAT, refused: !canPush(resolveGauge(mech.currentHeat), cap) }
   })()
 
   /**
@@ -446,7 +442,6 @@ function OwnSheetRoll({
               pilot,
               crawler: crewedBy(store, pilot),
               roll: heatRoll,
-              heatScale: latest.current.heatScale,
               as,
               pilotIsTheirs
             },
@@ -554,7 +549,6 @@ function OwnSheetRoll({
     step,
     kept,
     sheetOps,
-    heatScale,
     start,
     rollTable,
     rollHeat,

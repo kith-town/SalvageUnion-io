@@ -7,7 +7,7 @@
  * stands over each piece's own rules, the app's included.
  */
 @media (forced-colors: active) {
-  :is(.su-btn, .su-tab, .su-seg__option, .su-sheet-tab, .su-game-tab, .su-page-tab):not(#\#):is(
+  :is(.su-btn, .su-seg__option, .su-sheet-tab, .su-game-tab, .su-page-tab):not(#\#):is(
     [aria-pressed='true'],
     [aria-current]:not([aria-current='false']),
     [data-active]
@@ -20,7 +20,7 @@
   }
 
   /* And what is written on it: a tab's count, a row's name. */
-  :is(.su-tab, .su-sheet-tab, .su-game-tab, .su-page-tab):is(
+  :is(.su-sheet-tab, .su-game-tab, .su-page-tab):is(
       [aria-current]:not([aria-current='false']),
       [data-active]
     )
@@ -37,14 +37,13 @@
 
   /* Meters and pips: every place outlined, the filled ones solid. */
   .su-strip__seg,
-  .su-phone-vitals__seg,
   .su-sheet-bar__meter {
     box-sizing: border-box;
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
 
-  :is(.su-strip__seg, .su-phone-vitals__seg):is([data-state='on'], [data-state='danger']):not(#\#),
+  .su-strip__seg:is([data-state='on'], [data-state='danger']):not(#\#),
   .su-sheet-bar__meter:not(#\#)::before {
     background-color: CanvasText;
     forced-color-adjust: none;

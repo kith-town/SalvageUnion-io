@@ -87,7 +87,6 @@ function answers(over: QueryAnswers = {}): QueryAnswers {
     'account.me': { _id: 'u-me', displayName: 'Me' },
     'games.listing': LISTING,
     'crew.vitals': undefined,
-    'ops.pending': [],
     'downtime.state': { running: false, stepIndex: null, completedBy: [], upkeepSpent: false },
     'mediator.amMediator': false,
     ...over

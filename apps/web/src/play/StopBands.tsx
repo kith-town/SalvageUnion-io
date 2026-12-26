@@ -8,8 +8,9 @@
 
 import { useEffect, useRef } from 'react'
 import { ToasterMount } from '../components/index'
+import { useMyPerson } from '../lib/auth/session'
 import { gameScope } from '../replica/replica'
-import { useGamesQuery, useViewerId } from '../replica/roomCalls'
+import { useGamesQuery } from '../replica/roomCalls'
 import { openRoom } from '../replica/roomSocket'
 import { SyncProvider } from '../replica/SyncProvider'
 import { useSync } from '../replica/syncContext'
@@ -18,7 +19,7 @@ import { StopBand } from './StopBand'
 
 function Bands() {
   const { status } = useSync()
-  const person = useViewerId()
+  const person = useMyPerson()
   const served = useGamesQuery('games.listMine', status === 'live' ? {} : 'skip')
   // A dropped connection keeps the last ones up: a sign is not lifted by losing the line.
   const last = useRef(served)
