@@ -7,18 +7,10 @@
  */
 
 import type { CampaignChange, CampaignCopy } from 'kithtown/client'
-import type { RenamedInput } from 'kithtown/kith/worker'
-import {
-  askKithChange,
-  isKithPerson,
-  readKithTable,
-  renamedOf,
-  siteGateway
-} from 'kithtown/kith/worker'
+import { askKithChange, isKithPerson, readKithTable, siteGateway } from 'kithtown/kith/worker'
 import { gameName } from '../../rooms/game/roster'
 import { RoomRefusal } from '../../rooms/refusal'
 import { reportError } from '../errorReports'
-import type { GameRoomStub } from '../roomStubs'
 import type { CallDeps, Caller } from './gameCalls'
 import { gameOfInvite, membershipOf, playerGameIds } from './games'
 import { kithLinkOf } from './kith'
@@ -335,36 +327,4 @@ export async function letCampaignsGo(
     }
     if (!handed && (await took(gameId, () => ({ change: 'delete' })))) await unlink(deps, gameId)
   }
-}
-
-/** How long a Game Kith asked for is waited for; one asked for again later takes the name then. */
-const MAKING_MS = 10 * 60_000
-
-/**
- * Kith's new name for a campaign, on every Game linked to it. Throws when a room
- * didn't take it, so Kith tells it again; told twice, nothing changes.
- */
-export async function renamed(
-  deps: { db: CallDeps['db']; game(gameId: string): Pick<GameRoomStub, 'renamed'> },
-  raw: RenamedInput,
-  now = Date.now()
-): Promise<{ ok: true }> {
-  const told = renamedOf(raw)
-  if (told === null) throw new Error('renamed: ill-formed')
-  // One being made for it now (`provision`) has the name Kith had then: told again once it is
-  // linked. Read first, so one linked while the others are told is not missed.
-  const making = await deps.db
-    .prepare(
-      `select 1 as making from kith_provisions
-       where kith_campaign_id = ?1 and linked_at is null and made_at > ?2`
-    )
-    .bind(told.kithCampaignId, now - MAKING_MS)
-    .first()
-  const { results } = await deps.db
-    .prepare('select game_id from kith_links where kith_campaign_id = ?1')
-    .bind(told.kithCampaignId)
-    .all<{ game_id: string }>()
-  await Promise.all(results.map(({ game_id }) => deps.game(game_id).renamed(told.name)))
-  if (making !== null) throw new Error('renamed: its Game is still being made')
-  return { ok: true }
 }

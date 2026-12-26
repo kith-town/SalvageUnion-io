@@ -13,7 +13,7 @@
  * list answer.
  *
  * A Game room decides every rule; this file finds the rooms a call needs
- * (the shared database's `gamesOf` and `gameOfInvite`) and asks them. After
+ * (the shared database's `gamesOf`) and asks them. After
  * a call that changes a Game's roster or invite it has the room write its
  * shared rows again before answering, so the next list reads them.
  */
@@ -38,7 +38,7 @@ import { profileOf, shownProfile } from './accounts'
 import { gameBindingView, soloBindingView } from './channelBindings'
 import type { SharedDb } from './db'
 import { CALL_ARGS } from './gameCallArgs'
-import { gameOfInvite, gamesOf, memberAccountNames, membershipOf } from './games'
+import { gamesOf, memberAccountNames, membershipOf } from './games'
 import { setUpAfter } from './kith'
 import * as kithAway from './kithAway'
 import { KITH_CALLS } from './kithCalls'
@@ -78,7 +78,7 @@ export type CallDeps = {
   /** Kith's gateway (`cloudflare.config.ts` `KITH`, ADR-070); unbound, a Game plays on without Kith. */
   kith?: KithBinding | undefined
   newId(): string
-  /** Asked by Kith (`KithSite`): a join that never clears a removal made here, a Game on Kith already. */
+  /** Asked by Kith (`KithSite.link`): a Game on Kith already, so starting it asks Kith nothing. */
   fromKith?: true
   /** The request's `waitUntil`: work that outlives the answer (a seat on Kith). */
   waitUntil?: (work: Promise<unknown>) => void
@@ -92,13 +92,6 @@ type Call = (who: Caller, args: never, deps: CallDeps) => Promise<unknown>
 function gameView(read: GameRead) {
   const { gameId, templateOrigin, primaryCrawlerId: _primary, ...rest } = read
   return { _id: gameId, ...(templateOrigin === null ? {} : { templateOrigin }), ...rest }
-}
-
-/** The Game its own invite code joins. */
-async function gameOfOwn(db: SharedDb, code: string): Promise<string> {
-  const gameId = await gameOfInvite(db, code.trim().toUpperCase())
-  if (gameId === null) throw new RoomRefusal('That invite link is not valid')
-  return gameId
 }
 
 /**
@@ -321,7 +314,7 @@ const CALLS = {
     const room = deps.game(a.gameId)
     const here = async () =>
       republished(room, await act(room, who.person, 'inviteCode', undefined as never))
-    return deps.fromKith === true ? here() : inviteOf(deps, who, a.gameId, here)
+    return inviteOf(deps, who, a.gameId, here)
   },
   'invites.reset': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
     const room = deps.game(a.gameId)
@@ -339,17 +332,14 @@ const CALLS = {
       // they are not in, which deletion's forget passes over.
       await deps.account(who.person).joinedGame(gameId)
       const kind = await act(room, who.person, 'redeem', { code, profile })
-      // A removal here no longer holds, unless it is Kith that seats them.
-      if (deps.fromKith !== true) await noteKithRemoval(deps.db, gameId, who.discordId, false)
+      // A removal here no longer holds.
+      await noteKithRemoval(deps.db, gameId, who.discordId, false)
       // Back after a removal: what it took comes back too (r6 C7).
       if (kind === 'joined')
         await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
       return republished(room, { kind, gameId })
     }
-    const joined =
-      deps.fromKith === true
-        ? await here(await gameOfOwn(deps.db, a.code), a.code)
-        : await joinBy(deps, who, a.code, here)
+    const joined = await joinBy(deps, who, a.code, here)
     await kithAway.broughtIn(deps, joined.gameId)
     return joined
   },

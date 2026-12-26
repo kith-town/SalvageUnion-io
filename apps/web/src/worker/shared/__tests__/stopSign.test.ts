@@ -2,7 +2,7 @@ import { describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { RELAY_POST_EVENTS_PATH, RELAY_POST_STOP_PATH } from 'kithtown/bot/relay'
-import { postStopSign, postTableEvents, stopHeard, stopLinked } from '../stopSign'
+import { postStopSign, postTableEvents, stopHeard } from '../stopSign'
 import { testDb } from './d1'
 
 function bound() {
@@ -185,13 +185,6 @@ describe('Kith.town’s word on a Stop Sign', () => {
       gm: { discordId: '3'.repeat(17) }
     }
   ]
-
-  test('says which campaigns are played here', async () => {
-    const db = linked()
-    expect(await stopLinked(db, { kithCampaignId: 'c1' })).toBe(true)
-    expect(await stopLinked(db, { kithCampaignId: 'c2' })).toBe(false)
-    expect(await stopLinked(db, null)).toBe(false)
-  })
 
   test('reaches each Campaign’s room with its people as they are named here', async () => {
     const heard: unknown[] = []

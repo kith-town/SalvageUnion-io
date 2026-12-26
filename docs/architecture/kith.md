@@ -49,7 +49,7 @@ it is called (§11) need it. Unbound, unreachable or answering nothing, the
 section says Kith can't be reached and the Game plays on.
 
 6. **Made on Kith.** A Mediator who makes a table on Kith and picks Salvage
-Union may have it made here too: Kith calls the `KithSite` entrypoint
+Union may have it made here too: Kith calls `link` on the `KithSite` entrypoint
 (`apps/web/src/worker/kithSite.ts`) by a service binding, which only a Worker
 on this Cloudflare account can make; its props name it `{ caller: "kith" }`.
 It finds or makes their account by Discord id, makes a Game named for the Kith
@@ -64,7 +64,7 @@ is answered as it is. A Mediator can still make a Game here alone.
 
 7. **Brought onto Kith.** Kith keeps a table for every Game made here before it
 (its back-port), in the Mediator's own circle, and links nothing until they
-first sign in to Kith. Then it calls `KithSite.adopt` with the Game: if they
+first sign in to Kith. Then it calls `KithSite.link` with the Game: if they
 still run it (its Mediator), the Game is
 linked to that table (the channel bound into a gap as above) and its address
 answered; a Game already linked to another table keeps that link, and Kith is
@@ -82,13 +82,12 @@ Mediator. Somebody Kith can't name (a site account with no Kith.town or Discord
 identity) can't be on a copy: they join and leave by the room's own code, and a copy leaves them
 in. A removal made here is noted (`kith_seat_removals`) before Kith is asked, so the table is told
 of it and coming back returns what went home; it ends once Kith seats them again.
-A Game linked before copies, with none yet, still takes `KithSite.seat`, `unseat` and `seated`.
 
 9. **Hidden with Kith's.** Deleting a Kith.town account switches it off, and
 the campaigns only that person runs are hidden there until they sign in to
 Kith.town again (Jrvs, 2026-12-22: "The game sites lose their campaigns, but
-none of the individual accounts"). Kith tells this site (`KithSite.shown`,
-asked again until it answers) and the Games linked to that campaign are hidden
+none of the individual accounts"). Kith tells this site (the copy's
+`shown`, §11, sent again until it answers) and the Games linked to that campaign are hidden
 here too (`kith_away`, `migrations/0023_kith_away.sql`;
 `worker/shared/kithAway.ts`): no list, page, invite, socket or bot answer
 shows them, and each player's own pilots and mechs go to their Builder,
@@ -136,8 +135,6 @@ numbered copy of them, whole (`kith_copies`, `migrations/0031_kith_copies.sql`,
       alone (`kith_seat_removals`), and no later copy has them back.
     - **Nightly** (`worker/shared/kithNight.ts`) each copy is held against Kith's own. What
       differs is put right and reported as an error, since there should be nothing to find.
-    - `renamed`, `adopt` and `provision` stay for a Kith that still asks them
-      (`worker/shared/kithSay.ts` tells it what changed before a link).
 12. **Starting one needs Kith.** Whoever starts a Campaign links their account
 to Kith.town first, once (Jrvs, 2026-12-22: "require for new campaigns, backfill
 for existing ones"), and none starts while Kith is away ("ask them to wait").
@@ -149,7 +146,7 @@ kept in `kith_linked` (`migrations/0026_kith_linked.sql`). `games.create` and
 `templates.createGame` check it all again (`startOnKith`,
 `worker/shared/kithStart.ts`). Kith notes a pick under the Game's id before the
 Game is made, so one it won't take, or twice never answers about, makes nothing;
-`adopt` has Kith ask again while the Game is being made, and a start that failed
+`link` has Kith ask again while the Game is being made, and a start that failed
 is offered and tried again under the same id (`kith_picks`). A Game Kith asked for passes. Games from before stand as they are. A
 test build (`TEST_AUTH`) has no Kith and asks nothing.
 13. **Safety.** The Safety tab (`GameSafety`, the kit's `<st-safety>`) shows

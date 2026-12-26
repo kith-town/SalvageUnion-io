@@ -3,12 +3,12 @@
  * so whoever starts one links their account first, once, and none starts while
  * Kith.town isn't answering. The page asks (`kith.start`) before it shows New
  * Campaign; the calls that make a Game check again (`startOnKith`), so no page
- * can go round it. A Game Kith itself asks for (`KithSite.provision`) is past
+ * can go round it. A Game Kith itself asks for (`provision`) is past
  * all this: it is on Kith.town already.
  *
  * A Mediator may pick a campaign they already run on Kith.town instead of a new
  * one. Kith notes the pick under the new Game's id before the Game is made, so one
- * it won't take makes nothing, and links the two just after (`KithSite.adopt`).
+ * it won't take makes nothing, and links the two just after (`KithSite.link`).
  */
 
 import type { KithBinding, TablesToLink } from 'kithtown/client'

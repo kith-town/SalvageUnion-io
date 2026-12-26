@@ -6,24 +6,22 @@ import { testDb } from '../shared/__tests__/d1'
 
 /** Kith's door in (ADR-070 §6): only a binding that names Kith gets through. */
 describe('KithSite', () => {
-  const INPUT = {
-    discordId: '111111111111111111',
-    name: 'Morgan',
-    avatarUrl: null,
+  const ASK = {
     kithCampaignId: 'hollow-crown',
-    campaignName: 'The Hollow Crown'
+    name: 'The Hollow Crown',
+    gm: { person: 'p-1', discordId: '111111111111111111', name: 'Morgan', avatarUrl: null }
   }
 
   it('refuses a binding that does not name Kith', async () => {
     const site = new KithSite({ props: {} } as never, { SHARED: testDb() } as never)
-    await expect(site.provision(INPUT)).rejects.toThrow('not_kith')
+    await expect(site.link(ASK)).rejects.toThrow('not_kith')
   })
 
-  it('hands Kith’s call on to provisioning', async () => {
+  it('hands Kith’s call on to linking', async () => {
     const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: testDb() } as never)
-    expect(await site.provision({ ...INPUT, discordId: 'nope' })).toEqual({
+    expect(await site.link({ ...ASK, kithCampaignId: 'a b' })).toEqual({
       ok: false,
-      refusal: 'Not a Kith.town account'
+      refusal: 'Not a Kith.town campaign'
     })
   })
 
@@ -37,30 +35,10 @@ describe('KithSite', () => {
     const logged = console.error
     console.error = () => undefined
     try {
-      await expect(site.provision(INPUT)).rejects.toThrow(/^provision_failed$/)
+      await expect(site.link(ASK)).rejects.toThrow(/^link_failed$/)
     } finally {
       console.error = logged
     }
-  })
-})
-
-describe('KithSite.adopt', () => {
-  it('refuses a binding that does not name Kith', async () => {
-    const site = new KithSite({ props: {} } as never, { SHARED: testDb() } as never)
-    await expect(
-      site.adopt({ discordId: '111111111111111111', gameId: 'g', kithCampaignId: 'k' })
-    ).rejects.toThrow('not_kith')
-  })
-
-  it('answers a refusal in words', async () => {
-    const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: testDb() } as never)
-    expect(
-      await site.adopt({
-        discordId: '111111111111111111',
-        gameId: 'g',
-        kithCampaignId: 'k'
-      })
-    ).toEqual({ ok: false, refusal: 'They no longer run that Campaign' })
   })
 })
 
@@ -107,51 +85,5 @@ describe('KithSite.account', () => {
       "insert into accounts (account_id, discord_id, central_id, name, created_at, updated_at) values ('u-3', null, null, 'Sam', 1, 1)"
     )
     expect((await site.account({ discordId: 'account:u-3' })).held).toBe(false)
-    expect(
-      await site.provision({
-        discordId: 'account:u-3',
-        name: 'Sam',
-        avatarUrl: null,
-        kithCampaignId: 'hollow-crown',
-        campaignName: 'The Hollow Crown'
-      })
-    ).toEqual({
-      ok: false,
-      refusal: 'Not a Kith.town account'
-    })
-  })
-})
-
-describe('KithSite.seat and seated', () => {
-  const SEAT = {
-    discordId: '111111111111111111',
-    name: 'Riley',
-    avatarUrl: null,
-    kithCampaignId: 'k',
-    gm: '2'
-  }
-
-  it('refuse a binding that does not name Kith', async () => {
-    const site = new KithSite({ props: {} } as never, { SHARED: testDb() } as never)
-    await expect(site.seat(SEAT)).rejects.toThrow('not_kith')
-    expect(() => site.seated(SEAT)).toThrow('not_kith')
-  })
-
-  it('answer in words, and say who is seated', async () => {
-    const site = new KithSite({ props: { caller: 'kith' } } as never, { SHARED: testDb() } as never)
-    expect(await site.seat(SEAT)).toEqual({
-      ok: false,
-      refusal: 'No Campaign here is linked to that Kith.town campaign'
-    })
-    expect(await site.seated(SEAT)).toEqual({ seated: false, gm: null })
-  })
-})
-
-describe('KithSite.renamed', () => {
-  it('answers only a binding that names Kith', async () => {
-    const input = { kithCampaignId: 'hollow-crown', name: 'The Iron Crown' }
-    const door = (props: object) => new KithSite({ props } as never, { SHARED: testDb() } as never)
-    await expect(door({}).renamed(input)).rejects.toThrow('not_kith')
-    expect(await door({ caller: 'kith' }).renamed(input)).toEqual({ ok: true })
   })
 })
