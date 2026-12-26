@@ -233,11 +233,6 @@ export const EXEMPTIONS: readonly StringExemption[] = [
     reason: 'The head of a CSS `color-mix()` value.'
   },
   {
-    file: 'apps/web/src/components/containers/HeaderMenu.tsx',
-    strings: ['min(320px, var(--available-width))'],
-    reason: 'CSS values in a style object.'
-  },
-  {
     file: 'apps/web/src/components/atoms/menuLook.ts',
     strings: ['var(--su-union-bar-control, auto)'],
     reason: 'CSS values in a style object.'
