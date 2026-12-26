@@ -941,6 +941,38 @@ describe('who plays whom', () => {
 })
 
 describe('the Mediator before they have proposed anything', () => {
+  test('a Campaign with nothing on Overview stays on Party when its room drops', async () => {
+    await renderHub({
+      'games.get': { ...GAME, mediator: true },
+      'games.members': [{ userId: 'u1', displayName: 'Ash', mediator: true, joinedAt: 1 }]
+    })
+    const open = () =>
+      document.querySelector('.su-game-tabs [aria-current="page"]')?.textContent ?? ''
+    expect(open()).toBe('Party')
+    await act(async () => closeRooms())
+    expect(open()).toBe('Party')
+  })
+
+  test('Overview stays for a player whose Pilot has just landed', async () => {
+    await renderHub()
+    const open = () =>
+      document.querySelector('.su-game-tabs [aria-current="page"]')?.textContent ?? ''
+    expect(open()).toBe('Overview')
+    await act(async () =>
+      answer(
+        answers({
+          'games.listing': {
+            pilots: [{ _id: 'p1', ownerId: 'u1', data: { callsign: 'Pumpkin' } }],
+            mechs: [],
+            crawlers: [],
+            softLinks: []
+          }
+        })
+      )
+    )
+    expect(open()).toBe('Overview')
+  })
+
   test('has no empty queue on Overview, theirs or the ones they sent', async () => {
     await renderHub({ 'games.get': { ...GAME, mediator: true } })
     expect(heading('Proposals you sent')).toBeNull()

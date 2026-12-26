@@ -1042,10 +1042,8 @@
 
 /* A builder's list of many columns names each in full, so its cells sit closer
    and the last (the counter, Edit) stays inside the frame. */
-@media (width >= 40rem) {
-  .su-wiz-compare-layout--wide .su-ledger__table tr > :is(th, td):not(:first-child) {
-    padding-inline: var(--space-4);
-  }
+.su-wiz-compare-layout--wide .su-ledger__table tr > :is(th, td):not(:first-child) {
+  padding-inline: var(--space-4);
 }
 
 /* A pick list whose rows say what they do beside their facts (First Ability,

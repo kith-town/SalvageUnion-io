@@ -4,7 +4,7 @@
  * something with a description, a session to come, a table that has played, or
  * a player who still needs a pilot. Undefined until that is known, or 2 seconds
  * have passed. Once shown it stays for the visit: a player who brings their
- * pilot is not moved off the page as it lands.
+ * pilot is not moved off the page as it lands. A room that drops changes nothing.
  */
 
 import { useState } from 'react'
@@ -38,8 +38,10 @@ function useHas(game: Game | null | undefined): boolean | undefined {
 export function useOverviewHas(gameId: string, game: Game | null | undefined): boolean | undefined {
   const has = useHas(game)
   const settled = useSettled(has !== undefined, gameId)
-  const [shownFor, setShownFor] = useState<string | null>(null)
-  const now = has ?? (settled ? true : undefined)
-  if (now && shownFor !== gameId) setShownFor(gameId)
-  return shownFor === gameId ? true : now
+  const [kept, setKept] = useState<{ gameId: string; has: boolean } | null>(null)
+  const last = kept?.gameId === gameId ? kept.has : undefined
+  // A room that drops takes its answers with it: the last one stands.
+  const now = last === true ? true : (has ?? last ?? (settled ? true : undefined))
+  if (now !== undefined && now !== last) setKept({ gameId, has: now })
+  return now
 }
