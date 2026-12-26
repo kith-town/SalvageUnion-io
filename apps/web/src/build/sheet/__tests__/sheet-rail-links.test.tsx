@@ -27,6 +27,7 @@ import {
   makeEntityStoreMock,
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
+import { openMenu } from '../../../components/__tests__/openMenu'
 import { useUnits } from '../../../replica/units'
 import { Sheet } from '../Sheet'
 import {
@@ -200,7 +201,7 @@ describe('Sheet — rail unassign availability (unified edit language)', () => {
       fireEvent.click(screen.getByRole('button', { name: /^Iron Fist actions$/i }))
     })
     await act(async () => {
-      fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Unassign' }))
+      fireEvent.click(within(openMenu()).getByRole('menuitem', { name: 'Unassign' }))
     })
 
     expect(deleteFn).toHaveBeenCalledTimes(1)

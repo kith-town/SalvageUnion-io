@@ -30,6 +30,7 @@ import {
   mechFixture,
   pilotFixture
 } from '../../../components/__tests__/fixtures'
+import { openMenu } from '../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { closeRooms, serve } from '../../../replica/__tests__/fakeRooms'
 import type { SheetTab } from '../sheetTab.model'
@@ -307,7 +308,7 @@ describe('your own sheet', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /^Iron Mongrel actions$/ }))
     })
-    const acts = within(screen.getByRole('menu'))
+    const acts = within(openMenu())
       .getAllByRole('menuitem')
       .map(item => item.textContent)
     expect(acts).toEqual(['Change Mech'])

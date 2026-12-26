@@ -10,6 +10,7 @@
 import { afterAll, afterEach, beforeEach, describe, expect, spyOn, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Encounter } from 'game-domain/schemas/encounter'
+import { openMenu } from '../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import type { SyncState } from '../../../replica/syncContext'
@@ -257,7 +258,7 @@ describe('an encounter page', () => {
   test('an opponent is removed from its ⋯ menu', async () => {
     await renderPage()
     await click(screen.getByRole('button', { name: 'More for Raider' }))
-    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
+    await click(within(openMenu()).getByRole('menuitem', { name: 'Remove' }))
     await settle(() => current()?.opposition.length === 0)
     expect(current()?.opposition).toEqual([])
     expect(screen.getByText(/No Enemies yet/)).toBeTruthy()
@@ -268,7 +269,7 @@ describe('an encounter page', () => {
     await renderPage()
     const before = current()?.opposition
     await click(screen.getByRole('button', { name: 'More for Raider' }))
-    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
+    await click(within(openMenu()).getByRole('menuitem', { name: 'Remove' }))
     await settle(() => current()?.opposition.length === 0)
     expect(await screen.findByText('Removed Raider.')).toBeTruthy()
     await click(screen.getByRole('button', { name: 'Undo' }))
@@ -279,7 +280,7 @@ describe('an encounter page', () => {
   test('an opponent is renamed from its ⋯ menu', async () => {
     await renderPage()
     await click(screen.getByRole('button', { name: 'More for Raider' }))
-    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Rename…' }))
+    await click(within(openMenu()).getByRole('menuitem', { name: 'Rename…' }))
     const dialog = screen.getByRole('alertdialog', { name: 'Rename Raider' })
     await act(async () => {
       fireEvent.change(within(dialog).getByRole('textbox'), { target: { value: 'Red Leader' } })
@@ -350,7 +351,7 @@ describe('an encounter page', () => {
     try {
       await renderPage()
       await click(screen.getByRole('button', { name: 'More for Raider' }))
-      await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Remove' }))
+      await click(within(openMenu()).getByRole('menuitem', { name: 'Remove' }))
       await typeNotes('Raiders on the gantry.')
       await settle(() => refuse.mock.calls.length >= 2)
       // One macrotask, so a rejection with no handler has been reported.
@@ -425,7 +426,7 @@ describe('the Encounters shelf', () => {
   test('Make a copy runs at once, and its toast opens the copy (SB-25)', async () => {
     await renderShelf()
     await click(screen.getByRole('button', { name: 'More for Ambush' }))
-    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Make a copy' }))
+    await click(within(openMenu()).getByRole('menuitem', { name: 'Make a copy' }))
     // No confirm stands between the press and the copy.
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => useEncounters.getState().encounters.length === 2)
@@ -440,7 +441,7 @@ describe('the Encounters shelf', () => {
     await renderShelf()
     for (const expected of [2, 3]) {
       await click(screen.getByRole('button', { name: 'More for Ambush' }))
-      await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Make a copy' }))
+      await click(within(openMenu()).getByRole('menuitem', { name: 'Make a copy' }))
       await settle(() => useEncounters.getState().encounters.length === expected)
     }
     expect(
@@ -455,7 +456,7 @@ describe('the Encounters shelf', () => {
     await renderShelf()
     const before = useEncounters.getState().get('enc-1')
     await click(screen.getByRole('button', { name: 'More for Ambush' }))
-    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Delete' }))
+    await click(within(openMenu()).getByRole('menuitem', { name: 'Delete' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
     await settle(() => useEncounters.getState().encounters.length === 0)
     expect(screen.getByText('No encounters yet.')).toBeTruthy()
@@ -468,7 +469,7 @@ describe('the Encounters shelf', () => {
   test('Open goes to the encounter page', async () => {
     await renderShelf()
     await click(screen.getByRole('button', { name: 'More for Ambush' }))
-    await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Open' }))
+    await click(within(openMenu()).getByRole('menuitem', { name: 'Open' }))
     expect(assigned).toEqual(['/encounters/enc-1'])
   })
 })

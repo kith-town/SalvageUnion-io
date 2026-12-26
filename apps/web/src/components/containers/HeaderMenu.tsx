@@ -1,21 +1,18 @@
-import { Menu } from '@base-ui/react/menu'
 import { ChevronDown, Ellipsis } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Fragment } from 'react'
-import { iconSize, layer, space } from '../../design/tokens'
+import { iconSize } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { buttonVariants } from '../atoms/buttonVariants'
 import { Eyebrow } from '../atoms/Eyebrow'
-import { FOCUS_RING } from '../atoms/interaction'
-import { ITEM, ITEM_LABEL, SEPARATOR, TRIGGER, TRIGGER_CAPS } from '../atoms/menuLook'
-import { POPUP_SURFACE } from '../atoms/popupSurface'
-import { useOverlayRoot } from './dialogContext'
+import { MenuRow, MenuSeparator, MenuTrigger } from '../atoms/MenuParts'
+import { KitMenu } from './KitMenu'
 
 /**
  * HeaderMenu — a dropdown menu for the masthead's action slot (`AppBar`'s
  * `actions`, the mobile cluster beside the hamburger).
  *
- * Base UI's `Menu` supplies the menu-button contract, so nothing here
+ * The kit's menu (`KitMenu`) supplies the menu-button contract, so nothing here
  * re-implements it: the trigger is a real `<button>` with
  * `aria-haspopup="menu"` and `aria-expanded`, the popup is `role="menu"` with
  * `role="menuitem"` rows, arrow keys and typeahead move between them, Enter or
@@ -27,10 +24,10 @@ import { useOverlayRoot } from './dialogContext'
  * Compacts are `sections` of plain `{ id, label, hint?, onSelect }` records, with a
  * rule drawn between sections. That keeps the menu ignorant of what a row DOES
  * — its callers hand in closures over the router and the session — while
- * the menu owns every pixel of the row. The trigger's and rows' static look is
- * `atoms/menuLook.ts`, which the account menu (`compositions/AccountMenu.tsx`,
- * run by the kit's `st-account-menu`) wears too, so the bar's menus cannot
- * drift apart.
+ * the menu owns every pixel of the row. The rows are `atoms/MenuParts.tsx`'s
+ * and the trigger's static look is `atoms/menuLook.ts`, which the account menu
+ * (`compositions/AccountMenu.tsx`) wears too, so the bar's menus cannot drift
+ * apart.
  *
  * A row with no `onSelect` is `disabled`: it is how an empty state ("No games
  * yet") or a loading row stays inside the `role="menu"` tree as a real, inert
@@ -104,25 +101,6 @@ type HeaderMenuProps = {
 const overflowTriggerClass = (size: 'mini' | 'compact' | 'full') =>
   cn(buttonVariants({ size }), 'su-header-menu-trigger--overflow')
 
-const POSITIONER = {
-  // Above the masthead (z-50) and the sticky sheet bars beneath it.
-  zIndex: layer.menu
-} satisfies CSSProperties
-
-// The paper popup surface every floating panel shares (`POPUP_SURFACE`).
-const POPUP = {
-  ...POPUP_SURFACE.paper,
-  boxSizing: 'border-box',
-  // Long game lists scroll inside the popup rather than off the screen.
-  maxHeight: 'var(--available-height)',
-  maxWidth: 'min(320px, var(--available-width))',
-  minWidth: '200px',
-  outline: 'none',
-  overflowY: 'auto',
-  overscrollBehavior: 'contain',
-  padding: `${space[4]} 0`
-} satisfies CSSProperties
-
 export function HeaderMenu({
   trigger,
   label,
@@ -134,8 +112,6 @@ export function HeaderMenu({
   disabled,
   onOpenChange
 }: HeaderMenuProps) {
-  // In an open modal dialog, the menu opens in it (the page under it is inert).
-  const overlayRoot = useOverlayRoot()
   const filled = sections.filter(section => section.length > 0)
   const overflow = variant === 'overflow'
   // The button variant is the shared Button's own classes, focus ring included.
@@ -144,73 +120,51 @@ export function HeaderMenu({
       ? `${buttonVariants({ size })}${className ? ` ${className}` : ''}`
       : overflow
         ? cn(overflowTriggerClass(size), className)
-        : `su-header-menu-trigger ${FOCUS_RING}`
-  const triggerStyle = variant === 'masthead' ? TRIGGER : undefined
+        : undefined
 
   return (
-    <Menu.Root {...(onOpenChange ? { onOpenChange: (open: boolean) => onOpenChange(open) } : {})}>
-      <Menu.Trigger
-        className={variant === 'masthead' ? cn(triggerClass, TRIGGER_CAPS) : triggerClass}
-        style={triggerStyle}
-        aria-label={label}
-        disabled={disabled}
-      >
-        {overflow ? (
-          <Ellipsis size={iconSize[size]} aria-hidden="true" />
-        ) : (
-          <>
-            {trigger}
-            {chevron && <ChevronDown size={iconSize[size]} aria-hidden="true" />}
-          </>
-        )}
-      </Menu.Trigger>
-      <Menu.Portal container={overlayRoot}>
-        <Menu.Positioner
-          side="bottom"
-          align="end"
-          sideOffset={8}
-          // Inside a dialog it is placed against the viewport, not the dialog,
-          // whose overflow would clip it.
-          positionMethod={overlayRoot ? 'fixed' : 'absolute'}
-          style={POSITIONER}
-        >
-          <Menu.Popup style={POPUP}>
-            {filled.map((section, index) => (
-              <Fragment key={section[0]?.id}>
-                {index > 0 && <Menu.Separator style={SEPARATOR} />}
-                {section.map(item => (
-                  <Menu.Item
-                    key={item.id}
-                    className={
-                      item.tone === 'danger'
-                        ? 'su-header-menu-item su-header-menu-item--danger'
-                        : 'su-header-menu-item'
-                    }
-                    style={ITEM}
-                    disabled={item.onSelect === undefined}
-                    onClick={item.onSelect}
-                    // Typeahead matches on text; a node label falls back to the
-                    // row's rendered text, which Base UI reads by default.
-                    label={typeof item.label === 'string' ? item.label : undefined}
-                  >
-                    <span style={ITEM_LABEL}>{item.label}</span>
-                    {item.hint != null && (
-                      // The hint's colour flips with the row's highlight:
-                      // `.su-header-menu-item__hint` comes after the tone class.
-                      <Eyebrow tone="muted" className="su-header-menu-item__hint">
-                        {/* The two lines are separate blocks visually; this keeps
-                            them separate words in the accessible name too. */}
-                        <span className="su-sr-only">, </span>
-                        {item.hint}
-                      </Eyebrow>
-                    )}
-                  </Menu.Item>
-                ))}
-              </Fragment>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+    <KitMenu
+      label={label ?? (typeof trigger === 'string' ? trigger : undefined)}
+      onOpenChange={onOpenChange}
+      trigger={
+        <MenuTrigger label={label} className={triggerClass} disabled={disabled}>
+          {overflow ? (
+            <Ellipsis size={iconSize[size]} aria-hidden="true" />
+          ) : (
+            <>
+              {trigger}
+              {chevron && <ChevronDown size={iconSize[size]} aria-hidden="true" />}
+            </>
+          )}
+        </MenuTrigger>
+      }
+    >
+      {filled.map((section, index) => (
+        <Fragment key={section[0]?.id}>
+          {index > 0 && <MenuSeparator />}
+          {section.map(item => (
+            <MenuRow
+              key={item.id}
+              tone={item.tone}
+              onSelect={item.onSelect}
+              hint={
+                item.hint != null && (
+                  // The hint's colour flips with the row's highlight:
+                  // `.su-header-menu-item__hint` comes after the tone class.
+                  <Eyebrow tone="muted" className="su-header-menu-item__hint">
+                    {/* The two lines are separate blocks visually; this keeps
+                        them separate words in the accessible name too. */}
+                    <span className="su-sr-only">, </span>
+                    {item.hint}
+                  </Eyebrow>
+                )
+              }
+            >
+              {item.label}
+            </MenuRow>
+          ))}
+        </Fragment>
+      ))}
+    </KitMenu>
   )
 }

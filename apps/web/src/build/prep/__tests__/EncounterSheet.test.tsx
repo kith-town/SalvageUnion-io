@@ -6,6 +6,7 @@
 import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import type { Encounter } from 'game-domain/schemas/encounter'
+import { openMenu } from '../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import type { SyncState } from '../../../replica/syncContext'
@@ -90,7 +91,7 @@ async function click(el: HTMLElement) {
 
 async function choose(menuFor: string, item: string) {
   await click(screen.getByRole('button', { name: `More for ${menuFor}` }))
-  await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: item }))
+  await click(within(openMenu()).getByRole('menuitem', { name: item }))
 }
 
 describe('the HP of each opponent', () => {

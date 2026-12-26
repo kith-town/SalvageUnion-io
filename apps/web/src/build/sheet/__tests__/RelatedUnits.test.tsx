@@ -6,7 +6,8 @@
  */
 
 import { describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { openMenu, queryOpenMenu } from '../../../components/__tests__/openMenu'
 import { LinkedUnitLink } from '../LinkedUnitLink'
 import { usePrinting } from '../printing.model'
 import { RelatedUnits } from '../RelatedUnits'
@@ -199,14 +200,17 @@ describe('RelatedUnits', () => {
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Bonesaw actions' }))
       })
-      return screen.getByRole('menu')
+      return openMenu()
     }
+    const changePilot = within(await menuFor()).getByRole('menuitem', { name: 'Change Pilot' })
     await act(async () => {
-      fireEvent.click(within(await menuFor()).getByRole('menuitem', { name: 'Change Pilot' }))
+      fireEvent.click(changePilot)
     })
+    await waitFor(() => expect(queryOpenMenu() === null).toBe(true))
     expect(screen.getByText('Change picker open')).toBeTruthy()
+    const unassign = within(await menuFor()).getByRole('menuitem', { name: 'Unassign' })
     await act(async () => {
-      fireEvent.click(within(await menuFor()).getByRole('menuitem', { name: 'Unassign' }))
+      fireEvent.click(unassign)
     })
     expect(onUnassign).toHaveBeenCalledTimes(1)
   })
@@ -223,9 +227,7 @@ describe('RelatedUnits', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Scrapper actions' }))
     })
     await act(async () => {
-      fireEvent.click(
-        within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Change Mech' })
-      )
+      fireEvent.click(within(openMenu()).getByRole('menuitem', { name: 'Change Mech' }))
     })
     expect(screen.getByText('Change picker open')).toBeTruthy()
   })

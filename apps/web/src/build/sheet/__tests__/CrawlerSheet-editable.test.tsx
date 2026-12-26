@@ -27,6 +27,7 @@ import { expandCards } from '../../../components/__tests__/expandCards'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
 import { must } from '../../../components/__tests__/must'
+import { openMenu } from '../../../components/__tests__/openMenu'
 import { LIVE_SHEET_MANUAL, LIVE_SHEET_TXN } from '../../../replica/provenance'
 import { CrawlerSheet } from '../CrawlerSheet'
 import { onTab } from './sheetTabs'
@@ -490,7 +491,7 @@ describe('CrawlerSheet — Bio-Salvage and Nanites, expansion bays', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add an expansion bay' }))
     })
     await act(async () => {
-      fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /nanite/i }))
+      fireEvent.click(within(openMenu()).getByRole('menuitem', { name: /nanite/i }))
     })
     const call = update.mock.calls.at(-1) as [string, string, Record<string, unknown>] | undefined
     expect(call?.[2]).toMatchObject({ crawlerBays: installed.crawlerBays })

@@ -30,7 +30,7 @@ describe('a sheet line’s targets on a phone', () => {
     const step = '.su-stat-stepper:has(> .su-sheet-item__uses) .su-step-btn--cell'
     expect(rule(step)).toContain('min-width: var(--size-full)')
     expect(phone).toMatch(
-      /\.su-sheet-item__condition > \.su-condition,[^{]*\.su-step-btn--cell \{\s*height: var\(--size-full\)/
+      /\.su-sheet-item__condition \.su-condition,[^{]*\.su-step-btn--cell \{\s*height: var\(--size-full\)/
     )
   })
 })
@@ -71,7 +71,7 @@ describe('a list row’s ⋯ on a phone', () => {
   )
   const phone = ledger.slice(ledger.indexOf('@media not (width >= 40rem) {'))
   const trigger =
-    '.su-ledger__table tbody .su-ledger__trailing-line > .su-header-menu-trigger--overflow'
+    '.su-ledger__table tbody .su-ledger__trailing-line .su-header-menu-trigger--overflow'
   const body = (selector: string) => phone.slice(phone.indexOf(`${selector} {`)).split('}')[0] ?? ''
 
   test('draws 44px wide, and its row is 44px tall', () => {

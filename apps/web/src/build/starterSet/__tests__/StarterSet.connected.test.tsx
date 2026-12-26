@@ -12,6 +12,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
+import { openMenu } from '../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import type { SyncState } from '../../../replica/syncContext'
 import { isOff } from '../../wizard/__tests__/isOff'
@@ -128,7 +129,7 @@ describe('Make a copy', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Make a copy' }))
     })
-    const options = within(screen.getByRole('menu'))
+    const options = within(openMenu())
       .getAllByRole('menuitem')
       .map(o => o.textContent)
     expect(options).toEqual(['Builder', 'The Long Haul'])

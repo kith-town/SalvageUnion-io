@@ -8,6 +8,7 @@ import { afterAll, beforeEach, describe, expect, test } from 'bun:test'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { acceptingRooms, roomActs } from '../../../../../test/roomsStub'
 import { FIXTURE_NOW, mechFixture } from '../../../../components/__tests__/fixtures'
+import { openMenu } from '../../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../../components/__tests__/serverMock'
 import { answerRoutes, withWorkerRoutes } from '../../../../lib/sharing/__tests__/workerRoutes'
 import { sharedPaths } from '../../../../lib/sharing/paths'
@@ -205,7 +206,7 @@ async function fromMenu(item: string) {
     fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
   })
   await act(async () => {
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: item }))
+    fireEvent.click(within(openMenu()).getByRole('menuitem', { name: item }))
   })
 }
 
@@ -244,7 +245,7 @@ describe('signed in', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'More actions' }))
     })
-    const menu = screen.getByRole('menu')
+    const menu = openMenu()
     expect(within(menu).getByRole('menuitem', { name: 'Edit Systems' })).toBeTruthy()
     expect(within(menu).getByRole('menuitem', { name: 'Edit Modules' })).toBeTruthy()
     await act(async () => {

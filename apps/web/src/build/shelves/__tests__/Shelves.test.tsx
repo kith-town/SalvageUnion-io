@@ -22,6 +22,7 @@ import {
   pilotFixture,
   softLinkFixture
 } from '../../../components/__tests__/fixtures'
+import { openMenu as shownMenu } from '../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { areaAnchors } from '../../../components/unionBar/areaNav.model'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
@@ -202,7 +203,7 @@ async function openMenu(name: string): Promise<HTMLElement> {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: `More for ${name}` }))
   })
-  return screen.getByRole('menu')
+  return shownMenu()
 }
 
 async function choose(menu: HTMLElement, item: string) {
@@ -318,7 +319,7 @@ describe('+ New Mech', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: '+ New Mech' }))
     })
-    const items = within(screen.getByRole('menu'))
+    const items = within(shownMenu())
       .getAllByRole('menuitem')
       .map(item => item.textContent)
     // Rook is in Tenacity: built for them it lands there, theirs to fly.
@@ -447,13 +448,13 @@ describe('Disconnected', () => {
     expect(within(menu).queryByRole('menuitem', { name: 'Make a copy' })).toBeNull()
     // A Builder pilot's Delete asks nothing (its notice undoes it), so it wears no ellipsis.
     for (const verb of ['Move to a Campaign…', 'Delete']) {
-      expect(within(menu).getByRole('menuitem', { name: verb }).hasAttribute('data-disabled')).toBe(
-        true
+      expect(within(menu).getByRole('menuitem', { name: verb }).getAttribute('aria-disabled')).toBe(
+        'true'
       )
     }
     // Reading and exporting stay open.
     expect(
-      within(menu).getByRole('menuitem', { name: 'Export' }).hasAttribute('data-disabled')
+      within(menu).getByRole('menuitem', { name: 'Export' }).hasAttribute('aria-disabled')
     ).toBe(false)
   })
 })
@@ -573,8 +574,8 @@ describe('Patterns', () => {
       fireEvent.click(screen.getByRole('button', { name: '+ From a Mech' }))
     })
     expect(
-      screen.getByRole('menuitem', { name: 'Build a Mech first' }).hasAttribute('data-disabled')
-    ).toBe(true)
+      screen.getByRole('menuitem', { name: 'Build a Mech first' }).getAttribute('aria-disabled')
+    ).toBe('true')
   })
 
   test('Open goes to the pattern', async () => {

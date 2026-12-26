@@ -1,6 +1,9 @@
 import { describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
+import { queryOpenMenu } from '../../__tests__/openMenu'
 import { SearchField } from '../../atoms/SearchField'
+import { HeaderMenu } from '../HeaderMenu'
 import { ModalShell } from '../ModalShell'
 
 describe('ModalShell', () => {
@@ -179,10 +182,15 @@ describe('ModalShell', () => {
     const changes: boolean[] = []
     const { rerender } = render(
       <ModalShell open onOpenChange={open => changes.push(open)} title="With a menu">
-        <div role="menu">Menu</div>
+        <HeaderMenu
+          trigger="Actions"
+          sections={[[{ id: 'one', label: 'One', onSelect: () => {} }]]}
+        />
       </ModalShell>
     )
-    await act(async () => {})
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Actions' }))
+    })
     const host = document.querySelector('st-dialog') as HTMLElement
     const backdrop = () => {
       fireEvent.pointerDown(document.body)
@@ -222,27 +230,38 @@ describe('ModalShell', () => {
     expect(dialog.open).toBe(true)
   })
 
-  test('opened from a menu’s row, it gives the focus back to the menu’s button', () => {
-    const opener = render(
-      <>
-        <button type="button" id="more">
-          More actions
-        </button>
-        <div role="menu" aria-labelledby="more" tabIndex={-1}>
-          <button type="button" role="menuitem">
-            Delete
-          </button>
-        </div>
-      </>
-    )
-    opener.getByRole('menuitem').focus()
-    render(
-      <ModalShell open={true} onOpenChange={() => {}} title="Delete it?">
-        <p>Content</p>
-      </ModalShell>
-    )
-    const host = document.querySelector('st-dialog') as HTMLElement & { returnFocus?: Element }
-    expect(host.returnFocus).toBe(opener.getByRole('button', { name: 'More actions' }))
+  test('opened from a menu’s row, it gives the focus back to the menu’s button', async () => {
+    function Row() {
+      const [asking, setAsking] = useState(false)
+      return (
+        <>
+          <HeaderMenu
+            trigger="More actions"
+            sections={[[{ id: 'delete', label: 'Delete', onSelect: () => setAsking(true) }]]}
+          />
+          <ModalShell open={asking} onOpenChange={setAsking} title="Delete it?">
+            <button type="button" onClick={() => setAsking(false)}>
+              Keep it
+            </button>
+          </ModalShell>
+        </>
+      )
+    }
+    render(<Row />)
+    const button = screen.getByRole('button', { name: 'More actions' })
+    await act(async () => {
+      fireEvent.click(button)
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Delete' }))
+    })
+    await waitFor(() => expect(queryOpenMenu() === null).toBe(true))
+    const keep = screen.getByRole('button', { name: 'Keep it' })
+    keep.focus()
+    await act(async () => {
+      fireEvent.click(keep)
+    })
+    await waitFor(() => expect(document.activeElement).toBe(button))
   })
 })
 

@@ -1,5 +1,6 @@
 import { describe, expect, mock, test } from 'bun:test'
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { openMenu, queryOpenMenu } from '../../__tests__/openMenu'
 import type { HeaderMenuItem } from '../HeaderMenu'
 import { HeaderMenu } from '../HeaderMenu'
 
@@ -20,15 +21,16 @@ async function open(trigger: HTMLElement): Promise<HTMLElement> {
   await act(async () => {
     fireEvent.click(trigger)
   })
-  return screen.getByRole('menu')
+  return openMenu()
 }
 
 describe('HeaderMenu', () => {
   test('the trigger is a collapsed menu button until pressed', async () => {
     const trigger = setup([[{ id: 'a', label: 'Builder', onSelect: () => {} }]])
+    await act(async () => {})
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
-    expect(screen.queryByRole('menu')).toBeNull()
+    expect(queryOpenMenu()).toBeNull()
 
     await open(trigger)
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
@@ -63,7 +65,7 @@ describe('HeaderMenu', () => {
       fireEvent.click(within(menu).getByRole('menuitem', { name: 'Settings' }))
     })
     expect(onSelect).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('menu')).toBeNull()
+    await waitFor(() => expect(queryOpenMenu() === null).toBe(true))
     expect(document.activeElement).toBe(trigger)
   })
 
@@ -74,9 +76,38 @@ describe('HeaderMenu', () => {
     await act(async () => {
       fireEvent.keyDown(menu, { key: 'Escape' })
     })
-    expect(screen.queryByRole('menu')).toBeNull()
+    expect(queryOpenMenu()).toBeNull()
     expect(trigger.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(trigger)
+  })
+
+  test('a press outside closes it and does nothing else', async () => {
+    const pressed = mock(() => {})
+    render(
+      <button type="button" onClick={pressed}>
+        Remove
+      </button>
+    )
+    await open(setup([[{ id: 'a', label: 'Builder', onSelect: () => {} }]]))
+    const remove = screen.getByRole('button', { name: 'Remove' })
+    await act(async () => {
+      fireEvent.click(remove)
+    })
+    await waitFor(() => expect(queryOpenMenu() === null).toBe(true))
+    expect(pressed).not.toHaveBeenCalled()
+
+    fireEvent.click(remove)
+    expect(pressed).toHaveBeenCalledTimes(1)
+  })
+
+  test("a row's own work can press something outside the menu", async () => {
+    const picker = mock(() => {})
+    render(<input type="file" aria-label="Backup" onClick={picker} />)
+    const onSelect = () => screen.getByLabelText('Backup').click()
+    const menu = await open(setup([[{ id: 'a', label: 'Import…', onSelect }]]))
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Import…' }))
+    expect(picker).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(queryOpenMenu() === null).toBe(true))
   })
 
   test('a row with no action is an inert, disabled menuitem', async () => {
@@ -88,7 +119,7 @@ describe('HeaderMenu', () => {
       fireEvent.click(row)
     })
     // Still open: an inert row is not a way out of the menu.
-    expect(screen.queryByRole('menu')).toBeTruthy()
+    expect(queryOpenMenu()).toBeTruthy()
   })
 
   test('an avatar-only trigger takes its name from `label`, and can drop the chevron', () => {
