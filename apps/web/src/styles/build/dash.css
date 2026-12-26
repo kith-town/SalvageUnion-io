@@ -1167,8 +1167,9 @@
   width: 100%;
 }
 
+/* The name is a tab cut into the band, on its foot: it opens into the figures. */
 .su-chassis-plate__name {
-  align-items: baseline;
+  align-items: flex-end;
   background-color: var(--su-kind, var(--color-stamp));
   color: var(--su-on-kind, var(--color-paper));
   display: flex;
@@ -1177,7 +1178,13 @@
   gap: var(--space-8);
   justify-content: space-between;
   letter-spacing: var(--tracking-caps-tight);
-  padding: var(--space-6) var(--space-8);
+  padding: var(--space-6) var(--space-8) 0 var(--space-6);
+}
+
+.su-chassis-plate__name > b {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  padding: var(--space-4) var(--space-8) var(--space-2);
 }
 
 .su-chassis-plate[data-picked] .su-chassis-plate__name {
@@ -1186,6 +1193,7 @@
 }
 
 .su-chassis-plate__cost {
+  padding-block-end: var(--space-4);
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-extrabold);
   white-space: nowrap;

@@ -386,10 +386,7 @@
 }
 
 .su-ledger__table tbody tr[data-picked] .su-ledger__name {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
-  margin-inline-start: calc(-1 * var(--space-4));
-  padding: var(--space-2) var(--space-4) 0;
+  color: inherit;
 }
 
 .su-ledger__table tbody tr[data-picked] :is([data-empty], [data-kind='quiet']) {
