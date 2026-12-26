@@ -194,9 +194,6 @@ function page(): PageResult {
                 <strong>{pagesCopy('cloudflare')}</strong> {pagesCopy('sitePrivacyCloudflare')}
               </li>
               <li>
-                <strong>{pagesCopy('backblaze')}</strong> {pagesCopy('sitePrivacyBackblaze')}
-              </li>
-              <li>
                 <strong>{pagesCopy('google')}</strong> {pagesCopy('holdsOurInbox')}
               </li>
               <li>

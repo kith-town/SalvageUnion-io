@@ -405,8 +405,6 @@ export const pagesCopy = messages({
     'Kith.town’s change history keeps what it showed, and so may a campaign that ended there or was deleted here. Deleting your account here removes those too. For anything else Kith.town has, use its own Delete my data.',
   sitePrivacyCloudflare:
     'hosts SalvageUnion.io, stores what is listed above, logs its errors, counts its page loads and sends us your feedback.',
-  backblaze: 'Backblaze',
-  sitePrivacyBackblaze: 'keeps an encrypted second copy of each night’s backups, for 30 days.',
   koFi: 'Ko-fi',
   sitePrivacyKoFi: 'makes the support button on the About page, which loads from Ko-fi.',
   exportAndDelete: 'Export and delete',
