@@ -104,7 +104,8 @@ export function NpcSheetDesign({
         />
       </SlabSection>
       <div ref={actionsAt} tabIndex={-1} style={LANDING}>
-        <SlabSection fold="open" title={NPC_STEP_LABELS.actions}>
+        {/* Its picks are cards on the page, so its head is a ruled label, as Stats' is (R1). */}
+        <SlabSection fold="open" title={NPC_STEP_LABELS.actions} lined>
           <NpcActionsFields form={form} onChange={update => change(update, true)} />
         </SlabSection>
       </div>

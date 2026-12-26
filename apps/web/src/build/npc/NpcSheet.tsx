@@ -34,6 +34,7 @@ import {
   Button,
   EmptyState,
   InlineRef,
+  Skeleton,
   Tags,
   toast,
   tokens,
@@ -419,7 +420,7 @@ export function NpcSheet({
                   </p>
                 )}
                 {editable && isRedesignable(npc) ? (
-                  <Suspense fallback={null}>
+                  <Suspense fallback={<Skeleton shape="rows" />}>
                     <NpcSheetDesign
                       key={npc.id}
                       npc={npc}
