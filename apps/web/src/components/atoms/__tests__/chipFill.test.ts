@@ -96,7 +96,7 @@ function head(
     <div class="su-chips" style="display: contents">
       <span class="su-chip-lane" data-chip-class="economy" style="display: contents">${widths
         .map((w, i) => `<span data-w="${w}" id="chip${i}">chip ${i}</span>`)
-        .join('')}<span data-base-ui-focus-guard=""></span></span>
+        .join('')}</span>
       ${cost === undefined ? '' : `<span class="su-chip-lane" data-chip-class="cost" style="display: contents"><span data-w="${cost}" data-cost="">cost</span></span>`}
       ${route === 'more' ? '<span class="su-chip-lane" data-chip-class="menu" style="display: contents"><span data-w="25" data-chip-more="" hidden>+MORE</span></span>' : ''}
       <span class="su-chip-lane" style="display: none"><span data-w="9"></span></span>

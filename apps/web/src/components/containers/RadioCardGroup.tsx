@@ -1,27 +1,30 @@
-import { Radio } from '@base-ui/react/radio'
-import { RadioGroup } from '@base-ui/react/radio-group'
-import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from 'react'
-import { createContext, useContext, useId, useLayoutEffect, useMemo, useState } from 'react'
+import { roving } from 'kithtown/ui/roving'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 /**
  * Exactly-one pickers whose options are CARDS — an entity card, a select-mode Compact or Box —
- * on Base UI's RadioGroup, which gives them the radio pattern: one tab stop
- * (the checked card), arrow keys moving between cards and checking the one
- * they land on, Space checking the focused one.
+ * on the kit's `roving`, which gives them the radio pattern's one tab stop
+ * (the checked card) and its arrow keys; here the card they land on is checked,
+ * and Space checks the focused one. The kit's `st-radio` holds a real
+ * `<input type="radio">` and its label, which a whole card cannot be.
  *
  * Each card keeps its own select callback and its own `selected`, as every
  * picker already passes them: a press calls the callback directly (so a picker
  * whose second press clears its pick still can), and an arrow key reaches it
- * through the group, which looks the landed-on card's callback up by value.
+ * through the group, which looks the landed-on card's callback up.
  */
 
 type Registry = {
-  /** Each mounted card's select callback, by its radio value. */
-  selects: Map<string, () => void>
-  setChecked: Dispatch<SetStateAction<string | null>>
+  /** Each mounted card's select callback. */
+  selects: Map<Element, () => void>
+  /** A card became the checked one, or stopped being it: the tab stop follows. */
+  setChecked: (change: (current: Element | null) => Element | null) => void
 }
 
 const RadioCardContext = createContext<Registry | null>(null)
+
+const RADIO = '[role="radio"]'
 
 type RadioCardGroupProps = {
   /** Names the group. */
@@ -33,22 +36,39 @@ type RadioCardGroupProps = {
 
 /** The `role="radiogroup"` around a picker's `RadioCard`s, at any depth. */
 export function RadioCardGroup({ label, className, style, children }: RadioCardGroupProps) {
-  const [checked, setChecked] = useState<string | null>(null)
-  const [selects] = useState(() => new Map<string, () => void>())
+  const group = useRef<HTMLDivElement>(null)
+  const [checked, setChecked] = useState<Element | null>(null)
+  const [selects] = useState(() => new Map<Element, () => void>())
   const registry = useMemo(() => ({ selects, setChecked }), [selects])
+
+  // The tab stop is the checked card, or the first where none is.
+  useLayoutEffect(() => {
+    const row = group.current
+    if (row === null) return
+    for (const card of row.querySelectorAll<HTMLElement>(RADIO))
+      card.tabIndex = card === checked ? 0 : -1
+    return roving(row, RADIO)
+  }, [checked])
+
+  // The kit has moved the focus by now: the card it landed on is checked.
+  const moved = (event: KeyboardEvent) => {
+    const card = document.activeElement
+    if (!event.defaultPrevented || card === null || card.contains(event.target as Node)) return
+    if (card.getAttribute('aria-checked') !== 'true') selects.get(card)?.()
+  }
+
   return (
     <RadioCardContext.Provider value={registry}>
-      <RadioGroup<string | null>
+      <div
+        ref={group}
+        role="radiogroup"
         aria-label={label}
-        value={checked}
-        onValueChange={value => {
-          if (value !== null) selects.get(value)?.()
-        }}
         className={className}
         style={style}
+        onKeyDown={moved}
       >
         {children}
-      </RadioGroup>
+      </div>
     </RadioCardContext.Provider>
   )
 }
@@ -77,42 +97,45 @@ export function RadioCard({
   fill = false,
   children
 }: RadioCardProps) {
-  const value = useId()
+  const card = useRef<HTMLDivElement>(null)
   const group = useContext(RadioCardContext)
 
   useLayoutEffect(() => {
-    if (!group) return
-    group.selects.set(value, onSelect)
+    const element = card.current
+    if (!group || element === null) return
+    group.selects.set(element, onSelect)
     return () => {
-      group.selects.delete(value)
+      group.selects.delete(element)
     }
-  }, [group, value, onSelect])
+  }, [group, onSelect])
 
-  // The group's checked value follows the cards' `selected`, so its tab stop
-  // is the selected card.
   useLayoutEffect(() => {
-    if (!group || !selected) return
-    group.setChecked(value)
-    return () => group.setChecked(current => (current === value ? null : current))
-  }, [group, value, selected])
+    const element = card.current
+    if (!group || !selected || element === null) return
+    group.setChecked(() => element)
+    return () => group.setChecked(current => (current === element ? null : current))
+  }, [group, selected])
 
   return (
-    <Radio.Root
-      value={value}
+    // biome-ignore lint/a11y/useSemanticElements: a whole card, with controls and headings of its own, is no input's label
+    <div
+      ref={card}
+      role="radio"
       aria-checked={selected}
       aria-label={ariaLabel}
+      // In a group the tab stop is the group's to set.
+      tabIndex={group ? -1 : 0}
       className={className}
       style={style}
       data-fill={fill || undefined}
-      render={<div />}
-      onClick={event => {
-        // The press is the card's own: skip Base UI's, which would check the
-        // radio through the group a second time.
-        event.preventBaseUIHandler()
+      onClick={onSelect}
+      onKeyDown={event => {
+        if (event.key !== ' ' || event.target !== event.currentTarget) return
+        event.preventDefault()
         onSelect()
       }}
     >
       {children}
-    </Radio.Root>
+    </div>
   )
 }

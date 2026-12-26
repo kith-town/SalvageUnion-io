@@ -1,0 +1,41 @@
+/* ══ Menu (`components/containers/KitMenu.tsx`) ═════════════════════════════
+ *
+ * The kit's `st-menu` around SU's own trigger and rows: its host is the
+ * trigger's box, so the trigger is the flex item (and the chip) it stands
+ * for, and its panel is the paper popup surface (`popupSurface.ts`). The panel
+ * sits in the page where its trigger does, so it takes the page's own type and
+ * ink back rather than the trigger's. A long list scrolls inside the panel:
+ * the kit keeps it inside the window.
+ */
+.su-menu {
+  display: inline-flex;
+  flex: none;
+}
+
+/* Where the page stretches the host (a column of full-width buttons), the trigger fills it. */
+.su-menu > [slot='trigger'] {
+  flex-grow: 1;
+}
+
+.su-menu::part(panel) {
+  box-sizing: border-box;
+  min-inline-size: 200px;
+  max-inline-size: min(320px, 100vw);
+  overscroll-behavior: contain;
+  padding: var(--space-4) 0;
+  border: var(--bw-pill) solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-lift);
+  color: var(--color-ink);
+  font: var(--font-weight-normal) 1rem / 1.5 var(--font-body);
+  letter-spacing: normal;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+}
+
+/* A list of short choices (a condition's) is no wider than it needs. */
+.su-menu--choices::part(panel) {
+  min-inline-size: 9rem;
+}

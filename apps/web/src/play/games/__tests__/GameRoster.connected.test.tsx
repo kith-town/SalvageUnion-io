@@ -31,6 +31,7 @@ import { SIGNED_OUT, SyncContext } from '../../../replica/syncContext'
  */
 
 import { crawlerFixture, mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
+import { queryOpenMenu, openMenu as shownMenu } from '../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { closeRooms, serve } from '../../../replica/__tests__/fakeRooms'
 
@@ -149,7 +150,7 @@ async function openMenu(name: string): Promise<HTMLElement> {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: `More for ${name}` }))
   })
-  return screen.getByRole('menu')
+  return shownMenu()
 }
 
 /** Close the open ⋯ menu, so the next row's can be opened alone. */
@@ -157,7 +158,7 @@ async function closeMenu(menu: HTMLElement): Promise<void> {
   await act(async () => {
     fireEvent.keyDown(menu, { key: 'Escape' })
   })
-  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull())
+  await waitFor(() => expect(queryOpenMenu() === null).toBe(true))
 }
 
 /** The verbs a row's ⋯ menu lists, in order; the menu is closed again after. */
@@ -281,7 +282,7 @@ describe('assigning yourself what nobody holds', () => {
     const menu = await openMenu('Pre-gen')
     const usable = within(menu)
       .getAllByRole('menuitem')
-      .filter(item => !item.matches(':disabled, [aria-disabled="true"], [data-disabled]'))
+      .filter(item => !item.matches(':disabled, [aria-disabled="true"]'))
     expect(usable.map(item => item.textContent)).toEqual(['Open sheet'])
   })
 

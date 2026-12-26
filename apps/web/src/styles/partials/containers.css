@@ -414,7 +414,6 @@
   transition: color var(--dur-fast) var(--ease);
 }
 .su-header-menu-trigger:active,
-.su-header-menu-trigger[data-popup-open],
 .su-header-menu-trigger[aria-expanded='true'],
 .su-header-menu-trigger[aria-current='page'] {
   color: var(--su-bar-fg);
@@ -450,20 +449,20 @@
   }
 }
 
-.su-header-menu-item[data-highlighted]:not([data-disabled]) {
+.su-header-menu-item[data-highlighted]:not([aria-disabled='true']) {
   background-color: var(--color-picked);
   color: var(--color-on-picked);
   outline: 2px solid transparent;
   outline-offset: -2px;
 }
-.su-header-menu-item[data-disabled] {
+.su-header-menu-item[aria-disabled='true'] {
   color: var(--color-wk-muted);
   cursor: default;
 }
 .su-header-menu-item__hint {
   color: var(--color-wk-muted);
 }
-.su-header-menu-item[data-highlighted]:not([data-disabled]) .su-header-menu-item__hint {
+.su-header-menu-item[data-highlighted]:not([aria-disabled='true']) .su-header-menu-item__hint {
   color: color-mix(in srgb, var(--color-on-picked) 70%, transparent);
 }
 
@@ -536,7 +535,7 @@ html[data-srd-signed-in] .su-sign-in {
   padding: 0 var(--space-6);
 }
 /* As heavy as a button's own hover, whose ground would leave the paper dots on paper. */
-.su-btn.su-header-menu-trigger--overflow[data-popup-open]:not(:disabled) {
+.su-btn.su-header-menu-trigger--overflow[aria-expanded='true']:not(:disabled) {
   background-color: var(--color-stamp);
   color: var(--color-paper);
 }

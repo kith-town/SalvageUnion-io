@@ -93,7 +93,7 @@
     min-height: var(--size-full);
   }
 
-  .su-sheet-item__condition > .su-condition,
+  .su-sheet-item__condition .su-condition,
   .su-stat-stepper > .su-sheet-item__uses,
   .su-stat-stepper:has(> .su-sheet-item__uses) .su-step-btn--cell {
     height: var(--size-full);

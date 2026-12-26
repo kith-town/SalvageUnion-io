@@ -13,6 +13,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import type { Encounter } from 'game-domain/schemas/encounter'
 import type { GamePlan } from 'game-domain/schemas/gamePlan'
 import { npcFixture } from '../../../../components/__tests__/fixtures'
+import { openMenu } from '../../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../../components/__tests__/serverMock'
 import { withSignedInBackend } from '../../../../replica/__tests__/signedInBackend'
 
@@ -173,7 +174,7 @@ const encounterRows = () =>
 
 async function choose(encounterName: string, item: string) {
   await click(screen.getByRole('button', { name: `More for ${encounterName}` }))
-  await click(within(screen.getByRole('menu')).getByRole('menuitem', { name: item }))
+  await click(within(openMenu()).getByRole('menuitem', { name: item }))
 }
 
 describe('a Campaign’s encounters', () => {
@@ -200,7 +201,7 @@ describe('a Campaign’s encounters', () => {
     expect(encounterRows()).toEqual(['Toll Gate', 'Crusher', 'Ambush'])
 
     await click(screen.getByRole('button', { name: 'More for Toll Gate' }))
-    const first = within(screen.getByRole('menu'))
+    const first = within(openMenu())
     expect(first.getByRole('menuitem', { name: 'Move up' }).getAttribute('aria-disabled')).toBe(
       'true'
     )
@@ -266,7 +267,7 @@ describe('a Campaign’s encounters', () => {
     expect(screen.queryByRole('button', { name: '+ New encounter' })).toBeNull()
     expect(screen.queryByLabelText('From your encounters')).toBeNull()
     await click(screen.getByRole('button', { name: 'More for Ambush' }))
-    const menu = within(screen.getByRole('menu'))
+    const menu = within(openMenu())
     for (const name of ['Move up', 'Move down', 'Take out of this Campaign']) {
       expect(menu.getByRole('menuitem', { name }).getAttribute('aria-disabled')).toBe('true')
     }

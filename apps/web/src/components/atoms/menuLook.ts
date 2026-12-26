@@ -6,8 +6,8 @@ import { capsLabel } from './capsLabel'
  * menuLook — a masthead menu's trigger and rows, the static half (their
  * colours change on hover, open and highlight, so they are
  * `.su-header-menu-trigger` / `.su-header-menu-item`'s, `styles/partials/containers.css`).
- * Shared by `HeaderMenu` (Base UI's menu) and the account menu's own
- * trigger and rows (`MenuParts.tsx`, in the kit's `st-account-menu`), so the
+ * Shared by `HeaderMenu`'s trigger, the account menu's and every menu's
+ * rows (`MenuParts.tsx`), so the
  * bar's menus cannot drift apart.
  */
 

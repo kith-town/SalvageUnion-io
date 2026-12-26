@@ -133,7 +133,7 @@ const POPUP = {
 } satisfies CSSProperties
 
 /** An overlay a shell's own content opened in it: a press outside it closes that, not the shell. */
-const OVERLAY_IN_DIALOG = `[role="menu"], [${PEEK_POPUP_ATTRIBUTE}]`
+const OVERLAY_IN_DIALOG = `st-menu[open], [${PEEK_POPUP_ATTRIBUTE}]`
 
 type StDialogLike = HTMLElement & {
   open?: boolean
@@ -176,13 +176,6 @@ function isWritten(target: EventTarget): boolean {
 const TABBABLE =
   'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'
 
-/** The button whose menu holds `row`, where one does. */
-function buttonOfMenu(row: Element | null): HTMLElement | null {
-  // The menu is named by its button, which stops naming the menu as it closes.
-  const named = row?.closest('[role="menu"]')?.getAttribute('aria-labelledby')
-  return named ? document.getElementById(named) : null
-}
-
 export function ModalShell({
   open,
   onOpenChange,
@@ -210,12 +203,8 @@ export function ModalShell({
   // The host element as state too: the close listener follows it when React
   // makes a new one (a contained shell's container arriving).
   const [hostElement, setHostElement] = useState<StDialogLike | null>(null)
-  // Opened from a menu's row: the row goes with its menu, so the focus goes
-  // back to the button that opened it (WCAG 2.4.3).
-  const menuButton = useRef<HTMLElement | null>(null)
   const hostRef = useCallback((element: StDialogLike | null) => {
     host.current = element
-    menuButton.current = element === null ? null : buttonOfMenu(document.activeElement)
     setHostElement(element)
   }, [])
   const [ready, setReady] = useState(dialogDefined)
@@ -236,7 +225,7 @@ export function ModalShell({
     const element = host.current
     if (element === null) return
     element.initialFocus = initialFocus?.current ?? undefined
-    element.returnFocus = finalFocus?.current ?? menuButton.current ?? undefined
+    element.returnFocus = finalFocus?.current ?? undefined
   })
 
   // The kit moves the focus before its buttons have drawn (each `st-button`

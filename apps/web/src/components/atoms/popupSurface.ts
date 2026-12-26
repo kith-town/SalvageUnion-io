@@ -4,8 +4,8 @@ import { borderWidth, color, radius, shadow, space, themed } from '../../design/
 /**
  * The one surface every floating panel stands on, in its two grounds.
  *
- * - `paper` — a paper panel on a 2px ink frame, lifted by the lift: `PopoverPanel`'s default chrome, `HeaderMenu`'s popup (and its CSS
- *   twin, the account menu's panel in `styles/partials/containers.css`), the search
+ * - `paper` — a paper panel on a 2px ink frame, lifted by the lift: `PopoverPanel`'s default chrome (and its CSS
+ *   twins, the menus' panel in `styles/partials/menu.css` and the account menu's in `containers.css`), the search
  *   dropdown (`SearchIsland`) and the phone's search sheet (`MobileSearchDialog`).
  * - `ink` — paper on ink, lifted the same: the two hover
  *   surfaces (`StatProvenance`, through `INK_POPUP`; `Tooltip`'s twin in CSS is

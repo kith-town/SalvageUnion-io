@@ -15,6 +15,7 @@
 
 import { afterAll, afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { openMenu as shownMenu } from '../../../components/__tests__/openMenu'
 import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
 import type { SyncState } from '../../../replica/syncContext'
@@ -132,7 +133,7 @@ async function openMenu(name: string): Promise<HTMLElement> {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: `More for ${name}` }))
   })
-  return screen.getByRole('menu')
+  return shownMenu()
 }
 
 // ---------------------------------------------------------------------------
@@ -232,7 +233,7 @@ describe('Builder — the band', () => {
     expect(screen.queryByLabelText('Showing')).toBeNull()
     // Import… and Export all are the band's one "⋯".
     fireEvent.click(screen.getByRole('button', { name: 'Backups: import and export' }))
-    const backups = await screen.findByRole('menu')
+    const backups = await waitFor(shownMenu)
     expect(
       within(backups)
         .getAllByRole('menuitem')

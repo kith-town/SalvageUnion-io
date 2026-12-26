@@ -168,7 +168,7 @@ export { useOverlayRoot } from './containers/dialogContext'
 export { EmptyState } from './containers/EmptyState'
 // FeedLine — one entry in a feed (a roll, an alert, a change) in
 // a FeedList; FeedTime writes its time in the format that feed reads in.
-// HeaderMenu — a dropdown menu (Base UI's menu button): the Union bar's account
+// HeaderMenu — a dropdown menu (the kit's st-menu, native): the Union bar's account
 // and Games menus, and the "⋯" overflow on a row.
 export type { HeaderMenuItem } from './containers/HeaderMenu'
 export { HeaderMenu } from './containers/HeaderMenu'
@@ -184,8 +184,8 @@ export { PageTabs } from './containers/PageTabs'
 export { Pending } from './containers/Pending'
 // PopoverPanel — a trigger and the small non-modal panel of controls it opens
 // (the kit's st-popover); the app's sheet "⋯" overflow
-// RadioCardGroup — the radiogroup around an exactly-one picker's cards (Base UI
-// RadioGroup): one tab stop, arrow keys between the cards
+// RadioCardGroup — the radiogroup around an exactly-one picker's cards (the
+// kit's roving): one tab stop, arrow keys between the cards
 export { RadioCardGroup } from './containers/RadioCardGroup'
 // RecoveryPanel — the shared error-recovery card (title / message / primary
 // action) behind the reference site's island error boundary and the app's root error component.

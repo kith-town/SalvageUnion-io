@@ -16,7 +16,7 @@
  * name, every chip whole.
  */
 
-import { isFirst, isKept, isNotChip, OUT_ATTRIBUTE, overflowPlan } from '../../atoms/chipFill'
+import { isFirst, isKept, OUT_ATTRIBUTE, overflowPlan } from '../../atoms/chipFill'
 import { watchChipFill, watchStaticChipFill } from '../../atoms/chipFillWatch'
 import { writeOverflowRow } from '../../atoms/chipOverflowRow'
 
@@ -63,7 +63,7 @@ function chipsOf(strip: HTMLElement): HTMLElement[] {
       // Every chip is an HTML element; the cast, not an `instanceof` check,
       // keeps the page script small.
       const chip = (child.matches('st-button') ? child.firstElementChild : child) as HTMLElement
-      if (!chip || isNotChip(chip)) continue
+      if (!chip) continue
       chips.push(chip)
     }
   }

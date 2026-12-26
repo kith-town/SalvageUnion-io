@@ -20,6 +20,7 @@ import { expandCards } from '../../../components/__tests__/expandCards'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
 import { makeSingleUnitStore } from '../../../components/__tests__/mockEntityStore'
+import { openMenu } from '../../../components/__tests__/openMenu'
 import { EntitySurfaceProvider } from '../../../components/index'
 import { LIVE_SHEET_MANUAL } from '../../../replica/provenance'
 import { PilotSheet } from '../PilotSheet'
@@ -31,7 +32,7 @@ async function choose(ability: string, item: string | RegExp) {
   await act(async () => {
     fireEvent.click(screen.getByRole('button', { name: `More for ${ability}` }))
   })
-  const menu = screen.getByRole('menu')
+  const menu = openMenu()
   await act(async () => {
     fireEvent.click(within(menu).getByRole('menuitem', { name: item }))
   })

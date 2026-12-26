@@ -29,7 +29,7 @@
     color: HighlightText;
   }
 
-  .su-header-menu-item[data-highlighted]:not([data-disabled], #\#) {
+  .su-header-menu-item[data-highlighted]:not([aria-disabled='true'], #\#) {
     background-color: Highlight;
     color: HighlightText;
     forced-color-adjust: none;

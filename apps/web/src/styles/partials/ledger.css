@@ -707,12 +707,12 @@
     padding-inline: var(--space-8);
   }
 
-  .su-ledger__table tbody .su-ledger__trailing-line > .su-header-menu-trigger--overflow {
+  .su-ledger__table tbody .su-ledger__trailing-line .su-header-menu-trigger--overflow {
     min-inline-size: var(--size-full);
     position: relative;
   }
 
-  .su-ledger__table tbody .su-ledger__trailing-line > .su-header-menu-trigger--overflow::after {
+  .su-ledger__table tbody .su-ledger__trailing-line .su-header-menu-trigger--overflow::after {
     content: '';
     inset-block: min(0px, calc(50% - var(--size-full) / 2));
     inset-inline: 0;

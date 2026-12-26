@@ -394,8 +394,12 @@
     flex-flow: row wrap;
   }
 
-  .su-side-box .su-side-box__acts .su-btn {
+  /* + New Mech is a menu once a pilot is in a campaign: its host is the row's item then. */
+  .su-side-box .su-side-box__acts :is(.su-btn, .su-menu) {
     flex: 1 1 auto;
+  }
+
+  .su-side-box .su-side-box__acts .su-btn {
     font-size: var(--text-body);
     inline-size: auto;
     padding-inline: var(--space-8);
@@ -407,7 +411,7 @@
   display: none;
 }
 
-.su-side-boxes__quiet > .su-btn {
+.su-side-boxes__quiet > .su-menu {
   inline-size: 100%;
 }
 
