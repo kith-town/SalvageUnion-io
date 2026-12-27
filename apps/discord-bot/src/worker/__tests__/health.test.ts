@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, test } from 'bun:test'
+import { beforeEach, describe, expect, spyOn, test } from 'bun:test'
+import { commands } from '../../commands/index'
 import type { Env } from '../env'
 import { resetHealthProbe } from '../healthProbe'
 import worker from '../index'
@@ -12,13 +13,15 @@ import { withFetchStub } from './stubFetch'
  * bad bot token or a missing app secret is invisible until Discord sends the
  * first interaction.
  *
- * These tests pin the three properties that make it worth having:
+ * These tests pin the four properties that make it worth having:
  *
  *   1. it reports the TRUTH about the token, by asking Discord rather than by
  *      checking that a variable is non-empty,
  *   2. it fails while the app pair is incomplete, so the post-deploy smoke
- *      catches a missing secret, and
- *   3. it leaks nothing — on failure it says a status code and no more. The bot
+ *      catches a missing secret,
+ *   3. it fails when Discord's commands cannot reach or be answered by this
+ *      Worker, and its own test command is never counted as use, and
+ *   4. it leaks nothing — on failure it says a status code and no more. The bot
  *      username is deliberately included because it is public (visible in every
  *      server the bot is in) and it is what turns a bare boolean into a useful
  *      answer.
@@ -37,17 +40,26 @@ function envWith(overrides: Partial<Env> = {}): Env {
   } as Env
 }
 
+/** The app as Discord holds it: its commands come to this Worker, signed with the key it expects. */
+const app = (overrides: Record<string, unknown> = {}) => ({
+  id: '1',
+  bot: { username: 'SalvageUnion.io' },
+  interactions_endpoint_url: 'https://bot.example',
+  verify_key: 'ab'.repeat(32),
+  ...overrides
+})
+
 const ctx = { waitUntil: () => {} }
 const healthRequest = () => new Request('https://bot.example/health')
 
 describe('/health', () => {
   test('reports ok when Discord accepts the token, and names the bot', async () => {
     stubFetch(async (input, init) => {
-      expect(String(input)).toBe('https://discord.com/api/v10/users/@me')
+      expect(String(input)).toBe('https://discord.com/api/v10/applications/@me')
       // The token must be presented as a BOT credential; `Bearer` is a
       // different authentication scheme and Discord rejects it.
       expect(new Headers(init?.headers).get('authorization')).toBe('Bot a-token')
-      return Response.json({ username: 'SalvageUnion.io', id: '1' }, { status: 200 })
+      return Response.json(app())
     })
 
     const res = await worker.fetch(healthRequest(), envWith(), ctx)
@@ -130,7 +142,7 @@ describe('/health', () => {
     let called = false
     stubFetch(async () => {
       called = true
-      return Response.json({ username: 'bot' }, { status: 200 })
+      return Response.json(app())
     })
 
     const res = await worker.fetch(healthRequest(), envWith({ SITE: undefined }), ctx)
@@ -147,11 +159,66 @@ describe('/health', () => {
     expect(called).toBe(false)
   })
 
+  test('answers a signed test command, counting no use and asking the site for nothing', async () => {
+    const asked: unknown[] = []
+    const points: unknown[] = []
+    stubFetch(async () => Response.json(app()))
+
+    const res = await worker.fetch(
+      healthRequest(),
+      envWith({
+        SITE: {
+          answer: async (...args: unknown[]) => void asked.push(args)
+        } as unknown as Env['SITE'],
+        USAGE: { writeDataPoint: point => void points.push(point) }
+      }),
+      ctx
+    )
+
+    expect(((await res.json()) as { checks: unknown }).checks).toEqual({
+      token: true,
+      endpoint: true,
+      publicKey: true,
+      command: true
+    })
+    expect(asked).toEqual([])
+    expect(points).toEqual([])
+  })
+
+  test('503s when a command throws', async () => {
+    stubFetch(async () => Response.json(app()))
+    const su = commands.get('su')
+    if (!su) throw new Error('no su command')
+    const execute = spyOn(su, 'execute').mockRejectedValue(new Error('broken'))
+    const logged = spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const res = await worker.fetch(healthRequest(), envWith(), ctx)
+      expect(res.status).toBe(503)
+      expect(((await res.json()) as { checks: unknown }).checks).toMatchObject({ command: false })
+    } finally {
+      execute.mockRestore()
+      logged.mockRestore()
+    }
+  })
+
+  test.each([
+    ['sends commands elsewhere', { interactions_endpoint_url: 'https://old.example/' }, 'endpoint'],
+    ['has no endpoint', { interactions_endpoint_url: null }, 'endpoint'],
+    ['signs with another key', { verify_key: 'cd'.repeat(32) }, 'publicKey']
+  ])('503s when Discord %s, and names the check', async (_label, overrides, check) => {
+    stubFetch(async () => Response.json(app(overrides)))
+
+    const res = await worker.fetch(healthRequest(), envWith(), ctx)
+
+    expect(res.status).toBe(503)
+    expect(((await res.json()) as { checks: unknown }).checks).toMatchObject({ [check]: false })
+  })
+
   test('reuses the probe within the isolate, so a public URL cannot spend the rate limit', async () => {
     let calls = 0
     stubFetch(async () => {
       calls++
-      return Response.json({ username: 'SalvageUnion.io', id: '1' }, { status: 200 })
+      return Response.json(app())
     })
 
     for (let i = 0; i < 3; i++) {

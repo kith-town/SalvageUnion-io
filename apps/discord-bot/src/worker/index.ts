@@ -58,6 +58,7 @@ import {
 } from './adapter'
 import type { Env } from './env'
 import { probeDiscord } from './healthProbe'
+import { commandAnswers } from './selfTest'
 
 /**
  * Reference data, loaded once per isolate at module scope.
@@ -106,6 +107,22 @@ function errorEdit(sent: InitialResponse | null): MessagePayload {
   return { content: COMMAND_ERROR }
 }
 
+/** Count one interaction Discord sent. `/health`'s own test command is never counted. */
+function recordUsage(raw: APIInteraction, env: Env, ctx: ExecutionCtx): void {
+  // One line per interaction, so usage can be counted per command in Workers
+  // Logs (docs/ARCHITECTURE.md#bot-game-client).
+  const name = interactionName(raw)
+  console.log(JSON.stringify({ evt: 'interaction', type: raw.type, name }))
+  // The same count, kept: Workers Analytics Engine (`USAGE` in cloudflare.config.ts).
+  // blob1 is the name, double1 the interaction type; never anything about who.
+  env.USAGE?.writeDataPoint({ indexes: [name ?? ''], blobs: [name ?? ''], doubles: [raw.type] })
+  // And the weekly tally the admin metrics read (ADR-057): a command answered,
+  // and the server it ran in. Off the response path; an outage only loses a count.
+  if (raw.type === InteractionType.ApplicationCommand && name !== null) {
+    ctx.waitUntil(site().usage(name, raw.guild_id ?? null))
+  }
+}
+
 /**
  * Dispatch one interaction, returning the initial response.
  *
@@ -127,19 +144,6 @@ async function dispatch(
     applicationId: env.DISCORD_APPLICATION_ID,
     rest,
     sink
-  }
-
-  // One line per interaction, so usage can be counted per command in Workers
-  // Logs (docs/ARCHITECTURE.md#bot-game-client).
-  const name = interactionName(raw)
-  console.log(JSON.stringify({ evt: 'interaction', type: raw.type, name }))
-  // The same count, kept: Workers Analytics Engine (`USAGE` in cloudflare.config.ts).
-  // blob1 is the name, double1 the interaction type; never anything about who.
-  env.USAGE?.writeDataPoint({ indexes: [name ?? ''], blobs: [name ?? ''], doubles: [raw.type] })
-  // And the weekly tally the admin metrics read (ADR-057): a command answered,
-  // and the server it ran in. Off the response path; an outage only loses a count.
-  if (raw.type === InteractionType.ApplicationCommand && name !== null) {
-    ctx.waitUntil(site().usage(name, raw.guild_id ?? null))
   }
 
   let work: Promise<void>
@@ -203,6 +207,57 @@ async function dispatch(
   return Promise.race([sink.first, finished])
 }
 
+/** Verify one signed interaction and answer it. */
+async function answerInteraction(
+  request: Request,
+  env: Env,
+  ctx: ExecutionCtx,
+  record?: typeof recordUsage
+): Promise<Response> {
+  // The RAW body, verified before it is parsed. Re-serialising a parsed body
+  // does not round-trip byte-for-byte, and verifying the wrong bytes is the
+  // classic way an interactions endpoint ends up accepting forgeries.
+  const rawBody = await request.text()
+
+  // The kit's check (kithtown/bot, from @randsum/discord): Ed25519 over the
+  // timestamp and body, refused past Discord's five-minute replay window.
+  const valid = await verifyDiscordRequest({
+    publicKey: env.DISCORD_PUBLIC_KEY,
+    signature: request.headers.get(SIGNATURE_HEADER),
+    timestamp: request.headers.get(TIMESTAMP_HEADER),
+    rawBody
+  })
+  if (!valid) {
+    // Discord actively probes this: saving the endpoint URL sends a
+    // deliberately BAD signature and expects a 401. Answering anything else
+    // fails validation.
+    return new Response('invalid request signature', { status: 401 })
+  }
+
+  // Configuration arrives as `env`, so the client can only be built once a
+  // request exists. Cheap: a client is two strings and a closure.
+  setSiteClient(createSiteClient(env.SITE as unknown as SiteGateway | undefined))
+
+  let interaction: APIInteraction
+  try {
+    interaction = JSON.parse(rawBody) as APIInteraction
+  } catch {
+    return new Response('Bad request', { status: 400 })
+  }
+
+  if (interaction.type === InteractionType.Ping) {
+    return Response.json({ type: InteractionResponseType.Pong })
+  }
+
+  record?.(interaction, env, ctx)
+  return Response.json(await dispatch(interaction, env, ctx))
+}
+
+/** Whether the address Discord holds is this Worker's, however its slash was typed. */
+function sameAddress(held: string, own: URL): boolean {
+  return URL.canParse(held) && new URL(held).href === own.href
+}
+
 /**
  * Deploy verification: is this Worker actually able to act as the bot?
  *
@@ -212,8 +267,11 @@ async function dispatch(
  * of band and is invisible until Discord sends the first interaction.
  *
  * So this refuses (503) while the app pair is incomplete, and asks Discord
- * directly: `GET /users/@me` with the token. A 200 means the app pair is set
- * and the token is live, and names the bot it belongs to.
+ * directly: `GET /applications/@me` with the token. A 200 means the token is
+ * live, and names the bot it belongs to. The same answer says where Discord
+ * sends this app's commands and which key signs them; either one differing from
+ * this Worker's means no command arrives. Last, it runs a signed test command
+ * through the path Discord's take (`./selfTest.ts`).
  *
  * Deliberately says nothing sensitive. On failure it reports Discord's status
  * code and nothing else — never the token, never a fragment of it, never the
@@ -226,7 +284,7 @@ async function dispatch(
  * probe is cached per isolate (`probeDiscord`), so hammering the URL cannot
  * spend the token's rate limit.
  */
-async function health(env: Env): Promise<Response> {
+async function health(request: Request, env: Env, ctx: ExecutionCtx): Promise<Response> {
   const configured = {
     applicationId: Boolean(env.DISCORD_APPLICATION_ID),
     publicKey: Boolean(env.DISCORD_PUBLIC_KEY),
@@ -262,19 +320,26 @@ async function health(env: Env): Promise<Response> {
       { status: 502 }
     )
   }
-  const { discordStatus, botUser } = probe
-  const tokenValid = discordStatus === 200
+  const { discordStatus, botUser, endpoint, publicKey } = probe
+  const checks = {
+    token: discordStatus === 200,
+    endpoint: endpoint !== null && sameAddress(endpoint, new URL('/', request.url)),
+    publicKey: publicKey === env.DISCORD_PUBLIC_KEY,
+    command: await commandAnswers(env, (signed, testEnv) => answerInteraction(signed, testEnv, ctx))
+  }
+  const ok = Object.values(checks).every(Boolean)
 
   return Response.json(
     {
-      ok: tokenValid,
+      ok,
+      checks,
       // 401 here means the token is wrong or was reset. Anything else is
       // Discord having a bad day.
       discordStatus,
       botUser,
       configured
     },
-    { status: tokenValid ? 200 : 503 }
+    { status: ok ? 200 : 503 }
   )
 }
 
@@ -282,48 +347,13 @@ async function health(env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionCtx): Promise<Response> {
     if (request.method === 'GET' && new URL(request.url).pathname === '/health') {
-      return health(env)
+      return health(request, env, ctx)
     }
 
     if (request.method !== 'POST') {
       return new Response('Method not allowed', { status: 405 })
     }
 
-    // The RAW body, verified before it is parsed. Re-serialising a parsed body
-    // does not round-trip byte-for-byte, and verifying the wrong bytes is the
-    // classic way an interactions endpoint ends up accepting forgeries.
-    const rawBody = await request.text()
-
-    // The kit's check (kithtown/bot, from @randsum/discord): Ed25519 over the
-    // timestamp and body, refused past Discord's five-minute replay window.
-    const valid = await verifyDiscordRequest({
-      publicKey: env.DISCORD_PUBLIC_KEY,
-      signature: request.headers.get(SIGNATURE_HEADER),
-      timestamp: request.headers.get(TIMESTAMP_HEADER),
-      rawBody
-    })
-    if (!valid) {
-      // Discord actively probes this: saving the endpoint URL sends a
-      // deliberately BAD signature and expects a 401. Answering anything else
-      // fails validation.
-      return new Response('invalid request signature', { status: 401 })
-    }
-
-    // Configuration arrives as `env`, so the client can only be built once a
-    // request exists. Cheap: a client is two strings and a closure.
-    setSiteClient(createSiteClient(env.SITE as unknown as SiteGateway | undefined))
-
-    let interaction: APIInteraction
-    try {
-      interaction = JSON.parse(rawBody) as APIInteraction
-    } catch {
-      return new Response('Bad request', { status: 400 })
-    }
-
-    if (interaction.type === InteractionType.Ping) {
-      return Response.json({ type: InteractionResponseType.Pong })
-    }
-
-    return Response.json(await dispatch(interaction, env, ctx))
+    return answerInteraction(request, env, ctx, recordUsage)
   }
 }
