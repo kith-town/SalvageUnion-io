@@ -292,7 +292,10 @@ export function WizShell({
             data-asked={asked || undefined}
           >
             {asked && <CircleAlert aria-hidden="true" size={tokens.iconSize.compact} />}
-            {footerNote}
+            {/* An element, never bare text: a browser's translator moves text
+                nodes, and React crashes the page removing one it moved. Keyed,
+                so a changed note is a new element and gets translated too. */}
+            {footerNote && <span key={footerNote}>{footerNote}</span>}
           </p>
         </div>
       </div>

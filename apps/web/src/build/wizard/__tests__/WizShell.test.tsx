@@ -45,6 +45,40 @@ describe('WizShell', () => {
     expect(screen.getByText('Signed in. Press Create Pilot to save it.')).toBeTruthy()
   })
 
+  test('a page the browser translated keeps working when the note beside Next changes and goes', () => {
+    const step = (footerNote?: string) => (
+      <WizShell
+        kind="pilot"
+        eyebrow="New Pilot"
+        steps={['Class', 'Review']}
+        active={0}
+        title="Class"
+        onCancel={() => {}}
+        onNext={() => {}}
+        nextDisabled={footerNote !== undefined}
+        footerNote={footerNote}
+        submitLabel="Create Pilot"
+      >
+        <p>Step content</p>
+      </WizShell>
+    )
+    const view = render(step('Choose a Class'))
+    // What Chrome's translator does: each text node moves into a <font>.
+    const note = screen.getByRole('status')
+    const walker = document.createTreeWalker(note, NodeFilter.SHOW_TEXT)
+    const texts: Node[] = []
+    while (walker.nextNode()) texts.push(walker.currentNode)
+    for (const text of texts) {
+      const font = document.createElement('font')
+      text.parentNode?.replaceChild(font, text)
+      font.append(text)
+    }
+    view.rerender(step('Choose your first Ability'))
+    expect(note.textContent).toBe('Choose your first Ability')
+    view.rerender(step())
+    expect(note.childNodes).toHaveLength(0)
+  })
+
   test('the Next button says "Next:" once, in the text a reader reads (RR2-19)', () => {
     renderStep()
     const next = screen.getByRole('button', { name: 'Next: Review' })
