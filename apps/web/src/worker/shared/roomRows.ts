@@ -228,6 +228,8 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
       db.prepare('delete from kith_adoptions where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_seat_removals where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_unlinked where game_id = ?1').bind(gameId),
+      // No longer written: a Mediator can't hide the Kith.town tab. Its rows go with their Game.
+      db.prepare('delete from kith_hidden where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_channels where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_picks where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_copies where game_id = ?1').bind(gameId),
