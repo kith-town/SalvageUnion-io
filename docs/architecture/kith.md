@@ -133,7 +133,7 @@ numbered copy of them, whole (`kith_copies`, `migrations/0031_kith_copies.sql`,
       nothing of it has gone.
     - **Ended there**, a campaign's roster on Kith is its record: a player leaves the Game here
       alone (`kith_seat_removals`), and no later copy has them back.
-    - **Nightly** (`worker/shared/kithNight.ts`) each copy is held against Kith's own. What
+    - **Nightly** (the kit's `checkKithCopies`) each copy is held against Kith's own. What
       differs is put right and reported as an error, since there should be nothing to find.
 12. **Starting one needs Kith.** Whoever starts a Campaign links their account
 to Kith.town first, once (Jrvs, 2026-12-22: "require for new campaigns, backfill

@@ -17,9 +17,10 @@ import type {
   StoppedAnswer,
   StoppedInput
 } from 'kithtown/kith/worker'
-import { kithNames, kithSiteAnswer } from 'kithtown/kith/worker'
+import { accountsOfKith, fromKith, kithSiteAnswer } from 'kithtown/kith/worker'
 import { d1Sql } from 'kithtown/worker/d1'
 import { SITE_URL } from '../lib/siteUrl'
+import { HAND_OFF } from './auth'
 import type { KithEnv } from './kithDeps'
 import { kithDepsOf } from './kithDeps'
 import { takeCopy } from './shared/kithCopy'
@@ -41,7 +42,7 @@ export class KithSite
    * after each change until this answers with the number, or that there is no such Campaign here.
    */
   async campaign(copy: unknown): Promise<CopyAnswer> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    fromKith(this.ctx.props)
     return takeCopy({ ...depsOf(this.env), waitUntil: work => this.ctx.waitUntil(work) }, copy)
   }
 
@@ -56,10 +57,10 @@ export class KithSite
    * only: nothing is made, and nothing of the account crosses but `held`.
    */
   async account(input: KithPersonInput): Promise<SiteAccount> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    fromKith(this.ctx.props)
     // By any name Kith gives them: their Discord id, or their Kith account without Discord.
-    const found = await personHere({ sql: d1Sql(this.env.SHARED) }, kithNames(input))
-    return { held: found !== null, url: ACCOUNT_PAGE }
+    const found = await accountsOfKith(d1Sql(this.env.SHARED), input, HAND_OFF)
+    return { held: found.length > 0, url: ACCOUNT_PAGE }
   }
 
   /** Who plays which pilot in a linked Campaign now, asked each time Kith.town shows it (`shared/kithPlayed.ts`). */
@@ -69,7 +70,7 @@ export class KithSite
 
   /** A Kith campaign's Stop Sign, as it stands there (`shared/stopSign.ts`). */
   async stopped(input: StoppedInput): Promise<StoppedAnswer> {
-    if (this.ctx.props?.caller !== 'kith') throw new Error('not_kith')
+    fromKith(this.ctx.props)
     const { db, sql, game } = depsOf(this.env)
     return stopHeard(input, { db, game, person: names => personHere({ sql }, names) })
   }

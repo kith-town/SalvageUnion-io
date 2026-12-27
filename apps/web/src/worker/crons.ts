@@ -6,7 +6,7 @@
  *     (`sweepFeedback`).
  *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`), and the
  *     Campaigns missing on Kith.town counted (`sayMissing`), and each linked one held against
- *     Kith.town's own (`checkCopies`).
+ *     Kith.town's own (`checkKithCopies`).
  *
  * A failure throws, so it reaches Workers Issues as the run's exception: for
  * feedback, notes the mail refused, or one it sent that could not be marked sent.
@@ -14,6 +14,7 @@
 
 import type { BotRelay } from 'game-domain/botWire'
 import type { KithBinding } from 'kithtown/client'
+import { checkKithCopies } from 'kithtown/kith/worker'
 import { kithDepsOf } from './kithDeps'
 import { backupRooms } from './roomStubs'
 import type { ArchiveBucket, BackupRooms } from './shared/backups'
@@ -22,7 +23,7 @@ import type { SharedDb } from './shared/db'
 import type { FeedbackMailBinding } from './shared/feedback'
 import { sweepFeedback } from './shared/feedback'
 import { sayMissing } from './shared/kithDay'
-import { checkCopies } from './shared/kithNight'
+import { keptGames } from './shared/kithLink'
 
 /** Twenty-three minutes past every hour. */
 export const FEEDBACK_CRON = '23 * * * *'
@@ -68,7 +69,10 @@ export async function runCron(
       await backUpRooms(env.SHARED, env.ARCHIVE, rooms(), now)
     } finally {
       // Last: many Campaigns, or a slow Kith.town, never cost a night's backup.
-      if (env.KITH) await checkCopies(kithDepsOf({ ...env, SHARED: env.SHARED }))
+      if (env.KITH) {
+        const deps = kithDepsOf({ ...env, SHARED: env.SHARED })
+        await checkKithCopies(deps.kith, keptGames(deps))
+      }
     }
     return
   }

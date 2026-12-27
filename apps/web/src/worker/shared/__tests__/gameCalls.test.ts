@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { BOT_RELAY_POST_ROLL_PATH } from 'game-domain/botWire'
 import { relayUrl } from 'kithtown/bot/relay'
 import { fakeKith as kithAnswering } from 'kithtown/client/testing'
+import { kithNames } from 'kithtown/kith/worker'
 import { accountIdOf } from 'kithtown/worker/auth'
 import { d1Sql } from 'kithtown/worker/d1'
 import type { GameRoomStub } from '../../roomStubs'
@@ -9,11 +10,40 @@ import type { CallDeps } from '../gameCalls'
 import { gameCall } from '../gameCalls'
 import { invitePreview, memberAccountNames } from '../games'
 import { setUpAfter } from '../kith'
+import { link as linkFromKith } from '../kithLink'
 import { gameFor } from '../kithSeats'
-import { adopt, ProvisionRefusal, provision } from '../kithSite'
+import * as kithSite from '../kithSite'
+import { ProvisionRefusal } from '../kithSite'
 import { START_REFUSALS } from '../kithStart'
 import { publish, signedIn } from './d1'
 import { KITH_BOT, ORG, PLAYER, world } from './gameWorld'
+
+type Person = { discordId?: string; accountId?: string }
+type KithDeps = Parameters<typeof kithSite.adopt>[1]
+
+/** Kith asking for a Campaign here, for `INPUT`'s Mediator. */
+const provision = (
+  {
+    kithCampaignId,
+    campaignName,
+    ...gm
+  }: Person & {
+    name: string
+    avatarUrl: string | null
+    kithCampaignId: string
+    campaignName: string
+  },
+  deps: KithDeps,
+  now?: number
+) =>
+  kithSite.provision({ gm: { person: 'k1', ...gm }, name: campaignName, kithCampaignId }, deps, now)
+
+/** Kith linking a Campaign here, as its Mediator. */
+const adopt = (
+  { gameId, kithCampaignId, ...gm }: Person & { gameId: string; kithCampaignId: string },
+  deps: KithDeps,
+  now?: number
+) => kithSite.adopt({ gameId, kithCampaignId, names: kithNames(gm) }, deps, now)
 
 /**
  * The Games calls over real Game room logic and the shared database in
@@ -815,23 +845,25 @@ describe('a Campaign run on Kith (ADR-070)', () => {
   })
 
   test('a picked campaign is asked for again once made, and another way to start it is refused', async () => {
+    // Named by their account, as a sign-in names them, so Kith's copy finds them running it.
+    const gm = { ...ORG, person: ORG.accountId }
     const kith = kithAnswering({ campaignId: 'salt', name: 'The Salt Road', gm: ORG.discordId })
     const w = world({ kith: kith.binding })
-    await gameCall('kith.start', { link: true }, ORG, w.deps)
+    await gameCall('kith.start', { link: true }, gm, w.deps)
     const unlisted = (gameId: string) => ({
       ...w.deps.game(gameId),
       republish: () => Promise.reject(new Error('D1 away'))
     })
     const args = { name: 'The Salt Road', campaignId: 'salt' }
     const away = { ...w.deps, game: unlisted as unknown as typeof w.deps.game }
-    await expect(gameCall('games.create', args, ORG, away)).rejects.toThrow('D1 away')
+    await expect(gameCall('games.create', args, gm, away)).rejects.toThrow('D1 away')
     const starter = { templateId: 'starter-set', campaignId: 'salt' }
     const deferred: Promise<unknown>[] = []
     const deps = {
       ...w.deps,
       waitUntil: (work: Promise<unknown>) => void deferred.push(work.catch(() => null))
     }
-    expect(await gameCall('templates.createGame', starter, ORG, deps)).toEqual({
+    expect(await gameCall('templates.createGame', starter, gm, deps)).toEqual({
       ok: false,
       refusal: START_REFUSALS.already
     })
@@ -845,7 +877,7 @@ describe('a Campaign run on Kith (ADR-070)', () => {
       { siteCampaignId, name: 'The Salt Road', campaignId: 'salt', site }
     ])
     // Pressed once more as it was, its answer lost, it is the same Game.
-    expect(await gameCall('games.create', args, ORG, deps)).toEqual({
+    expect(await gameCall('games.create', args, gm, deps)).toEqual({
       ok: true,
       value: made?.game_id
     })
@@ -869,10 +901,10 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     await link({ call, db }, gameId)
     await takenOffBefore(deps.db, gameId)
     await expect(
-      adopt(
-        { discordId: '111111111111111111', gameId, kithCampaignId: 'hollow' } as never,
-        { ...deps, sql: d1Sql(deps.db as never) } as never
-      )
+      adopt({ discordId: '111111111111111111', gameId, kithCampaignId: 'hollow' }, {
+        ...deps,
+        sql: d1Sql(deps.db as never)
+      } as never)
     ).rejects.toThrow('took that Campaign off Kith.town')
     expect(await call('kith.table', { gameId })).toEqual({
       campaignId: null,
@@ -891,10 +923,10 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     await takenOffBefore(deps.db, gameId)
     expect(await call('kith.table', { gameId })).toMatchObject({ off: true })
     await expect(
-      adopt(
-        { discordId: '111111111111111111', gameId, kithCampaignId: 'hollow' } as never,
-        { ...deps, sql: d1Sql(deps.db as never) } as never
-      )
+      adopt({ discordId: '111111111111111111', gameId, kithCampaignId: 'hollow' }, {
+        ...deps,
+        sql: d1Sql(deps.db as never)
+      } as never)
     ).rejects.toThrow('took that Campaign off Kith.town')
   })
 
@@ -1238,12 +1270,11 @@ describe('a Kith table made here too (ADR-070 §6)', () => {
     await expect(provision({ ...INPUT, discordId: 'nope' }, deps)).rejects.toBeInstanceOf(
       ProvisionRefusal
     )
-    await expect(provision({ ...INPUT, kithCampaignId: 'a/b' }, deps)).rejects.toBeInstanceOf(
-      ProvisionRefusal
-    )
-    await expect(provision({ ...INPUT, campaignName: ' ' }, deps)).rejects.toThrow(
-      'A Campaign needs a name'
-    )
+    const ask = { gm: { person: 'k1', ...INPUT }, name: 'Crown', kithCampaignId: 'crown' }
+    for (const ill of [{ kithCampaignId: 'a/b' }, { name: ' ' }])
+      await expect(linkFromKith(deps, { ...ask, ...ill })).rejects.toThrow(
+        'Not a Kith.town campaign'
+      )
     const accounts = await db.prepare('select count(*) as n from accounts').first<{ n: number }>()
     expect(accounts?.n).toBe(2)
   })
@@ -1393,13 +1424,13 @@ describe('a Campaign made here alone, linked to the Kith table back-ported for i
 
   test('refuses what is not a Kith.town account, a Kith table or a Campaign', async () => {
     const { deps } = kithWorld()
-    const ok = { discordId: '111111111111111111', gameId: 'g', kithCampaignId: 'alone' }
-    await expect(adopt({ ...ok, discordId: 'nope' }, deps)).rejects.toThrow(
-      'Not a Kith.town account'
-    )
-    await expect(adopt({ ...ok, kithCampaignId: 'a b' }, deps)).rejects.toThrow(
-      'Not a Kith.town campaign'
-    )
-    await expect(adopt({ ...ok, gameId: '' }, deps)).rejects.toThrow('Not a Campaign')
+    const nobody = { discordId: 'nope', gameId: 'g', kithCampaignId: 'alone' }
+    await expect(adopt(nobody, deps)).rejects.toThrow('Not a Kith.town account')
+    const gm = { person: 'k1', discordId: ME.discordId, name: 'Morgan', avatarUrl: null }
+    const ok = { gm, name: 'Alone', siteCampaignId: 'g', kithCampaignId: 'alone' }
+    for (const ill of [{ kithCampaignId: 'a b' }, { siteCampaignId: '' }])
+      await expect(linkFromKith(deps, { ...ok, ...ill })).rejects.toThrow(
+        'Not a Kith.town campaign'
+      )
   })
 })

@@ -5,19 +5,11 @@
  */
 
 import type { KithBinding } from 'kithtown/client'
-import { KithError } from 'kithtown/client'
-import { isKithPerson, siteGateway } from 'kithtown/kith/worker'
+import { kithSaidNo, siteGateway } from 'kithtown/kith/worker'
 import type { SharedDb } from './db'
 import { kithKnows } from './kithSeats'
 import type { Named } from './people'
 import { outwardName } from './people'
-
-/** Kith's answers that are worth another try although under 500: too many, too slow. */
-const BUSY = new Set([408, 429])
-
-/** Whether Kith said no, rather than nothing or that it is busy. */
-export const isRefused = (error: unknown): boolean =>
-  error instanceof KithError && error.status < 500 && !BUSY.has(error.status)
 
 const RETRY_MS = 2_000
 
@@ -49,7 +41,7 @@ async function runsThere(
     const { outcome } = await siteGateway(kith, name).siteCampaignChanged(about)
     return outcome !== 'none'
   } catch (error) {
-    if (isRefused(error)) return false
+    if (kithSaidNo(error)) return false
     throw error
   }
 }
@@ -63,7 +55,7 @@ export async function handedThere(
   const { db, kith } = deps
   const now = await mediatorNow(db, about.gameId, who)
   if (kith === undefined || now === null || now.person === who.person) return null
-  if (!isKithPerson(now.discordId) || !(await kithKnows(db, now.discordId))) return null
+  if (!(await kithKnows(db, now.discordId))) return null
   const there = { siteCampaignId: about.gameId, campaignId: about.campaignId }
   return (await runsThere(kith, now.discordId, there)) ? now : null
 }
@@ -94,11 +86,7 @@ export async function sayNow(
       .bind(about.gameId)
       .first<{ name: string }>()
     if (runs === null || game === null) return 'none'
-    const handed =
-      !nameAlone &&
-      runs.person !== who.person &&
-      isKithPerson(runs.discordId) &&
-      (await kithKnows(db, runs.discordId))
+    const handed = !nameAlone && runs.person !== who.person && (await kithKnows(db, runs.discordId))
     if (only === 'gm' && !handed) return runs.person === who.person ? 'none' : 'unknown'
     try {
       const { outcome } = await siteGateway(kith, who.discordId).siteCampaignChanged({
@@ -116,7 +104,7 @@ export async function sayNow(
       return outcome === 'changed' ? 'changed' : 'none'
     } catch (error) {
       console.warn(`[kith] ${about.gameId} as it is now was not taken`, error)
-      if (isRefused(error)) return 'none'
+      if (kithSaidNo(error)) return 'none'
       if (tries >= 2) throw error
       await new Promise(resolve => setTimeout(resolve, RETRY_MS))
     }

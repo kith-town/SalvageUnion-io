@@ -18,14 +18,9 @@
  * unless Kith asks.
  */
 
-import type { ProvisionInput } from 'kithtown/kith/worker'
-import { adoptInput, kithNamesHere, ProvisionRefusal, provisionInput } from 'kithtown/kith/worker'
-import {
-  accountById,
-  accountForPerson,
-  accountIdOfPerson,
-  personOfAccount
-} from 'kithtown/worker/auth'
+import type { KithLinkAsk } from 'kithtown/kith/worker'
+import { accountForKith, kithNamesHere, ProvisionRefusal } from 'kithtown/kith/worker'
+import { accountById, accountIdOfPerson, personOfAccount } from 'kithtown/worker/auth'
 import type { Sql } from 'kithtown/worker/d1'
 import { SITE_URL } from '../../lib/siteUrl'
 import { HAND_OFF } from '../auth'
@@ -62,31 +57,6 @@ export type KithSiteDeps = Omit<CallDeps, 'newId'> & {
 
 export const gameUrl = (gameId: string) => `${SITE_URL}/campaigns/${gameId}`
 
-/** Who somebody is, as Kith last saw them: by every name Kith gives them. */
-type Someone = Pick<ProvisionInput, 'discordId' | 'aliases' | 'name' | 'avatarUrl'>
-
-/**
- * Their account, with both its names: the one any of Kith's names for
- * them signs in to (by Discord id, or tied to their Kith account), made now as
- * their first sign-in makes it if need be (`accountForPerson`).
- */
-export async function accountOf(
-  { sql }: Pick<KithSiteDeps, 'sql'>,
-  input: Someone,
-  now: number
-): Promise<SomeoneHere> {
-  const names = await kithNamesHere(sql, [input.discordId, ...input.aliases])
-  if (names.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
-  const { accountId, person } = await accountForPerson(
-    sql,
-    names,
-    { name: input.name.trim() || null, avatarUrl: input.avatarUrl },
-    now,
-    HAND_OFF
-  )
-  return named({ accountId, discordId: person })
-}
-
 /** Somebody with an account here, by both their names. */
 type SomeoneHere = Named & { accountId: string }
 
@@ -102,20 +72,6 @@ export async function personHere(
   if (account === null) return null
   const discordId = await personOfAccount(account, HAND_OFF.trusts)
   return named({ accountId: account.accountId, discordId })
-}
-
-/**
- * Every account here that one of Kith's names for somebody signs in to, first as sign-in would
- * land. One person may hold two: one tied to Kith from before they had Discord, and one Discord
- * signed in to here.
- */
-export async function accountsHere(sql: Sql, names: readonly string[]): Promise<string[]> {
-  const kith = await kithNamesHere(sql, names)
-  if (kith.length === 0) return []
-  const found = await Promise.all(
-    [kith, ...kith.map(name => [name])].map(tried => accountIdOfPerson(sql, tried, HAND_OFF))
-  )
-  return [...new Set(found.filter(id => id !== null))]
 }
 
 /** The Game id chosen for them and the Kith table, `fresh` unless one was chosen first; marked as at work now. */
@@ -149,12 +105,12 @@ async function claimed(
  * again, finishes that same Game, and two calls at once make one.
  */
 export async function provision(
-  raw: unknown,
+  asked: Pick<KithLinkAsk, 'gm' | 'kithCampaignId' | 'name'>,
   deps: KithSiteDeps,
   now: number = Date.now()
 ): Promise<Provisioned> {
-  const asked = provisionInput(raw, { game: 'Campaign', withoutDiscord: true })
-  const who = await accountOf(deps, asked, now)
+  const { accountId, person: discordId } = await accountForKith(deps.sql, asked.gm, HAND_OFF, now)
+  const who = named({ accountId, discordId })
   // Named from here on as the rooms here name them.
   const { person } = who
   /** Whether the chosen Game is made and theirs already: then it is not made again. */
@@ -239,7 +195,7 @@ export async function provision(
     now
   )
 
-  const name = asked.campaignName.trim().slice(0, MAX_NAME)
+  const name = asked.name.trim().slice(0, MAX_NAME)
   if (!theirs) {
     const made = await gameCall('games.create', { name }, who, {
       ...deps,
@@ -304,12 +260,14 @@ type Adoption = { game_id: string; kith_campaign_id: string }
  * as the row's settled answer and does not ask again.
  */
 export async function adopt(
-  raw: unknown,
+  {
+    gameId,
+    kithCampaignId,
+    names
+  }: Pick<KithLinkAsk, 'kithCampaignId' | 'names'> & { gameId: string },
   deps: KithSiteDeps,
   now: number = Date.now()
 ): Promise<Provisioned> {
-  const asked = adoptInput(raw, { game: 'Campaign', withoutDiscord: true })
-  const { gameId, kithCampaignId } = asked
   const adoption = () =>
     deps.db
       .prepare(
@@ -337,7 +295,7 @@ export async function adopt(
   if (off !== null) throw new ProvisionRefusal(TAKEN_OFF)
   // Who runs the Game, as the rooms here name them (Kith's name for them may differ:
   // a Discord attached on Kith since). Nobody here signs in as them: they run nothing.
-  const kith = await kithNamesHere(deps.sql, [asked.discordId, ...asked.aliases])
+  const kith = await kithNamesHere(deps.sql, names)
   if (kith.length === 0) throw new ProvisionRefusal('Not a Kith.town account')
   const name = kith[0] as string
   const who = (await personHere(deps, kith)) ?? { discordId: name, person: name }
@@ -381,7 +339,7 @@ export async function adopt(
       if (told === 'changed') throw new Error('adopt: handed over, ask again as its new GM')
       // Run there by the same new GM already (made so on Kith, say): linked as theirs.
       const now = await handedThere(deps, who, about)
-      if (now !== null) return adopt({ gameId, kithCampaignId, discordId: now.discordId }, deps)
+      if (now !== null) return adopt({ gameId, kithCampaignId, names: [now.discordId] }, deps)
       // Asked again, until Kith can: they sign in there, or it leaves the other game site.
       if (told === 'unknown') throw new Error("adopt: Kith can't take its new GM yet")
       throw new ProvisionRefusal('They no longer run that Campaign')

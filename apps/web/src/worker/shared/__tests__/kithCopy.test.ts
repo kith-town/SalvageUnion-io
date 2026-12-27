@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
+import { checkKithCopies } from 'kithtown/kith/worker'
 import type { Caller } from '../gameCalls'
 import { invitePreview } from '../games'
 import { comeIn, heldCopy, settle, takeCopy, unlink } from '../kithCopy'
-import { link } from '../kithLink'
-import { checkCopies } from '../kithNight'
+import { keptGames, link } from '../kithLink'
 import { CHANNEL, GM, KIT, LOCAL, linked, person, RAE, who, world } from './kithed'
 
 /** This site's copy of a campaign Kith.town keeps (kith.md §11): made-up people throughout. */
@@ -234,25 +234,25 @@ describe('the nightly check', () => {
   test('finds nothing when all is as Kith.town has it, or it is away', async () => {
     const { deps, kith, send } = await linked()
     await send({ name: 'Iron Coast', players: [rae] })
-    expect(await checkCopies(deps)).toBe(0)
+    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(0)
     kith.state.up = false
-    expect(await checkCopies(deps)).toBe(0)
+    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(0)
   })
 
   test('puts right what differs, and counts it', async () => {
     const { deps, game, kith, send, here, copy, gameId } = await linked()
     await send({ name: 'Iron Coast', players: [rae] })
     await game(gameId).dismiss(RAE.person, RAE.person)
-    expect(await checkCopies(deps)).toBe(1)
+    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(1)
     expect((await here(gameId))?.players).toEqual([RAE.person])
     // One that never got here.
     kith.state.copy = { ...copy, number: 8, name: 'Dusk', players: [rae] }
-    expect(await checkCopies(deps)).toBe(1)
+    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(1)
     expect((await here(gameId))?.name).toBe('Dusk')
     // Linked no more, it is this site's own.
     kith.state.copy = null
-    expect(await checkCopies(deps)).toBe(1)
+    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(1)
     expect(await deps.db.prepare('select 1 from kith_links').first()).toBeNull()
-    expect(await checkCopies(deps)).toBe(0)
+    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(0)
   })
 })
