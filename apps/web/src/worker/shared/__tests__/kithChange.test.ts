@@ -231,16 +231,24 @@ describe('a change to a Campaign on Kith.town', () => {
     db.sqlite.exec('delete from kith_copies')
     const real = kith.binding.fetch
     let seen = true
+    let runs = false
     kith.binding.fetch = async (request: Request) => {
       if (request.method === 'POST')
         return Response.json({ error: { code: 'conflict', message: 'No.' } }, { status: 409 })
-      if (seen) return real(request)
+      if (seen) {
+        const text = await (await real(request)).text()
+        return new Response(text.replace('"canEdit":true', `"canEdit":${runs}`))
+      }
       return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
     }
     expect(await change.rename()).toEqual(refused(CHANGE_REFUSALS.theirs))
     const over = { gameId, userId: RAE.person, mediator: true }
     expect(await ask(GM, 'games.setMediator', over)).toEqual(refused(CHANGE_REFUSALS.theirs))
     expect(await here(gameId)).toMatchObject({ name: 'Marlowe', gm: GM.person })
+    // Their own there, only not linked just now, is never said to be somebody else's.
+    runs = true
+    expect(await change.rename()).not.toEqual(refused(CHANGE_REFUSALS.theirs))
+    expect(await here(gameId)).toMatchObject({ name: 'Marlowe' })
     // One nobody can see there is gone, and its name is this site's again.
     seen = false
     await change.rename()

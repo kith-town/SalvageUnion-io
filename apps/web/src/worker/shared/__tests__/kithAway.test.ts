@@ -201,9 +201,4 @@ describe('a Kith.town campaign hidden and shown', () => {
     expect(await shown({ kithCampaignId: 'k1', shown: true }, deps)).toEqual({ ok: true })
     expect(log).toEqual([])
   })
-
-  test('refuses what is not a campaign', async () => {
-    const { deps } = world()
-    await expect(shown({ shown: false }, deps)).rejects.toThrow('not a Kith.town campaign')
-  })
 })

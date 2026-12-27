@@ -5,7 +5,6 @@
  * pilots and mechs wait in their Builder meanwhile.
  */
 
-import { shownOf } from 'kithtown/kith/worker'
 import { reportError } from '../errorReports'
 import type { GameRoomStub } from '../roomStubs'
 import type { SharedDb } from './db'
@@ -88,12 +87,10 @@ export async function broughtIn(
  * done again finishes what the last try left.
  */
 export async function shown(
-  raw: unknown,
+  input: { kithCampaignId: string; shown: boolean },
   deps: Pick<CallDeps, 'db' | 'game' | 'account' | 'newId'>,
   now: number = Date.now()
 ): Promise<{ ok: true }> {
-  const input = shownOf(raw)
-  if (input === null) throw new Error('not a Kith.town campaign')
   const { kithCampaignId } = input
   const linked = async () => {
     const { results } = await deps.db

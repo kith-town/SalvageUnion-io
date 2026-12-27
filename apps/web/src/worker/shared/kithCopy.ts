@@ -11,9 +11,16 @@
  */
 
 import type { CampaignCopy, CampaignPerson, CopyAnswer } from 'kithtown/client'
-import { campaignCopyOf, isKithPerson, kithNames } from 'kithtown/kith/worker'
+import {
+  accountForKith,
+  accountsOfKith,
+  campaignCopyOf,
+  kithNames,
+  personOnCopy
+} from 'kithtown/kith/worker'
 import { d1Sql } from 'kithtown/worker/d1'
 import type { KeptRoster } from '../../rooms/game/copied'
+import { HAND_OFF } from '../auth'
 import { reportError } from '../errorReports'
 import { profileOf } from './accounts'
 import type { SharedDb } from './db'
@@ -22,7 +29,6 @@ import { kithLinkOf } from './kith'
 import { isAway, notAway, shown } from './kithAway'
 import { bindKithChannel, clearKithChannel } from './kithChannel'
 import { kithKnows, noteKithRemoval } from './kithSeats'
-import { accountOf, accountsHere } from './kithSite'
 import { beingMade } from './kithStart'
 import type { Named } from './people'
 import { outwardName } from './people'
@@ -81,19 +87,11 @@ export async function gameOfKithInvite(db: SharedDb, code: string): Promise<stri
 }
 
 const accountsOf = (db: SharedDb, who: CampaignPerson): Promise<string[]> =>
-  accountsHere(d1Sql(db as never), kithNames(who))
+  accountsOfKith(d1Sql(db as never), who, HAND_OFF)
 
 /** Kith's `person` for whoever the rooms here name `person`, or for a player with no account here, by that name. */
-export async function personOn(
-  db: SharedDb,
-  copy: CampaignCopy,
-  person: string
-): Promise<string | null> {
-  for (const player of copy.players)
-    if (player.person === person || (await accountsOf(db, player)).includes(person))
-      return player.person
-  return null
-}
+export const personOn = (db: SharedDb, copy: CampaignCopy, person: string) =>
+  personOnCopy(d1Sql(db as never), copy, person, HAND_OFF)
 
 /** Whether the copy's Game is here to take it: linked to that campaign, or its GM's and to none. */
 async function takes(db: SharedDb, copy: CampaignCopy): Promise<boolean> {
@@ -253,12 +251,8 @@ async function rosterOf(deps: CopyDeps, held: Held, now: number) {
   const one = (accounts: string[]) => accounts.find(id => here.has(id)) ?? accounts[0]
 
   const gms = await accountsOf(db, copy.gm)
-  const [discordId = '', ...aliases] = kithNames(copy.gm)
-  const { name, avatarUrl } = copy.gm
   const mediator =
-    one(gms) ??
-    (await accountOf({ sql: d1Sql(db as never) }, { discordId, aliases, name, avatarUrl }, now))
-      .person
+    one(gms) ?? (await accountForKith(d1Sql(db as never), copy.gm, HAND_OFF, now)).accountId
   const wanted = new Set([mediator])
   const waiting: CampaignPerson[] = []
   const players = await Promise.all(
@@ -279,7 +273,7 @@ async function rosterOf(deps: CopyDeps, held: Held, now: number) {
   for (const person of here) {
     if (wanted.has(person)) continue
     const kithName = await outwardName(db, person)
-    if (!isKithPerson(kithName) || !(await kithKnows(db, kithName))) continue
+    if (!(await kithKnows(db, kithName))) continue
     const removed = await db
       .prepare('select 1 from kith_seat_removals where game_id = ?1 and discord_id = ?2')
       .bind(gameId, kithName)

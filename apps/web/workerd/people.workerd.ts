@@ -35,11 +35,9 @@ const TAM = { accountId: 'a-tam', discordId: 'account:0b0d3f7e-3c5e-4a52-9d6e-0a
 const RILEY = { accountId: 'a-riley', discordId: '444444444444444444' }
 /** The table Kith makes a Game here for. */
 const TABLE = {
-  discordId: MORGAN.discordId,
-  name: 'Morgan',
-  avatarUrl: null,
+  gm: { person: 'k-morgan', discordId: MORGAN.discordId, name: 'Morgan', avatarUrl: null },
   kithCampaignId: 'hollow-crown',
-  campaignName: 'The Hollow Crown'
+  name: 'The Hollow Crown'
 }
 
 const deps: CallDeps & { sql: ReturnType<typeof d1Sql> } = {
@@ -82,7 +80,7 @@ beforeAll(async () => {
     number: 1,
     campaignId: TABLE.kithCampaignId,
     siteCampaignId: gameId,
-    name: TABLE.campaignName,
+    name: TABLE.name,
     state: 'running',
     shown: true,
     gm: { person: 'k-morgan', discordId: MORGAN.discordId, name: 'Morgan', avatarUrl: null },

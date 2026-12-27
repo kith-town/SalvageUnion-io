@@ -7,17 +7,17 @@
  */
 
 import type { CampaignChange, CampaignCopy } from 'kithtown/client'
-import { askKithChange, isKithPerson, readKithTable, siteGateway } from 'kithtown/kith/worker'
+import type { NotChangedOnKith } from 'kithtown/kith/worker'
+import { changeOnKith } from 'kithtown/kith/worker'
 import { gameName } from '../../rooms/game/roster'
 import { RoomRefusal } from '../../rooms/refusal'
-import { reportError } from '../errorReports'
 import type { CallDeps, Caller } from './gameCalls'
 import { gameOfInvite, membershipOf, playerGameIds } from './games'
 import { kithLinkOf } from './kith'
 import type { CopyDeps } from './kithCopy'
-import { gameOfKithInvite, heldCopy, personOn, settle, takeCopy, unlink } from './kithCopy'
-import { linkUp } from './kithLink'
-import { kithKnows, noteKithRemoval } from './kithSeats'
+import { gameOfKithInvite, heldCopy, personOn, settle, unlink } from './kithCopy'
+import { keptGames, linkUp } from './kithLink'
+import { noteKithRemoval } from './kithSeats'
 import type { Named } from './people'
 import { outwardName } from './people'
 import { act } from './unitHomes'
@@ -65,43 +65,18 @@ async function askKith(
   change: (copy: CampaignCopy) => CampaignChange | null | Promise<CampaignChange | null>,
   { gms = false }: { gms?: boolean } = {}
 ): Promise<'done' | 'alone'> {
-  if (!isKithPerson(who.discordId) || !(await kithKnows(deps.db, who.discordId))) return 'alone'
-  const held = await copyOf(deps, gameId)
-  // Linked, and Kith won't have it linked by them: its name and GM are not theirs to change here.
-  if (held === null && gms) await nobodyElses(deps, who, gameId)
-  const asked = held && (await change(held.copy))
-  if (!held || !asked) return 'alone'
-  const answer = await askKithChange(deps.kith, who.discordId, held.link, asked)
-  if (!answer.ok) {
-    if (answer.why === 'gone') {
-      await unlink(deps, gameId)
-      if (asked.change === 'delete') return 'alone'
-    }
-    throw new KithNo(answer.message, answer.why)
-  }
-  if (answer.copy !== null)
-    // Kith has made the change: kept here now, or when Kith sends it again.
-    await takeCopy(deps, answer.copy).catch(error =>
-      reportError(error, { where: 'kith.change', gameId, change: asked.change })
-    )
-  if (answer.outcome === 'waitlisted') throw new RoomRefusal(CHANGE_REFUSALS.waitlisted)
-  return 'done'
-}
-
-/** Refuses while a linked campaign is still on Kith; one they can't see there is taken for gone. */
-async function nobodyElses(deps: CopyDeps, who: Pick<Named, 'discordId'>, gameId: string) {
-  const campaignId = await kithLinkOf(deps.db, gameId)
-  if (campaignId === null || deps.kith === undefined) return
-  const got = await readKithTable(siteGateway(deps.kith, who.discordId), campaignId)
-  if (got === 'refused') return
-  throw new RoomRefusal(got === 'away' ? CHANGE_REFUSALS.away : CHANGE_REFUSALS.theirs)
+  const about = { id: gameId, viewer: who.discordId, gms }
+  const asked = await changeOnKith(deps.kith, keptGames(deps), about, change)
+  if (asked === 'done' || asked === 'alone') return asked
+  const { why, message } = asked
+  throw new KithNo(why === 'theirs' || why === 'waitlisted' ? CHANGE_REFUSALS[why] : message, why)
 }
 
 /** Kith didn't make a change, and `why`. */
 class KithNo extends RoomRefusal {
   constructor(
     message: string,
-    readonly why: 'away' | 'unsure' | 'refused' | 'gone'
+    readonly why: NotChangedOnKith['why']
   ) {
     super(message)
   }

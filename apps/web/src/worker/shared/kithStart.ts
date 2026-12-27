@@ -12,11 +12,10 @@
  */
 
 import type { KithBinding, TablesToLink } from 'kithtown/client'
-import { KithError } from 'kithtown/client'
-import { siteGateway } from 'kithtown/kith/worker'
+import type { KithStartRefusalCode } from 'kithtown/kith/worker'
+import { KithStartRefusal, kithPicks, pickOnKith } from 'kithtown/kith/worker'
 import { RoomRefusal } from '../../rooms/refusal'
 import type { SharedDb } from './db'
-import { isRefused } from './kithSay'
 import type { Named } from './people'
 
 /** What starting a Campaign refuses with: the player's words. */
@@ -31,7 +30,11 @@ export const START_REFUSALS = {
   already:
     'That campaign was started here a moment ago, from another choice. It’s with your Campaigns.',
   unsure: 'Kith.town couldn’t link that campaign just now, so nothing was started. Try again later.'
-} as const
+} as const satisfies Record<KithStartRefusalCode, string> & Record<string, string>
+
+/** Kith's refusal of a start, in this site's words. */
+const inOurWords = (error: unknown): unknown =>
+  error instanceof KithStartRefusal ? new RoomRefusal(START_REFUSALS[error.code]) : error
 
 type StartDeps = {
   db: SharedDb
@@ -58,25 +61,20 @@ async function tablesOf(
   kith: KithBinding,
   who: Named
 ): Promise<KithStart['tables'] | null> {
+  // Kith leaves out one it noted for a Game that then wasn't made, until it asks for that Game
+  // (its hourly sweep): still theirs to start, for the time that takes.
+  const { results } = await db
+    .prepare(
+      `select kith_campaign_id as "campaignId", name from kith_picks p where discord_id = ?1
+         and picked_at > ?2 and not exists (select 1 from games where game_id = p.game_id) order by picked_at desc`
+    )
+    .bind(who.person, Date.now() - OFFERED_MS)
+    .all<KithStart['tables'][number]>()
   try {
-    const { campaigns } = await siteGateway(kith, who.discordId).tablesToLink()
-    // Kith leaves out one it noted for a Game that then wasn't made, until it asks for that Game
-    // (its hourly sweep): still theirs to start, for the time that takes.
-    const { results } = await db
-      .prepare(
-        `select kith_campaign_id as "campaignId", name from kith_picks p where discord_id = ?1
-           and picked_at > ?2 and not exists (select 1 from games where game_id = p.game_id) order by picked_at desc`
-      )
-      .bind(who.person, Date.now() - OFFERED_MS)
-      .all<KithStart['tables'][number]>()
-    const listed = new Set(campaigns.map(one => one.campaignId))
-    return [...campaigns, ...results.filter(one => !listed.has(one.campaignId))]
+    return await kithPicks(kith, who.discordId, results)
   } catch (error) {
-    // Kith has no account for them, or they deleted it: nothing would be kept there.
-    if (error instanceof KithError && error.status === 403)
-      throw new RoomRefusal(START_REFUSALS.unknown)
-    console.warn('[kith] could not be asked before a Campaign', error)
-    return null
+    if (error instanceof KithStartRefusal && error.code === 'away') return null
+    throw inOurWords(error)
   }
 }
 
@@ -156,23 +154,12 @@ export async function startOnKith(
   const table = tables.find(one => one.campaignId === campaignId)
   if (table === undefined) throw new RoomRefusal(START_REFUSALS.notFree)
   const gameId = await pickedFor(db, who, table, deps.newId())
-  const note = () =>
-    siteGateway(kith, who.discordId).siteCampaign({
-      siteCampaignId: gameId,
-      name: nameSent(table.name),
-      campaignId
-    })
   try {
-    // Asked again after a stumble: Kith answers the same pick the same way.
-    await note().catch(error => {
-      if (isRefused(error)) throw error
-      return note()
-    })
+    await pickOnKith(kith, who.discordId, { siteCampaignId: gameId, name: table.name, campaignId })
   } catch (error) {
-    console.warn(`[kith] a campaign picked for ${gameId} was not noted`, error)
-    if (!isRefused(error)) throw new RoomRefusal(START_REFUSALS.unsure)
-    await db.prepare('delete from kith_picks where game_id = ?1').bind(gameId).run()
-    throw new RoomRefusal(START_REFUSALS.notFree)
+    if (error instanceof KithStartRefusal && error.code === 'notFree')
+      await db.prepare('delete from kith_picks where game_id = ?1').bind(gameId).run()
+    throw inOurWords(error)
   }
   return make(gameId)
 }
@@ -188,13 +175,6 @@ async function madeOn(db: SharedDb, who: Named, campaignId: string): Promise<str
     .first<{ game_id: string }>()
   return row?.game_id ?? null
 }
-
-/** A name as Kith takes one from a site, though it holds longer ones: 100 characters, none cut in two. */
-const nameSent = (name: string): string =>
-  name
-    .trim()
-    .slice(0, 100)
-    .replace(/[\uD800-\uDBFF]$/, '')
 
 /** The id of the Game to make on the campaign picked: `fresh`, or an earlier try's that made none. */
 async function pickedFor(

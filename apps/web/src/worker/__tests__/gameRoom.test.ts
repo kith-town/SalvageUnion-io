@@ -7,7 +7,7 @@ import type { GameRoomLogic } from '../../rooms/game/gameRoomLogic'
 import type { UnitParcel } from '../../rooms/handoff'
 import { putSeat } from '../../rooms/seats'
 import { GameRoom } from '../rooms'
-import { testDb } from '../shared/__tests__/d1'
+import { signedIn, testDb } from '../shared/__tests__/d1'
 import { characters } from '../shared/kithPlayed'
 import type { TableMirror } from '../tableMirror'
 
@@ -152,11 +152,12 @@ describe('the Campaign room Durable Object', () => {
     SHARED.sqlite.exec(
       "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-live', 'k1', 1)"
     )
+    signedIn(SHARED, { accountId: PLAYER, discordId: '333333333333333333', name: 'Player' })
     const { game } = await seeded('g-live', { SHARED })
     const deps = { db: SHARED, game: () => game as never }
     const asked = { kithCampaignId: 'k1', siteCampaignId: 'g-live' }
     const read = async () => (await characters(deps, asked)).characters
-    expect(await read()).toEqual([{ person: PLAYER, name: 'p1', sheetUrl: null }])
+    expect(await read()).toEqual([{ person: '333333333333333333', name: 'p1', sheetUrl: null }])
     const change = (id: string, patch: Record<string, unknown>) =>
       game.act(PLAYER, 'submit', {
         ops: [

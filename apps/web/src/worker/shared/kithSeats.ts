@@ -4,6 +4,8 @@
  * (`./kithCopy.ts`).
  */
 
+import { kithKnows as knows } from 'kithtown/kith/worker'
+import { d1Sql } from 'kithtown/worker/d1'
 import type { SharedDb } from './db'
 
 /**
@@ -90,15 +92,6 @@ export async function handLinked(
   return row?.game_id ?? null
 }
 
-/**
- * Whether Kith names this person so: a Discord id, or `account:<id>` of an
- * account here tied to Kith's account `<id>`. Never this site's own account ids.
- */
-export async function kithKnows(db: SharedDb, person: string): Promise<boolean> {
-  if (!person.startsWith('account:')) return true
-  const tied = await db
-    .prepare('select 1 as tied from accounts where central_id = ?1')
-    .bind(`kith:${person.slice('account:'.length)}`)
-    .first<{ tied: number }>()
-  return tied !== null
-}
+/** Whether Kith can name this person so: never by this site's own account ids. */
+export const kithKnows = (db: SharedDb, person: string): Promise<boolean> =>
+  knows(d1Sql(db as never), person)
