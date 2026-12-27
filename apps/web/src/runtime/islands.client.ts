@@ -8,6 +8,7 @@
  * contents, the service worker and the offline warm. It loads no React.
  */
 
+import { survivesTranslation } from 'kithtown/ui/translated'
 import { watchStaticChipFill, watchStaticTokenOverflow } from '../components/entity/staticRuntime'
 import { widthAtLeast } from '../design/breakpoint'
 import { readAccountHint, readLastGame } from '../lib/accountHint'
@@ -42,6 +43,9 @@ initBrowserObservability()
 // An island's chunk is the first import to fail on a page older than the
 // deploy. See `installChunkRecovery` in lib/observability.ts.
 installChunkRecovery()
+
+// A browser's translator swaps every text for its own, and React would crash on the next change.
+survivesTranslation()
 
 // The served header's Create account comes back to the page it is pressed on.
 watchCreateAccount()

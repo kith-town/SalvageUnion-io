@@ -1,4 +1,5 @@
 import { createRouter, RouterProvider } from '@tanstack/react-router'
+import { survivesTranslation } from 'kithtown/ui/translated'
 import { StrictMode, startTransition } from 'react'
 import { createRoot } from 'react-dom/client'
 import { firstPaintSchemas, SIGNED_OUT_VIEW_ATTRIBUTE } from './build/account/signedOutView.model'
@@ -59,6 +60,9 @@ initBrowserObservability()
 // whose build no longer exists on the server — can be thrown by the very first
 // route the router resolves. See `installChunkRecovery` in lib/observability.ts.
 installChunkRecovery()
+
+// A browser's translator swaps every text for its own, and React would crash on the next change.
+survivesTranslation()
 
 // Until `SyncProvider` reports, nobody knows yet whether there is a session,
 // so the account's rows are on their way: a route opened at boot waits for
