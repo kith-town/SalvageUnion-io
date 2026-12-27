@@ -401,7 +401,7 @@ function page({ builtAssets }: RouteContext<Record<string, string>, unknown>): P
               .
             </p>
             <p>
-              {pagesCopy('iAmNotTheOwner')}{' '}
+              {pagesCopy('allGameContentIsSourced')} {pagesCopy('iAmNotTheOwner')}{' '}
               <InlineRef
                 href="https://leyline.press/pages/salvage-union-open-game-licence-1-0b"
                 target="_blank"
