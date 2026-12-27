@@ -1,9 +1,18 @@
-import type { APIUser } from 'discord-api-types/v10'
+import type { APIApplication } from 'discord-api-types/v10'
 import { Routes } from 'discord-api-types/v10'
 import { DiscordRestError, discordRest } from 'kithtown/bot/rest'
 
 /** What Discord answered `/health`'s token check, or that it could not be reached. */
-export type Probe = { discordStatus: number; botUser: string | null } | 'unreachable'
+export type Probe =
+  | {
+      discordStatus: number
+      botUser: string | null
+      /** The Interactions Endpoint URL Discord sends this app's commands to. */
+      endpoint: string | null
+      /** The key Discord signs them with. */
+      publicKey: string | null
+    }
+  | 'unreachable'
 
 /** How long one isolate reuses Discord's answer to `/health`'s probe. */
 const PROBE_TTL_MS = 60_000
@@ -23,7 +32,7 @@ export function resetHealthProbe(): void {
 }
 
 /**
- * Ask Discord who the token belongs to (`GET /users/@me`), reusing an answer
+ * Ask Discord for the token's app (`GET /applications/@me`), reusing an answer
  * younger than `PROBE_TTL_MS`. One attempt, no waiting out a rate limit: a
  * probe reports what Discord answered.
  */
@@ -34,11 +43,18 @@ export async function probeDiscord(token: string): Promise<Probe> {
   }
   let probe: Probe
   try {
-    const me = await discordRest(token).get<Partial<APIUser>>(Routes.user())
-    probe = { discordStatus: 200, botUser: me.username ?? null }
+    const app = await discordRest(token).get<Partial<APIApplication>>(Routes.currentApplication())
+    probe = {
+      discordStatus: 200,
+      botUser: app.bot?.username ?? null,
+      endpoint: app.interactions_endpoint_url ?? null,
+      publicKey: app.verify_key ?? null
+    }
   } catch (err) {
     probe =
-      err instanceof DiscordRestError ? { discordStatus: err.status, botUser: null } : 'unreachable'
+      err instanceof DiscordRestError
+        ? { discordStatus: err.status, botUser: null, endpoint: null, publicKey: null }
+        : 'unreachable'
   }
   lastProbe = { token, at: now, probe }
   return probe

@@ -230,10 +230,10 @@ check https://su-srd.alxjrvs.workers.dev/ 200 "srd reachable on workers.dev"
 # su-srd, not a route ahead of it, serves the app.
 check https://su-srd.alxjrvs.workers.dev/build/ 200 "app shell from su-srd on workers.dev"
 
-# /health answers 200 only when both the app secrets are set and Discord itself
-# accepted the bot token (it calls /users/@me); 503 when an app secret is
-# missing or the token is rejected or absent, 502 when Discord is unreachable.
-# Either is otherwise invisible until the first interaction.
-check https://su-discord-bot.alxjrvs.workers.dev/health 200 "bot token accepted and the app configured"
+# /health answers 200 only when Discord accepts the bot token, sends the app's
+# commands to this Worker, signed with the key it expects, and a signed test
+# `/su roll` is answered. It is 503 when any of those fails or a setting is
+# missing, 502 when Discord is unreachable; its body names the check that failed.
+check https://su-discord-bot.alxjrvs.workers.dev/health 200 "bot reachable by Discord and answering a command"
 
 exit "$fail"
