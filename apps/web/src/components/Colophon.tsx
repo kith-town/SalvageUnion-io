@@ -6,7 +6,7 @@ import { RowSection } from './index'
 type ColophonProps = {
   /** Raw markdown of the shared bio, alxjrvs/about's `about.md` via the kit's `loadAbout`. */
   aboutMarkdown: string
-  /** Raw contents of the repo-root `LLM_STATEMENT.md`. */
+  /** The kit's `LLM_STATEMENT`, as markdown. */
   llmMarkdown: string
   /** Raw contents of the repo-root `SPECIAL_THANKS.md`. Same contract as `aboutMarkdown`. */
   specialThanksMarkdown: string
@@ -18,7 +18,7 @@ type ColophonProps = {
  * Colophon — who made this, how, and how to support it, on the About page
  * both tools share: the author's bio, the support section with its Ko-fi
  * button, the special thanks and the LLM statement, a row each. None of the
- * prose lives here — all three are repo-root markdown documents passed in raw
+ * prose lives here: each is a markdown document passed in raw
  * (see `MarkdownSection`).
  *
  * It renders statically; only the Ko-fi button (`support`, the page's

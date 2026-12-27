@@ -166,8 +166,8 @@ function headingOf(block: string[]): string | null {
 }
 
 /**
- * Parse one of the repo-root prose documents (the shared bio from alxjrvs/about,
- * `LLM_STATEMENT.md`, `SPECIAL_THANKS.md`) into its heading + blocks.
+ * Parse one of the About page's prose documents (the kit's shared bio and LLM
+ * statement, and `SPECIAL_THANKS.md`) into its heading + blocks.
  *
  * Deliberately minimal: these are short documents we
  * control, so they have a fixed shape and need no markdown library.

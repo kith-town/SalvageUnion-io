@@ -3,12 +3,13 @@
  *
  * Three build details worth knowing:
  *
- * 1. The shared markdown files are read from disk **at build time**, and the bio
+ * 1. `SPECIAL_THANKS.md` is read from disk **at build time**, the bio
  *    ("About the Dev") from alxjrvs/about, the one source every family site
- *    reads, through the kit's `loadAbout` (its own copy when offline).
+ *    reads, through the kit's `loadAbout` (its own copy when offline), and the
+ *    LLM statement from the kit, which holds it for every site.
  *    This module only ever runs in the build (and in `astro dev`, which is the
  *    same render path), so a `node:fs` read here costs the browser nothing.
- *    Each is found by walking up from this module rather than from
+ *    The file is found by walking up from this module rather than from
  *    `process.cwd()`, so it does not depend on where the build was invoked
  *    from, nor on where the bundler put this module.
  * 2. The lightbox is a plain script, `public/about-lightbox.js`, loaded by
@@ -25,7 +26,7 @@ import '../../lib/gameData'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { PRODUCT } from 'game-domain/product'
-import { loadAbout } from 'kithtown'
+import { LLM_STATEMENT, loadAbout } from 'kithtown'
 import { X } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Fragment } from 'react'
@@ -56,10 +57,10 @@ function repoRootFile(name: string): string {
   }
 }
 
-// The shared colophon prose, read at build time from the repo root. This page
+// The colophon's prose, read at build time. This page
 // is the About page of both tools: the app links here and keeps no copy.
 const aboutJrvsMd = (await loadAbout()).markdown
-const llmStatementMd = readFileSync(repoRootFile('LLM_STATEMENT.md'), 'utf8')
+const llmStatementMd = [`# ${LLM_STATEMENT.heading}`, ...LLM_STATEMENT.paragraphs].join('\n\n')
 const specialThanksMd = readFileSync(repoRootFile('SPECIAL_THANKS.md'), 'utf8')
 
 /** A markdown document's first heading, as its section's `h2` reads. */
@@ -75,7 +76,7 @@ const CONTENTS = [
   headingOf(llmStatementMd)
 ].filter(Boolean)
 
-/** The source both tools are built from, as the LLM statement below links it. */
+/** The source both tools are built from. */
 const REPO_URL = 'https://github.com/kith-town/SalvageUnion-io'
 
 /** The `<code>` in `ko-fi.com/<code>`. */
