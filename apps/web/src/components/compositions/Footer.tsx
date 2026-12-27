@@ -173,6 +173,14 @@ const STAMPS_MARGIN = '200px'
  */
 const STAMPS_SETTLE_MS = 1500
 
+/** Each stamp's element, in the order they stand. */
+const STAMPS: readonly (() => Promise<unknown>)[] = [
+  () => import('kithtown/ui/tip-jar'),
+  () => import('kithtown/ui/kithtown-stamp'),
+  () => import('kithtown/ui/jrvs-works-stamp'),
+  () => import('@randsum/ui/rolls-by')
+]
+
 /**
  * Defines the stamps' elements once the footer has come near the window and
  * stayed mounted (`STAMPS_SETTLE_MS`). The observer stops at the first
@@ -189,10 +197,8 @@ function useStampElements(marks: { current: HTMLElement | null }) {
     let timer: ReturnType<typeof setTimeout> | undefined
     const define = () => {
       timer = setTimeout(() => {
-        void import('kithtown/ui/tip-jar')
-        void import('kithtown/ui/kithtown-stamp')
-        void import('kithtown/ui/jrvs-works-stamp')
-        void import('@randsum/ui/rolls-by')
+        // A stamp that fails to load leaves its place empty and breaks nothing.
+        for (const load of STAMPS) load().catch(() => undefined)
       }, STAMPS_SETTLE_MS)
     }
     if (typeof IntersectionObserver === 'undefined') {
