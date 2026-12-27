@@ -63,15 +63,18 @@ async function tablesOf(
 ): Promise<KithStart['tables'] | null> {
   // Kith leaves out one it noted for a Game that then wasn't made, until it asks for that Game
   // (its hourly sweep): still theirs to start, for the time that takes.
-  const { results } = await db
-    .prepare(
-      `select kith_campaign_id as "campaignId", name from kith_picks p where discord_id = ?1
-         and picked_at > ?2 and not exists (select 1 from games where game_id = p.game_id) order by picked_at desc`
-    )
-    .bind(who.person, Date.now() - OFFERED_MS)
-    .all<KithStart['tables'][number]>()
+  const held = async () => {
+    const { results } = await db
+      .prepare(
+        `select kith_campaign_id as "campaignId", name from kith_picks p where discord_id = ?1
+           and picked_at > ?2 and not exists (select 1 from games where game_id = p.game_id) order by picked_at desc`
+      )
+      .bind(who.person, Date.now() - OFFERED_MS)
+      .all<KithStart['tables'][number]>()
+    return results
+  }
   try {
-    return await kithPicks(kith, who.discordId, results)
+    return await kithPicks(kith, who.discordId, held)
   } catch (error) {
     if (error instanceof KithStartRefusal && error.code === 'away') return null
     throw inOurWords(error)
