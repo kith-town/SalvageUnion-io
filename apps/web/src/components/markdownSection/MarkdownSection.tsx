@@ -6,7 +6,7 @@ import { InlineMarkdown } from './InlineMarkdown'
 import { parseMarkdownSection } from './parseMarkdownSection'
 
 type MarkdownSectionProps = {
-  /** Raw contents of a repo-root prose document. */
+  /** A prose document's markdown. */
   markdown: string
 }
 
@@ -39,7 +39,7 @@ const LIST = {
  * `[label](href)` links are the only inline markdown interpreted.
  *
  * The prose is NOT held here: it lives in a repo-root document
- * (the shared bio from alxjrvs/about, `LLM_STATEMENT.md`, `SPECIAL_THANKS.md`) and is passed in raw, so the two sites
+ * (`SPECIAL_THANKS.md`) or the kit (the shared bio, the LLM statement) and is passed in raw, so the two sites
  * cannot drift apart and the wording can be edited without touching component
  * code. The library stays data-source agnostic, and each app reads the file
  * the way its build allows (the reference site via `node:fs`, the app via a Vite `?raw` import).

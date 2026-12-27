@@ -2,18 +2,22 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { render, screen } from '@testing-library/react'
-import { ABOUT_FALLBACK } from 'kithtown'
+import { ABOUT_FALLBACK, LLM_STATEMENT } from 'kithtown'
 import { MarkdownSection } from '../MarkdownSection'
 import { parseInline, parseMarkdownSection } from '../parseMarkdownSection'
 
-/** The repo-root prose documents both about pages render. */
+/** The prose documents the About page renders. */
 const DOCS = [
   // The bio is alxjrvs/about's, through the kit; the kit's own copy keeps this offline.
   { name: 'about.md', markdown: ABOUT_FALLBACK },
-  ...['LLM_STATEMENT.md', 'SPECIAL_THANKS.md'].map(name => ({
-    name,
-    markdown: readFileSync(join(import.meta.dir, '../../../../../..', name), 'utf8')
-  }))
+  {
+    name: 'LLM_STATEMENT',
+    markdown: [`# ${LLM_STATEMENT.heading}`, ...LLM_STATEMENT.paragraphs].join('\n\n')
+  },
+  {
+    name: 'SPECIAL_THANKS.md',
+    markdown: readFileSync(join(import.meta.dir, '../../../../../../SPECIAL_THANKS.md'), 'utf8')
+  }
 ]
 
 /** The prose of a block, for assertions that don't care about list vs paragraph. */
@@ -23,7 +27,7 @@ const textsOf = (content: ReturnType<typeof parseMarkdownSection>): string[] =>
 describe('parseMarkdownSection', () => {
   test('drops the HTML comment header and reads each heading', () => {
     const headings = DOCS.map(doc => parseMarkdownSection(doc.markdown).heading)
-    expect(headings).toEqual(['About the Dev', 'LLM Statement', 'Special Thanks'])
+    expect(headings).toEqual(['About the Dev', 'LLM statement', 'Special Thanks'])
   })
 
   test('joins soft-wrapped prose into one paragraph per block', () => {
@@ -111,7 +115,7 @@ describe('parseInline', () => {
   })
 })
 
-describe('the repo-root prose documents', () => {
+describe('the prose documents', () => {
   // Links and `- ` lists are all the renderer interprets (see each file's own
   // header comment); bold and italics would ship as literal punctuation. A
   // bullet that survives into block text means the list didn't parse — the
