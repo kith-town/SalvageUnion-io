@@ -51,10 +51,10 @@ export async function gameFor(
     .prepare(
       `select k.game_id, (exists (select 1 from kith_provisions p
          where p.kith_campaign_id = ?1 and p.game_id = k.game_id
-           and p.discord_id = m.discord_id)
+           and p.person_id = m.person_id)
          or exists (select 1 from kith_adoptions a
          where a.kith_campaign_id = ?1 and a.game_id = k.game_id
-           and a.discord_id = m.discord_id)) as provisioned
+           and a.person_id = m.person_id)) as provisioned
        from kith_links k
        join games g on g.game_id = k.game_id
        left join memberships m on m.game_id = k.game_id and m.mediator = 1
@@ -83,9 +83,9 @@ export async function handLinked(
   const row = await db
     .prepare(
       `select k.game_id from kith_links k join memberships m on m.game_id = k.game_id
-       where k.kith_campaign_id = ?1 and m.discord_id = ?2 and m.mediator = 1
+       where k.kith_campaign_id = ?1 and m.person_id = ?2 and m.mediator = 1
        order by exists (select 1 from kith_adoptions a where a.game_id = k.game_id
-         and a.kith_campaign_id = ?1 and a.discord_id = ?2) desc, k.linked_at, k.game_id limit 1`
+         and a.kith_campaign_id = ?1 and a.person_id = ?2) desc, k.linked_at, k.game_id limit 1`
     )
     .bind(kithCampaignId, person)
     .first<{ game_id: string }>()

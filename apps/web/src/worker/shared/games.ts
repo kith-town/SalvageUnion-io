@@ -27,7 +27,7 @@ export async function gamesOf(db: SharedDb, discordId: string): Promise<MemberGa
     .prepare(
       `select g.game_id, g.name, m.mediator from memberships m
        join games g on g.game_id = m.game_id
-       where m.discord_id = ?1 and ${notAway('g.game_id')} order by g.name`
+       where m.person_id = ?1 and ${notAway('g.game_id')} order by g.name`
     )
     .bind(discordId)
     .all<MemberGameColumns>()
@@ -41,7 +41,7 @@ export async function gamesOf(db: SharedDb, discordId: string): Promise<MemberGa
 /** The id of every Game the shared database has an account in, whether or not its `games` row is there. */
 export async function membershipGameIds(db: SharedDb, discordId: string): Promise<string[]> {
   const { results } = await db
-    .prepare('select game_id from memberships where discord_id = ?1')
+    .prepare('select game_id from memberships where person_id = ?1')
     .bind(discordId)
     .all<{ game_id: string }>()
   return results.map(row => row.game_id)
@@ -70,7 +70,7 @@ export async function membershipOf(
 ): Promise<MembershipRow | null> {
   const row = await db
     .prepare(`select mediator from memberships
-       where game_id = ?1 and discord_id = ?2 ${opts.hidden ? '' : `and ${notAway('?1')}`}`)
+       where game_id = ?1 and person_id = ?2 ${opts.hidden ? '' : `and ${notAway('?1')}`}`)
     .bind(gameId, discordId)
     .first<{ mediator: number }>()
   return row === null ? null : { gameId, discordId, mediator: row.mediator === 1 }
@@ -88,15 +88,15 @@ export async function memberAccountNames(
 ): Promise<{ person: string; name: string | null }[]> {
   const { results } = await db
     .prepare(
-      `select m.discord_id, a.name from memberships m
-       left join accounts a on a.account_id = m.discord_id or a.discord_id = m.discord_id
-         or (a.discord_id is null and m.discord_id like 'account:%'
-           and a.central_id = 'kith:' || substr(m.discord_id, 9))
+      `select m.person_id, a.name from memberships m
+       left join accounts a on a.account_id = m.person_id or a.discord_id = m.person_id
+         or (a.discord_id is null and m.person_id like 'account:%'
+           and a.central_id = 'kith:' || substr(m.person_id, 9))
        where m.game_id = ?1`
     )
     .bind(gameId)
-    .all<{ discord_id: string; name: string | null }>()
-  return results.map(row => ({ person: row.discord_id, name: row.name }))
+    .all<{ person_id: string; name: string | null }>()
+  return results.map(row => ({ person: row.person_id, name: row.name }))
 }
 
 /** The Game an invite code joins, or null for a code that is no Game's now. */

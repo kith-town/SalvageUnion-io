@@ -17,14 +17,14 @@ const RETRY_MS = 2_000
 async function mediatorNow(db: SharedDb, gameId: string, who: Named): Promise<Named | null> {
   const row = await db
     .prepare(
-      `select discord_id from memberships where game_id = ?1 and mediator = 1
-       order by discord_id = ?2 desc limit 1`
+      `select person_id from memberships where game_id = ?1 and mediator = 1
+       order by person_id = ?2 desc limit 1`
     )
     .bind(gameId, who.person)
-    .first<{ discord_id: string }>()
+    .first<{ person_id: string }>()
   if (row === null) return null
-  if (row.discord_id === who.person) return who
-  return { person: row.discord_id, discordId: await outwardName(db, row.discord_id) }
+  if (row.person_id === who.person) return who
+  return { person: row.person_id, discordId: await outwardName(db, row.person_id) }
 }
 
 /**

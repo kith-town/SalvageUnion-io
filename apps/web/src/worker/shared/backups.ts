@@ -53,7 +53,7 @@ export async function roomNames(db: SharedDb): Promise<Record<RoomKind, string[]
   return {
     account: await names(
       `select account_id as name from accounts
-       union select discord_id from memberships order by name`
+       union select person_id from memberships order by name`
     ),
     game: await names(
       'select game_id as name from games union select game_id from memberships order by name'

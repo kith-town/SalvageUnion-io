@@ -239,7 +239,7 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
   const member = db.prepare(
     // `organizer` is the retired Organiser flag (ADR-030 §3): never read, it copies `mediator`
     // so a Worker rolled back to the Organiser code still has someone to run each Game.
-    'insert into memberships (game_id, discord_id, mediator, organizer) values (?1, ?2, ?3, ?3)'
+    'insert into memberships values (?1, ?2, ?3, ?3)'
   )
   return [
     db

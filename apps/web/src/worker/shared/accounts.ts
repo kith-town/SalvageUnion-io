@@ -118,7 +118,7 @@ export async function exportedRows(
   ] = await Promise.all([
     homebrewShelf(db).reportsBy(person),
     all<{ game_id: string; mediator: number }>(
-      'select game_id, mediator from memberships where discord_id = ?1',
+      'select game_id, mediator from memberships where person_id = ?1',
       person
     ),
     playerGameIds(db, person, noted),
@@ -156,7 +156,7 @@ export async function exportedRows(
       patterns: number
       updated_at: number
     }>(
-      'select pilots, mechs, crawlers, npcs, patterns, updated_at from account_totals where discord_id = ?1',
+      'select pilots, mechs, crawlers, npcs, patterns, updated_at from account_totals where person_id = ?1',
       person
     ),
     all<{
@@ -181,16 +181,16 @@ export async function exportedRows(
       `user:${accountId}`
     ),
     all<{ kith_campaign_id: string; game_id: string; made_at: number }>(
-      'select kith_campaign_id, game_id, made_at from kith_provisions where discord_id = ?1 order by made_at',
+      'select kith_campaign_id, game_id, made_at from kith_provisions where person_id = ?1 order by made_at',
       person
     ),
     all<{ kith_campaign_id: string; game_id: string; adopted_at: number }>(
-      'select kith_campaign_id, game_id, adopted_at from kith_adoptions where discord_id = ?1 order by adopted_at',
+      'select kith_campaign_id, game_id, adopted_at from kith_adoptions where person_id = ?1 order by adopted_at',
       person
     ),
-    all<{ linked_at: number }>('select linked_at from kith_linked where discord_id = ?1', person),
+    all<{ linked_at: number }>('select linked_at from kith_linked where person_id = ?1', person),
     all<{ kith_campaign_id: string; name: string; game_id: string; picked_at: number }>(
-      'select kith_campaign_id, name, game_id, picked_at from kith_picks where discord_id = ?1 order by picked_at',
+      'select kith_campaign_id, name, game_id, picked_at from kith_picks where person_id = ?1 order by picked_at',
       person
     ),
     all<{ game_id: string; removed_at: number }>(

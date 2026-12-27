@@ -66,7 +66,7 @@ async function tablesOf(
   const held = async () => {
     const { results } = await db
       .prepare(
-        `select kith_campaign_id as "campaignId", name from kith_picks p where discord_id = ?1
+        `select kith_campaign_id as "campaignId", name from kith_picks p where person_id = ?1
            and picked_at > ?2 and not exists (select 1 from games where game_id = p.game_id) order by picked_at desc`
       )
       .bind(who.person, Date.now() - OFFERED_MS)
@@ -83,7 +83,7 @@ async function tablesOf(
 
 async function isLinked(db: SharedDb, who: Named): Promise<boolean> {
   const row = await db
-    .prepare('select 1 as linked from kith_linked where discord_id = ?1')
+    .prepare('select 1 as linked from kith_linked where person_id = ?1')
     .bind(who.person)
     .first<{ linked: number }>()
   return row !== null
@@ -103,9 +103,7 @@ export async function kithStart(
   const tables = await tablesOf(deps.db, deps.kith, who)
   if (tables !== null && a.link === true)
     await deps.db
-      .prepare(
-        'insert into kith_linked (discord_id, linked_at) values (?1, ?2) on conflict do nothing'
-      )
+      .prepare('insert into kith_linked values (?1, ?2) on conflict do nothing')
       .bind(who.person, now)
       .run()
   return { linked: await isLinked(deps.db, who), away: tables === null, tables: tables ?? [] }
@@ -171,7 +169,7 @@ export async function startOnKith(
 async function madeOn(db: SharedDb, who: Named, campaignId: string): Promise<string | null> {
   const row = await db
     .prepare(
-      `select game_id from kith_picks p where discord_id = ?1 and kith_campaign_id = ?2
+      `select game_id from kith_picks p where person_id = ?1 and kith_campaign_id = ?2
          and picked_at > ?3 and exists (select 1 from games where game_id = p.game_id)`
     )
     .bind(who.person, campaignId, Date.now() - OFFERED_MS)
@@ -189,16 +187,16 @@ async function pickedFor(
   // Made, and listed: a new one takes a new id.
   await db
     .prepare(
-      `delete from kith_picks where discord_id = ?1
+      `delete from kith_picks where person_id = ?1
          and exists (select 1 from games where game_id = kith_picks.game_id)`
     )
     .bind(who.person)
     .run()
   const kept = await db
     .prepare(
-      `insert into kith_picks (discord_id, kith_campaign_id, game_id, name, picked_at)
+      `insert into kith_picks
        values (?1, ?2, ?3, ?4, ?5)
-       on conflict (discord_id, kith_campaign_id) do update set picked_at = excluded.picked_at
+       on conflict do update set picked_at = excluded.picked_at
        returning game_id`
     )
     .bind(who.person, campaignId, fresh, name, Date.now())
