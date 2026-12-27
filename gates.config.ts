@@ -199,8 +199,6 @@ export const CHECKS: readonly CheckSpec[] = [
   }),
   migrations({
     dir: 'apps/web/migrations',
-    // 0032 deleted rows saved nowhere else, and production has not run it.
-    amended: { '0032_kith_leftovers_unused.sql': '9fad93d58c47aa05ca65996dace0e7aa68ef9d90' },
     fix: 'put the change in a new, higher-numbered migration; a drop or rename ships once no deployed Worker reads it (docs/ARCHITECTURE.md#deploy)',
     areas: ['code'],
     profiles: ALL,
