@@ -242,6 +242,7 @@ export const pagesCopy = messages({
   thenRunThemAtThe: ', then run them in your',
   withLiveSheetsYouCan:
     '. You need an account to build. You don’t need one to read a shared sheet.',
+  allGameContentIsSourced: 'All game content is sourced from Leyline Press.',
   iAmNotTheOwner:
     'I am not the owner or publisher of this content. Salvage Union and all associated names, marks, characters, and artwork are the property of Leyline Press. Game text and mechanics are used under the',
   artworkIsNotCoveredBy:
