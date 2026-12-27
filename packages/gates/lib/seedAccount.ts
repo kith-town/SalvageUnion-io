@@ -179,7 +179,8 @@ export async function seedAccount(page: Page, base = ''): Promise<Seed> {
     .first()
     .click()
   await page.getByRole('button', { name: 'Next: Design' }).click()
-  await page.getByLabel(/^Name/).fill('Sergeant Kessler')
+  // The textbox by role: the step before stays drawn a moment, and its table is called Name too.
+  await page.getByRole('textbox', { name: /^Name/ }).fill('Sergeant Kessler')
   await page.getByRole('button', { name: 'Save NPC' }).click()
   await page.waitForURL(/\/build\/npcs\/(?!new)/, LONG)
   const npc = new URL(page.url()).pathname
