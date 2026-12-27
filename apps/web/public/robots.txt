@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /auth/
 Allow: /
 
 Sitemap: https://salvageunion.io/sitemap-index.xml
