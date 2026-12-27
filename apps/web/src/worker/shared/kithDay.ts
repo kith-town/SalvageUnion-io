@@ -26,7 +26,7 @@ export async function missingOnKith(db: SharedDb, now: number): Promise<number> 
          and not exists (select 1 from kith_adoptions a where a.game_id = g.game_id)
          and not exists (select 1 from kith_provisions p
            where p.game_id = g.game_id and p.linked_at is not null)
-         and exists (select 1 from memberships m join kith_linked k on k.discord_id = m.discord_id
+         and exists (select 1 from memberships m join kith_linked k on k.person_id = m.person_id
            where m.game_id = g.game_id and m.mediator = 1 and k.linked_at <= ?1)`
     )
     .bind(now - DAY_MS)

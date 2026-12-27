@@ -258,7 +258,7 @@ export async function joinBy(
 /** The room's own code, for somebody Kith can't name who followed Kith's. */
 async function ownCode(deps: CopyDeps, gameId: string): Promise<string> {
   const row = await deps.db
-    .prepare('select discord_id as person from memberships where game_id = ?1 and mediator = 1')
+    .prepare('select person_id as person from memberships where game_id = ?1 and mediator = 1')
     .bind(gameId)
     .first<{ person: string }>()
   if (row === null) throw new RoomRefusal(CHANGE_REFUSALS.notValid)

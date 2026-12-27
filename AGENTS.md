@@ -48,6 +48,7 @@ bun run build                      # reference generation, the app
 
 - Biome is the authority on imports, types and exports (`bun run lint`). **Bun** only, never npm/yarn.
 - Game-data types come from `salvageunion-reference` as `Ref*`. Generated files are never hand-edited.
+- People in D1: `person_id` is an account id; `accounts.discord_id` a real Discord id; `kith_seat_removals.discord_id` the name Kith.town has for them.
 - Entity links use slugs, never UUIDs: `/chassis/mule/`.
 - Game data: edit as text, no reflowing formatter (`json.dump`). A rules-value change is the owner's: one in the reference's `lib/dataRulings.ts` is ruled.
 - Styling bug: check the stylesheet wiring (`entry.css`'s layers, the app's import of it) before component or data logic.

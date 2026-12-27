@@ -84,14 +84,14 @@ async function claimed(
 ): Promise<string> {
   await db
     .prepare(
-      `insert into kith_provisions (discord_id, kith_campaign_id, game_id, made_at)
-       values (?1, ?2, ?3, ?4) on conflict (discord_id, kith_campaign_id)
+      `insert into kith_provisions
+       values (?1, ?2, ?3, ?4, null) on conflict
          do update set made_at = excluded.made_at where linked_at is null`
     )
     .bind(person, kithCampaignId, fresh, now)
     .run()
   const row = await db
-    .prepare('select game_id from kith_provisions where discord_id = ?1 and kith_campaign_id = ?2')
+    .prepare('select game_id from kith_provisions where person_id = ?1 and kith_campaign_id = ?2')
     .bind(person, kithCampaignId)
     .first<{ game_id: string }>()
   if (row === null) throw new ProvisionRefusal('The Campaign could not be made')
@@ -117,7 +117,7 @@ export async function provision(
   let theirs = false
   let chosen = await deps.db
     .prepare(
-      'select game_id, linked_at from kith_provisions where discord_id = ?1 and kith_campaign_id = ?2'
+      'select game_id, linked_at from kith_provisions where person_id = ?1 and kith_campaign_id = ?2'
     )
     .bind(person, asked.kithCampaignId)
     .first<{ game_id: string; linked_at: number | null }>()
@@ -125,7 +125,7 @@ export async function provision(
     const state = await deps.db
       .prepare(
         `select exists (select 1 from games where game_id = ?1) as made,
-           exists (select 1 from memberships where game_id = ?1 and discord_id = ?2) as member,
+           exists (select 1 from memberships where game_id = ?1 and person_id = ?2) as member,
            exists (select 1 from kith_unlinked where game_id = ?1) as off,
            exists (select 1 from kith_links where game_id = ?1 and kith_campaign_id = ?3) as here`
       )
@@ -142,7 +142,7 @@ export async function provision(
       await deps.db
         .prepare(
           `update kith_provisions set game_id = ?4, linked_at = ?5
-           where discord_id = ?1 and kith_campaign_id = ?2 and game_id = ?3`
+           where person_id = ?1 and kith_campaign_id = ?2 and game_id = ?3`
         )
         .bind(person, asked.kithCampaignId, chosen.game_id, own, now)
         .run()
@@ -154,7 +154,7 @@ export async function provision(
       // That row only: a call at the same moment may have chosen a new one already.
       await deps.db
         .prepare(
-          'delete from kith_provisions where discord_id = ?1 and kith_campaign_id = ?2 and game_id = ?3'
+          'delete from kith_provisions where person_id = ?1 and kith_campaign_id = ?2 and game_id = ?3'
         )
         .bind(person, asked.kithCampaignId, chosen.game_id)
         .run()
@@ -179,7 +179,7 @@ export async function provision(
           .catch(() => undefined)
         await deps.db
           .prepare(
-            'delete from kith_provisions where discord_id = ?1 and kith_campaign_id = ?2 and game_id = ?3'
+            'delete from kith_provisions where person_id = ?1 and kith_campaign_id = ?2 and game_id = ?3'
           )
           .bind(person, asked.kithCampaignId, chosen.game_id)
           .run()
@@ -231,7 +231,7 @@ export async function provision(
       .run()
   }
   await deps.db
-    .prepare('update kith_provisions set linked_at = ?3 where discord_id = ?1 and game_id = ?2')
+    .prepare('update kith_provisions set linked_at = ?3 where person_id = ?1 and game_id = ?2')
     .bind(person, gameId, now)
     .run()
   return { gameId, url: gameUrl(gameId) }
@@ -243,7 +243,7 @@ export async function provision(
  * Mediator made that Organiser its Mediator when the role was retired:
  * migrations/0016_one_gm.sql.)
  */
-const RUNS = `exists (select 1 from memberships m where m.game_id = ?1 and m.discord_id = ?2
+const RUNS = `exists (select 1 from memberships m where m.game_id = ?1 and m.person_id = ?2
   and m.mediator = 1)`
 
 type Adoption = { game_id: string; kith_campaign_id: string }
@@ -313,7 +313,7 @@ export async function adopt(
     await deps.db.batch([
       deps.db
         .prepare(
-          `insert into kith_adoptions (game_id, kith_campaign_id, discord_id, adopted_at, bound)
+          `insert into kith_adoptions
            select ?1, ?3, ?2, ?4, 1 where ${RUNS}
              and not exists (select 1 from kith_links where game_id = ?1 and kith_campaign_id != ?3)
              and not exists (select 1 from kith_unlinked where game_id = ?1)

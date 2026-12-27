@@ -31,7 +31,7 @@ export async function crewPatternsFor(db: SharedDb, discordId: string): Promise<
   const { results } = await db
     .prepare(
       `select c.app_id, c.body, c.made_by, c.game_id, g.name as game_name from crew_patterns c
-       join memberships m on m.game_id = c.game_id and m.discord_id = ?1
+       join memberships m on m.game_id = c.game_id and m.person_id = ?1
        join games g on g.game_id = c.game_id
        where c.owner_id != ?1 and ${notAway('c.game_id')}
        order by g.name, c.shared_at desc`
@@ -77,7 +77,7 @@ export async function patternMakerFor(
       `select owner_id from public_sheets where kind = 'pattern' and app_id = ?1
        union all
        select c.owner_id from crew_patterns c
-       join memberships m on m.game_id = c.game_id and m.discord_id = ?2
+       join memberships m on m.game_id = c.game_id and m.person_id = ?2
        where c.app_id = ?1
        limit 1`
     )

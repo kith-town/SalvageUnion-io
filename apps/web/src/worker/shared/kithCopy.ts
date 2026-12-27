@@ -98,7 +98,7 @@ async function takes(db: SharedDb, copy: CampaignCopy): Promise<boolean> {
   const gameId = copy.siteCampaignId
   const row = await db
     .prepare(
-      `select l.kith_campaign_id as linked, m.discord_id as mediator, k.let_go,
+      `select l.kith_campaign_id as linked, m.person_id as mediator, k.let_go,
          exists (select 1 from kith_unlinked where game_id = ?1) as off
        from games g left join kith_links l on l.game_id = g.game_id
        left join kith_copies k on k.game_id = g.game_id
@@ -243,7 +243,7 @@ async function rosterOf(deps: CopyDeps, held: Held, now: number) {
   const { db } = deps
   const { copy, gameId, number } = held
   const { results } = await db
-    .prepare('select discord_id as person, mediator from memberships where game_id = ?1')
+    .prepare('select person_id as person, mediator from memberships where game_id = ?1')
     .bind(gameId)
     .all<{ person: string; mediator: number }>()
   const here = new Set(results.map(row => row.person))

@@ -49,7 +49,7 @@ export async function membershipsOf(
   const { results } = await db
     .prepare(
       `select m.game_id, m.mediator, ${notAway('m.game_id')} as shows from memberships m
-       where m.discord_id = ?1`
+       where m.person_id = ?1`
     )
     .bind(person)
     .all<{ game_id: string; mediator: number; shows: number }>()
@@ -140,10 +140,10 @@ async function tellMembers(deps: Pick<CallDeps, 'db' | 'account'>, gameId: strin
 
 async function membersOf(db: SharedDb, gameId: string): Promise<string[]> {
   const { results } = await db
-    .prepare('select discord_id from memberships where game_id = ?1')
+    .prepare('select person_id from memberships where game_id = ?1')
     .bind(gameId)
-    .all<{ discord_id: string }>()
-  return results.map(row => row.discord_id)
+    .all<{ person_id: string }>()
+  return results.map(row => row.person_id)
 }
 
 /** Every member's units back from their Builder, those still there. */

@@ -22,7 +22,7 @@ import { outwardName } from './people'
 /** What this site has of a Game: its page, and the players Kith can name. It takes any number. */
 async function sideOf(db: SharedDb, gameId: string): Promise<SiteSide> {
   const { results } = await db
-    .prepare('select discord_id as person from memberships where game_id = ?1 and mediator = 0')
+    .prepare('select person_id as person from memberships where game_id = ?1 and mediator = 0')
     .bind(gameId)
     .all<{ person: string }>()
   const names = new Map((await memberAccountNames(db, gameId)).map(one => [one.person, one.name]))
@@ -92,7 +92,7 @@ export function keptGames(deps: CopyDeps): KeptCampaigns {
     async toLink(gameId) {
       const row = await db
         .prepare(
-          `select g.name, l.kith_campaign_id as linked, m.discord_id as mediator,
+          `select g.name, l.kith_campaign_id as linked, m.person_id as mediator,
              exists (select 1 from kith_unlinked u where u.game_id = g.game_id) as off
            from games g left join kith_links l on l.game_id = g.game_id
            left join memberships m on m.game_id = g.game_id and m.mediator = 1

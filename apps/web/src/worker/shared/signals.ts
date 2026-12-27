@@ -89,9 +89,9 @@ export async function touchGuild(db: SharedDb, guildId: string, at = Date.now())
 export async function putAccountTotals(db: SharedDb, totals: AccountTotals, now = Date.now()) {
   await db
     .prepare(
-      `insert into account_totals (discord_id, pilots, mechs, crawlers, npcs, patterns, updated_at)
+      `insert into account_totals
        values (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-       on conflict (discord_id) do update set
+       on conflict do update set
          pilots = excluded.pilots, mechs = excluded.mechs, crawlers = excluded.crawlers,
          npcs = excluded.npcs, patterns = excluded.patterns, updated_at = excluded.updated_at`
     )
