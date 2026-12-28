@@ -20,27 +20,6 @@
 @import './home-front.css';
 @import './forced-colors.css';
 
-/*
- * Cross-document view transitions. Every link between two reference pages,
- * or between them and the app (the Union bar's), is a real document load,
- * so this is the browser-native form and ships ZERO JavaScript. The bar keeps
- * a stable `view-transition-name` (`TopNavigation.tsx`, `shell/unionBar.ts`),
- * so it is matched across the swap rather than cross-faded with the page.
- *
- * Load-bearing and easy to lose: without it navigations stop animating, which
- * no test asserts on, and a transition one page starts is aborted by a page
- * that has not opted in (`ViewTransition opt-in disabled`).
- *
- * Only for readers who have not asked for less motion: the reduced-motion
- * backstop in `theme.css` matches `*`, `::before` and `::after`, never the
- * `::view-transition-*` tree, so it cannot stop the cross-fade itself.
- */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 /* The face is the package's (foundation.css); the site adds macOS's grayscale
    smoothing. */
 body {

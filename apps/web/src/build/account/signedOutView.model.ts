@@ -74,6 +74,17 @@ export function firstPaintSchemas(pathname: string, storage = browserStorage()):
 /** Set on `<html>` by the shell's head script to the signed-out view's route the document opens on. */
 export const SIGNED_OUT_VIEW_ATTRIBUTE = 'data-signed-out-view'
 
+/**
+ * Set on `<html>` once the faces are in (or failed, or 3 s passed): until
+ * then the marked view is laid out but not painted (`styles/build/screens.css`).
+ * Painted in the fallback first, the sign-in panel's text is smaller than the
+ * live one that replaces it, which a browser then counts as the page's
+ * largest paint; its faces are preloaded with the stylesheets, so the wait is
+ * short. The front door does not wait: its largest text is the tagline, whose
+ * hand is preloaded (`frontDoorFontScript`) and is narrower than its fallback.
+ */
+export const SIGNED_OUT_FONTS_ATTRIBUTE = 'data-signed-out-fonts'
+
 /** The class of each view the build draws into the shell, shown by `SIGNED_OUT_VIEW_ATTRIBUTE` (`styles/build/screens.css`). */
 export const SIGNED_OUT_STATIC_CLASS = 'su-signed-out-static'
 

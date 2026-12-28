@@ -17,7 +17,7 @@ describe('the shell’s Union bar', () => {
     const [skip, header] = Array.from(body.children).filter(el => el.tagName !== 'LINK')
     expect(skip?.getAttribute('href')).toBe('#main-content')
     expect(header?.tagName).toBe('HEADER')
-    expect(header?.getAttribute('style')).toContain('view-transition-name:nav')
+    expect(header?.hasAttribute('data-st-bar')).toBe(true)
   })
 
   test('links its lockup and the Builder tab home under the base, Reference to the root, Campaigns to Your Campaigns', () => {

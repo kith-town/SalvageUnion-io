@@ -20,6 +20,7 @@
  *   with the reference site) is linked after the title, by the page in the
  *   build and by `baseStylesheetLink` in dev.
  */
+import { PAGE_CHANGE_STYLE } from 'kithtown/ui/page-change'
 import type { ReactNode } from 'react'
 import { createElement, Fragment } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -79,7 +80,7 @@ function previewTags(): string {
   )
 }
 
-/** The head tags before the preview block: charset, viewport, the site's icons, title. */
+/** The head tags before the preview block: charset, viewport, the site's icons, what a page change needs, title. */
 function headTags(): string {
   return renderToStaticMarkup(
     createElement(
@@ -90,6 +91,7 @@ function headTags(): string {
       meta({ name: 'color-scheme', content: 'light' }),
       meta({ name: 'text-scale', content: 'scale' }),
       ...SITE_ICONS.map(icon => createElement('link', { key: icon.href, ...icon })),
+      createElement('style', null, PAGE_CHANGE_STYLE),
       createElement('title', null, SHELL_TITLE)
     )
   )

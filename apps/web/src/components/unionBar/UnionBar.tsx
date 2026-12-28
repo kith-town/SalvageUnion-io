@@ -65,9 +65,6 @@ export function UnionBar({
       buildHref={appPath('/')}
       playHref={appPath('/campaigns/')}
       markSrc={MARK_SRC}
-      // Cross-document view transitions match the bar on this name, so it
-      // holds still between a reference page and the app.
-      viewTransitionName="nav"
       search={search}
       buyHref={BUY_HREF}
       actions={actions}
