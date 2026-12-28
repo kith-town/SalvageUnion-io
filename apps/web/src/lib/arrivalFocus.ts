@@ -86,7 +86,7 @@ type Navigations = {
 }
 
 /** A path without its last slash: the router drops it from the address a page was opened at. */
-const unslashed = (path: string) => path.replace(/\/$/, '')
+export const unslashed = (path: string) => path.replace(/\/$/, '')
 
 /** The one polite region an arrival is said in, made on first use. */
 function liveRegion(doc: Document): HTMLElement {

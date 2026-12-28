@@ -10,7 +10,8 @@
  * hard rule 1.
  */
 
-import { breadcrumbList, speculationRules } from 'kithtown/astro/head-tags'
+import { breadcrumbList } from 'kithtown/astro/head-tags'
+import { PAGE_CHANGE_STYLE } from 'kithtown/ui/page-change'
 import type { CSSProperties, ReactNode } from 'react'
 import { createElement } from 'react'
 import { Footer, SkipLink } from '../../components/app'
@@ -26,38 +27,13 @@ import { FIRST_LOAD_SCRIPT } from '../../lib/firstLoadScript'
 import { PAGE_MEASURE } from '../../lib/pageMeasure'
 import { pageTitle } from '../../lib/pageTitle'
 import { SCROLLBAR_SCRIPT } from '../../lib/scrollbarScript'
+import { SPECULATION_RULES } from '../../lib/speculation'
 import { THEME_SCRIPT } from '../../lib/themeScript'
 import { SITE_MANIFEST } from '../../pwa'
 import { Island } from '../../runtime/Island'
 import { PageJump } from '../PageJump'
 import { TopNavigation } from '../TopNavigation'
 import type { DocumentMeta } from '../types'
-
-/**
- * The app's halves: single-page routes that a speculation would fetch as a
- * shell (or run signed-in), and the Worker's API and sign-in. Never speculated.
- */
-const NOT_SPECULATED = ['/build', '/build/*', '/play', '/play/*', '/api/*', '/auth/*']
-
-/**
- * Speculation Rules, browser-native and zero JS (the kit's `speculationRules`):
- * a hovered reference link is prerendered (static and edge-cached, so cheap),
- * and the same links are prefetched for browsers that prerender less. With the
- * cross-document view transition (`base.css`) the click lands on a page that
- * is already drawn. `islands.client.ts` holds a prerendered page's background
- * work until shown.
- */
-const SPECULATION_RULES = JSON.stringify(speculationRules({ exclude: NOT_SPECULATED }))
-
-/**
- * The cross-document view-transition opt-in (`base.css` has the same rule and
- * says why), inline: the browser reads the opt-in when it inserts `<body>`,
- * which can be before the linked stylesheet has arrived. A page that has not
- * opted in by then aborts the transition the previous page started, and the
- * browser logs `ViewTransition opt-in disabled` as a page error.
- */
-const VIEW_TRANSITION_OPT_IN =
-  '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}'
 
 /**
  * The page's own paint on the kit's page shell. The shell's stylesheet holds
@@ -142,7 +118,7 @@ export function BaseLayout({ meta, pathname, children, foot }: BaseLayoutProps) 
             __html: `${FIRST_LOAD_SCRIPT}${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT}`
           }}
         />
-        <style>{VIEW_TRANSITION_OPT_IN}</style>
+        <style>{PAGE_CHANGE_STYLE}</style>
         <title>{title}</title>
         {/* The link-preview block every document carries (`metaTags`). Every
             OG image the site renders is 1200×630, an entity's art inside its

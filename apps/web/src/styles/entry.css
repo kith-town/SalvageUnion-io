@@ -15,7 +15,7 @@
  * `fonts.css` is only `@font-face` rules: the stand-ins drawn until the webfonts land.
  *
  * `su-kit` holds the kithtown/ui stylesheets the site wears (`page.css`, the
- * page shell `st-page`, and `prose.css`, for `st-prose`): below the reset, so the site's own rules always win and the
+ * page shell `st-page`, `prose.css`, for `st-prose`, and `page-change.css`, one page to the next): below the reset, so the site's own rules always win and the
  * kit's fill only what the site leaves unset (`focus.css`, the ring at no specificity,
  * stands in `su-base`: the reset's own outline would beat it). `su-kit-forms` holds the kit's
  * sign-in form (`sign-in.css`, for `st-sign-in`): above the reset and
@@ -30,6 +30,7 @@
 @import 'kithtown/ui/page.css' layer(su-kit);
 @import 'kithtown/ui/prose.css' layer(su-kit);
 @import 'kithtown/ui/ghost.css' layer(su-kit);
+@import 'kithtown/ui/page-change.css' layer(su-kit);
 @import './reset.css' layer(su-reset);
 @import 'kithtown/ui/focus.css' layer(su-base);
 @import './index.css' layer(su-base);

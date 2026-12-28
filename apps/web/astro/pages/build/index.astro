@@ -7,12 +7,15 @@
  * and the head script shows the one the document opens on, after setting the
  * light or dark look (`themeScript`) and who is signed in (`accountHintScript`,
  * for the bar's stand-ins, `../../build/barHolds`); any other page's band stands there while
- * the app boots (`../../build/loadingBands`). That script
+ * the app boots (`../../build/loadingBands`). Come to from another page of the site, that page
+ * stays up over them for a moment (`ARRIVAL_SCRIPT`). That script
  * comes before the stylesheets: an inline script after one waits for it to
  * load, and holds the parser, and so the entry's imports, with it.
  */
 
 import { fontData } from 'astro:assets'
+import { ARRIVAL_SCRIPT } from 'kithtown/ui/page-change'
+import { SIGNED_OUT_FONTS_ATTRIBUTE } from '../../../src/build/account/signedOutView.model'
 import { ACCOUNT_HINT_SCRIPT } from '../../../src/lib/accountHintScript'
 import { FIRST_LOAD_SCRIPT } from '../../../src/lib/firstLoadScript'
 import { SCRIPT_FONT_VARIABLE } from '../../../src/lib/scriptFont'
@@ -37,9 +40,11 @@ const hand = fontData[SCRIPT_FONT_VARIABLE]
   ?.flatMap(face => face.src)
   .find(src => src.format === 'woff2')
 if (!hand) throw new Error('[build] the script font has no woff2 file')
+// A signed-out view that is painted already is whole as served: nothing is held over it.
+const arrival = `if(!document.documentElement.hasAttribute("${SIGNED_OUT_FONTS_ATTRIBUTE}")){${ARRIVAL_SCRIPT}}`
 ---
 <html lang="en">
-  <head><Fragment set:html={lead} /><script is:inline set:html={`${FIRST_LOAD_SCRIPT}${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT};${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)};${LOADING_BAND_SCRIPT}`}></script><Fragment set:html={head} /><Fonts /></head>
+  <head><Fragment set:html={lead} /><script is:inline set:html={`${FIRST_LOAD_SCRIPT}${THEME_SCRIPT}${SCROLLBAR_SCRIPT}${ACCOUNT_HINT_SCRIPT};${SIGNED_OUT_VIEW_SCRIPT};${frontDoorFontScript(hand.url)};${LOADING_BAND_SCRIPT};${arrival}`}></script><Fragment set:html={head} /><Fonts /></head>
   <body><Fragment set:html={body} /><script>
     import '@vitejs/plugin-react/preamble'
     import '../../../src/main'

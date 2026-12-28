@@ -2,16 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
+  SIGNED_OUT_FONTS_ATTRIBUTE,
   SIGNED_OUT_VIEW_ATTRIBUTE,
   SIGNED_OUT_VIEWS,
   signedOutViewAt
 } from '../../../src/build/account/signedOutView.model'
 import { ACCOUNT_HINT_KEY, STORED_SESSION_KEY } from '../../../src/lib/accountHint'
-import {
-  SIGNED_OUT_FONTS_ATTRIBUTE,
-  SIGNED_OUT_VIEW_SCRIPT,
-  signedOutViewsMarkup
-} from '../signedOutViews'
+import { SIGNED_OUT_VIEW_SCRIPT, signedOutViewsMarkup } from '../signedOutViews'
 
 /** A `Storage` holding `entries`. */
 function storageOf(entries: Record<string, string>): Storage {

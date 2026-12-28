@@ -1,12 +1,17 @@
 import { createRouter, RouterProvider } from '@tanstack/react-router'
+import { changePage, pageDrawn } from 'kithtown/ui/page-change'
 import { survivesTranslation } from 'kithtown/ui/translated'
 import { StrictMode, startTransition } from 'react'
 import { createRoot } from 'react-dom/client'
-import { firstPaintSchemas, SIGNED_OUT_VIEW_ATTRIBUTE } from './build/account/signedOutView.model'
+import {
+  firstPaintSchemas,
+  SIGNED_OUT_FONTS_ATTRIBUTE,
+  SIGNED_OUT_VIEW_ATTRIBUTE
+} from './build/account/signedOutView.model'
 import { RouteErrorComponent } from './components/shared/RouteErrors'
 import { RouteNotFound, RoutePending } from './components/shared/RouteFallbacks'
 import { APP_BASE, APP_REWRITE } from './lib/appBase'
-import { announceArrivals } from './lib/arrivalFocus'
+import { announceArrivals, unslashed } from './lib/arrivalFocus'
 import {
   initBrowserObservability,
   installChunkRecovery,
@@ -45,6 +50,21 @@ const router = createRouter({
   // Backing out of a sheet returns the Roster to where the player left it.
   scrollRestoration: true
 })
+
+/**
+ * What the app wears until a page of it is whole: parts that wait for their
+ * answers (`Together`), a route's wait, the shell's own stand-ins.
+ */
+const PAGE_WAITS = '[data-held], main[aria-busy="true"], #main-content[aria-busy="true"]'
+
+// The page left stays up until the next one is whole. A change on the same page
+// (a sheet's tab, a filter) is just drawn, and so is the first page.
+router.startViewTransition = commit => {
+  const from = router.state.resolvedLocation?.pathname
+  return from === undefined || unslashed(from) === unslashed(router.latestLocation.pathname)
+    ? commit()
+    : changePage(commit, PAGE_WAITS)
+}
 
 declare module '@tanstack/react-router' {
   interface Register {
@@ -147,6 +167,8 @@ const stopWaiting = router.subscribe('onResolved', () => {
 })
 
 if (document.documentElement.hasAttribute(SIGNED_OUT_VIEW_ATTRIBUTE)) {
+  // Come to from a reference page, that page is held no longer than the view's faces take.
+  pageDrawn(`:root:not([${SIGNED_OUT_FONTS_ATTRIBUTE}])`)
   firstRender = Promise.allSettled([
     preloadGameData(firstPaintSchemas(window.location.pathname), 'full'),
     router.load()
@@ -155,6 +177,8 @@ if (document.documentElement.hasAttribute(SIGNED_OUT_VIEW_ATTRIBUTE)) {
   firstRender = firstPage()
     .catch(() => undefined)
     .then(() => renderApp(rootEl))
+  // Come to from a reference page, that page was held over the shell's stand-ins.
+  void firstRender.then(() => pageDrawn(PAGE_WAITS))
 }
 
 // The Union bar's light and dark button.

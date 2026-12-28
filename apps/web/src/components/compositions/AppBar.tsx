@@ -98,7 +98,6 @@ type AppBarProps = {
    * any other.
    */
   markSrc?: string
-  viewTransitionName?: string
   /**
    * Desktop search slot — the site's one `SearchField` combobox,
    * `su-union-bar__search-input` wide.
@@ -156,7 +155,6 @@ export function AppBar({
   buildHref,
   playHref,
   markSrc = MARK_SRC,
-  viewTransitionName,
   search,
   buyHref,
   actions,
@@ -195,7 +193,10 @@ export function AppBar({
         // reference's ink, Build's pilot orange, Play's deep crawler pink. The
         // app's shell is marked for its route; the app moves it as it routes.
         data-mode={product}
-        style={viewTransitionName ? { ...BAR, viewTransitionName } : BAR}
+        // A page change draws the new bar at once, over the page that is still
+        // coming (`kithtown/ui/page-change.css`).
+        data-st-bar=""
+        style={BAR}
         data-landing={landing ? 'served' : undefined}
       >
         {/* Both grains are served; the ground's shows (`.su-union-bar__grain`). */}

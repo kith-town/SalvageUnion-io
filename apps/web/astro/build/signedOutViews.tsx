@@ -16,6 +16,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import type { SignedOutViewRoute } from '../../src/build/account/signedOutView.model'
 import {
+  SIGNED_OUT_FONTS_ATTRIBUTE,
   SIGNED_OUT_STATIC_CLASS,
   SIGNED_OUT_VIEW_ATTRIBUTE,
   SIGNED_OUT_VIEWS
@@ -59,17 +60,6 @@ export async function signedOutViewsMarkup(): Promise<string> {
     </div>
   )
 }
-
-/**
- * Set on `<html>` once the faces are in (or failed, or 3 s passed): until
- * then the marked view is laid out but not painted (`styles/build/screens.css`).
- * Painted in the fallback first, the sign-in panel's text is smaller than the
- * live one that replaces it, which a browser then counts as the page's
- * largest paint; its faces are preloaded with the stylesheets, so the wait is
- * short. The front door does not wait: its largest text is the tagline, whose
- * hand is preloaded (`frontDoorFontScript`) and is narrower than its fallback.
- */
-export const SIGNED_OUT_FONTS_ATTRIBUTE = 'data-signed-out-fonts'
 
 /**
  * `signedOutViewAt`, as the shell's inline head script, which runs before the
