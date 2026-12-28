@@ -353,7 +353,7 @@
     .su-kit-sheet[halves]::part(sheet) {
       --su-split-hatch-top: var(--su-rail-h);
       margin-block-start: calc(-1 * var(--su-rail-h));
-      padding-block-start: var(--su-over-name);
+      padding-block-start: var(--su-rail-h);
     }
 
     /* A sheet under a banner has no rail over it. */

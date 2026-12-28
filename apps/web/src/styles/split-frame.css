@@ -417,7 +417,7 @@
     /* The colour runs up behind the area rail. */
     --su-split-hatch-top: var(--su-rail-h);
     margin-block-start: calc(-1 * var(--su-rail-h));
-    padding-block-start: var(--su-over-name);
+    padding-block-start: var(--su-rail-h);
   }
 
   .su-halves__head {
