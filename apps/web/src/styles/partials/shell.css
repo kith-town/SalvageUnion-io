@@ -436,11 +436,9 @@
 /* ── The area rail: what the open area holds, a row under the Union bar ─── */
 :root {
   --su-rail-h: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-  /* What stands over a page's name: the rail, or, on a page with none, its room,
-     so every page's name and tabs stand at one height. */
-  --su-over-name: 2.75rem; /* design-tokens-ignore(raw-spacing): the rail's height */
-  /* Every page's title row beside its side half: the tabs and the page start at its foot. */
-  --su-title-row: 7rem; /* design-tokens-ignore(raw-spacing): the title, its citation and their room */
+  /* Every page's title row beside its side half: the tabs, and the one room over
+     them under the header (its rail, where there is one). The page starts at its foot. */
+  --su-title-row: calc(var(--space-28) + var(--size-full));
 }
 
 /* An area's landing page has tabs of its own for what the rail would list; a
@@ -567,7 +565,6 @@
   /* A raised Stop Sign's band parts the header from the page (`StopBand`), so
      the rail has no page band to float over: it is the header's ink. */
   :root:has(.su-stop-band) {
-    --su-over-name: 0rem;
     --su-rail-h: 0rem; /* a length: margins sum it */
   }
 

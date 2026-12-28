@@ -417,7 +417,7 @@
     /* The colour runs up behind the area rail. */
     --su-split-hatch-top: var(--su-rail-h);
     margin-block-start: calc(-1 * var(--su-rail-h));
-    padding-block-start: var(--su-over-name);
+    padding-block-start: var(--su-rail-h);
   }
 
   .su-halves__head {
@@ -496,6 +496,19 @@
     grid-template-rows: var(--su-title-row) repeat(11, auto) 1fr;
   }
 
+  /* The page's box runs under the head's foot, so the head's links are the ones a press meets. */
+  .su-halves--spans > .su-halves__head {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* With no side box under it, a longer head opens no gap between the page's blocks. */
+  .su-halves--spans:not(:has(.su-manual__side, .su-sparse-rail, .su-guide__rail))
+    > .su-halves__head {
+    align-self: start;
+    grid-row: 1 / -1;
+  }
+
   .su-halves--spans::before {
     background-color: var(--color-wk-bg);
     content: '';
@@ -561,9 +574,12 @@
     grid-template-rows: var(--su-title-row) repeat(4, auto) 1fr repeat(7, auto);
   }
 
-  /* A page with a rail: its third row takes the words' height, so a long page beside
-     a short rail never pushes the rail down. */
-  .su-halves--spans:has(> .su-halves__page > .su-entity__railed) {
+  /* A page with a rail, or a guide with no words over its steps: its third row takes
+     the words' height, so a long page beside a short rail never pushes the rail down. */
+  .su-halves--spans:has(> .su-halves__page > .su-entity__railed),
+  .su-halves--spans:has(.su-entity-page--guide):not(
+    :has(.su-entity-page--guide > .su-entity-page__main)
+  ) {
     grid-template-rows: var(--su-title-row) repeat(2, auto) 1fr repeat(9, auto);
   }
 
@@ -629,6 +645,11 @@
 
   .su-halves--spans .su-entity-page--guide .su-guide__flow {
     grid-row: 4 / -1;
+  }
+
+  /* With no words over its steps, they start the page, however long the head is. */
+  .su-halves--spans .su-entity-page--guide:not(:has(> .su-entity-page__main)) .su-guide__flow {
+    grid-row: 1 / -1;
   }
 
   .su-halves--spans .su-entity-page--guide > *,
