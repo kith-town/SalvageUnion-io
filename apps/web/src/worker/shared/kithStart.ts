@@ -3,7 +3,7 @@
  * so whoever starts one links their account first, once, and none starts while
  * Kith.town isn't answering. The page asks (`kith.start`) before it shows New
  * Campaign; the calls that make a Game check again (`startOnKith`), so no page
- * can go round it. A Game Kith itself asks for (`provision`) is past
+ * can go round it. A Game Kith itself asks for (`KithSite.link`) is past
  * all this: it is on Kith.town already.
  *
  * A Mediator may pick a campaign they already run on Kith.town instead of a new
@@ -11,12 +11,12 @@
  * it won't take makes nothing, and links the two just after (`KithSite.link`).
  */
 
-import type { KithBinding, TablesToLink } from 'kithtown/client'
-import type { KithStartRefusalCode } from 'kithtown/kith/worker'
-import { KithStartRefusal, kithPicks, pickOnKith } from 'kithtown/kith/worker'
+import type { KithStart, KithStartRefusalCode } from 'kithtown/kith/worker'
+import { KithStartRefusal } from 'kithtown/kith/worker'
 import { RoomRefusal } from '../../rooms/refusal'
-import type { SharedDb } from './db'
-import type { Named } from './people'
+import type { CallDeps, Caller } from './gameCalls'
+import { starterOf } from './kithChange'
+import { kithOf } from './kithGames'
 
 /** What starting a Campaign refuses with: the player's words. */
 export const START_REFUSALS = {
@@ -36,170 +36,35 @@ export const START_REFUSALS = {
 const inOurWords = (error: unknown): unknown =>
   error instanceof KithStartRefusal ? new RoomRefusal(START_REFUSALS[error.code]) : error
 
-type StartDeps = {
-  db: SharedDb
-  /** Kith's gateway; unbound (a test build), a Campaign starts without it. */
-  kith?: KithBinding | undefined
-}
-
-/** What the page draws the dialog from. */
-export type KithStart = {
-  /** They linked their account already. */
-  linked: boolean
-  /** Kith.town isn't answering: nothing can start. */
-  away: boolean
-  /** The campaigns they run there that no game site has. */
-  tables: TablesToLink['campaigns']
-}
-
-/** How long a pick that made nothing is offered from here, and one that made a Game answers it. */
-const OFFERED_MS = 2 * 60 * 60_000
-
-/** The campaigns they could pick, or null while Kith isn't answering. Refuses whoever has no open account there. */
-async function tablesOf(
-  db: SharedDb,
-  kith: KithBinding,
-  who: Named
-): Promise<KithStart['tables'] | null> {
-  // Kith leaves out one it noted for a Game that then wasn't made, until it asks for that Game
-  // (its hourly sweep): still theirs to start, for the time that takes.
-  const held = async () => {
-    const { results } = await db
-      .prepare(
-        `select kith_campaign_id as "campaignId", name from kith_picks p where person_id = ?1
-           and picked_at > ?2 and not exists (select 1 from games where game_id = p.game_id) order by picked_at desc`
-      )
-      .bind(who.person, Date.now() - OFFERED_MS)
-      .all<KithStart['tables'][number]>()
-    return results
-  }
-  try {
-    return await kithPicks(kith, who.discordId, held)
-  } catch (error) {
-    if (error instanceof KithStartRefusal && error.code === 'away') return null
-    throw inOurWords(error)
-  }
-}
-
-async function isLinked(db: SharedDb, who: Named): Promise<boolean> {
-  const row = await db
-    .prepare('select 1 as linked from kith_linked where person_id = ?1')
-    .bind(who.person)
-    .first<{ linked: number }>()
-  return row !== null
-}
-
 /**
  * `kith.start`: whether they may start a Campaign, and what they could link it
  * to. `link` is their press of the dialog's button, kept unless Kith is away.
  */
-export async function kithStart(
-  deps: StartDeps,
-  who: Named,
-  a: { link?: true | undefined },
-  now = Date.now()
-): Promise<KithStart> {
-  if (deps.kith === undefined) return { linked: true, away: false, tables: [] }
-  const tables = await tablesOf(deps.db, deps.kith, who)
-  if (tables !== null && a.link === true)
-    await deps.db
-      .prepare('insert into kith_linked values (?1, ?2) on conflict do nothing')
-      .bind(who.person, now)
-      .run()
-  return { linked: await isLinked(deps.db, who), away: tables === null, tables: tables ?? [] }
-}
-
-/** How long a Game may take to be made once Kith has noted the pick for it. */
-const MAKING_MS = 2 * 60_000
-
-/** Whether Game `gameId` is being made just now on a picked campaign: `adopt` has Kith ask again. */
-export async function beingMade(
-  db: SharedDb,
-  gameId: string,
-  now: number = Date.now()
-): Promise<boolean> {
-  const row = await db
-    .prepare(
-      `select 1 as making from kith_picks where game_id = ?1 and picked_at > ?2
-         and not exists (select 1 from games where game_id = ?1)`
-    )
-    .bind(gameId, now - MAKING_MS)
-    .first<{ making: number }>()
-  return row !== null
-}
+export const kithStart = (
+  deps: CallDeps,
+  who: Caller,
+  a: { link?: true | undefined }
+): Promise<KithStart> =>
+  kithOf(deps)
+    .look(starterOf(who), { link: a.link === true })
+    .catch(error => {
+      throw inOurWords(error)
+    })
 
 /**
  * Make a Game, once they may: linked, with Kith answering, and the campaign
- * they picked (`campaignId`) noted there as this Game's. Nothing is made before
- * that, so nothing is ever undone: tried again, it has the same id, which Kith
- * answers the same way. Kith links the Game when it is asked for its side after
- * the answer (`setUpAfter`), or by its own hourly sweep.
+ * they picked (`picked`) noted there as this Game's. Nothing is made before
+ * that, so nothing is ever undone. Kith links the Game when it is asked for its
+ * side after the answer (`setUpAfter`), or by its own hourly sweep.
  */
-export async function startOnKith(
-  deps: StartDeps & { newId: () => string; fromKith?: true },
-  who: Named,
-  campaignId: string | undefined,
+export const startOnKith = (
+  deps: CallDeps,
+  who: Caller,
+  picked: string | undefined,
   make: (gameId: string) => Promise<string>
-): Promise<string> {
-  const { db, kith } = deps
-  if (kith === undefined || deps.fromKith === true) return make(deps.newId())
-  if (!(await isLinked(db, who))) throw new RoomRefusal(START_REFUSALS.notLinked)
-  const made = campaignId === undefined ? null : await madeOn(db, who, campaignId)
-  if (made !== null) return make(made)
-  const tables = await tablesOf(db, kith, who)
-  if (tables === null) throw new RoomRefusal(START_REFUSALS.away)
-  if (campaignId === undefined) return make(deps.newId())
-  // Pressed twice, the first may have made it while Kith was asked.
-  const since = await madeOn(db, who, campaignId)
-  if (since !== null) return make(since)
-  const table = tables.find(one => one.campaignId === campaignId)
-  if (table === undefined) throw new RoomRefusal(START_REFUSALS.notFree)
-  const gameId = await pickedFor(db, who, table, deps.newId())
-  try {
-    await pickOnKith(kith, who.discordId, { siteCampaignId: gameId, name: table.name, campaignId })
-  } catch (error) {
-    if (error instanceof KithStartRefusal && error.code === 'notFree')
-      await db.prepare('delete from kith_picks where game_id = ?1').bind(gameId).run()
-    throw inOurWords(error)
-  }
-  return make(gameId)
-}
-
-/** The Game an earlier press made on that campaign, whose answer may have got lost. */
-async function madeOn(db: SharedDb, who: Named, campaignId: string): Promise<string | null> {
-  const row = await db
-    .prepare(
-      `select game_id from kith_picks p where person_id = ?1 and kith_campaign_id = ?2
-         and picked_at > ?3 and exists (select 1 from games where game_id = p.game_id)`
-    )
-    .bind(who.person, campaignId, Date.now() - OFFERED_MS)
-    .first<{ game_id: string }>()
-  return row?.game_id ?? null
-}
-
-/** The id of the Game to make on the campaign picked: `fresh`, or an earlier try's that made none. */
-async function pickedFor(
-  db: SharedDb,
-  who: Named,
-  { campaignId, name }: KithStart['tables'][number],
-  fresh: string
-): Promise<string> {
-  // Made, and listed: a new one takes a new id.
-  await db
-    .prepare(
-      `delete from kith_picks where person_id = ?1
-         and exists (select 1 from games where game_id = kith_picks.game_id)`
-    )
-    .bind(who.person)
-    .run()
-  const kept = await db
-    .prepare(
-      `insert into kith_picks
-       values (?1, ?2, ?3, ?4, ?5)
-       on conflict do update set picked_at = excluded.picked_at
-       returning game_id`
-    )
-    .bind(who.person, campaignId, fresh, name, Date.now())
-    .first<{ game_id: string }>()
-  return kept?.game_id ?? fresh
-}
+): Promise<string> =>
+  kithOf(deps)
+    .start(starterOf(who), { siteCampaignId: deps.newId(), picked }, make)
+    .catch(error => {
+      throw inOurWords(error)
+    })

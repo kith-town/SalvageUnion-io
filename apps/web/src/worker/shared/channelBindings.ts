@@ -2,7 +2,7 @@
  * Discord channel bindings in the shared database. A Game may have two
  * channels: the one its Mediator binds (`/su bind`, or its page), where the
  * dice rolled on its sheets post and nowhere else, and the one Kith.town gives
- * it (`from_kith`, `./kithChannel.ts`), for schedules and news. Its news posts
+ * it (`from_kith`, `./kithGames.ts`), for schedules and news. Its news posts
  * to Kith.town's, else to the Mediator's (`./stopSign.ts`). A binding may also
  * name no Game, one account's solo play from when that had one. The table's
  * keys hold the invariants: a channel holds one binding, a Game has one of
@@ -227,9 +227,8 @@ export async function bindChannel(
           db
             .prepare(
               `update channel_bindings set from_kith = 1 where game_id = ?1 and from_kith = 0
-               and channel_id = (select k.channel_id from kith_channels k join kith_links l
-                 on l.game_id = k.game_id and l.kith_campaign_id = k.kith_campaign_id
-                 where k.game_id = ?1)
+               and channel_id = (select channel_id from kith_campaigns
+                 where id = ?1 and kith_campaign_id is not null)
                and not exists (select 1 from channel_bindings where game_id = ?1 and from_kith = 1)`
             )
             .bind(gameId)

@@ -6,27 +6,18 @@ import { answerKith, kithTable } from './kith'
 import { safetyOnKith } from './kithSafety'
 import { kithStart } from './kithStart'
 
-/** What Kith's calls reach of a call's deps. */
-const kithDeps = (deps: CallDeps) => ({
-  db: deps.db,
-  game: (gameId: string) => deps.game(gameId) as never,
-  kith: deps.kith,
-  bot: deps.bot,
-  waitUntil: deps.waitUntil
-})
-
 export const KITH_CALLS = {
   'kith.start': async (who: Caller, a: { link?: true }, deps: CallDeps) => kithStart(deps, who, a),
   'kith.table': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    kithTable(kithDeps(deps), who, a),
+    kithTable(deps, who, a),
   'kith.answer': async (
     who: Caller,
     a: { gameId: string; sessionId: string; intent: KithIntent },
     deps: CallDeps
-  ) => answerKith(kithDeps(deps), who, a),
+  ) => answerKith(deps, who, a),
   'kith.safety': async (
     who: Caller,
     a: { gameId: string; change?: SafetyChange | null },
     deps: CallDeps
-  ) => safetyOnKith(kithDeps(deps), who, a)
+  ) => safetyOnKith(deps, who, a)
 }

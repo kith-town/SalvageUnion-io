@@ -1,12 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { checkKithCopies } from 'kithtown/kith/worker'
+import type { CampaignCopy } from 'kithtown/client'
 import type { Caller } from '../gameCalls'
 import { invitePreview } from '../games'
-import { comeIn, heldCopy, settle, takeCopy, unlink } from '../kithCopy'
-import { keptGames, link } from '../kithLink'
+import { KITH_BOT } from './gameWorld'
 import { CHANNEL, GM, KIT, LOCAL, linked, person, RAE, who, world } from './kithed'
 
-/** This site's copy of a campaign Kith.town keeps (kith.md §11): made-up people throughout. */
+/** This site's half of the campaigns Kith.town keeps (kith.md §11); the rest is the kit's to test: made-up people throughout. */
 
 const rae = person(RAE.discordId)
 const kit = person(KIT.discordId)
@@ -31,31 +30,31 @@ describe('a copy from Kith.town', () => {
   })
 
   test('changes nothing when it is an older one, or comes twice', async () => {
-    const { deps, send, here, kith, copy, gameId } = await linked()
+    const { calls, send, here, kith, copy, gameId } = await linked()
     const newer = await send({ name: 'Iron Coast', players: [rae] })
     const now = await here(gameId)
-    expect(await takeCopy(deps, { ...copy, name: 'Old', players: [kit] })).toEqual(newer)
-    expect(await takeCopy(deps, kith.state.copy)).toEqual(newer)
+    expect(await calls.campaign({ ...copy, name: 'Old', players: [kit] })).toEqual(newer)
+    expect(await calls.campaign(kith.state.copy as CampaignCopy)).toEqual(newer)
     expect(await here(gameId)).toEqual(now)
   })
 
   test('is written again when it was cut short, until all of it is', async () => {
-    const { deps, game, send, here, kith, gameId } = await linked()
+    const { campaigns, calls, game, send, here, kith, gameId } = await linked()
     const room = game(gameId)
     const { keep } = room
     room.keep = async () => {
       throw new Error('room down')
     }
     await expect(send({ name: 'Iron Coast', players: [rae] })).rejects.toThrow('room down')
-    const cut = await heldCopy(deps.db, gameId)
+    const cut = await campaigns.held(gameId)
     expect(cut?.settled).toBeLessThan(cut?.number ?? 0)
     room.keep = keep
-    expect(await takeCopy(deps, kith.state.copy)).toEqual({ number: 2 })
+    expect(await calls.campaign(kith.state.copy as CampaignCopy)).toEqual({ number: 2 })
     expect(await here(gameId)).toMatchObject({
       name: 'Iron Coast',
       room: { players: [RAE.person] }
     })
-    expect((await settle(deps, gameId))?.changed).toEqual([])
+    expect((await campaigns.held(gameId))?.settled).toBe(2)
   })
 
   test('gives one place to somebody with two accounts here', async () => {
@@ -67,7 +66,7 @@ describe('a copy from Kith.town', () => {
   })
 
   test('lists somebody with no account here by name, and has them in once they sign in', async () => {
-    const { deps, ask, send, here, signUp, gameId } = await linked([rae])
+    const { campaigns, ask, send, here, signUp, gameId } = await linked([rae])
     const LEE: Caller = who('lee', '555555555555555555')
     await send({ players: [rae, person(LEE.discordId, { name: 'Lee' })] })
     expect((await here(gameId))?.players).toEqual([RAE.person])
@@ -80,21 +79,23 @@ describe('a copy from Kith.town', () => {
     expect(await ask(LEE, 'games.listMine', {})).toMatchObject([{ _id: gameId }])
     expect((await here(gameId))?.players).toEqual([LEE.person, RAE.person])
     expect(await ask(GM, 'games.waiting', { gameId })).toEqual([])
-    await comeIn(deps, LEE)
+    await campaigns.comeIn(LEE.accountId)
     expect((await here(gameId))?.players).toEqual([LEE.person, RAE.person])
   })
 
   test('has somebody new in their other Campaigns though one can’t be settled', async () => {
-    const { signUp, call, deps, copy, gameId, db, game } = await linked()
+    const { calls, signUp, call, copy, gameId, db, game } = await linked()
     const NEW = who('new', '444444444444444444')
     const other = (await call('games.create', { name: 'Hollow' }, KIT)) as string
     const players = [person(NEW.discordId)]
     const more = { ...copy, number: copy.number + 9, players }
-    await takeCopy(deps, more)
-    db.sqlite.query('delete from kith_links where game_id = ?').run(other)
+    await calls.campaign(more)
+    db.sqlite
+      .query('update kith_campaigns set kith_campaign_id = null, link = null where id = ?')
+      .run(other)
     const gm = person(KIT.discordId)
     const theirs = { link: 'link-2', campaignId: 'other', siteCampaignId: other, gm }
-    await takeCopy(deps, { ...more, ...theirs })
+    await calls.campaign({ ...more, ...theirs })
     signUp(NEW)
     game(gameId).keep = async () => {
       throw new Error('in transit')
@@ -114,18 +115,18 @@ describe('a copy from Kith.town', () => {
   })
 
   test('says a Campaign is gone when there is none here, or it is on another one', async () => {
-    const { deps, copy, call, gameId } = await linked()
-    expect(await takeCopy(deps, { ...copy, siteCampaignId: 'nope', number: 9 })).toEqual({
+    const { campaigns, calls, copy, call, gameId } = await linked()
+    expect(await calls.campaign({ ...copy, siteCampaignId: 'nope', number: 9 })).toEqual({
       gone: true
     })
     // Linked to one campaign on Kith.town, another never changes it.
-    expect(await takeCopy(deps, { ...copy, campaignId: 'c2', number: 9, name: 'Theirs' })).toEqual({
+    expect(await calls.campaign({ ...copy, campaignId: 'c2', number: 9, name: 'Theirs' })).toEqual({
       gone: true
     })
-    expect((await heldCopy(deps.db, gameId))?.copy.name).toBe('Marlowe')
+    expect((await campaigns.held(gameId))?.copy.name).toBe('Marlowe')
     await call('games.destroy', { gameId }, GM)
-    expect(await takeCopy(deps, { ...copy, number: 9 })).toEqual({ gone: true })
-    await expect(takeCopy(deps, { ...copy, name: 4 })).rejects.toThrow('not a copy')
+    expect(await calls.campaign({ ...copy, number: 9 })).toEqual({ gone: true })
+    await expect(calls.campaign({ ...copy, name: 4 as never })).rejects.toThrow('not a copy')
   })
 
   test('ends the Campaign’s own invite with the Kith.town one it changes', async () => {
@@ -162,11 +163,11 @@ describe('a copy from Kith.town', () => {
   })
 
   test('is not taken once Kith.town has let the Campaign go, however late it comes', async () => {
-    const { deps, copy, gameId } = await linked()
-    await unlink(deps, gameId)
-    expect(await takeCopy(deps, { ...copy, number: 9 })).toEqual({ gone: true })
+    const { campaigns, calls, copy, gameId } = await linked()
+    await campaigns.letGo(gameId)
+    expect(await calls.campaign({ ...copy, number: 9 })).toEqual({ gone: true })
     // Linked again, by another link, it is.
-    expect(await takeCopy(deps, { ...copy, link: 'another', number: 10 })).toEqual({ number: 10 })
+    expect(await calls.campaign({ ...copy, link: 'another', number: 10 })).toEqual({ number: 10 })
   })
 
   test('hides the Campaign while it is hidden there', async () => {
@@ -210,49 +211,153 @@ describe('Kith.town asking to link', () => {
     const code = await w.ask(GM, 'invites.link', { gameId })
     await w.ask(RAE, 'invites.redeem', { code })
     const known = {
+      ok: true as const,
       siteCampaignId: gameId,
       name: 'Marlowe',
       url: `https://salvageunion.io/campaigns/${gameId}`,
       takes: null,
       players: [{ person: RAE.discordId, name: 'rae' }]
     }
-    expect(await link(w.siteDeps, { ...ask, siteCampaignId: gameId })).toEqual(known)
+    expect(await w.calls.link({ ...ask, siteCampaignId: gameId })).toEqual(known)
     // Named or not, it is the same one from then on.
-    expect(await link(w.siteDeps, ask)).toEqual(known)
+    expect(await w.calls.link(ask)).toEqual(known)
   })
 
   test('makes one for a campaign that is new here', async () => {
-    const { siteDeps, here } = world()
-    const made = await link(siteDeps, ask)
+    const { calls, here } = world()
+    const made = await calls.link(ask)
     expect(made).toMatchObject({ name: 'Dusk', takes: null, players: [] })
-    expect(await here(made.siteCampaignId)).toMatchObject({ gm: GM.person, name: 'Dusk' })
-    await expect(link(siteDeps, { ...ask, name: '' })).rejects.toThrow()
+    expect(await here(made.ok ? made.siteCampaignId : '')).toMatchObject({
+      gm: GM.person,
+      name: 'Dusk'
+    })
+    expect(await calls.link({ ...ask, name: '' })).toMatchObject({ ok: false })
   })
 })
 
 describe('the nightly check', () => {
   test('finds nothing when all is as Kith.town has it, or it is away', async () => {
-    const { deps, kith, send } = await linked()
+    const { campaigns, kith, send } = await linked()
     await send({ name: 'Iron Coast', players: [rae] })
-    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(0)
+    expect(await campaigns.check()).toBe(0)
     kith.state.up = false
-    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(0)
+    expect(await campaigns.check()).toBe(0)
   })
 
   test('puts right what differs, and counts it', async () => {
-    const { deps, game, kith, send, here, copy, gameId } = await linked()
+    const { campaigns, game, kith, send, here, copy, gameId } = await linked()
     await send({ name: 'Iron Coast', players: [rae] })
     await game(gameId).dismiss(RAE.person, RAE.person)
-    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(1)
+    expect(await campaigns.check()).toBe(1)
     expect((await here(gameId))?.players).toEqual([RAE.person])
     // One that never got here.
     kith.state.copy = { ...copy, number: 8, name: 'Dusk', players: [rae] }
-    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(1)
+    expect(await campaigns.check()).toBe(1)
     expect((await here(gameId))?.name).toBe('Dusk')
     // Linked no more, it is this site's own.
     kith.state.copy = null
-    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(1)
-    expect(await deps.db.prepare('select 1 from kith_links').first()).toBeNull()
-    expect(await checkKithCopies(deps.kith, keptGames(deps))).toBe(0)
+    expect(await campaigns.check()).toBe(1)
+    expect(await campaigns.linkOf(gameId)).toBeNull()
+    expect(await campaigns.check()).toBe(0)
+  })
+})
+
+describe('Kith.town’s Discord channel', () => {
+  const on = (channelId: string) => ({ channel: { ...CHANNEL, channelId } })
+  const FIRST = on('222222222222222222')
+  const NEXT = on('333333333333333333')
+
+  /** A linked Game, and the channel Kith gave each here. */
+  async function bound(bot?: { fetch(): Promise<Response> }) {
+    const w = await linked([], bot)
+    const kiths = (id = w.gameId) =>
+      w.db.sqlite
+        .query('select channel_id from channel_bindings where game_id = ? and from_kith = 1')
+        .values(id)
+        .flat()[0] ?? null
+    const rolls = () => w.call('channelBindings.current', { gameId: w.gameId }, GM)
+    const pick = (channelId: string, gameId = w.gameId) =>
+      w.call('channelBindings.bindPicked', { gameId, channelId }, GM)
+    return { ...w, kiths, rolls, pick }
+  }
+
+  test('is the Campaign’s, beside one bound by hand; rolls wait for that one', async () => {
+    const { send, kiths, rolls, pick } = await bound()
+    await send(FIRST)
+    expect(kiths()).toBe('222222222222222222')
+    expect(await rolls()).toBeNull()
+    await pick('c-war')
+    expect([kiths(), await rolls()]).toMatchObject(['222222222222222222', { channelId: 'c-war' }])
+    // Kith.town's own bound by hand takes both; bound elsewhere again, it is Kith.town's again.
+    await pick('222222222222222222')
+    expect(kiths()).toBeNull()
+    await pick('c-war')
+    expect([kiths(), await rolls()]).toMatchObject(['222222222222222222', { channelId: 'c-war' }])
+  })
+
+  test('changing to the one bound by hand leaves the Campaign that one alone', async () => {
+    const { send, kiths, pick, campaigns, gameId } = await bound()
+    await send(FIRST)
+    await pick('333333333333333333')
+    await send(NEXT)
+    expect(kiths()).toBeNull()
+    // Off Kith.town, the one it leaves is released, not kept for news.
+    await campaigns.letGo(gameId)
+    await pick('222222222222222222')
+    expect(kiths()).toBeNull()
+  })
+
+  test('is bound as the Mediator’s page opens once another Campaign lets go of it', async () => {
+    const { ask, call, db, send, kiths, gameId } = await bound()
+    const other = (await call('games.create', { name: 'Other' }, KIT)) as string
+    db.sqlite
+      .query(
+        'insert into channel_bindings (channel_id, game_id, bound_by, bound_at) values (?, ?, ?, 1)'
+      )
+      .run('222222222222222222', other, KIT.person)
+    await send({ ...FIRST, players: [rae] })
+    expect(kiths()).toBeNull()
+    db.sqlite.exec(`delete from channel_bindings;
+      update kith_campaigns set channel_tried_at = 0`)
+    // A player looking binds nothing.
+    await ask(RAE, 'kith.table', { gameId })
+    expect(kiths()).toBeNull()
+    await ask(GM, 'kith.table', { gameId })
+    expect(kiths()).toBe('222222222222222222')
+  })
+
+  test('in a category another Campaign holds is left alone', async () => {
+    const { call, send, kiths, pick } = await bound()
+    const other = (await call('games.create', { name: 'Other' }, GM)) as string
+    await pick('c-cat', other)
+    await send(FIRST)
+    expect(kiths()).toBeNull()
+  })
+
+  test('is not bound where the bot says the Mediator can’t see it', async () => {
+    const { send, kiths } = await bound({ fetch: async () => Response.json({ servers: [] }) })
+    await send(FIRST)
+    expect(kiths()).toBeNull()
+  })
+
+  test('while the bot is asked, one picked by hand stays and an unlink binds nothing', async () => {
+    for (const meanwhile of ['pick', 'unlink'] as const) {
+      let asked: (() => Promise<unknown>) | null = null
+      const slow = {
+        fetch: async () => {
+          const first = asked
+          asked = null
+          await first?.()
+          return KITH_BOT.fetch()
+        }
+      }
+      const { campaigns, send, kiths, rolls, pick, gameId } = await bound(slow)
+      asked = () => (meanwhile === 'pick' ? pick('c-war') : campaigns.letGo(gameId))
+      await send(FIRST)
+      expect(kiths()).toBe(meanwhile === 'pick' ? '222222222222222222' : null)
+      expect(await rolls()).toEqual(
+        meanwhile === 'pick' ? expect.objectContaining({ channelId: 'c-war' }) : null
+      )
+    }
   })
 })

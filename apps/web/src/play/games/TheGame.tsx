@@ -10,8 +10,8 @@
  * A Game has a GM and players, nothing between (Jrvs, Dec 16): its creator is
  * its Mediator (`games.create`), and Hand over (`games.setMediator`,
  * `requireMediator`) appoints the member they choose, then stands them down,
- * behind a confirm with focus on Cancel, which says what goes across and what
- * stays: a Mediator's notes are their own and never pass with the role
+ * in the kit's dialog (`<st-hand-over>`), the same on every game site, which says what goes
+ * across and what stays: a Mediator's notes are their own and never pass with the role
  * (ADR-067 §4).
  *
  * Game settings (describe), Remove and Leave are `GameSettings`'s
@@ -23,19 +23,11 @@
 
 import { mayBindChannel } from 'game-domain/games/discord'
 import { pilotLabel, pilotLabelOf } from 'game-domain/pilotLabel'
+import { HandOver } from 'kithtown/kith/ui/react/hand-over'
 import type { CSSProperties } from 'react'
-import { useId, useState } from 'react'
-import { ConfirmDialog } from '../../components/app'
-import {
-  capsLabel,
-  Field,
-  HeaderMenu,
-  Select,
-  SlabSection,
-  Text,
-  toast,
-  tokens
-} from '../../components/index'
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
+import { capsLabel, HeaderMenu, SlabSection, Text, toast, tokens } from '../../components/index'
 import { cn } from '../../lib/cn'
 import { failureMessage } from '../../lib/connection/useServerAction'
 import { playGamesCopy } from '../../messages/play-games'
@@ -109,7 +101,6 @@ export function TheGame({
   mediates: boolean
   onDelete: () => void
 }) {
-  const id = useId()
   const members = useTableRead('games.members', { gameId })
   // On Kith.town, and in this Campaign once they first sign in here.
   const waiting = useGamesQuery('games.waiting', { gameId })
@@ -130,7 +121,8 @@ export function TheGame({
   const setMediator = useGamesCall('games.setMediator')
   const { canWrite } = useSync()
   const [handing, setHanding] = useState(false)
-  const [chosen, setChosen] = useState<string>('')
+  const [handingTo, setHandingTo] = useState(false)
+  const [notHanded, setNotHanded] = useState<string>()
   const [settings, setSettings] = useState(false)
   const [renewing, setRenewing] = useState(false)
   // Where its dice rolls post (MD-20); undefined while unknown, when it is not offered.
@@ -157,6 +149,30 @@ export function TheGame({
   // The Mediator is named over the box: they are in it only with a pilot of their own.
   const players = members?.filter(m => !m.mediator || pilotNames(m.userId) !== null)
   const candidates = members?.filter(m => !m.mediator) ?? []
+  const handTo = async (userId: string) => {
+    setHandingTo(true)
+    setNotHanded(undefined)
+    // Standing down by this hand over is the viewer's own doing: no notice of it.
+    const undo = standingDownOnPurpose(gameId)
+    const to = candidates.find(m => m.userId === userId)
+    try {
+      // Appointing is the hand over: the room stands every other Mediator down.
+      await setMediator({ gameId, userId, mediator: true })
+      setHanding(false)
+      // It landed, said back to whoever did it (r3 A4).
+      toast.success(
+        playGamesCopy('handedOverTo', {
+          name: to === undefined ? CREWMATE : to.displayName,
+          game: game.name
+        })
+      )
+    } catch (error) {
+      undo()
+      setNotHanded(failureMessage(error, playGamesCopy('tableHandOverFailed')))
+    } finally {
+      setHandingTo(false)
+    }
+  }
   return (
     <SlabSection
       as="h2"
@@ -211,7 +227,7 @@ export function TheGame({
                     onSelect:
                       canWrite && candidates.length > 0
                         ? () => {
-                            setChosen(candidates[0]?.userId ?? '')
+                            setNotHanded(undefined)
                             setHanding(true)
                           }
                         : undefined
@@ -328,54 +344,23 @@ export function TheGame({
         onClose={() => setGoing(null)}
         onLeft={onLeft}
       />
-      <ConfirmDialog
-        open={handing}
-        onOpenChange={setHanding}
-        tone="caution"
-        title={playGamesCopy('handTheTableOver')}
-        body={
-          <>
-            <span>
-              {playGamesCopy('theMediatorRunsTheTable')}
-              {playGamesCopy('whoeverMediatesNowStandsDown')}
-            </span>
-            {/* What moves with the role and what never does (r2 B3). */}
-            <span>{playGamesCopy('handOverGoes')}</span>
-            <span>{playGamesCopy('handOverStays')}</span>
-            <Field label={playGamesCopy('whoMediates')} htmlFor={`${id}-who`}>
-              <Select id={`${id}-who`} value={chosen} onChange={e => setChosen(e.target.value)}>
-                {candidates.map(m => (
-                  <option key={m.userId} value={m.userId}>
-                    {name(m)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </>
-        }
-        confirmLabel={playGamesCopy('handOver')}
-        describeError={err => failureMessage(err, playGamesCopy('tableHandOverFailed'))}
-        onConfirm={async () => {
-          if (chosen === '') return
-          // Standing down by this hand over is the viewer's own doing: no notice of it.
-          const undo = standingDownOnPurpose(gameId)
-          try {
-            // Appointing is the hand over: the room stands every other Mediator down.
-            await setMediator({ gameId, userId: chosen, mediator: true })
-          } catch (err) {
-            undo()
-            throw err
-          }
-          // It landed, said back to whoever did it (r3 A4).
-          const to = candidates.find(m => m.userId === chosen)
-          toast.success(
-            playGamesCopy('handedOverTo', {
-              name: to === undefined ? CREWMATE : to.displayName,
-              game: game.name
-            })
-          )
-        }}
-      />
+      {/* On the body: the box moves in the page as the layout folds, which would drop an open dialog. */}
+      {createPortal(
+        <HandOver
+          className="su-kit-dialog"
+          open={handing}
+          gm={playGamesCopy('mediator')}
+          campaign={game.name}
+          players={candidates.map(m => ({ accountId: m.userId, name: name(m) }))}
+          goes={playGamesCopy('handOverGoes')}
+          stays={playGamesCopy('handOverStays')}
+          busy={handingTo}
+          error={notHanded}
+          onStCancel={() => setHanding(false)}
+          onStHandOver={({ detail }) => void handTo(detail.accountId)}
+        />,
+        document.body
+      )}
     </SlabSection>
   )
 }

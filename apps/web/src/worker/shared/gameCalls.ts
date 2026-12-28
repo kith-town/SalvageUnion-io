@@ -27,12 +27,14 @@ import { pilotLabelOf } from 'game-domain/pilotLabel'
 import type { GamePlan } from 'game-domain/schemas/gamePlan'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
+import { waitingOn } from 'kithtown/kith/worker'
 import type { GameRead, Profile } from '../../rooms/game/roster'
 import { gameDescription } from '../../rooms/game/roster'
 import { templateList } from '../../rooms/game/template'
 import type { HomeAddress, UnitHome } from '../../rooms/handoff'
 import { handOff } from '../../rooms/handoff'
 import { RoomRefusal } from '../../rooms/refusal'
+import { reportError } from '../errorReports'
 import type { GameRoomStub } from '../roomStubs'
 import { profileOf, shownProfile } from './accounts'
 import { gameBindingView, soloBindingView } from './channelBindings'
@@ -49,10 +51,10 @@ import {
   inviteOf,
   joinBy,
   newInviteOf,
+  noteOff,
   renameGame
 } from './kithChange'
-import { comeIn, waitingOn } from './kithCopy'
-import { noteKithRemoval } from './kithSeats'
+import { kithOf, started } from './kithGames'
 import { START_REFUSALS, startOnKith } from './kithStart'
 import type { Named } from './people'
 import { bindablePlaces, bindPicked } from './pickedChannel'
@@ -78,8 +80,6 @@ export type CallDeps = {
   /** Kith's gateway (`cloudflare.config.ts` `KITH`, ADR-070); unbound, a Game plays on without Kith. */
   kith?: KithBinding | undefined
   newId(): string
-  /** Asked by Kith (`KithSite.link`): a Game on Kith already, so starting it asks Kith nothing. */
-  fromKith?: true
   /** The request's `waitUntil`: work that outlives the answer (a seat on Kith). */
   waitUntil?: (work: Promise<unknown>) => void
 }
@@ -94,20 +94,6 @@ function gameView(read: GameRead) {
   return { _id: gameId, ...(templateOrigin === null ? {} : { templateOrigin }), ...rest }
 }
 
-/**
- * Start Game `gameId` as the player: their account room notes it first, so deleting the account
- * finds it even if its shared rows never land. A refused start was never theirs: the note goes.
- */
-async function started<T>(who: Caller, gameId: string, deps: CallDeps, start: () => Promise<T>) {
-  const account = deps.account(who.person)
-  await account.joinedGame(gameId)
-  const answer = await start().catch(async error => {
-    if (error instanceof RoomRefusal) await account.leftGame(gameId)
-    throw error
-  })
-  return republished(deps.game(gameId), answer)
-}
-
 /** A new Game, its Mediator the player, from `template` (or none), on the Kith.town campaign they picked if any. */
 function newGame(
   who: Caller,
@@ -117,7 +103,7 @@ function newGame(
 ): Promise<string> {
   const made = startOnKith(deps, who, campaignId, async gameId => {
     const profile = await profileOf(deps, who)
-    const from = await started(who, gameId, deps, () => create(deps.game(gameId), profile))
+    const from = await started(deps, who.person, gameId, () => create(deps.game(gameId), profile))
     // Tried again (`startOnKith`), and the first try had made it after all, another way: it still
     // gets its Kith side. A room from before it said so answers undefined.
     if (!campaignId || from === undefined || from === (template ?? null)) return gameId
@@ -128,6 +114,17 @@ function newGame(
   // Finished though the page closes: Kith may have noted the pick by then.
   if (campaignId) deps.waitUntil?.(made.catch(() => null))
   return made
+}
+
+/**
+ * A player's own call brought a unit into a Game that may be hidden meanwhile. What they did
+ * stands either way, so a miss is reported, not thrown: the unit waits in the room and is theirs
+ * again when the Game shows.
+ */
+async function broughtIn(deps: CallDeps, gameId: string): Promise<void> {
+  await kithOf(deps)
+    .closeIfAway(gameId)
+    .catch(error => reportError(error, { where: 'kith.away', gameId }))
 }
 
 /** Have the room write its shared rows now, so the next list reads the change. */
@@ -154,7 +151,7 @@ async function rollerName(
 const CALLS = {
   'games.listMine': async (who: Caller, _: object, deps: CallDeps) => {
     // On a Kith.town campaign from before they had an account here: in its Game from now.
-    await comeIn(deps, who)
+    await kithOf(deps).comeIn(who.accountId)
     const games = await gamesOf(deps.db, who.person)
     const reads = await Promise.all(
       games.map(({ gameId }) => {
@@ -190,7 +187,7 @@ const CALLS = {
   'games.waiting': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
     (await membershipOf(deps.db, a.gameId, who.person)) === null
       ? []
-      : waitingOn(deps.db, a.gameId),
+      : waitingOn(await kithOf(deps).held(a.gameId)),
   'games.create': async (
     who: Caller,
     { campaignId, ...a }: { name: string; templateOrigin?: string; campaignId?: string },
@@ -333,14 +330,14 @@ const CALLS = {
       await deps.account(who.person).joinedGame(gameId)
       const kind = await act(room, who.person, 'redeem', { code, profile })
       // A removal here no longer holds.
-      await noteKithRemoval(deps.db, gameId, who.discordId, false)
+      await noteOff(kithOf(deps), gameId, who.person, 'back')
       // Back after a removal: what it took comes back too (r6 C7).
       if (kind === 'joined')
         await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
       return republished(room, { kind, gameId })
     }
     const joined = await joinBy(deps, who, a.code, here)
-    await kithAway.broughtIn(deps, joined.gameId)
+    await broughtIn(deps, joined.gameId)
     return joined
   },
 
@@ -545,6 +542,6 @@ export async function gameCall(
     if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
     throw error
   } finally {
-    if (kithAway.BRINGS_IN.has(name) && gameId) await kithAway.broughtIn(deps, gameId)
+    if (kithAway.BRINGS_IN.has(name) && gameId) await broughtIn(deps, gameId)
   }
 }

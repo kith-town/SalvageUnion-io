@@ -1,10 +1,8 @@
 import type { CampaignCopy, CampaignPerson } from 'kithtown/client'
 import { fakeKith } from 'kithtown/client/testing'
-import { d1Sql } from 'kithtown/worker/d1'
 import type { Caller } from '../gameCalls'
 import { gameCall } from '../gameCalls'
-import type { CopyDeps } from '../kithCopy'
-import { takeCopy } from '../kithCopy'
+import { kithOf } from '../kithGames'
 import { signedIn } from './d1'
 import { world as gameWorld, KITH_BOT } from './gameWorld'
 
@@ -42,22 +40,21 @@ export const person = (id: string, more: Partial<CampaignPerson> = {}): Campaign
 })
 
 /** GM, Rae and Kit have accounts; no Game is made yet. */
-export function world() {
+export function world(bot: object = KITH_BOT) {
   const kith = fakeKith({ gm: GM.discordId, players: [] })
-  const w = gameWorld({ kith: kith.binding, bot: KITH_BOT as never })
+  const w = gameWorld({ kith: kith.binding, bot: bot as never })
   /** They sign in with Discord, and link their Kith.town account. */
-  const signUp = ({ accountId, discordId }: Caller) => {
+  const signUp = ({ accountId, discordId }: Caller) =>
     signedIn(w.db, { accountId, discordId, name: accountId.slice(5) })
-    w.db.sqlite
-      .query('insert into kith_linked (discord_id, linked_at) values (?, 0)')
-      .run(accountId)
-  }
   for (const one of [GM, RAE, KIT]) signUp(one)
   w.db.sqlite.exec(
     `insert into accounts (account_id, discord_id, name, created_at, updated_at)
      values ('${LOCAL.accountId}', null, 'local', 0, 0)`
   )
-  const deps: CopyDeps = w.deps
+  const { deps } = w
+  /** The Campaigns here as Kith.town keeps them, and Kith.town's own calls to this site. */
+  const campaigns = kithOf(deps)
+  const calls = campaigns.calls({ caller: 'kith' }, 'https://salvageunion.io/account/')
   /** A call as its caller sees it answered, the refusal's words included. */
   const ask = async (as: Caller, name: string, args: object): Promise<unknown> => {
     const answer = await gameCall(name, args, as, w.deps)
@@ -97,15 +94,14 @@ export function world() {
   const send = (more: Partial<CampaignCopy> = {}) => {
     if (kith.state.copy === null) throw new Error('not linked')
     kith.state.copy = { ...kith.state.copy, number: kith.state.copy.number + 1, ...more }
-    return takeCopy(deps, kith.state.copy)
+    return calls.campaign(kith.state.copy)
   }
-  const siteDeps = { ...w.deps, sql: d1Sql(w.db as never) }
-  return { ...w, deps, siteDeps, kith, signUp, ask, here, send }
+  return { ...w, deps, campaigns, calls, kith, signUp, ask, here, send }
 }
 
 /** The GM's Game, linked as it was made. */
-export async function linked(players: CampaignPerson[] = []) {
-  const w = world()
+export async function linked(players: CampaignPerson[] = [], bot?: object) {
+  const w = world(bot)
   const gameId = (await w.call('games.create', { name: 'Marlowe' }, GM)) as string
   if (players.length > 0) await w.send({ players })
   const copy = w.kith.state.copy

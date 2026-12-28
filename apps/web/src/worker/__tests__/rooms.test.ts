@@ -514,7 +514,7 @@ describe('serveGameSocket', () => {
   test('opens none into a Campaign hidden with its Kith.town campaign (kith.md §9)', async () => {
     const seen = room({ _id: 'g-hidden' })
     db.sqlite.exec(`
-      insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-hidden', 'k1', 1);
+      insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g-hidden', 'k1', 1);
       insert into kith_away (kith_campaign_id, away_at) values ('k1', 1);
     `)
     expect((await serveGameSocket(upgrade(), 'g-hidden', env, signedIn)).status).toBe(403)

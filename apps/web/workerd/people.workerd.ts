@@ -1,7 +1,6 @@
 import type { D1Migration } from 'cloudflare:test'
 import { applyD1Migrations } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
-import { d1Sql } from 'kithtown/worker/d1'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { pilotFixture } from '../src/components/__tests__/fixtures'
 import { answerBot } from '../src/worker/botGateway'
@@ -10,8 +9,7 @@ import { rooms } from '../src/worker/roomStubs'
 import type { SharedDb } from '../src/worker/shared/db'
 import type { CallDeps } from '../src/worker/shared/gameCalls'
 import { gameCall } from '../src/worker/shared/gameCalls'
-import { comeIn, takeCopy, waitingOn } from '../src/worker/shared/kithCopy'
-import { provision } from '../src/worker/shared/kithSite'
+import { kithOf } from '../src/worker/shared/kithGames'
 import { named } from '../src/worker/shared/people'
 
 /** People by their account ids over real rooms. */
@@ -40,13 +38,20 @@ const TABLE = {
   name: 'The Hollow Crown'
 }
 
-const deps: CallDeps & { sql: ReturnType<typeof d1Sql> } = {
+const deps: CallDeps = {
   db,
-  sql: d1Sql(SHARED as never),
   game,
   account: account as never,
   bot: undefined,
   newId: () => crypto.randomUUID()
+}
+const kith = kithOf(deps)
+const calls = kith.calls({ caller: 'kith' }, 'https://salvageunion.io/account/')
+/** Kith asks for the table's Game here. */
+async function made(): Promise<string> {
+  const answer = await calls.link(TABLE)
+  if (!answer.ok) throw new Error(answer.refusal)
+  return answer.siteCampaignId
 }
 
 type Who = { accountId: string; discordId: string }
@@ -73,9 +78,9 @@ beforeAll(async () => {
       "insert into accounts (account_id, central_id, name, created_at, updated_at) values ('a-tam', ?1, 'Tam', 1, 1)"
     ).bind(`kith:${TAM.discordId.slice(8)}`)
   ])
-  gameId = (await provision(TABLE, deps)).gameId
+  gameId = await made()
   // Linked, so its players come from Kith.town.
-  await takeCopy(deps, {
+  await calls.campaign({
     link: 'l-1',
     number: 1,
     campaignId: TABLE.kithCampaignId,
@@ -116,18 +121,20 @@ describe('people named by their account id', () => {
 
   it('answers Kith.town and the bot by the names they know', async () => {
     // A player new here waits, and comes in under their account with their first sign-in.
-    expect(await waitingOn(db, gameId)).toEqual([{ person: 'k-riley', name: 'Riley' }])
+    expect(await call(TAM, 'games.waiting', { gameId })).toEqual([
+      { person: 'k-riley', name: 'Riley' }
+    ])
     await SHARED.prepare(
       "insert into accounts (account_id, discord_id, name, created_at, updated_at) values ('a-riley', ?1, 'Riley', 1, 1)"
     )
       .bind(RILEY.discordId)
       .run()
-    await comeIn(deps, named(RILEY))
+    await kith.comeIn(RILEY.accountId)
     expect(await call(RILEY, 'games.listMine', {})).toMatchObject([
       { _id: gameId, mediator: false }
     ])
     // Asked again for the same table, Kith gets the same Game.
-    expect(await provision(TABLE, deps)).toMatchObject({ gameId })
+    expect(await made()).toBe(gameId)
 
     const bot = await answerBot(db, 'me', { discordId: MORGAN.discordId })
     expect(bot).toMatchObject({ ok: true, user: { userId: 'a-morgan' }, games: [{ gameId }] })

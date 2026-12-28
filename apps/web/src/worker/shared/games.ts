@@ -122,7 +122,7 @@ export async function invitePreview(
     .prepare(
       `select g.name, g.mediated_by, g.description, g.party from games g
        where g.game_id = coalesce((select game_id from invites where code = ?1),
-           (select game_id from kith_copies where invite = ?2 and link is not null))
+           (select id from kith_campaigns where invite = ?2 and link is not null))
          and ${notAway('g.game_id')}`
     )
     .bind(code.trim().toUpperCase(), code.trim())

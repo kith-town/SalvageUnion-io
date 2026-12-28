@@ -14,18 +14,15 @@
  * A new Game gets its Kith.town side on its own (`setUpAfter`).
  */
 
-import type { BotRelay } from 'game-domain/botWire'
 import { mayBindChannel } from 'game-domain/games/discord'
 import type { KithBinding, KithClient, ManagedTable } from 'kithtown/client'
 import type { KithIntent } from 'kithtown/kith/worker'
 import { answerKithSession, KithRefusal, readKithTable, siteGateway } from 'kithtown/kith/worker'
-import type { GameActAnswer } from '../../rooms/game/acts'
 import { RoomRefusal } from '../../rooms/refusal'
 import type { SharedDb } from './db'
 import { membershipOf } from './games'
-import { followKithChannel } from './kithChannel'
-import type { CopyDeps } from './kithCopy'
-import { linkUp } from './kithLink'
+import type { KithGamesDeps } from './kithGames'
+import { kithOf } from './kithGames'
 import { later } from './later'
 import type { Named } from './people'
 
@@ -43,20 +40,6 @@ const KITH_REFUSALS = {
 
 export type { KithIntent }
 
-/** What these calls reach: the shared database, a Game's room, and Kith. */
-export type KithDeps = {
-  db: SharedDb
-  game(gameId: string): {
-    act(actor: string, name: 'units' | 'membership', args: never): Promise<GameActAnswer<unknown>>
-  }
-  /** Kith's gateway (`cloudflare.config.ts` `KITH`); unbound, a Game plays on without Kith. */
-  kith: KithBinding | undefined
-  /** The bot's relay, which says what channels the Mediator can see. */
-  bot: BotRelay | undefined
-  /** Work to finish after the answer (`waitUntil`); unset, it is awaited. */
-  waitUntil?: ((work: Promise<unknown>) => void) | undefined
-}
-
 /** Kith.town is asked as `discordId`; the Game's rows and room know them as `person` (`./people.ts`). */
 type Caller = Named
 
@@ -73,9 +56,9 @@ export function refusalOf(error: unknown): never {
 /** The Kith campaign a Game is linked to, or null. */
 export async function kithLinkOf(db: SharedDb, gameId: string): Promise<string | null> {
   const row = await db
-    .prepare('select kith_campaign_id from kith_links where game_id = ?1')
+    .prepare('select kith_campaign_id from kith_campaigns where id = ?1')
     .bind(gameId)
-    .first<{ kith_campaign_id: string }>()
+    .first<{ kith_campaign_id: string | null }>()
   return row?.kith_campaign_id ?? null
 }
 
@@ -92,7 +75,7 @@ export async function member(db: SharedDb, gameId: string, who: Caller) {
  * `managedTable` does not tell apart).
  */
 /**
- * `off`: its Mediator took the Game off Kith.town (`kith_unlinked`), for good,
+ * `off`: its Mediator took the Game off Kith.town (`taken_off`), for good,
  * as the page once allowed.
  */
 export type KithSide = {
@@ -105,7 +88,7 @@ export type KithSide = {
 
 /** `kith.table`: the Kith table the Game is linked to, as the viewer sees it there. */
 export async function kithTable(
-  deps: KithDeps,
+  deps: KithGamesDeps,
   who: Caller,
   a: { gameId: string }
 ): Promise<KithSide> {
@@ -113,7 +96,7 @@ export async function kithTable(
   const campaignId = await kithLinkOf(deps.db, a.gameId)
   if (campaignId === null) {
     const off = await deps.db
-      .prepare('select 1 as off from kith_unlinked where game_id = ?1')
+      .prepare('select 1 as off from kith_campaigns where id = ?1 and taken_off is not null')
       .bind(a.gameId)
       .first<{ off: number }>()
     return off === null
@@ -124,13 +107,20 @@ export async function kithTable(
   const got = await readKithTable(gateway(deps.kith, who.discordId), campaignId)
   if (got === 'away') return { campaignId, table: null, why: 'away' }
   if (got === 'refused') return { campaignId, table: null, why: 'unseated' }
-  if (mayBindChannel(seat)) await later(deps, followKithChannel(deps, who, a.gameId, got))
+  if (mayBindChannel(seat)) await later(deps, followChannel(deps, a.gameId))
   return { campaignId, table: got }
+}
+
+/** The channel its copy names: another Campaign may have let go of it since. */
+async function followChannel(deps: KithGamesDeps, gameId: string): Promise<void> {
+  const campaigns = kithOf(deps)
+  const held = await campaigns.held(gameId)
+  if (held !== null) await campaigns.channel(gameId, held.copy.channel)
 }
 
 /** `kith.answer`: in, maybe or out for the Kith table's next session; the table again. */
 export async function answerKith(
-  deps: KithDeps,
+  deps: KithGamesDeps,
   who: Caller,
   a: { gameId: string; sessionId: string; intent: KithIntent }
 ): Promise<KithSide> {
@@ -151,11 +141,11 @@ const NEW_GAME = new Set(['games.create', 'templates.createGame'])
 
 /**
  * After a Games call's answer (`serveGameCall`): a Game it made gets its Kith.town campaign
- * (`linkUp`), finished after the answer where the Worker can (`later`). Not one its Mediator
+ * (`KithCampaigns.link`), finished after the answer where the Worker can (`later`). Not one its Mediator
  * took off Kith.town. A Game never fails for Kith.
  */
 export function setUpAfter(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller | null,
   call: { name: string; args: unknown; answer: { ok: boolean; value?: unknown } | null }
 ): void | Promise<void> {
@@ -165,5 +155,10 @@ export function setUpAfter(
   const { campaignId } = (args ?? {}) as { campaignId?: unknown }
   // The campaign they picked again (`startOnKith`): Kith may have let go of it meanwhile.
   const pick = typeof campaignId === 'string' ? { pick: campaignId } : {}
-  return later(deps, linkUp(deps, answer.value, pick))
+  return later(
+    deps,
+    kithOf(deps)
+      .link(answer.value, pick)
+      .then(() => undefined)
+  )
 }

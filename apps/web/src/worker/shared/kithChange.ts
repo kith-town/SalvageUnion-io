@@ -1,28 +1,29 @@
 /**
  * Changing a Campaign: joining, leaving, taking somebody off, renaming, handing over, a new
  * invite, deleting (docs/architecture/kith.md §11). One linked to Kith.town changes there first,
- * and here only by the copy Kith answers with (`./kithCopy.ts`), so while Kith can't be reached
+ * and here only by the copy Kith answers with (`./kithGames.ts`), so while Kith can't be reached
  * nothing changes and whoever asked is told so (Jrvs, Dec 24). Any other is this site's own, and
  * Kith is never asked. Play, sheets and the Stop Sign need none of this.
  */
 
 import type { CampaignChange, CampaignCopy } from 'kithtown/client'
-import type { NotChangedOnKith } from 'kithtown/kith/worker'
-import { changeOnKith } from 'kithtown/kith/worker'
+import type { KithCampaigns, NotChangedOnKith, Starter } from 'kithtown/kith/worker'
+import { goneOnKith } from 'kithtown/kith/worker'
 import { gameName } from '../../rooms/game/roster'
 import { RoomRefusal } from '../../rooms/refusal'
 import type { CallDeps, Caller } from './gameCalls'
 import { gameOfInvite, membershipOf, playerGameIds } from './games'
-import { kithLinkOf } from './kith'
-import type { CopyDeps } from './kithCopy'
-import { gameOfKithInvite, heldCopy, personOn, settle, unlink } from './kithCopy'
-import { keptGames, linkUp } from './kithLink'
-import { noteKithRemoval } from './kithSeats'
-import type { Named } from './people'
-import { outwardName } from './people'
+import type { KithGamesDeps } from './kithGames'
+import { kithOf, mediatorOf } from './kithGames'
 import { act } from './unitHomes'
 
-/** Why nothing changed, in words for whoever asked; Kith's own no is said as it is. */
+/** Somebody signed in, as the kit asks Kith for them. */
+export const starterOf = ({
+  accountId,
+  discordId
+}: Pick<Caller, 'accountId' | 'discordId'>): Starter => ({ accountId, viewer: discordId })
+
+/** Why nothing changed, in words for whoever asked, where the kit's own don't fit here. */
 export const CHANGE_REFUSALS = {
   away: 'Kith.town can’t be reached, so nothing was changed. Try again in a few minutes.',
   waitlisted:
@@ -34,52 +35,36 @@ export const CHANGE_REFUSALS = {
   partWay:
     'Kith.town stopped answering part way: some Campaigns you run are handed on already, and your account is still here. Delete it again in a few minutes to finish.',
   behind: 'Kith.town has you in this Campaign, but it isn’t here yet. Reload in a minute.',
-  unknownGm:
-    'Kith.town doesn’t know them yet, so they can’t be handed this Campaign: ask them to sign in to Kith.town first.',
   noInvite:
     'This Campaign isn’t taking new players on Kith.town, so it has no invite link just now.',
   notValid: 'That invite link is not valid'
 } as const
 
-/** The newest copy of a linked Game, asked for now where it has none yet; null when it is this site's own. */
-async function copyOf(deps: CopyDeps, gameId: string) {
-  if ((await kithLinkOf(deps.db, gameId)) === null) return null
-  const held = await heldCopy(deps.db, gameId)
-  if (held !== null) return held
-  // Linked before this site kept copies: it gets its first now, or with Kith's hourly run.
-  if ((await linkUp(deps, gameId, { retry: null })) === 'away')
-    throw new RoomRefusal(CHANGE_REFUSALS.away)
-  return heldCopy(deps.db, gameId)
+/** Kith didn't make a change, and `why`. */
+class KithNo extends RoomRefusal {
+  readonly why: NotChangedOnKith['why']
+
+  constructor({ why, message }: NotChangedOnKith) {
+    super(why === 'theirs' || why === 'waitlisted' ? CHANGE_REFUSALS[why] : message)
+    this.why = why
+  }
 }
 
 /**
  * Ask Kith for a change to Game `gameId`'s campaign, as `who`, and take the copy it answers.
  * `alone`: Kith does not keep this one, or can't name them, so the caller makes the change here.
- * `change` names it from the copy held, or null for somebody no copy can have. Throws what the
- * player reads when nothing changed.
+ * Throws what the player reads when nothing changed.
  */
 async function askKith(
-  deps: CopyDeps,
-  who: Pick<Named, 'discordId'>,
+  campaigns: KithCampaigns,
+  who: Pick<Caller, 'discordId'>,
   gameId: string,
   change: (copy: CampaignCopy) => CampaignChange | null | Promise<CampaignChange | null>,
   { gms = false }: { gms?: boolean } = {}
 ): Promise<'done' | 'alone'> {
-  const about = { id: gameId, viewer: who.discordId, gms }
-  const asked = await changeOnKith(deps.kith, keptGames(deps), about, change)
+  const asked = await campaigns.change(gameId, { viewer: who.discordId, gms }, change)
   if (asked === 'done' || asked === 'alone') return asked
-  const { why, message } = asked
-  throw new KithNo(why === 'theirs' || why === 'waitlisted' ? CHANGE_REFUSALS[why] : message, why)
-}
-
-/** Kith didn't make a change, and `why`. */
-class KithNo extends RoomRefusal {
-  constructor(
-    message: string,
-    readonly why: NotChangedOnKith['why']
-  ) {
-    super(message)
-  }
+  throw new KithNo(asked)
 }
 
 /** Finished though the page closes, so what Kith made is made here too. */
@@ -89,12 +74,15 @@ function finished<T>(deps: Pick<CallDeps, 'waitUntil'>, work: Promise<T>): Promi
 }
 
 /** Whether they run the Game, hidden or not. Anybody else's change is the room's to refuse, and Kith isn't asked. */
-const runs = async (deps: CopyDeps, gameId: string, person: string): Promise<boolean> =>
-  (await membershipOf(deps.db, gameId, person, { hidden: true }))?.mediator === true
+const runs = async (
+  { db }: Pick<KithGamesDeps, 'db'>,
+  gameId: string,
+  person: string
+): Promise<boolean> => (await membershipOf(db, gameId, person, { hidden: true }))?.mediator === true
 
 /** The Mediator renames the Game: on Kith.town where it is linked, else `here`. */
 export async function renameGame(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller,
   a: { gameId: string; name: string },
   here: () => Promise<unknown>
@@ -102,42 +90,43 @@ export async function renameGame(
   const name = gameName(a.name)
   const change = () => ({ change: 'rename', name }) as const
   if (!(await runs(deps, a.gameId, who.person))) return void (await here())
-  if ((await finished(deps, askKith(deps, who, a.gameId, change, { gms: true }))) === 'alone')
+  if (
+    (await finished(deps, askKith(kithOf(deps), who, a.gameId, change, { gms: true }))) === 'alone'
+  )
     await here()
 }
 
-/** The Mediator hands the Game to `to`: on Kith.town where it is linked, else `here`. */
+/** The Mediator hands the Game to `to`, one of its players: on Kith.town where it is linked. */
 export async function handOver(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller,
   a: { gameId: string; to: string },
   here: () => Promise<unknown>
 ): Promise<void> {
-  if (a.to === who.person || !(await runs(deps, a.gameId, who.person))) return void (await here())
-  const change = async (copy: CampaignCopy) => {
-    const person = await personOn(deps.db, copy, a.to)
-    if (person === null) throw new RoomRefusal(CHANGE_REFUSALS.unknownGm)
-    return { change: 'hand-over', person } as const
-  }
-  if ((await finished(deps, askKith(deps, who, a.gameId, change, { gms: true }))) === 'alone')
-    await here()
+  const theirs = async () =>
+    (await runs(deps, a.gameId, who.person)) &&
+    (await membershipOf(deps.db, a.gameId, a.to, { hidden: true })) !== null
+  // What the room refuses is never asked.
+  if (a.to === who.person || !(await theirs())) return void (await here())
+  const no = await finished(deps, kithOf(deps).handOver(a.gameId, starterOf(who), a.to))
+  if (no !== null) throw new KithNo(no)
 }
 
 /** `person` leaves, or its Mediator takes them off, somebody with no account here yet included. */
 export async function comeOff(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller,
   { gameId, person }: { gameId: string; person: string }
 ): Promise<void> {
   const { db } = deps
+  const campaigns = kithOf(deps)
   const removed = person !== who.person
   const mediates = await runs(deps, gameId, who.person)
-  const kithName = await outwardName(db, person)
   const noted = removed && (await membershipOf(db, gameId, person, { hidden: true })) !== null
   const here = async () => {
     const answer = await deps.game(gameId).dismiss(who.person, person)
     if (!answer.ok) throw new RoomRefusal(answer.refusal)
-    if (noted) await noteKithRemoval(db, gameId, kithName, true)
+    if (noted) await noteOff(campaigns, gameId, person)
     await deps.game(gameId).republish()
   }
   // What the room refuses is never asked: a Mediator leaving, somebody else's removal.
@@ -146,7 +135,7 @@ export async function comeOff(
     let alone = false
     // Noted before Kith is asked, whose copy may come first: the room tells the table of a
     // removal, and keeps what coming back returns.
-    if (noted) await noteKithRemoval(db, gameId, kithName, true)
+    if (noted) await noteOff(campaigns, gameId, person)
     const change = async (copy: CampaignCopy): Promise<CampaignChange | null> => {
       // Its roster there stays as it was: they come off here alone, and no copy has them back.
       if (copy.state === 'ended' && (noted || !removed)) {
@@ -154,52 +143,81 @@ export async function comeOff(
         return null
       }
       if (!removed) return { change: 'leave' }
-      const theirs = await personOn(db, copy, person)
+      const theirs = await campaigns.personOn(copy, person)
       return theirs === null ? null : { change: 'remove', person: theirs }
     }
     try {
-      if ((await askKith(deps, who, gameId, change)) === 'alone') {
+      if ((await askKith(campaigns, who, gameId, change)) === 'alone') {
         // First, so no copy that comes meanwhile has them back.
-        if (alone) await noteKithRemoval(db, gameId, kithName, true)
+        if (alone) await noteOff(campaigns, gameId, person)
         await here()
       }
     } catch (error) {
       // Not known to be made, a copy may still take them off: then the note stands.
       if ((noted || alone) && !(error instanceof KithNo && error.why === 'unsure'))
-        await noteKithRemoval(db, gameId, kithName, false)
+        await noteOff(campaigns, gameId, person, 'back')
       throw error
     }
   }
   return finished(deps, work())
 }
 
+/** `cameOff`, best effort: a miss never undoes the removal or the join it goes with. */
+export async function noteOff(
+  campaigns: Pick<KithCampaigns, 'cameOff'>,
+  gameId: string,
+  person: string,
+  back?: 'back'
+): Promise<void> {
+  try {
+    await campaigns.cameOff(gameId, person, back)
+  } catch (error) {
+    console.warn(`[kith] a player off ${gameId} was not ${back ? 'cleared' : 'noted'}`, error)
+  }
+}
+
 /** The Mediator deletes the Game: let go on Kith.town first, where it is linked, then ended `here`. */
 export async function deleteGame(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller,
   gameId: string,
   here: () => Promise<unknown>
 ): Promise<void> {
   const work = async () => {
-    if (await runs(deps, gameId, who.person)) {
-      const asked = await askKith(deps, who, gameId, () => ({ change: 'delete' }))
-      // This site's own from here, so an ending cut short is tried again without Kith.
-      if (asked === 'done') await unlink(deps, gameId)
-    }
+    if (!(await runs(deps, gameId, who.person))) return void (await here())
+    const campaigns = kithOf(deps)
+    // This site's own from here, so an ending cut short is tried again without Kith.
+    if ((await askKith(campaigns, who, gameId, () => ({ change: 'delete' }))) === 'done')
+      await campaigns.letGo(gameId)
+    // Its rows go with it.
+    const row = await deps.db
+      .prepare('select asked_id from kith_campaigns where id = ?1')
+      .bind(gameId)
+      .first<{ asked_id: string | null }>()
     await here()
+    if (row !== null && row.asked_id !== null)
+      await goneOnKith(deps.kith, who.discordId, row.asked_id)
   }
   return finished(deps, work())
 }
 
 /** The Game's invite code: Kith.town's where it is linked, else the room's own (`here`). */
 export async function inviteOf(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller,
   gameId: string,
   here: () => Promise<string>
 ): Promise<string> {
   if (!(await runs(deps, gameId, who.person))) return here()
-  const held = await copyOf(deps, gameId)
+  const campaigns = kithOf(deps)
+  if ((await campaigns.linkOf(gameId)) === null) return here()
+  // Linked before this site kept copies: it gets its first now, or with Kith's hourly run.
+  if (
+    (await campaigns.held(gameId)) === null &&
+    (await campaigns.link(gameId, { retry: null })) === 'away'
+  )
+    throw new RoomRefusal(CHANGE_REFUSALS.away)
+  const held = await campaigns.held(gameId)
   if (held === null) return here()
   if (held.copy.invite === null) throw new RoomRefusal(CHANGE_REFUSALS.noInvite)
   return held.copy.invite
@@ -207,7 +225,7 @@ export async function inviteOf(
 
 /** A new invite code, the old ones ended with it: Kith.town's where the Game is linked, else the room's own (`here`). */
 export async function newInviteOf(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller,
   gameId: string,
   here: () => Promise<string>
@@ -218,7 +236,7 @@ export async function newInviteOf(
     replaced = invite
     return { change: 'new-invite', replaces: invite } as const
   }
-  if ((await finished(deps, askKith(deps, who, gameId, change))) === 'alone') return here()
+  if ((await finished(deps, askKith(kithOf(deps), who, gameId, change))) === 'alone') return here()
   const now = await inviteOf(deps, who, gameId, here)
   if (now === replaced) throw new RoomRefusal(CHANGE_REFUSALS.behindInvite)
   return now
@@ -229,26 +247,27 @@ export async function newInviteOf(
  * else `here`, by the room's own code.
  */
 export async function joinBy(
-  deps: CopyDeps,
+  deps: KithGamesDeps,
   who: Caller,
   raw: string,
   here: (gameId: string, code: string) => Promise<{ kind: 'joined' | 'already'; gameId: string }>
 ): Promise<{ kind: 'joined' | 'already'; gameId: string }> {
   const { db } = deps
+  const campaigns = kithOf(deps)
   const code = raw.trim()
   const own = await gameOfInvite(db, code.toUpperCase())
   // Kith's codes are told apart by case.
-  const gameId = own ?? (await gameOfKithInvite(db, code))
+  const gameId = own ?? (await campaigns.ofInvite(code))
   if (gameId === null) throw new RoomRefusal(CHANGE_REFUSALS.notValid)
   const member = async () => (await membershipOf(db, gameId, who.person)) !== null
-  if ((await kithLinkOf(db, gameId)) !== null && (await member()))
+  if ((await campaigns.linkOf(gameId)) !== null && (await member()))
     return { kind: 'already', gameId }
   const work = async () => {
     const join = { change: 'join', ...(own === null ? { invite: code } : {}) } as const
-    if ((await askKith(deps, who, gameId, () => join)) === 'alone')
+    if ((await askKith(campaigns, who, gameId, () => join)) === 'alone')
       return here(gameId, own === null ? await ownCode(deps, gameId) : code)
     // On the copy already, as an account of theirs here that is gone was: settled for this one.
-    if (!(await member())) await settle(deps, gameId)
+    if (!(await member())) await campaigns.settle(gameId)
     if (!(await member())) throw new RoomRefusal(CHANGE_REFUSALS.behind)
     return { kind: 'joined', gameId } as const
   }
@@ -256,14 +275,8 @@ export async function joinBy(
 }
 
 /** The room's own code, for somebody Kith can't name who followed Kith's. */
-async function ownCode(deps: CopyDeps, gameId: string): Promise<string> {
-  const row = await deps.db
-    .prepare('select person_id as person from memberships where game_id = ?1 and mediator = 1')
-    .bind(gameId)
-    .first<{ person: string }>()
-  if (row === null) throw new RoomRefusal(CHANGE_REFUSALS.notValid)
-  return act(deps.game(gameId), row.person, 'inviteCode', undefined as never)
-}
+const ownCode = async ({ db, game }: KithGamesDeps, gameId: string): Promise<string> =>
+  act(game(gameId), await mediatorOf(db, gameId), 'inviteCode', undefined as never)
 
 /**
  * Before an account goes: each linked Game it mediates is handed, on Kith.town, to whoever has
@@ -272,34 +285,17 @@ async function ownCode(deps: CopyDeps, gameId: string): Promise<string> {
  * then nothing of the account has gone.
  */
 export async function letCampaignsGo(
-  deps: CopyDeps,
-  who: Named,
+  deps: KithGamesDeps,
+  who: Caller,
   noted: readonly string[]
 ): Promise<void> {
-  const { db } = deps
-  let some = false
-  /** Whether Kith took it; its no is an answer too. */
-  const took = async (gameId: string, change: Parameters<typeof askKith>[3]) => {
-    try {
-      const done = (await askKith(deps, who, gameId, change)) === 'done'
-      some ||= done
-      return done
-    } catch (error) {
-      if (error instanceof KithNo && error.why === 'refused') return false
-      throw some ? new RoomRefusal(CHANGE_REFUSALS.partWay) : error
-    }
-  }
-  for (const gameId of await playerGameIds(db, who.person, noted)) {
-    if (!(await runs(deps, gameId, who.person))) continue
-    const held = await copyOf(deps, gameId)
-    if (held === null) continue
-    const members = await deps.game(gameId).act(who.person, 'members', undefined as never)
-    let handed = false
-    for (const { userId } of members.ok ? members.value : []) {
-      if (handed || userId === who.person) continue
-      const person = await personOn(db, held.copy, userId)
-      handed = person !== null && (await took(gameId, () => ({ change: 'hand-over', person })))
-    }
-    if (!handed && (await took(gameId, () => ({ change: 'delete' })))) await unlink(deps, gameId)
-  }
+  const { person } = who
+  const theirs: string[] = []
+  for (const gameId of await playerGameIds(deps.db, person, noted))
+    if (await runs(deps, gameId, person)) theirs.push(gameId)
+  const no = await kithOf(deps).giveUp(starterOf(who), theirs, async gameId => {
+    const members = await deps.game(gameId).act(person, 'members', undefined as never)
+    return (members.ok ? members.value : []).map(one => one.userId).filter(id => id !== person)
+  })
+  if (no !== null) throw no.partWay ? new RoomRefusal(CHANGE_REFUSALS.partWay) : new KithNo(no)
 }

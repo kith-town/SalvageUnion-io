@@ -1,4 +1,4 @@
-/** A Campaign's players and their pilots, as Kith.town asks for them (`./shared/kithPlayed.ts`). */
+/** A Campaign's players and their pilots, as Kith.town asks for them (`./shared/kithGames.ts`). */
 
 import { publicPath } from 'game-domain/entityKinds'
 import { pilotLabelOf } from 'game-domain/pilotLabel'

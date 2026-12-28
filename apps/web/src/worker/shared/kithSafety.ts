@@ -10,7 +10,7 @@
 import type { CampaignSafety, SafetyChange } from 'kithtown/kith/core'
 import { KithRefusal, kithSafety, safetyChangeOf } from 'kithtown/kith/worker'
 import { RoomRefusal } from '../../rooms/refusal'
-import type { KithDeps } from './kith'
+import type { CallDeps } from './gameCalls'
 import { kithLinkOf, member, refusalOf } from './kith'
 import type { Named } from './people'
 
@@ -24,7 +24,7 @@ function stillRefused(error: unknown): never {
 }
 
 export async function safetyOnKith(
-  deps: KithDeps,
+  deps: Pick<CallDeps, 'db' | 'kith'>,
   who: Named,
   a: { gameId: string; change?: SafetyChange | null }
 ): Promise<CampaignSafety | null> {

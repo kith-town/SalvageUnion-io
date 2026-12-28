@@ -228,7 +228,7 @@ describe('the account’s routes', () => {
     noted = Array.from({ length: 150 }, (_, n) => `g-${n}`)
     await db
       .prepare(
-        "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-140', 'kith-140', 1)"
+        "insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g-140', 'kith-140', 1)"
       )
       .run()
     const mine = await accountExportOf({ SHARED: db as never }, PLAYER)
@@ -264,20 +264,12 @@ describe('the account’s routes', () => {
         owner,
         'table'
       )
-      await run(
-        "insert into kith_provisions (discord_id, kith_campaign_id, game_id, made_at) values (?1, ?2, 'g-1', 4)",
-        owner,
-        `k-${owner}`
-      )
     }
     await run(
       "insert into memberships (game_id, discord_id, mediator, organizer) values ('g-1', 'd-1', 1, 1)"
     )
     await run(
-      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-1', 'kith-1', 6)"
-    )
-    await run(
-      "insert into kith_adoptions (game_id, kith_campaign_id, discord_id, adopted_at) values ('g-1', 'kith-1', 'd-1', 7)"
+      "insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g-1', 'kith-1', 6)"
     )
     await run(
       "insert into account_totals (discord_id, pilots, mechs, crawlers, npcs, patterns, updated_at) values ('d-1', 2, 1, 0, 0, 1, 8)"
@@ -285,9 +277,9 @@ describe('the account’s routes', () => {
     await run(
       "insert into feedback (sender, source, kind, text, created_at) values ('discord:d-1', 'site', 'report', 'Broke', 9), ('user:u-1', 'site', 'suggestion', 'Old', 10), ('discord:d-2', 'site', 'report', 'Not mine', 11)"
     )
-    await run("insert or replace into kith_linked (discord_id, linked_at) values ('d-1', 12)")
+    await run("insert or replace into kith_members (account_id, linked_at) values ('u-1', 12)")
     await run(
-      "insert into kith_picks (discord_id, kith_campaign_id, game_id, name, picked_at) values ('d-1', 'kith-3', 'g-3', 'Salt', 13), ('d-2', 'kith-4', 'g-4', 'Not mine', 14)"
+      "insert into kith_starts (account_id, kith_campaign_id, site_campaign_id, name, picked_at) values ('u-1', 'kith-3', 'g-3', 'Salt', 13), ('u-2', 'kith-4', 'g-4', 'Not mine', 14)"
     )
     const mine = await accountExportOf({ SHARED: db as never }, PLAYER)
     expect(mine.kithLinkedAt).toBe(12)
@@ -307,8 +299,6 @@ describe('the account’s routes', () => {
     expect(mine.discordChannels).toEqual([
       { channelId: 'ch-d-1', guildId: null, channelName: 'table', gameId: null, boundAt: 3 }
     ])
-    expect(mine.kithProvisions).toEqual([{ kithTable: 'k-d-1', gameId: 'g-1', madeAt: 4 }])
-    expect(mine.kithAdoptions).toEqual([{ kithTable: 'kith-1', gameId: 'g-1', adoptedAt: 7 }])
     expect(mine.totals).toEqual({
       pilots: 2,
       mechs: 1,

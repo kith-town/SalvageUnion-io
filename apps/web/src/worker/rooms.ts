@@ -301,7 +301,7 @@ export class GameRoom extends Room {
     })
   }
 
-  /** Who plays which pilot now, as Kith.town reads it to show it (`shared/kithPlayed.ts`). */
+  /** Who plays which pilot now, as Kith.town reads it to show it (`shared/kithGames.ts`). */
   pilotsShown(): ReturnType<typeof pilotsShown> {
     return pilotsShown(this.logic.store)
   }

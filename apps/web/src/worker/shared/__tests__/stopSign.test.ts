@@ -173,7 +173,7 @@ describe('Kith.town’s word on a Stop Sign', () => {
   const linked = () => {
     const db = testDb()
     db.sqlite.exec(
-      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-1', 'c1', 0)"
+      "insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g-1', 'c1', 0)"
     )
     return db
   }

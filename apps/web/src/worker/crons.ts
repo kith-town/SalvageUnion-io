@@ -3,10 +3,10 @@
  * shared database (ADR-057):
  *
  *   - `FEEDBACK_CRON`, hourly: waiting feedback emailed, and old rows deleted
- *     (`sweepFeedback`).
+ *     (`sweepFeedback`), after links an older Worker saved are copied across (`catchUp`).
  *   - `BACKUP_CRON`, daily: every room's storage into R2 (`backUpRooms`), and the
  *     Campaigns missing on Kith.town counted (`sayMissing`), and each linked one held against
- *     Kith.town's own (`checkKithCopies`).
+ *     Kith.town's own (`KithCampaigns.check`).
  *
  * A failure throws, so it reaches Workers Issues as the run's exception: for
  * feedback, notes the mail refused, or one it sent that could not be marked sent.
@@ -14,7 +14,6 @@
 
 import type { BotRelay } from 'game-domain/botWire'
 import type { KithBinding } from 'kithtown/client'
-import { checkKithCopies } from 'kithtown/kith/worker'
 import { kithDepsOf } from './kithDeps'
 import { backupRooms } from './roomStubs'
 import type { ArchiveBucket, BackupRooms } from './shared/backups'
@@ -22,8 +21,8 @@ import { backUpRooms } from './shared/backups'
 import type { SharedDb } from './shared/db'
 import type { FeedbackMailBinding } from './shared/feedback'
 import { sweepFeedback } from './shared/feedback'
-import { sayMissing } from './shared/kithDay'
-import { keptGames } from './shared/kithLink'
+import { catchUp, sayMissing } from './shared/kithDay'
+import { kithOf } from './shared/kithGames'
 
 /** Twenty-three minutes past every hour. */
 export const FEEDBACK_CRON = '23 * * * *'
@@ -54,6 +53,7 @@ export async function runCron(
 ): Promise<void> {
   if (!env.SHARED) throw new Error('cron: no shared database bound')
   if (cron === FEEDBACK_CRON) {
+    await catchUp(env.SHARED)
     const result = await sweepFeedback(env.SHARED, env.EMAIL, {
       now,
       staging: env.SITE_ENV === 'staging'
@@ -70,8 +70,7 @@ export async function runCron(
     } finally {
       // Last: many Campaigns, or a slow Kith.town, never cost a night's backup.
       if (env.KITH) {
-        const deps = kithDepsOf({ ...env, SHARED: env.SHARED })
-        await checkKithCopies(deps.kith, keptGames(deps))
+        await kithOf(kithDepsOf({ ...env, SHARED: env.SHARED })).check()
       }
     }
     return

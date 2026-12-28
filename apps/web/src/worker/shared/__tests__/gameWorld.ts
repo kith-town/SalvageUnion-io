@@ -21,8 +21,12 @@ import { signedIn, testDb } from './d1'
  * `GameRoomLogic`, its shared rows written as the Durable Object's publisher writes them.
  */
 
-/** People Kith.town can know, named here by their Discord ids, as before the move to account ids. */
-const known = (id: string, accountId: string) => ({ discordId: id, person: id, accountId })
+/** People Kith.town can know, named here by their account ids. */
+const known = (discordId: string, accountId: string) => ({
+  discordId,
+  person: accountId,
+  accountId
+})
 export const ORG = known('900000000000000001', 'a-org')
 export const PLAYER = known('900000000000000002', 'a-player')
 
@@ -91,30 +95,28 @@ export function world(over: Partial<CallDeps> = {}) {
     games.set(gameId, stub)
     return stub
   }
-  /** The Games each account room noted, by Discord id. */
+  /** The Games each account room noted, by its person. */
   const noted = new Map<string, Set<string>>()
-  const notesOf = (discordId: string) => {
-    const known = noted.get(discordId) ?? new Set<string>()
-    noted.set(discordId, known)
+  const notesOf = (person: string) => {
+    const known = noted.get(person) ?? new Set<string>()
+    noted.set(person, known)
     return known
   }
   const deps: CallDeps = {
     db,
     game,
     // The Organizer named themself `Org`; the player shows Discord's name.
-    account: (discordId: string) =>
+    account: (person: string) =>
       ({
         unit: async () => null,
         profile: async (actor: string) =>
-          actor === discordId && actor === ORG.discordId
-            ? { displayName: 'Org', avatarUrl: null }
-            : null,
+          actor === person && actor === ORG.person ? { displayName: 'Org', avatarUrl: null } : null,
         gamesChanged: async () => {},
         joinedGame: async (gameId: string) => {
-          notesOf(discordId).add(gameId)
+          notesOf(person).add(gameId)
         },
         leftGame: async (gameId: string) => {
-          notesOf(discordId).delete(gameId)
+          notesOf(person).delete(gameId)
         }
       }) as never,
     bot: undefined,
