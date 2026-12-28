@@ -25,12 +25,13 @@ import type { Identity } from '../auth/index'
 import { playerGameIds } from './games'
 import { homebrewShelf } from './homebrew'
 import { letCampaignsGo } from './kithChange'
-import type { CopyDeps } from './kithCopy'
 import { pilotNames, takeOffKith } from './kithForget'
+import type { KithGamesDeps } from './kithGames'
+import { kithOf } from './kithGames'
 
 /** The shared database and the rooms by name: `rooms().GameRoom` / `.AccountRoom.getByName`. */
-export type AccountDeletionDeps = Omit<CopyDeps, 'account'> & {
-  account(person: string): ReturnType<CopyDeps['account']> & {
+export type AccountDeletionDeps = Omit<KithGamesDeps, 'account'> & {
+  account(person: string): ReturnType<KithGamesDeps['account']> & {
     gameIds(): Promise<string[]>
     exportFor(actor: string): Promise<{ pilots: unknown[] } | null>
     forget(actor: string): Promise<void>
@@ -90,6 +91,7 @@ export async function deleteRoomAccount(
     }
 
     await account.forget(person)
+    await kithOf(deps).forgetAccount(who.accountId)
 
     await db.batch([
       ...homebrewShelf(db).forget(person),
@@ -102,10 +104,11 @@ export async function deleteRoomAccount(
       db.prepare('delete from kith_adoptions where person_id = ?1').bind(person),
       db.prepare('delete from kith_linked where person_id = ?1').bind(person),
       db.prepare('delete from kith_picks where person_id = ?1').bind(person),
-      // The copies before the ones held name whoever has come off since. Those held are Kith.town's word.
+      // Read by nothing since `kith_campaigns` (0035), which has the copies in use.
+      db.prepare('delete from kith_seat_removals where discord_id = ?1').bind(discordId),
       db
-        .prepare('update kith_copies set before = null where instr(before, ?1) > 0')
-        .bind(discordId.replace(/^account:/, '')),
+        .prepare(`delete from kith_copies where instr(copy || coalesce(before, ''), ?1) > 0`)
+        .bind(JSON.stringify(discordId.replace(/^account:/, ''))),
       db.prepare('delete from account_totals where person_id = ?1').bind(person),
       db
         .prepare('delete from channel_bindings where game_id is null and bound_by = ?1')

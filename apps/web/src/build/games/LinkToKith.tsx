@@ -13,7 +13,7 @@ import type { LinkingToKith } from './useLinkToKith'
 export function LinkToKith({ link }: { link: LinkingToKith }) {
   return (
     <LinkDialog
-      className="su-link-dialog"
+      className="su-kit-dialog"
       open={link.open}
       site={buildGamesCopy('kithSite')}
       keeps={buildGamesCopy('kithSiteKeeps')}

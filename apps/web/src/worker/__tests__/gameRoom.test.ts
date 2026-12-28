@@ -8,7 +8,7 @@ import type { UnitParcel } from '../../rooms/handoff'
 import { putSeat } from '../../rooms/seats'
 import { GameRoom } from '../rooms'
 import { signedIn, testDb } from '../shared/__tests__/d1'
-import { characters } from '../shared/kithPlayed'
+import { kithOf } from '../shared/kithGames'
 import type { TableMirror } from '../tableMirror'
 
 /**
@@ -150,13 +150,17 @@ describe('the Campaign room Durable Object', () => {
   test('says who plays which pilot now, for Kith.town to read', async () => {
     const SHARED = testDb()
     SHARED.sqlite.exec(
-      "insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g-live', 'k1', 1)"
+      "insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g-live', 'k1', 1)"
     )
     signedIn(SHARED, { accountId: PLAYER, discordId: '333333333333333333', name: 'Player' })
     const { game } = await seeded('g-live', { SHARED })
-    const deps = { db: SHARED, game: () => game as never }
+    const calls = (from: typeof game) =>
+      kithOf({ db: SHARED, game: () => from as never } as never).calls({ caller: 'kith' }, '')
     const asked = { kithCampaignId: 'k1', siteCampaignId: 'g-live' }
-    const read = async () => (await characters(deps, asked)).characters
+    const read = async () => {
+      const said = await calls(game).characters(asked)
+      return said.ok ? said.characters : said
+    }
     expect(await read()).toEqual([{ person: '333333333333333333', name: 'p1', sheetUrl: null }])
     const change = (id: string, patch: Record<string, unknown>) =>
       game.act(PLAYER, 'submit', {
@@ -170,12 +174,14 @@ describe('the Campaign room Durable Object', () => {
     expect(await read()).toEqual([])
     // What it can't say is never "nobody": hidden with Kith.town's, its pilots are only away.
     SHARED.sqlite.exec("insert into kith_away (kith_campaign_id, away_at) values ('k1', 1)")
-    await expect(characters(deps, asked)).rejects.toThrow()
+    const unsaid = async (said: Promise<{ ok: boolean }>) =>
+      expect((await said.catch(() => ({ ok: false }))).ok).toBe(false)
+    await unsaid(calls(game).characters(asked))
     SHARED.sqlite.exec('delete from kith_away')
     for (const wrong of [{ siteCampaignId: 'g-other' }, { kithCampaignId: 'k2' }])
-      await expect(characters(deps, { ...asked, ...wrong })).rejects.toThrow()
+      await unsaid(calls(game).characters({ ...asked, ...wrong }))
     const { game: gone } = room('g-gone', { SHARED })
-    await expect(characters({ db: SHARED, game: () => gone as never }, asked)).rejects.toThrow()
+    await unsaid(calls(gone).characters(asked))
   })
 
   test('an offer sets the alarm, and the alarm settles it back home', async () => {
@@ -660,7 +666,7 @@ describe('the Campaign room Durable Object', () => {
       .run(gameId)
     db.sqlite
       .query(
-        `insert into kith_links (game_id, kith_campaign_id, linked_at)
+        `insert into kith_campaigns (id, kith_campaign_id, linked_at)
          values (?, 'c1', 0)`
       )
       .run(gameId)
@@ -808,7 +814,9 @@ describe('the Campaign room Durable Object', () => {
     )
     game.act(PLAYER, 'safety.showStop', undefined as never)
     await Promise.all(waiting)
-    db.sqlite.exec("delete from kith_links where game_id = 'g-stop-unlinked'")
+    db.sqlite.exec(
+      "update kith_campaigns set kith_campaign_id = null, link = null where id = 'g-stop-unlinked'"
+    )
     game.act(PLAYER, 'safety.liftStop', undefined as never)
     await quiet()
     expect(posts).toEqual([['The Stop Sign is lifted. Play resumes.']])

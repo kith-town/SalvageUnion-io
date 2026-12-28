@@ -69,7 +69,7 @@ export function signInProfile(
     .first()
 }
 
-/** Game ids bound per `kith_links` read: under D1's 100 bound values. */
+/** Game ids bound per `kith_campaigns` read: under D1's 100 bound values. */
 const LINK_BATCH = 90
 
 /** A stored JSON body read back, kept as text where it is not JSON. */
@@ -110,8 +110,6 @@ export async function exportedRows(
     totals,
     channels,
     feedback,
-    provisions,
-    adoptions,
     kithLinks,
     kithPicks,
     removals
@@ -180,21 +178,16 @@ export async function exportedRows(
       `discord:${discordId}`,
       `user:${accountId}`
     ),
-    all<{ kith_campaign_id: string; game_id: string; made_at: number }>(
-      'select kith_campaign_id, game_id, made_at from kith_provisions where person_id = ?1 order by made_at',
-      person
+    all<{ linked_at: number }>(
+      'select linked_at from kith_members where account_id = ?1',
+      accountId
     ),
-    all<{ kith_campaign_id: string; game_id: string; adopted_at: number }>(
-      'select kith_campaign_id, game_id, adopted_at from kith_adoptions where person_id = ?1 order by adopted_at',
-      person
-    ),
-    all<{ linked_at: number }>('select linked_at from kith_linked where person_id = ?1', person),
     all<{ kith_campaign_id: string; name: string; game_id: string; picked_at: number }>(
-      'select kith_campaign_id, name, game_id, picked_at from kith_picks where person_id = ?1 order by picked_at',
-      person
+      'select kith_campaign_id, name, site_campaign_id as game_id, picked_at from kith_starts where account_id = ?1 order by picked_at',
+      accountId
     ),
-    all<{ game_id: string; removed_at: number }>(
-      'select game_id, removed_at from kith_seat_removals where discord_id = ?1 order by removed_at',
+    all<{ id: string; off_at: number }>(
+      'select id, off_at from kith_players_off where person = ?1 order by off_at',
       discordId
     )
   ])
@@ -206,14 +199,14 @@ export async function exportedRows(
   const links = (
     await Promise.all(
       batches.map(ids =>
-        all<{ game_id: string; kith_campaign_id: string }>(
-          `select game_id, kith_campaign_id from kith_links where game_id in (${ids.map((_, n) => `?${n + 1}`).join(', ')})`,
+        all<{ id: string; kith_campaign_id: string | null }>(
+          `select id, kith_campaign_id from kith_campaigns where id in (${ids.map((_, n) => `?${n + 1}`).join(', ')})`,
           ...ids
         )
       )
     )
   ).flat()
-  const kithOf = new Map(links.map(l => [l.game_id, l.kith_campaign_id]))
+  const kithOf = new Map(links.map(l => [l.id, l.kith_campaign_id]))
   return {
     homebrewReports: reports,
     games: gameIds.map(gameId => ({
@@ -258,17 +251,7 @@ export async function exportedRows(
       sentAt: f.created_at,
       emailed: f.issue !== null
     })),
-    kithProvisions: provisions.map(k => ({
-      kithTable: k.kith_campaign_id,
-      gameId: k.game_id,
-      madeAt: k.made_at
-    })),
-    kithAdoptions: adoptions.map(k => ({
-      kithTable: k.kith_campaign_id,
-      gameId: k.game_id,
-      adoptedAt: k.adopted_at
-    })),
-    removals: removals.map(k => ({ gameId: k.game_id, removedAt: k.removed_at })),
+    removals: removals.map(k => ({ gameId: k.id, removedAt: k.off_at })),
     kithLinkedAt: kithLinks[0]?.linked_at ?? null,
     kithPicks: kithPicks.map(k => ({
       kithTable: k.kith_campaign_id,

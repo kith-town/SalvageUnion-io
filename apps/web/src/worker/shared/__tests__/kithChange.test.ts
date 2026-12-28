@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
 import type { Caller } from '../gameCalls'
 import { CHANGE_REFUSALS, letCampaignsGo } from '../kithChange'
-import { linkUp } from '../kithLink'
 import { GM, KIT, LOCAL, linked, person, RAE, who, world } from './kithed'
 
 /** Changing a Campaign, on Kith.town first where it is linked (kith.md §11): made-up people throughout. */
@@ -84,10 +83,10 @@ describe('a change to a Campaign on Kith.town', () => {
   })
 
   test('takes the Campaign’s own invite from before it was linked', async () => {
-    const { deps, ask, kith, here } = world()
+    const { campaigns, ask, kith, here } = world()
     const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
     const code = await ask(GM, 'invites.link', { gameId })
-    expect(await linkUp(deps, gameId)).toBe('linked')
+    expect(await campaigns.link(gameId)).toBe('linked')
     expect(await ask(RAE, 'invites.redeem', { code })).toEqual({ kind: 'joined', gameId })
     expect(kith.state.changes).toEqual([{ viewer: RAE.discordId, body: { change: 'join' } }])
     expect((await here(gameId))?.players).toEqual([RAE.person])
@@ -205,7 +204,7 @@ describe('a change to a Campaign on Kith.town', () => {
 
   test('links one from before copies first', async () => {
     const { db, change, copy, kith, here, gameId } = await changing()
-    db.sqlite.exec('delete from kith_copies')
+    db.sqlite.exec('update kith_campaigns set link = null, copy = null, number = 0, settled = 0')
     kith.state.up = false
     expect(await change.leave()).toEqual(refused(CHANGE_REFUSALS.away))
     expect((await here(gameId))?.players).toEqual([RAE.person])
@@ -228,7 +227,7 @@ describe('a change to a Campaign on Kith.town', () => {
 
   test('never renames or hands over one that somebody else runs there', async () => {
     const { db, ask, change, kith, here, gameId } = await changing()
-    db.sqlite.exec('delete from kith_copies')
+    db.sqlite.exec('update kith_campaigns set link = null, copy = null, number = 0, settled = 0')
     const real = kith.binding.fetch
     let seen = true
     let runs = false
@@ -270,7 +269,7 @@ describe('a change to a Campaign on Kith.town', () => {
   test('never shows the link it just ended', async () => {
     const { ask, db, gameId } = await changing()
     db.sqlite.exec(
-      `create trigger full before update of number on kith_copies begin select raise(abort, 'full'); end`
+      `create trigger full before update of number on kith_campaigns begin select raise(abort, 'full'); end`
     )
     expect(await ask(GM, 'invites.reset', { gameId })).toEqual(
       refused(CHANGE_REFUSALS.behindInvite)
@@ -292,7 +291,7 @@ describe('a change to a Campaign on Kith.town', () => {
 })
 
 describe('a Campaign that is not on Kith.town', () => {
-  test('changes here alone, and asks nothing of it', async () => {
+  test('changes here alone, and only a hand-over asks for it to be there', async () => {
     const { ask, here, kith } = world()
     const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
     kith.state.up = false
@@ -308,7 +307,10 @@ describe('a Campaign that is not on Kith.town', () => {
     expect(await ask(RAE, 'invites.redeem', { code })).toEqual(refused(CHANGE_REFUSALS.notValid))
     await ask(RAE, 'invites.redeem', { code: next })
     await ask(GM, 'games.update', { gameId, name: 'Iron Coast' })
+    expect(kith.state.asks).toEqual([])
+    // Its new Mediator may be who Kith.town can keep it for.
     await ask(GM, 'games.setMediator', { gameId, userId: RAE.person, mediator: true })
+    expect(kith.state.asks).toEqual(['POST /v1/site-campaigns'])
     expect(await here(gameId)).toMatchObject({
       name: 'Iron Coast',
       gm: RAE.person,
@@ -316,13 +318,12 @@ describe('a Campaign that is not on Kith.town', () => {
     })
     await ask(RAE, 'games.destroy', { gameId })
     expect(await here(gameId)).toBeNull()
-    expect(kith.state.asks).toEqual([])
   })
 })
 
 describe('a Campaign as it is linked', () => {
   test('goes from Kith.town too when it is deleted while Kith.town answers', async () => {
-    const { deps, ask, call, kith, db } = world()
+    const { campaigns, ask, call, kith, db } = world()
     const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
     const { fetch } = kith.binding
     kith.binding.fetch = async request => {
@@ -331,13 +332,15 @@ describe('a Campaign as it is linked', () => {
         await call('games.destroy', { gameId }, GM)
       return answer
     }
-    expect(await linkUp(deps, gameId, { retry: null })).toBe('alone')
+    expect(await campaigns.link(gameId, { retry: null })).toBe('alone')
     expect(kith.state.changes).toEqual([{ viewer: GM.discordId, body: { change: 'delete' } }])
-    expect(db.sqlite.query('select 1 from kith_links').all()).toEqual([])
+    expect(
+      db.sqlite.query('select 1 from kith_campaigns where kith_campaign_id is not null').all()
+    ).toEqual([])
   })
 
   test('keeps a name given while Kith.town answers', async () => {
-    const { deps, ask, kith, here } = world()
+    const { campaigns, ask, kith, here } = world()
     const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
     const { fetch } = kith.binding
     kith.binding.fetch = async request => {
@@ -346,7 +349,7 @@ describe('a Campaign as it is linked', () => {
         await ask(GM, 'games.update', { gameId, name: 'Iron Coast' })
       return answer
     }
-    expect(await linkUp(deps, gameId)).toBe('linked')
+    expect(await campaigns.link(gameId)).toBe('linked')
     expect(kith.state.copy?.name).toBe('Iron Coast')
     expect((await here(gameId))?.name).toBe('Iron Coast')
   })
@@ -372,9 +375,9 @@ describe('deleting an account', () => {
     const w = await changing()
     const other = await w.call('games.create', { name: 'Hollow' }, GM)
     w.db.sqlite.exec(`
-      insert into kith_links select '${other}', kith_campaign_id, 0 from kith_links limit 1;
-      insert into kith_copies (game_id, link, number, kith_campaign_id, copy, taken_at)
-      select '${other}', link, number, kith_campaign_id, copy, 0 from kith_copies limit 1`)
+      insert or replace into kith_campaigns (id, kith_campaign_id, link, number, copy)
+      select '${other}', kith_campaign_id, link, number, copy from kith_campaigns
+      where id = '${w.gameId}'`)
     const real = w.kith.binding.fetch
     let took = false
     w.kith.binding.fetch = async (request: Request) => {
@@ -392,7 +395,9 @@ describe('deleting an account', () => {
     await letGo(w, GM)
     expect(w.last()?.body).toEqual({ change: 'delete' })
     expect(w.kith.state.copy).toBeNull()
-    expect(w.db.sqlite.query('select 1 from kith_links').all()).toEqual([])
+    expect(
+      w.db.sqlite.query('select 1 from kith_campaigns where kith_campaign_id is not null').all()
+    ).toEqual([])
   })
 
   test('is not held up by a Campaign Kith.town says they don’t run', async () => {

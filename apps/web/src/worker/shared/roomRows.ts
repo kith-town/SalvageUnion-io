@@ -222,7 +222,11 @@ function rosterStatements(db: SharedDb, roster: PublishedRoster, now: number): S
   if (game === null) {
     return [
       ...clear,
-      // A Game that ended is linked to no Kith table (ADR-070).
+      // A Game that ended is linked to no Kith.town campaign, and the tables from before
+      // `kith_campaigns` (0035) forget it too.
+      db.prepare('delete from kith_campaigns where id = ?1').bind(gameId),
+      db.prepare('delete from kith_players_off where id = ?1').bind(gameId),
+      db.prepare('delete from kith_starts where site_campaign_id = ?1').bind(gameId),
       db.prepare('delete from kith_links where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_provisions where game_id = ?1').bind(gameId),
       db.prepare('delete from kith_adoptions where game_id = ?1').bind(gameId),

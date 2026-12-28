@@ -5,30 +5,41 @@ import type { GameRoomStub } from '../../roomStubs'
 import { bindChannel } from '../channelBindings'
 import { gameCall } from '../gameCalls'
 import { gameOfInvite, gamesOf, invitePreview, membershipGameIds, membershipOf } from '../games'
-import { awayAnswer, closeIfAway, isAway, membershipsOf, shown } from '../kithAway'
+import { awayAnswer, isAway, membershipsOf } from '../kithAway'
+import { kithOf } from '../kithGames'
 import { publicPage } from '../publicSheets'
-import { testDb } from './d1'
+import { signedIn, testDb } from './d1'
+import { person } from './kithed'
 
 /** Games hidden with their Kith.town campaign (kith.md §9): made-up people throughout. */
 
-const GM = 'd-gm'
-const PLAYER = 'd-player'
-const WHO = { discordId: GM, person: GM, accountId: 'a-gm' }
+const GM = 'a-gm'
+const PLAYER = 'a-player'
+const GM_DISCORD = '111111111111111111'
+const PLAYER_DISCORD = '222222222222222222'
+const WHO = { discordId: GM_DISCORD, person: GM, accountId: GM }
 
 function world() {
   const db = testDb()
+  signedIn(
+    db,
+    { accountId: GM, discordId: GM_DISCORD, name: 'Gale' },
+    { accountId: PLAYER, discordId: PLAYER_DISCORD, name: 'Rae' }
+  )
   db.sqlite.exec(`
     insert into games (game_id, name, mediated_by, updated_at) values ('g1', 'Rust', 'Gale', 1), ('g2', 'Other', 'Gale', 1);
     insert into memberships (game_id, discord_id, mediator) values
       ('g1', '${GM}', 1), ('g1', '${PLAYER}', 0), ('g2', '${GM}', 1);
     insert into invites (code, game_id, created_at) values ('CODE1', 'g1', 1), ('CODE2', 'g2', 1);
-    insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
+    insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
   `)
   const log: unknown[][] = []
   const owed = new Map([[PLAYER, ['p1']]])
   const broken = { sendHome: false, bay: null as Error | null, meanwhile: async () => {} }
   const deps = {
     db,
+    bot: undefined,
+    kith: undefined,
     newId: () => 'lease',
     account: (person: string) =>
       ({
@@ -38,10 +49,13 @@ function world() {
         },
         release: async () => void log.push(['left the Builder', person]),
         cancel: async () => undefined,
+        joinedGame: async () => undefined,
         gamesChanged: async () => void log.push(['told', person])
       }) as never,
     game: (gameId: string) =>
       ({
+        keep: async () => false,
+        republish: async () => ({ sheets: 0, homebrew: 0 }),
         sendHome: async () => {
           if (broken.sendHome) throw new Error('mid-move')
           log.push(['sendHome', gameId])
@@ -60,13 +74,30 @@ function world() {
         }
       }) as unknown as GameRoomStub
   }
-  return { db, deps, log, broken }
+  const campaigns = kithOf(deps)
+  let number = 0
+  /** Kith sends the campaign as it is now, hidden or not. */
+  const shown = (shows: boolean) =>
+    campaigns.calls({ caller: 'kith' }, '').campaign({
+      link: 'link-1',
+      number: ++number,
+      campaignId: 'k1',
+      siteCampaignId: 'g1',
+      name: 'Rust',
+      gm: person(GM_DISCORD),
+      players: [person(PLAYER_DISCORD)],
+      invite: null,
+      channel: null,
+      state: 'running',
+      shown: shows
+    })
+  return { db, deps, log, broken, campaigns, shown }
 }
 
 describe('a Kith.town campaign hidden and shown', () => {
   test('hides its Game from every door, and no other', async () => {
-    const { db, deps, log } = world()
-    expect(await shown({ kithCampaignId: 'k1', shown: false }, deps, 5)).toEqual({ ok: true })
+    const { db, deps, log, shown } = world()
+    expect(await shown(false)).toEqual({ number: expect.any(Number) })
     expect(log).toEqual([['sendHome', 'g1']])
     expect(await isAway(db, 'g1')).toBe(true)
     expect(await isAway(db, 'g2')).toBe(false)
@@ -103,19 +134,19 @@ describe('a Kith.town campaign hidden and shown', () => {
   })
 
   test('a half-made hiding keeps the doors shut, and Kith.town asks again', async () => {
-    const { db, deps, broken } = world()
+    const { db, broken, shown } = world()
     broken.sendHome = true
-    await expect(shown({ kithCampaignId: 'k1', shown: false }, deps)).rejects.toThrow('mid-move')
+    await expect(shown(false)).rejects.toThrow('mid-move')
     expect(await isAway(db, 'g1')).toBe(true)
     broken.sendHome = false
-    expect(await shown({ kithCampaignId: 'k1', shown: false }, deps)).toEqual({ ok: true })
+    expect(await shown(false)).toEqual({ number: expect.any(Number) })
   })
 
   test('shown again, everybody’s units come back and nobody is told of it', async () => {
-    const { db, deps, log } = world()
-    await shown({ kithCampaignId: 'k1', shown: false }, deps)
+    const { db, log, shown } = world()
+    await shown(false)
     log.length = 0
-    expect(await shown({ kithCampaignId: 'k1', shown: true }, deps)).toEqual({ ok: true })
+    expect(await shown(true)).toEqual({ number: expect.any(Number) })
     expect(log).toEqual([
       ['accept', 'p1'],
       ['left the Builder', PLAYER],
@@ -129,12 +160,11 @@ describe('a Kith.town campaign hidden and shown', () => {
   })
 
   test('hidden again while it was being shown, it stays hidden and the units go home once more', async () => {
-    const { db, deps, log, broken } = world()
-    await shown({ kithCampaignId: 'k1', shown: false }, deps, 5)
-    broken.meanwhile = async () =>
-      void (await shown({ kithCampaignId: 'k1', shown: false }, deps, 5))
+    const { db, log, broken, shown } = world()
+    await shown(false)
+    broken.meanwhile = async () => void (await shown(false))
     log.length = 0
-    expect(await shown({ kithCampaignId: 'k1', shown: true }, deps)).toEqual({ ok: true })
+    expect(await shown(true)).toEqual({ number: expect.any(Number) })
     expect(await isAway(db, 'g1')).toBe(true)
     expect(log.at(-1)).toEqual(['sendHome', 'g1'])
     expect(log.flat()).not.toContain('told')
@@ -148,28 +178,28 @@ describe('a Kith.town campaign hidden and shown', () => {
   })
 
   test('a unit that could not come back just now stays owed, and the doors shut', async () => {
-    const { db, deps, log, broken } = world()
-    await shown({ kithCampaignId: 'k1', shown: false }, deps)
+    const { db, log, broken, shown } = world()
+    await shown(false)
     log.length = 0
     broken.bay = new Error('Network connection lost.')
-    await expect(shown({ kithCampaignId: 'k1', shown: true }, deps)).rejects.toThrow('Network')
+    await expect(shown(true)).rejects.toThrow('Network')
     expect(log).toEqual([])
     expect(await isAway(db, 'g1')).toBe(true)
     // Still settling from that try: asked again later.
     broken.bay = new RoomRefusal(LEAVING)
-    await expect(shown({ kithCampaignId: 'k1', shown: true }, deps)).rejects.toThrow(LEAVING)
+    await expect(shown(true)).rejects.toThrow(LEAVING)
     // Deleted from the Builder meanwhile: nothing to wait for.
     broken.bay = new RoomRefusal('That is not in your Builder')
-    expect(await shown({ kithCampaignId: 'k1', shown: true }, deps)).toEqual({ ok: true })
+    expect(await shown(true)).toEqual({ number: expect.any(Number) })
     expect(await isAway(db, 'g1')).toBe(false)
   })
 
   test('a unit moved in, or a link made, as it was hidden goes home too', async () => {
-    const { deps, log } = world()
-    await closeIfAway(deps, 'g1')
+    const { log, campaigns, shown } = world()
+    await campaigns.closeIfAway('g1')
     expect(log).toEqual([])
-    await shown({ kithCampaignId: 'k1', shown: false }, deps)
-    await closeIfAway(deps, 'g1')
+    await shown(false)
+    await campaigns.closeIfAway('g1')
     expect(log).toEqual([
       ['sendHome', 'g1'],
       ['sendHome', 'g1']
@@ -177,7 +207,7 @@ describe('a Kith.town campaign hidden and shown', () => {
   })
 
   test('its shared sheets are read by nobody, and its channel stays its Mediator’s', async () => {
-    const { db, deps } = world()
+    const { db, shown } = world()
     db.sqlite.exec(`
       insert into public_sheets (kind, app_id, owner_id, page, preview, room, created_at, updated_at) values
         ('crawler', 'crawler-one', null, '{"a":1}', '{"b":1}', 'game:g1', 1, 1),
@@ -185,7 +215,7 @@ describe('a Kith.town campaign hidden and shown', () => {
         ('pilot', 'pilot-one', '${GM}', '{"a":3}', '{"b":3}', 'account:${GM}', 1, 1);
       insert into channel_bindings (channel_id, game_id, bound_by, bound_at) values ('c1', 'g1', '${GM}', 1);
     `)
-    await shown({ kithCampaignId: 'k1', shown: false }, deps)
+    await shown(false)
     expect(await publicPage(db, 'crawler', 'crawler-one')).toBeNull()
     expect(await publicPage(db, 'crawler', 'crawler-two')).toEqual({ a: 2 })
     expect(await publicPage(db, 'pilot', 'pilot-one')).toEqual({ a: 3 })
@@ -197,8 +227,8 @@ describe('a Kith.town campaign hidden and shown', () => {
   })
 
   test('told it shows when it was never hidden, nothing moves', async () => {
-    const { deps, log } = world()
-    expect(await shown({ kithCampaignId: 'k1', shown: true }, deps)).toEqual({ ok: true })
+    const { log, shown } = world()
+    expect(await shown(true)).toEqual({ number: expect.any(Number) })
     expect(log).toEqual([])
   })
 })

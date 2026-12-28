@@ -143,10 +143,10 @@ async function tableChannel(
 /** The Games here linked to a Kith.town campaign. */
 async function gamesOn(db: SharedDb, kithCampaignId: string): Promise<string[]> {
   const { results } = await db
-    .prepare('select game_id from kith_links where kith_campaign_id = ?1')
+    .prepare('select id from kith_campaigns where kith_campaign_id = ?1')
     .bind(kithCampaignId)
-    .all<{ game_id: string }>()
-  return results.map(row => row.game_id)
+    .all<{ id: string }>()
+  return results.map(row => row.id)
 }
 
 /**
@@ -158,7 +158,7 @@ export async function stopHeard(
   raw: unknown,
   deps: {
     db: SharedDb
-    /** Who somebody Kith.town names is here (`personHere`). */
+    /** Who somebody Kith.town names is here (`KithSite.stopped`). */
     person(names: readonly string[]): Promise<{ person: string } | null>
     game(gameId: string): { hearStop(told: StopHeard): Promise<string[]> }
   }

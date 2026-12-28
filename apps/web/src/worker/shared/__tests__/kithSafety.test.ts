@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { fakeKith } from 'kithtown/client/testing'
 import type { SafetyChange } from 'kithtown/kith/core'
 import { RoomRefusal } from '../../../rooms/refusal'
-import type { KithDeps } from '../kith'
+import type { CallDeps } from '../gameCalls'
 import { safetyOnKith } from '../kithSafety'
 import { testDb } from './d1'
 
@@ -20,10 +20,10 @@ function world() {
     insert into games (game_id, name, mediated_by, updated_at) values ('g1', 'Rust', 'Gale', 1), ('g2', 'Alone', 'Gale', 1);
     insert into memberships (game_id, discord_id, mediator) values
       ('g1', '${GM.person}', 1), ('g1', '${PLAYER.person}', 0), ('g1', '${LATE.person}', 0), ('g2', '${GM.person}', 1);
-    insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
+    insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
   `)
   const kith = fakeKith({ campaignId: 'k1', gm: GM.discordId, players: [PLAYER.discordId] })
-  const deps = { db, kith: kith.binding, bot: undefined } as unknown as KithDeps
+  const deps = { db, kith: kith.binding, bot: undefined } as unknown as CallDeps
   const ask = (who: typeof GM, change: SafetyChange | null = null, gameId = 'g1') =>
     safetyOnKith(deps, who, { gameId, change })
   return { ask, kith }

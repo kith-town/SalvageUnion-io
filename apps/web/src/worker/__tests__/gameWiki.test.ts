@@ -19,7 +19,7 @@ function world() {
     insert into games (game_id, name, mediated_by, updated_at) values ('g1', 'Rust', 'Gale', 1), ('g2', 'Alone', 'Gale', 1);
     insert into memberships (game_id, discord_id, mediator) values
       ('g1', '${GM.person}', 1), ('g1', '${PLAYER.person}', 0), ('g2', '${GM.person}', 1);
-    insert into kith_links (game_id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
+    insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
   `)
   const kith = fakeKith({ campaignId: 'k1', gm: GM.discordId, players: [PLAYER.discordId] })
   const ask = async (

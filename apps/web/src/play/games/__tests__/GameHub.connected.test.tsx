@@ -18,6 +18,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
  * `serverMock.ts`; the Game room serves the rest (`fakeRooms.ts`).
  */
 
+import type { StHandOver } from 'kithtown/kith/ui/hand-over'
 import type { ReactNode } from 'react'
 import { createElement } from 'react'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
@@ -550,16 +551,22 @@ describe('the sections under the roster', () => {
     })
     await openGameMenu()
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hand over…' }))
-    const dialog = screen.getByRole('alertdialog')
-    expect(within(dialog).getByRole('option', { name: 'Beefcake' })).toBeTruthy()
+    const dialog = document.querySelector('st-hand-over') as StHandOver
+    expect(dialog).toMatchObject({
+      open: true,
+      gm: 'Mediator',
+      players: [{ accountId: 'u2', name: 'Beefcake' }]
+    })
     expect(mutations).toHaveLength(0)
 
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Hand over' }))
+      const detail = { accountId: 'u2', name: 'Beefcake' }
+      dialog.dispatchEvent(new CustomEvent('st-hand-over', { detail }))
     })
     expect(mutations).toEqual([
       { name: 'games.setMediator', args: { gameId: 'g1', userId: 'u2', mediator: true } }
     ])
+    expect(dialog.open).toBe(false)
   })
 
   // MD4-17: the notes that "stay with you" had no door once Prep left the page.

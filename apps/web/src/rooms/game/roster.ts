@@ -70,7 +70,7 @@ const shelfKey = (unitId: string) => `shelved:${unitId}`
 const untouched = (unit: UnitRow) => unit.ownerId === null && unit.headSeq === 0
 
 /** The longest name a Game takes: every member's list and the bot show it. */
-const GAME_NAME_MAX = 80
+export const GAME_NAME_MAX = 80
 
 /**
  * Where a Game's units go when it ends: each to an account room, under a

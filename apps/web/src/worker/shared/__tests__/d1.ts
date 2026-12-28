@@ -65,8 +65,8 @@ export function signedIn(
       )
       .run(a.accountId, a.discordId, a.name, a.avatarUrl ?? null)
     db.sqlite
-      .query('insert into kith_linked (discord_id, linked_at) values (?, 0)')
-      .run(a.discordId)
+      .query('insert into kith_members (account_id, linked_at) values (?, 0)')
+      .run(a.accountId)
   }
 }
 
