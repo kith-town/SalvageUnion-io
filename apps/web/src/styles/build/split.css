@@ -576,24 +576,6 @@
   }
 }
 
-/* Side by side with little to spare, the acts take a line over the tabs. */
-@media (60rem <= width < 100rem) {
-  /* design-tokens-ignore(raw-breakpoint): under it the tabs and the acts do not fit one line */
-  .su-split-page__frame:has(> [slot='tabs'], > [slot='rail'])::part(actions) {
-    align-self: start;
-    grid-area: 1 / 2 / auto / -1;
-    justify-self: end;
-    /* The tabs' box runs up under the acts, so theirs is the one a press meets. */
-    position: relative;
-    z-index: 1;
-  }
-
-  .su-split-page__frame:has(> [slot='actions'])::part(tabs) {
-    grid-area: 1 / 2 / auto / -1;
-    padding-block-start: calc(var(--size-compact) + var(--space-8));
-  }
-}
-
 @media (width >= 64rem) {
   /* The colour runs up behind the area rail. */
   .su-split-page__frame {

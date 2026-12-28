@@ -270,23 +270,6 @@
   }
 
   /* ── Side by side ── */
-  /* With little to spare, the acts take a line over the tabs. */
-  @media (60rem <= width < 78rem) {
-    /* design-tokens-ignore(raw-breakpoint): under it the tabs and the acts do not fit one line */
-    .su-kit-sheet[halves]:not([stacked])::part(actions) {
-      align-self: start;
-      grid-area: 1 / 2 / auto / -1;
-      justify-self: end;
-      position: relative;
-      z-index: 1;
-    }
-
-    .su-kit-sheet[halves]:not([stacked]):has(> [slot='actions'])::part(pages) {
-      grid-area: 1 / 2 / auto / -1;
-      padding-block-start: calc(var(--size-compact) + var(--space-8));
-    }
-  }
-
   /* The kit's st-sheet sets its halves side by side here. */
   @media (width >= 60rem) {
     /* design-tokens-ignore(raw-breakpoint): where the kit's st-sheet sets its halves side by side */
@@ -296,6 +279,11 @@
 
     .su-kit-sheet[halves]:not([stacked])::part(actions) {
       padding-inline-start: var(--space-16);
+    }
+
+    /* Beside the tabs, which take all that it leaves. */
+    .su-kit-sheet[halves]:not([stacked]) > .su-sheet-switch {
+      padding-inline-start: 0;
     }
 
     .su-kit-sheet[halves]:not([stacked]) .su-sheet-live-body {
