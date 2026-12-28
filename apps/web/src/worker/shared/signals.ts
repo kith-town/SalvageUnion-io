@@ -90,8 +90,9 @@ export async function putAccountTotals(db: SharedDb, totals: AccountTotals, now 
   await db
     .prepare(
       `insert into account_totals
+         (person_id, pilots, mechs, crawlers, npcs, patterns, updated_at)
        values (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-       on conflict do update set
+       on conflict (person_id) do update set
          pilots = excluded.pilots, mechs = excluded.mechs, crawlers = excluded.crawlers,
          npcs = excluded.npcs, patterns = excluded.patterns, updated_at = excluded.updated_at`
     )

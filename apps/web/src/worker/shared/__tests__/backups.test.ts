@@ -30,7 +30,7 @@ function seeded() {
     insert into accounts (account_id, discord_id, created_at, updated_at) values ('a-1', 'd-1', 1, 1);
     insert into accounts (account_id, test_email, created_at, updated_at) values ('a-2', 't@x', 1, 1);
     insert into games (game_id, name, updated_at) values ('g-1', 'Wastes', 1);
-    insert into memberships (game_id, discord_id, mediator, organizer) values ('g-2', 'a-2', 0, 1), ('g-2', 'a-gone', 0, 0);
+    insert into memberships (game_id, person_id, mediator, organizer) values ('g-2', 'a-2', 0, 1), ('g-2', 'a-gone', 0, 0);
   `)
   return db
 }

@@ -27,7 +27,7 @@ let noted: string[]
 function seed() {
   db.sqlite.exec(`
     insert into games (game_id, name, mediated_by, updated_at) values ('g-shared', 'Tenacity', null, 1), ('g-alone', 'Solo run', null, 1);
-    insert into memberships (game_id, discord_id, mediator, organizer) values
+    insert into memberships (game_id, person_id, mediator, organizer) values
       ('g-shared', 'd-1', 0, 1), ('g-shared', 'd-2', 0, 0), ('g-alone', 'd-1', 1, 1);
     insert into channel_bindings (channel_id, game_id, bound_by, channel_name, bound_at) values
       ('c-solo', null, 'd-1', 'mine', 1), ('c-shared', 'g-shared', 'd-1', 'crew', 1),
@@ -43,7 +43,7 @@ function seed() {
       ('pilot', 'p-1', 'd-1', '{}', '{}', 1, 1, 'game:g-shared'),
       ('pattern', 'pat-1', null, '{}', '{}', 1, 1, 'account:d-1'),
       ('pilot', 'p-2', 'd-2', '{}', '{}', 1, 1, 'game:g-shared');
-    insert into account_totals (discord_id, updated_at) values ('d-1', 1), ('d-2', 1);
+    insert into account_totals (person_id, updated_at) values ('d-1', 1), ('d-2', 1);
     insert into feedback (sender, source, kind, created_at) values
       ('discord:d-1', 'site', 'bug', 1), ('user:u-1', 'site', 'bug', 1), ('discord:d-2', 'site', 'bug', 1);
   `)
@@ -119,16 +119,16 @@ describe('deleteRoomAccount', () => {
     expect(left('select app_id from homebrew_moderation')).toEqual([{ app_id: 'pat-2' }])
     expect(left('select app_id from crew_patterns')).toEqual([{ app_id: 'pat-2' }])
     expect(left('select app_id from public_sheets')).toEqual([{ app_id: 'p-2' }])
-    expect(left('select game_id, discord_id from memberships')).toEqual([
-      { game_id: 'g-shared', discord_id: 'd-2' }
+    expect(left('select game_id, person_id from memberships')).toEqual([
+      { game_id: 'g-shared', person_id: 'd-2' }
     ])
-    expect(left('select discord_id from account_totals')).toEqual([{ discord_id: 'd-2' }])
+    expect(left('select person_id from account_totals')).toEqual([{ person_id: 'd-2' }])
     expect(left('select sender from feedback')).toEqual([{ sender: 'discord:d-2' }])
   })
 
   test('a Campaign only their account room noted forgets them too', async () => {
     // The publish that would have filed the membership never landed.
-    db.sqlite.run("delete from memberships where game_id = 'g-shared' and discord_id = 'd-1'")
+    db.sqlite.run("delete from memberships where game_id = 'g-shared' and person_id = 'd-1'")
     expect(await deleteRoomAccount(WHO, deps())).toBeNull()
     expect(calls).toContain('forget g-shared d-1')
     expect(calls.filter(c => c === 'forget g-shared d-1')).toHaveLength(1)
@@ -167,12 +167,12 @@ describe('deleteRoomAccount', () => {
   test('after the move to account ids, the names from before it go too', async () => {
     db.sqlite.run("insert into person_ids values ('d-1', 'u-1'), ('d-2', 'u-2')")
     for (const table of ['memberships', 'account_totals', 'kith_provisions'])
-      db.sqlite.run(`update ${table} set discord_id = 'u-1' where discord_id = 'd-1'`)
+      db.sqlite.run(`update ${table} set person_id = 'u-1' where person_id = 'd-1'`)
     expect(await deleteRoomAccount({ ...WHO, person: 'u-1' }, deps())).toBeNull()
     expect(calls).toContain('forget g-shared u-1')
     expect(calls.at(-1)).toBe('wipe u-1 as u-1')
     expect(left('select * from person_ids')).toEqual([{ old_id: 'd-2', person_id: 'u-2' }])
-    expect(left("select 1 from memberships where discord_id = 'u-1'")).toEqual([])
+    expect(left("select 1 from memberships where person_id = 'u-1'")).toEqual([])
     // Feedback is kept by the name Discord gives them, whatever the rooms call them.
     expect(left("select 1 from feedback where sender = 'discord:d-1'")).toEqual([])
   })

@@ -206,7 +206,7 @@ describe('the account’s routes', () => {
   test('export: the Shelf’s bodies, with every Campaign the player is in', async () => {
     await db
       .prepare(
-        'insert into memberships (game_id, discord_id, mediator, organizer) values (?1, ?2, 1, 0)'
+        'insert into memberships (game_id, person_id, mediator, organizer) values (?1, ?2, 1, 0)'
       )
       .bind('g-1', 'd-1')
       .run()
@@ -266,13 +266,13 @@ describe('the account’s routes', () => {
       )
     }
     await run(
-      "insert into memberships (game_id, discord_id, mediator, organizer) values ('g-1', 'd-1', 1, 1)"
+      "insert into memberships (game_id, person_id, mediator, organizer) values ('g-1', 'd-1', 1, 1)"
     )
     await run(
       "insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g-1', 'kith-1', 6)"
     )
     await run(
-      "insert into account_totals (discord_id, pilots, mechs, crawlers, npcs, patterns, updated_at) values ('d-1', 2, 1, 0, 0, 1, 8)"
+      "insert into account_totals (person_id, pilots, mechs, crawlers, npcs, patterns, updated_at) values ('d-1', 2, 1, 0, 0, 1, 8)"
     )
     await run(
       "insert into feedback (sender, source, kind, text, created_at) values ('discord:d-1', 'site', 'report', 'Broke', 9), ('user:u-1', 'site', 'suggestion', 'Old', 10), ('discord:d-2', 'site', 'report', 'Not mine', 11)"

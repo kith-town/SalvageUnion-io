@@ -85,7 +85,7 @@ describe('the Campaign room over RPC', () => {
     })
     await room.republish()
     const row = await SHARED.prepare(
-      'select mediator from memberships where game_id = ?1 and discord_id = ?2'
+      'select mediator from memberships where game_id = ?1 and person_id = ?2'
     )
       .bind('g-template', CREATOR)
       .first<{ mediator: number }>()

@@ -70,7 +70,7 @@ export function world(bot: object = KITH_BOT) {
     if (game === null) return null
     const { results } = await w.db
       .prepare(
-        'select discord_id as id, mediator from memberships where game_id = ?1 order by discord_id'
+        'select person_id as id, mediator from memberships where game_id = ?1 order by person_id'
       )
       .bind(gameId)
       .all<{ id: string; mediator: number }>()
