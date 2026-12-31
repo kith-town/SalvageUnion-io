@@ -80,6 +80,11 @@ describe('the gateway', () => {
     ],
     ['games', (c: Client) => c.gamesForAutocomplete('d1'), { discordId: 'd1' }],
     [
+      'games',
+      (c: Client) => c.unbindableForAutocomplete('d1', 'ch1', true),
+      { discordId: 'd1', channelId: 'ch1', manageChannels: true }
+    ],
+    [
       'bindChannel',
       (c: Client) => c.bindChannel('d1', 'ch1', 'g1'),
       { discordId: 'd1', channelId: 'ch1', game: 'g1' }
@@ -124,6 +129,12 @@ describe('the gateway', () => {
       'unbindChannel',
       (c: Client) => c.unbindChannel('d1', 'ch1', true),
       { discordId: 'd1', channelId: 'ch1', manageChannels: true }
+    ],
+    [
+      'unbindChannel',
+      // Which Campaign, where the channel has more than one.
+      (c: Client) => c.unbindChannel('d1', 'ch1', null, 'g1'),
+      { discordId: 'd1', channelId: 'ch1', game: 'g1' }
     ]
   ])('%s sends the arguments the site reads', async (op, call, expected) => {
     // The one untyped seam: the gateway reads these by name, so a renamed

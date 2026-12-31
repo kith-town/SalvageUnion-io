@@ -89,13 +89,55 @@ describe('channel bindings', () => {
     })
   })
 
-  it('keeps a channel another Campaign holds unless the caller could unbind it', async () => {
+  it('shares a channel, and its category, with another Campaign', async () => {
+    const db = await table()
+    const place = { categoryId: 'cat-1', guildId: 'server' }
+    await bindChannel(db, 'tam', { ...bindGame('g-2', 'c-1'), ...place })
+    expect(await bindChannel(db, 'rosa', { ...bindGame('g-1', 'c-1'), ...place })).toMatchObject({
+      ok: true,
+      binding: { gameId: 'g-1' }
+    })
+    expect(await gameBindingView(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
+    expect(await gameBindingView(db, 'g-2')).toMatchObject({ channelId: 'c-1' })
+    // One that moves on leaves the other be.
+    await bindChannel(db, 'rosa', { ...bindGame('g-1', 'c-2'), ...place })
+    expect(await gameBindingView(db, 'g-2')).toMatchObject({ channelId: 'c-1' })
+  })
+
+  it('unbinds the caller’s Campaign from a shared channel, and asks which of two', async () => {
     const db = await table()
     await bindChannel(db, 'tam', bindGame('g-2', 'c-1'))
-    expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))).toMatchObject({
-      reason: 'forbidden'
+    await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
+    // A moderator with neither is asked; one unbound there is refused by name.
+    expect(await unbindChannel(db, 'ines', 'c-1')).toMatchObject({ reason: 'forbidden' })
+    expect(await unbindChannel(db, 'ines', 'c-1', true)).toMatchObject({
+      reason: 'not-found',
+      message: expect.stringContaining('Deep Salvage, Reclamation')
+    })
+    expect(await unbindChannel(db, 'rosa', 'c-1', false, 'g-2')).toMatchObject({
+      reason: 'not-found'
+    })
+    expect(await unbindChannel(db, 'rosa', 'c-1', true)).toMatchObject({
+      unbound: { gameId: 'g-1' }
     })
     expect(await gameBindingView(db, 'g-2')).toMatchObject({ channelId: 'c-1' })
+    await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
+    expect(await unbindChannel(db, 'ines', 'c-1', true, 'deep salvage')).toMatchObject({
+      unbound: { gameId: 'g-2' }
+    })
+    expect(await gameBindingView(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
+  })
+
+  it('shares no channel with somebody’s solo play', async () => {
+    const db = await table()
+    await bindChannel(db, 'ines', bindGame(null, 'c-9'))
+    expect(await bindChannel(db, 'rosa', bindGame('g-1', 'c-9'))).toMatchObject({
+      reason: 'forbidden'
+    })
+    await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
+    expect(await bindChannel(db, 'ines', bindGame(null, 'c-1'))).toMatchObject({
+      reason: 'forbidden'
+    })
   })
 
   it('binds one solo channel per account, managed by that account alone', async () => {
@@ -127,15 +169,12 @@ describe('channel bindings', () => {
     ).toMatchObject({ ok: true })
   })
 
-  it('Manage Channels neither binds a Campaign nor takes its channel', async () => {
+  it('Manage Channels does not bind a Campaign', async () => {
     const db = await table()
     await bindChannel(db, 'rosa', bindGame('g-1', 'c-1'))
     // Tam plays in g-1 and mediates g-2: holding Manage Channels gives no more.
     expect(
       await bindChannel(db, 'tam', { ...bindGame('g-1', 'c-2'), manageChannels: true })
-    ).toMatchObject({ reason: 'forbidden' })
-    expect(
-      await bindChannel(db, 'tam', { ...bindGame('g-2', 'c-1'), manageChannels: true })
     ).toMatchObject({ reason: 'forbidden' })
     expect(await gameBindingView(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
   })
@@ -157,33 +196,5 @@ describe('channel bindings', () => {
   it('unbinds nothing without failing', async () => {
     const db = await table()
     expect(await unbindChannel(db, 'rosa', 'c-404')).toEqual({ ok: true, unbound: null })
-  })
-})
-
-describe('a Campaign’s category (ADR-068 §6)', () => {
-  const inCategory = (gameId: string, channelId: string, categoryId: string) => ({
-    channelId,
-    gameId,
-    categoryId,
-    guildId: 'server'
-  })
-
-  it('a category holds one Campaign: another Campaign’s is taken only by who may manage its binding', async () => {
-    const db = await table()
-    await bindChannel(db, 'rosa', inCategory('g-1', 'c-1', 'cat-1'))
-    expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({
-      ok: false,
-      reason: 'forbidden'
-    })
-    // Manage Channels takes nothing: a Game's channel is its Mediator's.
-    expect(
-      await bindChannel(db, 'tam', { ...inCategory('g-2', 'c-2', 'cat-1'), manageChannels: true })
-    ).toMatchObject({ ok: false, reason: 'forbidden' })
-    expect(await gameBindingView(db, 'g-1')).toMatchObject({ channelId: 'c-1' })
-    // Once its Mediator lets it go, the category is free.
-    await unbindChannel(db, 'rosa', 'c-1')
-    expect(await bindChannel(db, 'tam', inCategory('g-2', 'c-2', 'cat-1'))).toMatchObject({
-      ok: true
-    })
   })
 })

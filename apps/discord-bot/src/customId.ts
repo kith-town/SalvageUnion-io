@@ -25,7 +25,8 @@ import { customIds } from 'kithtown/bot'
  * card's linked-entries menu, which answers privately with the picked entry's
  * card (the entry key rides in the option's value, the payload names the card
  * the menu is on); `stop` shows the Stop Sign in the Game it names, and `lift`
- * resumes play there (`<game id>|<when it went up>`), both answered privately. `open` is deliberately not the retired `peek`: an older
+ * resumes play there (`<game id>|<when it went up>`), both answered privately; `log` puts a roll on the Feed
+ * of the Game its roller picked (`<game id>|<the roll>`). `open` is deliberately not the retired `peek`: an older
  * message's pattern picker must keep answering "no longer supported".
  *
  * `post` and `table` are the actions whose payload is a RESULT rather than a
@@ -37,7 +38,7 @@ import { customIds } from 'kithtown/bot'
  * backend — `resultForTable` is pure, so the same table and the same die give
  * the same entry forever.
  */
-const ACTIONS = ['roll', 'lookup', 'post', 'table', 'read', 'open', 'stop', 'lift'] as const
+const ACTIONS = ['roll', 'lookup', 'post', 'table', 'read', 'open', 'stop', 'lift', 'log'] as const
 
 export type ButtonAction = (typeof ACTIONS)[number]
 

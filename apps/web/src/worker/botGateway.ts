@@ -23,6 +23,7 @@ import type {
   BotUsageArgs,
   BotUsageResult,
   GameSummary,
+  GamesArgs,
   GamesResult,
   LiftStopArgs,
   LiftStopResult,
@@ -43,9 +44,10 @@ import { mine, sheet, shownName } from './botSheets'
 import type { GameRoomStub } from './roomStubs'
 import {
   bindChannel,
-  bindingBy,
+  bindingsIn,
   CHANNEL_NOT_FOUND,
   GAME_NOT_FOUND,
+  unbindableGames,
   unbindChannel
 } from './shared/channelBindings'
 import type { SharedDb } from './shared/db'
@@ -79,11 +81,18 @@ async function me(
 
 async function games(
   db: SharedDb,
-  discordId: string,
+  args: GamesArgs,
   kith: KithBinding | undefined
 ): Promise<BotFailure | BotSuccess<GamesResult>> {
-  const { account, person } = await discordPerson(db, discordId, kith)
+  const { account, person } = await discordPerson(db, String(args.discordId), kith)
   if (account === null) return botDenial('unlinked')
+  if (args.channelId !== undefined) {
+    const channelId = String(args.channelId)
+    return {
+      ok: true,
+      games: await unbindableGames(db, person, channelId, manageChannelsOf(args))
+    }
+  }
   return { ok: true, games: await gamesOf(db, person) }
 }
 
@@ -162,7 +171,7 @@ async function unbind(
 ): Promise<BotFailure | BotSuccess<UnbindChannelResult>> {
   const { account, person } = await discordPerson(db, args.discordId, kith)
   if (account === null) return botDenial('unlinked')
-  return unbindChannel(db, person, args.channelId.trim(), manageChannelsOf(args))
+  return unbindChannel(db, person, args.channelId.trim(), manageChannelsOf(args), args.game)
 }
 
 /** A Game room's acts (`GameRoom.act`), which the bot causes as a member: a roll logged, the Stop Sign. */
@@ -174,8 +183,9 @@ const ROLL_OUTCOME_MAX = 160
 /**
  * A public `/su roll` in a Game's bound channel, on that Game's Feed: the same
  * row Play writes for a roll (`changeLog.appendChangeLog`), as the member who
- * rolled, so the room's own rule (members only) decides. A channel bound to
- * nothing, to solo play, or to a Game the roller is not in logs nothing.
+ * rolled, so the room's own rule (members only) decides. In a channel Games share it is the one
+ * the roller is in; in more than one, `pick` asks them which, and `game` answers. A channel bound to
+ * nothing, to solo play, or to no Game the roller is in logs nothing.
  */
 async function logRoll(
   db: SharedDb,
@@ -189,11 +199,16 @@ async function logRoll(
   if (typeof tableName !== 'string' || !Array.isArray(rolls) || !isPostableRoll(tableName, rolls)) {
     return none
   }
-  const binding = await bindingBy(db, 'channel', String(args.channelId))
-  const gameId = binding?.game_id ?? null
-  if (gameId === null) return none
+  const here = (await bindingsIn(db, 'channel', String(args.channelId))).map(one => one.game_id)
+  if (here.every(id => id === null)) return none
   const { account, person } = await discordPerson(db, String(args.discordId), kith)
-  if ((await membershipOf(db, gameId, person)) === null) return none
+  const theirs = (await gamesOf(db, person)).filter(
+    one => here.includes(one.gameId) && (args.game === undefined || args.game === one.gameId)
+  )
+  const [game, another] = theirs
+  if (game === undefined) return none
+  if (another !== undefined) return { ...none, pick: theirs }
+  const { gameId } = game
   const name = await shownName(rooms, person, account)
   const outcome = typeof args.outcome === 'string' ? args.outcome.slice(0, ROLL_OUTCOME_MAX) : ''
   const description = [name, tableName, rolls.join(', '), ...(outcome ? [outcome] : [])].join(' · ')
@@ -219,18 +234,18 @@ async function logRoll(
 }
 
 /**
- * The Game these channels are bound to: the one it was typed in, then what that
+ * The Games these channels are bound to: those of the one it was typed in, then of what that
  * sits in, a thread's channel or a channel's category, all of which is the
- * Game's (ADR-068 §6). Null when none is, or only to solo play.
+ * Game's (ADR-068 §6). Empty when none is, or only to solo play.
  */
-async function gameOfChannels(db: SharedDb, channelIds: unknown): Promise<string | null> {
+async function gamesOfChannels(db: SharedDb, channelIds: unknown): Promise<string[]> {
   for (const id of Array.isArray(channelIds) ? channelIds.slice(0, 2) : []) {
     for (const by of ['channel', 'category'] as const) {
-      const gameId = (await bindingBy(db, by, String(id)))?.game_id ?? null
-      if (gameId !== null) return gameId
+      const gameIds = (await bindingsIn(db, by, String(id))).flatMap(one => one.game_id ?? [])
+      if (gameIds.length > 0) return gameIds
     }
   }
-  return null
+  return []
 }
 
 /**
@@ -256,11 +271,13 @@ async function showStop(
     if (game?.gameId !== text && named.length > 1) return { ok: true, stop: 'pick', games: named }
     if (game === undefined) return botDenial('not-found', GAME_NOT_FOUND)
   } else {
-    const here = await gameOfChannels(db, args.channelIds)
-    game = theirs.find(one => one.gameId === here)
+    const here = await gamesOfChannels(db, args.channelIds)
+    const inHere = theirs.filter(one => here.includes(one.gameId))
+    if (inHere.length > 1) return { ok: true, stop: 'pick', games: inHere }
+    game = inHere[0]
     if (game === undefined) {
       if (theirs.length === 0) return botDenial('not-found', NO_GAMES)
-      if (theirs.length > 1 || here !== null || args.inThread === true)
+      if (theirs.length > 1 || here.length > 0 || args.inThread === true)
         return { ok: true, stop: 'pick', games: theirs }
       game = theirs[0] as GameSummary
     }
@@ -313,7 +330,7 @@ export async function answerBot(
     case 'me':
       return me(db, rooms, String(args.discordId), kith)
     case 'games':
-      return games(db, String(args.discordId), kith)
+      return games(db, args as GamesArgs, kith)
     case 'usage':
       return usage(db, args as BotUsageArgs)
     case 'feedback':

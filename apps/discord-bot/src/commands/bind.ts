@@ -1,6 +1,7 @@
 import type { SlashCommandSubcommandBuilder } from '@discordjs/builders'
 import { MessageFlags } from 'discord-api-types/v10'
 import { boundContainer, unboundContainer } from '../bindingContainer'
+import type { GamesResult, SiteResult } from '../play/types'
 import type { CommandAutocompleteInteraction, CommandExecuteInteraction } from './interactions'
 import { respondWithSite, site } from './siteReply'
 
@@ -11,7 +12,8 @@ import { respondWithSite, site } from './siteReply'
  * so the site can show `#salvage-run`), and the category it sits in, to one of
  * your Games (its Mediator only, ADR-068 §6): dice rolled on its sheets post to this channel, and its news
  * where Kith.town gave it no channel of its own.
- * A Game has one such channel, so binding again moves it. `/su unbind`
+ * A Game has one such channel, so binding again moves it; a channel may have more than one Game, and
+ * `/su unbind game:<Game>` says which. `/su unbind`
  * releases it for the Game's Mediator, or anyone with Manage Channels there; a
  * channel bound to one person before then, for its own binder too.
  * The site decides who may do what (`worker/shared/channelBindings.ts`) from
@@ -37,6 +39,45 @@ export const NO_BOT_HERE =
 export const BOT_CANNOT_POST =
   'The SalvageUnion.io bot can’t post in this channel. Give it View Channel and Send Messages here, then bind it again.'
 
+/**
+ * The Games the caller may bind: those they mediate or organise. Every
+ * failure is an empty list, as in `/su sheet`: an autocomplete cannot
+ * explain itself.
+ */
+async function mediated(interaction: CommandAutocompleteInteraction): Promise<void> {
+  const result = await site().gamesForAutocomplete(interaction.user.id)
+  await offer(interaction, result, game => game.mediator)
+}
+
+/** The Games in this channel the caller may unbind, a moderator's not their own among them. */
+async function boundHere(interaction: CommandAutocompleteInteraction): Promise<void> {
+  const { user, channelId, manageChannels } = interaction
+  if (channelId === null) {
+    await interaction.respond([])
+    return
+  }
+  const result = await site().unbindableForAutocomplete(user.id, channelId, manageChannels)
+  await offer(interaction, result, () => true)
+}
+
+async function offer(
+  interaction: CommandAutocompleteInteraction,
+  result: SiteResult<GamesResult>,
+  offered: (game: GamesResult['games'][number]) => boolean
+): Promise<void> {
+  if (result.kind !== 'ok') {
+    await interaction.respond([])
+    return
+  }
+  const focused = interaction.options.getFocused().toLowerCase()
+  const choices = result.value.games
+    .filter(offered)
+    .filter(game => game.name.toLowerCase().includes(focused))
+    .slice(0, 25) // Discord's hard cap on choices.
+    .map(game => ({ name: game.name.slice(0, 100), value: game.gameId }))
+  await interaction.respond(choices)
+}
+
 export const bindCommand = {
   subcommand(sub: SlashCommandSubcommandBuilder): SlashCommandSubcommandBuilder {
     return sub
@@ -51,25 +92,7 @@ export const bindCommand = {
       )
   },
 
-  /**
-   * The Games the caller may bind: those they mediate or organise. Every
-   * failure is an empty list, as in `/su sheet`: an autocomplete cannot
-   * explain itself.
-   */
-  async autocomplete(interaction: CommandAutocompleteInteraction): Promise<void> {
-    const result = await site().gamesForAutocomplete(interaction.user.id)
-    if (result.kind !== 'ok') {
-      await interaction.respond([])
-      return
-    }
-    const focused = interaction.options.getFocused().toLowerCase()
-    const choices = result.value.games
-      .filter(game => game.mediator)
-      .filter(game => game.name.toLowerCase().includes(focused))
-      .slice(0, 25) // Discord's hard cap on choices.
-      .map(game => ({ name: game.name.slice(0, 100), value: game.gameId }))
-    await interaction.respond(choices)
-  },
+  autocomplete: mediated,
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
     const channelId = interaction.channelId
@@ -110,7 +133,16 @@ export const unbindCommand = {
     return sub
       .setName('unbind')
       .setDescription('Stop posting a Campaign’s dice rolls to this channel')
+      .addStringOption(option =>
+        option
+          .setName('game')
+          .setDescription('Which Campaign, if this channel has more than one')
+          .setRequired(false)
+          .setAutocomplete(true)
+      )
   },
+
+  autocomplete: boundHere,
 
   async execute(interaction: CommandExecuteInteraction): Promise<void> {
     const channelId = interaction.channelId
@@ -120,7 +152,12 @@ export const unbindCommand = {
     }
     await respondWithSite(interaction, {
       call: client =>
-        client.unbindChannel(interaction.user.id, channelId, interaction.manageChannels),
+        client.unbindChannel(
+          interaction.user.id,
+          channelId,
+          interaction.manageChannels,
+          interaction.options.getString('game')
+        ),
       render: value => unboundContainer(value, channelId)
     })
   }

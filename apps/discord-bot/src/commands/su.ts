@@ -84,6 +84,8 @@ export const suCommand = {
         return sheetCommand.autocomplete(interaction)
       case 'bind':
         return bindCommand.autocomplete(interaction)
+      case 'unbind':
+        return unbindCommand.autocomplete(interaction)
       case 'stop-sign':
         return stopSignCommand.autocomplete(interaction)
       default:

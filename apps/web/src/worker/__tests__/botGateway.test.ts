@@ -265,6 +265,56 @@ describe('answerBot', () => {
       ])
     })
 
+    it('in a channel two Campaigns share, is for the one they are in, or asks', async () => {
+      const { db, ask, acts } = await table()
+      const bind = { channelId: 'c-2', categoryId: '900' }
+      await answerBot(db, 'bindChannel', { ...bind, discordId: 'd-rosa', game: 'g-1' })
+      for (const channelIds of [['c-2'], ['c-3', '900']]) {
+        expect(await ask('showStop', { discordId: 'd-rosa', channelIds })).toMatchObject({
+          stop: 'pick',
+          games: [{ gameId: 'g-1' }, { gameId: 'g-2' }]
+        })
+      }
+      expect(acts).toEqual([])
+      expect(await ask('showStop', { discordId: 'd-tam', channelIds: ['c-2'] })).toMatchObject({
+        stop: 'up',
+        game: { gameId: 'g-2' }
+      })
+      // What `/su unbind` offers there: a moderator any of them, anybody else their own.
+      const offered = async (discordId: string, manageChannels: boolean) =>
+        (
+          (await answerBot(db, 'games', { discordId, channelId: 'c-2', manageChannels })) as {
+            games: { gameId: string }[]
+          }
+        ).games.map(one => one.gameId)
+      expect(await offered('d-tam', true)).toEqual(['g-1', 'g-2'])
+      expect(await offered('d-tam', false)).not.toContain('g-1')
+      const roll = { channelId: 'c-2', tableName: 'Core Mechanic', rolls: [14] }
+      expect(await ask('liftStop', { discordId: 'd-tam', gameId: 'g-2', shownAt: 1000 })).toEqual({
+        ok: true,
+        stop: 'down'
+      })
+      acts.length = 0
+      // A roll too: Tam's one, and Rosa's once picked.
+      const rooms = { account: () => ({ profile: async () => null }) } as unknown as BotRooms
+      const doors = ((gameId: string) => ({
+        act: async () => {
+          acts.push(gameId)
+          return { ok: true }
+        }
+      })) as unknown as GameActs
+      const log = (args: object) => answerBot(db, 'logRoll', { ...roll, ...args }, rooms, doors)
+      expect(await log({ discordId: 'd-rosa' })).toMatchObject({
+        logged: false,
+        pick: [{ gameId: 'g-1' }, { gameId: 'g-2' }]
+      })
+      expect(acts).toEqual([])
+      expect(await log({ discordId: 'd-rosa', game: 'g-1' })).toMatchObject({ logged: true })
+      expect(await log({ discordId: 'd-tam' })).toMatchObject({ logged: true })
+      expect(await log({ discordId: 'd-tam', game: 'g-1' })).toMatchObject({ logged: false })
+      expect(acts).toEqual(['g-1', 'g-2'])
+    })
+
     it('asks which, and never pauses a Campaign by a guess or a stranger’s', async () => {
       const { ask, acts } = await table()
       expect(await ask('showStop', { discordId: 'd-rosa', channelIds: ['c-9'] })).toMatchObject({

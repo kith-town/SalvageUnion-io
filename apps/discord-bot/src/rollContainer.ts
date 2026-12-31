@@ -81,6 +81,8 @@ export type RollContext = {
   roller?: string
   /** What the roll was for (an ability, a system), when not the table itself. */
   label?: string
+  /** The Game's name, where the channel is another Game's too. */
+  game?: string
 }
 
 /** Uppercase for the stencil voice, and normalise the dataset's mixed casing. */
@@ -88,15 +90,16 @@ function stencil(text: string): string {
   return text.toUpperCase()
 }
 
-/** `-# TABLE NAME · rolled by X` — the context line above the headline. */
-function contextLine(tableName: string, roller?: string, label?: string): string {
+/** One line of plain words: a client or a Mediator wrote it. */
+const plainWords = (text: string): string => text.replace(/[\s`*_~|<>@#\\[\]()]+/g, ' ').trim()
+
+/** `-# Campaign · TABLE NAME · rolled by X` — the context line above the headline. */
+function contextLine(tableName: string, { roller, label, game }: RollContext): string {
   const name = stencil(tableName)
-  // One line of plain words: the label came from a client.
-  const what = label
-    ?.replace(/[\s`*_~|<>@#\\[\]()]+/g, ' ')
-    .trim()
-    .slice(0, ROLL_LABEL_MAX)
-  const head = what && stencil(what) !== name ? `${name} · ${stencil(what)}` : name
+  const what = label === undefined ? '' : plainWords(label).slice(0, ROLL_LABEL_MAX)
+  const rolled = what && stencil(what) !== name ? `${name} · ${stencil(what)}` : name
+  const whose = game === undefined ? '' : plainWords(game)
+  const head = whose ? `${whose} · ${rolled}` : rolled
   return roller ? `-# ${head} · rolled by ${roller}` : `-# ${head}`
 }
 
@@ -195,9 +198,7 @@ export function buildRollContainerData(
     isCoreMechanic
   )
 
-  const blocks: ContainerBlock[] = [
-    { kind: 'text', content: contextLine(table.name, context.roller, context.label) }
-  ]
+  const blocks: ContainerBlock[] = [{ kind: 'text', content: contextLine(table.name, context) }]
 
   blocks.push({ kind: 'text', content: headline })
   blocks.push({ kind: 'text', content: `-# ${landsOn(outcome)}` })

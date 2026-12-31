@@ -35,7 +35,7 @@ Stop Sign posts there with no second step. Dice rolls never do: they go to the
 channel the Mediator binds by hand, which the Game holds beside it (Jrvs, Dec 24). A copy only
 fills or clears Kith's own; one bound by hand stays, whatever Kith names, and bound to Kith's
 channel takes both. Each is given once, so an unbind here holds until Kith's
-channel changes. The one before is let go first, so two Games may swap theirs. Never taking one (or its category) another Game or somebody's solo play holds,
+channel changes. Games may share a channel or a category (Jrvs, Dec 31), and a post in a shared one names its Game. Never taking one somebody's solo play holds,
 and only one the bot says the Mediator can see (`bindablePlaces`, as the picker asks). One that
 could not be bound is tried again an hour later, with a copy or as the Mediator opens the Game's page.
 An unlinked Game binds by hand.

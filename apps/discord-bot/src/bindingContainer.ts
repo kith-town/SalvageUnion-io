@@ -58,7 +58,7 @@ export function unboundContainer(result: UnbindChannelResult, channelId: string)
         kind: 'text',
         content: `## ${channelMention(channelId)} is no longer bound to ${whose(result.unbound)}`
       },
-      { kind: 'text', content: 'Nothing more posts here.' }
+      { kind: 'text', content: 'Its posts no longer come here.' }
     ]
   }
 }

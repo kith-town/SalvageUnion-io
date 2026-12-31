@@ -74,7 +74,12 @@ export const DISCORD_COMMANDS: readonly DiscordCommand[] = [
   {
     "name": "unbind",
     "description": "Stop posting a Campaign’s dice rolls to this channel",
-    "options": [],
+    "options": [
+      {
+        "name": "game",
+        "required": false
+      }
+    ],
     "needsAccount": true
   },
   {

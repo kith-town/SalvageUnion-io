@@ -17,6 +17,7 @@ import {
   buildPostedRollMessage,
   buildRollMessage,
   buildSeeTableMessage,
+  logPickedRoll,
   logPublicRoll
 } from './commands/roll'
 import { liftStopSign, showStopSign } from './commands/stopSign'
@@ -105,6 +106,12 @@ export async function handleButtonInteraction(
   }
   if (parsed.action === 'lift') {
     await liftStopSign(interaction, parsed.payload)
+    return
+  }
+
+  // Which of the channel's Campaigns a roll was for.
+  if (parsed.action === 'log') {
+    await logPickedRoll(interaction, parsed.payload)
     return
   }
 

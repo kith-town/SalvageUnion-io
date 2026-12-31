@@ -33,6 +33,7 @@ function clientReturning(result: SiteResult<unknown>): SiteClient {
     mineForAutocomplete: answer,
     sheet: answer,
     gamesForAutocomplete: answer,
+    unbindableForAutocomplete: answer,
     bindChannel: answer,
     unbindChannel: answer,
     usage: answer,

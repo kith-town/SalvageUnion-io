@@ -7,6 +7,8 @@
  */
 import { describe, expect, test } from 'bun:test'
 import { MessageFlags } from 'discord-api-types/v10'
+import type { LogRollArgs } from 'game-domain/botWire'
+import { handleButtonInteraction } from '../buttons'
 import { buildRollMessage, buildSeeTableMessage, rollCommand } from '../commands/roll'
 import { setSiteClient } from '../commands/siteReply'
 import type { ContainerData } from '../container'
@@ -199,5 +201,83 @@ describe('a public roll is offered to its Campaign’s Feed (logRoll)', () => {
     await rollCommand.execute(interaction)
     restore()
     expect(logged).toHaveLength(0)
+  })
+
+  test('where it could be two of theirs, only they are asked, and a button answers', async () => {
+    const asked: LogRollArgs[] = []
+    const id = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+    const restore = setSiteClient({
+      ...createSiteClient(undefined),
+      logRoll: args => {
+        asked.push(args)
+        const pick = [
+          { gameId: id, name: 'Rust Coast', mediator: false },
+          { gameId: 'g-2', name: 'Tenacity', mediator: true }
+        ]
+        const value =
+          args.game === undefined
+            ? { ok: true as const, logged: false, pick }
+            : { ok: true as const, logged: true }
+        return Promise.resolve({ kind: 'ok', value })
+      }
+    })
+    const { interaction, followUps } = fakeExecute({
+      strings: { table: 'Core Mechanic' },
+      channelId: 'c-1'
+    })
+    await rollCommand.execute(interaction)
+    expect(followUps).toHaveLength(1)
+    expect(followUps[0]?.flags).toBe(MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral)
+    const customId = JSON.stringify(followUps[0]).match(/su:log:[^"]+/)?.[0] ?? ''
+    const said: unknown[] = []
+    const hear = async (payload: unknown) => void said.push(payload)
+    await handleButtonInteraction({
+      customId,
+      values: [],
+      user: { id: 'd-rosa' },
+      channelId: 'c-1',
+      reply: hear,
+      deferReply: async () => {},
+      update: hear,
+      editReply: hear,
+      followUp: hear
+    })
+    restore()
+    const [first, second] = asked
+    expect(second).toMatchObject({ game: id, tableName: 'Core Mechanic', outcome: first?.outcome })
+    expect(second?.rolls).toEqual(first?.rolls as number[])
+    // The buttons go first, so a second press can't log it again.
+    expect(said).toHaveLength(2)
+    expect(JSON.stringify(said)).not.toContain('su:log')
+    expect(JSON.stringify(said[1])).toContain('The roll is on the Feed.')
+  })
+
+  test('offers every Campaign it could be, past one row of buttons', async () => {
+    const pick = Array.from({ length: 7 }, (_, n) => ({
+      gameId: `g-${n}`,
+      name: `Campaign ${n}`,
+      mediator: false
+    }))
+    const restore = setSiteClient({
+      ...createSiteClient(undefined),
+      logRoll: async () => ({ kind: 'ok', value: { ok: true, logged: false, pick } })
+    })
+    const { interaction, followUps } = fakeExecute({ strings: { table: 'Core Mechanic' } })
+    await rollCommand.execute(interaction)
+    restore()
+    expect(JSON.stringify(followUps[0]).match(/su:log:/g)).toHaveLength(7)
+  })
+
+  test('a question Discord refuses leaves the roll as it stands', async () => {
+    const pick = [{ gameId: 'g-1', name: 'Rust Coast', mediator: false }]
+    const restore = setSiteClient({
+      ...createSiteClient(undefined),
+      logRoll: async () => ({ kind: 'ok', value: { ok: true, logged: false, pick } })
+    })
+    const { interaction, replies } = fakeExecute({ strings: { table: 'Core Mechanic' } })
+    interaction.followUp = () => Promise.reject(new Error('429'))
+    await rollCommand.execute(interaction)
+    restore()
+    expect(replies).toHaveLength(1)
   })
 })

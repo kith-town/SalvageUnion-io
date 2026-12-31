@@ -32,6 +32,7 @@ function client(overrides: Partial<SiteClient>): SiteClient {
     mineForAutocomplete: unexpected,
     sheet: unexpected,
     gamesForAutocomplete: unexpected,
+    unbindableForAutocomplete: unexpected,
     bindChannel: unexpected,
     unbindChannel: unexpected,
     usage: unexpected,
@@ -263,8 +264,30 @@ describe('/su unbind', () => {
     })
     await suCommand.execute(interaction)
     // Without Manage Channels it still asks: whoever bound the channel may unbind it.
-    expect(asked).toEqual(['discord-me', 'channel-9', false])
+    expect(asked).toEqual(['discord-me', 'channel-9', false, null])
     expect(followUps[0]?.flags).toBe(MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral)
+  })
+
+  test('autocomplete offers what this channel holds, for a moderator who runs none of it', async () => {
+    let asked: unknown[] = []
+    const games = [{ gameId: 'g-1', name: 'Tenacity', mediator: false }]
+    restore = setSiteClient(
+      client({
+        unbindableForAutocomplete: (...args) => {
+          asked = args
+          return Promise.resolve({ kind: 'ok', value: { games } })
+        }
+      })
+    )
+    const { interaction, responses } = fakeAutocomplete({
+      subcommand: 'unbind',
+      userId: 'discord-me',
+      channelId: 'channel-9',
+      manageChannels: true
+    })
+    await suCommand.autocomplete(interaction)
+    expect(asked).toEqual(['discord-me', 'channel-9', true])
+    expect(responses[0]).toEqual([{ name: 'Tenacity', value: 'g-1' }])
   })
 
   test('somebody else’s binding is refused, privately', async () => {
