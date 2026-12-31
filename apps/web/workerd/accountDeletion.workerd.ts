@@ -50,7 +50,7 @@ describe('account deletion over the rooms', () => {
     await call(stayer, 'invites.redeem', { code })
     expect(await account(leaver.discordId).gameIds()).toEqual(['g-unlisted'])
     // As if the Game's publish had failed: the shared database does not have them in it.
-    await SHARED.prepare('delete from memberships where discord_id = ?1')
+    await SHARED.prepare('delete from memberships where person_id = ?1')
       .bind(leaver.discordId)
       .run()
 
@@ -68,7 +68,7 @@ describe('account deletion over the rooms', () => {
   it("seeds an older account room's Campaigns from the shared database when its player opens it", async () => {
     const player = 'd-seeded'
     await SHARED.prepare(
-      'insert into memberships (game_id, discord_id, mediator, organizer) values (?1, ?2, 0, 0)'
+      'insert into memberships (game_id, person_id, mediator, organizer) values (?1, ?2, 0, 0)'
     )
       .bind('g-before', player)
       .run()

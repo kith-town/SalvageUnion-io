@@ -28,7 +28,7 @@ function world() {
   )
   db.sqlite.exec(`
     insert into games (game_id, name, mediated_by, updated_at) values ('g1', 'Rust', 'Gale', 1), ('g2', 'Other', 'Gale', 1);
-    insert into memberships (game_id, discord_id, mediator) values
+    insert into memberships (game_id, person_id, mediator) values
       ('g1', '${GM}', 1), ('g1', '${PLAYER}', 0), ('g2', '${GM}', 1);
     insert into invites (code, game_id, created_at) values ('CODE1', 'g1', 1), ('CODE2', 'g2', 1);
     insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);

@@ -17,7 +17,7 @@ function world() {
   const db = testDb()
   db.sqlite.exec(`
     insert into games (game_id, name, mediated_by, updated_at) values ('g1', 'Rust', 'Gale', 1), ('g2', 'Alone', 'Gale', 1);
-    insert into memberships (game_id, discord_id, mediator) values
+    insert into memberships (game_id, person_id, mediator) values
       ('g1', '${GM.person}', 1), ('g1', '${PLAYER.person}', 0), ('g2', '${GM.person}', 1);
     insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g1', 'k1', 1);
   `)

@@ -14,7 +14,7 @@ describe('Campaigns missing on Kith.town, once a day', () => {
       insert into games (game_id, name, updated_at) values
         ('lost', 'A', 1), ('linked', 'B', 1), ('off', 'C', 1),
         ('adopted', 'G', 1), ('before', 'E', 1), ('just-linked', 'F', 1);
-      insert into memberships (game_id, discord_id, mediator) values
+      insert into memberships (game_id, person_id, mediator) values
         ('lost', 'gm', 1), ('linked', 'gm', 1), ('off', 'gm', 1), ('adopted', 'gm', 1),
         ('before', 'nobody', 1), ('before', 'gm', 0), ('just-linked', 'new', 1);
       insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('linked', 'k-1', 1);
@@ -34,7 +34,7 @@ describe('Campaigns missing on Kith.town, once a day', () => {
         insert into accounts (account_id, created_at, updated_at) values ('gm', 1, 1);
         insert into kith_members (account_id, linked_at) values ('gm', 1);
         insert into games (game_id, name, updated_at) values ('lost', 'A', 1);
-        insert into memberships (game_id, discord_id, mediator) values ('lost', 'gm', 1);`)
+        insert into memberships (game_id, person_id, mediator) values ('lost', 'gm', 1);`)
       await sayMissing(db, NOW)
       expect(error).toHaveBeenCalledTimes(1)
     } finally {
@@ -48,7 +48,7 @@ describe('what an older Worker saved after the move to kith_campaigns', () => {
     const db = testDb()
     db.sqlite.exec(`
       insert into accounts (account_id, created_at, updated_at) values ('gm', 1, 1);
-      insert into kith_linked (discord_id, linked_at) values ('gm', 2), ('gone', 2);
+      insert into kith_linked (person_id, linked_at) values ('gm', 2), ('gone', 2);
       insert into games (game_id, name, updated_at) values ('late', 'A', 1), ('let-go', 'B', 1);
       insert into kith_links (game_id, kith_campaign_id, linked_at) values
         ('late', 'k-1', 3), ('let-go', 'k-2', 3), ('ended', 'k-3', 3);
