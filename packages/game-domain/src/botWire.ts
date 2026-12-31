@@ -75,6 +75,12 @@ export type MeResult = {
   games: GameSummary[]
 }
 
+/**
+ * What the bot sends `games`: whose. With a `channelId`, only those bound there that the caller may
+ * unbind (`/su unbind`); `manageChannels` as for `unbindChannel`.
+ */
+export type GamesArgs = { discordId: string; channelId?: string; manageChannels?: boolean }
+
 export type GamesResult = { games: GameSummary[] }
 
 /**
@@ -216,8 +222,12 @@ export type BindChannelArgs = {
 export const BIND_NEEDS_MANAGE_CHANNELS =
   'You need the Manage Channels permission in this channel to bind it.'
 
-/** What the bot sends `unbindChannel` (`/su unbind`); `manageChannels` as for `bindChannel`. */
+/**
+ * What the bot sends `unbindChannel` (`/su unbind`); `manageChannels` as for `bindChannel`. `game`:
+ * which Game (its id, or a name typed by hand), needed only where the channel has more than one.
+ */
 export type UnbindChannelArgs = {
+  game?: string
   discordId: string
   channelId: string
   manageChannels?: boolean
@@ -285,6 +295,8 @@ export type PostRollRelayRequest = {
   channelId: string
   /** Who rolled, for the card's context line ("rolled by …"). */
   roller?: string
+  /** The Game's name, for the same line, where its channel is another Game's too. */
+  game?: string
   /** What the roll was for (an ability, a system), when it is not the table itself. */
   label?: string
   /** The roller's Discord id: the only person whose `Roll again` works. */
@@ -329,9 +341,12 @@ export type LogRollArgs = {
   outcome?: string
   /** The roller's name in Discord, where they have set none in the app. */
   roller?: string
+  /** The Game they picked (its id), where the channel has more than one of theirs. */
+  game?: string
 }
 
-export type LogRollResult = { ok: true; logged: boolean }
+/** `pick`: nothing is logged yet, because it could be any of these Games. */
+export type LogRollResult = { ok: true; logged: boolean; pick?: GameSummary[] }
 
 /**
  * `showStop`: show the Stop Sign in `game` (its id, or a name typed by hand);

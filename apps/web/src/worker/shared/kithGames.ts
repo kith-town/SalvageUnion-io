@@ -16,7 +16,7 @@ import { RoomRefusal } from '../../rooms/refusal'
 import { HAND_OFF } from '../auth'
 import type { GameRoomStub } from '../roomStubs'
 import { profileOf } from './accounts'
-import { bindChannel, bindingBy } from './channelBindings'
+import { bindChannel, bindingBy, bindingsIn } from './channelBindings'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
 import { outwardName } from './people'
@@ -212,19 +212,10 @@ function channelsOf({ db, bot }: Pick<KithGamesDeps, 'db' | 'bot'>): SiteChannel
     const server = servers.find(one => one.channels.some(c => c.channelId === channelId))
     const channel = server?.channels.find(c => c.channelId === channelId)
     if (server === undefined || channel === undefined) return false
-    // Binding into a category another Game holds would take it from that Game.
-    if (channel.categoryId !== null) {
-      const held = await db
-        .prepare(
-          'select 1 as yes from channel_bindings where category_id = ?1 and game_id is not null and game_id != ?2'
-        )
-        .bind(channel.categoryId, gameId)
-        .first()
-      if (held !== null) return false
-    }
-    // The bot may take seconds: one bound meanwhile stays, here or for another Game,
-    // and an unlink binds nothing.
-    if ((await bindingBy(db, 'channel', channelId)) !== null) return false
+    // Another Game's is shared; somebody's solo play is not. The bot may take seconds: one its
+    // Mediator bound meanwhile stays, and an unlink binds nothing.
+    const held = await bindingsIn(db, 'channel', channelId)
+    if (held.some(one => one.game_id === null || one.game_id === gameId)) return false
     if ((await ofKith(gameId)) !== was || (await linkOf(gameId)) !== link) return false
     const { ok } = await bindChannel(db, person, {
       channelId,
@@ -238,10 +229,8 @@ function channelsOf({ db, bot }: Pick<KithGamesDeps, 'db' | 'bot'>): SiteChannel
   }
 
   return {
-    async holder(channelId) {
-      const held = await bindingBy(db, 'channel', channelId)
-      return held === null ? null : (held.game_id ?? 'other')
-    },
+    has: async (gameId, channelId) =>
+      (await bindingsIn(db, 'channel', channelId)).some(one => one.game_id === gameId),
     ofKith,
     bind,
     async unbind(gameId, channelId) {

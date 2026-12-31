@@ -413,7 +413,11 @@ export function makeButtonInteraction(ctx: AdapterContext): CommandButtonInterac
     values: raw.data?.values ?? [],
     ...actorOf(raw),
     channelId: (raw as { channel_id?: string }).channel_id ?? null,
-    ...replyMembers(ctx)
+    ...replyMembers(ctx),
+    async update(payload: ReplyPayload): Promise<unknown> {
+      ctx.sink.send({ type: InteractionResponseType.UpdateMessage, data: toWire(payload) })
+      return undefined
+    }
   } as CommandButtonInteraction
 }
 
@@ -438,6 +442,8 @@ export function makeAutocompleteInteraction(ctx: AdapterContext): CommandAutocom
         focused && focused.type === ApplicationCommandOptionType.String ? focused.value : ''
     },
     ...actorOf(raw),
+    channelId: raw.channel_id ?? raw.channel?.id ?? null,
+    manageChannels: manageChannelsOf(raw),
     async respond(choices: CommandChoice[]): Promise<unknown> {
       ctx.sink.send({
         type: InteractionResponseType.ApplicationCommandAutocompleteResult,

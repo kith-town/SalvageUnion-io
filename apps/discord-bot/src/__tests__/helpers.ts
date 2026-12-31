@@ -32,6 +32,10 @@ export function buttonInteractionHandlerFor(
       return Promise.resolve()
     },
     deferReply: () => Promise.resolve(),
+    update: (arg: ReplyArg) => {
+      edits.push(arg)
+      return Promise.resolve()
+    },
     editReply: (arg: ReplyArg) => {
       edits.push(arg)
       return Promise.resolve()

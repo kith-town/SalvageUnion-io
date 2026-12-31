@@ -3,8 +3,8 @@ import { EVENTS_POST_MAX_LINES, eventLines } from 'kithtown/bot/relay'
 import { tableEventsContainer } from '../tableEventsContainer'
 
 /** The table's events as the bound channel prints them (`/relay/post-events`). */
-const text = (lines: string[]) => {
-  const block = tableEventsContainer(eventLines(lines)).blocks[0]
+const text = (lines: string[], game?: string) => {
+  const block = tableEventsContainer(eventLines(lines), game).blocks[0]
   return block?.kind === 'text' ? block.content : ''
 }
 
@@ -12,6 +12,12 @@ describe('tableEventsContainer', () => {
   test('one quiet line per event, in order, with no heading', () => {
     expect(text(['Rosa · HP 8 → 5', 'Session started'])).toBe(
       '-# Rosa · HP 8 → 5\n-# Session started'
+    )
+  })
+
+  test('names the Campaign first, in a channel Campaigns share', () => {
+    expect(text(['Session started'], 'Rust *Coast*')).toBe(
+      '-# **Rust \\*Coast\\***\n-# Session started'
     )
   })
 

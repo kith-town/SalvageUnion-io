@@ -2,6 +2,7 @@ import type { SlashCommandSubcommandBuilder } from '@discordjs/builders'
 import type { APIContainerComponent } from 'discord-api-types/v10'
 import { ButtonStyle, MessageFlags } from 'discord-api-types/v10'
 import {
+  DISCORD_NEUTRAL_ACCENT,
   discordAccent,
   discordCard,
   discordCardParts,
@@ -14,8 +15,14 @@ import { containerTextLength, V2_LIMIT, v2Reply } from '../container'
 import { decodeRollResult, encodeRollRequest, encodeRollResult, makeCustomId } from '../customId'
 import { dieForTable, rollD20 } from '../dice'
 import { noEffectContainer, unknownTableContainer } from '../errorContainer'
+import { reportError } from '../reportError'
 import { buildRollContainerData } from '../rollContainer'
-import type { CommandAutocompleteInteraction, CommandExecuteInteraction } from './interactions'
+import { pickRows } from '../stopSignContainer'
+import type {
+  CommandAutocompleteInteraction,
+  CommandButtonInteraction,
+  CommandExecuteInteraction
+} from './interactions'
 import { site } from './siteReply'
 
 type RollTable = ReturnType<typeof SalvageUnionReference.RollTables.all>[number]
@@ -75,22 +82,80 @@ type RolledRow = { tableName: string; rolls: number[]; outcome: string }
 /**
  * Put a public roll on its Game's Feed (`logRoll`): the site keeps it only
  * where the channel is bound to a Game the roller is in, so this asks for every
- * public roll and the answer is not awaited by the reply. A private roll is
+ * public roll and the answer is not awaited by the reply. Where it could be more than one of
+ * theirs, they alone are asked which. A private roll is
  * never sent, nor one made where Discord named no channel.
  */
 export async function logPublicRoll(
-  interaction: { user: { id: string; displayName?: string }; channelId?: string | null },
+  interaction: Pick<CommandButtonInteraction, 'user' | 'channelId' | 'followUp'>,
   message: RollMessage
 ): Promise<void> {
   if ('error' in message || message.ephemeral || message.rolled === undefined) return
   const channelId = interaction.channelId ?? null
   if (channelId === null) return
-  await site().logRoll({
+  const result = await site().logRoll({
     discordId: interaction.user.id,
     channelId,
     ...message.rolled,
     ...(interaction.user.displayName ? { roller: interaction.user.displayName } : {})
   })
+  if (result.kind !== 'ok' || !result.value.pick?.length) return
+  const { tableName, rolls } = message.rolled
+  const roll = encodeRollResult(tableName, rolls)
+  const buttons = result.value.pick.flatMap(({ gameId, name }): ButtonSpec[] => {
+    const customId = makeCustomId('log', `${gameId}|${roll}`)
+    return customId === null ? [] : [{ kind: 'action', customId, label: name.slice(0, 80) }]
+  })
+  if (buttons.length === 0) return
+  const data: ContainerData = {
+    accent: DISCORD_NEUTRAL_ACCENT,
+    blocks: [
+      { kind: 'text', content: 'Which Campaign’s Feed is this roll for?' },
+      ...pickRows(buttons, 'Only the first 25 Campaigns fit here.')
+    ]
+  }
+  // The roll is in the channel already: a question that can't be sent changes nothing there.
+  await interaction
+    .followUp(v2Reply(data, true))
+    .catch(error => reportError(error, { where: 'roll.pick' }))
+}
+
+const said = (content: string) =>
+  v2Reply({ accent: DISCORD_NEUTRAL_ACCENT, blocks: [{ kind: 'text', content }] })
+
+/**
+ * The answer to that: `payload` is the `log` button's `<game id>|<the roll>`. The buttons go before
+ * anything is logged, so one roll is on one Feed, once.
+ */
+export async function logPickedRoll(
+  interaction: CommandButtonInteraction,
+  payload: string
+): Promise<void> {
+  await interaction.update(said('Putting the roll on the Feed…'))
+  const cut = payload.indexOf('|')
+  const replayed = replayResult(payload.slice(cut + 1))
+  const channelId = interaction.channelId ?? null
+  if ('error' in replayed || !replayed.outcome.success || replayed.outcome.kind === 'no-effect') {
+    await interaction.editReply(said('That roll can no longer be read.'))
+    return
+  }
+  const { table, outcome, decoded } = replayed
+  const result =
+    channelId === null
+      ? null
+      : await site().logRoll({
+          discordId: interaction.user.id,
+          channelId,
+          game: payload.slice(0, cut),
+          tableName: table.name,
+          rolls: decoded.rolls,
+          outcome: outcome.label ?? outcome.value,
+          ...(interaction.user.displayName ? { roller: interaction.user.displayName } : {})
+        })
+  const logged = result?.kind === 'ok' && result.value.logged
+  await interaction.editReply(
+    said(logged ? 'The roll is on the Feed.' : 'The roll couldn’t be put on the Feed.')
+  )
 }
 
 /**
@@ -212,7 +277,9 @@ export function buildPostedRollMessage(
   /** Who posted it: the roller, since only they could see the private roll. */
   ownerId?: string,
   /** What the roll was for (an ability's name), beside the table's. */
-  label?: string
+  label?: string,
+  /** The Game's name, where the channel is another Game's too. */
+  game?: string
 ): (RollMessage & { data: ContainerData & { tableName: string } }) | { error: string } {
   const replayed = replayResult(payload)
   if ('error' in replayed) return replayed
@@ -223,7 +290,8 @@ export function buildPostedRollMessage(
 
   const data = buildRollContainerData(table, outcome, {
     roller,
-    ...(label === undefined ? {} : { label })
+    ...(label === undefined ? {} : { label }),
+    ...(game === undefined ? {} : { game })
   })
   // Posted, so public: its re-roll is public too.
   data.blocks.push({

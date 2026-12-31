@@ -113,6 +113,8 @@ export type CommandButtonInteraction = {
   channelId?: string | null
   reply(payload: ReplyPayload): Promise<unknown>
   deferReply(options?: { flags?: MessageFlags.Ephemeral }): Promise<unknown>
+  /** Answer by changing the pressed message itself; `editReply` then changes it again. */
+  update(payload: ReplyPayload): Promise<unknown>
   editReply(payload: EditReplyPayload): Promise<unknown>
   followUp(payload: ReplyPayload): Promise<unknown>
 }
@@ -125,5 +127,8 @@ export type CommandAutocompleteInteraction = {
     getFocused(): string
   }
   user: { id: string; displayName?: string }
+  /** The channel it is typed in, and whether the member holds Manage Channels there (null in a DM). */
+  channelId: string | null
+  manageChannels: boolean | null
   respond(choices: CommandChoice[]): Promise<unknown>
 }

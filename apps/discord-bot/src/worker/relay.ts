@@ -50,15 +50,15 @@ function relayMessage(payload: MessagePayload): RelayMessage {
 
 /** This bot's design for the kit's posts: its own containers. */
 const design: RelayDesign = {
-  stop: () => v2Reply(stopSignContainer()),
-  events: ({ lines }) => v2Reply(tableEventsContainer(lines))
+  stop: ({ game }) => v2Reply(stopSignContainer(game)),
+  events: ({ game, lines }) => v2Reply(tableEventsContainer(lines, game))
 }
 
 /** A request body is a roll the card can replay, or null. */
 function parseRequest(body: unknown): PostRollRelayRequest | null {
   const raw = body as Partial<PostRollRelayRequest> | null
   if (raw === null || typeof raw !== 'object') return null
-  const { channelId, tableName, rolls, roller, ownerDiscordId, label } = raw
+  const { channelId, tableName, rolls, roller, game, ownerDiscordId, label } = raw
   if (!isChannelId(channelId)) return null
   // `|` separates the parts of a roll result (`encodeRollResult`).
   if (typeof tableName !== 'string' || tableName.includes('|')) return null
@@ -68,6 +68,7 @@ function parseRequest(body: unknown): PostRollRelayRequest | null {
     tableName,
     rolls,
     ...(typeof roller === 'string' && roller.length > 0 ? { roller } : {}),
+    ...(typeof game === 'string' && game.trim().length > 0 ? { game } : {}),
     ...(typeof ownerDiscordId === 'string' && ownerDiscordId.length > 0 ? { ownerDiscordId } : {}),
     ...(typeof label === 'string' && label.trim().length > 0 ? { label } : {})
   }
@@ -83,7 +84,8 @@ const postRoll: RelayRoute = async (body, post) => {
     encodeRollResult(parsed.tableName, parsed.rolls),
     parsed.roller,
     parsed.ownerDiscordId,
-    parsed.label
+    parsed.label,
+    parsed.game
   )
   if ('error' in message) {
     return relayAnswer({ ok: false, status: null, message: message.error }, 422)

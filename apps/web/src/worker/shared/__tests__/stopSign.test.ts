@@ -39,6 +39,20 @@ describe('posting the Stop Sign', () => {
     expect(JSON.parse(String(calls[0]?.init?.body))).toEqual({ channelId: 'c-1' })
   })
 
+  test('names the Campaign where another has the channel too', async () => {
+    const db = bound()
+    db.sqlite.exec(`insert into games (game_id, name, updated_at) values ('g-1', 'Rust Coast', 0);
+      insert into channel_bindings (channel_id, game_id, bound_by, bound_at)
+        values ('c-1', 'g-2', 'd-med', 1)`)
+    const { calls, BOT } = relay(ok)
+    await postStopSign({ SHARED: db, BOT }, 'g-1')
+    await postTableEvents({ SHARED: db, BOT }, 'g-1', ['Session started'])
+    expect(calls.map(c => JSON.parse(String(c.init?.body)))).toEqual([
+      { channelId: 'c-1', game: 'Rust Coast' },
+      { channelId: 'c-1', game: 'Rust Coast', lines: ['Session started'] }
+    ])
+  })
+
   test('posts in the channel Kith.town gave the Campaign, before the one bound by hand', async () => {
     const db = bound()
     db.sqlite.exec(`insert into channel_bindings (channel_id, game_id, bound_by, bound_at, from_kith)

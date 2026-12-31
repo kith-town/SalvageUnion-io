@@ -9,6 +9,7 @@ import { reportError } from '../errorReports'
 import type { SharedDb } from './db'
 import { kithLinkOf } from './kith'
 import { outwardName } from './people'
+import { nameWhereShared } from './sharedChannel'
 
 /**
  * A Game room's posts to the table's Discord channel, through the bot Worker's
@@ -61,9 +62,7 @@ export function postStopSign(
   /** The table runners' Discord ids, whose own channel stands in for an unbound Game's. */
   runners: readonly string[] = []
 ): Promise<Heard> {
-  return postToTable(env, gameId, runners, 'stopSign', (relay, channelId) =>
-    relay.stop({ channelId })
-  )
+  return postToTable(env, gameId, runners, 'stopSign', (relay, to) => relay.stop(to))
 }
 
 /**
@@ -79,8 +78,8 @@ export function postTableEvents(
   lines: readonly string[],
   runners: readonly string[] = []
 ): Promise<Heard> {
-  return postToTable(env, gameId, runners, 'events', (relay, channelId) =>
-    relay.events({ channelId, lines: [...lines] })
+  return postToTable(env, gameId, runners, 'events', (relay, to) =>
+    relay.events({ ...to, lines: [...lines] })
   )
 }
 
@@ -89,22 +88,28 @@ async function postToTable(
   gameId: string,
   runners: readonly string[],
   what: string,
-  post: (relay: RelayClient, channelId: string) => Promise<RelayPostResult>
+  /** `game`: its name, in a channel another Game has too. */
+  post: (relay: RelayClient, to: { channelId: string; game?: string }) => Promise<RelayPostResult>
 ): Promise<Heard> {
   if (!env.BOT || !env.SHARED) {
     console.error(`[${what}] SHARED and BOT must both be bound to post`)
     return 'none'
   }
   let channelId: string | null
+  let game: string | undefined
   try {
     channelId = await tableChannel(env.SHARED, gameId, runners)
+    if (channelId !== null) game = await nameWhereShared(env.SHARED, gameId, channelId)
   } catch (error) {
     // Not `none`: there may be a channel, and it did not get this.
     reportError(error, { where: 'room.discord' })
     return { missed: 'The channel could not be looked up.', again: true }
   }
   if (channelId === null) return 'none'
-  const answer = await post(relayClient(env.BOT), channelId)
+  const answer = await post(
+    relayClient(env.BOT),
+    game === undefined ? { channelId } : { channelId, game }
+  )
   if (answer.ok) return 'landed'
   const { status, message } = answer
   console.warn(`[${what}] post to ${channelId} failed (${status})`, message)

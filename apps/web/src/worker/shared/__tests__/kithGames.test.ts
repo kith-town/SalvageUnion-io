@@ -307,14 +307,11 @@ describe('Kith.town’s Discord channel', () => {
     expect(kiths()).toBeNull()
   })
 
-  test('is bound as the Mediator’s page opens once another Campaign lets go of it', async () => {
-    const { ask, call, db, send, kiths, gameId } = await bound()
-    const other = (await call('games.create', { name: 'Other' }, KIT)) as string
+  test('is bound as the Mediator’s page opens once somebody’s solo play lets go of it', async () => {
+    const { ask, db, send, kiths, gameId } = await bound()
     db.sqlite
-      .query(
-        'insert into channel_bindings (channel_id, game_id, bound_by, bound_at) values (?, ?, ?, 1)'
-      )
-      .run('222222222222222222', other, KIT.person)
+      .query('insert into channel_bindings (channel_id, bound_by, bound_at) values (?, ?, 1)')
+      .run('222222222222222222', KIT.person)
     await send({ ...FIRST, players: [rae] })
     expect(kiths()).toBeNull()
     db.sqlite.exec(`delete from channel_bindings;
@@ -326,12 +323,17 @@ describe('Kith.town’s Discord channel', () => {
     expect(kiths()).toBe('222222222222222222')
   })
 
-  test('in a category another Campaign holds is left alone', async () => {
-    const { call, send, kiths, pick } = await bound()
+  test('is shared with another Campaign, which keeps it as this one lets go', async () => {
+    const { call, send, kiths, pick, db } = await bound()
     const other = (await call('games.create', { name: 'Other' }, GM)) as string
-    await pick('c-cat', other)
+    await pick('222222222222222222', other)
     await send(FIRST)
-    expect(kiths()).toBeNull()
+    expect(kiths()).toBe('222222222222222222')
+    await send(NEXT)
+    expect(kiths()).toBe('333333333333333333')
+    expect(
+      db.sqlite.query('select channel_id from channel_bindings where game_id = ?').values(other)
+    ).toEqual([['222222222222222222']])
   })
 
   test('is not bound where the bot says the Mediator can’t see it', async () => {

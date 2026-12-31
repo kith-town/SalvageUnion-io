@@ -3,6 +3,7 @@ import type {
   BotFeedbackArgs,
   BotOpName,
   BotUsageArgs,
+  GamesArgs,
   LiftStopArgs,
   LogRollArgs,
   ShowStopArgs,
@@ -57,6 +58,12 @@ export type SiteClient = {
   sheet(discordId: string, table: SheetTable, entityId: string): Promise<SiteResult<SheetResult>>
   /** What `/su bind` autocompletes to (your Games), under the 3s autocomplete deadline. */
   gamesForAutocomplete(discordId: string): Promise<SiteResult<GamesResult>>
+  /** What `/su unbind` autocompletes to: the Games in that channel the caller may unbind. */
+  unbindableForAutocomplete(
+    discordId: string,
+    channelId: string,
+    manageChannels: boolean | null
+  ): Promise<SiteResult<GamesResult>>
   /**
    * `/su bind`: bind `channelId` (named `channelName`, kept so Play can show
    * it) to a Game (`game`: its id, or a name typed by hand) or, with `game`
@@ -71,11 +78,12 @@ export type SiteClient = {
     /** Where the channel sits: its category and server (ADR-068 §6). */
     place?: { categoryId: string | null; guildId: string | null }
   ): Promise<SiteResult<BindChannelResult>>
-  /** `/su unbind`: release whatever `channelId` is bound to. */
+  /** `/su unbind`: release a Game from `channelId`; `game` says which, where it has more than one. */
   unbindChannel(
     discordId: string,
     channelId: string,
-    manageChannels?: boolean | null
+    manageChannels?: boolean | null,
+    game?: string | null
   ): Promise<SiteResult<UnbindChannelResult>>
   /** One answered command for the weekly tallies (ADR-057): its name and server, never who. */
   usage(name: string, guildId: string | null): Promise<SiteResult<BotUsageResult>>
@@ -168,6 +176,14 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
     mineForAutocomplete: discordId => call('mine', { discordId }, true),
     sheet: (discordId, table, entityId) => call('sheet', { discordId, table, entityId }),
     gamesForAutocomplete: discordId => call('games', { discordId }, true),
+    unbindableForAutocomplete: (discordId, channelId, manageChannels) => {
+      const args: GamesArgs = {
+        discordId,
+        channelId,
+        ...(manageChannels === null ? {} : { manageChannels })
+      }
+      return call('games', args, true)
+    },
     bindChannel: (discordId, channelId, game, channelName, manageChannels, place) => {
       const args: BindChannelArgs = {
         discordId,
@@ -180,11 +196,12 @@ export function createSiteClient(gateway: SiteGateway | undefined): SiteClient {
       }
       return call('bindChannel', args)
     },
-    unbindChannel: (discordId, channelId, manageChannels) => {
+    unbindChannel: (discordId, channelId, manageChannels, game) => {
       const args: UnbindChannelArgs = {
         discordId,
         channelId,
-        ...(typeof manageChannels === 'boolean' ? { manageChannels } : {})
+        ...(typeof manageChannels === 'boolean' ? { manageChannels } : {}),
+        ...(game ? { game } : {})
       }
       return call('unbindChannel', args)
     },

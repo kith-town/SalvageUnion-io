@@ -59,6 +59,7 @@ import { START_REFUSALS, startOnKith } from './kithStart'
 import type { Named } from './people'
 import { bindablePlaces, bindPicked } from './pickedChannel'
 import { bringBack } from './rejoin'
+import { nameWhereShared } from './sharedChannel'
 import { act, findUnit, homeOf } from './unitHomes'
 
 /** A player's account room, as these calls use it. */
@@ -481,6 +482,7 @@ const CALLS = {
       return { kind: 'failed', channelId, message: 'Posting to Discord is not set up.' }
     }
     const roller = await rollerName(who, gameId, a.pilotId, deps)
+    const game = await nameWhereShared(deps.db, gameId, channelId)
     // A test account or one without Discord (`account:`) owns no Discord message.
     const isDiscord = !who.discordId.startsWith('test:') && !who.discordId.startsWith('account:')
     const request: PostRollRelayRequest = {
@@ -488,6 +490,7 @@ const CALLS = {
       tableName,
       rolls,
       roller,
+      ...(game === undefined ? {} : { game }),
       ...(label !== undefined && label !== tableName
         ? { label: label.slice(0, ROLL_LABEL_MAX) }
         : {}),

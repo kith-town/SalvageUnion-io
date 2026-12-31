@@ -4,9 +4,10 @@
  * dice rolled on its sheets post and nowhere else, and the one Kith.town gives
  * it (`from_kith`, `./kithGames.ts`), for schedules and news. Its news posts
  * to Kith.town's, else to the Mediator's (`./stopSign.ts`). A binding may also
- * name no Game, one account's solo play from when that had one. The table's
- * keys hold the invariants: a channel holds one binding, a Game has one of
- * each, an account's solo play one.
+ * name no Game, one account's solo play from when that had one. Games may
+ * share a channel (Jrvs, 2026-12-31), and a category; solo play shares its with
+ * nobody. The table's keys hold the rest: a channel has a Game once, a Game has
+ * one of each kind, an account's solo play one.
  *
  * A Game's channel is its Mediator's to bind (`mayBindChannel`), and theirs
  * alone: Discord's Manage Channels is neither needed for it nor a way to bind
@@ -15,15 +16,14 @@
  * sends it as `manageChannels`); in a DM, where it is absent, nobody needs it.
  *
  * A Game's binding also keeps the Discord category its channel sits in and its
- * server (ADR-068 §6). A category holds one Game: another Game's binding in it
- * is taken only by that Game's Mediator.
+ * server (ADR-068 §6).
  *
  * Binding again moves the binding: the Game's (or the account's) old channel of that kind
- * is released. A channel another Game holds is taken only by that Game's
- * Mediator (ADR-068 §6); one somebody's solo play holds, by whoever bound it
- * or anyone with Manage Channels there. Unbinding asks the same, and also
- * lets a server's moderator clear a Game's channel there: they can stop rolls
- * posting to their channel, never point a Game's rolls anywhere.
+ * is released, and a Game joins whichever others the new one has. A channel
+ * somebody's solo play holds is taken only by whoever bound it, or anyone with
+ * Manage Channels there. A Game is unbound by its Mediator, or by a server's
+ * moderator: they can stop rolls posting to their channel, never point a Game's
+ * rolls anywhere.
  */
 
 import type {
@@ -31,6 +31,7 @@ import type {
   BotFailure,
   BotSuccess,
   ChannelBindingSummary,
+  GameSummary,
   UnbindChannelResult
 } from 'game-domain/botWire'
 import { BIND_NEEDS_MANAGE_CHANNELS } from 'game-domain/botWire'
@@ -40,6 +41,9 @@ import { membershipOf } from './games'
 
 /** The refusal when the caller names a Game they are not in, or none exists. */
 export const GAME_NOT_FOUND = 'That Campaign could not be found, or you are not in it.'
+
+/** The refusal when `/su unbind` names a Game that isn't bound there, or isn't theirs to unbind. */
+const NOT_BOUND_HERE = 'That Campaign isn’t bound to this channel, or isn’t yours to unbind.'
 
 /** The refusal when `/su bind` arrives with no channel to bind. */
 export const CHANNEL_NOT_FOUND = 'That channel could not be found.'
@@ -63,7 +67,8 @@ const BINDING = `select b.channel_id, b.game_id, b.bound_by, b.channel_name, b.b
 
 /**
  * How a binding is found: by its Game (its Mediator's, or Kith.town's), by the
- * account whose solo play it is, its channel, or a Game's category.
+ * account whose solo play it is, or, one of maybe several, its channel or a
+ * Game's category.
  */
 const BINDING_BY = {
   game: 'b.game_id = ?1 and b.from_kith = 0',
@@ -88,13 +93,26 @@ function channelNameOf(raw: string | null | undefined): string | null {
   return name.length === 0 ? null : name
 }
 
-/** The binding a Game, an account's solo play (by Discord id), a channel or a category holds; null when none. */
+/** The binding a Game or an account's solo play (by Discord id) holds; null when none. */
 export function bindingBy(
   db: SharedDb,
-  by: keyof typeof BINDING_BY,
+  by: 'game' | 'kith' | 'solo',
   value: string
 ): Promise<BindingColumns | null> {
   return db.prepare(`${BINDING} where ${BINDING_BY[by]}`).bind(value).first<BindingColumns>()
+}
+
+/** Every binding a channel or a category holds, by its Game's name. */
+export async function bindingsIn(
+  db: SharedDb,
+  by: 'channel' | 'category',
+  value: string
+): Promise<BindingColumns[]> {
+  const { results } = await db
+    .prepare(`${BINDING} where ${BINDING_BY[by]} order by g.name, b.game_id`)
+    .bind(value)
+    .all<BindingColumns>()
+  return results
 }
 
 /** Whether `discordId` may bind over this binding: a Game's Mediator, or a solo binding's manager. */
@@ -107,16 +125,6 @@ async function mayTake(
   if (held.game_id === null) return manageChannels === true || held.bound_by === discordId
   const member = await membershipOf(db, held.game_id, discordId, { hidden: true })
   return member !== null && mayBindChannel(member)
-}
-
-/** Whether `discordId` may unbind this binding: whoever may take it, or the channel's moderator. */
-async function mayUnbind(
-  db: SharedDb,
-  discordId: string,
-  held: BindingColumns,
-  manageChannels: boolean | undefined
-) {
-  return manageChannels === true || (await mayTake(db, discordId, held, manageChannels))
 }
 
 /**
@@ -163,46 +171,37 @@ export async function bindChannel(
     }
   }
 
-  const held = await bindingBy(db, 'channel', channelId)
-  const sameTarget =
-    held !== null &&
-    (gameId === null
-      ? held.game_id === null && held.bound_by === discordId
-      : held.game_id === gameId && held.from_kith === fromKith)
-  const categoryHeld = await categoryHolders(db, categoryId, gameId)
-  // Manage Channels was read in THIS channel, never in the other Game's:
-  // taking the category from it needs a standing in that Game's binding.
-  for (const other of categoryHeld) {
-    if (!(await mayTake(db, discordId, other, manageChannels))) {
-      return {
-        ok: false,
-        reason: 'forbidden',
-        message: 'This channel’s category is already bound to another Campaign.'
-      }
-    }
-  }
-  if (held !== null && sameTarget && categoryHeld.length === 0) {
+  const held = await bindingsIn(db, 'channel', channelId)
+  const same = held.find(one =>
+    gameId === null
+      ? one.game_id === null && one.bound_by === discordId
+      : one.game_id === gameId && one.from_kith === fromKith
+  )
+  if (same !== undefined) {
     await db
       .prepare(
         `update channel_bindings set channel_name = coalesce(?1, channel_name),
-         category_id = ?2, guild_id = coalesce(?3, guild_id) where channel_id = ?4`
+         category_id = ?2, guild_id = coalesce(?3, guild_id) where channel_id = ?4 and game_id is ?5`
       )
-      .bind(channelName, categoryId, guildId, channelId)
+      .bind(channelName, categoryId, guildId, channelId, gameId)
       .run()
     return {
       ok: true,
-      binding: summaryOf({ ...held, channel_name: channelName ?? held.channel_name }),
+      binding: summaryOf({ ...same, channel_name: channelName ?? same.channel_name }),
       previousChannelId: null
     }
   }
-  if (held !== null && !(await mayTake(db, discordId, held, manageChannels))) {
+  // Solo play shares with nobody: a Game takes its channel, and it takes a Game's.
+  for (const other of held) {
+    if (gameId !== null && other.game_id !== null) continue
+    if (await mayTake(db, discordId, other, manageChannels)) continue
     return {
       ok: false,
       reason: 'forbidden',
       message:
-        held.game_id === null
+        other.game_id === null
           ? 'This channel is already bound to somebody’s solo play.'
-          : 'This channel is already bound to another Campaign.'
+          : 'This channel is already bound to a Campaign.'
     }
   }
 
@@ -219,7 +218,13 @@ export async function bindChannel(
           .prepare('delete from channel_bindings where game_id = ?1 and from_kith = ?2')
           .bind(gameId, fromKith)
   await db.batch([
-    db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId),
+    gameId === null
+      ? db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId)
+      : db
+          .prepare(
+            'delete from channel_bindings where channel_id = ?1 and (game_id is null or game_id = ?2)'
+          )
+          .bind(channelId, gameId),
     // One held by hand that is also Kith.town's goes back to being Kith.town's, for news.
     ...(gameId === null || fromKith
       ? []
@@ -234,9 +239,6 @@ export async function bindChannel(
             .bind(gameId)
         ]),
     releasePrevious,
-    ...categoryHeld.map(other =>
-      db.prepare('delete from channel_bindings where channel_id = ?1').bind(other.channel_id)
-    ),
     db
       .prepare(
         `insert into channel_bindings
@@ -245,8 +247,8 @@ export async function bindChannel(
       )
       .bind(channelId, gameId, discordId, channelName, now, categoryId, guildId, fromKith)
   ])
-  const bound = await bindingBy(db, 'channel', channelId)
-  if (bound === null) throw new Error('channel binding vanished on insert')
+  const bound = (await bindingsIn(db, 'channel', channelId)).find(one => one.game_id === gameId)
+  if (bound === undefined) throw new Error('channel binding vanished on insert')
   return {
     ok: true,
     binding: summaryOf(bound),
@@ -255,45 +257,85 @@ export async function bindChannel(
   }
 }
 
-/** Other Games' bindings that hold this category: binding here takes it from them. */
-async function categoryHolders(
+/** What a channel holds, what of it is the caller's own, and what they may unbind. */
+async function unbindableIn(
   db: SharedDb,
-  categoryId: string | null,
-  gameId: string | null
-): Promise<BindingColumns[]> {
-  if (categoryId === null || gameId === null) return []
-  const { results } = await db
-    .prepare(`${BINDING} where b.category_id = ?1 and b.game_id is not null and b.game_id != ?2`)
-    .bind(categoryId, gameId)
-    .all<BindingColumns>()
-  return results
+  discordId: string,
+  channelId: string,
+  manageChannels: boolean | undefined
+) {
+  const held = await bindingsIn(db, 'channel', channelId)
+  const own: BindingColumns[] = []
+  for (const one of held) if (await mayTake(db, discordId, one, undefined)) own.push(one)
+  return { held, own, may: manageChannels === true ? held : own }
+}
+
+/** The Games in a channel the caller may unbind, for `/su unbind` to offer. */
+export async function unbindableGames(
+  db: SharedDb,
+  discordId: string,
+  channelId: string,
+  manageChannels?: boolean
+): Promise<GameSummary[]> {
+  const { own, may } = await unbindableIn(db, discordId, channelId, manageChannels)
+  return may.flatMap(one =>
+    one.game_id === null
+      ? []
+      : [
+          {
+            gameId: one.game_id,
+            name: one.game_name ?? 'A Campaign with no name',
+            mediator: own.includes(one)
+          }
+        ]
+  )
 }
 
 /**
- * Unbind whatever `channelId` holds: a Game's Mediator, a solo binding's own
- * binder, or anyone with Manage Channels there may. Nothing bound is
- * no failure: the reply says so.
+ * Unbind one Game from `channelId`, or the solo play there: `game` names which
+ * by its id or its name. With none named it is the caller's own there, or for
+ * someone with Manage Channels who has none, whichever there is; where that is
+ * more than one, it asks. Nothing bound is no failure: the reply says so.
  */
 export async function unbindChannel(
   db: SharedDb,
   discordId: string,
   channelId: string,
-  manageChannels?: boolean
+  manageChannels?: boolean,
+  game?: string
 ): Promise<BotFailure | BotSuccess<UnbindChannelResult>> {
-  const held = await bindingBy(db, 'channel', channelId)
-  if (held === null) return { ok: true, unbound: null }
-  if (!(await mayUnbind(db, discordId, held, manageChannels))) {
+  const { held, own, may } = await unbindableIn(db, discordId, channelId, manageChannels)
+  const [first] = held
+  if (first === undefined) return { ok: true, unbound: null }
+  if (may.length === 0) {
     return {
       ok: false,
       reason: 'forbidden',
       message:
-        held.game_id === null
+        first.game_id === null
           ? 'Only the person who bound this channel, or someone with Manage Channels, can unbind it.'
           : 'Only the Campaign’s Mediator, or someone with Manage Channels, can unbind its channel.'
     }
   }
-  await db.prepare('delete from channel_bindings where channel_id = ?1').bind(channelId).run()
-  return { ok: true, unbound: summaryOf(held) }
+  const text = game?.trim() ?? ''
+  const named = may.filter(one => one.game_id === text)
+  const typed = may.filter(one => one.game_name?.trim().toLowerCase() === text.toLowerCase())
+  const picked = text === '' ? (own.length > 0 ? own : may) : named.length > 0 ? named : typed
+  const [one, another] = picked
+  if (one === undefined) return { ok: false, reason: 'not-found', message: NOT_BOUND_HERE }
+  if (another !== undefined) {
+    const names = picked.map(each => each.game_name ?? 'a Campaign with no name').join(', ')
+    return {
+      ok: false,
+      reason: 'not-found',
+      message: `Which Campaign? This channel has ${names}. Run \`/su unbind\` again and pick one under \`game\`.`
+    }
+  }
+  await db
+    .prepare('delete from channel_bindings where channel_id = ?1 and game_id is ?2')
+    .bind(channelId, one.game_id)
+    .run()
+  return { ok: true, unbound: summaryOf(one) }
 }
 
 type BindingView = {

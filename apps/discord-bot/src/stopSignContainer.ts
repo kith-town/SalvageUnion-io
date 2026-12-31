@@ -16,8 +16,9 @@ import { V2_LIMIT } from './container'
 import { makeCustomId } from './customId'
 import type { GameSummary, LiftStopResult, ShowStopResult } from './play/types'
 
-export function stopSignContainer(): ContainerData {
-  const words = stopSignWords()
+/** `game`: its name, in a channel another Game has too. */
+export function stopSignContainer(game?: string): ContainerData {
+  const words = stopSignWords(game)
   return {
     accent: DISCORD_NEUTRAL_ACCENT,
     blocks: [
@@ -58,25 +59,32 @@ export function stopUpContainer({
   }
 }
 
+/** A button for each Game to pick from, as many rows as a card takes, then `more` where some are left out. */
+export function pickRows(buttons: ButtonSpec[], more: string): ContainerData['blocks'] {
+  const rows = Math.min(5, Math.ceil(buttons.length / V2_LIMIT.rowButtons))
+  return [
+    ...Array.from({ length: rows }, (_, row) => ({
+      kind: 'buttons' as const,
+      buttons: buttons.slice(row * V2_LIMIT.rowButtons, (row + 1) * V2_LIMIT.rowButtons)
+    })),
+    ...(buttons.length > rows * V2_LIMIT.rowButtons
+      ? [{ kind: 'text' as const, content: `-# ${more}` }]
+      : [])
+  ]
+}
+
 /** Nothing is up yet: one press more says which Game. */
 export function stopPickContainer(games: GameSummary[]): ContainerData {
   const buttons = games.flatMap(({ gameId, name }): ButtonSpec[] => {
     const customId = makeCustomId('stop', gameId)
     return customId === null ? [] : [{ kind: 'action', customId, label: name.slice(0, 80) }]
   })
-  const rows = Math.min(5, Math.ceil(buttons.length / V2_LIMIT.rowButtons))
   return {
     accent: DISCORD_NEUTRAL_ACCENT,
     blocks: [
       { kind: 'text', content: '## Which game do you want to pause?' },
       { kind: 'text', content: 'The Stop Sign isn’t up yet.' },
-      ...Array.from({ length: rows }, (_, row) => ({
-        kind: 'buttons' as const,
-        buttons: buttons.slice(row * V2_LIMIT.rowButtons, (row + 1) * V2_LIMIT.rowButtons)
-      })),
-      ...(buttons.length > rows * V2_LIMIT.rowButtons
-        ? [{ kind: 'text' as const, content: '-# Not here? `/su stop-sign` lists every one.' }]
-        : [])
+      ...pickRows(buttons, 'Not here? `/su stop-sign` lists every one.')
     ]
   }
 }

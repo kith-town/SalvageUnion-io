@@ -145,6 +145,8 @@ export function fakeAutocomplete(
     focused?: string
     userId?: string
     displayName?: string
+    channelId?: string
+    manageChannels?: boolean
   } = {}
 ): FakeAutocomplete {
   const responses: { name: string; value: string }[][] = []
@@ -156,6 +158,8 @@ export function fakeAutocomplete(
       getFocused: () => options.focused ?? ''
     },
     user: { id: options.userId ?? 'discord-tester', displayName: options.displayName },
+    channelId: options.channelId ?? null,
+    manageChannels: options.manageChannels ?? null,
     respond: (choices: { name: string; value: string }[]) => {
       responses.push(choices)
       return Promise.resolve()
