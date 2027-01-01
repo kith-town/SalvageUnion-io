@@ -3,10 +3,8 @@ import { BOT_RELAY_POST_ROLL_PATH } from 'game-domain/botWire'
 import { relayUrl } from 'kithtown/bot/relay'
 import { fakeKith as kithAnswering } from 'kithtown/client/testing'
 import type { CallDeps } from '../gameCalls'
-import { gameCall } from '../gameCalls'
+import { gameCall, STARTED_ALREADY, setUpAfter } from '../gameCalls'
 import { invitePreview } from '../games'
-import { setUpAfter } from '../kith'
-import { START_REFUSALS } from '../kithStart'
 import { KITH_BOT, ORG, PLAYER, world } from './gameWorld'
 
 /**
@@ -685,7 +683,7 @@ describe('a Campaign run on Kith (ADR-070)', () => {
     }
     expect(await gameCall('templates.createGame', starter, gm, deps)).toEqual({
       ok: false,
-      refusal: START_REFUSALS.already
+      refusal: STARTED_ALREADY
     })
     // The Game there gets its Kith side all the same.
     const kept = kith.state.asked.length

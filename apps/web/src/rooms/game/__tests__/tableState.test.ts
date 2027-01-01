@@ -79,7 +79,7 @@ describe('Safety Protocols', () => {
 
   test('shown or lifted on Kith.town, it is here too, and what was lifted here stays lifted', () => {
     const { room } = table()
-    const up = [{ id: 'k1', name: 'Rook', account: PLAYER, gm: MEDIATOR }]
+    const up = [{ id: 'k1', name: 'Rook', accounts: [PLAYER], gms: [MEDIATOR] }]
     expect(room.safety.hearKith({ rev: 1, up }, AT)).toEqual({ lifted: [], now: 'up' })
     expect(room.safety.isToldByKith()).toBe(true)
     expect(room.safety.stopSign(MEDIATOR)?.stop?.by).toBe('Rook')
@@ -88,7 +88,7 @@ describe('Safety Protocols', () => {
     room.safety.showStop(PLAYER, 's1', AT + 2)
     room.safety.takenByKith('s1', 'k2')
     room.safety.liftStop(PLAYER, AT + 3)
-    const told = { rev: 3, up: [{ id: 'k2', name: 'Rook', account: PLAYER, gm: MEDIATOR }] }
+    const told = { rev: 3, up: [{ id: 'k2', name: 'Rook', accounts: [PLAYER], gms: [MEDIATOR] }] }
     expect(room.safety.hearKith(told, AT + 4)).toEqual({ lifted: ['k2'], now: null })
   })
 

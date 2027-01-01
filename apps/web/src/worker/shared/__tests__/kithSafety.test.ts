@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test'
 import { fakeKith } from 'kithtown/client/testing'
 import type { SafetyChange } from 'kithtown/kith/core'
-import { RoomRefusal } from '../../../rooms/refusal'
+import { CampaignRefusal } from 'kithtown/kith/worker'
 import type { CallDeps } from '../gameCalls'
-import { safetyOnKith } from '../kithSafety'
+import { kithOf } from '../kithGames'
 import { testDb } from './d1'
 
 /** The Safety tab, which Kith.town keeps (kith.md §13): made-up people throughout. */
 
-const named = (id: string) => ({ discordId: id, person: id, accountId: `a-${id}` })
+const named = (id: string) => ({ discordId: id, person: `a-${id}`, accountId: `a-${id}` })
 const GM = named('100000000000000001')
 const PLAYER = named('100000000000000002')
 const LATE = named('100000000000000003')
@@ -25,7 +25,7 @@ function world() {
   const kith = fakeKith({ campaignId: 'k1', gm: GM.discordId, players: [PLAYER.discordId] })
   const deps = { db, kith: kith.binding, bot: undefined } as unknown as CallDeps
   const ask = (who: typeof GM, change: SafetyChange | null = null, gameId = 'g1') =>
-    safetyOnKith(deps, who, { gameId, change })
+    kithOf(deps).safety(who, gameId, change)
   return { ask, kith }
 }
 
@@ -35,7 +35,7 @@ describe('a Campaign’s Safety tab', () => {
     const added = await ask(PLAYER, { act: 'add', kind: 'line', body: 'Spiders' })
     expect(added).toMatchObject({ runs: false, lines: [{ kind: 'line', body: 'Spiders' }] })
     const id = added?.lines[0]?.id ?? ''
-    expect(await ask(PLAYER, { act: 'remove', id }).catch(e => e)).toBeInstanceOf(RoomRefusal)
+    expect(await ask(PLAYER, { act: 'remove', id }).catch(e => e)).toBeInstanceOf(CampaignRefusal)
     expect(await ask(GM, { act: 'remove', id })).toMatchObject({ runs: true, lines: [] })
   })
 
@@ -57,9 +57,9 @@ describe('a Campaign’s Safety tab', () => {
 
   test('nobody outside the Campaign has it, and nothing ill-formed is sent', async () => {
     const { ask, kith } = world()
-    expect(await ask(STRANGER).catch(e => e)).toBeInstanceOf(RoomRefusal)
+    expect(await ask(STRANGER).catch(e => e)).toBeInstanceOf(CampaignRefusal)
     const empty = await ask(PLAYER, { act: 'add', kind: 'line', body: ' ' }).catch(e => e)
-    expect(empty).toBeInstanceOf(RoomRefusal)
+    expect(empty).toBeInstanceOf(CampaignRefusal)
     expect(kith.state.asks).toEqual([])
   })
 

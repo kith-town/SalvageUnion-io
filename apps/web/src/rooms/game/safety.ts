@@ -1,4 +1,4 @@
-import type { StopState, StopViewer } from 'kithtown/kith/worker'
+import type { StopHeard, StopState, StopViewer } from 'kithtown/kith/worker'
 import {
   forgetStopPresser,
   hearKithStop,
@@ -47,12 +47,6 @@ export const STOP_SAID = {
 
 /** A showing the room took: the press's id, and whether the sign was down before it. */
 export type StopShown = { id: string; wentUp: boolean }
-
-/** What Kith.town says is up (`KithSite.stopped`), its people as the rooms here name them. */
-export type StopHeard = {
-  rev: number
-  up: { id: string; name: string; account: string | null; gm: string | null }[]
-}
 
 type StopRow = {
   updatedAt: number
@@ -165,7 +159,14 @@ export class GameSafety {
   hearKith(told: StopHeard, at: number): { lifted: string[]; now: 'up' | 'down' | null } {
     return this.store.sql.transaction(() => {
       const row = this.row()
-      const { state, lifted } = hearKithStop(row.state, told, at)
+      // The sign here names one of each: a Campaign has one Mediator.
+      const up = told.up.map(({ id, name, accounts, gms }) => ({
+        id,
+        name,
+        account: accounts[0] ?? null,
+        gm: gms[0] ?? null
+      }))
+      const { state, lifted } = hearKithStop(row.state, { rev: told.rev, up }, at)
       const was = row.state.at !== null
       const is = state.at !== null
       this.write({

@@ -2,12 +2,8 @@ import type { BotRelay } from 'game-domain/botWire'
 import type { RelayClient, RelayPostResult } from 'kithtown/bot/relay'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
-import type { StoppedAnswer } from 'kithtown/kith/worker'
-import { stoppedOf } from 'kithtown/kith/worker'
-import type { StopHeard } from '../../rooms/game/safety'
 import { reportError } from '../errorReports'
 import type { SharedDb } from './db'
-import { kithLinkOf } from './kith'
 import { outwardName } from './people'
 import { nameWhereShared } from './sharedChannel'
 
@@ -46,7 +42,12 @@ export async function kithOf(
 ): Promise<{ campaign: string; viewer: string } | null> {
   if (!env.SHARED || !env.KITH) return null
   try {
-    const campaign = await kithLinkOf(env.SHARED, gameId)
+    const row = await env.SHARED.prepare(
+      'select kith_campaign_id as campaign from kith_campaigns where id = ?1'
+    )
+      .bind(gameId)
+      .first<{ campaign: string | null }>()
+    const campaign = row?.campaign ?? null
     return campaign === null ? null : { campaign, viewer: await outwardName(env.SHARED, person) }
   } catch (error) {
     // The bot posts instead: better twice than not at all.
@@ -143,45 +144,4 @@ async function tableChannel(
     if (own !== null) return own.channelId
   }
   return null
-}
-
-/** The Games here linked to a Kith.town campaign. */
-async function gamesOn(db: SharedDb, kithCampaignId: string): Promise<string[]> {
-  const { results } = await db
-    .prepare('select id from kith_campaigns where kith_campaign_id = ?1')
-    .bind(kithCampaignId)
-    .all<{ id: string }>()
-  return results.map(row => row.id)
-}
-
-/**
- * Kith.town's word on a campaign's Stop Sign (`KithSite.stopped`): up or down
- * on every screen of its Games as it is there. Answers with what was lifted
- * here that Kith.town still has up.
- */
-export async function stopHeard(
-  raw: unknown,
-  deps: {
-    db: SharedDb
-    /** Who somebody Kith.town names is here (`KithSite.stopped`). */
-    person(names: readonly string[]): Promise<{ person: string } | null>
-    game(gameId: string): { hearStop(told: StopHeard): Promise<string[]> }
-  }
-): Promise<StoppedAnswer> {
-  const told = stoppedOf(raw)
-  if (told === null) throw new Error('not a Stop Sign')
-  const gameIds = await gamesOn(deps.db, told.kithCampaignId)
-  const named = async (names: readonly string[]) => (await deps.person(names))?.person ?? null
-  const up = await Promise.all(
-    told.up.map(async ({ id, name, names, gm }) => ({
-      id,
-      name,
-      account: await named(names),
-      gm: await named(gm)
-    }))
-  )
-  const lifted = await Promise.all(
-    gameIds.map(gameId => deps.game(gameId).hearStop({ rev: told.rev, up }))
-  )
-  return { ok: true, lifted: [...new Set(lifted.flat())] }
 }

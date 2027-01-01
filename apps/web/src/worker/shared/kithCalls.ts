@@ -1,23 +1,26 @@
-/** The calls of a Game run on Kith (ADR-070), as `./gameCalls.ts` answers them. */
+/** The calls of a Game run on Kith (ADR-070), as `./gameCalls.ts` answers them: the kit's, whole. */
 import type { SafetyChange } from 'kithtown/kith/core'
+import type { KithIntent } from 'kithtown/kith/worker'
 import type { CallDeps, Caller } from './gameCalls'
-import type { KithIntent } from './kith'
-import { answerKith, kithTable } from './kith'
-import { safetyOnKith } from './kithSafety'
-import { kithStart } from './kithStart'
+import { kithOf } from './kithGames'
 
 export const KITH_CALLS = {
-  'kith.start': async (who: Caller, a: { link?: true }, deps: CallDeps) => kithStart(deps, who, a),
+  /** Whether they may start a Campaign, and what they could link it to; `link`, their press of the dialog's button. */
+  'kith.start': async (who: Caller, a: { link?: true }, deps: CallDeps) =>
+    kithOf(deps).look(who, { link: a.link === true }),
+  /** The Kith table the Game is linked to, as the viewer sees it there. */
   'kith.table': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    kithTable(deps, who, a),
+    kithOf(deps).side(who, a.gameId),
+  /** In, maybe or out for the Kith table's next session; the table again. */
   'kith.answer': async (
     who: Caller,
     a: { gameId: string; sessionId: string; intent: KithIntent },
     deps: CallDeps
-  ) => answerKith(deps, who, a),
+  ) => kithOf(deps).answer(who, a.gameId, a.sessionId, a.intent),
+  /** The Safety tab, once `change` is made. Nobody, the Mediator included, is told who added a line. */
   'kith.safety': async (
     who: Caller,
     a: { gameId: string; change?: SafetyChange | null },
     deps: CallDeps
-  ) => safetyOnKith(deps, who, a)
+  ) => kithOf(deps).safety(who, a.gameId, a.change)
 }

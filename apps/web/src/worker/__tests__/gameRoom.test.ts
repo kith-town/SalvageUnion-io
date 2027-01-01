@@ -826,7 +826,7 @@ describe('the Campaign room Durable Object', () => {
     const { game, posts, quiet } = await bound('g-stop-heard', () =>
       Response.json({ ok: true, messageId: 'm' })
     )
-    const up = [{ id: 'k1', name: 'Rook', account: PLAYER, gm: CREATOR }]
+    const up = [{ id: 'k1', name: 'Rook', accounts: [PLAYER], gms: [CREATOR] }]
     expect(game.hearStop({ rev: 1, up })).toEqual([])
     expect(game.act(CREATOR, 'safety.stopSign', undefined as never)).toMatchObject({
       value: { stop: { mine: false, by: 'Rook' }, mayLift: true }

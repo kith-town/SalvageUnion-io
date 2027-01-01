@@ -8,11 +8,13 @@ Discord side"), as Duality Town's ADR-006 did for its live tables. Kith
 How a Game is kept on Kith.town is the kit's code, the same on every game site: `kithCampaigns`
 (`kithtown/kith/worker`) over the tables of `migrations/0035_kith_campaigns.sql`.
 `worker/shared/kithGames.ts` (`kithOf`) gives it this site's half: a Game's rows, its room and its
-channels. The tables it replaced hold what they held; only `catchUp` (hourly, `worker/shared/kithDay.ts`)
+channels, and its words for a refusal (`kithWords.ts`). Each call about a Campaign is one of the
+kit's steps (`join`, `leave`, `rename`, `side`, …), which throws a `CampaignRefusal` in those words.
+The tables it replaced hold what they held; only `catchUp` (hourly, `worker/shared/kithDay.ts`)
 reads them, for what an older Worker saved after the migration ran.
 
 1. **The link.** A Game names at most one Kith campaign, by its id (`kith_campaigns`). It is made on its own: a Game made here
-asks Kith for its side once it is saved (`setUpAfter`, `worker/shared/kith.ts`, Kith's
+asks Kith for its side once it is saved (`setUpAfter`, `worker/shared/gameCalls.ts`, Kith's
 `POST /v1/site-campaigns` as the Mediator), unless its Mediator picked a campaign (§12), and
 Kith answers with the first copy of it (§11), or links it once the Mediator first signs in to
 Kith.town. Nothing is pasted (Jrvs, Dec 16: no paste or transfer step); a Game made on kith.town
@@ -109,7 +111,7 @@ kit's pieces (`kithtown/kith/worker`). A press or a lift here changes the room
 at once (`rooms/game/safety.ts`), then goes to Kith (`tableDiscord.ts`), which
 tells the campaign's Discord without a name and every other site it is played
 on. One shown or lifted there reaches the room through `KithSite.stopped`
-(`worker/shared/stopSign.ts`), numbered, so an old word never undoes a newer
+(`GameRoom.hearStop`), numbered, so an old word never undoes a newer
 one; what was lifted here meanwhile is answered as lifted. Kith away, or the
 Game unlinked, the room's sign stands and the bot posts. Only the Mediator at
 the time of the press is ever told who pressed.
@@ -120,7 +122,7 @@ numbered copy of them, whole (`kith_campaigns`).
       let go, so copies may come twice or out of order. It is stored, then settled into the
       Game's room (`GameRoom.keep`, `rooms/game/copied.ts`). Kith sends each change
       until it is answered with the number, so one cut off part way is done again.
-    - **Changes go to Kith first** (`worker/shared/kithChange.ts`, the kit's `change` and `handOver`):
+    - **Changes go to Kith first** (the kit's steps):
       joining, leaving, removing, renaming, handing over, a new invite and deleting. The Game
       changes by the copy Kith answers with. **While Kith is away they wait**: nothing changes, and whoever
       asked is told so (Jrvs, 2026-12-24, removals and deletions too). Kith's no is said in its
@@ -144,8 +146,8 @@ for existing ones"), and none starts while Kith is away ("ask them to wait").
 they aren't linked, when Kith is away, or when they run campaigns on Kith that no
 game site has: they may pick one, whose name the Game takes. Their press is
 kept in `kith_members`. `games.create` and
-`templates.createGame` check it all again (`startOnKith`,
-`worker/shared/kithStart.ts`). Kith notes a pick under the Game's id before the
+`templates.createGame` check it all again (the
+kit's `startWith`). Kith notes a pick under the Game's id before the
 Game is made, so one it won't take, or twice never answers about, makes nothing;
 `link` has Kith ask again while the Game is being made, and a start that failed
 is offered and tried again under the same id (`kith_starts`). A Game Kith asked for passes. Games from before stand as they are. A
@@ -153,7 +155,7 @@ test build (`TEST_AUTH`) has no Kith and asks nothing.
 13. **Safety.** The Safety tab (`GameSafety`, the kit's `<st-safety>`) shows
 every member the Game's lines and veils, the codes of conduct and, for a
 player, a suggestion box. Kith.town keeps them all and this site keeps nothing:
-`kith.safety` (`worker/shared/kithSafety.ts`) passes on who asks. Never log one:
+`kith.safety` passes on who asks. Never log one:
 nobody, the Mediator included, is told who added a line. Codes of conduct are
 written on Kith.town.
 14. **Wiki.** The Wiki tab (`GameWiki`, the kit's `<st-wiki>`) shows and edits the

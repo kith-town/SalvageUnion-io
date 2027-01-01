@@ -12,8 +12,7 @@ import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'
 import type { CallDeps } from './shared/gameCalls'
-import { gameCall } from './shared/gameCalls'
-import { setUpAfter } from './shared/kith'
+import { gameCall, setUpAfter } from './shared/gameCalls'
 import { crossOrigin } from './shared/refusals'
 
 type AccountStub = ReturnType<CallDeps['account']>

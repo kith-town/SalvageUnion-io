@@ -7,7 +7,13 @@
  */
 
 import type { CampaignCopy } from 'kithtown/client'
-import type { CampaignSite, KithCampaigns, SiteChannels, SitePerson } from 'kithtown/kith/worker'
+import type {
+  CampaignSite,
+  KithCampaigns,
+  SiteChannels,
+  SiteInvites,
+  SitePerson
+} from 'kithtown/kith/worker'
 import { kithCampaigns } from 'kithtown/kith/worker'
 import { d1Sql } from 'kithtown/worker/d1'
 import { SITE_URL } from '../../lib/siteUrl'
@@ -19,6 +25,8 @@ import { profileOf } from './accounts'
 import { bindChannel, bindingBy, bindingsIn } from './channelBindings'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
+import { gameOfInvite, membershipOf } from './games'
+import { KITH_WORDS } from './kithWords'
 import { outwardName } from './people'
 import { bindablePlaces } from './pickedChannel'
 import { bringBack } from './rejoin'
@@ -31,9 +39,13 @@ export type KithGamesDeps = Pick<
 >
 
 /** The Campaigns here, as Kith.town keeps them. */
-export const kithOf = (deps: KithGamesDeps): KithCampaigns => kithCampaigns(gamesOnKith(deps))
+export const kithOf = (deps: KithGamesDeps, ending: Ending = {}): KithCampaigns =>
+  kithCampaigns(gamesOnKith(deps, ending))
 
-function gamesOnKith(deps: KithGamesDeps): CampaignSite {
+/** How a Game is deleted: `dropTemplateUnits` takes a template's untouched units with it. */
+type Ending = { dropTemplateUnits?: true }
+
+function gamesOnKith(deps: KithGamesDeps, ending: Ending): CampaignSite {
   const { db, game, account } = deps
   return {
     sql: d1Sql(db as never),
@@ -41,6 +53,8 @@ function gamesOnKith(deps: KithGamesDeps): CampaignSite {
     kith: deps.kith,
     takes: null,
     nameMax: GAME_NAME_MAX,
+    runner: 'Mediator',
+    words: KITH_WORDS,
     newId: deps.newId,
     ...(deps.waitUntil ? { waitUntil: deps.waitUntil } : {}),
     url: gameId => `${SITE_URL}/campaigns/${gameId}`,
@@ -88,6 +102,19 @@ function gamesOnKith(deps: KithGamesDeps): CampaignSite {
         })
       await room.republish()
     },
+    async rename(gameId, name, by) {
+      await act(game(gameId), by.accountId, 'updateSettings', { name })
+      await game(gameId).republish()
+    },
+    async unseat(gameId, accountId, by) {
+      if ((await membershipOf(db, gameId, accountId, { hidden: true })) === null) return
+      const answer = await game(gameId).dismiss(by.accountId, accountId)
+      if (!answer.ok) throw new RoomRefusal(answer.refusal)
+      await game(gameId).republish()
+    },
+    end: (gameId, by) => endGame(game(gameId), by.accountId, ending),
+    invites: invitesOf(deps),
+    stops: { hear: (gameId, told) => game(gameId).hearStop(told) },
 
     // The room's own word on who is in it, whatever the shared rows missed.
     refresh: async gameId => void (await game(gameId).republish()),
@@ -140,6 +167,48 @@ function gamesOnKith(deps: KithGamesDeps): CampaignSite {
   }
 }
 
+/** The Game ends: everybody's units go to their Builder, and its rows with it. */
+export async function endGame(room: GameRoomStub, person: string, ending: Ending): Promise<void> {
+  const answer = await room.disband(person, ending)
+  if (!answer.ok) throw new RoomRefusal(answer.refusal)
+  await room.republish()
+}
+
+/** The Game's own invites: for one not on Kith.town, and for somebody Kith.town can't name. */
+function invitesOf(deps: KithGamesDeps): SiteInvites {
+  const { db, game, account } = deps
+  const codeOf = (gameId: string, mediator: string) =>
+    act(game(gameId), mediator, 'inviteCode', undefined as never)
+  return {
+    of: code => gameOfInvite(db, code.trim().toUpperCase()),
+    async code(gameId, { accountId }) {
+      const code = await codeOf(gameId, accountId)
+      await game(gameId).republish()
+      return code
+    },
+    async renew(gameId, { accountId }) {
+      const { code } = await act(game(gameId), accountId, 'resetInvite', undefined as never)
+      await game(gameId).republish()
+      return code
+    },
+    async seat(gameId, { accountId }, followed) {
+      const room = game(gameId)
+      const [profile, code] = await Promise.all([
+        profileOf(deps, named({ accountId, name: '' })),
+        // Kith.town's, from somebody it can't name: in by the room's own.
+        followed ?? mediatorOf(db, gameId).then(mediator => codeOf(gameId, mediator)),
+        // Noted before the join, as a start is. A refused join leaves a note for a Game
+        // they are not in, which deletion's forget passes over.
+        account(accountId).joinedGame(gameId)
+      ])
+      // Back after a removal: what it took comes back too (r6 C7).
+      if ((await act(room, accountId, 'redeem', { code, profile })) === 'joined')
+        await bringBack(room, account(accountId), gameId, accountId, deps.newId)
+      await room.republish()
+    }
+  }
+}
+
 const named = ({ accountId }: SitePerson) => ({ accountId, person: accountId })
 
 type Seat = { person: string; mediator: boolean }
@@ -155,7 +224,7 @@ async function membersOf(db: SharedDb, gameId: string): Promise<Seat[]> {
   return results.map(({ person, mediator }) => ({ person, mediator: mediator === 1 }))
 }
 
-export async function mediatorOf(db: SharedDb, gameId: string): Promise<string> {
+async function mediatorOf(db: SharedDb, gameId: string): Promise<string> {
   const gm = (await membersOf(db, gameId)).find(one => one.mediator)
   if (gm === undefined) throw new Error('that Game has no Mediator')
   return gm.person

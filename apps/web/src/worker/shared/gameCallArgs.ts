@@ -68,7 +68,7 @@ export const CALL_ARGS = {
     sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/),
     intent: z.enum(['in', 'maybe', 'out'])
   }),
-  // Checked by the kit as it is made (`./kithSafety.ts`).
+  // Checked by the kit as it is made.
   'kith.safety': GAME.extend({ change: z.unknown() }),
   'channelBindings.postRoll': GAME.extend({
     pilotId: z.string().optional(),
