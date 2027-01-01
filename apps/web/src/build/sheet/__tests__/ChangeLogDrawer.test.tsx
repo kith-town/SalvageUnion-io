@@ -313,50 +313,37 @@ describe('Sheet — Change Log menu wiring', () => {
     connected(<Sheet kind="pilot" id={pilot.id} />)
     const sources = () =>
       batches.flatMap(batch => batch.ops.map(op => (op as { source?: string }).source))
-    // After each write the sheet asks the log again. All of it lands inside one act, its answer
-    // too: with `waitFor` the answer can come between two acts, or after the test.
-    const written = (source: string, times = 1) =>
+    // A press, its write, and the log the sheet asks again after it, all inside one act:
+    // an answer that came between two acts, or after the test, would fail it.
+    const press = (on: Element, keys: object, source?: string, times = 1) =>
       act(async () => {
+        fireEvent.keyDown(on, { ctrlKey: true, ...keys })
         const made = () => sources().filter(each => each === source).length
-        for (let tries = 0; made() < times && tries < 200; tries++) await Bun.sleep(5)
-        await Bun.sleep(20)
-        expect(made()).toBe(times)
+        for (let tries = 0; source && made() < times && tries < 200; tries++) await Bun.sleep(5)
+        for (let asked = -1; asked !== acts.length; await Bun.sleep(25)) asked = acts.length
+        if (source) expect(made()).toBe(times)
       })
 
-    await act(async () => {
-      fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
-    })
-    await written(`live-sheet-undo:${op2}`)
+    await press(document.body, { key: 'z' }, `live-sheet-undo:${op2}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.callsign).toBe('Spook')
     expect(sources()).not.toContain('live-sheet-undo:elsewhere')
 
     // The log has not caught up: the next press still steps one further back.
-    await act(async () => {
-      fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
-    })
-    await written(`live-sheet-undo:${op1}`)
+    await press(document.body, { key: 'z' }, `live-sheet-undo:${op1}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.motto).toBe('Old words.')
     expect(sources().filter(source => source === `live-sheet-undo:${op2}`)).toHaveLength(1)
 
     // Ctrl+Shift+Z puts back the newest undone, and Ctrl+Y the one before (r5 C2).
-    await act(async () => {
-      fireEvent.keyDown(document.body, { key: 'Z', ctrlKey: true, shiftKey: true })
-    })
-    await written(`live-sheet-redo:${op1}`)
+    await press(document.body, { key: 'Z', shiftKey: true }, `live-sheet-redo:${op1}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.motto).toBe('Everything burns.')
-    await act(async () => {
-      fireEvent.keyDown(document.body, { key: 'y', ctrlKey: true })
-    })
-    await written(`live-sheet-redo:${op2}`)
+    await press(document.body, { key: 'y' }, `live-sheet-redo:${op2}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.callsign).toBe('Ghost')
 
     // In a text field Ctrl+Z is the field's own.
     const field = document.createElement('input')
     document.body.append(field)
     const before = batches.length
-    await act(async () => {
-      fireEvent.keyDown(field, { key: 'z', ctrlKey: true })
-    })
+    await press(field, { key: 'z' })
     field.remove()
     expect(batches.length).toBe(before)
 
@@ -366,10 +353,7 @@ describe('Sheet — Change Log menu wiring', () => {
     const search = document.createElement('input')
     box.append(search)
     document.body.append(box)
-    await act(async () => {
-      fireEvent.keyDown(search, { key: 'z', ctrlKey: true })
-    })
+    await press(search, { key: 'z' }, `live-sheet-undo:${op2}`, 2)
     box.remove()
-    await written(`live-sheet-undo:${op2}`, 2)
   })
 })
