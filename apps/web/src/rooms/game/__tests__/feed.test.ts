@@ -7,7 +7,8 @@ import {
   CHANGED_FIRST,
   CHANGED_FIRST_BY_YOU,
   gameSnapshot,
-  readClientMessage
+  readClientMessage,
+  roomUnit
 } from '../feed'
 import { readerOf } from '../readers'
 import { AT, bodies, MEDIATOR, op, PLAYER, STRANGER, table } from './harness'
@@ -166,27 +167,34 @@ describe('what a Campaign room tells a socket', () => {
 
 describe('what the sender of a batch hears', () => {
   test('an ack, or the reason it was declined', () => {
-    expect(
-      batchAnswer(['a', 'b'], {
-        ok: true,
-        applied: [
-          { id: 'a', seq: 1 },
-          { id: 'b', seq: 2 }
-        ],
-        fresh: ['b']
-      })
-    ).toEqual({ type: 'ack', opIds: ['a', 'b'], fresh: ['b'] })
-    expect(
-      batchAnswer(['a'], { ok: false, opId: 'a', reason: 'conflict', fields: ['motto', 'name'] })
-    ).toEqual({ type: 'declined', opIds: ['a'], reason: CHANGED_FIRST })
+    const applied = [
+      { id: 'a', seq: 1 },
+      { id: 'b', seq: 2 }
+    ]
+    expect(batchAnswer(['a', 'b'], { ok: true, applied, fresh: ['b'] }, null)).toEqual({
+      type: 'ack',
+      opIds: ['a', 'b'],
+      fresh: ['b']
+    })
+    const unit = wired().room.store.requireUnit('p1')
+    const refused = { ok: false, opId: 'a' } as const
+    const conflict = { ...refused, reason: 'conflict' as const, fields: ['name'], unit }
+    expect(batchAnswer(['a'], conflict, 'g1')).toEqual({
+      type: 'declined',
+      opIds: ['a'],
+      reason: CHANGED_FIRST,
+      unit: roomUnit(unit, 'g1')
+    })
+    // A transfer is all or none, so its page has nothing to merge.
+    expect(batchAnswer(['a', 'b'], conflict, 'g1')).not.toHaveProperty('unit')
     // Their own change from another screen is not "someone else's".
-    expect(
-      batchAnswer(['a'], { ok: false, opId: 'a', reason: 'conflict', fields: ['name'], own: true })
-    ).toEqual({ type: 'declined', opIds: ['a'], reason: CHANGED_FIRST_BY_YOU })
+    expect(batchAnswer(['a'], { ...conflict, own: true }, 'g1')).toMatchObject({
+      reason: CHANGED_FIRST_BY_YOU
+    })
     expect(CHANGED_FIRST_BY_YOU).not.toMatch(/Someone|motto|current[A-Z]/)
     // Plain words, and no stored field's name (LG-03).
     expect(CHANGED_FIRST).not.toMatch(/motto|name|current[A-Z]/)
-    expect(batchAnswer(['a'], { ok: false, opId: 'a', reason: 'invalid', message: 'No' })).toEqual({
+    expect(batchAnswer(['a'], { ...refused, reason: 'invalid', message: 'No' }, 'g1')).toEqual({
       type: 'declined',
       opIds: ['a'],
       reason: 'No'

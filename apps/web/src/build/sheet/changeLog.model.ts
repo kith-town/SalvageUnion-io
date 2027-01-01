@@ -13,6 +13,8 @@ import { mechMaxima, pilotMaxima } from 'game-domain/rules/crewStatus'
 import type { Crawler } from 'game-domain/schemas/crawler'
 import type { Mech } from 'game-domain/schemas/mech'
 import type { Pilot } from 'game-domain/schemas/pilot'
+import type { FieldChange } from 'kithtown/saving'
+import { takenBack } from 'kithtown/saving'
 import { crawlerMaxSP } from 'salvageunion-reference/rules'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import type { EntityLogRow } from '../../rooms/ops'
@@ -21,7 +23,7 @@ import { MERGED } from './changeStory.model'
 import type { LogDefaults, LogLine } from './logLines.model'
 import { lineText, namesMoved, REFS, rowLines } from './logLines.model'
 import { recordLines } from './logRecords.model'
-import { idOf, list, same } from './logValues.model'
+import type { Keyed } from './logValues.model'
 import { heldByLater, isPartField, partsTakenBack } from './partsTakenBack.model'
 
 /** One write: its rows, newest change first in the log. */
@@ -53,7 +55,7 @@ export type LogChange = {
 }
 
 /** One field of a write: absent sides are undefined. */
-export type LogField = { field: string; before: unknown; after: unknown }
+export type LogField = FieldChange
 
 /**
  * What each of a sheet's absent numbers stands for (r3 B4): a pool nobody has
@@ -155,111 +157,6 @@ export function splitJustNow(
   }
 }
 
-/** What `from` holds that `to` does not, by value, counting repeats. */
-export function without(from: readonly unknown[], to: readonly unknown[]): unknown[] {
-  const left = [...to]
-  return from.filter(item => {
-    const at = left.findIndex(other => same(item, other))
-    if (at === -1) return true
-    left.splice(at, 1)
-    return false
-  })
-}
-
-/** What `from` holds that `to` does not, by value, counting repeats, each with its place in `from`. */
-export function withoutAt(
-  from: readonly unknown[],
-  to: readonly unknown[]
-): { item: unknown; at: number }[] {
-  const left = [...to]
-  return from.flatMap((item, at) => {
-    const found = left.findIndex(other => same(item, other))
-    if (found === -1) return [{ item, at }]
-    left.splice(found, 1)
-    return []
-  })
-}
-
-/** Where in `result` the thing at `before[at]` goes back (r6 E15). */
-function placeOf(result: readonly unknown[], before: readonly unknown[], at: number): number {
-  // After the nearest thing that stood before it and is still there…
-  for (let earlier = at - 1; earlier >= 0; earlier--) {
-    const found = result.findIndex(other => same(other, before[earlier]))
-    if (found !== -1) return found + 1
-  }
-  // …else ahead of the nearest that stood after it, else at the end.
-  for (let later = at + 1; later < before.length; later++) {
-    const found = result.findIndex(other => same(other, before[later]))
-    if (found !== -1) return found
-  }
-  return result.length
-}
-
-/** Put each of `back` into `result` where it stood in `before` (r6 E15). */
-export function putBackInPlace(
-  result: unknown[],
-  before: readonly unknown[],
-  back: readonly { item: unknown; at: number }[]
-): unknown[] {
-  for (const { item, at } of back) result.splice(placeOf(result, before, at), 0, item)
-  return result
-}
-
-/**
- * A list as it is now with one write's move taken back: what the write took
- * off goes back where it stood (r6 E15), what it put on comes off (one of
- * each, where it is still there), and a thing it altered (same id) reads as
- * it did before. Everything else in the list stays as it is.
- */
-function reverseList(
-  now: readonly unknown[],
-  before: readonly unknown[],
-  after: readonly unknown[]
-): unknown[] {
-  const result = [...now]
-  const removedAt = withoutAt(before, after)
-  const removed = removedAt.map(({ item }) => item)
-  for (const item of without(after, before)) {
-    const id = idOf(item)
-    const was = id === undefined ? -1 : removed.findIndex(old => idOf(old) === id)
-    const at =
-      id === undefined
-        ? result.findIndex(other => same(item, other))
-        : result.findIndex(other => idOf(other) === id)
-    if (was !== -1) {
-      // Altered, and still on the sheet: back to how it read. Gone since: left gone.
-      if (at !== -1) result[at] = removed[was]
-      removed.splice(was, 1)
-      removedAt.splice(was, 1)
-    } else if (at !== -1) result.splice(at, 1)
-  }
-  return putBackInPlace(result, before, removedAt)
-}
-
-export type Keyed = Record<string, unknown>
-
-export const keyed = (value: unknown): Keyed | null =>
-  value === undefined || value === null
-    ? {}
-    : typeof value === 'object' && !Array.isArray(value)
-      ? (value as Keyed)
-      : null
-
-/**
- * A keyed record (conditions by slug, an item's choices) as it is now with one
- * write's move taken back (r4 E3): each key the write set or dropped reads as
- * it did before, and every other key stays as it is.
- */
-function reverseKeyed(now: Keyed, before: Keyed, after: Keyed): Keyed | undefined {
-  const result = { ...now }
-  for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-    if (same(before[key], after[key])) continue
-    if (key in before) result[key] = before[key]
-    else delete result[key]
-  }
-  return Object.keys(result).length === 0 ? undefined : result
-}
-
 /**
  * The patch that reverses one change on the sheet as it is now (r3 B1). A
  * list field takes back only what the change moved, a keyed record only the
@@ -270,25 +167,8 @@ export function reverseChange(
   now: Readonly<Record<string, unknown>>
 ): Record<string, unknown> {
   const parts = partsTakenBack(change, now)
-  const patch: Record<string, unknown> = { ...parts }
-  for (const { field, before, after } of change.fields) {
-    if (parts !== null && isPartField(field)) continue
-    const was = list(before)
-    const became = list(after)
-    const current = list(now[field])
-    const listed = Array.isArray(before) || Array.isArray(after)
-    if (listed && was && became && current) {
-      patch[field] = reverseList(current, was, became)
-      continue
-    }
-    const [wasKeyed, becameKeyed, nowKeyed] = [keyed(before), keyed(after), keyed(now[field])]
-    const maps = [before, after].some(side => side !== null && typeof side === 'object')
-    patch[field] =
-      maps && wasKeyed && becameKeyed && nowKeyed
-        ? reverseKeyed(nowKeyed, wasKeyed, becameKeyed)
-        : before
-  }
-  return patch
+  const others = change.fields.filter(({ field }) => parts === null || !isPartField(field))
+  return { ...parts, ...takenBack(others, now) }
 }
 
 /**

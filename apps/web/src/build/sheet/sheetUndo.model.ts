@@ -28,7 +28,7 @@ import { inUnitTurns } from '../../lib/writeInTurn'
 import { buildSheetCopy } from '../../messages/build-sheet'
 import { libCargoCopy } from '../../messages/lib-cargo'
 import { madeAnyInThisTab, madeInThisTab, stoodBack } from '../../replica/madeHere'
-import { allSent, onOutboxFlushed, onRefusedEdits, refusedEdits } from '../../replica/outbox'
+import { allSent, editsAside, onOutboxFlushed, onSetAside } from '../../replica/outbox'
 import { sheetRedo, sheetUndo } from '../../replica/provenance'
 import { onRoomOpen, roomOrStandIn as roomOf } from '../../replica/roomSocket'
 import { WritesBlockedOffline } from '../../replica/sync'
@@ -493,7 +493,7 @@ export function useSheetUndo({
       if (owed.current || madeAnyInThisTab()) void look()
     }
     ask()
-    const refused = new Set(refusedEdits().map(({ op }) => op.id))
+    const refused = new Set(editsAside().map(({ op }) => op.id))
     const stops = [
       onRoomOpen(ask),
       onUnitWriteRefused(unit => {
@@ -502,8 +502,8 @@ export function useSheetUndo({
         offered.current = UNSAVED
         recheck()
       }),
-      onRefusedEdits(() => {
-        const fresh = refusedEdits().filter(({ op }) => op.unitId === id && !refused.has(op.id))
+      onSetAside(() => {
+        const fresh = editsAside().filter(({ op }) => op.unitId === id && !refused.has(op.id))
         if (fresh.length === 0) return
         for (const { op } of fresh) refused.add(op.id)
         // An undo may be among them, or folded into one: the log says which landed.

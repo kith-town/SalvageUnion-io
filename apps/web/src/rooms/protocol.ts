@@ -55,7 +55,7 @@ export const RoomOpSchema = z.object({
   source: z.string(),
   state: z.enum(OP_STATES),
   patch: Body,
-  unset: z.array(z.string()).optional(),
+  unset: z.array(z.string()).readonly().optional(),
   before: Body.nullable(),
   reason: z.string().optional()
 })
@@ -162,7 +162,13 @@ export const ServerMessageSchema = z.discriminatedUnion('type', [
     /** The op ids this batch applied; the others had landed before (a resend, a replay). */
     fresh: z.array(z.string())
   }),
-  z.object({ type: z.literal('declined'), opIds: z.array(z.string()), reason: z.string() }),
+  z.object({
+    type: z.literal('declined'),
+    opIds: z.array(z.string()),
+    reason: z.string(),
+    /** One edit made on an older copy: the newer one, to merge it with (`replica/outbox.ts`). */
+    unit: RoomUnitSchema.optional()
+  }),
   z.object({ type: z.literal('answered'), id: z.string(), value: z.unknown().optional() }),
   z.object({ type: z.literal('refused'), id: z.string(), reason: z.string() }),
   z.object({ type: z.literal('presence'), here: z.array(z.string()) })

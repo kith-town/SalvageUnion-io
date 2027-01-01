@@ -151,10 +151,20 @@ const BURST_MS = 16
 /** Waits before reopening a dropped socket: doubling, at most 30 s. */
 const RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000]
 
+/** What a batch is sent with. */
+type SubmitOptions = {
+  /** Made offline (the outbox's), which the room takes only on the player's own units. */
+  replayed?: boolean
+  /** Told of an edit that is in: its unit as the room has it since. */
+  landed?: (unit: RoomUnit) => void
+}
+
 /** A batch sent and not yet answered, keyed by its first op's id; a null refusal is its ack, with the ids it applied. */
 type Batch = {
   ops: readonly OpInput[]
   replayed: boolean
+  /** The unit of its first op, as the room last said it since. */
+  unit?: RoomUnit
   settle: (refusal: Error | null, fresh?: readonly string[]) => void
 }
 
@@ -163,9 +173,8 @@ type Pending = { resolve: (value: unknown) => void; reject: (refusal: Error) => 
 
 /** A room this tab holds open, to send its ops and its acts. */
 export type Room = {
-  /** One batch; `replayed` when it was made offline (the outbox's), which the room takes only on the player's own units. */
-  /** Answers the op ids this batch applied; one that had landed before is not among them. */
-  submit(ops: readonly OpInput[], options?: { replayed?: boolean }): Promise<readonly string[]>
+  /** One batch. Answers the op ids it applied; one that had landed before is not among them. */
+  submit(ops: readonly OpInput[], options?: SubmitOptions): Promise<readonly string[]>
   /** Do not send the batch opening with op `id` again: whoever sent it has been told, or keeps it. */
   withdraw?(id: string): void
   /** One named write the room decides (`salvageArea.spend`, …): its value, or a `RoomDeclined`. */
@@ -298,7 +307,15 @@ export async function roomReady(
 }
 
 /** A batch or act the room declined: its reason is the refusal the player is shown. */
-export class RoomDeclined extends Error {}
+export class RoomDeclined extends Error {
+  constructor(
+    reason: string,
+    /** The newer copy an edit ran into, where that is why: the two can be merged (`outbox.ts`). */
+    readonly unit?: RoomUnit
+  ) {
+    super(reason)
+  }
+}
 
 /**
  * Keep a socket open on the room at `path`, folding what it says into
@@ -465,11 +482,12 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
             reason?: string
             reread?: unknown
             op?: { seq?: number | null; patch?: object }
+            unit?: RoomUnit
           }
         | undefined
       if (reply?.type === 'ack') answer(reply.opIds ?? [], null, reply.fresh ?? reply.opIds ?? [])
       else if (reply?.type === 'declined')
-        answer(reply.opIds ?? [], new RoomDeclined(reply.reason ?? ''))
+        answer(reply.opIds ?? [], new RoomDeclined(reply.reason ?? '', reply.unit))
       else if (reply?.type === 'answered' || reply?.type === 'refused') {
         const pending = acting.get(reply.id ?? '')
         if (pending === undefined) return
@@ -478,6 +496,9 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
         else pending.reject(new RoomDeclined(reply.reason ?? ''))
       } else {
         foldRoomMessage(scope, data)
+        if (reply?.type === 'applied' && reply.unit !== undefined)
+          for (const batch of waiting.values())
+            if (batch.ops[0]?.unitId === reply.unit.appId) batch.unit = reply.unit
         // What a Game holds changed: its Games reads go again (`roomCalls.ts`).
         if (changesGames(reply)) noteRoomChange()
       }
@@ -529,8 +550,9 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
             // The same batch sent again (a Downtime step's): one answer is both's,
             // but only the first of them applied it.
             before?.settle(refusal, fresh)
-            if (refusal === null) resolve(before === undefined ? fresh : [])
-            else reject(refusal)
+            if (refusal !== null) return reject(refusal)
+            if (batch.unit !== undefined) options?.landed?.(batch.unit)
+            resolve(before === undefined ? fresh : [])
           }
         }
         waiting.set(first.id, batch)

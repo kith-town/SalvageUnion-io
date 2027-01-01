@@ -10,6 +10,7 @@ import {
 import { RefusedEdits } from '../build/account/RefusedEdits'
 import { firstPaintSchemas, isFrontDoor, routeSchemas } from '../build/account/signedOutView.model'
 import { TestAuthBridge } from '../build/account/TestAuthBridge'
+import { WhichToKeep } from '../build/account/WhichToKeep'
 import type { EntitySurfaceValue } from '../components/index'
 import { EntitySurfaceProvider, ToasterMount } from '../components/index'
 import { MobileSearchIsland } from '../components/islands/MobileSearchIsland'
@@ -143,6 +144,7 @@ function RootComponent() {
             which is exactly when its work runs. */}
         <ReplicaSync />
         <RefusedEdits />
+        <WhichToKeep />
         {/* Who is signed in, left for the SRD's bar to show. */}
         <AccountHintSync />
         {/* A test seam, compiled out of production builds — see its header. */}

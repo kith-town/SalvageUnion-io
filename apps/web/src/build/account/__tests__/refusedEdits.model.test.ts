@@ -2,8 +2,8 @@
 
 import { expect, test } from 'bun:test'
 import { mechFixture, pilotFixture } from '../../../components/__tests__/fixtures'
-import type { RefusedEdit } from '../../../replica/outbox'
 import type { UnitsState } from '../../../replica/units'
+import type { RefusedEdit } from '../../../replica/waitingEdits'
 import { refusedLines, refusedPatch } from '../refusedEdits.model'
 
 type Body = Record<string, unknown>
@@ -96,7 +96,7 @@ test('what the sheet already shows is not made twice', () => {
     { abilities: ['a', 'c'], genericInventory: [rope] }
   )
   const now = { abilities: ['a', 'c', 'd'], genericInventory: [rope, lamp] }
-  expect(refusedPatch(edit, now)).toEqual(now)
+  expect(refusedPatch(edit, now)).toEqual({})
   expect(lines(edit, now)).toEqual([])
 })
 
@@ -157,7 +157,7 @@ test('a mark on a part is not made again once a copy of it has come off: the key
     modules: [],
     systemConditions: { 'red-laser#2': 'damaged' }
   }
-  expect(refusedPatch(edit, now)).toEqual({ systemConditions: { 'red-laser#2': 'damaged' } })
+  expect(refusedPatch(edit, now)).toEqual({})
   expect(lines(edit, now)).toEqual([])
   // The copies as they were: the mark goes on.
   expect(refusedPatch(edit, { ...lasers })).toEqual({

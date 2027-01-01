@@ -156,13 +156,22 @@ export const CHANGED_FIRST_BY_YOU =
   'You changed that on another screen first. Check it, then try again.'
 
 /** What the sender of a batch hears: `ack`, or why it was declined. */
-export function batchAnswer(opIds: string[], result: SubmitResult): ServerMessage {
+export function batchAnswer(
+  opIds: string[],
+  result: SubmitResult,
+  gameId: string | null
+): ServerMessage {
   if (result.ok) return { type: 'ack', opIds, fresh: result.fresh }
   if (result.reason !== 'conflict') return refusedBatch(opIds, result.message)
-  return refusedBatch(opIds, result.own === true ? CHANGED_FIRST_BY_YOU : CHANGED_FIRST)
+  const refused = refusedBatch(opIds, result.own === true ? CHANGED_FIRST_BY_YOU : CHANGED_FIRST)
+  // One edit alone is merged with the newer copy by its author's page; a transfer is not.
+  return opIds.length === 1 ? { ...refused, unit: roomUnit(result.unit, gameId) } : refused
 }
 
-export function refusedBatch(opIds: string[], reason: string): ServerMessage {
+export function refusedBatch(
+  opIds: string[],
+  reason: string
+): Extract<ServerMessage, { type: 'declined' }> {
   return { type: 'declined', opIds, reason }
 }
 

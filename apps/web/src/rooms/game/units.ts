@@ -8,6 +8,9 @@ import {
 } from 'game-domain/links/linkRules'
 import { parseUnit } from 'game-domain/ops/applyOp'
 import { pilotLabelOf } from 'game-domain/pilotLabel'
+import type { ChangeLogKind } from 'game-domain/schemas/changeLog'
+import type { BatchStore } from 'kithtown/saving'
+import { applyBatch, OpOfAnother } from 'kithtown/saving'
 import type { ApplyOp, OpInput } from '../ops'
 import { RoomRefusal } from '../refusal'
 import { hiddenFrom, readerOf } from './readers'
@@ -65,17 +68,16 @@ export type SubmitResult =
   /** `fresh`: the op ids this batch applied; the rest of `applied` had landed before. */
   | { ok: true; applied: { id: string; seq: number }[]; fresh: string[] }
   /** `own`: every change the op ran into was the sender's own, made from another screen. */
-  | { ok: false; opId: string; reason: 'conflict'; fields: string[]; own?: true }
+  | {
+      ok: false
+      opId: string
+      reason: 'conflict'
+      fields: string[]
+      /** The unit as it stands, for its author's page to merge with. */
+      unit: UnitRow
+      own?: true
+    }
   | { ok: false; opId: string; reason: 'invalid'; message: string }
-
-type Refused = Extract<SubmitResult, { ok: false }>
-
-/** Thrown inside a batch's transaction to roll it back, and caught outside it. */
-class BatchRefused extends Error {
-  constructor(readonly result: Refused) {
-    super(result.reason)
-  }
-}
 
 export class GameUnits {
   constructor(
@@ -172,61 +174,30 @@ export class GameUnits {
     writable: (input: OpInput) => UnitRow
   ): SubmitResult {
     try {
-      return this.store.sql.transaction(() => {
-        const applied: { id: string; seq: number }[] = []
-        const fresh: string[] = []
-        for (const input of ops) {
-          const seen = this.store.op(input.id)
-          if (seen !== null) {
-            if (seen.unitId !== input.unitId) {
-              throw new RoomRefusal(`Op ${input.id} names another unit`)
-            }
-            if (seen.seq !== null) applied.push({ id: seen.id, seq: seen.seq })
-            continue
-          }
-          applied.push({ id: input.id, seq: this.applyTo(writable(input), input, actor) })
-          fresh.push(input.id)
-        }
-        return { ok: true, applied, fresh } as const
-      })
+      const result = applyBatch(this.batchStore, this.applyOp, actor, ops, writable)
+      if (result.ok || result.reason !== 'conflict') return result
+      const input = ops.find(op => op.id === result.opId) as OpInput
+      const unit = this.store.requireUnit(input.unitId)
+      return {
+        ...result,
+        unit,
+        ...(this.metOwn(unit, input, result.fields, actor) ? { own: true } : {})
+      }
     } catch (error) {
-      if (error instanceof BatchRefused) return error.result
+      if (error instanceof OpOfAnother) throw new RoomRefusal(error.message)
       throw error
     }
   }
 
-  /** Run `input` through `applyOp` and store the op and the new snapshot, or refuse the batch. */
-  private applyTo(unit: UnitRow, input: OpInput, author: string): number {
-    const result = this.applyOp(this.store.asUnit(unit), input)
-    if (!result.ok) {
-      throw new BatchRefused(
-        result.reason === 'conflict'
-          ? {
-              ok: false,
-              opId: input.id,
-              reason: 'conflict',
-              fields: result.fields,
-              ...(this.metOwn(unit, input, result.fields, author) ? { own: true as const } : {})
-            }
-          : { ok: false, opId: input.id, reason: 'invalid', message: result.message }
-      )
+  /** The rows as the kit's `applyBatch` reads and writes them. */
+  private readonly batchStore: BatchStore<UnitRow, EntityKind, ChangeLogKind> = {
+    op: id => this.store.op(id),
+    unitOf: row => this.store.asUnit(row),
+    transaction: work => this.store.sql.transaction(work),
+    put: (row, { body, headSeq, fieldSeqs }, op) => {
+      this.store.putOp({ ...op, supersededBy: null })
+      this.store.putUnit({ ...row, body, headSeq, fieldSeqs, updatedAt: op.at })
     }
-    this.store.putOp({
-      ...input,
-      author,
-      state: 'applied',
-      seq: result.seq,
-      before: result.before,
-      supersededBy: null
-    })
-    this.store.putUnit({
-      ...unit,
-      body: result.unit.body,
-      headSeq: result.seq,
-      fieldSeqs: result.unit.fieldSeqs,
-      updatedAt: input.at
-    })
-    return result.seq
   }
 
   /**

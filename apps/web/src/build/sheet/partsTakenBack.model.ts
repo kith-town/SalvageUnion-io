@@ -16,8 +16,9 @@ import type { CargoLot } from 'game-domain/schemas/cargoLot'
 import type { Mech } from 'game-domain/schemas/mech'
 import { copyNow } from '../../lib/cargo/mountsBack'
 import { lotAsMounted, lotOfInstalled } from '../../lib/cargo/partLots'
-import type { Keyed, LogChange, LogField } from './changeLog.model'
+import type { LogChange, LogField } from './changeLog.model'
 import { MERGED } from './changeStory.model'
+import type { Keyed } from './logValues.model'
 
 /** Whether a field is one a loadout's copies are kept in. */
 export const isPartField = (field: string): boolean =>

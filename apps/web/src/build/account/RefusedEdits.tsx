@@ -5,7 +5,7 @@
  */
 
 import { lazy, Suspense, useState } from 'react'
-import { useRefusedEdits } from '../../replica/refusedEdits'
+import { useRefusedEdits } from '../../replica/asideEdits'
 import { useSync } from '../../replica/syncContext'
 
 const RefusedEditsDialog = lazy(() =>
