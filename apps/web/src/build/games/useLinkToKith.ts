@@ -1,7 +1,7 @@
 /**
  * What "+ New Game" asks Kith.town before its own dialog opens (`LinkToKith`
  * draws it; kith.md §12). The Worker refuses the same things
- * (`worker/shared/kithStart.ts`): this is the way through, not the lock.
+ * (`newGame`, `worker/shared/gameCalls.ts`): this is the way through, not the lock.
  */
 
 import type { LinkChoice } from 'kithtown/kith/ui/react/link-dialog'

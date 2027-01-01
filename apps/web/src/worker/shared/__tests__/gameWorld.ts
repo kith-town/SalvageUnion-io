@@ -1,4 +1,5 @@
 import { applyOp } from 'game-domain/ops/applyOp'
+import type { StopHeard } from 'kithtown/kith/worker'
 import { migrateRoom as migrate } from 'kithtown/kith/worker/rooms'
 import { bunSql } from '../../../rooms/__tests__/bunSql'
 import type { GameActName } from '../../../rooms/game/acts'
@@ -11,8 +12,7 @@ import { RoomRefusal } from '../../../rooms/refusal'
 import { GAME_ROOM } from '../../../rooms/schemas'
 import type { GameRoomStub } from '../../roomStubs'
 import type { CallDeps } from '../gameCalls'
-import { gameCall } from '../gameCalls'
-import { setUpAfter } from '../kith'
+import { gameCall, setUpAfter } from '../gameCalls'
 import { RoomPublisher } from '../roomRows'
 import { signedIn, testDb } from './d1'
 
@@ -78,6 +78,7 @@ export function world(over: Partial<CallDeps> = {}) {
         return changed
       },
       forget: async (userId: string) => logic.forget(userId, Date.now()),
+      hearStop: async (told: StopHeard) => logic.safety.hearKith(told, Date.now()).lifted,
       shownAgain: async () => {},
       sendHome: async () => {},
       // The room's own dismiss also hands units home; here it only drops the member.

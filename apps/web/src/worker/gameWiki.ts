@@ -6,15 +6,14 @@
  */
 
 import type { KithBinding } from 'kithtown/client'
-import { answerKithWiki } from 'kithtown/kith/worker'
+import { CampaignRefusal } from 'kithtown/kith/worker'
 import { playGamesCopy } from '../messages/play-games'
-import { playSafetyCopy } from '../messages/play-safety'
 import type { Identity } from './auth/index'
 import { identityOf } from './auth/index'
+import { kithDepsOf } from './kithDeps'
 import type { SharedDb } from './shared/db'
-import { membershipOf } from './shared/games'
-import { kithLinkOf } from './shared/kith'
 import { isAway } from './shared/kithAway'
+import { kithOf } from './shared/kithGames'
 import { named } from './shared/people'
 import { crossOrigin, REFUSALS } from './shared/refusals'
 
@@ -30,18 +29,13 @@ export async function serveGameWiki(
   if (request.method !== 'POST') return new Response(null, { status: 405 })
   // The cookie alone must not write for another site's page.
   if (crossOrigin(request)) return refuse(403, REFUSALS.crossOrigin)
-  const signedIn = await identify(request, env)
+  const [signedIn, away] = await Promise.all([identify(request, env), isAway(env.SHARED, gameId)])
   if (signedIn === null) return refuse(401, REFUSALS.signIn)
-  const who = named(signedIn)
-  const [seat, away] = await Promise.all([
-    membershipOf(env.SHARED, gameId, who.person),
-    isAway(env.SHARED, gameId)
-  ])
-  if (seat === null || away) return refuse(404, playGamesCopy('notInGame'))
-  return answerKithWiki(request, {
-    kith: env.KITH,
-    viewer: who.discordId,
-    campaignId: await kithLinkOf(env.SHARED, gameId),
-    runner: playSafetyCopy('runner')
-  })
+  if (away) return refuse(404, playGamesCopy('notInGame'))
+  try {
+    return await kithOf(kithDepsOf(env)).wiki(named(signedIn), gameId, request)
+  } catch (error) {
+    if (!(error instanceof CampaignRefusal)) throw error
+    return refuse(error.status, error.message)
+  }
 }

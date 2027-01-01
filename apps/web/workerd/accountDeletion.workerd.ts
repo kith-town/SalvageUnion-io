@@ -18,7 +18,7 @@ beforeAll(() => applyD1Migrations(SHARED, TEST_MIGRATIONS))
 
 const db = SHARED as unknown as SharedDb
 const game = (gameId: string) => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub
-const account = (discordId: string) => rooms().AccountRoom.getByName(discordId)
+const account = (person: string) => rooms().AccountRoom.getByName(person)
 
 /** The Games calls as the Worker makes them, every new Game named `gameId`. */
 function calls(gameId: string) {
@@ -42,27 +42,25 @@ function calls(gameId: string) {
 
 describe('account deletion over the rooms', () => {
   it('forgets a Campaign whose membership never reached the shared database', async () => {
-    const leaver = { discordId: 'd-leaver', person: 'd-leaver', accountId: 'a-leaver' }
-    const stayer = { discordId: 'd-stayer', person: 'd-stayer', accountId: 'a-stayer' }
+    const leaver = { discordId: 'd-leaver', person: 'a-leaver', accountId: 'a-leaver' }
+    const stayer = { discordId: 'd-stayer', person: 'a-stayer', accountId: 'a-stayer' }
     const call = calls('g-unlisted')
     expect(await call(leaver, 'games.create', { name: 'Tenacity' })).toBe('g-unlisted')
     const code = await call(leaver, 'invites.link', { gameId: 'g-unlisted' })
     await call(stayer, 'invites.redeem', { code })
-    expect(await account(leaver.discordId).gameIds()).toEqual(['g-unlisted'])
+    expect(await account(leaver.person).gameIds()).toEqual(['g-unlisted'])
     // As if the Game's publish had failed: the shared database does not have them in it.
-    await SHARED.prepare('delete from memberships where person_id = ?1')
-      .bind(leaver.discordId)
-      .run()
+    await SHARED.prepare('delete from memberships where person_id = ?1').bind(leaver.person).run()
 
     const deps = { db, game, account, bot: undefined, newId: () => crypto.randomUUID() }
     expect(await deleteRoomAccount(leaver, deps)).toBeNull()
 
-    const members = await game('g-unlisted').act(stayer.discordId, 'members', undefined as never)
+    const members = await game('g-unlisted').act(stayer.person, 'members', undefined as never)
     expect(members).toMatchObject({
       ok: true,
-      value: [{ userId: stayer.discordId }]
+      value: [{ userId: stayer.person }]
     })
-    expect(await account(leaver.discordId).gameIds()).toEqual([])
+    expect(await account(leaver.person).gameIds()).toEqual([])
   })
 
   it("seeds an older account room's Campaigns from the shared database when its player opens it", async () => {

@@ -27,9 +27,9 @@ import { pilotLabelOf } from 'game-domain/pilotLabel'
 import type { GamePlan } from 'game-domain/schemas/gamePlan'
 import { relayClient } from 'kithtown/bot/relay'
 import type { KithBinding } from 'kithtown/client'
-import { waitingOn } from 'kithtown/kith/worker'
+import { CampaignRefusal } from 'kithtown/kith/worker'
 import type { GameRead, Profile } from '../../rooms/game/roster'
-import { gameDescription } from '../../rooms/game/roster'
+import { gameDescription, gameName } from '../../rooms/game/roster'
 import { templateList } from '../../rooms/game/template'
 import type { HomeAddress, UnitHome } from '../../rooms/handoff'
 import { handOff } from '../../rooms/handoff'
@@ -41,25 +41,12 @@ import { gameBindingView, soloBindingView } from './channelBindings'
 import type { SharedDb } from './db'
 import { CALL_ARGS } from './gameCallArgs'
 import { gamesOf, memberAccountNames, membershipOf } from './games'
-import { setUpAfter } from './kith'
 import * as kithAway from './kithAway'
 import { KITH_CALLS } from './kithCalls'
-import {
-  comeOff,
-  deleteGame,
-  handOver,
-  inviteOf,
-  joinBy,
-  newInviteOf,
-  noteOff,
-  renameGame
-} from './kithChange'
-import { kithOf, started } from './kithGames'
-import { START_REFUSALS, startOnKith } from './kithStart'
+import { endGame, kithOf, started } from './kithGames'
 import { later } from './later'
 import type { Named } from './people'
 import { bindablePlaces, bindPicked } from './pickedChannel'
-import { bringBack } from './rejoin'
 import { nameWhereShared } from './sharedChannel'
 import { act, findUnit, homeOf } from './unitHomes'
 
@@ -96,26 +83,57 @@ function gameView(read: GameRead) {
   return { _id: gameId, ...(templateOrigin === null ? {} : { templateOrigin }), ...rest }
 }
 
-/** A new Game, its Mediator the player, from `template` (or none), on the Kith.town campaign they picked if any. */
+/** A start tried again that had made the Game after all, from another choice. */
+export const STARTED_ALREADY =
+  'That campaign was started here a moment ago, from another choice. It’s with your Campaigns.'
+
+/**
+ * A new Game, its Mediator the player, from `template` (or none), on the Kith.town campaign they picked if any.
+ * None starts without Kith.town (kith.md §12): the page asks `kith.start` first, and this again, so
+ * no page can go round it. Kith.town notes a pick before the Game is made, so one it won't take
+ * makes nothing; the two are linked after the answer (`setUpAfter`), or by its own hourly look.
+ */
 function newGame(
   who: Caller,
   { campaignId, template }: { campaignId: string | undefined; template: string | undefined },
   deps: CallDeps,
   create: (room: GameRoomStub, profile: Profile) => Promise<string | null>
 ): Promise<string> {
-  const made = startOnKith(deps, who, campaignId, async gameId => {
+  const about = { id: deps.newId(), picked: campaignId }
+  const made = kithOf(deps).startWith(who, about, async gameId => {
     const profile = await profileOf(deps, who)
     const from = await started(deps, who.person, gameId, () => create(deps.game(gameId), profile))
-    // Tried again (`startOnKith`), and the first try had made it after all, another way: it still
+    // Tried again (`startWith`), and the first try had made it after all, another way: it still
     // gets its Kith side. A room from before it said so answers undefined.
     if (!campaignId || from === undefined || from === (template ?? null)) return gameId
     const answer = { ok: true, value: gameId }
     await setUpAfter(deps, who, { name: 'games.create', args: { campaignId }, answer })
-    throw new RoomRefusal(START_REFUSALS.already)
+    throw new RoomRefusal(STARTED_ALREADY)
   })
   // Finished though the page closes: Kith may have noted the pick by then.
   if (campaignId) deps.waitUntil?.(made.catch(() => null))
   return made
+}
+
+/** The calls that make a Game here. */
+const NEW_GAME = new Set(['games.create', 'templates.createGame'])
+
+/**
+ * After a Games call's answer (`serveGameCall`): a Game it made gets its Kith.town campaign,
+ * finished after the answer where the Worker can (`later`). A Game never fails for Kith.
+ */
+export function setUpAfter(
+  deps: CallDeps,
+  who: Caller | null,
+  call: { name: string; args: unknown; answer: { ok: boolean; value?: unknown } | null }
+): void | Promise<void> {
+  const { name, args, answer } = call
+  if (deps.kith === undefined || who === null) return
+  if (!NEW_GAME.has(name) || answer?.ok !== true || typeof answer.value !== 'string') return
+  const { campaignId } = (args ?? {}) as { campaignId?: unknown }
+  // The campaign they picked again (`newGame`): Kith may have let go of it meanwhile.
+  const pick = typeof campaignId === 'string' ? { pick: campaignId } : {}
+  return later(deps, kithOf(deps).link(answer.value, pick))
 }
 
 /**
@@ -188,11 +206,11 @@ const CALLS = {
   },
   /** Who is on the Game's Kith.town campaign with no account here yet, so not in it: members only. */
   'games.waiting': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
-    const [seat, held] = await Promise.all([
+    const [seat, waiting] = await Promise.all([
       membershipOf(deps.db, a.gameId, who.person),
-      kithOf(deps).held(a.gameId)
+      kithOf(deps).waiting(a.gameId)
     ])
-    return seat === null ? [] : waitingOn(held)
+    return seat === null ? [] : waiting
   },
   'games.create': async (
     who: Caller,
@@ -208,15 +226,11 @@ const CALLS = {
     a: { gameId: string; dropTemplateUnits?: boolean },
     deps: CallDeps
   ) => {
-    const room = deps.game(a.gameId)
-    await deleteGame(deps, who, a.gameId, async () => {
-      const answer = await room.disband(
-        who.person,
-        a.dropTemplateUnits === true ? { dropTemplateUnits: true } : {}
-      )
-      if (!answer.ok) throw new RoomRefusal(answer.refusal)
-      await room.republish()
-    })
+    const ending = a.dropTemplateUnits === true ? ({ dropTemplateUnits: true } as const) : {}
+    // One half deleted may have lost its rows: its room finishes, or refuses.
+    const seat = await membershipOf(deps.db, a.gameId, who.person, { hidden: true })
+    if (seat === null) await endGame(deps.game(a.gameId), who.person, ending)
+    else await kithOf(deps, ending).end(who, a.gameId)
     return null
   },
   'games.setMediator': async (
@@ -224,12 +238,13 @@ const CALLS = {
     a: { gameId: string; userId: string; mediator: boolean },
     deps: CallDeps
   ) => {
-    const room = deps.game(a.gameId)
-    const here = async () => {
-      await act(room, who.person, 'setMediator', { userId: a.userId, mediator: a.mediator })
-      await room.republish()
+    if (a.mediator && a.userId !== who.person) {
+      await kithOf(deps).handOver(who, a.gameId, a.userId)
+      return null
     }
-    await (a.mediator ? handOver(deps, who, { gameId: a.gameId, to: a.userId }, here) : here())
+    const room = deps.game(a.gameId)
+    await act(room, who.person, 'setMediator', { userId: a.userId, mediator: a.mediator })
+    await room.republish()
     return null
   },
   /** The Game's name or description (ADR-067 §3), the Mediator's to change. */
@@ -240,13 +255,11 @@ const CALLS = {
   ) => {
     const room = deps.game(a.gameId)
     const { gameId, name, description } = a
-    const change = (patch: { name?: string; description?: string }) =>
-      act(room, who.person, 'updateSettings', patch)
     // Refused before Kith is asked for the name that comes with it.
     if (description !== undefined) gameDescription(description)
-    if (name !== undefined) await renameGame(deps, who, { gameId, name }, () => change({ name }))
+    if (name !== undefined) await kithOf(deps).rename(who, gameId, gameName(name))
     // This site's own, whoever keeps the name.
-    if (description !== undefined) await change({ description })
+    if (description !== undefined) await act(room, who.person, 'updateSettings', { description })
     return republished(room, null)
   },
   /** Leave (`userId` absent) or, as the Mediator, remove a member; their units go home first. */
@@ -255,7 +268,9 @@ const CALLS = {
     a: { gameId: string; userId?: string },
     deps: CallDeps
   ) => {
-    await comeOff(deps, who, { gameId: a.gameId, person: a.userId ?? who.person })
+    const { gameId, userId = who.person } = a
+    if (userId === who.person) await kithOf(deps).leave(who, gameId)
+    else await kithOf(deps).remove(who, gameId, userId)
     return null
   },
   /**
@@ -313,40 +328,14 @@ const CALLS = {
     await act(deps.game(a.gameId), who.person, 'setPrimaryCrawler', { crawlerId: a.crawlerId })
     return null
   },
-  'invites.link': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
-    const room = deps.game(a.gameId)
-    const here = async () =>
-      republished(room, await act(room, who.person, 'inviteCode', undefined as never))
-    return inviteOf(deps, who, a.gameId, here)
-  },
-  'invites.reset': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
-    const room = deps.game(a.gameId)
-    return newInviteOf(deps, who, a.gameId, async () => {
-      const { code } = await act(room, who.person, 'resetInvite', undefined as never)
-      return republished(room, code)
-    })
-  },
+  'invites.link': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
+    kithOf(deps).invite(who, a.gameId),
+  'invites.reset': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
+    kithOf(deps).newInvite(who, a.gameId),
   'invites.redeem': async (who: Caller, a: { code: string }, deps: CallDeps) => {
-    /** In by the Game's own code, in its room alone. */
-    const here = async (gameId: string, code: string) => {
-      const room = deps.game(gameId)
-      const [profile] = await Promise.all([
-        profileOf(deps, who),
-        // Noted before the join, as a start is. A refused join leaves a note for a Game
-        // they are not in, which deletion's forget passes over.
-        deps.account(who.person).joinedGame(gameId)
-      ])
-      const kind = await act(room, who.person, 'redeem', { code, profile })
-      // A removal here no longer holds.
-      await later(deps, noteOff(kithOf(deps), gameId, who.person, 'back'))
-      // Back after a removal: what it took comes back too (r6 C7).
-      if (kind === 'joined')
-        await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
-      return republished(room, { kind, gameId })
-    }
-    const joined = await joinBy(deps, who, a.code, here)
-    await later(deps, broughtIn(deps, joined.gameId))
-    return joined
+    const { id: gameId, joined } = await kithOf(deps).join(who, a.code)
+    await later(deps, broughtIn(deps, gameId))
+    return { kind: joined ? ('joined' as const) : ('already' as const), gameId }
   },
 
   'templates.list': async () => templateList(),
@@ -562,7 +551,8 @@ export async function gameCall(
     const value = await call(who, parsed.data, deps)
     return { ok: true, value }
   } catch (error) {
-    if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
+    if (error instanceof RoomRefusal || error instanceof CampaignRefusal)
+      return { ok: false, refusal: error.message }
     throw error
   } finally {
     if (kithAway.BRINGS_IN.has(name) && gameId) await later(deps, broughtIn(deps, gameId))

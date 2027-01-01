@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test'
+import { CampaignRefusal } from 'kithtown/kith/worker'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
+import type { AccountDeletionDeps } from '../accountDeletion'
+import { handOn } from '../accountDeletion'
 import type { Caller } from '../gameCalls'
-import { CHANGE_REFUSALS, letCampaignsGo } from '../kithChange'
+import { KITH_WORDS } from '../kithWords'
 import { GM, KIT, LOCAL, linked, person, RAE, who, world } from './kithed'
 
 /** Changing a Campaign, on Kith.town first where it is linked (kith.md §11): made-up people throughout. */
@@ -23,6 +26,8 @@ async function changing() {
   return { ...w, change, last }
 }
 
+/** Kith.town away, in the kit's words. */
+const AWAY = new CampaignRefusal('away').message
 const refused = (why: string) => ({ refused: why })
 
 describe('a change to a Campaign on Kith.town', () => {
@@ -97,7 +102,7 @@ describe('a change to a Campaign on Kith.town', () => {
     const before = await here(gameId)
     kith.state.up = false
     for (const [name, make] of Object.entries(change))
-      expect([name, await make()]).toEqual([name, refused(CHANGE_REFUSALS.away)])
+      expect([name, await make()]).toEqual([name, refused(AWAY)])
     expect(await here(gameId)).toEqual(before)
     kith.state.up = true
     await change.leave()
@@ -157,14 +162,14 @@ describe('a change to a Campaign on Kith.town', () => {
     const number = (kith.state.copy?.number ?? 0) + 1
     const listed = { ...copy, players: [person(RAE.discordId)], number }
     kith.binding.fetch = async () => Response.json({ outcome: 'waitlisted', copy: listed })
-    expect(await change.join()).toEqual(refused(CHANGE_REFUSALS.waitlisted))
+    expect(await change.join()).toEqual(refused(KITH_WORDS.waitlisted))
     expect((await here(gameId))?.players).toEqual([RAE.person])
   })
 
   test('says so when Kith.town takes no new players', async () => {
     const { ask, send, gameId } = await changing()
     await send({ invite: null })
-    expect(await ask(GM, 'invites.link', { gameId })).toEqual(refused(CHANGE_REFUSALS.noInvite))
+    expect(await ask(GM, 'invites.link', { gameId })).toEqual(refused(KITH_WORDS.noInvite))
   })
 
   test('never asks what the Campaign itself refuses', async () => {
@@ -206,7 +211,7 @@ describe('a change to a Campaign on Kith.town', () => {
     const { db, change, copy, kith, here, gameId } = await changing()
     db.sqlite.exec('update kith_campaigns set link = null, copy = null, number = 0, settled = 0')
     kith.state.up = false
-    expect(await change.leave()).toEqual(refused(CHANGE_REFUSALS.away))
+    expect(await change.leave()).toEqual(refused(AWAY))
     expect((await here(gameId))?.players).toEqual([RAE.person])
     kith.state.up = true
     // Named by the campaign it is linked to already, which the fake takes only for one picked.
@@ -240,13 +245,13 @@ describe('a change to a Campaign on Kith.town', () => {
       }
       return Response.json({ error: { code: 'not_found', message: 'No.' } }, { status: 404 })
     }
-    expect(await change.rename()).toEqual(refused(CHANGE_REFUSALS.theirs))
+    expect(await change.rename()).toEqual(refused(KITH_WORDS.theirs))
     const over = { gameId, userId: RAE.person, mediator: true }
-    expect(await ask(GM, 'games.setMediator', over)).toEqual(refused(CHANGE_REFUSALS.theirs))
+    expect(await ask(GM, 'games.setMediator', over)).toEqual(refused(KITH_WORDS.theirs))
     expect(await here(gameId)).toMatchObject({ name: 'Marlowe', gm: GM.person })
     // Their own there, only not linked just now, is never said to be somebody else's.
     runs = true
-    expect(await change.rename()).not.toEqual(refused(CHANGE_REFUSALS.theirs))
+    expect(await change.rename()).not.toEqual(refused(KITH_WORDS.theirs))
     expect(await here(gameId)).toMatchObject({ name: 'Marlowe' })
     // One nobody can see there is gone, and its name is this site's again.
     seen = false
@@ -271,9 +276,7 @@ describe('a change to a Campaign on Kith.town', () => {
     db.sqlite.exec(
       `create trigger full before update of number on kith_campaigns begin select raise(abort, 'full'); end`
     )
-    expect(await ask(GM, 'invites.reset', { gameId })).toEqual(
-      refused(CHANGE_REFUSALS.behindInvite)
-    )
+    expect(await ask(GM, 'invites.reset', { gameId })).toEqual(refused(KITH_WORDS.behindInvite))
   })
 
   test('lets in somebody Kith.town has no name for, here alone', async () => {
@@ -304,7 +307,7 @@ describe('a Campaign that is not on Kith.town', () => {
     expect((await here(gameId))?.players).toEqual([])
     const next = await ask(GM, 'invites.reset', { gameId })
     expect(next).not.toBe(code)
-    expect(await ask(RAE, 'invites.redeem', { code })).toEqual(refused(CHANGE_REFUSALS.notValid))
+    expect(await ask(RAE, 'invites.redeem', { code })).toEqual(refused(KITH_WORDS.badInvite))
     await ask(RAE, 'invites.redeem', { code: next })
     await ask(GM, 'games.update', { gameId, name: 'Iron Coast' })
     expect(kith.state.asks).toEqual([])
@@ -318,6 +321,18 @@ describe('a Campaign that is not on Kith.town', () => {
     })
     await ask(RAE, 'games.destroy', { gameId })
     expect(await here(gameId)).toBeNull()
+  })
+})
+
+describe('a Campaign from before it had one Mediator', () => {
+  test('is every Mediator’s to look at and hand over', async () => {
+    const { db, ask, here } = world()
+    const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
+    await ask(RAE, 'invites.redeem', { code: await ask(GM, 'invites.link', { gameId }) })
+    db.sqlite.exec('update memberships set mediator = 1')
+    expect(await ask(RAE, 'kith.table', { gameId })).toMatchObject({ table: null })
+    await ask(GM, 'games.setMediator', { gameId, userId: RAE.person, mediator: true })
+    expect(await here(gameId)).toMatchObject({ gm: RAE.person, players: [GM.person] })
   })
 })
 
@@ -356,13 +371,13 @@ describe('a Campaign as it is linked', () => {
 })
 
 describe('deleting an account', () => {
-  const letGo = (w: Awaited<ReturnType<typeof changing>>, one: Caller) =>
-    letCampaignsGo(w.deps, one, [])
+  const letGo = (w: Awaited<ReturnType<typeof changing>>, one: Caller, ...others: string[]) =>
+    handOn(w.deps as AccountDeletionDeps, one, [w.gameId, ...others])
 
   test('hands the Campaigns it runs to a player there, and waits while Kith.town is away', async () => {
     const w = await changing()
     w.kith.state.up = false
-    await expect(letGo(w, GM)).rejects.toThrow(CHANGE_REFUSALS.away)
+    await expect(letGo(w, GM)).rejects.toThrow(AWAY)
     // Somebody who runs none has nothing to wait for.
     await letGo(w, RAE)
     w.kith.state.up = true
@@ -373,7 +388,7 @@ describe('deleting an account', () => {
 
   test('says so when Kith.town stops answering with some handed on already', async () => {
     const w = await changing()
-    const other = await w.call('games.create', { name: 'Hollow' }, GM)
+    const other = (await w.call('games.create', { name: 'Hollow' }, GM)) as string
     w.db.sqlite.exec(`
       insert or replace into kith_campaigns (id, kith_campaign_id, link, number, copy)
       select '${other}', kith_campaign_id, link, number, copy from kith_campaigns
@@ -386,7 +401,7 @@ describe('deleting an account', () => {
       took = request.url.endsWith('/changes')
       return answer
     }
-    await expect(letGo(w, GM)).rejects.toThrow(CHANGE_REFUSALS.partWay)
+    await expect(letGo(w, GM, other)).rejects.toThrow(KITH_WORDS.partWay)
   })
 
   test('lets one go there with nobody to take it', async () => {

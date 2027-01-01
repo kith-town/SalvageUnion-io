@@ -2,8 +2,10 @@ import { describe, expect, spyOn, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { RELAY_POST_EVENTS_PATH, RELAY_POST_STOP_PATH } from 'kithtown/bot/relay'
-import { postStopSign, postTableEvents, stopHeard } from '../stopSign'
+import type { Caller } from '../gameCalls'
+import { postStopSign, postTableEvents } from '../stopSign'
 import { testDb } from './d1'
+import { GM, linked, person, RAE } from './kithed'
 
 function bound() {
   const db = testDb()
@@ -184,42 +186,19 @@ describe('posting the table’s events', () => {
 })
 
 describe('Kith.town’s word on a Stop Sign', () => {
-  const linked = () => {
-    const db = testDb()
-    db.sqlite.exec(
-      "insert into kith_campaigns (id, kith_campaign_id, linked_at) values ('g-1', 'c1', 0)"
-    )
-    return db
-  }
-  const up = [
-    {
-      id: 'k1',
-      person: { discordId: '2'.repeat(17) },
-      name: 'Rook',
-      gm: { discordId: '3'.repeat(17) }
+  test('reaches the Campaign’s room with its people as they are named here', async () => {
+    const { calls, copy, game, gameId } = await linked([person(RAE.discordId)])
+    const sign = async (who: Caller) => {
+      const read = await game(gameId).act(who.person, 'safety.stopSign', undefined as never)
+      return read.ok ? read.value : null
     }
-  ]
-
-  test('reaches each Campaign’s room with its people as they are named here', async () => {
-    const heard: unknown[] = []
-    const deps = {
-      db: linked(),
-      person: async (names: readonly string[]) =>
-        names[0] === '2'.repeat(17) ? { person: 'a-2' } : null,
-      game: (gameId: string) => ({
-        hearStop: async (told: object) => {
-          heard.push({ gameId, ...told })
-          return ['k1']
-        }
-      })
-    }
-    expect(await stopHeard({ kithCampaignId: 'c1', rev: 4, up }, deps)).toEqual({
-      ok: true,
-      lifted: ['k1']
-    })
-    expect(heard).toEqual([
-      { gameId: 'g-1', rev: 4, up: [{ id: 'k1', name: 'Rook', account: 'a-2', gm: null }] }
-    ])
-    await expect(stopHeard({ kithCampaignId: 'c1' }, deps)).rejects.toThrow('not a Stop Sign')
+    const press = { discordId: RAE.discordId }
+    const up = [{ id: 'k1', person: press, name: 'Rook', gm: { discordId: GM.discordId } }]
+    const told = { kithCampaignId: copy.campaignId, rev: 4, up }
+    expect(await calls.stopped(told)).toEqual({ ok: true, lifted: [] })
+    expect(await sign(GM)).toMatchObject({ stop: { mine: false, by: 'Rook' } })
+    expect(await sign(RAE)).toMatchObject({ stop: { mine: true }, mayLift: true })
+    await calls.stopped({ ...told, rev: 5, up: [] })
+    expect(await sign(GM)).toMatchObject({ stop: null })
   })
 })

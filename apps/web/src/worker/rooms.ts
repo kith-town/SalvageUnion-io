@@ -7,6 +7,7 @@
 import type { WebSocket as RoomSocket } from '@cloudflare/workers-types'
 import type { SheetVitals } from 'game-domain/botWire'
 import { applyOp } from 'game-domain/ops/applyOp'
+import type { StopHeard } from 'kithtown/kith/worker'
 import type { SocketPresence } from 'kithtown/kith/worker/rooms'
 import { AccountRoomLogic } from '../rooms/account/accountRoomLogic'
 import { ACCOUNT_ACTS, ACCOUNT_READ_ACTS } from '../rooms/account/acts'
@@ -30,7 +31,6 @@ import {
   refusedBatch
 } from '../rooms/game/feed'
 import { GameRoomLogic } from '../rooms/game/gameRoomLogic'
-import type { StopHeard } from '../rooms/game/safety'
 import {
   ACCOUNT_SOCKET_ACTS,
   actAnswer,
