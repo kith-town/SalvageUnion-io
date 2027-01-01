@@ -3,6 +3,7 @@ import type { LinkShape } from 'game-domain/links/linkRules'
 import type { OpInput } from '../ops'
 import { entityLog } from '../ops'
 import { answerOrRefuse } from '../refusal'
+import type { DowntimeTick } from './downtime'
 import type { GameRoomLogic } from './gameRoomLogic'
 import type { LogEntry } from './log'
 import { noteReturned, owedTo } from './rejoin'
@@ -94,6 +95,11 @@ const GAME_ACTS = {
   'safety.showStop': (c: ActContext) => c.room.safety.showStop(c.actor, c.room.newId(), c.at),
   'safety.liftStop': (c: ActContext, a?: { shownAt: number }) =>
     c.room.safety.liftStop(c.actor, c.at, a?.shownAt),
+
+  // The Downtime checklist: the Mediator starts and ends it, and each player ticks their own steps.
+  'downtime.start': (c: ActContext) => c.room.downtime.start(c.actor, c.at),
+  'downtime.end': (c: ActContext) => c.room.downtime.end(c.actor),
+  'downtime.tick': (c: ActContext, a: DowntimeTick) => c.room.downtime.tick(c.actor, a),
 
   'publicSheet.setPublic': (
     c: ActContext,

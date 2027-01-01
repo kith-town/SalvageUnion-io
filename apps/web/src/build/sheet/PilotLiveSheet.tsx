@@ -20,6 +20,7 @@ import { ChangeClass } from './ChangeClass'
 import { CrewParty } from './CrewParty'
 import type { LiveSheetStripItem } from './LiveSheet'
 import { LiveSheet } from './LiveSheet'
+import { PilotDowntime } from './PilotDowntime'
 import { PilotSheet } from './PilotSheet'
 import { usePilotSheetActions } from './pilotSheetActions.model'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
@@ -110,6 +111,11 @@ export function PilotLiveSheet({
       pages={PILOT_PAGES}
       related={rail}
       party={party}
+      lead={
+        typeof pilot.gameId === 'string' && !isPublic ? (
+          <PilotDowntime pilot={pilot} gameId={pilot.gameId} />
+        ) : undefined
+      }
       name={callsign}
       nameAside={realName}
       strip={strip}

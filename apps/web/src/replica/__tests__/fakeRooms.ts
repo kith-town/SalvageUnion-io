@@ -142,6 +142,7 @@ const READ_TABLES: Record<string, { table: StateTable; records: (answer: unknown
   'safety.stopSign': { table: 'safety', records: one },
   'changeLog.events': { table: 'events', records: list },
   'crew.vitals': { table: 'crew', records: one },
+  'downtime.run': { table: 'game', records: downtime => [{ downtime }] },
   'shelf.patternSharing': { table: 'sharing', records: list }
 }
 

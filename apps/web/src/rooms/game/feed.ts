@@ -32,16 +32,25 @@ export function gameSnapshot(room: GameRoomLogic, actor: string, gameId: string)
 }
 
 /**
- * One record each for the Stop Sign and the primary crawler, as each member
- * reads them. Who showed the Stop Sign stays in the room (`safety.ts`).
+ * One record each for the Stop Sign and the Game (its primary crawler, and its
+ * Downtime checklist while one runs), as each member reads them. Who showed the Stop Sign stays in the room (`safety.ts`).
  */
 function tableRecords(room: GameRoomLogic, actor: string) {
   const safety = room.safety.stopSign(actor)
+  const downtime = room.downtime.run()
   const one = (appId: string, body: object | null, updatedAt: number) =>
     body === null ? [] : [{ appId, body: { ...body }, updatedAt }]
   return {
     safety: one('safety', safety, room.safety.updatedAt()),
-    game: one('game', { primaryCrawlerId: room.units.primaryCrawler()?.id ?? null }, 0)
+    // The checklist rides the Game's record: a page from before it reads none of a new table.
+    game: one(
+      'game',
+      {
+        primaryCrawlerId: room.units.primaryCrawler()?.id ?? null,
+        ...(downtime === null ? {} : { downtime })
+      },
+      0
+    )
   }
 }
 

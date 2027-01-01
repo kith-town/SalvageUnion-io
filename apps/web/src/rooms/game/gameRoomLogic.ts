@@ -1,5 +1,6 @@
 import type { ApplyOp } from '../ops'
 import type { RoomSql } from '../sql'
+import { GameDowntime } from './downtime'
 import type { GameEvents, TableEvent } from './events'
 import { GmEditEvents } from './gmEditEvents'
 import { GameLog } from './log'
@@ -23,6 +24,7 @@ export class GameRoomLogic {
   readonly safety: GameSafety
   readonly session: GameSession
   readonly plan: GamePlanStore
+  readonly downtime: GameDowntime
   readonly log: GameLog
   readonly events: GameEvents
   /** Mints an id for what the room makes (a Stop Sign's press). */
@@ -44,6 +46,7 @@ export class GameRoomLogic {
     this.transit = new GameTransit(store, this.units)
     this.safety = new GameSafety(store)
     this.session = new GameSession(store)
+    this.downtime = new GameDowntime(store)
     this.log = new GameLog(store, newId)
     this.events = new GmEditEvents(store, newId)
   }

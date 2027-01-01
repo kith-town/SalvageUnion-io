@@ -9,6 +9,7 @@
  */
 
 import { memberName } from 'game-domain/memberName'
+import type { DowntimeRun } from 'game-domain/rules/downtimeList'
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { z } from 'salvageunion-reference/zod'
 import type { PatternSharing } from '../rooms/account/sharing'
@@ -90,6 +91,11 @@ const ANSWERED_BY: Record<ReadName, Answer> = {
   // Deltas append, so a reader sorts by `ts` (`feed.model.ts`).
   'changeLog.events': { table: 'events' },
   'crew.vitals': { table: 'crew' },
+  // The Downtime checklist under way, or null.
+  'downtime.run': {
+    table: 'game',
+    answer: held => (held as { downtime?: DowntimeRun }).downtime ?? null
+  },
   'shelf.patternSharing': { table: 'sharing' }
 }
 
@@ -99,6 +105,7 @@ type Reads = {
   'safety.stopSign': GameActResult<'safety.stopSign'>
   'changeLog.events': TableEvent[]
   'crew.vitals': CrewVitals | null
+  'downtime.run': DowntimeRun | null
   'shelf.patternSharing': (PatternSharing & { appId: string })[]
 }
 export type ReadName = keyof Reads
