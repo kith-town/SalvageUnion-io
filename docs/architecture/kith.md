@@ -19,7 +19,7 @@ asks Kith for its side once it is saved (`setUpAfter`, `worker/shared/gameCalls.
 Kith answers with the first copy of it (§11), or links it once the Mediator first signs in to
 Kith.town. Nothing is pasted (Jrvs, Dec 16: no paste or transfer step); a Game made on kith.town
 first comes here by Kith's own asking (§6). It is asked after New Game answers (`waitUntil`), and
-tried twice; a Game it missed is linked by Kith's hourly run. The Mediator can't
+tried twice; a Game it missed is asked for again as its Mediator looks at it (`kith.table`), and by Kith's hourly run. The Mediator can't
 take a Game off Kith.town (Jrvs, Dec 16: every campaign is kept there), nor hide its tab from the players
 (Jrvs, Dec 24; `kith_hidden` is unused). Games taken off before that
 are marked `taken_off`, which keeps Kith from linking them again. A Game that ends drops its link.
@@ -150,7 +150,7 @@ kept in `kith_members`. `games.create` and
 kit's `startWith`). Kith notes a pick under the Game's id before the
 Game is made, so one it won't take, or twice never answers about, makes nothing;
 `link` has Kith ask again while the Game is being made, and a start that failed
-is offered and tried again under the same id (`kith_starts`). A Game Kith asked for passes. Games from before stand as they are. A
+is offered and tried again under the same id (`kith_starts`). A Game Kith asked for passes. Games from before play on unlinked until Kith has their Mediator (§1). A
 test build (`TEST_AUTH`) has no Kith and asks nothing.
 13. **Safety.** The Safety tab (`GameSafety`, the kit's `<st-safety>`) shows
 every member the Game's lines and veils, the codes of conduct and, for a

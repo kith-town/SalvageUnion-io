@@ -324,6 +324,18 @@ describe('a Campaign that is not on Kith.town', () => {
   })
 })
 
+describe('a Campaign from before it had one Mediator', () => {
+  test('is every Mediator’s to look at and hand over', async () => {
+    const { db, ask, here } = world()
+    const gameId = (await ask(GM, 'games.create', { name: 'Marlowe' })) as string
+    await ask(RAE, 'invites.redeem', { code: await ask(GM, 'invites.link', { gameId }) })
+    db.sqlite.exec('update memberships set mediator = 1')
+    expect(await ask(RAE, 'kith.table', { gameId })).toMatchObject({ table: null })
+    await ask(GM, 'games.setMediator', { gameId, userId: RAE.person, mediator: true })
+    expect(await here(gameId)).toMatchObject({ gm: RAE.person, players: [GM.person] })
+  })
+})
+
 describe('a Campaign as it is linked', () => {
   test('goes from Kith.town too when it is deleted while Kith.town answers', async () => {
     const { campaigns, ask, call, kith, db } = world()

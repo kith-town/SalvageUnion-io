@@ -25,7 +25,7 @@ import { profileOf } from './accounts'
 import { bindChannel, bindingBy, bindingsIn } from './channelBindings'
 import type { SharedDb } from './db'
 import type { CallDeps } from './gameCalls'
-import { gameOfInvite, membershipOf } from './games'
+import { gameOfInvite } from './games'
 import { KITH_WORDS } from './kithWords'
 import { outwardName } from './people'
 import { bindablePlaces } from './pickedChannel'
@@ -68,11 +68,13 @@ function gamesOnKith(deps: KithGamesDeps, ending: Ending): CampaignSite {
         membersOf(db, gameId)
       ])
       if (row === null) return null
+      // One from before a Campaign had one Mediator may have more: the others play in it.
+      const gm = members.find(one => one.mediator)?.person ?? null
       return {
         siteCampaignId: gameId,
         name: row.name,
-        gm: members.find(one => one.mediator)?.person ?? null,
-        players: members.filter(one => !one.mediator).map(one => one.person)
+        gm,
+        players: members.filter(one => one.person !== gm).map(one => one.person)
       }
     },
     async find(gameId) {
@@ -107,7 +109,6 @@ function gamesOnKith(deps: KithGamesDeps, ending: Ending): CampaignSite {
       await game(gameId).republish()
     },
     async unseat(gameId, accountId, by) {
-      if ((await membershipOf(db, gameId, accountId, { hidden: true })) === null) return
       const answer = await game(gameId).dismiss(by.accountId, accountId)
       if (!answer.ok) throw new RoomRefusal(answer.refusal)
       await game(gameId).republish()
