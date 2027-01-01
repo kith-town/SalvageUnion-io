@@ -313,11 +313,20 @@ describe('Sheet — Change Log menu wiring', () => {
     connected(<Sheet kind="pilot" id={pilot.id} />)
     const sources = () =>
       batches.flatMap(batch => batch.ops.map(op => (op as { source?: string }).source))
+    // After each write the sheet asks the log again. All of it lands inside one act, its answer
+    // too: with `waitFor` the answer can come between two acts, or after the test.
+    const written = (source: string, times = 1) =>
+      act(async () => {
+        const made = () => sources().filter(each => each === source).length
+        for (let tries = 0; made() < times && tries < 200; tries++) await Bun.sleep(5)
+        await Bun.sleep(20)
+        expect(made()).toBe(times)
+      })
 
     await act(async () => {
       fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
     })
-    await waitFor(() => expect(sources()).toContain(`live-sheet-undo:${op2}`))
+    await written(`live-sheet-undo:${op2}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.callsign).toBe('Spook')
     expect(sources()).not.toContain('live-sheet-undo:elsewhere')
 
@@ -325,7 +334,7 @@ describe('Sheet — Change Log menu wiring', () => {
     await act(async () => {
       fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true })
     })
-    await waitFor(() => expect(sources()).toContain(`live-sheet-undo:${op1}`))
+    await written(`live-sheet-undo:${op1}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.motto).toBe('Old words.')
     expect(sources().filter(source => source === `live-sheet-undo:${op2}`)).toHaveLength(1)
 
@@ -333,12 +342,12 @@ describe('Sheet — Change Log menu wiring', () => {
     await act(async () => {
       fireEvent.keyDown(document.body, { key: 'Z', ctrlKey: true, shiftKey: true })
     })
-    await waitFor(() => expect(sources()).toContain(`live-sheet-redo:${op1}`))
+    await written(`live-sheet-redo:${op1}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.motto).toBe('Everything burns.')
     await act(async () => {
       fireEvent.keyDown(document.body, { key: 'y', ctrlKey: true })
     })
-    await waitFor(() => expect(sources()).toContain(`live-sheet-redo:${op2}`))
+    await written(`live-sheet-redo:${op2}`)
     expect(useUnits.getState().get('pilot', pilot.id)?.callsign).toBe('Ghost')
 
     // In a text field Ctrl+Z is the field's own.
@@ -361,8 +370,6 @@ describe('Sheet — Change Log menu wiring', () => {
       fireEvent.keyDown(search, { key: 'z', ctrlKey: true })
     })
     box.remove()
-    await waitFor(() =>
-      expect(sources().filter(source => source === `live-sheet-undo:${op2}`)).toHaveLength(2)
-    )
+    await written(`live-sheet-undo:${op2}`, 2)
   })
 })
