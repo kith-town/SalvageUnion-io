@@ -1,7 +1,7 @@
 # Deploys the site and its Discord bot to staging (https://staging.salvageunion.io)
 # once CI is green on main. Production ships by hand: Run workflow, on main,
-# sends the commit staging runs to https://salvageunion.io and its bot. Both run
-# the shared Deploy from alxjrvs/ci (ADR-033 §4).
+# sends the commit staging runs to https://salvageunion.io and its bot, then tags
+# it as a release. Both run the shared Deploy from alxjrvs/ci (ADR-033 §4).
 # What each step does is still `tools/workers-builds.ts`.
 #
 # - `site` on main: `build`, then `deploy` (su-shared migrations,
@@ -89,6 +89,8 @@ jobs:
       url: https://salvageunion.io
       staging-url: https://staging.salvageunion.io
       staging-health-url: https://staging.salvageunion.io/
+      # A release is what went live: v<date> on the commit, with its PRs (ADR-041).
+      release: v
     secrets:
       OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
 
