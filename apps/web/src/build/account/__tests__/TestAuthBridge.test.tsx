@@ -46,7 +46,7 @@ describe('the global name is shared, not retyped', () => {
     expect(TEST_SIGN_IN_GLOBAL).toBe('__appTestSignIn')
 
     // `gates/lib/testSignIn.ts` is what calls the seam (the e2e fixtures, the
-    // gallery and dev-backend seed, `bun run shot`), and it carries its own
+    // dev-backend seed, `bun run shot`), and it carries its own
     // copy of the name and signature because Playwright code and the tools
     // cannot import app source that reads `import.meta.env`.
     const caller = await Bun.file(

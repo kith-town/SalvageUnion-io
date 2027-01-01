@@ -161,7 +161,6 @@ describe('/health', () => {
 
   test('answers a signed test command, counting no use and asking the site for nothing', async () => {
     const asked: unknown[] = []
-    const points: unknown[] = []
     stubFetch(async () => Response.json(app()))
 
     const res = await worker.fetch(
@@ -169,8 +168,7 @@ describe('/health', () => {
       envWith({
         SITE: {
           answer: async (...args: unknown[]) => void asked.push(args)
-        } as unknown as Env['SITE'],
-        USAGE: { writeDataPoint: point => void points.push(point) }
+        } as unknown as Env['SITE']
       }),
       ctx
     )
@@ -182,7 +180,6 @@ describe('/health', () => {
       command: true
     })
     expect(asked).toEqual([])
-    expect(points).toEqual([])
   })
 
   test('503s when a command throws', async () => {

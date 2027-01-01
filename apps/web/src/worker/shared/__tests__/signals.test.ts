@@ -21,13 +21,15 @@ describe('the weekly counters', () => {
     const db = testDb()
     await bumpUsage(db, 'bot:su roll', MONDAY + 1)
     await bumpUsage(db, 'bot:su roll', MONDAY + 2)
-    await bumpUsage(db, 'downtime:game', MONDAY + 3)
+    await bumpUsage(db, 'bot:su find', MONDAY + 3)
+    // From before Downtime left the site: kept, never read, not even as the newest week.
+    await bumpUsage(db, 'downtime:game', MONDAY + 14 * DAY)
     await bumpUsage(db, 'bot:su roll', MONDAY + 7 * DAY)
     await bumpUsage(db, 'bot:su roll', MONDAY - 20 * 7 * DAY)
     const { weeks } = await readMetrics(db)
     expect(weeks).toEqual([
       { weekStart: MONDAY + 7 * DAY, counts: { 'bot:su roll': 1 } },
-      { weekStart: MONDAY, counts: { 'bot:su roll': 2, 'downtime:game': 1 } }
+      { weekStart: MONDAY, counts: { 'bot:su roll': 2, 'bot:su find': 1 } }
     ])
   })
 })

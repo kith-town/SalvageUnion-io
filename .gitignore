@@ -88,8 +88,9 @@ apps/web/src/.routeTree.gen.*.ts
 # cf's local state (apps/web/astro/build/devWorker.ts) and what a build deploys.
 .cloudflare/
 
-# `bun run shot`'s screenshots (tools/shot.ts)
+# `bun run shot` (tools/shot.ts) and `bun run gallery` (jrvs-works-ci)
 /.shots/
+/.gallery/
 # `bun run dev:backend`'s local state: the Worker's rooms, shared database and seed (tools/dev-backend.ts)
 /.dev-backend/
 # chrome-headless-shell for a sandbox the full Chromium cannot start in (packages/gates/lib/chromium.ts)

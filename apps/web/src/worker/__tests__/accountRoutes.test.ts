@@ -327,14 +327,14 @@ describe('the account’s routes', () => {
   })
 
   test('metrics are an admin’s, with the totals counted on the read', async () => {
-    await bumpUsage(db, 'downtime:game')
+    await bumpUsage(db, 'bot:su roll')
     expect(await (await call(ACCOUNT_PATHS.metrics, PLAYER)).json()).toBeNull()
     const read = (await (await call(ACCOUNT_PATHS.metrics, ADMIN)).json()) as {
       totals: { accounts: number }
       weeks: { counts: Record<string, number> }[]
     }
     expect(read.totals.accounts).toBe(0)
-    expect(read.weeks[0]?.counts['downtime:game']).toBe(1)
+    expect(read.weeks[0]?.counts['bot:su roll']).toBe(1)
   })
 
   test('backing up and restoring rooms are an admin’s, into and out of the archive', async () => {

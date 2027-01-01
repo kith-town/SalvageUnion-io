@@ -18,9 +18,8 @@
  *      *"Disallowed operation called within global scope"*, which is why
  *      observability init is not hoisted here.
  *   2. **Top-level `await` works**, so `preload('all')` runs once per isolate at
- *      startup — charged against the 1 s startup budget (measured 141 ms by
- *      Cloudflare) rather than the 10 ms per-request CPU budget. Moving it into
- *      the request path would break the bot on the Free plan.
+ *      startup (measured 141 ms by Cloudflare, of a 1 s budget), so no command
+ *      waits for it.
  *   3. **Zod's `jitless` config is load-bearing**, not just a CSP nicety: Zod's
  *      JIT parser compiles validators with `new Function`, which workerd bans.
  *      `packages/salvageunion-reference/lib/zod.ts` already sets it.
@@ -61,10 +60,7 @@ import { probeDiscord } from './healthProbe'
 import { commandAnswers } from './selfTest'
 
 /**
- * Reference data, loaded once per isolate at module scope.
- *
- * Constraint 2 above. This is the single most important line in the file for
- * staying inside Workers Free.
+ * Reference data, loaded once per isolate at module scope (constraint 2 above).
  */
 await SalvageUnionReference.preload('all')
 
@@ -107,17 +103,13 @@ function errorEdit(sent: InitialResponse | null): MessagePayload {
   return { content: COMMAND_ERROR }
 }
 
-/** Count one interaction Discord sent. `/health`'s own test command is never counted. */
-function recordUsage(raw: APIInteraction, env: Env, ctx: ExecutionCtx): void {
-  // One line per interaction, so usage can be counted per command in Workers
-  // Logs (docs/ARCHITECTURE.md#bot-game-client).
+/**
+ * Count a command Discord sent, by name, with the server it ran in: the weekly
+ * tally the admin metrics read (ADR-057). Off the response path; an outage only
+ * loses a count. `/health`'s own test command is never counted.
+ */
+function recordUsage(raw: APIInteraction, ctx: ExecutionCtx): void {
   const name = interactionName(raw)
-  console.log(JSON.stringify({ evt: 'interaction', type: raw.type, name }))
-  // The same count, kept: Workers Analytics Engine (`USAGE` in cloudflare.config.ts).
-  // blob1 is the name, double1 the interaction type; never anything about who.
-  env.USAGE?.writeDataPoint({ indexes: [name ?? ''], blobs: [name ?? ''], doubles: [raw.type] })
-  // And the weekly tally the admin metrics read (ADR-057): a command answered,
-  // and the server it ran in. Off the response path; an outage only loses a count.
   if (raw.type === InteractionType.ApplicationCommand && name !== null) {
     ctx.waitUntil(site().usage(name, raw.guild_id ?? null))
   }
@@ -249,7 +241,7 @@ async function answerInteraction(
     return Response.json({ type: InteractionResponseType.Pong })
   }
 
-  record?.(interaction, env, ctx)
+  record?.(interaction, ctx)
   return Response.json(await dispatch(interaction, env, ctx))
 }
 

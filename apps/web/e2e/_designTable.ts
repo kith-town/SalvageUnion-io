@@ -75,7 +75,7 @@ const BOTH: readonly DesignWidth[] = ['page', 'phone']
  * `design-walk.e2e.ts`): Reference, Listing, Peek, each Live Sheet in Read
  * and Edit, the three wizards and Manage, at phone and page widths,
  * signed in. The account is the one seed (`gates/lib/seedAccount.ts`), as
- * `tools/gallery.ts --signed-in` and `bun run dev:backend` seed it.
+ * `bun run dev:backend` seeds it.
  */
 export const designRoutes: readonly DesignRoute[] = [
   // Reference: an SRD Page and an index.

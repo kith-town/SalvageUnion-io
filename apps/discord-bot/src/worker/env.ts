@@ -8,6 +8,4 @@ export type Env = {
   DISCORD_WEBHOOK_URL?: string
   /** The site Worker's `BotGateway`, asked through `../play/client`. */
   SITE: Service
-  /** Per-command usage. */
-  USAGE: AnalyticsEngineDataset
 }
