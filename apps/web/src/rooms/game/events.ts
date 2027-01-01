@@ -1,4 +1,5 @@
 import type { LinkShape } from 'game-domain/links/linkRules'
+import { readSource } from '../ops'
 import { unsetVital } from '../vitals'
 import type { GameActName } from './acts'
 import type { NamesNow, Stored } from './eventLines'
@@ -201,7 +202,7 @@ export class GameEvents {
       const op = this.store.op(id)
       if (op === null || op.state !== 'applied') continue
       const who = crewedLabel(this.store, op.unitId, this.unitLabel(op.unitId))
-      const undo = op.source === UNDO_SOURCE
+      const undo = readSource(op.source).source === UNDO_SOURCE
       for (const [field, label] of Object.entries(VITALS)) {
         const to = op.patch[field]
         if (typeof to !== 'number') continue

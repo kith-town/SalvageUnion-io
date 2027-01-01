@@ -5,13 +5,14 @@
  * one the room declines is answered with why.
  */
 
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { afterEach, beforeEach, describe, expect, mock, test } from 'bun:test'
 import { acceptingRooms, roomAnswer, roomOps } from '../../../test/roomsStub'
 import { crawlerFixture, pilotFixture } from '../../components/__tests__/fixtures'
 
 /** Each op the rooms took. */
 const sent = () => roomOps.flatMap(({ ops }) => ops)
 
+const realSession = { ...(await import('../../lib/auth/session')) }
 const { RoomDeclined } = await import('../roomSocket')
 const { holdGames } = await import('../myGames')
 const { flushOutbox, forgetOutbox, openQuestions, sendTransfer, waitingUnits } = await import(
@@ -54,6 +55,36 @@ describe('offline', () => {
     await expect(
       useUnits.getState().update('crawler', 'c1', { name: 'Offline' }, TXN)
     ).rejects.toBeInstanceOf(WritesBlockedOffline)
+  })
+
+  describe('an edit to a unit a Campaign serves as u-them’s', () => {
+    const edit = () => useUnits.getState().update('pilot', 'p9', { callsign: 'Offline' }, TXN)
+    const signedInAs = (person: string | null) =>
+      mock.module('../../lib/auth/session', () => ({ ...realSession, myPerson: () => person }))
+    beforeEach(() => {
+      const row = pilotFixture({ id: 'p9', gameId: 'g1' })
+      serve('game:g1', [], [{ table: 'pilot', row, version: 1, headSeq: 1, owner: 'u-them' }])
+    })
+    afterEach(() => mock.module('../../lib/auth/session', () => realSession))
+
+    test('is refused for its Mediator, who holds it too', async () => {
+      signedInAs('u-me')
+      await expect(edit()).rejects.toBeInstanceOf(WritesBlockedOffline)
+      expect(await waitingUnits()).toEqual([])
+    })
+
+    test('is refused when the Campaign serves it as nobody’s', async () => {
+      const row = pilotFixture({ id: 'p9', gameId: 'g1' })
+      serve('game:g1', [], [{ table: 'pilot', row, version: 2, headSeq: 2, owner: null }])
+      await expect(edit()).rejects.toBeInstanceOf(WritesBlockedOffline)
+    })
+
+    // Opened offline, the page has not heard who is signed in.
+    test.each(['u-them', null])('waits for its player (signed in as %p)', async person => {
+      signedInAs(person)
+      await edit()
+      expect(await waitingUnits()).toHaveLength(1)
+    })
   })
 
   test('a move is still refused: a container is Campaign-wide', async () => {

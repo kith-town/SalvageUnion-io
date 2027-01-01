@@ -411,6 +411,15 @@ export function isOwn(table: Table, id: string, me: string | null): boolean {
   return h === undefined || ownedBy(h, me)
 }
 
+/**
+ * Whether the unit held as `id` is known to be another player's, which its Mediator holds too.
+ * Not known while the page has not learned who is signed in (`me` null), as when it opens offline.
+ */
+export function isAnothers(table: Table, id: string, me: string | null): boolean {
+  const holder = holderOf(table, id)
+  return me !== null && holder != null && holder !== me
+}
+
 /** Each table's own rows as last read, for the view and caller they were read under. */
 const ownViews = new Map<
   Table,

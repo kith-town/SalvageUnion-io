@@ -23,7 +23,8 @@ export async function act<N extends GameActName>(
   return answer.value
 }
 
-/** Where a unit the player may see lives, and whether they may write it; null when nowhere. */
+/** Where a unit the player may see lives, whether it is theirs to write (`mayEdit`), and
+ * whether they may edit it as the Mediator of its player (`gmEdit`); null when nowhere. */
 export async function findUnit(who: Caller, kind: EntityKind, id: string, deps: CallDeps) {
   // Both at once, and then every Game: each is a trip, far from the rooms and the database.
   const [shelved, games] = await Promise.all([
@@ -31,7 +32,11 @@ export async function findUnit(who: Caller, kind: EntityKind, id: string, deps: 
     gamesOf(deps.db, who.person)
   ])
   if (shelved !== null && shelved.kind === kind) {
-    return { home: { kind: 'account', userId: who.person } as HomeAddress, mayEdit: true }
+    return {
+      home: { kind: 'account', userId: who.person } as HomeAddress,
+      mayEdit: true,
+      gmEdit: false
+    }
   }
   const looks = games.map(async ({ gameId }) => {
     const room = deps.game(gameId)
@@ -39,11 +44,16 @@ export async function findUnit(who: Caller, kind: EntityKind, id: string, deps: 
       u => u.id === id && u.kind === kind
     )
     if (unit === undefined) return null
-    const mayEdit =
-      unit.ownerId === who.person ||
-      (kind === 'crawler' &&
-        (await act(room, who.person, 'read', undefined as never))?.tableRunner === true)
-    return { home: { kind: 'game', gameId } as HomeAddress, mayEdit }
+    const mine = unit.ownerId === who.person
+    const runs =
+      !mine &&
+      (kind === 'crawler' || (kind !== 'npc' && unit.ownerId !== null)) &&
+      (await act(room, who.person, 'read', undefined as never))?.tableRunner === true
+    return {
+      home: { kind: 'game', gameId } as HomeAddress,
+      mayEdit: mine || (kind === 'crawler' && runs),
+      gmEdit: kind !== 'crawler' && runs
+    }
   })
   // Found in one, a room that failed further down the list is nobody's trouble.
   for (const look of looks) look.catch(() => undefined)

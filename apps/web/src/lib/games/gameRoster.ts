@@ -300,7 +300,7 @@ function bodyOf(body: unknown): Record<string, unknown> {
  * see `openSheet` below.
  *
  * `openSheet` means the sheet opens EDITABLE, so it mirrors `assertMayWrite`:
- * only the owner. That is not the same as "only the owner may look" — ADR-030
+ * only the owner (a Mediator reads first, then presses Mediator edit). That is not the same as "only the owner may look" — ADR-030
  * §5 allows reading a crewmate's sheet, and every row opens the same live
  * sheet, which renders a crewmate's read-only from the Game's listing behind a
  * store that throws on write and caches nothing locally (`SheetView`).

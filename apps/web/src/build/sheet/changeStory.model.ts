@@ -32,6 +32,7 @@ const mergeable = (newer: LogChange, older: LogChange): boolean => {
     newer.kind === older.kind &&
     newer.from === older.from &&
     newer.did === older.did &&
+    newer.gmEdit === older.gmEdit &&
     // A line one Set back takes back whole: never a change held by a later one with a free one.
     newer.held === older.held &&
     newer.ts - older.ts <= MERGE_WINDOW_MS

@@ -25,7 +25,7 @@ import { sharedCopy } from '../messages/components-shared'
 import type { RoomUnit } from '../rooms/protocol'
 import { loggedAs } from './madeHere'
 import { gameGone } from './myGames'
-import { isOwn, row } from './replica'
+import { holderOf, isAnothers, isOwn, row } from './replica'
 import { roomCall } from './roomCalls'
 import { noteRoomChange } from './roomChanges'
 import type { Room } from './roomSocket'
@@ -98,6 +98,10 @@ export async function sendOp(
   // As it was made: the room may bring another screen's change before it goes.
   const was = heldBefore(unit, op)
   if (!writable()) {
+    // The room takes only its player's own from the outbox: not another's, nor one that is nobody's.
+    const nobodys = holderOf(unit, op.unitId) === null
+    if (unit !== 'crawler' && (nobodys || isAnothers(unit, op.unitId, myPerson())))
+      throw new WritesBlockedOffline()
     if (queues(unit, op.patch) && !isEmptyOp(op)) await keepWaiting(place, op, was)
     return 'waits'
   }

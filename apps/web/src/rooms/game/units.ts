@@ -12,9 +12,10 @@ import type { ChangeLogKind } from 'game-domain/schemas/changeLog'
 import type { BatchStore } from 'kithtown/saving'
 import { applyBatch, OpOfAnother } from 'kithtown/saving'
 import type { ApplyOp, OpInput } from '../ops'
+import { asGmEdit, readSource } from '../ops'
 import { RoomRefusal } from '../refusal'
+import { isGmEdit } from './gmEdits'
 import { hiddenFrom, readerOf } from './readers'
-import { standsIn } from './standsIn'
 import type { GameStore, Member, StoredOp, UnitRow } from './store'
 
 /**
@@ -57,6 +58,12 @@ const SERVER_ONLY = 'That change can only come from the Campaign itself'
  * Factions and Jobs pay-outs, so no client may claim them either.
  */
 const SERVER_SOURCES: ReadonlySet<string> = new Set(['mediator-proposal', 'ownership', 'ledger'])
+
+/** Refuse a client's ops that claim a source only a room writes, a GM edit's among them. */
+export function refuseServerSources(ops: readonly OpInput[]): void {
+  for (const { source } of ops)
+    if (SERVER_SOURCES.has(source) || readSource(source).gmEdit) throw new RoomRefusal(SERVER_ONLY)
+}
 const ONLINE_ONLY = 'You need to be online for that. Try again.'
 const CREW_REFUSAL =
   'Only the Mediator assigns the crew. You can make an NPC and move it into the Campaign.'
@@ -85,12 +92,6 @@ export class GameUnits {
     private readonly applyOp: ApplyOp,
     private readonly newId: () => string
   ) {}
-
-  /** Who sits at the table (the room's sockets); null until the room says (ADR-069). */
-  here: () => ReadonlySet<string> | null = () => null
-  seeWhoIsHere(here: () => ReadonlySet<string>): void {
-    this.here = here
-  }
 
   // --------------------------------------------------------------- creating
 
@@ -147,15 +148,22 @@ export class GameUnits {
    * Apply a batch of ops, all or none (ADR-063 §3). One op is a batch of
    * one; a transfer (cargo, scrap) is several units' ops together. Each op
    * answers to its unit's writer: a pilot, mech or NPC's assigned member, a
-   * crawler's table runner. An op id already applied is skipped, so a
+   * crawler's table runner, or a Mediator, whose op on a player's pilot or
+   * mech is stored as a GM edit (`asGmEdit`). An op id already applied is skipped, so a
    * replayed outbox lands nothing twice. A `replayed` batch, sent from the
    * outbox after time offline, may touch only the player's own units: a
    * player plays their own units offline, and the crawler, like every other
    * Game-wide act, waits for a connection.
    */
   submit(actor: string, ops: readonly OpInput[], { replayed = false } = {}): SubmitResult {
-    return this.applyBatch(actor, ops, input => {
-      if (SERVER_SOURCES.has(input.source)) throw new RoomRefusal(SERVER_ONLY)
+    refuseServerSources(ops)
+    const sent = ops.map(op => {
+      const unit = this.store.unit(op.unitId)
+      return unit !== null && isGmEdit(this.store, actor, unit)
+        ? { ...op, source: asGmEdit(op.source) }
+        : op
+    })
+    return this.applyBatch(actor, sent, input => {
       const unit = this.store.requireUnit(input.unitId)
       this.assertMayPlay(actor, unit)
       if (replayed && unit.ownerId !== actor) throw new RoomRefusal(ONLINE_ONLY)
@@ -216,19 +224,19 @@ export class GameUnits {
 
   /**
    * Who may play a unit (its ops, its seat): whoever may write it, and a
-   * Mediator standing in for a player who is away (`standsIn`, ADR-069).
-   * Only play: sharing, deleting, wiring and moving a unit stay `assertMayWrite`'s.
+   * Mediator, for a member's pilot or mech (`isGmEdit`).
+   * Only its ops: sharing, deleting, wiring and moving a unit stay `assertMayWrite`'s.
    */
   assertMayPlay(actor: string, unit: UnitRow): Member {
-    if (unit.leaseId === null && standsIn(this.store, this.here, actor, unit))
+    if (unit.leaseId === null && isGmEdit(this.store, actor, unit))
       return this.store.requireMember(actor)
     return this.assertMayWrite(actor, unit)
   }
 
   /**
    * Who may write a unit: a crawler's table runner (ADR-038 §5), and
-   * otherwise only the member it is assigned to. A Mediator writes only an
-   * away player's sheet (`assertMayPlay`).
+   * otherwise only the member it is assigned to. A Mediator edits a
+   * player's sheet by `assertMayPlay`.
    */
   assertMayWrite(actor: string, unit: UnitRow): Member {
     if (unit.leaseId !== null) throw new RoomRefusal(LEAVING)

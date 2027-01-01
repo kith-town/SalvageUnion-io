@@ -17,6 +17,9 @@
  *    is reactive, so it stays current as they play. Nothing is adopted into the
  *    entity store: a crewmate's sheet there would be an editor whose every save
  *    the server refuses (ADR-037).
+ *    A pilot's or mech's Mediator has Mediator edit in its banner, which opens
+ *    the local copy's fields to them (`gmEdit`); the Game logs what they change
+ *    as theirs.
  *  - **Neither** — not found, the same answer as no such entity.
  *
  * `useLocatedSheet` tells these apart, as it does for an NPC (`NpcSheetView`).
@@ -35,7 +38,7 @@ import type { SheetKind } from 'game-domain/entityKinds'
 import { gamePath } from 'game-domain/entityKinds'
 import { pilotLabel } from 'game-domain/pilotLabel'
 import type { ReactNode } from 'react'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { readLastGame } from '../../lib/accountHint'
 import { localStore } from '../../lib/safeLocalStorage'
 import { AssignSelfButton } from '../../play/games/AssignSelfButton'
@@ -44,6 +47,7 @@ import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { CrewSheetBanner } from './CrewSheetBanner'
 import type { EntityLookup } from './composition.model'
+import { endGmEditing, setGmEditing, useGmEditing } from './gmEditing.model'
 import type { LinkedTab } from './linkedTabs.model'
 import { makeReadOnlySheetStore, sheetDataFromListing } from './readOnlySheetStore.model'
 import { Sheet } from './Sheet'
@@ -73,7 +77,7 @@ type SheetViewProps = { kind: SheetKind; id: string }
 
 export function SheetView({ kind, id }: SheetViewProps) {
   const { status: sync } = useSync()
-  const { status, held, gameId, listing, listedRow, members, viewerId, sheetMode, crew } =
+  const { status, held, located, gameId, listing, listedRow, members, viewerId, sheetMode, crew } =
     useLocatedSheet(kind, id)
 
   // The Game whose crawler this sheet's cargo reaches: the server's answer once
@@ -119,10 +123,17 @@ export function SheetView({ kind, id }: SheetViewProps) {
     [store]
   )
 
+  // A player's pilot or mech, for its Mediator: read until they press Mediator edit.
+  const gmEditing = useGmEditing(s => s.ids.includes(id))
+  const mayGmEdit = held !== null && located?.gmEdit === true
+  const gmEdits = mayGmEdit && gmEditing
+
   // Yours: the local copy, editable. It opens in Read, and the band's
   // Read | Edit switches (`sheetMode.model.ts`).
   // Its pilot's page says which Game it is in, once.
   const inset = useSheetInset() !== null
+  // biome-ignore lint/correctness/useExhaustiveDependencies: leaving this sheet for another ends it
+  useEffect(() => (inset ? undefined : endGmEditing), [inset, id])
   if (status === 'yours' && !chipKnown && !inset)
     return <SheetFallback kind={kind} status="loading" />
   if (status === 'yours') {
@@ -161,6 +172,9 @@ export function SheetView({ kind, id }: SheetViewProps) {
     <CrewSheetBanner
       kind={kind}
       unassigned={unassigned}
+      gmEdit={
+        mayGmEdit ? { editing: gmEdits, set: editing => setGmEditing(id, editing) } : undefined
+      }
       // Claimed in place, no trip Back to the Game's page (r6 C8).
       assign={
         unassigned && tableId !== null && row._id !== undefined ? (
@@ -173,16 +187,34 @@ export function SheetView({ kind, id }: SheetViewProps) {
         ) : undefined
       }
     >
-      <Sheet
-        kind={kind}
-        id={id}
-        store={store}
-        back={crew}
-        readOnly
-        ownerOf={ownerOf}
-        game={inset ? undefined : game}
-        showLinked={showLinked}
-      />
+      {gmEdits ? (
+        // Writable with no Read | Edit of its own: the banner's Done is the way out.
+        <SheetModeContext.Provider value={null}>
+          <Sheet
+            key={id}
+            kind={kind}
+            id={id}
+            others={others}
+            back={crew}
+            gmEdit
+            crawlerReadOnly={crawlerReadOnly}
+            ownerOf={ownerOf}
+            game={inset ? undefined : game}
+            showLinked={showLinked}
+          />
+        </SheetModeContext.Provider>
+      ) : (
+        <Sheet
+          kind={kind}
+          id={id}
+          store={store}
+          back={crew}
+          readOnly
+          ownerOf={ownerOf}
+          game={inset ? undefined : game}
+          showLinked={showLinked}
+        />
+      )}
     </CrewSheetBanner>
   )
 }

@@ -93,6 +93,12 @@ describe('the Shelf is its player’s', () => {
     expect(room.shelf.list(PLAYER).map(u => u.id)).toEqual(['m1', 'p1'])
   })
 
+  test('no edit there says it is a Mediator’s', () => {
+    const { room } = shelf()
+    const forged = { ...op('p1', { currentHP: 3 }), source: 'gm-edit:live-sheet' }
+    expect(() => room.shelf.submit(PLAYER, [forged])).toThrow('can only come from the Campaign')
+  })
+
   test('a batch applies all or none, and a replayed op lands once', () => {
     const { room } = shelf()
     const first = op('p1', { currentHP: 3 })

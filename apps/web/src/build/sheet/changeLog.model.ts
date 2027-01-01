@@ -37,6 +37,8 @@ export type LogChange = {
   fields: LogField[]
   /** Where a rule wrote it from, where the log says so in words (r3 B4). */
   from?: 'play' | 'downtime'
+  /** The Mediator's, on a player's sheet. */
+  gmEdit?: boolean
   /** What spent the points, where the write named it: "Squeeze It In". */
   did?: string
   /**

@@ -119,6 +119,12 @@ type SheetProps = {
    */
   readOnly?: boolean
   /**
+   * A player's pilot or mech, open for its Mediator to edit: its fields alone.
+   * Sharing, moving, copying, deleting, its links and its rolls stay the
+   * player's, and nothing waits offline.
+   */
+  gmEdit?: boolean
+  /**
    * The viewer may not write the Game's crawler: a player, whose crawler the
    * Mediator keeps (ADR-038 §5). Only the server knows the viewer's role, so
    * `SheetView` decides; the crawler-side cargo moves and scrap draws on a
@@ -180,6 +186,7 @@ export function Sheet({
   softLinkStore,
   store = useUnits,
   readOnly: readOnlyProp = false,
+  gmEdit = false,
   crawlerReadOnly = false,
   back = { href: '/', label: buildSheetCopy('trainingBay') },
   pilotAbilities,
@@ -232,7 +239,8 @@ export function Sheet({
   //
   // This is orthogonal to ADR-021's surface taxonomy: it withdraws Free Edit for
   // a connectivity reason, and imposes no lifecycle enforcement on what remains.
-  const writesBlocked = !(kind === 'crawler' ? canWrite : canEditOwn) && status !== 'syncing'
+  const writesBlocked =
+    !(kind === 'crawler' || gmEdit ? canWrite : canEditOwn) && status !== 'syncing'
   // Read is the printed sheet: every edit affordance withdrawn, exactly as on
   // a sheet the viewer cannot write, until Edit is pressed.
   const readOnly = readOnlyProp || writesBlocked || !editing
@@ -321,41 +329,41 @@ export function Sheet({
   // A pilot goes by its callsign in the menu, its toasts and its file (r8 F1).
   const shownName = unitDisplayName(entity)
   const exportFlown = resolved.kind === 'pilot' ? composition.mech?.name : undefined
-  const menu: HeaderMenuItem[][] = [
-    [
-      // Paper is the page's own sheet.
-      ...(inset
-        ? []
-        : [{ id: 'print', label: buildSheetCopy('print'), onSelect: () => window.print() }]),
-      {
-        id: 'export',
-        // A pilot's export takes the Mech they fly, and says so (r6 E17).
-        label: exportFlown
-          ? buildExportCopy('exportWith', { name: shownName, mech: exportFlown })
-          : buildExportCopy('export'),
-        onSelect: () => {
-          void exportOne.run(shownName).then(result => {
-            if (result.ok)
-              toast.success(
-                exportFlown
-                  ? buildExportCopy('exportedWith', { name: shownName, mech: exportFlown })
-                  : buildExportCopy('exported', { name: shownName })
-              )
-          })
-        }
-      },
-      ...(foundry
-        ? [{ id: 'foundry', label: buildExportCopy('exportToFoundry'), onSelect: foundry }]
-        : []),
-      // The per-entity Change Log (provenance) opens from the menu, never
-      // inline on the sheet body (ADR-022).
-      {
-        id: 'change-log',
-        label: buildSheetCopy('changeLog'),
-        onSelect: () => setChangeLogOpen(true)
-      },
-      ...undoMenuItems(undo, writesBlocked || status !== 'live')
-    ],
+  const reads: HeaderMenuItem[] = [
+    // Paper is the page's own sheet.
+    ...(inset
+      ? []
+      : [{ id: 'print', label: buildSheetCopy('print'), onSelect: () => window.print() }]),
+    {
+      id: 'export',
+      // A pilot's export takes the Mech they fly, and says so (r6 E17).
+      label: exportFlown
+        ? buildExportCopy('exportWith', { name: shownName, mech: exportFlown })
+        : buildExportCopy('export'),
+      onSelect: () => {
+        void exportOne.run(shownName).then(result => {
+          if (result.ok)
+            toast.success(
+              exportFlown
+                ? buildExportCopy('exportedWith', { name: shownName, mech: exportFlown })
+                : buildExportCopy('exported', { name: shownName })
+            )
+        })
+      }
+    },
+    ...(foundry
+      ? [{ id: 'foundry', label: buildExportCopy('exportToFoundry'), onSelect: foundry }]
+      : []),
+    // The per-entity Change Log (provenance) opens from the menu, never
+    // inline on the sheet body (ADR-022).
+    {
+      id: 'change-log',
+      label: buildSheetCopy('changeLog'),
+      onSelect: () => setChangeLogOpen(true)
+    },
+    ...undoMenuItems(undo, writesBlocked || status !== 'live')
+  ]
+  const keeps: HeaderMenuItem[][] = [
     [
       {
         id: 'move',
@@ -404,6 +412,7 @@ export function Sheet({
       )
     ]
   ]
+  const menu = gmEdit ? [reads] : [reads, ...keeps]
   // Gated on the PROP, not the resolved `readOnly`: Print, Export and the Change
   // Log are reads, and a disconnected player has more reason to want a local
   // export, not less. Only Share goes — switching the public sheet on or off is
@@ -415,7 +424,7 @@ export function Sheet({
     <SheetActs
       kind={kind}
       menu={menu}
-      onShare={writesBlocked ? undefined : () => setShareOpen(true)}
+      onShare={writesBlocked || gmEdit ? undefined : () => setShareOpen(true)}
       onMenuOpen={() => {
         if (!writesBlocked && status === 'live') void undo.look()
       }}
@@ -490,6 +499,7 @@ export function Sheet({
     readOnly,
     // Read still writes session state.
     liveInRead: !readOnlyProp && !writesBlocked,
+    wires: !gmEdit,
     ownerOf,
     crawlerReadOnly,
     store,
@@ -518,7 +528,8 @@ export function Sheet({
     entityType: kind,
     entityId: id,
     defaults,
-    onRestore: writesBlocked ? undefined : undo.reverse
+    // The player's own changes are theirs to take back.
+    onRestore: writesBlocked || gmEdit ? undefined : undo.reverse
   }
 
   return (
@@ -530,7 +541,7 @@ export function Sheet({
         onOpenChange={setChangeLogOpen}
       >
         <SheetRoll
-          unit={readOnlyProp ? null : rollUnitOf(resolved, composition, holds)}
+          unit={readOnlyProp || gmEdit ? null : rollUnitOf(resolved, composition, holds)}
           canWrite={!writesBlocked}
           store={storeState}
           undo={status === 'live' && !writesBlocked ? undo : null}
@@ -539,7 +550,7 @@ export function Sheet({
           {sheetView}
         </SheetRoll>
       </SheetLog>
-      {!readOnlyProp && (
+      {!readOnlyProp && !gmEdit && (
         <>
           <ShareStatusDialog
             kind={kind}

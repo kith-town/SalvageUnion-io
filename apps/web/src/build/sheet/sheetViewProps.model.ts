@@ -56,6 +56,8 @@ export type SheetViewCommonProps = {
    * Read. False on a public, crewmate's or Starter Set sheet.
    */
   liveInRead?: boolean
+  /** The viewer may assign and unassign its linked units: not a Mediator editing a player's sheet. */
+  wires?: boolean | undefined
   /** Who holds each unit in the Game (`unitOwners.model.ts`); absent outside one. */
   ownerOf?: OwnerOf
   /**

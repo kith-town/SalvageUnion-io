@@ -8,7 +8,8 @@
  * holds, because the Game is what the listing beside it is read from, and
  * because "held here" is not "yours" — a copy can outlive its ownership.
  *
- *  - **yours** — held here, and the server does not say otherwise.
+ *  - **yours** — held here, and the server does not say otherwise. Another player's, which the
+ *    Mediator holds too, is never taken for yours while the server has not answered.
  *  - **listed** — a Game the viewer belongs to lists it: a crewmate's, from
  *    the Game's rows in the replica (`useGameListing`). Whether its
  *    body parses is the page's to say ("Could not show this …").
@@ -42,6 +43,7 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 import { routesCopy } from '../../messages/routes'
 import { gameTabPath } from '../../play/games/gameTabs.model'
 import { useGameListing } from '../../replica/gameListing'
+import { isAnothers } from '../../replica/replica'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 import { useUnits } from '../../replica/units'
@@ -113,8 +115,10 @@ export function useLocatedSheet<K extends EntityKind>(kind: K, id: string) {
   const listedRow =
     listing === undefined ? undefined : rowsOf(listing, kind).find(row => rowAppId(row) === id)
 
+  const anothers = held !== null && isAnothers(kind, id, viewerId)
+
   const status: LocatedStatus =
-    held !== null && (located == null || located.mayEdit)
+    held !== null && (located == null ? !anothers : located.mayEdit)
       ? 'yours'
       : !online
         ? sync === 'syncing'

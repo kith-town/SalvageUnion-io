@@ -78,47 +78,33 @@ describe('writing by ops', () => {
     expect(room.units.history(PLAYER, 'p1')).toHaveLength(1)
   })
 
-  test('nobody but the holder writes a pilot, not even the Mediator', () => {
+  test('the Mediator edits a player’s pilot and mech, kept in its log as a GM edit', () => {
     const { room } = withCrew()
-    expect(() => room.units.submit(MEDIATOR, [op('p1', { currentHP: 1 })])).toThrow(
-      'You cannot edit another player’s entity'
-    )
-  })
-
-  // ADR-069: while a player is away, the Mediator stands in for them.
-  test('the Mediator plays an away player’s pilot and mech; never one who is here', () => {
-    const { room } = withCrew()
-    const here = new Set([MEDIATOR])
-    room.units.seeWhoIsHere(() => here)
-    expect(room.units.submit(MEDIATOR, [op('p1', { currentHP: 1 })])).toMatchObject({ ok: true })
+    const edit = op('p1', { currentHP: 1 })
+    expect(room.units.submit(MEDIATOR, [edit])).toMatchObject({ ok: true })
     expect(room.units.submit(MEDIATOR, [op('m1', { currentSP: 1 })])).toMatchObject({ ok: true })
-    expect(room.units.history(PLAYER, 'p1')[0]?.author).toBe(MEDIATOR)
-    // Back at the table, the pilot is theirs again: a present player is proposed to.
-    here.add(PLAYER)
-    expect(() => room.units.submit(MEDIATOR, [op('p1', { currentHP: 2 }, { baseSeq: 1 })])).toThrow(
-      'You cannot edit another player’s entity'
-    )
+    // Sent again, it is the same edit.
+    expect(room.units.submit(MEDIATOR, [edit])).toMatchObject({ ok: true, fresh: [] })
+    room.units.submit(PLAYER, [op('p1', { currentHP: 2 }, { baseSeq: 1 })])
+    const [own, theirs] = room.units.history(PLAYER, 'p1')
+    expect(theirs).toMatchObject({ author: MEDIATOR, source: `gm-edit:${edit.source}` })
+    expect(own).toMatchObject({ author: PLAYER, source: edit.source })
   })
 
-  test('standing in is play only: a player, or a room that has not said who is here, stands in for nobody', () => {
+  test('only a player’s fields, online, and only its Mediator', () => {
     const { room } = withCrew()
-    expect(() => room.units.submit(MEDIATOR, [op('p1', { currentHP: 1 })])).toThrow(
-      'You cannot edit another player’s entity'
-    )
-    room.units.seeWhoIsHere(() => new Set())
-    expect(() => room.units.submit('d-org', [op('p1', { currentHP: 1 })])).toThrow(
-      'You cannot edit another player’s entity'
-    )
-    // Sharing, deleting and replaying from offline stay the holder's.
-    expect(() => room.units.setPublic(MEDIATOR, 'pilot', 'p1', true)).toThrow(
-      'You cannot edit another player’s entity'
-    )
-    expect(() => room.units.remove(MEDIATOR, 'p1')).toThrow(
-      'You cannot edit another player’s entity'
-    )
+    const theirs = 'You cannot edit another player’s entity'
+    expect(() => room.units.submit('d-org', [op('p1', { currentHP: 1 })])).toThrow(theirs)
+    expect(() => room.units.setPublic(MEDIATOR, 'pilot', 'p1', true)).toThrow(theirs)
+    expect(() => room.units.remove(MEDIATOR, 'p1')).toThrow(theirs)
     expect(() =>
       room.units.submit(MEDIATOR, [op('p1', { currentHP: 1 })], { replayed: true })
     ).toThrow('You need to be online')
+    // Nobody says it of their own edit.
+    expect(() =>
+      room.units.submit(PLAYER, [op('p1', { currentHP: 1 }, { source: 'gm-edit:live-sheet' })])
+    ).toThrow('can only come from the Campaign')
+    expect(room.units.history(PLAYER, 'p1')).toHaveLength(0)
   })
 
   test('a batch lands whole or not at all', () => {

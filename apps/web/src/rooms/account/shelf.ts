@@ -4,7 +4,13 @@ import { CROSS_CONTAINER_REFUSAL, endsMatchType, isSlotted } from 'game-domain/l
 import type { StoredOp, UnitRow } from '../game/store'
 import { fromJson, GameStore } from '../game/store'
 import type { SubmitResult } from '../game/units'
-import { crawlerHasSlot, GameUnits, LEAVING, parseUnitBody } from '../game/units'
+import {
+  crawlerHasSlot,
+  GameUnits,
+  LEAVING,
+  parseUnitBody,
+  refuseServerSources
+} from '../game/units'
 import type { ApplyOp, OpInput } from '../ops'
 import { unitTotals } from '../publish'
 import { RoomRefusal } from '../refusal'
@@ -186,6 +192,7 @@ export class AccountShelf {
    * being one.
    */
   submit(actor: string, ops: readonly OpInput[]): SubmitResult {
+    refuseServerSources(ops)
     return this.units.applyBatch(actor, ops, input => this.writable(actor, input.unitId))
   }
 

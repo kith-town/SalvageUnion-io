@@ -55,7 +55,6 @@ import type { RoomEnv, RoomState, RoomTransit } from './room'
 import { Room } from './room'
 import {
   closeGone,
-  membersHere,
   sendEach,
   sendPresence,
   sendQuietly,
@@ -287,8 +286,6 @@ export class GameRoom extends Room {
   constructor(ctx: RoomState, env: RoomEnv) {
     super(ctx, env, GAME_ROOM)
     this.logic = new GameRoomLogic(this.sql, { applyOp })
-    // Who sits at the table: a Mediator may stand in for a player who is away (ADR-069).
-    this.logic.units.seeWhoIsHere(() => new Set(membersHere(this.ctx)))
     this.transit = this.logic.transit
     this.publisher = new RoomPublisher(
       sharedDb(env),

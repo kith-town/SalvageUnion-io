@@ -80,6 +80,7 @@ const { SheetView } = await import('../SheetView')
 const { SyncContext } = await import('../../../replica/syncContext')
 const { hydrateStores } = await import('../../../components/__tests__/hydrateStores')
 const { useUnits } = await import('../../../replica/units')
+const { serve: serveUnits } = await import('../../../replica/replica')
 const { useSheetModeStore } = await import('../sheetMode.model')
 
 afterAll(() => {
@@ -216,6 +217,77 @@ describe("a crewmate's sheet", () => {
 
     expect(screen.getByRole('note', { name: 'Read-only crew sheet' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Share this pilot$/ })).toBeNull()
+  })
+})
+
+describe('a player’s sheet, for its Mediator', () => {
+  const answers = {
+    'entities.locate': { id: THEIR_PILOT.id, gameId: GAME, mayEdit: false, gmEdit: true },
+    'games.get': runsTable(true),
+    'games.listing': listing(),
+    'account.me': ME
+  }
+  const press = (name: string) =>
+    act(async () => {
+      fireEvent.click(screen.getByRole('button', { name }))
+    })
+
+  test('is read until Mediator edit, then its fields open, and what is the player’s stays shut', async () => {
+    useUnits.setState({ pilots: [THEIR_PILOT] })
+    setQueryAnswers(answers)
+    await view('pilot', THEIR_PILOT.id)
+    expect(screen.getByRole('note', { name: 'Read-only crew sheet' })).toBeTruthy()
+    const shut = screen.queryAllByRole('textbox').length
+
+    await press('Mediator edit')
+    expect(screen.getByRole('note', { name: 'Mediator edit' })).toBeTruthy()
+    expect(screen.queryAllByRole('textbox').length).toBeGreaterThan(shut)
+    for (const name of [/^Share this pilot$/, 'Edit', 'Roll', /^Unassign/])
+      expect(screen.queryByRole('button', { name })).toBeNull()
+    await press('Done')
+    expect(screen.getByRole('note', { name: 'Read-only crew sheet' })).toBeTruthy()
+
+    await press('Mediator edit')
+    await press('More actions')
+    expect(screen.getByText('Change Log')).toBeTruthy()
+    for (const theirs of [/^Delete/, /^Make a copy/, /^Move to/])
+      expect(screen.queryByText(theirs)).toBeNull()
+  })
+
+  test('is never taken for theirs while the server has not answered', async () => {
+    serveUnits(
+      'game:g1',
+      [],
+      [{ table: 'pilot', row: THEIR_PILOT, version: 1, headSeq: 1, owner: 'u-them' }]
+    )
+    setQueryAnswers({ ...answers, 'entities.locate': undefined })
+    await view('pilot', THEIR_PILOT.id)
+    expect(screen.queryByRole('button', { name: /^Share this pilot$/ })).toBeNull()
+    expect(screen.queryByText(THEIR_PILOT.name)).toBeNull()
+  })
+
+  test('is its player’s to open offline, before the page hears who they are', async () => {
+    serveUnits(
+      'game:g1',
+      [],
+      [{ table: 'pilot', row: THEIR_PILOT, version: 1, headSeq: 1, owner: 'u-them' }]
+    )
+    setQueryAnswers({ 'account.me': null })
+    atTab('')
+    await act(async () => {
+      render(
+        <SyncContext.Provider value={{ ...CONNECTED, status: 'offline', canWrite: false }}>
+          <SheetView kind="pilot" id={THEIR_PILOT.id} />
+        </SyncContext.Provider>
+      )
+    })
+    expect(screen.getAllByText(THEIR_PILOT.name).length).toBeGreaterThan(0)
+  })
+
+  test('has no way in before this browser holds it', async () => {
+    setQueryAnswers(answers)
+    await view('pilot', THEIR_PILOT.id)
+    expect(screen.queryByRole('button', { name: 'Mediator edit' })).toBeNull()
   })
 })
 

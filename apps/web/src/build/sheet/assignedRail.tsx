@@ -36,8 +36,9 @@ export function assignedRail(
     holds,
     hrefFor,
     ownerOf,
-    editable,
-    liveInRead = false
+    editable: edits,
+    liveInRead = false,
+    wires = true
   }: Pick<
     SheetViewCommonProps,
     | 'composition'
@@ -48,12 +49,14 @@ export function assignedRail(
     | 'ownerOf'
     | 'editable'
     | 'liveInRead'
+    | 'wires'
   >,
   /** What stands in for an empty place of one kind (a pilot's mock crawler level). */
   extra?: Partial<Record<SheetKind, ReactNode>>,
   /** The linked units that have a tab of their own, by its key (`linkedTabs.model.ts`). */
   onTabs: readonly string[] = []
 ): AssignedRail {
+  const editable = edits && wires
   const self = { type: subject.kind, id: subject.entity.id }
   const container = containerOf(subject.entity)
   const assigned = assignedUnitsFor({
@@ -71,7 +74,7 @@ export function assignedRail(
     ),
     ...(extra ? { extra } : {})
   })
-  const writes = editable || liveInRead
+  const writes = editable || (liveInRead && wires)
   const hasTab = assigned.units.some(unit => !onTabs.includes(unit.key))
   const section = (units: typeof assigned.units) => (
     <RelatedUnits

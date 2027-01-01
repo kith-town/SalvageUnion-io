@@ -46,7 +46,8 @@ export function PilotLiveSheet({
   hrefFor,
   withheld,
   patch,
-  liveInRead = false
+  liveInRead = false,
+  wires
 }: PilotLiveSheetProps) {
   // Stat Training follows the pilot's crawler tier (linked crawler, else the
   // manual `crawlerLevel`) — the same level the body sheet derives from.
@@ -68,7 +69,7 @@ export function PilotLiveSheet({
   // crawler place stands in the hand-set crawler level until one is assigned.
   const rail = assignedRail(
     { kind: 'pilot', entity: pilot },
-    { composition, withheld, storeState, holds, hrefFor, ownerOf, editable, liveInRead },
+    { composition, withheld, storeState, holds, hrefFor, ownerOf, editable, liveInRead, wires },
     {
       crawler: (
         // With no crawler assigned, its Tech Level is set by hand, and says why.
@@ -149,6 +150,7 @@ export function PilotLiveSheet({
           readOnly={readOnly}
           // Read keeps HP, AP and TP live for whoever may write the sheet (R11).
           live={liveInRead}
+          gmEdit={wires === false}
           crawlerReadOnly={crawlerReadOnly}
           linkedUnits={rail.section}
         />
