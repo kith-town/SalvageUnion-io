@@ -15,6 +15,7 @@ import { expect, test } from './fixtures'
  *     Game…, one press away on the header's Builder tab), and the Game's
  *     Party lists it.
  *  4. His name there opens his sheet, which names the Game.
+ *  5. The Mediator edits his sheet, and his Change Log marks it Mediator edit.
  *
  * Two accounts, so it SKIPS without the test sign-in seam (`fixtures.ts`); it
  * runs for real in ci.yml's `build-web`, on every PR, and in the nightly `e2e`
@@ -74,6 +75,21 @@ test(
       await expect(
         player.page.getByRole('link', { name: GAME, exact: true }).filter({ visible: true }).first()
       ).toHaveAttribute('href', new RegExp(`/campaigns/${gameId}`), { timeout: 20_000 })
+
+      // --- 5. The Mediator edits it, and his Change Log says whose the change was ---
+      await openApp(page, new URL(player.page.url()).pathname.replace(/^\/build/, ''))
+      const banner = page.getByRole('note')
+      await banner.getByRole('button', { name: 'Mediator edit' }).click({ timeout: 20_000 })
+      await expect(page.getByRole('button', { name: 'Share this pilot' })).toHaveCount(0)
+      await page.getByRole('button', { name: 'Add Scrap (3 slots)' }).click()
+      await expect(page.getByText('Scrap', { exact: true }).first()).toBeVisible()
+      await banner.getByRole('button', { name: 'Done' }).click()
+      await expect(banner.getByRole('button', { name: 'Mediator edit' })).toBeVisible()
+      await openApp(
+        player.page,
+        `${new URL(player.page.url()).pathname.replace(/^\/build/, '')}?tab=log`
+      )
+      await expect(player.page.getByText('Mediator edit').first()).toBeVisible({ timeout: 20_000 })
     } finally {
       await player.context.close()
     }

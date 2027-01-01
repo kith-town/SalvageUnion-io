@@ -3,20 +3,18 @@ import type { Stored } from './eventLines'
 import { namesOf } from './eventLines'
 import type { EventsBefore, TableEvent } from './events'
 import { GameEvents } from './events'
-import { standsIn } from './standsIn'
+import { isGmEdit } from './gmEdits'
 import type { GameStore } from './store'
-import type { GameUnits } from './units'
 
 /**
- * The table's events, where each line a Mediator writes standing in for an
- * away player (ADR-069, `standsIn`) says for whom ("Pickle · HP 8 → 5 · Sam
+ * The table's events, where each line a Mediator's edit of a player's
+ * sheet writes (`isGmEdit`) says for whom ("Pickle · HP 8 → 5 · Sam
  * for Alex") and names them (`standIn`). A line is theirs by the
  * unit whose vital it changed. A merged repeat keeps it (`mergeLine`).
  */
-export class StandInEvents extends GameEvents {
+export class GmEditEvents extends GameEvents {
   constructor(
     private readonly rows: GameStore,
-    private readonly units: GameUnits,
     newId: () => string
   ) {
     super(rows, newId)
@@ -41,7 +39,7 @@ export class StandInEvents extends GameEvents {
       const unitId = vitalUnit(stored)
       const unit = unitId === null ? null : this.rows.unit(unitId)
       if (unit === null || unit.ownerId === null) return event
-      if (!standsIn(this.rows, this.units.here, actor, unit)) return event
+      if (!isGmEdit(this.rows, actor, unit)) return event
       const suffix = ` · ${names(actor)?.name ?? 'A member'} for ${names(unit.ownerId)?.name ?? 'a member'}`
       const next: Stored = {
         ...stored,

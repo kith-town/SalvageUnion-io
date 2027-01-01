@@ -70,6 +70,8 @@ type PilotSheetProps = {
   linkedUnits?: ReactNode
   /** The viewer may write it, so Read keeps HP, AP and Training Points live (R11). */
   live?: boolean
+  /** A Mediator edits this player's sheet, so nothing is written but what they press. */
+  gmEdit?: boolean
 }
 
 export function PilotSheet({
@@ -78,7 +80,8 @@ export function PilotSheet({
   readOnly = false,
   crawlerReadOnly = false,
   linkedUnits,
-  live = false
+  live = false,
+  gmEdit = false
 }: PilotSheetProps) {
   const storeState = store()
   // Which collection's picker is open (Manage; Free Edit, not rule-gated, ADR-021).
@@ -97,7 +100,7 @@ export function PilotSheet({
     storeState,
     crawlerTechLevel: model.effectiveCrawlerLevel
   })
-  useMissingPartners(pilot, store, live || !readOnly)
+  useMissingPartners(pilot, store, !gmEdit && (live || !readOnly))
   const phone = usePhone()
   const tab = useSheetTab()
   /**

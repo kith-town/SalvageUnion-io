@@ -60,6 +60,7 @@ export function MechLiveSheet({
   editable,
   readOnly,
   liveInRead = false,
+  wires,
   crawlerReadOnly,
   ownerOf,
   store,
@@ -128,7 +129,7 @@ export function MechLiveSheet({
   const fromPattern = stamped && own && stamped.href ? { ...stamped, own: true as const } : stamped
   const rail = assignedRail(
     { kind: 'mech', entity: mech },
-    { composition, withheld, storeState, holds, hrefFor, ownerOf, editable, liveInRead }
+    { composition, withheld, storeState, holds, hrefFor, ownerOf, editable, liveInRead, wires }
   )
 
   // On a shared pilot's page only that pilot's own assignments are told.

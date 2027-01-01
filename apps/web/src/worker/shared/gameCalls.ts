@@ -388,7 +388,8 @@ const CALLS = {
     return {
       id: a.id,
       gameId: found.home.kind === 'game' ? found.home.gameId : null,
-      mayEdit: found.mayEdit
+      mayEdit: found.mayEdit,
+      gmEdit: found.gmEdit
     }
   },
   /** A unit to another Game or the player's Builder (`gameId` null), as one handoff. */

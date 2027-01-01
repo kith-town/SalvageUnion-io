@@ -91,7 +91,7 @@ export function sendQuietly(ws: RoomSocket, text: string): void {
 }
 
 /** The members sitting at the table: each socket that said so (`HERE_ACT`), but `gone` (closing). */
-export function membersHere(ctx: RoomState, gone?: RoomSocket): string[] {
+function membersHere(ctx: RoomState, gone?: RoomSocket): string[] {
   return presentMembers(
     ctx
       .getWebSockets()

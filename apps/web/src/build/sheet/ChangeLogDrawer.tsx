@@ -56,9 +56,10 @@ function origin(change: LogChange): string | undefined {
   return change.did ? buildSheetCopy('logFromDid', { from, did: change.did }) : from
 }
 
-/** What a sentence leaves out, said quietly under it: a pinned maximum, where a rule wrote it from, a proposal unanswered. */
+/** What a sentence leaves out, said quietly under it: whose it was where not the player's, a pinned maximum, where a rule wrote it from, a proposal unanswered. */
 function asides(change: LogChange): string {
   return [
+    change.gmEdit ? buildSheetCopy('mediatorEdit') : undefined,
     change.kind === 'override' ? buildSheetCopy('override') : undefined,
     origin(change),
     change.state === 'proposed' ? buildSheetCopy('proposed') : undefined

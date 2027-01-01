@@ -79,7 +79,7 @@ export type Stored = {
   answer?: 'accepted' | 'undone'
   about?: string
   /**
-   * A Mediator's act standing in for an away player (ADR-069): whom it was
+   * A Mediator's edit of a player's sheet: whom it was
    * for, and what the line says of it (" · Sam for Alex"), kept through a merge.
    */
   standIn?: { userId: string; said: string }

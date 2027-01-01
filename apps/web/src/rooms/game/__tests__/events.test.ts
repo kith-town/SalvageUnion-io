@@ -33,10 +33,9 @@ function seated() {
   return { ...made, act, texts }
 }
 
-describe('standing in for an away player (ADR-069)', () => {
-  test('each line the Mediator’s act writes says for whom, through a merge, and names them for Undo', () => {
-    const { act, room } = seated()
-    room.units.seeWhoIsHere(() => new Set([MEDIATOR]))
+describe('a Mediator’s edit of a player’s sheet', () => {
+  test('each line the Mediator’s act writes says for whom, through a merge, and names them', () => {
+    const { act } = seated()
     const [hit] = act(MEDIATOR, 'submit', { ops: [op('p1', { currentHP: 5 })] }, AT + 1)
     expect(hit?.text).toEndWith(' · Med for Player')
     expect(hit?.standIn).toBe(PLAYER)
@@ -49,10 +48,9 @@ describe('standing in for an away player (ADR-069)', () => {
     expect(nudged?.text).toEndWith(' · Med for Player')
   })
 
-  test('a line is tagged by its own unit: a crawler’s in the same batch, or a present player’s, is not', () => {
+  test('a line is tagged by its own unit: a crawler’s in the same batch, or the player’s own, is not', () => {
     const { act, room } = seated()
     room.units.create(MEDIATOR, { id: 'c1', kind: 'crawler', body: bodies.crawler('c1'), at: AT })
-    room.units.seeWhoIsHere(() => new Set([MEDIATOR]))
     const events = act(
       MEDIATOR,
       'submit',

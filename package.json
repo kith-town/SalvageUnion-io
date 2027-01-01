@@ -23,7 +23,7 @@
       "react": "19.2.8",
       "react-dom": "19.2.8",
       "sharp": "0.35.5",
-      "kithtown": "10.2.1"
+      "kithtown": "10.3.0"
     }
   },
   "overrides": {

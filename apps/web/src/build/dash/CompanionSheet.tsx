@@ -48,6 +48,7 @@ import { LIVE_SHEET_MANUAL } from '../../replica/provenance'
 import { useSync } from '../../replica/syncContext'
 import type { UnitsStore } from '../../replica/units'
 import { useUnits } from '../../replica/units'
+import { useGmEditing } from '../sheet/gmEditing.model'
 import { LiveSheet } from '../sheet/LiveSheet'
 import { partnerDisplayName } from '../sheet/partnerDisplay.model'
 import { makeReadOnlySheetStore, sheetDataFromListing } from '../sheet/readOnlySheetStore.model'
@@ -92,14 +93,17 @@ type Props = { hostKind: 'mech' | 'pilot'; hostId: string; partnerId: string }
  */
 export function CompanionSheetView({ hostKind, hostId, partnerId }: Props) {
   const { canWrite, status: sync } = useSync()
-  const { status, listing, crew } = useLocatedSheet(hostKind, hostId)
+  const { status, held, located, listing, crew } = useLocatedSheet(hostKind, hostId)
+  // Its host open for the Mediator to edit.
+  const gmEditing = useGmEditing(s => s.ids.includes(hostId))
+  const gmEdits = gmEditing && held !== null && located?.gmEdit === true
   const listed = useMemo(
     () => (listing ? makeReadOnlySheetStore(sheetDataFromListing(listing)) : null),
     [listing]
   )
   // Keyed by where the host is read: each store calls its own hooks, so the
   // sheet starts fresh when a host changes hands under a mounted page.
-  if (status === 'yours') {
+  if (status === 'yours' || (status === 'listed' && gmEdits)) {
     return (
       <CompanionSheet
         key="yours"

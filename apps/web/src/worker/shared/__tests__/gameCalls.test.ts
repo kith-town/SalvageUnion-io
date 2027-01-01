@@ -287,12 +287,14 @@ describe('where a unit is, and a move between rooms', () => {
     expect(await w.call('entities.locate', { kind: 'pilot', id: 'shelf-1' })).toEqual({
       id: 'shelf-1',
       gameId: null,
-      mayEdit: true
+      mayEdit: true,
+      gmEdit: false
     })
     expect(await w.call('entities.locate', { kind: 'pilot', id: pilot })).toEqual({
       id: pilot,
       gameId,
-      mayEdit: false
+      mayEdit: false,
+      gmEdit: false
     })
     expect(await w.call('entities.locate', { kind: 'crawler', id: crawler })).toMatchObject({
       mayEdit: true
