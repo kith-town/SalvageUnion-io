@@ -44,11 +44,17 @@ const UNIT_ACTS = {
 /** A unit's Change Log, as the drawer reads it. */
 const FOR_ENTITY = z.object({ entityId: z.string() })
 
-/** A Game room's: its units, its Stop Sign and a unit's Change Log. */
+/** A step of the Downtime checklist: the crew's, or a Pilot's. */
+const TICK = z.object({ pilotId: z.string().optional(), step: z.string(), done: z.boolean() })
+
+/** A Game room's: its units, its Stop Sign, its Downtime checklist and a unit's Change Log. */
 export const GAME_SOCKET_ACTS = {
   ...UNIT_ACTS,
   'safety.showStop': NONE,
   'safety.liftStop': NONE,
+  'downtime.start': NONE,
+  'downtime.end': NONE,
+  'downtime.tick': TICK,
   'changeLog.forEntity': FOR_ENTITY,
   'publicSheet.setPublic': SET_PUBLIC
 } satisfies Partial<Record<GameActName, z.ZodType>>

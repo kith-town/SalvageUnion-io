@@ -542,7 +542,7 @@ export function LiveSheet({
                   {out.note}
                 </p>
               )}
-              {lead}
+              {lead && <SheetTabContext.Provider value={shown}>{lead}</SheetTabContext.Provider>}
               {/* A stat's label opens what the number means (r4 E21). */}
               <StatMeanings>
                 <StripSlot.Provider value={stats}>

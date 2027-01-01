@@ -161,6 +161,28 @@ export const HOW_TO: HowTo = {
       action: { label: 'Go to Campaigns', href: CAMPAIGNS }
     },
     {
+      slug: 'run-downtime',
+      title: 'Run Downtime',
+      summary: 'A checklist for between sessions.',
+      group: 'running',
+      lede: 'Everyone can do their Downtime when it suits them, before the next session.',
+      steps: [
+        {
+          title: 'Press “Start Downtime”.',
+          text: 'It’s on your Campaign’s Party tab. The steps are the book’s: the [Downtime guide](/guides/crawler-downtime/) explains each one.'
+        },
+        {
+          title: 'Players tick off their own steps.',
+          text: 'Theirs are on their Pilot’s sheet. Anyone can tick the crew’s, on the Party tab.'
+        },
+        {
+          title: 'See who’s left.',
+          text: 'The Party tab shows what each Pilot has to do. Press “End Downtime” when you’re done.'
+        }
+      ],
+      action: { label: 'Go to Campaigns', href: CAMPAIGNS }
+    },
+    {
       slug: 'what-your-crew-sees',
       title: 'What your crew sees',
       summary: 'What they can open, and what stays yours.',

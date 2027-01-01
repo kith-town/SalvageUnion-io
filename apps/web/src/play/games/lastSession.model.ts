@@ -27,7 +27,10 @@ export type SessionRecord = {
   changes: number
 }
 
-/** Who is at the table, who runs it, what they tell it, and its Stop Sign: said on the page, but not play. */
+/**
+ * Who is at the table, who runs it, what they tell it, the Downtime between
+ * sessions, and its Stop Sign: said on the page, but not play.
+ */
 const NOT_PLAY: ReadonlySet<TableEventKind> = new Set([
   'session',
   'join',
@@ -36,7 +39,8 @@ const NOT_PLAY: ReadonlySet<TableEventKind> = new Set([
   'assign',
   'alert',
   'stop',
-  'withdrawn'
+  'withdrawn',
+  'downtime'
 ])
 
 /** The room's own note that a post did not reach Discord (`noteDiscordMissed`) is not play either. */

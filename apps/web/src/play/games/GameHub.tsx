@@ -40,6 +40,7 @@ import type { GameCallResult } from '../../replica/roomCalls'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { DeleteGameDialog } from './DeleteGameDialog'
 import { FormerNotes } from './FormerNotes'
+import { GameDowntime, StartDowntime } from './GameDowntime'
 import { GameFacts } from './GameHead'
 import { GameKith } from './GameKith'
 import { GameOverview } from './GameOverview'
@@ -145,11 +146,15 @@ function GameSections({
       <Together key={tab}>
         {tab === 'overview' && <GameOverview game={game} kithDay={kithDay} />}
         {tab === 'party' && (
-          <GameRoster
-            gameId={gameId}
-            gameName={game.name}
-            pregens={game.mediator ? game.templateUnitIds : undefined}
-          />
+          <>
+            <GameDowntime gameId={gameId} mediator={game.tableRunner} />
+            <GameRoster
+              gameId={gameId}
+              gameName={game.name}
+              pregens={game.mediator ? game.templateUnitIds : undefined}
+            />
+            {game.tableRunner && <StartDowntime gameId={gameId} />}
+          </>
         )}
         {tab === 'prep' && <GamePrep gameId={gameId} hasWiki={kith[0]?.campaignId != null} />}
         {tab === 'wiki' && (

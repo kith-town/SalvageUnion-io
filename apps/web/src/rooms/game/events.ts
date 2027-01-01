@@ -136,6 +136,11 @@ export class GameEvents {
         const back = a.quiet === true ? [] : (value as string[]).map(id => unit(id))
         return back.length === 0 ? [] : say('join', `${who} is back, with ${back.join(' and ')}`)
       }
+      // A tick says nothing: the checklist shows it. Nor does a second press of either button.
+      case 'downtime.start':
+        return value === true ? say('downtime', `${who} began Downtime`) : []
+      case 'downtime.end':
+        return value === true ? say('downtime', `${who} ended Downtime`) : []
       case 'safety.showStop':
         // Nobody is named: who showed it stays in the room.
         return before.stop === true ? [] : [this.stopSign('up', at)]

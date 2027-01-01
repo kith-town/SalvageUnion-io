@@ -279,3 +279,11 @@ export const GAME_ROOM_STOP_STATE: readonly string[] = [
 export const GAME_ROOM_KITH_NUMBER: readonly string[] = [
   'alter table game add column kith_number integer not null default 0'
 ]
+
+/** Step 13 of `GAME_ROOM`: the Downtime checklist under way, one row, JSON (`downtime.ts`). */
+export const GAME_ROOM_DOWNTIME_LIST: readonly string[] = [
+  `create table downtime_list (
+        id integer primary key check (id = 1),
+        body text not null
+      )`
+]
