@@ -63,4 +63,4 @@ bun run build                      # reference generation, the app
 
 One pull request per ask, related changes together, never a stack unless Jrvs asks for one. Open it ready for review, not as a draft, turn on auto-merge (squash; [how](docs/agents/open-pr.md#opening-it)) and stop: come back only for a failed check or a conflict. Leave auto-merge off only when Jrvs says to hold it or a finding is unfixed.
 
-The PR body becomes the squash commit's. Merging into `main` releases it (`tools/release.ts` numbers it from the PR's title: never bump a version by hand) and ships it to staging; production ships by hand ([deploy](docs/ARCHITECTURE.md#deploy)).
+The PR body becomes the squash commit's. Merging into `main` ships it to staging; production ships by hand, and only that makes a GitHub release ([deploy](docs/ARCHITECTURE.md#deploy)). Nothing carries a version to bump.

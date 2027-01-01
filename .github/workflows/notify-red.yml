@@ -1,5 +1,5 @@
-# Posts one Slack message when CI or Deploy goes red on main, and nothing when
-# they pass: the shared Notify red from alxjrvs/ci. The nightly reports
+# Posts one message in Discord's #alerts when CI or Deploy goes red on main,
+# and nothing when they pass: the shared Notify red from alxjrvs/ci. The nightly reports
 # through its own tracking issue instead (e2e-nightly.yml). The webhook is
 # SLACK_ALERTS_WEBHOOK_URL in the kith-town-ci 1Password Environment; without
 # it the job warns and stays green. Like every workflow_run trigger, it is read

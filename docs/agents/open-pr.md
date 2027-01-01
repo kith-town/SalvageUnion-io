@@ -27,11 +27,8 @@ in order, each short:
 - **Summary** — what this PR does, in a sentence or two.
 - **Why** — the problem or decision; cite the ADR or issue (`#123`).
 - **What changed** — the change by area, not by file.
-  Every PR into `main` is a release: this section, word for word and minus
-  `Closes #N` lines, becomes the GitHub release notes when it merges, and the
-  title's type numbers it (`feat` a minor, `!` a major, anything else a patch:
-  `tools/release.ts`). Never bump a version by hand, and never update a branch
-  only because another PR merged.
+  Never bump a version by hand, and never update a branch only because another
+  PR merged.
 - **Verification** — what you ran (the tests you touched, a `bun run shot`) and what
   you looked at.
 - **Follow-ups** — what is left. Ideas you did not build go here,
