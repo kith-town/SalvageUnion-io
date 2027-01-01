@@ -322,7 +322,7 @@
   /* The kit's own dialogs (Stop, sign-out) and safety cards take the shape of the
      site's: square, an ink head, and headings and buttons in capitals. */
   --st-dialog-radius: 0;
-  --st-dialog-head: var(--color-ink);
+  --st-dialog-head: var(--color-stamp);
   --st-dialog-on-head: var(--color-paper);
   --st-heading-case: uppercase;
   --st-button-case: uppercase;
