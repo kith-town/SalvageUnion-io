@@ -94,8 +94,7 @@
     "assets:upload": "bun tools/upload-lp-assets.ts",
     "assets:bake": "bun tools/bake-lp-derivatives.ts",
     "assets:crop": "bun tools/art-crop.ts",
-    "gallery": "bun tools/gallery.ts",
-    "gallery:deck": "bun apps/web/scripts/galleryDeck.ts",
+    "gallery": "SHOT_CHROME_PATH=\"$(bun -p \"require('./packages/gates/lib/chromium.ts').chromeExecutable(require('@playwright/test').chromium.executablePath()) ?? ''\")\" gallery --pages apps/web/gallery.json --title SalvageUnion.io --base http://localhost:$(bun -p \"require('./packages/gates/lib/ports.ts').portFor()\")",
     "shot": "bun tools/shot.ts"
   }
 }

@@ -87,9 +87,8 @@ export type EnvironmentSpec = {
 
 export const ENVIRONMENTS: readonly EnvironmentSpec[] = [
   {
-    // `gallery-pages.yml`: deploys the screenshot galleries to GitHub
-    // Pages. A `workflow_run` job runs main's code, so the main-only policy
-    // holds; it needs no secret (the job's own token deploys).
+    // Nothing deploys to it: GitHub made it for the old Pages site. Declared
+    // while it exists; delete it in the repository's settings, then here.
     name: 'github-pages',
     branches: ['main'],
     secrets: []

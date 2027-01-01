@@ -91,9 +91,9 @@ describe('the metrics page', () => {
       weeks: [
         {
           weekStart: Date.UTC(2026, 10, 16),
-          counts: { 'downtime:game': 4, 'bot:su roll': 17, 'session:game': 2, custom: 1 }
+          counts: { 'bot:su roll': 17, 'bot:su find': 2 }
         },
-        { weekStart: Date.UTC(2026, 10, 9), counts: { 'downtime:solo': 6, 'bot:su roll': 3 } }
+        { weekStart: Date.UTC(2026, 10, 9), counts: { 'bot:su roll': 3, 'bot:su help': 6 } }
       ]
     } as AdminMetrics
     renderAs('live')
@@ -108,10 +108,7 @@ describe('the metrics page', () => {
         .map(td => td.textContent)
     // A week that did not tally a key reads 0.
     expect(row('/su roll')).toEqual(['17', '3'])
-    expect(row('Downtime at a Campaign')).toEqual(['4', '0'])
-    expect(row('Downtime solo')).toEqual(['0', '6'])
-    expect(row('Group sessions started')).toEqual(['2', '0'])
-    // A key the page has no words for shows as it is kept.
-    expect(row('custom')).toEqual(['1', '0'])
+    expect(row('/su find')).toEqual(['2', '0'])
+    expect(row('/su help')).toEqual(['0', '6'])
   })
 })

@@ -33,8 +33,8 @@ export default ({ production = false }: { production?: boolean }): KnipConfig =>
     },
     tools: {
       // Every top-level script is run directly (`bun tools/<name>.ts`), by a
-      // root script, the check registry or a workflow; review-deck/ by hand.
-      entry: ['*.ts!', 'review-deck/*.ts!'],
+      // root script, the check registry or a workflow.
+      entry: ['*.ts!'],
       project: ['**/*.ts!', '!**/__tests__/**!']
     },
     'packages/salvageunion-reference': {

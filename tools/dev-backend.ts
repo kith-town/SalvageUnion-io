@@ -14,8 +14,8 @@
  *   Worker's rooms and shared database (`DEV_ROOMS_STATE`) and
  *   `seed.json`. A restart keeps it; `--fresh` wipes it first.
  * - The first start seeds `SEED_ACCOUNT` through the test seam with the one
- *   account seed (`packages/gates/lib/seedAccount.ts`, by way of
- *   `tools/gallery.ts`'s `seed`: what the layout gates' e2e walk signs in to)
+ *   account seed (`packages/gates/lib/seedAccount.ts`: what the layout gates' e2e walk signs
+ *   in to)
  *   and writes the account and every page it made (`SEED_KEYS`) to
  *   `.dev-backend/seed.json`.
  *   Where no browser starts (a Remote Control sandbox refuses the full
@@ -36,9 +36,11 @@ import { join } from 'node:path'
 import type { Browser, Page } from '@playwright/test'
 import { FORCE_ONLINE, headlessShell, launchBrowser } from 'gates/lib/chromium'
 import type { Seed } from 'gates/lib/seedAccount'
+import { seedAccount } from 'gates/lib/seedAccount'
 import type { SeamAccount } from 'gates/lib/testSignIn'
+import { signInThroughSeam } from 'gates/lib/testSignIn'
 import { CHECKOUT_HEADER, CHECKOUT_ROOT, portFor } from 'gates/ports'
-import { appRoot, seed } from './gallery'
+import { APP_BASE } from '../apps/web/src/lib/appBase'
 
 /** Where the dev server keeps its state, under the checkout root. */
 export const STATE_DIR = '.dev-backend'
@@ -87,10 +89,20 @@ export type Sys = {
   /** Resolves when the process is asked to stop (SIGINT, SIGTERM). */
   interrupted: () => Promise<void>
   launch: () => Promise<Browser>
-  /** Signs the account up and seeds it (`tools/gallery.ts`'s `seed`). */
+  /** Signs the account up and seeds it (`seed`). */
   seed: (page: Page, base: string, account: SeamAccount) => Promise<Partial<Seed>>
   log: (line: string) => void
   error: (line: string) => void
+}
+
+/** The app's root page on `base`, with its trailing slash. */
+const appRoot = (base: string): string => `${base}${APP_BASE}/`
+
+/** Signs `account` up through the test seam and seeds it (`gates/lib/seedAccount.ts`). */
+async function seed(page: Page, base: string, account: SeamAccount): Promise<Seed> {
+  await page.goto(appRoot(base), { waitUntil: 'networkidle' })
+  await signInThroughSeam(page, account)
+  return await seedAccount(page, base)
 }
 
 /** The real machine. */

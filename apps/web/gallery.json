@@ -1,0 +1,57 @@
+[
+  {
+    "title": "Home",
+    "pages": [{ "path": "/", "label": "Contents" }]
+  },
+  {
+    "title": "Listings",
+    "pages": [
+      { "path": "/chassis/", "label": "Chassis" },
+      { "path": "/systems/", "label": "Systems" },
+      { "path": "/abilities/", "label": "Abilities" },
+      { "path": "/creatures/", "label": "Creatures" },
+      { "path": "/bio-titans/", "label": "Bio-Titans" },
+      { "path": "/keywords/", "label": "Keywords" }
+    ]
+  },
+  {
+    "title": "Entity pages",
+    "pages": [
+      { "path": "/chassis/mazona/", "label": "Mazona" },
+      { "path": "/chassis/mazona/pattern/buzzard/", "label": "“Buzzard”" },
+      { "path": "/bio-titans/typhon/pattern/hill-worm/", "label": "Typhon “Hill Worm”" },
+      { "path": "/chassis/big-brother/", "label": "Big Brother" },
+      { "path": "/creatures/irradiated-scorpion/", "label": "Irradiated Scorpion" },
+      { "path": "/classes/hacker/", "label": "Hacker" },
+      { "path": "/bio-titans/tyrant/", "label": "Tyrant" },
+      { "path": "/npcs/saboteur/", "label": "Saboteur" },
+      { "path": "/drones/pest-drone/", "label": "Pest Drone" },
+      { "path": "/crawler-bays/armoury/", "label": "Armoury" },
+      { "path": "/systems/salvaging-drill/", "label": "Salvaging Drill" }
+    ]
+  },
+  {
+    "title": "Roll tables",
+    "pages": [
+      { "path": "/roll-tables/core-mechanic/", "label": "Core Mechanic" },
+      { "path": "/roll-tables/mechapult/", "label": "Mechapult" },
+      { "path": "/roll-tables/callsign-table/", "label": "Callsign Table" }
+    ]
+  },
+  {
+    "title": "Guides",
+    "pages": [
+      { "path": "/guides/create-a-pilot/", "label": "Create a Pilot" },
+      { "path": "/guides/heat/", "label": "Heat" }
+    ]
+  },
+  {
+    "title": "The app, signed out",
+    "pages": [
+      { "path": "/build/", "label": "Front door" },
+      { "path": "/build/starter", "label": "Starter Kit" },
+      { "path": "/build/starter/pilot/starter-pilot-bonesaw", "label": "Bonesaw" },
+      { "path": "/build/starter/mech/starter-mech-mazona", "label": "Mazona" }
+    ]
+  }
+]

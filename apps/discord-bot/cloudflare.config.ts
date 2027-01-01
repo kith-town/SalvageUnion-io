@@ -14,7 +14,6 @@ type Target = {
   readonly workersDev: boolean
   /** The site's Worker this bot asks. */
   readonly site: string
-  readonly usage: string
   /** The secret a deploy fails without; set by hand on the Worker. */
   readonly secret: string
 }
@@ -23,7 +22,6 @@ const PRODUCTION: Target = {
   name: 'su-discord-bot',
   workersDev: true,
   site: 'su-srd',
-  usage: 'su_discord_bot_usage',
   secret: 'DISCORD_TOKEN'
 }
 
@@ -31,7 +29,6 @@ const STAGING: Target = {
   name: 'su-discord-bot-staging',
   workersDev: false,
   site: 'su-srd-staging',
-  usage: 'su_discord_bot_staging_usage',
   secret: 'DISCORD_WEBHOOK_URL'
 }
 
@@ -77,11 +74,7 @@ export default defineConfig((ctx: ConfigContext) => {
         // The site Worker's BotGateway (apps/web/src/worker/botGateway.ts): every
         // Game command's answer. The site reaches back through its own BOT binding
         // to this Worker's Relay (src/worker/relay.ts).
-        SITE: bindings.worker({ worker: target.site, exportName: 'BotGateway' }),
-        // Per-command usage, one data point per interaction (src/worker/index.ts),
-        // queryable with SQL for months; Workers Logs keep the same line for days.
-        // The dataset is created on the first write.
-        USAGE: bindings.analyticsEngineDataset({ name: target.usage })
+        SITE: bindings.worker({ worker: target.site, exportName: 'BotGateway' })
       }
     }
   }

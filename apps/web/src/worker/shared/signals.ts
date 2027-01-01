@@ -2,8 +2,7 @@
  * Usage metrics in the shared database (ADR-057): aggregate counts only, read
  * by the admin page (`/build/admin/metrics`) and the Monday report.
  *
- * - **Weekly counters** are bumped by the write that is the signal (a Downtime
- *   begun, a bot command answered): `bumpUsage`, and `touchGuild` for the
+ * - **Weekly counters** are bumped by a bot command: `bumpUsage`, and `touchGuild` for the
  *   servers the bot answered in.
  * - **Totals** are each account room's own (`putAccountTotals`) and each Game
  *   room's own (`games`), summed on every read (`readMetrics`), so no read
@@ -135,19 +134,22 @@ async function countTotals(db: SharedDb, now: number): Promise<MetricsCounts> {
   return counts as MetricsCounts
 }
 
-/** Today's totals and the last `WEEKS` weeks of tallies. */
+/**
+ * Today's totals and the last `WEEKS` weeks of the bot's tallies. What else `usage_counts` holds
+ * (`downtime:…`, `session:…`) is from features since removed: kept, and not read.
+ */
 export async function readMetrics(db: SharedDb, now = Date.now()): Promise<MetricsRead> {
   const [totals, latest] = await Promise.all([
     countTotals(db, now),
     db
-      .prepare('select max(week_start) as week_start from usage_counts')
+      .prepare("select max(week_start) as week_start from usage_counts where key like 'bot:%'")
       .first<{ week_start: number | null }>()
   ])
   const weeks: MetricsRead['weeks'] = []
   if (latest?.week_start != null) {
     const { results } = await db
       .prepare(
-        `select week_start, key, count from usage_counts where week_start >= ?1
+        `select week_start, key, count from usage_counts where week_start >= ?1 and key like 'bot:%'
          order by week_start desc, key`
       )
       .bind(latest.week_start - (WEEKS - 1) * WEEK)

@@ -33,14 +33,8 @@ const TOTALS: ReadonlyArray<[keyof Counts, string]> = [
   ['botGuildsThisWeek', buildAccountCopy('botServersSevenDays')]
 ]
 
-/** A tally key as a row label: `downtime:game` → "Downtime at a Game", `bot:su roll` → "/su roll". */
-function tallyLabel(key: string): string {
-  if (key === 'downtime:game') return buildAccountCopy('downtimeAtAGame')
-  if (key === 'downtime:solo') return buildAccountCopy('downtimeSolo')
-  if (key === 'session:game') return buildAccountCopy('groupSessionsStarted')
-  if (key.startsWith('bot:')) return `/${key.slice(4)}`
-  return key
-}
+/** A tally key as a row label: `bot:su roll` → "/su roll". */
+const tallyLabel = (key: string): string => key.replace('bot:', '/')
 
 const TABLE = {
   borderCollapse: 'collapse',

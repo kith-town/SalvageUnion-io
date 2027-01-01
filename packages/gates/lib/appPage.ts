@@ -1,7 +1,7 @@
 /**
  * Opening the app in a browser, for everything that drives it: the e2e specs
  * (`apps/web/e2e/_helpers.ts` builds on these), the one seeded account
- * (`seedAccount.ts`), and through it the gallery and `bun run dev:backend`.
+ * (`seedAccount.ts`), and through it `bun run dev:backend`.
  *
  * It needs no Playwright test runner (no `expect`), so the tools run it too.
  * Every path is a browser path; `openApp` puts the app's base in front.

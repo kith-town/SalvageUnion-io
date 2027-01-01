@@ -1,6 +1,6 @@
 /**
  * The test sign-in seam, called the one way: the e2e fixtures
- * (`apps/web/e2e/fixtures.ts`), the gallery and `bun run dev:backend`'s seed
+ * (`apps/web/e2e/fixtures.ts`), `bun run dev:backend`'s seed
  * (`seedAccount.ts`) and `bun run shot --signed-in` all sign in here.
  *
  * The seam is `TestAuthBridge` (`apps/web/src/build/account/`), a function the

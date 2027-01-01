@@ -1,6 +1,6 @@
 /**
  * The one seeded account: what the layout gates' walk (`apps/web/e2e/_designRoutes.ts`),
- * the signed-in a11y scan, the screenshot gallery (`tools/gallery.ts --signed-in`)
+ * the signed-in a11y scan
  * and `bun run dev:backend` (and so `bun run shot --signed-in`) all sign in to.
  *
  * `seedAccount` takes a page already signed in (`signInThroughSeam`,
@@ -9,7 +9,7 @@
  * the Builder, each carrying something the reference does not hold; a
  * Game with its creator as its Mediator, an invite link, and Bonesaw
  * moved in; an NPC from the Veteran. It resolves to every page it made, by the
- * `:key` a route or a gallery page names it with (`SEED_KEYS`).
+ * `:key` a route names it with (`SEED_KEYS`).
  *
  * It needs no Playwright test runner (no `expect`), so the tools run it too.
  * Every path is a browser path, the app's base included; `base` is the
@@ -28,7 +28,7 @@ import {
   waitForReady
 } from './appPage'
 
-/** The pages the seed makes, as a route or a gallery page names them: `:pilot`, … */
+/** The pages the seed makes, as a route names them: `:pilot`, … */
 export const SEED_KEYS = ['pilot', 'mech', 'crawler', 'npc', 'game', 'invite'] as const
 
 export type SeedKey = (typeof SEED_KEYS)[number]
@@ -47,7 +47,7 @@ const SEED_GAME = 'The Long Haul Across the Glass Wastes'
 const SEED_IN_GAME = 'Bonesaw'
 const SEED_SOLO = 'Driftwood'
 
-/** A path a route or gallery page names: its own, or the seed's for a `:key` (undefined if the seed made none). */
+/** A path a route names: its own, or the seed's for a `:key` (undefined if the seed made none). */
 export function resolveSeedPath(path: string, seed: Partial<Seed>): string | undefined {
   if (!path.startsWith(':')) return path
   return seed[path.slice(1) as SeedKey]
