@@ -14,7 +14,9 @@ const sent = () => roomOps.flatMap(({ ops }) => ops)
 
 const { RoomDeclined } = await import('../roomSocket')
 const { holdGames } = await import('../myGames')
-const { flushOutbox, forgetOutbox, sendTransfer, waitingUnits } = await import('../outbox')
+const { flushOutbox, forgetOutbox, openQuestions, sendTransfer, waitingUnits } = await import(
+  '../outbox'
+)
 const { hold, serve } = await import('../replica')
 const { SHEET_AUTO } = await import('../provenance')
 const { resetSync, setSyncStatus, WritesBlockedOffline } = await import('../sync')
@@ -233,7 +235,18 @@ describe('a line that dies with an edit in flight', () => {
     setSyncStatus('live')
   }
   /** `p1` as the account room serves it, its callsign last written at `headSeq`. */
-  const served = (body: object, headSeq: number, fieldSeqs: Record<string, number>) =>
+  const served = (body: object, headSeq: number, fieldSeqs: Record<string, number>) => {
+    roomAnswer.unit = () => ({
+      kind: 'pilot',
+      appId: 'p1',
+      body: { ...pilotFixture({ id: 'p1' }), ...body },
+      gameId: null,
+      publicRead: false,
+      headSeq,
+      fieldSeqs,
+      owner: null,
+      updatedAt: 1
+    })
     serve(
       'account',
       [],
@@ -247,6 +260,7 @@ describe('a line that dies with an edit in flight', () => {
         }
       ]
     )
+  }
 
   test('your own edit is held, and goes again under its own id', async () => {
     dies()
@@ -265,35 +279,50 @@ describe('a line that dies with an edit in flight', () => {
   })
 
   /** Two edits, the first in flight as the line died; the room holds `after` once the first lands. */
-  const secondBase = async (second: object, after: () => void) => {
+  const second = async (edit: object, after: () => void) => {
     served({}, 5, {})
     dies()
     await useUnits.getState().update('pilot', 'p1', { callsign: 'One' }, TXN)
-    await useUnits.getState().update('pilot', 'p1', second, TXN)
+    await useUnits.getState().update('pilot', 'p1', edit, TXN)
+    const answer = roomAnswer.unit
     acceptingRooms()
+    roomAnswer.unit = answer
     roomAnswer.submit = async () => {
       if (roomOps.length === 0) after()
       return undefined
     }
     setSyncStatus('live')
     await flushOutbox()
-    return sent().map(op => op.baseSeq)
+    const { updatedAt: _, ...patch } = sent()[1]?.patch ?? {}
+    return { sent: sent().map(op => op.baseSeq), patch }
   }
 
-  test('a second edit to the same field is made on top of the first, not refused for it', async () => {
-    expect(
-      await secondBase({ callsign: 'Two' }, () => served({ callsign: 'One' }, 6, { callsign: 6 }))
-    ).toEqual([5, 6])
+  test('a second edit to the same field is made on top of the first, not asked about', async () => {
+    const one = () => served({ callsign: 'One' }, 6, { callsign: 6 })
+    expect(await second({ callsign: 'Two' }, one)).toEqual({
+      sent: [5, 6],
+      patch: { callsign: 'Two' }
+    })
+    expect(openQuestions()).toEqual([])
   })
 
-  test('but never over what somebody else has written since', async () => {
+  test('what somebody else has written there since stays, and the player is asked', async () => {
     const theirs = () => served({ callsign: 'Theirs' }, 7, { callsign: 7 })
-    expect(await secondBase({ callsign: 'Two' }, theirs)).toEqual([5, 5])
+    expect((await second({ callsign: 'Two' }, theirs)).sent).toEqual([5])
+    expect(openQuestions().map(({ ask }) => ask)).toEqual([
+      { path: ['callsign'], mine: 'Two', theirs: 'Theirs' }
+    ])
   })
 
-  test('nor over another field they have written', async () => {
+  test('as with another field they have written, while the rest of the edit goes', async () => {
     const theirs = () => served({ callsign: 'One', name: 'Theirs' }, 7, { callsign: 6, name: 7 })
-    expect(await secondBase({ callsign: 'Two', name: 'Mine' }, theirs)).toEqual([5, 5])
+    expect(await second({ callsign: 'Two', name: 'Mine' }, theirs)).toEqual({
+      sent: [5, 7],
+      patch: { callsign: 'Two' }
+    })
+    expect(openQuestions().map(({ ask }) => ask)).toEqual([
+      { path: ['name'], mine: 'Mine', theirs: 'Theirs' }
+    ])
   })
 
   test('an edit to a crewmate’s sheet is not taken for your own: nobody knows whether it landed', async () => {
@@ -339,10 +368,12 @@ describe('a line that dies with an edit in flight', () => {
     acceptingRooms()
     setSyncStatus('live')
     await flushOutbox()
-    expect(sent().map(op => op.patch.name ?? op.patch.callsign)).toEqual(['A', 'B', 'C'])
+    // The first had never gone, so the second took it in.
+    expect(sent()[0]?.patch).toMatchObject({ callsign: 'A', name: 'B' })
+    expect(sent().map(op => op.patch.name)).toEqual(['B', 'C'])
   })
 
-  test('a room that opens midway takes a unit’s edits from the oldest, never a newer one first', async () => {
+  test('a unit whose room opens midway waits for the next flush', async () => {
     const units = useUnits.getState()
     await units.adopt('pilot', pilotFixture({ id: 'p2', gameId: 'g1' }))
     await units.update('pilot', 'p2', { callsign: 'Older' }, TXN)
@@ -360,23 +391,16 @@ describe('a line that dies with an edit in flight', () => {
     await flushOutbox()
     expect(sent().map(op => op.patch.callsign)).toEqual(['Shelf'])
     await flushOutbox()
-    expect(sent().map(op => op.patch.callsign)).toEqual(['Shelf', 'Older', 'Newer'])
+    expect(sent().map(op => op.patch.callsign)).toEqual(['Shelf', 'Newer'])
   })
 
-  test('an edit sent behind an older one waiting follows it too', async () => {
-    served({}, 5, {})
+  test('an edit made online goes up with an older one that waits', async () => {
     const units = useUnits.getState()
-    await units.update('pilot', 'p1', { callsign: 'A' }, TXN)
-    dies()
-    await units.update('pilot', 'p1', { callsign: 'B' }, TXN)
-    acceptingRooms()
-    roomAnswer.submit = async () => {
-      if (roomOps.length === 0) served({ callsign: 'A' }, 6, { callsign: 6 })
-      return undefined
-    }
+    await units.update('pilot', 'p1', { callsign: 'A', name: 'A' }, TXN)
     setSyncStatus('live')
-    await flushOutbox()
-    expect(sent().map(op => op.baseSeq)).toEqual([5, 6])
+    await units.update('pilot', 'p1', { callsign: 'B' }, TXN)
+    expect(sent().map(op => [op.patch.callsign, op.patch.name])).toEqual([['B', 'A']])
+    expect(await waitingUnits()).toEqual([])
   })
 
   test('an edit that waits stays on the sheet, over what the room sent meanwhile', async () => {

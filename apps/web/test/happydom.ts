@@ -20,6 +20,9 @@ globalThis.BASE_UI_ANIMATIONS_DISABLED = true
 // arrives; happy-dom does not. `Segmented`, `Tabs`, `PopoverPanel`, `SearchBox`
 // and `State` load the kit's elements after they render, so they are defined
 // here, before any test renders one; so do `AccountMenu` and `KitMenu`.
+// `SplitPage` loads the campaign layout so too: defined while a page stood,
+// happy-dom made its element anew without the `halves` it was drawn with.
+await import('kithtown/kith/ui/campaign')
 await import('kithtown/ui/account-menu')
 await import('kithtown/ui/menu')
 await import('kithtown/ui/segmented')

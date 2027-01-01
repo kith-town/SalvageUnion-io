@@ -13,7 +13,13 @@ import { localStore } from '../../lib/safeLocalStorage'
 import { wizardDrafts } from '../../lib/wizard/draftSummary'
 import { clearWizardDraft, readWizardDraft, wizardDraftKey } from '../../lib/wizard/wizardDraft'
 import { buildAccountCopy } from '../../messages/build-account'
-import { forgetOutbox, refusedEdits, sendAllWaiting, waitingUnits } from '../../replica/outbox'
+import {
+  forgetOutbox,
+  openQuestions,
+  refusedEdits,
+  sendAllWaiting,
+  waitingUnits
+} from '../../replica/outbox'
 import { dropFromDevice } from '../../replica/persist'
 import { forgetPlans, plansWaiting, sendPlansWaiting } from '../../replica/planDesk'
 import { row } from '../../replica/replica'
@@ -28,7 +34,7 @@ export function unitName({ unit, id }: Awaited<ReturnType<typeof waitingUnits>>[
 
 /**
  * The account's units, on the device and in the outbox (`replica/persist.ts`).
- * A refused edit the player has not answered (`RefusedEdits`) is named too:
+ * A refused edit or a question the player has not answered is named too:
  * signing out takes it.
  */
 function units(): KeptHere {
@@ -36,7 +42,12 @@ function units(): KeptHere {
     unsaved: async () => [
       ...(await waitingUnits()).map(unitName),
       ...(writesInFlight() ? [buildAccountCopy('changeOnItsWay')] : []),
-      ...refusedEdits().map(edit => buildAccountCopy('changeDeclined', { reason: edit.refused }))
+      ...refusedEdits().map(edit => buildAccountCopy('changeDeclined', { reason: edit.refused })),
+      ...openQuestions()
+        .filter(({ unit, op }) => row(unit, op.unitId) !== null)
+        .map(({ unit, op }) =>
+          buildAccountCopy('changeAsked', { name: unitName({ unit, id: op.unitId }) })
+        )
     ],
     send: () => Promise.all([sendAllWaiting(), writesSettled()]),
     clear: async () => {

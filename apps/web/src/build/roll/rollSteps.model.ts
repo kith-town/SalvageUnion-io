@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { CoreRollResult } from 'salvageunion-reference/rules'
 import type { PlayAction } from '../../lib/rules/actionList'
 import { loggedAs, onMade, onStoodBack, onUnmade, tookOthersIn } from '../../replica/madeHere'
-import { onRefusedEdits, refusedEdits } from '../../replica/outbox'
+import { onSetAside, refusedEdits } from '../../replica/outbox'
 import { SHEET_REDO_SOURCE, SHEET_UNDO_SOURCE } from '../../replica/provenance'
 import { MERGED } from '../sheet/changeStory.model'
 import type { RollCost, RollPicks } from './sheetRoll.model'
@@ -156,7 +156,7 @@ export function useSheetOps(id: string): {
         setSheetOps(({ made, back }) => ({ made: made.filter(op => op !== gone), back }))
       ),
       // One that waited for the connection and that the room then refused.
-      onRefusedEdits(() => {
+      onSetAside(() => {
         const refused = refusedEdits().flatMap(({ op }) => (op.unitId === id ? [op.id] : []))
         const fresh = refused.filter(op => !known.has(op))
         known = new Set(refused)

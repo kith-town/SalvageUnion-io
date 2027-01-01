@@ -42,6 +42,7 @@ export const sharedCopy = messages({
   unassign2: 'Unassign {name}',
   readOnlyUpdating: 'Updating. You can’t make changes until it’s done.',
 
+  changedTwice: 'It was changed somewhere else too.',
   writeBlockedSettling: 'Not saved. You’re still signing in. Try again in a moment.',
   writeUnanswered: 'The connection dropped. Check whether that saved before you try again.',
   writeBlockedOffline: 'Not saved. You’re offline, so Campaigns are read-only.',

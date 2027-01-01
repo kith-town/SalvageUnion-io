@@ -33,6 +33,7 @@
 
 import { toast } from '../components/index'
 import { libCopy } from '../messages/lib'
+import { SetAside } from '../replica/outbox'
 import { playerMessage } from './connection/useServerAction'
 import { captureException } from './observability'
 
@@ -46,6 +47,8 @@ import { captureException } from './observability'
  * console trace as well as saying, plainly, that the change did not stick.
  */
 export function reportWriteFailure(err: unknown): void {
+  // The dialog that asks about it speaks (`WhichToKeep`, `RefusedEdits`).
+  if (err instanceof SetAside) return
   const said = playerMessage(err)
   if (said !== null) {
     toast(said)

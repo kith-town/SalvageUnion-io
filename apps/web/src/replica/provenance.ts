@@ -127,6 +127,14 @@ export const LIVE_SHEET_TXN: ChangeMeta = { kind: 'transaction', source: 'live-s
 export const SHEET_AUTO: ChangeMeta = { kind: 'transaction', source: 'live-sheet-auto' }
 
 /**
+ * Whether an edit's values are one thing done, a payment and what it paid for,
+ * and not each its own, as those typed in by hand are. Such an edit is saved
+ * whole or not at all where another screen changed one of them (`waitingEdits.ts`).
+ */
+export const goesTogether = ({ kind, source }: ChangeMeta): boolean =>
+  kind === 'transaction' || /^live-sheet[:-]/.test(source)
+
+/**
  * Moving an entity between containers — a Game or the Shelf (ADR-030 §2).
  *
  * A transaction rather than a manual edit: `gameId` is not a field somebody

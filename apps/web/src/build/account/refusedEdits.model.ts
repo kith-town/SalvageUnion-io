@@ -3,75 +3,47 @@
  * patch Apply again writes, and its lines in the Change Log's own words.
  */
 
-import { removalMadeAgain, sameCopies, slugOfCopy } from 'game-domain/itemCopies'
-import type { Mech } from 'game-domain/schemas/mech'
+import { slugOfCopy } from 'game-domain/itemCopies'
+import { alignUnit, WHOLE } from 'game-domain/ops/align'
 import type { PartnerInstance } from 'game-domain/schemas/partner'
+import { madeAgain, valueAt } from 'kithtown/saving'
+import type { SaveAskWords } from 'kithtown/ui/save-ask'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { resolveModuleRef, resolveSystemRef } from 'salvageunion-reference/rules'
 import { resolveEquipment } from '../../lib/rules/pilotInventory'
 import { buildAccountCopy } from '../../messages/build-account'
 import { buildSheetCopy } from '../../messages/build-sheet'
-import type { RefusedEdit } from '../../replica/outbox'
+import { headSeqOf } from '../../replica/replica'
 import type { UnitsState } from '../../replica/units'
+import type { Question, RefusedEdit } from '../../replica/waitingEdits'
 import { entityLog } from '../../rooms/ops'
-import { keyed, logChanges, logDefaults, without } from '../sheet/changeLog.model'
+import { logChanges, logDefaults } from '../sheet/changeLog.model'
 import { resolveSheetComposition } from '../sheet/composition.model'
 import type { LogDefaults } from '../sheet/logLines.model'
 import { fieldLabel, lineText } from '../sheet/logLines.model'
-import { idOf, list, same } from '../sheet/logValues.model'
+import { idOf, keyed, list, same, without } from '../sheet/logValues.model'
 import { partnerDisplayName } from '../sheet/partnerDisplay.model'
-import { isPartField } from '../sheet/partsTakenBack.model'
-import { remakeChange, WHOLE } from '../sheet/remakeChange.model'
+import { unitName } from './keptHere.model'
 
 type Body = Readonly<Record<string, unknown>>
 
 /**
  * The edit on the sheet as it is now: only what it moved, so another screen's
- * change beside it stays (`remakeChange`). An edit kept by an older version
+ * change beside it stays (`madeAgain`). An edit kept by an older version
  * has no `was` to tell what it moved: its values go on whole.
  */
-export function refusedPatch({ op, was }: RefusedEdit, now: Body): Record<string, unknown> {
-  const { updatedAt: _stamp, ...patch } = op.patch
-  for (const field of op.unset ?? []) patch[field] = undefined
-  if (was === undefined) return patch
-  const old = Object.fromEntries(Object.keys(patch).map(field => [field, was[field]]))
-  // A System or Module off moves the copies after it a key: by its place, never by the keys.
-  const off = hasLoadout(now) ? removalMadeAgain(now, old, patch) : null
-  const moved = Object.entries(patch)
-    .filter(([field]) => off === null || !isPartField(field))
-    .map(([field, after]) => ({
-      field,
-      before: old[field],
-      after: PART_MARKS.has(field) ? standingMarks(old[field], after, was, now) : after
-    }))
-  return { ...remakeChange(moved, now), ...off }
+export function refusedPatch(
+  { op, was }: Pick<RefusedEdit, 'op' | 'was'>,
+  now: Body
+): Record<string, unknown> {
+  const { patch, unset } =
+    was === undefined
+      ? { patch: withoutStamp(op.patch), unset: op.unset ?? [] }
+      : madeAgain({ op, was }, now, { align: alignUnit })
+  return { ...patch, ...Object.fromEntries(unset.map(field => [field, undefined])) }
 }
 
-const hasLoadout = (body: Body): body is Body & Mech =>
-  Array.isArray(body.systems) && Array.isArray(body.modules)
-
-/** What is kept of a Mech's parts by each copy's key. */
-const PART_MARKS: ReadonlySet<string> = new Set([
-  'systemConditions',
-  'moduleConditions',
-  'itemUses'
-])
-
-/**
- * The marks the edit left, less those on a part a copy has gone on or off since
- * (`was`: the Mech as it stood): the key names another copy by now, or none.
- */
-function standingMarks(before: unknown, after: unknown, was: Body, now: Body): unknown {
-  const [old, made] = [keyed(before), keyed(after)]
-  if (!hasLoadout(was) || !hasLoadout(now) || !old || !made) return after
-  const marks = { ...made }
-  for (const key of new Set([...Object.keys(old), ...Object.keys(made)])) {
-    if (sameCopies(now, was, key)) continue
-    if (key in old) marks[key] = old[key]
-    else delete marks[key]
-  }
-  return marks
-}
+const withoutStamp = ({ updatedAt: _, ...patch }: Body): Body => patch
 
 /** Whether a value is a record or a list of them: told by what differs in it, not whole. */
 const deep = (value: unknown): boolean =>
@@ -120,7 +92,8 @@ function thingName(item: unknown): string {
 function leafText(value: unknown, absent: string): string {
   if (value === undefined || value === null || value === '') return absent
   if (typeof value === 'boolean') return buildAccountCopy(value ? 'refusedYes' : 'refusedNo')
-  if (Array.isArray(value)) return value.length === 0 ? absent : value.map(leafValue).join(', ')
+  // One choice's picks come as one value (`alignUnit`).
+  if (Array.isArray(value)) return value.flat(2).map(leafValue).join(', ') || absent
   return leafValue(value)
 }
 
@@ -185,7 +158,10 @@ function differences(label: string, before: unknown, after: unknown, absent: str
 }
 
 /** What each absent number on the unit stands for: a full pool, 0 Heat. */
-function defaultsOf({ unit, op }: RefusedEdit, state: UnitsState): LogDefaults {
+function defaultsOf(
+  { unit, op }: Pick<RefusedEdit, 'unit' | 'op'>,
+  state: UnitsState
+): LogDefaults {
   if (unit !== 'pilot' && unit !== 'mech') return {}
   const { pilot, mech, crawler } = resolveSheetComposition({
     kind: unit,
@@ -226,4 +202,81 @@ export function refusedLines(edit: RefusedEdit, state: UnitsState, named = true)
             )
       )
   ]
+}
+
+/**
+ * Whether the sheet, on a copy no older than the one the question was put on,
+ * already has the player's side of it: there is nothing left to ask.
+ */
+export function isSettled(question: Question, state: UnitsState): boolean {
+  const { unit, op } = question
+  const now = state.get(unit, op.unitId) as Body | null
+  return (
+    now !== null &&
+    (headSeqOf(unit, op.unitId) ?? 0) >= (op.baseSeq ?? 0) &&
+    Object.keys(refusedPatch(question, now)).length === 0
+  )
+}
+
+/** What a question is about, in words, and the value it stands for while it has none. */
+function questionOf({ op, was, ask }: Question, now: Body): { what: string; absent: string } {
+  const [field = '', ...rest] = ask.path
+  const names = [fieldLabel(field)]
+  let absent = ABSENT[field] ?? buildSheetCopy('logNone')
+  let at: string[] = [field]
+  // As the path names them: `alignUnit`'s.
+  const { mine } = alignUnit(was ?? {}, { ...now, ...was, ...op.patch }, now)
+  for (const key of rest) {
+    at = [...at, key]
+    if (key === 'thing') continue
+    absent = ABSENT[key] ?? absent
+    if (key === 'condition') {
+      absent = buildAccountCopy('refusedIntact')
+      continue
+    }
+    if (key === 'uses') absent = buildAccountCopy('refusedFull')
+    const thing = valueAt(mine, at)
+    const isNamed =
+      typeof thing === 'object' && thing !== null && ('name' in thing || 'hostRef' in thing)
+    const name = isNamed ? thingName(thing) : keyName(key.replace(/\+[mt]\d+$/, ''))
+    if (name !== undefined) names.push(name)
+  }
+  return { what: names.join(', '), absent }
+}
+
+/** The value the sheet has now where the question is. */
+const theirsNow = ({ ask, was }: Question, now: Body): unknown =>
+  valueAt(alignUnit(was ?? {}, now, now).theirs, ask.path)
+
+/** A question as the kit's dialog puts it (`kithtown/ui/save-ask`). */
+export function questionWords(question: Question, state: UnitsState): SaveAskWords {
+  const { unit, op, ask } = question
+  const now = (state.get(unit, op.unitId) ?? {}) as Record<string, unknown>
+  const theirs = theirsNow(question, now)
+  const [field = ''] = ask.path
+  const [line] =
+    ask.path.length > 1
+      ? []
+      : logChanges(
+          entityLog([
+            {
+              ...op,
+              patch: { [field]: ask.mine },
+              unset: [],
+              author: '',
+              state: 'applied',
+              seq: null,
+              before: { [field]: theirs }
+            }
+          ]),
+          defaultsOf(question, state)
+        ).flatMap(change => change.lines)
+  const { what, absent } = questionOf(question, now)
+  const isSaid = line !== undefined && 'before' in line
+  return {
+    heading: buildAccountCopy('askHeading', { what: isSaid ? line.label : what }),
+    message: buildAccountCopy('askMessage', { name: unitName({ unit, id: op.unitId }) }),
+    mine: isSaid ? line.after : leafText(ask.mine, absent),
+    theirs: isSaid ? line.before : leafText(theirs, absent)
+  }
 }

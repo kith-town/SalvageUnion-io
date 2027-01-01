@@ -1,5 +1,5 @@
 /**
- * The edits made offline that could not be saved (`replica/refusedEdits.ts`),
+ * The edits made offline that could not be saved (`replica/asideEdits.ts`),
  * each by its unit and what it changes, with Apply again and Discard. Closed,
  * they stay on the device, and it opens again on the next load or refusal.
  */
@@ -11,10 +11,10 @@ import { Button, Callout, ModalShell, Text, tokens } from '../../components/inde
 import { reportWriteFailure } from '../../lib/runWrite'
 import { useGameData } from '../../lib/useGameData'
 import { buildAccountCopy } from '../../messages/build-account'
-import type { RefusedEdit } from '../../replica/outbox'
-import { dropRefusedEdit } from '../../replica/outbox'
-import { applyAgain } from '../../replica/refusedEdits'
+import { applyAgain } from '../../replica/asideEdits'
+import { dropAside } from '../../replica/outbox'
 import { useUnits } from '../../replica/units'
+import type { RefusedEdit } from '../../replica/waitingEdits'
 import { unitName } from './keptHere.model'
 import { refusedLines, refusedPatch } from './refusedEdits.model'
 
@@ -58,7 +58,7 @@ function Edit({ edit, named }: { edit: RefusedEdit; named: boolean }) {
             size="compact"
             disabled={pending}
             aria-label={buildAccountCopy('refusedDiscardNamed', { name })}
-            onClick={() => answer(() => dropRefusedEdit(edit.op.id))}
+            onClick={() => answer(() => dropAside(edit.op.id))}
           >
             {buildAccountCopy('refusedDiscard')}
           </Button>

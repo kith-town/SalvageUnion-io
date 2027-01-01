@@ -180,7 +180,7 @@ export class AccountRoom extends Room {
       sendEach(this.ctx, appliedMessages(this.logic.shelf.store, ids, null), m => this.mine(m))
       this.published()
     }
-    ws.send(told('submit', batchAnswer(opIds, result)))
+    ws.send(told('submit', batchAnswer(opIds, result, null)))
   }
 
   /** One act on the player's units (not their Shelf's records); every socket of theirs then hears their Shelf. */
@@ -551,7 +551,9 @@ export class GameRoom extends Room {
     ws.send(
       told(
         'submit',
-        answer.ok ? batchAnswer(opIds, answer.value) : refusedBatch(opIds, answer.refusal)
+        answer.ok
+          ? batchAnswer(opIds, answer.value, this.gameId)
+          : refusedBatch(opIds, answer.refusal)
       )
     )
   }

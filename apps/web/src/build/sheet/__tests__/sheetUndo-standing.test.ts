@@ -8,18 +8,21 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { act, renderHook } from '@testing-library/react'
 import { acceptingRooms, roomAnswer, roomOps } from '../../../../test/roomsStub'
 import { crawlerFixture, mechFixture } from '../../../components/__tests__/fixtures'
+import { SESSION_KEY } from '../../../lib/auth/storedSession'
 import { copyNow } from '../../../lib/cargo/mountsBack'
+import { fakeIndexedDb } from '../../../replica/__tests__/fakeIndexedDb'
 import { resetStores } from '../../../replica/__tests__/resetStores'
 import { withSignedInBackend } from '../../../replica/__tests__/signedInBackend'
+import { applyAgain } from '../../../replica/asideEdits'
 import { onStoodBack } from '../../../replica/madeHere'
 import { flushOutbox, forgetOutbox, refusedEdits } from '../../../replica/outbox'
+import { keepOutbox } from '../../../replica/persist'
 import {
   LIVE_SHEET_MANUAL,
   SHEET_AUTO,
   SHEET_UNDO_SOURCE,
   sheetUndo
 } from '../../../replica/provenance'
-import { applyAgain } from '../../../replica/refusedEdits'
 import { RoomDeclined, roomsHeard } from '../../../replica/roomSocket'
 import { setSyncStatus, WritesBlockedOffline } from '../../../replica/sync'
 import { useUnits } from '../../../replica/units'
@@ -427,24 +430,26 @@ describe('a change stands to be taken back', () => {
     roomAnswer.act = logOfRoom
     await act(async () => {
       await useUnits.getState().update('mech', ID, { systems: ['red-laser'] }, LIVE_SHEET_MANUAL)
-      setSyncStatus('offline')
-      await useUnits.getState().update('mech', ID, { currentEP: 4 }, LIVE_SHEET_MANUAL)
-      setSyncStatus('live')
     })
     const [change] = logChanges((await logOfRoom()).map(row => ({ ...row, before })) as never, {})
     if (change === undefined) throw new Error('the log has no change')
     let answer: () => void = () => undefined
-    roomAnswer.submit = ops => {
-      if (!ops[0]?.source.startsWith(SHEET_UNDO_SOURCE))
-        return Promise.reject(new RoomDeclined('refused'))
-      return new Promise(resolve => {
+    roomAnswer.submit = () =>
+      new Promise(resolve => {
         answer = () => resolve(undefined)
       })
-    }
+    // Another tab's, which this one reads off the device.
+    const realIdb = (globalThis as { indexedDB?: unknown }).indexedDB
+    ;(globalThis as { indexedDB?: unknown }).indexedDB = fakeIndexedDb().indexedDB
+    localStorage.setItem(SESSION_KEY, 'u1')
+    const op = { id: 'other-tab', unitId: ID, baseSeq: null, at: 1, kind: 'manual', source: 'test' }
+    const write = { unit: 'mech', gameId: null, op: { ...op, patch: { currentEP: 4 } }, made: 1 }
     await act(async () => {
       const first = result.current.reverse(change, reversal(change, {}))
       await tick()
+      await keepOutbox([{ id: op.id, made: 1, write: { ...write, refused: 'refused' } }], [])
       await flushOutbox()
+      expect(refusedEdits()).toHaveLength(1)
       const second = result.current.reverse(change, reversal(change, {}))
       answer()
       await first
@@ -452,6 +457,8 @@ describe('a change stands to be taken back', () => {
       answer()
       await second
     })
+    localStorage.removeItem(SESSION_KEY)
+    ;(globalThis as { indexedDB?: unknown }).indexedDB = realIdb
     expect(useUnits.getState().get('mech', ID)?.systems).toEqual(before)
     unmount()
   })

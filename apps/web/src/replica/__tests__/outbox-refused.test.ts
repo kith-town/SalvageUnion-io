@@ -5,8 +5,9 @@
  */
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
+import { mergingRoom } from '../../../test/mergingRoom'
 import { acceptingRooms, roomAnswer, roomOps } from '../../../test/roomsStub'
-import { mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
+import { crawlerFixture, mechFixture, pilotFixture } from '../../components/__tests__/fixtures'
 import { SESSION_KEY } from '../../lib/auth/storedSession'
 import { DEFECT_REFUSAL } from '../../rooms/refusal'
 import { dropFromDevice, keepOutbox, readOutbox, resetPersist } from '../persist'
@@ -15,7 +16,7 @@ import { fakeIndexedDb } from './fakeIndexedDb'
 const { RoomDeclined } = await import('../roomSocket')
 const outbox = await import('../outbox')
 const { flushOutbox, forgetOutbox, refusedEdits, sendOp, waitingUnits } = outbox
-const { applyAgain } = await import('../refusedEdits')
+const { applyAgain } = await import('../asideEdits')
 const { loggedAs } = await import('../madeHere')
 const { refusedPatch } = await import('../../build/account/refusedEdits.model')
 const { resetSync, setSyncStatus } = await import('../sync')
@@ -198,7 +199,7 @@ describe('two tabs offline', () => {
     await other.waitingUnits()
     await other.sendOp('mech', null, op('later', 'm1', { chassisId: 'x' }))
     expect(await kept()).toEqual(['later', 'sent'])
-    await other.dropRefusedEdit('sent')
+    await other.dropAside('sent')
 
     setSyncStatus('live')
     await flushOutbox()
@@ -230,7 +231,7 @@ describe('two tabs offline', () => {
     expect(roomOps).toEqual([])
     const [edit] = refusedEdits()
     if (edit === undefined) throw new Error('not offered here')
-    await other.dropRefusedEdit('here')
+    await other.dropAside('here')
     await applyAgain(edit, refusedPatch)
     expect(roomOps).toEqual([])
     expect(refusedEdits()).toEqual([])
@@ -244,4 +245,26 @@ describe('two tabs offline', () => {
     device.state.refuse = null
     expect(await waitingUnits()).toHaveLength(2)
   })
+})
+
+test('a crawler’s edit never reaches the device, for no later page to send', async () => {
+  setSyncStatus('live')
+  const room = mergingRoom('crawler', crawlerFixture({ id: 'c1', currentSP: 20 }))
+  room.theirs({ currentSP: 18, name: 'Haven' })
+  const onDevice: unknown[] = []
+  const { submit } = roomAnswer
+  roomAnswer.submit = async (...args) => {
+    const waits = (await readOutbox<{ refused?: string }>())?.filter(w => w.refused === undefined)
+    onDevice.push(waits?.length)
+    return submit?.(...args)
+  }
+  await units
+    .update('crawler', 'c1', { currentSP: 15, description: 'Here' }, TXN)
+    .catch(() => undefined)
+  // First by itself, then merged with the other screen's.
+  expect(onDevice.length).toBeGreaterThan(1)
+  expect(onDevice.every(held => held === 0)).toBe(true)
+  // The value both changed is the player's to settle, so that is kept.
+  expect(await kept()).toHaveLength(1)
+  expect(await waitingUnits()).toEqual([])
 })

@@ -4,31 +4,35 @@
  * refused did not happen here either (the replica). The sends are `ops`
  * batches and acts on the room's socket (`rooms/protocol.ts`).
  *
- * Offline, an op on the player's own pilot, mech or NPC waits here, kept on
- * the device beside the rows (`persist.ts`), and goes up to its room when the
- * status is `live` again (ADR-063 decision 9). One the room does not take
- * stays, with why, until the player answers it (`refusedEdits.ts`). Every
- * other send off `live` is a no-op: the replica has already refused the write.
+ * Offline, an op on the player's own pilot, mech or NPC waits
+ * (`waitingEdits.ts`), and goes up to its room when the status is `live` again
+ * (ADR-063 decision 9). Every other send off `live` is a no-op: the replica has
+ * already refused the write. Online or not, an edit made on an older copy is
+ * merged with the newer one and goes again; a value both changed is the
+ * player's to settle (`asideEdits.ts`), and stays the room's until they do.
  */
 
+import { PART_FIELDS } from 'game-domain/itemCopies'
 import type { OpInput } from 'game-domain/ops/applyOp'
 import { isEmptyOp } from 'game-domain/ops/applyOp'
 import type { EntityRef } from 'game-domain/schemas/entity'
 import type { SoftLink } from 'game-domain/schemas/softLink'
+import type { OpInput as KitOpInput } from 'kithtown/saving'
+import { fieldsOf } from 'kithtown/saving'
+import type { Answer, Kept } from 'kithtown/saving/browser'
 import { myPerson } from '../lib/auth/session'
 import { sharedCopy } from '../messages/components-shared'
-import { noteFold } from './madeHere'
+import type { RoomUnit } from '../rooms/protocol'
+import { loggedAs } from './madeHere'
 import { gameGone } from './myGames'
-import { foldOps } from './outboxFold'
-import { keepOutbox as keepOnDevice, readOutbox } from './persist'
-import { SHEET_AUTO } from './provenance'
-import { fieldSeqOf, headSeqOf, isOwn, row } from './replica'
+import { isOwn, row } from './replica'
 import { roomCall } from './roomCalls'
 import { noteRoomChange } from './roomChanges'
 import type { Room } from './roomSocket'
 import { onRoomOpen, RoomDeclined, roomReady } from './roomSocket'
 import { mayQueue, subscribeSync, syncStatus, WritesBlockedOffline, writable } from './sync'
-import { holdOutboxUnkept } from './unsaved'
+import type { Place, UnitKind } from './waitingEdits'
+import { createWaitingEdits } from './waitingEdits'
 import { roomToSend } from './waitingRoom'
 
 /** What the room answered for a unit it made: its version and `headSeq`. */
@@ -77,9 +81,6 @@ export async function roomFor(gameId: string | null): Promise<Room> {
   return room
 }
 
-/** A unit kind: what an op changes. */
-type UnitKind = EntityRef['type']
-
 /**
  * Send one op to its unit's room (ADR-063), and **fail if it does not land**;
  * the replica awaits this before it holds the change, and the unit's new
@@ -93,9 +94,11 @@ export async function sendOp(
   op: OpInput,
   move?: string | null
 ): Promise<'landed' | 'waits'> {
+  const place = { unit, gameId }
+  // As it was made: the room may bring another screen's change before it goes.
+  const was = heldBefore(unit, op)
   if (!writable()) {
-    if (queues(unit, op.patch) && !isEmptyOp(op))
-      await queue({ unit, gameId, op, was: heldBefore(unit, op) })
+    if (queues(unit, op.patch) && !isEmptyOp(op)) await keepWaiting(place, op, was)
     return 'waits'
   }
   // A move is a handoff between rooms (`entities.move`), then the rest of the
@@ -106,44 +109,52 @@ export async function sendOp(
   }
   if (isEmptyOp(op)) return 'landed'
   const room = await roomReady(move === undefined ? gameId : move)
-  const mayWait = () =>
-    move === undefined && queues(unit, op.patch) && isOwn(unit, op.unitId, myPerson())
-  const was = heldBefore(unit, op)
+  const own = unit !== 'crawler' && isOwn(unit, op.unitId, myPerson())
+  const mayWait = () => move === undefined && own && queues(unit, op.patch)
   if (room === null) {
     // The room never opened, and the tab has since learned it is offline.
     if (mayWait()) {
-      await queue({ unit, gameId, op, was })
+      await keepWaiting(place, op, was)
       return 'waits'
     }
     throw new WritesBlockedOffline()
   }
+  await loaded()
+  const now = move === undefined ? place : { unit, gameId: move }
+  if (queue.waiting(op.unitId).length > 0) return sendBehind(now, op, was, own)
   try {
     await sentOnline(room, [op])
+    queue.overtake(op, was)
     return 'landed'
   } catch (err) {
+    if (err instanceof RoomDeclined && err.unit !== undefined) return sendBehind(now, op, was, own)
     // Sent down a line that died, the player's own edit waits in the outbox as
     // one made offline does. It may have landed, and it goes again under its
     // own id, which a room applies once.
     if (!(err instanceof WritesBlockedOffline) || !mayWait()) throw err
-    await queue({ unit, gameId, op, was, sent: true })
+    await keepWaiting(place, op, was, true)
     return 'waits'
   }
 }
 
-/**
- * Send `ops` to `room` for its answer; `unanswered` once the tab learns it is
- * offline, so nothing waits behind it (`units.inTurn`). The batch is then
- * withdrawn: a change its author was told did not go must not land by itself.
- */
-async function sentOnline(room: Room, ops: readonly OpInput[]): Promise<readonly string[]> {
+/** Send `ops` to `room` for its answer, or take them back once the tab learns it is offline. */
+async function sentOnline(room: Room, ops: readonly OpInput[]): Promise<void> {
   // Offline before it goes, it does not: sent, it could land with its author told it may not have.
   if (syncStatus() === 'offline') throw new WritesBlockedOffline()
-  const answer = room.submit(ops)
+  await unlessOffline(room.submit(ops), () => room.withdraw?.(ops[0]?.id ?? ''))
+}
+
+/**
+ * `answer`, or `unanswered` once the tab learns it is offline, so nothing waits
+ * behind it (`units.inTurn`). `withdraw` then takes back what was sent: a change
+ * its author was told did not go must not land by itself.
+ */
+async function unlessOffline<T>(answer: Promise<T>, withdraw?: () => void): Promise<T> {
   let stop: () => void = () => undefined
   const offline = new Promise<never>((_, reject) => {
     const heard = () => {
       if (syncStatus() !== 'offline') return
-      room.withdraw?.(ops[0]?.id ?? '')
+      withdraw?.()
       reject(new WritesBlockedOffline('unanswered'))
     }
     stop = subscribeSync(heard)
@@ -155,22 +166,7 @@ async function sentOnline(room: Room, ops: readonly OpInput[]): Promise<readonly
   }
 }
 
-// ── The outbox: own units' ops made offline ──────────────────────────────
-
-/** An op waiting to go, with where its author held the unit. */
-type Waiting = {
-  unit: UnitKind
-  gameId: string | null
-  op: OpInput
-  /** What its fields held before it: what it moved, should it be refused (`refusedPatch`). */
-  was?: Record<string, unknown>
-  /** When it joined the outbox: the order they go up in. */
-  made: number
-  /** A flush has sent it. */
-  sent?: true
-  /** Why the room did not take it: it waits on the player now, not the room. */
-  refused?: string
-}
+// ── The outbox: the edits that wait (`waitingEdits.ts`) ───────────────────
 
 /**
  * Whether an edit to `unit` waits in the outbox now rather than being
@@ -184,157 +180,114 @@ export function queues(unit: EntityRef['type'] | 'softLink', patch: object): boo
 /** What the op's fields hold here before it does, an absent one undefined. */
 function heldBefore(unit: UnitKind, op: OpInput): Record<string, unknown> {
   const held = (row(unit, op.unitId) ?? {}) as Record<string, unknown>
-  // A Mech's loadout too: a mark on one of its parts names a copy by its place there.
-  const loadout = unit === 'mech' ? ['systems', 'modules'] : []
-  const fields = [...Object.keys(op.patch), ...(op.unset ?? []), ...loadout]
+  // A Mech's loadout too: what is kept of one of its parts names it by its place there.
+  const loadout = unit === 'mech' ? PART_FIELDS : []
+  const fields = [...fieldsOf(op), ...loadout]
   return Object.fromEntries(fields.map(field => [field, held[field]]))
 }
 
-let waiting: Promise<Waiting[]> | null = null
-/** `waiting`, once read; null once the session ended, so a flush still running keeps and tells nothing. */
-let held: Waiting[] | null = null
+/** The units with an edit made online in the queue (`sendBehind`), and what their rooms took since. */
+const online = new Map<string, { own: boolean; landed: Set<string> }>()
 
-/** The ops the device holds no copy of (or not yet), and those dropped here, which a slower read must not bring back. */
-const unkept = new Set<string>()
-const dropped = new Set<string>()
-
-/** Keep `put` on the device and drop `drops` there; what it could not keep is unsaved until it is gone. */
-async function keep(
-  ops: readonly Waiting[],
-  put: Waiting | null,
-  drops: readonly string[] = []
-): Promise<void> {
-  if (ops !== held) return
-  for (const id of drops) dropped.add(id)
-  const puts = put === null ? [] : [{ id: put.op.id, made: put.made, write: put }]
-  if (put !== null) unkept.add(put.op.id)
-  const kept = await keepOnDevice(puts, drops)
-  if (ops !== held) return
-  if (put !== null && kept) unkept.delete(put.op.id)
-  for (const id of drops) unkept.delete(id)
-  holdOutboxUnkept(unkept.size > 0)
+/** One waiting edit to its room, once the device has it: it may land from here on. */
+async function send(op: KitOpInput): Promise<Answer> {
+  const { unit, gameId } = placeOf(op.unitId)
+  if (gameGone(gameId)) return { is: 'declined', why: sharedCopy('offlineGameGone') }
+  await keptOnDevice()
+  const room = roomToSend(unit, op.unitId, gameId)
+  if (room === null || !writable()) throw new WritesBlockedOffline()
+  let kept: Kept | undefined
+  try {
+    const sent = room.submit([op as OpInput], {
+      // Somebody else's sheet, or a crawler, is written only online.
+      replayed: online.get(op.unitId)?.own !== false,
+      landed: said => {
+        kept = keptOf(said)
+      }
+    })
+    // Whoever made it online is told at once (`sendBehind`); nobody waits on the rest.
+    await (online.has(op.unitId) ? unlessOffline(sent, () => room.withdraw?.(op.id)) : sent)
+    online.get(op.unitId)?.landed.add(op.id)
+    return { is: 'applied', unit: kept }
+  } catch (err) {
+    if (!(err instanceof RoomDeclined)) throw err
+    return err.unit === undefined
+      ? { is: 'declined', why: err.message }
+      : { is: 'conflict', unit: keptOf(err.unit) }
+  }
 }
 
-/** The outbox's ops, oldest first, read from the device on first use. */
-function waitingOps(): Promise<Waiting[]> {
-  if (waiting !== null) return waiting
-  const read: Promise<Waiting[]> = readOutbox<Waiting>().then(kept => {
-    const ops = kept ?? []
-    if (waiting !== read) return ops
-    held = ops
-    noteRefused(ops)
-    return ops
-  })
-  waiting = read
-  return read
+const keptOf = ({ appId, headSeq, body, updatedAt }: RoomUnit): Kept => ({
+  id: appId,
+  seq: headSeq,
+  body,
+  at: updatedAt
+})
+
+const edits = createWaitingEdits(send, unitId => online.get(unitId)?.own === false)
+const { queue, loaded, refreshed, keptOnDevice, placeOf, notePlace, askedAbout } = edits
+export const { refusedEdits, openQuestions, onSetAside } = edits
+
+/** Every edit set aside for the player: refused, or asked about. */
+export const editsAside = () => [...refusedEdits(), ...openQuestions()]
+
+type Before = Record<string, unknown>
+
+/** Keep one edit until it can go; `sent`, it went and was never answered. */
+async function keepWaiting(place: Place, op: OpInput, was: Before, sent = false): Promise<void> {
+  await refreshed()
+  notePlace(op.unitId, place)
+  queue.add(op, was, sent)
+  await keptOnDevice()
 }
+
+/** The edit met a change made somewhere else, and what of it was left is the player's to settle. */
+export class SetAside extends RoomDeclined {}
 
 /**
- * `waitingOps`, as other tabs have left the device since: theirs join (one
- * closed offline sends nothing itself), one they sent, folded or answered
- * goes, and one they were refused is refused here. An op the device never
- * held stays.
+ * An edit made online that goes through the queue: one waits before it, or
+ * another screen's change landed first and the two are merged. Answers as
+ * `sendOp`; throws `SetAside` where nothing of it landed.
  */
-async function everyWaitingOp(): Promise<Waiting[]> {
-  const ops = await waitingOps()
-  // Judged by a read made after they were kept.
-  const wasKept = new Set(ops.map(w => w.op.id).filter(id => !unkept.has(id)))
-  const device = await readOutbox<Waiting>()
-  if (device === null) return ops
-  const there = new Map(device.map(w => [w.op.id, w]))
-  for (const write of [...ops]) {
-    const kept = there.get(write.op.id)
-    if (kept === undefined) {
-      if (wasKept.has(write.op.id)) ops.splice(ops.indexOf(write), 1)
-      continue
-    }
-    if (kept.sent) write.sent = true
-    // Moved on by the tab that landed the edit before it (`follow`).
-    if ((kept.op.baseSeq ?? -1) > (write.op.baseSeq ?? -1)) write.op = kept.op
-    if (kept.refused !== undefined) write.refused = kept.refused
+async function sendBehind(
+  place: Place,
+  op: OpInput,
+  was: Before,
+  own: boolean
+): Promise<'landed' | 'waits'> {
+  const { unitId } = op
+  const before = new Set(queue.aside(unitId).map(w => w.op.id))
+  const landed = new Set<string>()
+  online.set(unitId, { own, landed })
+  askedAbout.delete(unitId)
+  try {
+    notePlace(unitId, place)
+    queue.add(op, was)
+    await unlessOffline(queue.flush(unitId))
+  } catch (err) {
+    if (own) return 'waits'
+    for (const { op: left } of queue.waiting(unitId)) queue.drop(left.id)
+    throw err
+  } finally {
+    online.delete(unitId)
   }
-  for (const kept of device) {
-    if (!dropped.has(kept.op.id) && !ops.some(w => w.op.id === kept.op.id)) ops.push(kept)
+  if (landed.has(loggedAs(op.id))) return 'landed'
+  const refused = queue.aside(unitId).find(w => !before.has(w.op.id) && w.aside && 'why' in w.aside)
+  if (refused?.aside && 'why' in refused.aside) {
+    if (own) throw new SetAside(refused.aside.why)
+    queue.drop(refused.op.id)
+    throw new RoomDeclined(refused.aside.why)
   }
-  ops.sort((a, b) => a.made - b.made)
-  noteRefused(ops)
-  return ops
-}
-
-/** Take one op out of the outbox, here and on the device. */
-async function drop(ops: Waiting[], id: string): Promise<void> {
-  const at = ops.findIndex(w => w.op.id === id)
-  if (at !== -1) ops.splice(at, 1)
-  noteRefused(ops)
-  await keep(ops, null, [id])
-}
-
-/**
- * Keep one op until the connection returns. A unit holds at most one unsent:
- * a later op folds into it, keeping its `baseSeq`, so a second edit offline
- * is not refused on reconnect for a field the first one changed. One already
- * sent may have landed under its id, which the room would not apply twice,
- * so a later edit waits behind it as an op of its own. The fold goes by the
- * later op's id for the same reason: another tab may hold the first and send it.
- */
-async function queue(write: Omit<Waiting, 'made'>): Promise<void> {
-  const ops = await everyWaitingOp()
-  // Only into the unit's last: what follows a sent one is made on top of it.
-  const last = ops.findLast(
-    w => w.refused === undefined && w.unit === write.unit && w.op.unitId === write.op.unitId
-  )
-  // Nor the player's edit and the app's own (`SHEET_AUTO`) into one: only the first is theirs to undo.
-  const mixed = (last?.op.source === SHEET_AUTO.source) !== (write.op.source === SHEET_AUTO.source)
-  const same = write.sent === true || last?.sent === true || mixed ? undefined : last
-  if (same === undefined) {
-    const mine = { ...write, made: Math.max(Date.now(), (ops.at(-1)?.made ?? 0) + 1) }
-    ops.push(mine)
-    await keep(ops, mine)
-    return
-  }
-  const was = same.op.id
-  same.op = foldOps(same.op, write.op)
-  noteFold(was, write.op.id)
-  // Where the unit is now: a hidden Game sent it home since.
-  same.gameId = write.gameId
-  // One kept by an older version has none, and keeps none: half would mislead.
-  if (same.was !== undefined) same.was = { ...write.was, ...same.was }
-  await keep(ops, same, [was])
-}
-
-/**
- * `first` landed: an edit the player made on top of it (`later`, same unit)
- * is made against the unit as it now stands, or the room would refuse it for
- * a field the player's own first edit moved. Only when nobody else has
- * written a field it changes since: that is still theirs to be told. Answers
- * whether it changed `later`.
- */
-function follow(first: OpInput, later: Waiting): boolean {
-  const { op, unit } = later
-  if (op.unitId !== first.unitId || op.baseSeq === null) return false
-  const base = op.baseSeq
-  const head = headSeqOf(unit, op.unitId)
-  const body = row(unit, op.unitId) as Record<string, unknown> | null
-  if (head === undefined || body === null) return false
-  const mine = first.patch
-  const gone = first.unset ?? []
-  const clear = [...Object.keys(op.patch), ...(op.unset ?? [])].every(field => {
-    if (field === 'updatedAt') return true
-    if (field in mine) return JSON.stringify(body[field]) === JSON.stringify(mine[field])
-    if (gone.includes(field)) return body[field] === undefined
-    return (fieldSeqOf(unit, op.unitId, field) ?? Number.POSITIVE_INFINITY) <= base
-  })
-  if (clear) later.op = { ...op, baseSeq: head }
-  return clear
+  if (askedAbout.has(unitId)) throw new SetAside(sharedCopy('changedTwice'))
+  // The room had all of it already.
+  return 'landed'
 }
 
 /** The units with an op still to be sent, each once: what signing out would lose (`keptHere.model.ts`). */
 export async function waitingUnits(): Promise<{ unit: UnitKind; id: string }[]> {
-  const units = new Map<string, { unit: UnitKind; id: string }>()
-  for (const { unit, op, refused } of await everyWaitingOp()) {
-    if (refused === undefined) units.set(op.unitId, { unit, id: op.unitId })
-  }
-  return [...units.values()]
+  await refreshed()
+  const ids = new Set(queue.waiting().map(({ op }) => op.unitId))
+  return [...ids].map(id => ({ unit: placeOf(id).unit, id }))
 }
 
 const flushWatchers = new Set<() => void>()
@@ -356,112 +309,64 @@ export async function allSent(id: string): Promise<boolean> {
   return sent()
 }
 
-/** An edit made offline that the room did not take, kept until the player answers it. */
-export type RefusedEdit = {
-  unit: UnitKind
-  op: OpInput
-  was?: Record<string, unknown>
-  refused: string
+/** Whether an edit set aside still waits for its answer: another tab may have given it. */
+export async function stillAside(opId: string): Promise<boolean> {
+  await refreshed()
+  return queue.aside().some(w => w.op.id === opId)
 }
 
-let refusedNow: readonly RefusedEdit[] = []
-const refusedHeard = new Set<() => void>()
-
-/** Publish which ops were refused, when that changed. */
-function noteRefused(ops: readonly Waiting[]): void {
-  if (ops !== held) return
-  const now = ops.filter((w): w is Waiting & RefusedEdit => w.refused !== undefined)
-  if (now.length === refusedNow.length && now.every((w, i) => w === refusedNow[i])) return
-  refusedNow = now
-  for (const heard of refusedHeard) heard()
-}
-
-/** The refused edits as they stand, oldest first. */
-export const refusedEdits = (): readonly RefusedEdit[] => refusedNow
-
-/** Hear the refused edits change; answers the unsubscribe. */
-export function onRefusedEdits(listener: () => void): () => void {
-  refusedHeard.add(listener)
-  return () => refusedHeard.delete(listener)
-}
-
-/** Whether a refused edit still waits for its answer: another tab may have given it. */
-export async function stillRefused(opId: string): Promise<boolean> {
-  return (await everyWaitingOp()).some(w => w.op.id === opId)
-}
-
-/** The player answered a refused edit: it goes from this device. */
-export async function dropRefusedEdit(opId: string): Promise<void> {
-  await drop(await waitingOps(), opId)
+/** The player answered an edit set aside: it goes from this device. */
+export async function dropAside(opId: string): Promise<void> {
+  await loaded()
+  queue.drop(opId)
+  await keptOnDevice()
 }
 
 let flushing: Promise<string[]> | null = null
 
 /**
- * Send what waits, oldest first, one op at a time to its room, as replayed
- * (the room takes it only on the player's own units); answers why each op not
- * taken was refused. Whatever the reason (a clash, a room's own fault, a
- * Game the player is no longer in: `gameGone`), a refused op stays on the
- * device for the player to answer (`refusedEdits`), and is not sent again.
- * One whose room is only not open yet keeps waiting without
- * holding up the others; a send that fails outright (the connection went
- * again) stops, keeping the rest for next time. A call while one is under
- * way waits for it and answers none, so each refusal is told once.
+ * Send what waits, a unit at a time, its edits in the order they were made, as
+ * replayed (the room takes them only on the player's own units); answers why
+ * each edit not taken was refused. One made on an older copy is merged with
+ * the newer one and goes again; one the room will not take, or of a Game the
+ * player is no longer in (`gameGone`), is set aside for them, and what follows
+ * it carries on. A unit whose room is not open yet waits without holding up
+ * the others; once the connection has gone again the rest waits for next time.
+ * A call while one is under way waits for it and answers none, so each refusal
+ * is told once.
  */
 export function flushOutbox(): Promise<string[]> {
   if (flushing !== null) return flushing.then(() => [])
   flushing = (async () => {
-    const declined: string[] = []
-    const tried = new Set<Waiting>()
+    let tried = false
+    const refused = () => refusedEdits().map(({ op }) => op.id)
     try {
-      const ops = await everyWaitingOp()
-      const refuse = async (write: Waiting, reason: string) => {
-        declined.push(reason)
-        write.refused = reason
-        noteRefused(ops)
-        await keep(ops, write)
-      }
+      await refreshed()
+      const before = new Set(refused())
+      // A unit's edits go in the order they were made: past one still waiting, none does.
       const passed = new Set<string>()
-      // Found afresh each time: an edit may be queued while another is out, and
-      // one refused, or answered in another tab, is no longer to be sent.
       for (;;) {
-        const write = ops.find(w => w.refused === undefined && !tried.has(w))
-        if (write === undefined || !writable()) break
-        tried.add(write)
-        if (gameGone(write.gameId)) {
-          await refuse(write, sharedCopy('offlineGameGone'))
+        const next = queue.waiting().find(({ op }) => !passed.has(op.unitId))
+        if (next === undefined || !writable()) break
+        const { unitId } = next.op
+        const { unit, gameId } = placeOf(unitId)
+        if (!gameGone(gameId) && roomToSend(unit, unitId, gameId) === null) {
+          passed.add(unitId)
           continue
         }
-        // A unit's edits go in the order they were made: past one still waiting, none does.
-        const room = passed.has(write.op.unitId)
-          ? null
-          : roomToSend(write.unit, write.op.unitId, write.gameId)
-        if (room === null) {
-          passed.add(write.op.unitId)
-          continue
-        }
-        // From here it may land, so nothing folds into it (`queue`).
-        write.sent = true
-        await keep(ops, write)
+        tried = true
         try {
-          await room.submit([write.op], { replayed: true })
-        } catch (err) {
-          if (!(err instanceof RoomDeclined)) throw err
-          await refuse(write, err.message)
-          continue
-        }
-        await drop(ops, write.op.id)
-        for (const later of ops) {
-          if (later.refused === undefined && follow(write.op, later)) await keep(ops, later)
+          await queue.flush(unitId)
+        } catch {
+          // Not answered: what is left waits for the next time a room opens.
+          passed.add(unitId)
         }
       }
-    } catch {
-      // Gone again: what is left waits for the next reconnect.
+      return refusedEdits().flatMap(({ op, refused }) => (before.has(op.id) ? [] : [refused]))
     } finally {
       flushing = null
-      if (tried.size > 0) for (const watch of flushWatchers) watch()
+      if (tried) for (const watch of flushWatchers) watch()
     }
-    return declined
   })()
   return flushing
 }
@@ -480,7 +385,7 @@ export async function sendAllWaiting(): Promise<void> {
     const stop = onRoomOpen(() => opened?.())
     try {
       await flushOutbox()
-      if (!writable() || (await waitingOps()).every(w => w.refused !== undefined)) return
+      if (!writable() || queue.waiting().length === 0) return
       await nextOpen
     } finally {
       stop()
@@ -490,14 +395,9 @@ export async function sendAllWaiting(): Promise<void> {
 
 /** The session ended: what waited is nobody's now (the device's copy goes with the rows). */
 export function forgetOutbox(): void {
-  waiting = null
   flushing = null
-  held = []
-  noteRefused(held)
-  held = null
-  unkept.clear()
-  dropped.clear()
-  holdOutboxUnkept(false)
+  online.clear()
+  edits.forget()
 }
 
 /**
@@ -557,6 +457,14 @@ export async function sendTransfer(writes: readonly TransferWrite[]): Promise<vo
     throw new RoomDeclined('Both sides of a transfer must be at the same table')
   }
   const room = await roomFor(gameId)
-  const ops = writes.map(w => w.op).filter(op => !isEmptyOp(op))
-  await sentOnline(room, ops)
+  const sent = writes
+    .filter(({ op }) => !isEmptyOp(op))
+    .map(({ unit, op }) => ({ op, was: heldBefore(unit, op) }))
+  await loaded()
+  await sentOnline(
+    room,
+    sent.map(({ op }) => op)
+  )
+  // A question about a value it moved is answered by it.
+  for (const { op, was } of sent) queue.overtake(op, was)
 }
