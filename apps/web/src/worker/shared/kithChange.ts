@@ -255,13 +255,16 @@ export async function joinBy(
   const { db } = deps
   const campaigns = kithOf(deps)
   const code = raw.trim()
-  const own = await gameOfInvite(db, code.toUpperCase())
   // Kith's codes are told apart by case.
-  const gameId = own ?? (await campaigns.ofInvite(code))
+  const [own, kiths] = await Promise.all([
+    gameOfInvite(db, code.toUpperCase()),
+    campaigns.ofInvite(code)
+  ])
+  const gameId = own ?? kiths
   if (gameId === null) throw new RoomRefusal(CHANGE_REFUSALS.notValid)
   const member = async () => (await membershipOf(db, gameId, who.person)) !== null
-  if ((await campaigns.linkOf(gameId)) !== null && (await member()))
-    return { kind: 'already', gameId }
+  const [link, already] = await Promise.all([campaigns.linkOf(gameId), member()])
+  if (link !== null && already) return { kind: 'already', gameId }
   const work = async () => {
     const join = { change: 'join', ...(own === null ? { invite: code } : {}) } as const
     if ((await askKith(campaigns, who, gameId, () => join)) === 'alone')

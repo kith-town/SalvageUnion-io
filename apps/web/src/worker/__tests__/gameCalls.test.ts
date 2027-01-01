@@ -46,6 +46,21 @@ describe('POST /__rooms/call', () => {
     })
   })
 
+  test('logs what was refused and why, and nothing of theirs', async () => {
+    const logged = spyOn(console, 'info').mockImplementation(() => {})
+    namespaces.GameRoom = {
+      getByName: () => ({
+        act: async () => ({ ok: false, refusal: 'mech-4f1c2a is already a “Rosa’s Mule” mech' })
+      })
+    }
+    await post({ name: 'games.get', args: { gameId: 'g1' } }, ORG)
+    await post({ name: 'games.nope Rosa' }, ORG)
+    expect(logged.mock.calls).toEqual([
+      [JSON.stringify({ refused: 'games.get', reason: '… is already a … mech' })]
+    ])
+    logged.mockRestore()
+  })
+
   test('only a POST with a name; an unknown call is a 404', async () => {
     const get = await serveGameCall(
       new Request('https://salvageunion.io/__rooms/call'),

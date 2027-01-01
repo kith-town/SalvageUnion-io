@@ -161,19 +161,19 @@ function ConnectedInvite({ token, joinOnArrival = false }: InviteProps) {
   // How the table will call them, asked here once and filled in (r7 C1).
   const name = useTableName()
 
-  const join = useServerAction(() => redeem({ code: token }), {
-    failure: playGamesCopy('inviteNotUsed')
-  })
+  const join = useServerAction(
+    async () => {
+      await name.keep()
+      const { gameId } = await redeem({ code: token })
+      // Joined (or already in it): open the Game's own page, in Play, the button busy until it is.
+      await navigate({ to: '/campaigns/$gameId', params: { gameId } })
+    },
+    { failure: playGamesCopy('inviteNotUsed') }
+  )
   // The arrival join runs once, whatever the live preview does after it.
   const arrived = useRef(false)
 
-  const accept = async () => {
-    await name.keep()
-    const result = await join.run()
-    if (!result.ok) return
-    // Joined (or already in it): open the Game's own page, in Play.
-    void navigate({ to: '/campaigns/$gameId', params: { gameId: result.value.gameId } })
-  }
+  const accept = () => join.run()
 
   const { canWrite } = useSync()
   const live = preview != null && canWrite
@@ -205,7 +205,7 @@ function ConnectedInvite({ token, joinOnArrival = false }: InviteProps) {
           disabled={join.pending || !canWrite}
           onClick={() => void accept()}
         >
-          {playGamesCopy('joinThisGame')}
+          {playGamesCopy(join.pending ? 'joining' : 'joinThisGame')}
         </Button>
       </div>
       <FieldError>{join.error}</FieldError>

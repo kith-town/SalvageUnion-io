@@ -7,6 +7,7 @@
  */
 
 import { useSyncExternalStore } from 'react'
+import { callEach, tell } from './oneChange'
 import type { Scope } from './replica'
 
 type Held = { appId: string; publicRead: boolean }
@@ -21,8 +22,10 @@ function changed(): void {
       [...held.values()].flatMap(units => [...units].flatMap(([id, on]) => (on ? [id] : [])))
     )
   ]
-  for (const listener of listeners) listener()
+  tell(tellReaders)
 }
+
+const tellReaders = (): void => callEach(listeners)
 
 /** A room's snapshot: its scope's units, whole. */
 export function holdSharedByLink(scope: Scope, units: readonly Held[]): void {

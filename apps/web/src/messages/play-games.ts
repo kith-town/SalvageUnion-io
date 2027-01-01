@@ -101,6 +101,7 @@ export const playGamesCopy = messages({
   youHaveBeenInvited: 'You have been invited',
   everyoneAtATableCan: 'Everyone in the Campaign can read each other’s sheets.',
   joinThisGame: 'Join this Campaign',
+  joining: 'Joining…',
   displayName: 'Display name',
   displayNameExample: 'How the table calls you',
   displayNameHint: 'The name your crew sees. If it’s empty, they see your account name.',

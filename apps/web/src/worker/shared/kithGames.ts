@@ -42,15 +42,18 @@ function gamesOnKith(deps: KithGamesDeps): CampaignSite {
     takes: null,
     nameMax: GAME_NAME_MAX,
     newId: deps.newId,
+    ...(deps.waitUntil ? { waitUntil: deps.waitUntil } : {}),
     url: gameId => `${SITE_URL}/campaigns/${gameId}`,
 
     async read(gameId) {
-      const row = await db
-        .prepare('select name from games where game_id = ?1')
-        .bind(gameId)
-        .first<{ name: string }>()
+      const [row, members] = await Promise.all([
+        db
+          .prepare('select name from games where game_id = ?1')
+          .bind(gameId)
+          .first<{ name: string }>(),
+        membersOf(db, gameId)
+      ])
       if (row === null) return null
-      const members = await membersOf(db, gameId)
       return {
         siteCampaignId: gameId,
         name: row.name,
@@ -90,18 +93,21 @@ function gamesOnKith(deps: KithGamesDeps): CampaignSite {
     refresh: async gameId => void (await game(gameId).republish()),
     async keep(gameId, { number, name, gm, joins, goes, shown }) {
       const room = game(gameId)
-      // Noted first, as every join is, so deleting an account finds the Game.
-      for (const one of joins) await account(one.accountId).joinedGame(gameId)
-      const moved = await room.keep({
-        number,
-        name,
-        mediator: gm.accountId,
-        joins: await Promise.all(
+      const [players] = await Promise.all([
+        Promise.all(
           joins.map(async one => ({
             userId: one.accountId,
             ...(await profileOf(deps, named(one)))
           }))
         ),
+        // Noted first, as every join is, so deleting an account finds the Game.
+        ...joins.map(one => account(one.accountId).joinedGame(gameId))
+      ])
+      const moved = await room.keep({
+        number,
+        name,
+        mediator: gm.accountId,
+        joins: players,
         goes: goes.map(({ accountId, removed }) => ({ userId: accountId, removed }))
       })
       // Back after a removal: what it took comes back too.

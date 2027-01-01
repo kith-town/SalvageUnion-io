@@ -7,6 +7,7 @@ import type { BotRelay } from 'game-domain/botWire'
 import type { KithBinding } from 'kithtown/client'
 import type { Identity } from './auth/index'
 import { identityOf } from './auth/index'
+import { logRefused } from './refused'
 import type { GameRoomStub } from './roomStubs'
 import { rooms } from './roomStubs'
 import type { SharedDb } from './shared/db'
@@ -36,7 +37,7 @@ export async function serveGameCall(
   if (crossOrigin(request)) return new Response(null, { status: 403 })
   const said = (await request.json().catch(() => null)) as { name?: unknown; args?: unknown } | null
   if (typeof said?.name !== 'string') return new Response(null, { status: 400 })
-  const who = await identify(request, env)
+  const asking = identify(request, env)
   const deps: CallDeps = {
     db: env.SHARED as unknown as SharedDb,
     game: gameId => rooms().GameRoom.getByName(gameId) as unknown as GameRoomStub,
@@ -48,10 +49,12 @@ export async function serveGameCall(
     ...(waitUntil ? { waitUntil } : {})
   }
   try {
-    const answer = await gameCall(said.name, said.args, who, deps)
+    const answer = await gameCall(said.name, said.args, asking, deps)
+    const who = await asking
     // A Game it made gets its Kith.town side, after the answer (kith.md §1).
     await setUpAfter(deps, who, { name: said.name, args: said.args, answer })
     if (answer === null) return new Response(null, { status: 404 })
+    if (!answer.ok) logRefused(said.name, answer.refusal)
     return new Response(JSON.stringify(answer), { headers })
   } catch (error) {
     console.error('a Campaign call failed', said.name, error)

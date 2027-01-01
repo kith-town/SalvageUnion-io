@@ -115,6 +115,7 @@ describe('a live invite', () => {
   test('accepting opens the Campaign’s page in Play', async () => {
     renderJoin(preview())
     fireEvent.click(screen.getByText('Join this Campaign'))
+    expect(screen.getByText('Joining…').closest('button')?.disabled).toBe(true)
     await waitFor(() => expect(navigations).toEqual([THE_GAME]))
   })
 

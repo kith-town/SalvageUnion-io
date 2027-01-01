@@ -50,6 +50,7 @@ import { sentHome } from './hiding'
 import { dismissedFrom, keptAs } from './leaving'
 import { builtMech, countPatternBuild } from './patternBuilds'
 import { pilotsShown } from './pilotsOnKith'
+import { actName, told } from './refused'
 import type { RoomEnv, RoomState, RoomTransit } from './room'
 import { Room } from './room'
 import {
@@ -151,17 +152,18 @@ export class AccountRoom extends Room {
    */
   protected heard(ws: RoomSocket, member: string, said: ClientMessage): void {
     if (said.type === 'act') {
+      const name = actName(ACCOUNT_SOCKET_ACTS, said.name)
       const act = socketAct(said, ACCOUNT_SOCKET_ACTS)
       if (!('refusal' in act) && isShelfAct(act)) {
         const answered = (answer: GameActAnswer<unknown>) => {
           if (answer.ok) this.broadcastSnapshots()
-          sendQuietly(ws, JSON.stringify(actAnswer(said.id, answer)))
+          sendQuietly(ws, told(name, actAnswer(said.id, answer)))
         }
         const broken = () => sendQuietly(ws, JSON.stringify(defectAnswer(said)))
         runShelfAct(this.logic, sharedDb(this.env), member, act, answered, broken)
       } else {
         const answer = 'refusal' in act ? { ok: false as const, ...act } : this.unitAct(member, act)
-        ws.send(JSON.stringify(actAnswer(said.id, answer)))
+        ws.send(told(name, actAnswer(said.id, answer)))
       }
       return
     }
@@ -169,7 +171,7 @@ export class AccountRoom extends Room {
     const opIds = batch.map(op => op.id)
     const submitted = answerOrRefuse(() => this.logic.shelf.submit(member, batch))
     if (!submitted.ok) {
-      ws.send(JSON.stringify(refusedBatch(opIds, submitted.refusal)))
+      ws.send(told('submit', refusedBatch(opIds, submitted.refusal)))
       return
     }
     const result = submitted.value
@@ -178,7 +180,7 @@ export class AccountRoom extends Room {
       sendEach(this.ctx, appliedMessages(this.logic.shelf.store, ids, null), m => this.mine(m))
       this.published()
     }
-    ws.send(JSON.stringify(batchAnswer(opIds, result)))
+    ws.send(told('submit', batchAnswer(opIds, result)))
   }
 
   /** One act on the player's units (not their Shelf's records); every socket of theirs then hears their Shelf. */
@@ -538,7 +540,7 @@ export class GameRoom extends Room {
         'refusal' in act
           ? { ok: false as const, refusal: act.refusal }
           : this.act(member, act.name, act.args as never)
-      ws.send(JSON.stringify(actAnswer(said.id, answer)))
+      ws.send(told(actName(GAME_SOCKET_ACTS, said.name), actAnswer(said.id, answer)))
       return
     }
     const opIds = said.ops.map(op => op.id)
@@ -547,7 +549,8 @@ export class GameRoom extends Room {
       ...(said.replayed === true ? { replayed: true } : {})
     })
     ws.send(
-      JSON.stringify(
+      told(
+        'submit',
         answer.ok ? batchAnswer(opIds, answer.value) : refusedBatch(opIds, answer.refusal)
       )
     )

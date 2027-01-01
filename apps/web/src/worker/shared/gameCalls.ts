@@ -56,6 +56,7 @@ import {
 } from './kithChange'
 import { kithOf, started } from './kithGames'
 import { START_REFUSALS, startOnKith } from './kithStart'
+import { later } from './later'
 import type { Named } from './people'
 import { bindablePlaces, bindPicked } from './pickedChannel'
 import { bringBack } from './rejoin'
@@ -151,9 +152,10 @@ async function rollerName(
 
 const CALLS = {
   'games.listMine': async (who: Caller, _: object, deps: CallDeps) => {
+    const list = () => gamesOf(deps.db, who.person)
+    const [cameIn, listed] = await Promise.all([kithOf(deps).comeIn(who.accountId), list()])
     // On a Kith.town campaign from before they had an account here: in its Game from now.
-    await kithOf(deps).comeIn(who.accountId)
-    const games = await gamesOf(deps.db, who.person)
+    const games = cameIn ? await list() : listed
     const reads = await Promise.all(
       games.map(({ gameId }) => {
         const read = () => act(deps.game(gameId), who.person, 'read', undefined as never)
@@ -174,8 +176,8 @@ const CALLS = {
    * missing name. Members only; a name nobody has is left out.
    */
   'games.names': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
-    if ((await membershipOf(deps.db, a.gameId, who.person)) === null) return {}
     const accounts = await memberAccountNames(deps.db, a.gameId)
+    if (!accounts.some(one => one.person === who.person)) return {}
     const named = await Promise.all(
       accounts.map(async ({ person, name }) => {
         const own = await deps.account(person).profile(person)
@@ -185,10 +187,13 @@ const CALLS = {
     return Object.fromEntries(named.filter((entry): entry is [string, string] => entry[1] !== null))
   },
   /** Who is on the Game's Kith.town campaign with no account here yet, so not in it: members only. */
-  'games.waiting': async (who: Caller, a: { gameId: string }, deps: CallDeps) =>
-    (await membershipOf(deps.db, a.gameId, who.person)) === null
-      ? []
-      : waitingOn(await kithOf(deps).held(a.gameId)),
+  'games.waiting': async (who: Caller, a: { gameId: string }, deps: CallDeps) => {
+    const [seat, held] = await Promise.all([
+      membershipOf(deps.db, a.gameId, who.person),
+      kithOf(deps).held(a.gameId)
+    ])
+    return seat === null ? [] : waitingOn(held)
+  },
   'games.create': async (
     who: Caller,
     { campaignId, ...a }: { name: string; templateOrigin?: string; campaignId?: string },
@@ -325,20 +330,22 @@ const CALLS = {
     /** In by the Game's own code, in its room alone. */
     const here = async (gameId: string, code: string) => {
       const room = deps.game(gameId)
-      const profile = await profileOf(deps, who)
-      // Noted before the join, as a start is. A refused join leaves a note for a Game
-      // they are not in, which deletion's forget passes over.
-      await deps.account(who.person).joinedGame(gameId)
+      const [profile] = await Promise.all([
+        profileOf(deps, who),
+        // Noted before the join, as a start is. A refused join leaves a note for a Game
+        // they are not in, which deletion's forget passes over.
+        deps.account(who.person).joinedGame(gameId)
+      ])
       const kind = await act(room, who.person, 'redeem', { code, profile })
       // A removal here no longer holds.
-      await noteOff(kithOf(deps), gameId, who.person, 'back')
+      await later(deps, noteOff(kithOf(deps), gameId, who.person, 'back'))
       // Back after a removal: what it took comes back too (r6 C7).
       if (kind === 'joined')
         await bringBack(room, deps.account(who.person), gameId, who.person, deps.newId)
       return republished(room, { kind, gameId })
     }
     const joined = await joinBy(deps, who, a.code, here)
-    await broughtIn(deps, joined.gameId)
+    await later(deps, broughtIn(deps, joined.gameId))
     return joined
   },
 
@@ -433,16 +440,19 @@ const CALLS = {
   },
 
   'channelBindings.mine': async (who: Caller, _: object, deps: CallDeps) => {
-    const games = []
-    for (const game of await gamesOf(deps.db, who.person)) {
-      games.push({
+    const [theirs, personal] = await Promise.all([
+      gamesOf(deps.db, who.person),
+      soloBindingView(deps.db, who.person)
+    ])
+    const games = await Promise.all(
+      theirs.map(async game => ({
         gameId: game.gameId,
         gameName: game.name,
         mayBind: mayBindChannel(game),
         binding: await gameBindingView(deps.db, game.gameId)
-      })
-    }
-    return { personal: await soloBindingView(deps.db, who.person), games }
+      }))
+    )
+    return { personal, games }
   },
   'channelBindings.places': async (who: Caller, _a: object, deps: CallDeps) =>
     bindablePlaces(deps.bot, who.discordId),
@@ -453,8 +463,11 @@ const CALLS = {
   ) => bindPicked(deps.db, deps.bot, who, a),
   'channelBindings.current': async (who: Caller, a: { gameId?: string }, deps: CallDeps) => {
     if (a.gameId === undefined) return soloBindingView(deps.db, who.person)
-    const read = await act(deps.game(a.gameId), who.person, 'read', undefined as never)
-    return read === null ? null : gameBindingView(deps.db, a.gameId)
+    const [read, binding] = await Promise.all([
+      act(deps.game(a.gameId), who.person, 'read', undefined as never),
+      gameBindingView(deps.db, a.gameId)
+    ])
+    return read === null ? null : binding
   },
   ...KITH_CALLS,
   /** A roll made on a unit's sheet, to the channel its Campaign's Mediator bound; none, and it stays here. */
@@ -468,9 +481,11 @@ const CALLS = {
     deps: CallDeps
   ): Promise<PostRollResult> => {
     const { gameId } = a
-    const read = await act(deps.game(gameId), who.person, 'read', undefined as never)
+    const [read, binding] = await Promise.all([
+      act(deps.game(gameId), who.person, 'read', undefined as never),
+      gameBindingView(deps.db, gameId)
+    ])
     if (read === null) throw new RoomRefusal('Not a member of this Campaign')
-    const binding = await gameBindingView(deps.db, gameId)
     if (binding === null) return { kind: 'unbound' }
     const { channelId } = binding
     const { tableName, rolls, label } = a.roll
@@ -481,8 +496,10 @@ const CALLS = {
     if (bot === undefined) {
       return { kind: 'failed', channelId, message: 'Posting to Discord is not set up.' }
     }
-    const roller = await rollerName(who, gameId, a.pilotId, deps)
-    const game = await nameWhereShared(deps.db, gameId, channelId)
+    const [roller, game] = await Promise.all([
+      rollerName(who, gameId, a.pilotId, deps),
+      nameWhereShared(deps.db, gameId, channelId)
+    ])
     // A test account or one without Discord (`account:`) owns no Discord message.
     const isDiscord = !who.discordId.startsWith('test:') && !who.discordId.startsWith('account:')
     const request: PostRollRelayRequest = {
@@ -519,24 +536,27 @@ export type GameCallResult<N extends GameCallName> = Awaited<ReturnType<(typeof 
 /** The call a signed-out visitor may make: the template list. An invite's preview is a Worker route. */
 const SIGNED_OUT: ReadonlySet<string> = new Set(['templates.list'])
 
-/** One call, by name, for `who`; a `RoomRefusal` comes back as an answer. */
+/**
+ * One call, by name, for `asking`; a `RoomRefusal` comes back as an answer. Who is asking may
+ * still be being read, and whether the Game is hidden is read beside it.
+ */
 export async function gameCall(
   name: string,
   args: unknown,
-  who: Caller | null,
+  asking: Caller | null | Promise<Caller | null>,
   deps: CallDeps
 ): Promise<{ ok: true; value: unknown } | { ok: false; refusal: string } | null> {
   if (!Object.hasOwn(CALLS, name)) return null
-  if (who === null && !SIGNED_OUT.has(name)) return { ok: false, refusal: 'Sign in first' }
   const call = CALLS[name as GameCallName] as (
     who: Caller | null,
     args: unknown,
     deps: CallDeps
   ) => Promise<unknown>
   const parsed = CALL_ARGS[name as GameCallName].safeParse(args ?? {})
+  const { gameId } = (parsed.data ?? {}) as { gameId?: string | null }
+  const [who, hidden] = await Promise.all([asking, kithAway.awayAnswer(deps.db, name, gameId)])
+  if (who === null && !SIGNED_OUT.has(name)) return { ok: false, refusal: 'Sign in first' }
   if (!parsed.success) return { ok: false, refusal: 'Not what that call takes' }
-  const { gameId } = parsed.data as { gameId?: string | null }
-  const hidden = await kithAway.awayAnswer(deps.db, name, gameId)
   if (hidden !== null) return hidden
   try {
     const value = await call(who, parsed.data, deps)
@@ -545,6 +565,6 @@ export async function gameCall(
     if (error instanceof RoomRefusal) return { ok: false, refusal: error.message }
     throw error
   } finally {
-    if (kithAway.BRINGS_IN.has(name) && gameId) await broughtIn(deps, gameId)
+    if (kithAway.BRINGS_IN.has(name) && gameId) await later(deps, broughtIn(deps, gameId))
   }
 }
