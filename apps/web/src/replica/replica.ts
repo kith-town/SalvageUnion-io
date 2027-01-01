@@ -29,6 +29,7 @@
 import { containerOf } from 'game-domain/container'
 import type { SoftLink } from 'game-domain/schemas/softLink'
 import { captureException } from '../lib/observability'
+import { callEach, tell } from './oneChange'
 import type { RecordKind } from './records'
 import { RECORD_KINDS } from './records'
 import { forgetTableState } from './tableState'
@@ -107,12 +108,20 @@ function changed(change: Change): void {
 
 /** Publish what changed: one render and one save per batch of changes. */
 function commit(): void {
-  if (pending.length === 0) return
+  if (pending.length > 0) publish()
+}
+
+/** Publish whether or not a row changed: a table's arrival is a change too. */
+function publish(): void {
+  view = null
+  tell(tellReaders)
+}
+
+function tellReaders(): void {
   const changes = pending
   pending = []
-  view = null
-  for (const listener of [...listeners]) listener()
-  for (const listener of [...changeListeners]) listener(changes)
+  callEach(listeners)
+  if (changes.length > 0) callEach(changeListeners, changes)
 }
 
 function put(table: Table, id: string, next: Held): void {
@@ -214,10 +223,8 @@ export function serve(scope: Scope, tables: readonly Table[], served: readonly S
     }
   }
   arrived = { ...arrived, ...Object.fromEntries(tables.map(t => [t, true])) }
-  view = null
-  commit()
-  for (const listener of [...listeners]) listener()
-  notifyArrival()
+  publish()
+  tell(notifyArrival)
 }
 
 /** The scopes the server will serve a written row in. */
@@ -310,9 +317,7 @@ export function restore(
     })
     any = true
   }
-  if (!any) return
-  view = null
-  for (const listener of [...listeners]) listener()
+  if (any) publish()
 }
 
 /**
@@ -495,9 +500,8 @@ export function markArrived(tables: readonly Table[]): void {
   const fresh = tables.filter(t => !arrived[t])
   if (fresh.length === 0) return
   arrived = { ...arrived, ...Object.fromEntries(fresh.map(t => [t, true])) }
-  view = null
-  for (const listener of [...listeners]) listener()
-  notifyArrival()
+  publish()
+  tell(notifyArrival)
 }
 
 /** Resolve once `table`'s rows have arrived, or none are coming. */
@@ -522,10 +526,8 @@ export function clear(): void {
     for (const id of [...tableOf(table).keys()]) remove(table, id)
   }
   arrived = Object.fromEntries(TABLES.map(t => [t, true])) as Record<Table, boolean>
-  view = null
-  commit()
-  for (const listener of [...listeners]) listener()
-  notifyArrival()
+  publish()
+  tell(notifyArrival)
 }
 
 /**
@@ -554,10 +556,8 @@ export function setRows(
     tableViews.delete(table)
   }
   if (hasArrived !== undefined) arrived = { ...arrived, [table]: hasArrived }
-  view = null
-  commit()
-  for (const listener of [...listeners]) listener()
-  notifyArrival()
+  publish()
+  tell(notifyArrival)
 }
 
 /**

@@ -92,8 +92,10 @@ export async function kithTable(
   who: Caller,
   a: { gameId: string }
 ): Promise<KithSide> {
-  const seat = await member(deps.db, a.gameId, who)
-  const campaignId = await kithLinkOf(deps.db, a.gameId)
+  const [seat, campaignId] = await Promise.all([
+    member(deps.db, a.gameId, who),
+    kithLinkOf(deps.db, a.gameId)
+  ])
   if (campaignId === null) {
     const off = await deps.db
       .prepare('select 1 as off from kith_campaigns where id = ?1 and taken_off is not null')

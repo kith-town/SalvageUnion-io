@@ -11,6 +11,7 @@
  */
 
 import type { RecordTable } from '../rooms/protocol'
+import { callEach, tell } from './oneChange'
 import type { Scope } from './replica'
 
 const STATE_TABLES = ['safety', 'game', 'members', 'events', 'crew', 'sharing'] as const
@@ -29,8 +30,10 @@ const answers = new Map<string, unknown>()
 
 function changed(): void {
   answers.clear()
-  for (const listener of listeners) listener()
+  tell(tellReaders)
 }
+
+const tellReaders = (): void => callEach(listeners)
 
 export function isStateTable(table: RecordTable): table is StateTable {
   return (STATE_TABLES as readonly string[]).includes(table)

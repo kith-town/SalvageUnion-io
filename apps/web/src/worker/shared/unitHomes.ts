@@ -25,19 +25,31 @@ export async function act<N extends GameActName>(
 
 /** Where a unit the player may see lives, and whether they may write it; null when nowhere. */
 export async function findUnit(who: Caller, kind: EntityKind, id: string, deps: CallDeps) {
-  const shelved = await deps.account(who.person).unit(who.person, id)
+  // Both at once, and then every Game: each is a trip, far from the rooms and the database.
+  const [shelved, games] = await Promise.all([
+    deps.account(who.person).unit(who.person, id),
+    gamesOf(deps.db, who.person)
+  ])
   if (shelved !== null && shelved.kind === kind) {
     return { home: { kind: 'account', userId: who.person } as HomeAddress, mayEdit: true }
   }
-  for (const { gameId } of await gamesOf(deps.db, who.person)) {
+  const looks = games.map(async ({ gameId }) => {
     const room = deps.game(gameId)
     const unit = (await act(room, who.person, 'units', undefined as never)).find(
       u => u.id === id && u.kind === kind
     )
-    if (unit === undefined) continue
-    const runsTable = (await act(room, who.person, 'read', undefined as never))?.tableRunner
-    const mayEdit = unit.ownerId === who.person || (kind === 'crawler' && runsTable === true)
+    if (unit === undefined) return null
+    const mayEdit =
+      unit.ownerId === who.person ||
+      (kind === 'crawler' &&
+        (await act(room, who.person, 'read', undefined as never))?.tableRunner === true)
     return { home: { kind: 'game', gameId } as HomeAddress, mayEdit }
+  })
+  // Found in one, a room that failed further down the list is nobody's trouble.
+  for (const look of looks) look.catch(() => undefined)
+  for (const look of looks) {
+    const found = await look
+    if (found !== null) return found
   }
   return null
 }

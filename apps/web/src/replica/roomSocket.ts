@@ -12,6 +12,8 @@
  *  - The Scene, salvage area, Stop Sign, Opposition and
  *    running-encounter records go to `tableState.ts` instead.
  *
+ * Messages that come close together are folded as one change (`BURST_MS`).
+ *
  * Framework-free: `RoomFeed` mounts the sockets (`openRoom`).
  */
 
@@ -24,6 +26,7 @@ import type { RecordTable, RoomUnit, ServerMessage } from '../rooms/protocol'
 import { ROOM_GONE, ServerMessageSchema } from '../rooms/protocol'
 import type { LineWatch, Patience } from './line'
 import { moreTime, noteRoomLine, OPEN_MS, watchLine, whenReached } from './line'
+import { inOneChange } from './oneChange'
 import type { Scope, Served, Table } from './replica'
 import { release, serve } from './replica'
 import { changesGames, noteRoomChange } from './roomChanges'
@@ -138,6 +141,12 @@ export function foldRoomMessage(scope: Scope, data: unknown): void {
       return
   }
 }
+
+/**
+ * After a message, how long those behind it are gathered before they are folded, as one change
+ * (`oneChange.ts`): a tab that wakes after a break gets a hundred at once.
+ */
+const BURST_MS = 16
 
 /** Waits before reopening a dropped socket: doubling, at most 30 s. */
 const RETRY_MS = [1_000, 2_000, 4_000, 8_000, 15_000, 30_000]
@@ -340,6 +349,27 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
     waiting.delete(opIds[0] as string)
     batch.settle(refusal, fresh)
   }
+  /** Messages gathered behind the last one folded, in the order they came. */
+  let gathered: (() => void)[] = []
+  let burst: ReturnType<typeof setTimeout> | undefined
+  /** Fold what was gathered as one change. One that fails is reported, and the rest still land. */
+  const foldGathered = () => {
+    clearTimeout(burst)
+    burst = undefined
+    const messages = gathered
+    gathered = []
+    if (messages.length === 0) return
+    inOneChange(() => {
+      for (const fold of messages) {
+        try {
+          fold()
+        } catch (error) {
+          captureException(error)
+        }
+      }
+    })
+    burst = setTimeout(foldGathered, BURST_MS)
+  }
   let unheard: (() => void) | null = null
   const reconnect = () => {
     clearTimeout(retry)
@@ -411,8 +441,12 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       attempt = 0
       // A last word on a socket this tab already closed opens nothing.
       if (!closed) noteRoomLine(room, true)
-      if (event.data !== PONG) read(event)
+      if (event.data !== PONG) hear(event)
       watch?.heard()
+    }
+    const hear = (event: { data: unknown }) => {
+      gathered.push(() => read(event))
+      if (burst === undefined) foldGathered()
     }
     const read = (event: { data: unknown }) => {
       let data: unknown
@@ -449,6 +483,8 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
       }
     }
     const dropped = (code: number) => {
+      // What came before the close still counts: an answer among it settles its write.
+      foldGathered()
       clearTimeout(slow)
       watch?.stop()
       watch = null
@@ -513,6 +549,8 @@ export function openRoom(path: string, scope: Scope, gameId: string | null = nul
   noteRoomLine(room, false)
   connect()
   return () => {
+    foldGathered()
+    clearTimeout(burst)
     closed = true
     clearTimeout(retry)
     unheard?.()
