@@ -175,7 +175,7 @@ export function GameHub({ gameId, tab: asked = 'overview', wiki }: GameHubProps)
   const router = useRouter({ warn: false })
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   // Read on every tab, shown on its own: a seated player's Kith seat is kept wherever they land.
-  const kith = useKithSide(game ? gameId : null)
+  const kith = useKithSide(game ? gameId : null, game?.name)
   // The one next session this page names, on Overview and in the recap.
   const kithDay = kithDayOf(kith[0])
   // The home's welcome-back strip names the Game last opened (`accountHint`).

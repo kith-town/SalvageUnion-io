@@ -18,7 +18,8 @@ const SET_UP_BY_MS = 8_000
 
 /**
  * The Game's Kith side, read when the page opens, after its own Kith answers,
- * as the reader comes back to the page and once a minute while they look at it
+ * when the Game is renamed (`name`), as the reader comes back to the page and
+ * once a minute while they look at it
  * (the schedule changes on Kith.town meanwhile), never on every room change:
  * each read asks Kith, and a table at play changes its rooms many times a
  * minute. One not on Kith yet is read once more, shortly: a Game just made is linked
@@ -27,7 +28,7 @@ const SET_UP_BY_MS = 8_000
  * reads it above its tabs, so a player's Kith seat is kept on every tab and
  * opening Kith.town's asks Kith nothing.
  */
-export function useKithSide(gameId: string | null) {
+export function useKithSide(gameId: string | null, name: string | undefined) {
   const [side, setSide] = useState<KithSide | null | undefined>(undefined)
   // Opened with no connection, the page asks once it is back.
   const away = useSync().status === 'offline'
@@ -78,7 +79,11 @@ export function useKithSide(gameId: string | null) {
   const wasAway = useRef(false)
   const isRead = side !== undefined && side !== null
   const settingUp = side?.why === 'setup'
+  /** The name the side was last read under. */
+  const readAs = useRef<{ gameId: string; name: string } | null>(null)
   useEffect(() => {
+    if (gameId !== null && name !== undefined && readAs.current?.gameId !== gameId)
+      readAs.current = { gameId, name }
     if (away && isRead) wasAway.current = true
     if (gameId === null || !isRead || away) return
     let live = true
@@ -97,7 +102,10 @@ export function useKithSide(gameId: string | null) {
       )
     }
     // Back from no connection, what was missed is asked for at once.
-    if (wasAway.current) again()
+    // Renamed, its name on Kith.town is another one too.
+    const renamed = name !== undefined && readAs.current?.name !== name
+    if (renamed) readAs.current = { gameId, name }
+    if (wasAway.current || renamed) again()
     wasAway.current = false
     const timer = setInterval(again, ASKED_AGAIN_MS)
     const soon = settingUp ? setTimeout(again, SET_UP_BY_MS) : undefined
@@ -108,6 +116,6 @@ export function useKithSide(gameId: string | null) {
       clearTimeout(soon)
       document.removeEventListener('visibilitychange', again)
     }
-  }, [gameId, isRead, settingUp, away])
+  }, [gameId, name, isRead, settingUp, away])
   return [side, setSide] as const
 }

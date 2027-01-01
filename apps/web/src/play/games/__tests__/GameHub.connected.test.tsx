@@ -1256,6 +1256,19 @@ describe('Kith (ADR-070)', () => {
     await waitFor(() => expect(document.querySelector('st-campaign-card')).toBeNull())
   })
 
+  test('a Campaign renamed reads its Kith section again, for the name it has there', async () => {
+    kithSide = { campaignId: 'hollow', table: HOLLOW }
+    answer(answers({}))
+    const view = await act(async () => render(<GameHub gameId="g1" tab="kith" />))
+    await waitFor(() => kithCard())
+    kithSide = { campaignId: 'hollow', table: { ...HOLLOW, name: 'The Hollow, Renamed' } }
+    kithReads = 0
+    answer(answers({ 'games.get': { ...GAME, name: 'The Hollow, Renamed' } }))
+    await act(async () => view.rerender(<GameHub gameId="g1" tab="kith" />))
+    await waitFor(() => expect(kithCard().campaign?.name).toBe('The Hollow, Renamed'))
+    expect(kithReads).toBe(1)
+  })
+
   test('a read of Kith.town that failed is made again as the reader comes back', async () => {
     await renderKith({ 'kith.table': new Error('503') })
     await waitFor(() => expect(screen.getByText(/Kith\.town is down/)).toBeTruthy())
