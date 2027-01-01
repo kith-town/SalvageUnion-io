@@ -92,7 +92,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Your sheet stays yours.** Your crew and your Mediator can read it, but not change it.',
+        '**Your sheet stays yours.** Your crew can read it. Your Mediator can edit it too, and its Change Log marks each Mediator edit.',
         '**If you leave,** what you brought goes back to your Builder.'
       ],
       action: { label: 'Open your Campaigns', href: CAMPAIGNS }
