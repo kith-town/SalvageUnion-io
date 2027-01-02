@@ -511,7 +511,7 @@ export const buildSheetCopy = messages({
   scrapAtTech: 'scrap at Tech {tl}+.',
   upgradingConsumes: 'Upgrading from Tech {from} to Tech {to} consumes',
   fromTheUpgradePoolCurrently: 'from the Upgrade Pool (currently',
-  upkeepRises: '). Upkeep: {upkeep}× Tech {to} Scrap.',
+  upkeepRises: '). Upkeep rises to {upkeep}× Tech {to} Scrap.',
   fixedEqualValueRates: 'fixed equal-value rates · no bartering',
   tradeFrom: 'From',
   tradeTo: 'To',
