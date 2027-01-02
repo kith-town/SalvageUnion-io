@@ -23,15 +23,11 @@ function press(target: HTMLElement) {
 }
 
 describe('statTerm', () => {
-  test('names the four stats with no glossary entry, each with its page', () => {
-    const cited = ['book-Cargo Capacity', 'book-Slots Required', 'damage'].map(
+  test('names the three stats the book defines outside its glossary, each with its page, and no other', () => {
+    const cited = ['book-Cargo Capacity', 'damage', 'book-Slots Required'].map(
       key => statTerm({ key })?.cite
     )
-    expect(cited).toEqual([
-      'Workshop Manual · p.97',
-      'Workshop Manual · p.97',
-      'Workshop Manual · p.241'
-    ])
+    expect(cited).toEqual(['Workshop Manual · p.97', 'Workshop Manual · p.241', undefined])
     expect(TRAINING_POINTS.cite).toBe('Workshop Manual · p.23')
   })
 

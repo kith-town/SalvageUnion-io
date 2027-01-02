@@ -38,6 +38,12 @@
   min-height: 0;
 }
 
+/* With no art over it the band is the whole tile, so it fills its line beside a
+   title of two lines. */
+.su-start-here__band.su-entity-index__band:only-child {
+  flex: 1 1 auto;
+}
+
 /* A step's number, at the band's left on the name's line, as a tree
    ability's tier numeral (`.su-entity-compact__tier`): the title's face in
    the band's own foreground. */

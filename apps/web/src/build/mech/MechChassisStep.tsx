@@ -36,7 +36,7 @@ export type ChassisPattern = RefChassis['patterns'][number]
 type PatternRow = {
   key: string
   name: string
-  line: string
+  line?: string
   pattern?: ChassisPattern
   /** A printed pattern past the starting budget: listed, not picked here. */
   beyond?: boolean
@@ -133,8 +133,7 @@ export function MechChassisStep({
     })),
     {
       key: CUSTOM_KEY,
-      name: mechCopy('customBuild'),
-      line: mechCopy('noPrefillCraftYourSystems')
+      name: mechCopy('customBuild')
     },
     ...beyond.map(pattern => ({
       key: pattern.name,

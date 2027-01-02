@@ -868,12 +868,6 @@
     "id": "fdddbaf0-a807-4a8e-bed1-0118cec1176e",
     "source": "We Were Here First!",
     "name": "Bio-equipment",
-    "page": 54,
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "Equipment with this Trait is Bio-Tech, grown from Chimerium-mutated organic material rather than manufactured from scrap."
-      }
-    ]
+    "page": 54
   }
 ]

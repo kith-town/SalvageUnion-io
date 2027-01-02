@@ -6,7 +6,7 @@ import { compositionsCopy } from '../../messages/components-compositions'
 import { Badge } from '../atoms/Badge'
 import { FOCUS_RING } from '../atoms/interaction'
 import { SlabSection } from '../containers/SlabSection'
-import { cutoutPlace, holeBand, INDEX_NAME, INDEX_NAME_CAPS, Lead, paintFor } from '../entity'
+import { cutoutPlace, holeBand, INDEX_NAME, INDEX_NAME_CAPS, paintFor } from '../entity'
 import { grainClass } from '../referenceEntity/card/cardGrain'
 import { tileImageSizes } from './cardImageSizes'
 
@@ -14,7 +14,7 @@ import { tileImageSizes } from './cardImageSizes'
  * StartHere — a front page's row of tiles: the onboarding path Build's front
  * door shows, and the doors the home and Play's front door open on. Each is a
  * catalog tile (`.su-entity-index`): its tone band with the title notched into
- * its foot, then one line on what it is, framed in the band's colour (R38: a
+ * its foot, framed in the band's colour (R38: a
  * step is no entity, so not R38's subtle ink-40). A step wears its number at
  * the band's left, as a tree ability's tier numeral; a door (`numbered` off)
  * wears none, and may carry its art in the tile's art place and one read
@@ -30,11 +30,10 @@ import { tileImageSizes } from './cardImageSizes'
  * sidebar and on a phone, three across from a 48rem block.
  */
 
-/** One step: its key (what `hrefs` is keyed by), title, one line, and the tone its band wears. */
+/** One step: its key (what `hrefs` is keyed by), title, and the tone its band wears. */
 export type StartHereStep = {
   key: string
   title: string
-  body: string
   tone: string
   /** A door's art (from R2), drawn in the catalog tile's art place over the band. */
   art?: { url: string; srcSet?: string; alt: string }
@@ -47,20 +46,17 @@ const START_HERE_STEPS: readonly (StartHereStep & { key: SheetKind })[] = [
   {
     key: 'pilot',
     title: compositionsCopy('createAPilot'),
-    tone: 'pilot',
-    body: compositionsCopy('pickAClassAndYour')
+    tone: 'pilot'
   },
   {
     key: 'mech',
     title: compositionsCopy('createAMech'),
-    tone: 'mech',
-    body: compositionsCopy('chooseAChassisAndPattern')
+    tone: 'mech'
   },
   {
     key: 'crawler',
     title: compositionsCopy('joinOrMakeACrawler'),
-    tone: 'crawler',
-    body: compositionsCopy('yourCrewSharesOneUnion')
+    tone: 'crawler'
   }
 ]
 
@@ -89,7 +85,7 @@ const STEPS = {
   padding: 0
 } satisfies CSSProperties
 
-/** The step's frame in its band's colour, through the one hook that colours a frame (R38). */
+/** A door's frame in its band's colour; a step with no art is its band alone, with no frame, through the one hook that colours a frame (R38). */
 const frameIn = (band: string) =>
   ({ '--su-compact-frame': band, borderColor: 'var(--su-compact-frame)' }) as CSSProperties
 
@@ -104,7 +100,7 @@ function StepFace({
 }) {
   const paint = paintFor(step.tone, { texture: true })
   return (
-    <div className="su-entity-index__frame" style={frameIn(paint.background)}>
+    <div className="su-entity-index__frame" style={step.art && frameIn(paint.background)}>
       {step.art && (
         <div
           className="su-entity-index__art su-start-here__art"
@@ -148,9 +144,6 @@ function StepFace({
             </Badge>
           </span>
         )}
-      </div>
-      <div className="su-entity-index__cells">
-        <Lead text={step.body} />
       </div>
     </div>
   )

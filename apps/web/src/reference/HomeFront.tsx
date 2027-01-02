@@ -1,7 +1,7 @@
 /**
  * The home page (`/`) in the split view: what the site is and the two things a
  * visit is for on the dark half, and beside it the parts of the site as tabs,
- * each a painting from the books with a line on it and one way in. A signed-in
+ * each a painting from the books and one way in. A signed-in
  * reader gets the doors to their own Builder and Campaigns in place of the
  * two actions.
  *
@@ -33,7 +33,6 @@ type HomePart = {
   /** Its ground: a painting from the books. */
   art: string
   title: string
-  body: string
   act: string
   href: string
   external?: boolean
@@ -55,7 +54,6 @@ const HOME_PARTS: readonly HomePart[] = [
     fill: CHAPTER_BAND_COLOR.rules,
     art: painting('reference'),
     title: referenceCopy('showReference'),
-    body: referenceCopy('showReferenceBody'),
     act: referenceCopy('openReference'),
     href: '/reference/'
   },
@@ -65,7 +63,6 @@ const HOME_PARTS: readonly HomePart[] = [
     fill: CHAPTER_BAND_COLOR.build,
     art: painting('build'),
     title: referenceCopy('showBuild'),
-    body: referenceCopy('showBuildBody'),
     act: referenceCopy('openTrainingBay'),
     href: appPath('/')
   },
@@ -75,7 +72,6 @@ const HOME_PARTS: readonly HomePart[] = [
     fill: CHAPTER_BAND_COLOR.play,
     art: painting('slide-union'),
     title: referenceCopy('showPlay'),
-    body: referenceCopy('showPlayBody'),
     act: referenceCopy('seeCampaigns'),
     href: appPath('/campaigns/')
   },
@@ -85,7 +81,6 @@ const HOME_PARTS: readonly HomePart[] = [
     fill: color.discord,
     art: painting('slide-buggy'),
     title: referenceCopy('showDiscord'),
-    body: referenceCopy('showDiscordBody'),
     act: referenceCopy('addTheBot'),
     href: DISCORD_INSTALL_URL,
     external: true
@@ -96,7 +91,6 @@ const HOME_PARTS: readonly HomePart[] = [
     fill: CHAPTER_BAND_COLOR.mech,
     art: painting('slide-everything'),
     title: referenceCopy('showBuy'),
-    body: referenceCopy('showBuyBody'),
     act: referenceCopy('buyTheGame'),
     href: BUY_HREF,
     external: true
@@ -189,7 +183,6 @@ function Part({ part, first }: { part: HomePart; first: boolean }) {
         <h2 id={`${part.id}-title`} className={cn('su-home-part__title', capsLabel())}>
           {part.title}
         </h2>
-        <p className="su-home-part__body">{part.body}</p>
         <Button
           href={part.href}
           linkAs="a"

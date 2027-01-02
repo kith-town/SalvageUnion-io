@@ -1,7 +1,7 @@
 /**
  * The usual lookups: the rules a table reaches for mid-session ("At the
  * table", the Reference's home and the empty search page), and the
- * Reference's chapters with what each holds. Build-time only: it reads the ORM.
+ * Reference's chapters. Build-time only: it reads the ORM.
  */
 import type { RefEnumSchemaName } from 'salvageunion-reference'
 import { getEntitySlug, SalvageUnionReference } from 'salvageunion-reference'
@@ -35,20 +35,7 @@ export function atTheTable(): ContentsRow[] {
   })
 }
 
-/** What a chapter's row says it holds, in the reader's words: its commonest listings, not all of them. */
-const HOLDS: Readonly<Record<string, string>> = {
-  'pilot-bay': pagesCopy('pilotsHold'),
-  'mech-workshop': pagesCopy('mechsHold'),
-  'union-crawler': pagesCopy('crawlerHolds'),
-  denizens: pagesCopy('npcsHold'),
-  'rules-reference': pagesCopy('rulesHold')
-}
-
-/** The Reference's chapters, each a row that says what it holds. */
+/** The Reference's chapters, a row each. */
 export function browseTheReference(): ContentsRow[] {
-  return buildChapters().map(({ id, title, href }) => ({
-    label: title,
-    href,
-    ...(HOLDS[id] ? { page: HOLDS[id] } : {})
-  }))
+  return buildChapters().map(({ title, href }) => ({ label: title, href }))
 }

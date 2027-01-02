@@ -15,7 +15,7 @@
  */
 
 import type { SheetKind } from 'game-domain/entityKinds'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 import { useMemo, useRef, useState } from 'react'
 import { SalvageUnionReference } from 'salvageunion-reference'
 import { DialogActions, FieldError } from '../../components/app'
@@ -30,9 +30,7 @@ import { mechCopy } from '../../messages/build-mech'
 import { buildWizardCopy } from '../../messages/build-wizard'
 import { useSheetModeStore } from '../sheet/sheetMode.model'
 import { BlankChassisPick } from './BlankChassisPick'
-import { dialogBodyStyle, dialogNoteStyle } from './wizardStyles.model'
-
-const noteStyle = { ...dialogNoteStyle, margin: 0 } satisfies CSSProperties
+import { dialogBodyStyle } from './wizardStyles.model'
 
 type BlankCreateDialogProps = {
   kind: SheetKind
@@ -169,8 +167,6 @@ export function BlankCreateDialog({
       initialFocus={kind === 'mech' ? chassisSearch : nameField}
     >
       <div style={dialogBodyStyle}>
-        <p style={noteStyle}>{buildWizardCopy('anEmptySheetNoSteps')}</p>
-
         {kind === 'mech' && (
           <BlankChassisPick
             value={refPick}

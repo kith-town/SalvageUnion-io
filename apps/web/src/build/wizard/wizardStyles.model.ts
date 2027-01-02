@@ -19,11 +19,3 @@ export const dialogBodyStyle = {
   flexDirection: 'column',
   gap: tokens.space[16]
 } satisfies CSSProperties
-
-/** The dialog's explanatory line. */
-export const dialogNoteStyle = {
-  fontSize: tokens.fontSize.body,
-  lineHeight: 'calc(1.25 / 0.875)',
-  color: tokens.themed.wkMuted,
-  fontFamily: tokens.font.body
-} satisfies CSSProperties
