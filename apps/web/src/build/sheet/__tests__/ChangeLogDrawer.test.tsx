@@ -10,7 +10,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, test } from 'bun:tes
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { pilotFixture } from '../../../components/__tests__/fixtures'
-import { installServerMocks } from '../../../components/__tests__/serverMock'
+import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import {
   acts,
   answerActs,
@@ -310,6 +310,7 @@ describe('Sheet — Change Log menu wiring', () => {
       })
     ]
     answerActs(({ name }) => (name === 'changeLog.forEntity' ? entries : undefined))
+    setQueryAnswers({ 'games.listMine': [] })
     connected(<Sheet kind="pilot" id={pilot.id} />)
     const sources = () =>
       batches.flatMap(batch => batch.ops.map(op => (op as { source?: string }).source))

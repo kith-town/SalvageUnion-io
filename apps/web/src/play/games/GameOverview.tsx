@@ -7,6 +7,9 @@
  * close the page.
  */
 
+import type { SessionAfter } from 'kithtown/kith/ui/react/after-session'
+import { AfterSession } from 'kithtown/kith/ui/react/after-session'
+import { NextStep } from 'kithtown/kith/ui/react/next-step'
 import type { CSSProperties } from 'react'
 import { Button, SlabSection, Stat, Text, TitledBox, tokens } from '../../components/index'
 import { useConfirm } from '../../components/shared/useConfirm'
@@ -17,6 +20,8 @@ import { newInGameHref } from '../../lib/wizard/fromGame'
 import { playGamesCopy } from '../../messages/play-games'
 import { useGameListing } from '../../replica/gameListing'
 import type { GameCallResult } from '../../replica/roomCalls'
+import { useGamesQuery } from '../../replica/roomCalls'
+import { useSync } from '../../replica/syncContext'
 import { useTableRead } from '../../replica/useTable'
 import { AddFromTrainingBay } from './AddFromTrainingBay'
 import { bringChoices } from './addFromTrainingBay.model'
@@ -25,6 +30,8 @@ import { GameRolls } from './GameRolls'
 import { gameTabPath } from './gameTabs.model'
 import { LastSession } from './LastSession'
 import { playersReady, readyWords } from './seatRows.model'
+import { useAlone } from './useAlone'
+import { useInviteUrl } from './useInviteUrl'
 import { useNextSession } from './useNextSession'
 
 type Game = NonNullable<GameCallResult<'games.get'>>
@@ -111,12 +118,23 @@ function BringAPilot({ game }: { game: Game }) {
   )
 }
 
-/** How many players have a pilot, who is still to come, and the way to who they are. */
+/**
+ * How many players have a pilot, who is still to come, and the way to who they are. With nobody
+ * in it but its Mediator, the invite link to send (the kit's `<st-next-step>`), or why there is none.
+ */
 function PartyReady({ gameId }: { gameId: string }) {
   const members = useTableRead('games.members', { gameId })
   const listing = useGameListing(gameId)
+  const alone = useAlone(gameId, members)
+  // Joined on Kith.town, and not signed in here yet.
+  const toCome = useGamesQuery('games.waiting', { gameId })
+  const invite = useInviteUrl(alone ? gameId : null)
+  const live = useSync().status === 'live'
   if (members === undefined || listing === undefined) return null
+  if (live && alone === undefined) return null
   const { withPilot, players, waiting } = playersReady(listing, members)
+  if (alone && live && invite === undefined) return null
+  if (alone && invite && 'url' in invite) return <NextStep invite={invite.url} />
   return (
     <SlabSection
       as="h2"
@@ -129,7 +147,13 @@ function PartyReady({ gameId }: { gameId: string }) {
       }
     >
       {players === 0 ? (
-        <Text>{playGamesCopy('nobodyHasJoined')}</Text>
+        <Text>
+          {invite && 'why' in invite
+            ? invite.why
+            : toCome?.length
+              ? playGamesCopy('stillToCome', { names: toCome.map(p => p.name).join(', ') })
+              : playGamesCopy('nobodyHasJoined')}
+        </Text>
       ) : (
         <Text>
           <strong>{readyWords(withPilot, players)}</strong>
@@ -145,19 +169,26 @@ function PartyReady({ gameId }: { gameId: string }) {
 export function GameOverview({
   game,
   kithDay,
+  after,
   asksHearing
 }: {
   game: Game
   kithDay: string | undefined
+  /** The last session as Kith.town has it, and what is left to do about it. */
+  after: SessionAfter | null
   /** A player's, on Kith.town. */
   asksHearing: boolean
 }) {
   const gameId = game._id
   const plans = useNextSession(game, kithDay)
+  const today = todayDay()
+  const dated = game.sessionDays?.some(day => day >= today) === true
   return (
     <>
       <BringAPilot game={game} />
       <AboutGame game={game} kithDay={kithDay} />
+      {/* A next session that stands above it already is not said twice. */}
+      {after && <AfterSession session={dated ? { ...after, next: null } : after} />}
       {/* An ended session's recap stands until the next one starts (r6 C1). */}
       <LastSession gameId={gameId} place="lead" plans={plans} />
       <PartyReady gameId={gameId} />

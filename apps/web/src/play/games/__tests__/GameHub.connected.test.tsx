@@ -958,7 +958,10 @@ describe('the Mediator before they have proposed anything', () => {
   test('a Campaign with nothing on Overview stays on Party when its room drops', async () => {
     await renderHub({
       'games.get': { ...GAME, mediator: true },
-      'games.members': [{ userId: 'u1', displayName: 'Ash', mediator: true, joinedAt: 1 }]
+      'games.members': [
+        { userId: 'u1', displayName: 'Ash', mediator: true, joinedAt: 1 },
+        { userId: 'u2', displayName: 'Beefcake', mediator: false, joinedAt: 2 }
+      ]
     })
     const open = () =>
       document.querySelector('.su-game-tabs [aria-current="page"]')?.textContent ?? ''

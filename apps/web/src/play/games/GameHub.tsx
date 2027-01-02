@@ -153,7 +153,12 @@ function GameSections({
       {/* A tab opened later waits for its own reads, beside a side half that stands. */}
       <Together key={tab}>
         {tab === 'overview' && (
-          <GameOverview game={game} kithDay={kithDay} asksHearing={asksHearing} />
+          <GameOverview
+            game={game}
+            kithDay={kithDay}
+            after={side?.table?.after ?? null}
+            asksHearing={asksHearing}
+          />
         )}
         {tab === 'party' && (
           <>
@@ -215,7 +220,7 @@ export function GameHub({ gameId, tab: asked = 'overview', wiki }: GameHubProps)
   const [last] = useState(() => readLastGame(localStore()))
   const known = game ?? listed ?? (last?.id === gameId ? last : undefined)
   const shown = game === null ? undefined : known
-  const overviewHas = useOverviewHas(gameId, game)
+  const overviewHas = useOverviewHas(gameId, game, kith[0])
   // Prep is its Mediator's, and Overview shows only with something in it: a link to either lands on the first tab there is.
   const without: GameTab[] = [
     ...(shown?.mediator === true ? [] : (['prep'] as const)),

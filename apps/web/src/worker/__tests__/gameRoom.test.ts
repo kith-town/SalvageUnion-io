@@ -184,6 +184,18 @@ describe('the Campaign room Durable Object', () => {
     await unsaid(calls(gone).characters(asked))
   })
 
+  test('a roll or a change to a sheet has the alarm look at who played', async () => {
+    const { game, store } = await seeded('g-sitting')
+    store.state.alarm = null
+    game.act(PLAYER, 'members', undefined as never)
+    await new Promise(done => setTimeout(done, 0))
+    expect(store.state.alarm).toBeNull()
+    const op = { id: 'op-hp', unitId: 'p1', baseSeq: null, at: 0, kind: 'manual' as const }
+    game.act(PLAYER, 'submit', { ops: [{ ...op, source: 'sheet', patch: { currentHP: 5 } }] })
+    await new Promise(done => setTimeout(done, 0))
+    expect(store.state.alarm).not.toBeNull()
+  })
+
   test('an offer sets the alarm, and the alarm settles it back home', async () => {
     const { game: from, store } = await seeded('g-from')
     await seeded('g-to')

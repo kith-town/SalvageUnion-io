@@ -594,10 +594,12 @@ describe('the tab title', () => {
     useUnits.setState({ pilots: [{ ...MY_PILOT, gameId: null }] })
     setQueryAnswers({
       'entities.locate': { id: MY_PILOT.id, gameId: null, mayEdit: true },
+      'games.listMine': [],
       'account.me': ME
     })
     await view('pilot', MY_PILOT.id)
     expect(document.title).toBe('Roach-Boy · Builder · SalvageUnion.io')
+    expect(document.querySelector('st-next-step')).not.toBeNull()
   })
 
   test("a crewmate's sheet, not held here, keeps the generic title", async () => {
