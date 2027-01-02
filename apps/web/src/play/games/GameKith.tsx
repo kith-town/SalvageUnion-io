@@ -81,7 +81,7 @@ export function GameKith({
     )
   const { table } = side
   if (table !== null) return <KithSection gameId={gameId} table={table} onAnswered={setSide} />
-  if (notOnKith(side)) return <NotOnKith />
+  if (notOnKith(side)) return <NotOnKith gameId={gameId} mediator={mediator} onLinked={setSide} />
   return (
     <SlabSection as="h2" id="kith-heading" title={playKithCopy('kith')} panel bodyStyle={HUB_BODY}>
       <Text variant="note">{whyNot(side, mediator)}</Text>

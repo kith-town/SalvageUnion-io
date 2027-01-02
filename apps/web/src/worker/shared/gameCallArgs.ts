@@ -64,6 +64,11 @@ export const CALL_ARGS = {
   'channelBindings.bindPicked': z.object({ gameId: z.string(), channelId: z.string().min(1) }),
   'kith.start': z.object({ link: z.literal(true).optional() }),
   'kith.table': GAME,
+  'kith.link': GAME,
+  'kith.hearing': GAME.extend({
+    by: z.enum(['email', 'discord', 'here']).optional(),
+    timezone: z.string().max(100).optional()
+  }),
   'kith.answer': GAME.extend({
     sessionId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/),
     intent: z.enum(['in', 'maybe', 'out'])

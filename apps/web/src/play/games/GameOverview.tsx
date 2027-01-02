@@ -2,7 +2,9 @@
  * GameOverview — a Game page's first tab (play.md §3): what is going on. A
  * player with no pilot here is asked for one first, with one button. Then what
  * the Game is and when it next meets, an ended session's recap, and how many players
- * have a pilot. Who they are is the Party tab's, never repeated here.
+ * have a pilot. Who they are is the Party tab's, never repeated here. A player
+ * is asked once how they want to hear about sessions, and the rolls made here
+ * close the page.
  */
 
 import type { CSSProperties } from 'react'
@@ -18,6 +20,8 @@ import type { GameCallResult } from '../../replica/roomCalls'
 import { useTableRead } from '../../replica/useTable'
 import { AddFromTrainingBay } from './AddFromTrainingBay'
 import { bringChoices } from './addFromTrainingBay.model'
+import { GameHearing } from './GameHearing'
+import { GameRolls } from './GameRolls'
 import { gameTabPath } from './gameTabs.model'
 import { LastSession } from './LastSession'
 import { playersReady, readyWords } from './seatRows.model'
@@ -138,7 +142,16 @@ function PartyReady({ gameId }: { gameId: string }) {
   )
 }
 
-export function GameOverview({ game, kithDay }: { game: Game; kithDay: string | undefined }) {
+export function GameOverview({
+  game,
+  kithDay,
+  asksHearing
+}: {
+  game: Game
+  kithDay: string | undefined
+  /** A player's, on Kith.town. */
+  asksHearing: boolean
+}) {
   const gameId = game._id
   const plans = useNextSession(game, kithDay)
   return (
@@ -148,8 +161,10 @@ export function GameOverview({ game, kithDay }: { game: Game; kithDay: string | 
       {/* An ended session's recap stands until the next one starts (r6 C1). */}
       <LastSession gameId={gameId} place="lead" plans={plans} />
       <PartyReady gameId={gameId} />
+      {asksHearing && <GameHearing gameId={gameId} />}
       {/* The table's record: nothing until the Game has been played. */}
       <LastSession gameId={gameId} place="after" />
+      <GameRolls key={gameId} gameId={gameId} />
     </>
   )
 }

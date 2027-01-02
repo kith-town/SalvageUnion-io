@@ -7,6 +7,8 @@ import type { DowntimeTick } from './downtime'
 import type { GameRoomLogic } from './gameRoomLogic'
 import type { LogEntry } from './log'
 import { noteReturned, owedTo } from './rejoin'
+import type { RollsAfter } from './rolls'
+import { rollsPage } from './rolls'
 import type { Profile } from './roster'
 import { seedTemplate } from './template'
 
@@ -82,6 +84,8 @@ const GAME_ACTS = {
   'changeLog.appendChangeLog': (c: ActContext, a: { entries: LogEntry[] }) =>
     c.room.log.append(c.actor, a.entries),
   'changeLog.events': (c: ActContext) => c.room.events.list(c.actor),
+  'changeLog.rolls': (c: ActContext, a: { after?: RollsAfter | undefined }) =>
+    rollsPage(c.room.store, c.actor, a.after),
   'changeLog.forEntity': (c: ActContext, a: { entityId: string }) =>
     entityLog(c.room.units.history(c.actor, a.entityId)),
 
@@ -143,6 +147,7 @@ export const GAME_READ_ACTS: ReadonlySet<GameActName> = new Set<GameActName>([
   'units',
   'links',
   'changeLog.events',
+  'changeLog.rolls',
   'changeLog.forEntity',
   'unitsFor',
   'unit',

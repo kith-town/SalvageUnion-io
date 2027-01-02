@@ -419,6 +419,59 @@ describe("Discord's channels", () => {
     })
   })
 
+  test('a roll is kept in its Campaign, channel or none, with where it landed', async () => {
+    const w = world()
+    const { gameId, listed } = await starterGame(w)
+    const pilot = listed.pilots[0]
+    const post = (args: object) => w.call('channelBindings.postRoll', { gameId, ...args })
+    await post({ roll: { ...roll, label: 'Reload' }, pilotId: pilot?._id })
+    await post({ roll })
+    await post({ roll: { tableName: 'No Such Table', rolls: [3] } })
+    await post({ roll: { tableName: 'Core Mechanic', rolls: [0] } })
+    const read = await w.game(gameId).act(ORG.person, 'changeLog.rolls', {})
+    if (!read.ok) throw new Error(read.refusal)
+    const [unknown, plain, pilots, ...none] = [...read.value.rolls].sort((a, b) =>
+      a.what < b.what ? 1 : -1
+    )
+    expect(none).toEqual([])
+    expect(pilots).toMatchObject({ what: 'Core Mechanic', dice: '17', who: 'Org' })
+    expect([unknown, plain].map(one => one?.what)).toEqual(['Reload', 'No Such Table'])
+    expect(unknown).toMatchObject({
+      character: pilot?.body.callsign ?? pilot?.body.name,
+      outcome: pilots?.outcome
+    })
+    expect(pilots?.outcome).not.toBe('')
+    expect(pilots).not.toHaveProperty('character')
+    expect(plain).toMatchObject({ dice: '3', outcome: '' })
+  })
+
+  test('a roll that could not be kept is still answered as ever', async () => {
+    const w = world()
+    const { gameId } = await starterGame(w)
+    const game = (id: string) => ({
+      act: async (...args: Parameters<ReturnType<typeof w.game>['act']>) => {
+        if (args[1] === 'changeLog.appendChangeLog') throw new Error('storage reset')
+        return w.game(id).act(...args)
+      }
+    })
+    expect(
+      await gameCall('channelBindings.postRoll', { gameId, roll }, ORG, {
+        ...w.deps,
+        game: game as never
+      })
+    ).toEqual({ ok: true, value: { kind: 'unbound' } })
+  })
+
+  test('only its Mediator links a Campaign to Kith.town, and one not there asks nobody how they hear', async () => {
+    const w = world()
+    const { gameId } = await starterGame(w)
+    expect(await gameCall('kith.link', { gameId }, PLAYER, w.deps)).toEqual({
+      ok: false,
+      refusal: 'Only the Mediator can do that'
+    })
+    expect(await w.call('kith.hearing', { gameId }, PLAYER)).toBeNull()
+  })
+
   test('the bot posts it as the pilot, or says why not', async () => {
     const sent: { url: string; body: Record<string, unknown> }[] = []
     let reply: () => Promise<Response> = async () => Response.json({ ok: true, messageId: 'm-1' })

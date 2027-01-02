@@ -22,7 +22,11 @@ first comes here by Kith's own asking (§6). It is asked after New Game answers 
 tried twice; a Game it missed is asked for again as its Mediator looks at it (`kith.table`), and by Kith's hourly run. The Mediator can't
 take a Game off Kith.town (Jrvs, Dec 16: every campaign is kept there), nor hide its tab from the players
 (Jrvs, Dec 24; `kith_hidden` is unused). Games taken off before that
-are marked `taken_off`, which keeps Kith from linking them again. A Game that ends drops its link.
+are marked `taken_off`, which keeps Kith from linking them again on its own. The Mediator of a Game that
+isn't on Kith.town can put it there with one press, on its Wiki, Safety and Kith.town tabs (`LinkThisGame`,
+`kith.link`, the kit's `bring`), its players and everything in it as they are; a player is told to ask them. One
+whose Mediator has to sign in to Kith.town first is linked once they do. They are sent to Kith.town's own
+sign-in: this site's hand-off sends anybody signed in here straight back. A Game that ends drops its link.
 
 2. **What it shows.** Everything of Kith.town's is on the Game page's last tab, Kith.town (Jrvs, Dec 23): linked, the kit's Kith section
 (`<st-campaign-card variant="member">`, the same on every site): next session
@@ -163,3 +167,6 @@ campaign's wiki. Kith.town keeps it and says who may write, hide and delete;
 this site keeps nothing. `POST /__rooms/games/:id/wiki` (`worker/gameWiki.ts`)
 checks who asks and that they are in the Game, then passes it on. Prep's "Add to
 wiki" (`npcOnWiki`) begins a hidden page from an NPC, which stays the site's own.
+15. **How a player hears about sessions.** A player in a linked Game is asked once, on Overview
+(`GameHearing`, the kit's `<st-hear-how>`, `kith.hearing`): email, Discord or only on Kith.town. Kith.town
+keeps the answer, one for every campaign they are in, and sends what there is to send.

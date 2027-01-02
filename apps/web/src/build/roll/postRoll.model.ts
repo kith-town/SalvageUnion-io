@@ -1,7 +1,7 @@
 /**
- * A sheet's roll, sent to the Discord channel its Campaign's Mediator bound
- * (`channelBindings.postRoll`), as the bot's own roll card. A unit in no
- * Campaign posts nowhere, nor does a Campaign with no channel. The roll stands
+ * A sheet's roll, sent to its Campaign (`channelBindings.postRoll`), which keeps
+ * it in its Rolls and posts it to the Discord channel its Mediator bound, as the
+ * bot's own roll card. A unit in no Campaign sends it nowhere. The roll stands
  * whatever comes of the post, so nothing waits for it; one Discord refused is
  * said, since the table never saw it.
  */
