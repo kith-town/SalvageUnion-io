@@ -6,9 +6,14 @@
  * and closes. Not destructive, so no confirm.
  */
 
-import { nameToSlug } from 'salvageunion-reference'
+import { bookQuote, nameToSlug } from 'salvageunion-reference'
 import { Button, EntitySearcher, ModalShell } from '../../components/index'
 import { buildSheetCopy } from '../../messages/build-sheet'
+
+const CHASSIS_MODDER = bookQuote(
+  { source: 'Salvage Union Workshop Manual', page: 64 },
+  'It gains any Chassis Ability of your choice from any Mech that you could craft in your Crafting Bay.'
+)
 
 type ChassisModderPickerModalProps = {
   open: boolean
@@ -52,7 +57,7 @@ export function ChassisModderPickerModal({
         facets={{ status: false }}
         chosenLabel={buildSheetCopy('added')}
         title={buildSheetCopy('chassisModder')}
-        subtitle={buildSheetCopy('chassisModderSubtitle')}
+        subtitle={CHASSIS_MODDER}
         emptyMessage={buildSheetCopy('noMatchingChassisAbilities')}
         onClose={() => onOpenChange(false)}
         railActions={

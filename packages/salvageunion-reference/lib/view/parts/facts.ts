@@ -87,7 +87,8 @@ type StatConfig = {
   key: StatKey
   getter: (data: RefMetaEntity) => number | undefined
   group: StatGroup
-  hint: string
+  /** The book's words on it; no book defines Slots Required. */
+  hint?: string
 }
 
 /**
@@ -100,14 +101,13 @@ type StatConfig = {
  * beside Cargo, the two capacities; a crawler's
  * Upkeep and Upgrade), then an
  * action's facets (`facetCells`). A hint is the book's own words, a
- * `bookQuote`; Slots Required, which no book defines, is written here.
+ * `bookQuote`; Slots Required, which no book defines, has none.
  */
 const STATS: StatConfig[] = [
   {
     key: 'slotsRequired',
     getter: getSlotsRequired,
-    group: 'provenance',
-    hint: 'The System or Module Slots this takes up.'
+    group: 'provenance'
   },
   {
     key: 'salvageValue',
@@ -278,7 +278,7 @@ export function entityStats(entity: RefMetaEntity, options: StatOptions): Fact[]
       short: names.short,
       value,
       group: config.group,
-      hint: config.hint
+      ...(config.hint ? { hint: config.hint } : {})
     }))
 }
 
@@ -310,7 +310,7 @@ export function bookStats(entity: RefMetaEntity, options: StatOptions): Fact[] {
       short: STAT_LABELS[config.key].short,
       value,
       group: config.group,
-      hint: config.hint
+      ...(config.hint ? { hint: config.hint } : {})
     }))
   ]
 }

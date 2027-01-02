@@ -4,6 +4,7 @@
  */
 
 import { useReducer } from 'react'
+import { bookQuote } from 'salvageunion-reference'
 import { NUMERIC_TECH_LEVELS } from 'salvageunion-reference/rules'
 import { DialogActions, FieldError } from '../../components/app'
 import { Button, EmptyState, Eyebrow, ModalShell, Select, Slab, Stat } from '../../components/index'
@@ -34,6 +35,12 @@ import {
   TEXT_TIGHT
 } from './economyStyles.model'
 import { freshEntity } from './freshEntity.model'
+
+/** What the book says of the table this rolls on. */
+const TRADING_BAY_TABLE = bookQuote(
+  { source: 'Salvage Union Workshop Manual', page: 223 },
+  'An Intact Mech Chassis, System, or Module costs an amount of Scrap equal to its Salvage Value of its Tech Level.'
+)
 
 const TRADING_BAY = 'trading-bay'
 
@@ -201,7 +208,7 @@ export function TradeDialog({
                 label={buildSheetCopy('sourceWares')}
                 count={buildSheetCopy('oncePerDowntimeWaresAre', { tl: tradingSourceTl(tl) })}
               />
-              <p style={MUTED}>{buildSheetCopy('oncePerDowntimeRollTo')}</p>
+              <p style={MUTED}>{TRADING_BAY_TABLE}</p>
               <div style={ACTION_ROW}>
                 <Button size="compact" variant="primary" onClick={handleAvailabilityRoll}>
                   {buildSheetCopy('rollAvailabilityD20')}

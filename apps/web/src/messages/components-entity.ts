@@ -17,8 +17,6 @@ export const entityCopy = messages({
   termMeans: '{term}: what it means',
   termValueMeans: '{term}: {value}, what it means',
   termCargoCapacity: 'Cargo Capacity',
-  termSlotsRequired: 'Slots Required',
-  termSlotsRequiredIs: 'The System or Module Slots this takes up.',
   termDamage: 'Damage',
   termInventory: 'Inventory',
   termTrainingPoints: 'Training Points'

@@ -214,9 +214,7 @@ function CheckStep({
       />
       {rolls && (
         <p>
-          {own !== null
-            ? buildRollCopy('rollsOwn', { table: own })
-            : buildRollCopy(attacks(action) ? 'rollsCoreAttack' : 'rollsCore')}
+          {own !== null ? buildRollCopy('rollsOwn', { table: own }) : buildRollCopy('rollsCore')}
         </p>
       )}
       {asked.cost && (

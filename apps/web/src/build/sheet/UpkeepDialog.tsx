@@ -5,6 +5,7 @@
  */
 
 import { useReducer, useState } from 'react'
+import { bookQuote } from 'salvageunion-reference'
 import type { Roll } from 'salvageunion-reference/rules'
 import { crawlerUpkeepCost } from 'salvageunion-reference/rules'
 import { Cluster, DialogActions, FieldError } from '../../components/app'
@@ -33,6 +34,11 @@ import {
 import type { EconomyDialogProps, RollFor } from './economyDialog.model'
 import { BODY, MUTED, TEXT } from './economyStyles.model'
 import { freshEntity } from './freshEntity.model'
+
+const PAID_IN_FULL = bookQuote(
+  { source: 'Salvage Union Workshop Manual', page: 218 },
+  'If you pay the Upkeep on your Union Crawler in full, the amount of Upkeep you spend goes towards your Upgrade Pool.'
+)
 
 export function UpkeepDialog({
   crawler,
@@ -128,7 +134,8 @@ export function UpkeepDialog({
           {buildSheetCopy('upkeepCostsScrapOfTech', {
             downtimeUpkeepScrap: upkeepCost,
             tl
-          })}
+          })}{' '}
+          {PAID_IN_FULL}
         </p>
         <p style={TEXT}>
           {buildSheetCopy('poolHolds')} <strong>{available}</strong>{' '}

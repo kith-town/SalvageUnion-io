@@ -39,7 +39,7 @@
     "content": [
       {
         "type": "paragraph",
-        "value": "A boxed set with a Core Rulebook, Pilots Handbook, Parts Catalogue, Rules Reference, the Reclamation of the Wastes adventure, a campaign map, character, Mech and crawler sheets, and a digital asset pack."
+        "value": "The Salvage Union Starter Set comes in a boxed set that contains everything you need to start playing the game."
       }
     ]
   },
@@ -114,10 +114,6 @@
       {
         "type": "paragraph",
         "value": "The Reclamation of the Wastes campaign contains everything you need to start playing your first Salvage Union campaign, exploring the newly discovered region of Caldera."
-      },
-      {
-        "type": "paragraph",
-        "value": "The adventure in the Salvage Union Starter Set."
       }
     ]
   },
@@ -127,13 +123,7 @@
     "source": "The Hive",
     "page": 1,
     "purchaseLink": "https://www.backerkit.com/c/projects/leyline-press/salvage-union-starter-set",
-    "version": "1.1",
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "A mini-adventure included in the Salvage Union Starter Set Digital Asset Pack."
-      }
-    ]
+    "version": "1.1"
   },
   {
     "id": "c2e4b5a3-8f7d-4b29-ad6c-3e9f02e5b8d4",
@@ -141,13 +131,7 @@
     "source": "Thatcher's Mech Base",
     "page": 1,
     "purchaseLink": "https://www.backerkit.com/c/projects/leyline-press/salvage-union-starter-set",
-    "version": "1.1",
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "A mini-adventure included in the Salvage Union Starter Set Digital Asset Pack."
-      }
-    ]
+    "version": "1.1"
   },
   {
     "id": "d3f5c6b4-9a8e-4c3a-be7d-4a0103f6c9e5",
@@ -155,13 +139,7 @@
     "source": "Relics of a Time Gone By",
     "page": 1,
     "purchaseLink": "https://www.backerkit.com/c/projects/leyline-press/salvage-union-starter-set",
-    "version": "1.1",
-    "content": [
-      {
-        "type": "paragraph",
-        "value": "A mini-adventure included in the Salvage Union Starter Set Digital Asset Pack."
-      }
-    ]
+    "version": "1.1"
   },
   {
     "id": "94c0e076-8c3c-4f46-8214-34d4f5301c15",

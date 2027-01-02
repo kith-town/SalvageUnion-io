@@ -29,10 +29,11 @@ describe('listingEntries', () => {
     expect(SalvageUnionReference.Equipment.getByName('Camo Suit')).toBeDefined()
   })
 
-  test('every listed table leads with a description', () => {
+  // False Flag p. 8 prints the Rumour table with no words of its own, so neither do we.
+  test('every listed table the book describes leads with its description', () => {
     const bare = listingEntries('roll-tables', rollTables()).filter(
       table => !firstParagraphText('content' in table ? table.content : undefined)
     )
-    expect(bare.map(table => table.name)).toEqual([])
+    expect(bare.map(table => table.name)).toEqual(['Rumour'])
   })
 })

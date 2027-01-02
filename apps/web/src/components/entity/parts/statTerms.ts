@@ -34,13 +34,6 @@ const TERMS: readonly (StatTerm & { names: RegExp })[] = [
     cite: cite(97)
   },
   {
-    key: 'slots-required',
-    names: /slots ?required$/i,
-    name: entityCopy('termSlotsRequired'),
-    text: entityCopy('termSlotsRequiredIs'),
-    cite: cite(97)
-  },
-  {
     key: 'damage',
     names: /^damage$/i,
     name: entityCopy('termDamage'),
@@ -109,7 +102,7 @@ export function termAt(key: string): StatTerm | undefined {
 }
 
 /** What a class's training costs are counted in. */
-export const TRAINING_POINTS = TERMS[3] as StatTerm
+export const TRAINING_POINTS = TERMS.find(term => term.key === 'training-points') as StatTerm
 
 /** A term's Peek address: `term:<key>`. */
 export function termPeekAddress(term: StatTerm): string {
