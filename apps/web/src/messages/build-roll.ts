@@ -75,5 +75,6 @@ export const buildRollCopy = messages({
   rollFailed: 'The dice didn’t load. Try again.',
   pushed: '{name}, Pushed',
   notInDiscord: 'This roll did not post to Discord. {why}',
+  notKept: 'This roll wasn’t kept. {why}',
   noAnswer: 'Something went wrong on our side.'
 })

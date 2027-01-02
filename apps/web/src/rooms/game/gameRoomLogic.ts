@@ -1,5 +1,6 @@
 import type { ApplyOp } from '../ops'
 import type { RoomSql } from '../sql'
+import { GameAbsences } from './absences'
 import { GameDowntime } from './downtime'
 import type { GameEvents, TableEvent } from './events'
 import { GmEditEvents } from './gmEditEvents'
@@ -25,6 +26,7 @@ export class GameRoomLogic {
   readonly session: GameSession
   readonly plan: GamePlanStore
   readonly downtime: GameDowntime
+  readonly absences: GameAbsences
   readonly log: GameLog
   readonly events: GameEvents
   /** Mints an id for what the room makes (a Stop Sign's press). */
@@ -47,6 +49,7 @@ export class GameRoomLogic {
     this.safety = new GameSafety(store)
     this.session = new GameSession(store)
     this.downtime = new GameDowntime(store)
+    this.absences = new GameAbsences(store)
     this.log = new GameLog(store, newId)
     this.events = new GmEditEvents(store, newId)
   }
@@ -61,6 +64,7 @@ export class GameRoomLogic {
   forget(userId: string, at: number): { empty: boolean; promoted?: string } {
     if (this.store.member(userId)?.mediator === true) this.plan.settle(at)
     this.safety.forget(userId)
+    this.absences.forget(userId)
     const forgot = this.roster.forgetMember(userId)
     if (forgot.promoted !== undefined) this.dropRunNotes()
     return forgot

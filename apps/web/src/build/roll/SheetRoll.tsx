@@ -130,6 +130,8 @@ type SheetRollProps = SheetFloatsProps & {
   unit: RollUnit | null
   /** A linked unit's sheet is on show, with its own Roll and Undo: this one's stand aside. */
   away?: boolean
+  /** Whether it may roll now: false while a player's Mediator has the sheet open and the player isn't out. */
+  allowed?: boolean
   /** Whether a change to it can be written now, or waits on the device to go up. */
   canWrite: boolean
   store: UnitsState
@@ -154,6 +156,7 @@ function OwnSheetRoll({
   store,
   undo,
   away = false,
+  allowed = true,
   children,
   rollFor = rollForTable,
   post = postRoll
@@ -572,9 +575,9 @@ function OwnSheetRoll({
     [keys, unit]
   )
   return (
-    <SheetRollContext.Provider value={host}>
+    <SheetRollContext.Provider value={allowed ? host : null}>
       {children}
-      {!away && (
+      {!away && allowed && (
         <SheetFloats
           undo={undo}
           onRoll={() => {
@@ -583,7 +586,7 @@ function OwnSheetRoll({
           }}
         />
       )}
-      {step && !away && <RollPanel step={step} view={view} />}
+      {step && !away && allowed && <RollPanel step={step} view={view} />}
     </SheetRollContext.Provider>
   )
 }

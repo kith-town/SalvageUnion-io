@@ -3,6 +3,7 @@ import type { LinkShape } from 'game-domain/links/linkRules'
 import type { OpInput } from '../ops'
 import { entityLog } from '../ops'
 import { answerOrRefuse } from '../refusal'
+import type { AbsenceMark } from './absences'
 import type { DowntimeTick } from './downtime'
 import type { GameRoomLogic } from './gameRoomLogic'
 import type { LogEntry } from './log'
@@ -105,6 +106,10 @@ const GAME_ACTS = {
   'downtime.end': (c: ActContext) => c.room.downtime.end(c.actor),
   'downtime.tick': (c: ActContext, a: DowntimeTick) => c.room.downtime.tick(c.actor, a),
 
+  // Who is out, by the Mediator's own word. The Worker's to call: it asks Kith.town first.
+  'absences.out': (c: ActContext) => c.room.absences.out(c.actor, c.at),
+  'absences.mark': (c: ActContext, a: AbsenceMark) => c.room.absences.mark(c.actor, a, c.at),
+
   'publicSheet.setPublic': (
     c: ActContext,
     a: { kind: EntityKind; appId: string; isPublic: boolean }
@@ -154,7 +159,9 @@ export const GAME_READ_ACTS: ReadonlySet<GameActName> = new Set<GameActName>([
   'safety.stopSign',
   'plan.get',
   'plan.mine',
-  'plan.set'
+  'plan.set',
+  'absences.out',
+  'absences.mark'
 ])
 
 /** A refusal the player reads, apart from a defect, which the Worker logs. */

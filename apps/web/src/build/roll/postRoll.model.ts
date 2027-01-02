@@ -24,15 +24,17 @@ export type RollMade = {
 let last: Promise<void> = Promise.resolve()
 
 export function postRoll(unit: RollUnit, { table, roll, label }: RollMade): Promise<void> {
-  const { gameId } =
+  const { id, gameId } =
     unit.kind === 'crawler' ? unit.crawler : unit.kind === 'mech' ? unit.mech : unit.pilot
   if (!gameId) return Promise.resolve()
   const pilot = unit.kind === 'crawler' ? null : unit.pilot
+  const byGm = unit.kind !== 'crawler' && unit.byGm === true
   last = last.then(async () => {
     try {
       const posted = await roomCall('channelBindings.postRoll', {
         gameId,
         ...(pilot ? { pilotId: pilot.id } : {}),
+        ...(byGm ? { forUnit: id } : {}),
         roll: { tableName: table, rolls: [roll], ...(label ? { label } : {}) }
       })
       if (posted.kind === 'failed')
@@ -42,7 +44,8 @@ export function postRoll(unit: RollUnit, { table, roll, label }: RollMade): Prom
       if (error instanceof RoomUnreachable) return
       if (!(error instanceof RoomDeclined)) captureException(error)
       const why = error instanceof RoomDeclined ? error.message : buildRollCopy('noAnswer')
-      toast.error(buildRollCopy('notInDiscord', { why }))
+      // A Mediator's for a player who is no longer out is not kept either.
+      toast.error(buildRollCopy(byGm ? 'notKept' : 'notInDiscord', { why }))
     }
   })
   return last

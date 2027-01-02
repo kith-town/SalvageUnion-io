@@ -56,6 +56,7 @@ import { useSheetInset } from './sheetInset.model'
 import { SheetModeContext } from './sheetMode.model'
 import type { OwnerOf } from './unitOwners.model'
 import { ownersFromListing } from './unitOwners.model'
+import { useAbsences } from './useAbsences'
 import { useLocatedSheet } from './useLocatedSheet'
 
 // Opened from a tab: a chunk of its own.
@@ -127,6 +128,7 @@ export function SheetView({ kind, id }: SheetViewProps) {
   const gmEditing = useGmEditing(s => s.ids.includes(id))
   const mayGmEdit = held !== null && located?.gmEdit === true
   const gmEdits = mayGmEdit && gmEditing
+  const absences = useAbsences(mayGmEdit ? gameId : null)
 
   // Yours: the local copy, editable. It opens in Read, and the band's
   // Read | Edit switches (`sheetMode.model.ts`).
@@ -168,12 +170,21 @@ export function SheetView({ kind, id }: SheetViewProps) {
   }
   const row = listedRow as { _id?: string; ownerId?: string | null; body?: unknown }
   const unassigned = kind !== 'crawler' && row.ownerId === null
+  const player = row.ownerId ?? null
+  const out = player !== null && absences.out.includes(player)
+  // Kith.town says it for a Campaign that is on it.
+  const markOut =
+    absences.byHand && player !== null && gameId !== null
+      ? (next: boolean) => void absences.mark({ gameId, userId: player, out: next })
+      : undefined
   return (
     <CrewSheetBanner
       kind={kind}
       unassigned={unassigned}
       gmEdit={
-        mayGmEdit ? { editing: gmEdits, set: editing => setGmEditing(id, editing) } : undefined
+        mayGmEdit
+          ? { editing: gmEdits, set: editing => setGmEditing(id, editing), out, markOut }
+          : undefined
       }
       // Claimed in place, no trip Back to the Game's page (r6 C8).
       assign={
@@ -197,6 +208,7 @@ export function SheetView({ kind, id }: SheetViewProps) {
             others={others}
             back={crew}
             gmEdit
+            gmRolls={out}
             crawlerReadOnly={crawlerReadOnly}
             ownerOf={ownerOf}
             game={inset ? undefined : game}

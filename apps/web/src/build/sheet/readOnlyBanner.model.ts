@@ -29,6 +29,13 @@ export const BANNER_LINE = {
   justifyContent: 'space-between'
 } satisfies CSSProperties
 
+/** Two buttons at that end, kept together. */
+export const BANNER_ACTS = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: tokens.space[8]
+} satisfies CSSProperties
+
 /**
  * A read-only sheet's banner (a crewmate's, a public one), drawn by `LiveSheet`
  * over its chapter band at every width. The desktop band runs up behind the

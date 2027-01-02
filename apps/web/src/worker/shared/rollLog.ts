@@ -26,13 +26,13 @@ async function outcomeOf(tableName: string, rolls: readonly number[]): Promise<s
 
 /**
  * `character` is the pilot it was rolled for: null for a crawler's roll, or a pilot they can't
- * see. `roller` is the pilot, or else the player.
+ * see. `roller` is the pilot, or else the player; `byGm`, their Mediator rolled while they were out.
  */
 export async function keepRoll(
   room: GameRoomStub,
   person: string,
   { tableName, rolls, label }: { tableName: string; rolls: number[]; label?: string | undefined },
-  { roller, character }: { roller: string; character: string | null }
+  { roller, character, byGm }: { roller: string; character: string | null; byGm: boolean }
 ): Promise<void> {
   const what = (label ?? tableName).slice(0, KEPT_MAX)
   const outcome = await outcomeOf(tableName, rolls)
@@ -51,7 +51,8 @@ export async function keepRoll(
           },
           what,
           rolls,
-          ...(character === null ? {} : { character })
+          ...(character === null ? {} : { character }),
+          ...(byGm ? { byGm: true } : {})
         },
         source: 'sheet',
         ts: Date.now()

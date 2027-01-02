@@ -45,9 +45,17 @@ const navigations: unknown[] = []
 /** Every Games write the view made, by name, with its args. */
 const calls: { name: string; args: unknown }[] = []
 
+/** Who is out, as `absences.read` answers. */
+let absences: { out: string[]; byHand: boolean } = { out: [], byHand: false }
+
 const serverMocks = await installServerMocks({
   call: (name, args) => {
+    if (name === 'absences.read') return absences
     calls.push({ name, args })
+    if (name !== 'absences.mark') return undefined
+    const { userId, out } = args as { userId: string; out: boolean }
+    absences = { ...absences, out: out ? [userId] : [] }
+    return absences
   },
   also: {
     '@tanstack/react-router': () => ({
@@ -93,6 +101,7 @@ beforeEach(async () => {
   serve(GAME, { members: MEMBERS })
   navigations.length = 0
   calls.length = 0
+  absences = { out: [], byHand: false }
   useSheetModeStore.setState({ editing: false })
 })
 
@@ -252,6 +261,52 @@ describe('a player’s sheet, for its Mediator', () => {
     expect(screen.getByText('Change Log')).toBeTruthy()
     for (const theirs of [/^Delete/, /^Make a copy/, /^Move to/])
       expect(screen.queryByText(theirs)).toBeNull()
+  })
+
+  test('rolls for a player who is out, and says so; not for one who isn’t', async () => {
+    useUnits.setState({ pilots: [THEIR_PILOT] })
+    setQueryAnswers(answers)
+    absences = { out: ['u-someone-else'], byHand: false }
+    await view('pilot', THEIR_PILOT.id)
+    // Kith.town says who is out there: no mark here.
+    expect(screen.queryByRole('button', { name: 'Out today' })).toBeNull()
+    await press('Mediator edit')
+    expect(screen.queryByRole('button', { name: 'Roll' })).toBeNull()
+    cleanup()
+
+    absences = { out: ['u-them'], byHand: false }
+    await view('pilot', THEIR_PILOT.id)
+    expect(screen.queryByRole('button', { name: 'Roll' })).toBeNull()
+    await press('Mediator edit')
+    expect(screen.getByRole('note', { name: 'Mediator edit' }).textContent).toContain(
+      'you can roll for them'
+    )
+    expect(screen.getByRole('button', { name: 'Roll' })).toBeTruthy()
+  })
+
+  test('has Out today in a Campaign that isn’t on Kith.town', async () => {
+    useUnits.setState({ pilots: [THEIR_PILOT] })
+    setQueryAnswers(answers)
+    absences = { out: [], byHand: true }
+    await view('pilot', THEIR_PILOT.id)
+    await press('Mediator edit')
+    const body = screen.getByRole('region', { name: /Pilot details$/ })
+    const pressed = () =>
+      screen.getByRole('button', { name: 'Out today' }).getAttribute('aria-pressed')
+    expect(pressed()).toBe('false')
+    await press('Out today')
+    expect(pressed()).toBe('true')
+    expect(screen.getByRole('button', { name: 'Roll' })).toBeTruthy()
+    await press('Out today')
+    expect(screen.queryByRole('button', { name: 'Roll' })).toBeNull()
+    // The sheet stays as it was, with whatever is half typed on it.
+    expect(body.isConnected).toBe(true)
+    expect(calls).toEqual(
+      [true, false].map(out => ({
+        name: 'absences.mark',
+        args: { gameId: GAME, userId: 'u-them', out }
+      }))
+    )
   })
 
   test('is never taken for theirs while the server has not answered', async () => {

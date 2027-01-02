@@ -92,7 +92,7 @@ export const HOW_TO: HowTo = {
         }
       ],
       notes: [
-        '**Your sheet stays yours.** Your crew can read it. Your Mediator can edit it too, and its Change Log marks each Mediator edit.',
+        '**Your sheet stays yours.** Your crew can read it. Your Mediator can edit it too, and its Change Log marks each Mediator edit. They can roll for you only when you’re out.',
         '**If you leave,** what you brought goes back to your Builder.'
       ],
       action: { label: 'Open your Campaigns', href: CAMPAIGNS }
@@ -152,6 +152,10 @@ export const HOW_TO: HowTo = {
         {
           title: 'Design an NPC of your own.',
           text: 'NPCs you make are under NPCs & Encounters. You can add them to any encounter.'
+        },
+        {
+          title: 'Roll for a player who’s out.',
+          text: 'Open their sheet and press “Mediator edit”. If they said Out on Kith.town, Roll is there while you play. If your Campaign isn’t on Kith.town, press “Out today” first. The roll says you made it.'
         },
         {
           title: 'Add a session plan.',

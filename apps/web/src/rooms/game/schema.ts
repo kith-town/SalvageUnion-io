@@ -287,3 +287,11 @@ export const GAME_ROOM_DOWNTIME_LIST: readonly string[] = [
         body text not null
       )`
 ]
+
+/** Step 14 of `GAME_ROOM`: the players its Mediator marked "Out today", and when (`absences.ts`). */
+export const GAME_ROOM_ABSENCES: readonly string[] = [
+  `create table absences (
+        user_id text primary key,
+        at integer not null
+      )`
+]
