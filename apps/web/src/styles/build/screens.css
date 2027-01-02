@@ -157,6 +157,13 @@ html:has(.su-table-notices[data-at-foot]:not(:empty)) {
   text-transform: uppercase; /* design-tokens-ignore(hand-caps): inside the kit's element */
 }
 
+/* A Campaign's rolls (play/games/GameRolls.tsx), the kit's list: on a phone a result
+   gives way at its spaces, never inside a word. */
+st-roll-list::part(result) {
+  min-inline-size: min-content;
+  overflow-wrap: normal;
+}
+
 /* The foot is not drawn under a page that is still only its band: it would
    jump as the page under it takes its height. */
 :root:has(main .su-loading-band, .su-sheet-skeleton__band) footer {

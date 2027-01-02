@@ -57,6 +57,11 @@ export const playGamesCopy = messages({
   moreFor: 'More for {name}',
   // The page's own list of who plays, never a Crawler's people (they are its crew).
   party: 'Party',
+  rolls: 'Rolls',
+  noRolls: 'No rolls yet.',
+  rolled: 'rolled {dice}',
+  rollPrivate: 'private',
+  rollsUnread: 'The older rolls could not be read. Try again in a moment.',
   theParty: 'the party',
   withAPilot: 'With a Pilot',
   onePlayerHasAPilot: '{count} of {players} player has a Pilot.',

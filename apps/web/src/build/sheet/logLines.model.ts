@@ -124,6 +124,12 @@ export function fieldLabel(field: string): string {
     .join(' ')
 }
 
+/** What changed, by the name its sheet has for it: "HP", "Inventory". */
+export const changedName = (field: string): string => {
+  const name = PLACES[field] ?? fieldLabel(field)
+  return `${name[0]?.toUpperCase()}${name.slice(1)}`
+}
+
 /** A logged value in full, or null for a record it has no words for. An absent side is stored as null. */
 function valueText(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return buildSheetCopy('logNone')

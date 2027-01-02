@@ -24,6 +24,12 @@ type Body = Record<string, unknown>
 /** What an act answers: its value, or a thrown error the room refuses with. */
 type Answer = (act: SentAct) => unknown
 
+/** What a room with nothing to read answers each read a screen makes by itself. */
+const EMPTY: Record<string, unknown> = {
+  'changeLog.forEntity': [],
+  'changeLog.rolls': { rolls: [], more: false }
+}
+
 class FakeSocket {
   static readonly OPEN = 1
   static last: FakeSocket | null = null
@@ -62,7 +68,7 @@ class FakeSocket {
     const act: SentAct = { gameId: this.gameId, name: said.name ?? '', args: said.args ?? {} }
     acts.push(act)
     try {
-      reply({ type: 'answered', id: said.id, value: answer(act) ?? null })
+      reply({ type: 'answered', id: said.id, value: answer(act) ?? EMPTY[act.name] ?? null })
     } catch (error) {
       reply({ type: 'refused', id: said.id, reason: (error as Error).message })
     }

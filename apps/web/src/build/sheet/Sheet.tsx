@@ -53,6 +53,7 @@ import { CrawlerLiveSheet } from './CrawlerLiveSheet'
 import { logDefaults } from './changeLog.model'
 import type { EntityLookup } from './composition.model'
 import { resolveSheetComposition } from './composition.model'
+import { GmNews } from './GmNews'
 import { linkedSheetsOf, useLinkedTabs } from './LinkedSheets'
 import type { LinkedTab } from './linkedTabs.model'
 import { MechLiveSheet } from './MechLiveSheet'
@@ -533,7 +534,12 @@ export function Sheet({
   }
 
   return (
-    <>
+    <GmNews
+      unitId={id}
+      // A player's own pilot or mech: nobody edits a crawler for them.
+      gameId={readOnlyProp || gmEdit || kind === 'crawler' ? null : (entity.gameId ?? null)}
+      onSeeLog={() => setChangeLogOpen(true)}
+    >
       <SheetLog
         log={readOnlyProp ? null : log}
         name={shownName}
@@ -578,6 +584,6 @@ export function Sheet({
           {confirmDialog}
         </>
       )}
-    </>
+    </GmNews>
   )
 }

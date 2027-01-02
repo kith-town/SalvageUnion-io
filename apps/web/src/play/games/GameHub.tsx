@@ -42,6 +42,7 @@ import { DeleteGameDialog } from './DeleteGameDialog'
 import { FormerNotes } from './FormerNotes'
 import { GameDowntime, StartDowntime } from './GameDowntime'
 import { GameFacts } from './GameHead'
+import { GameHearing } from './GameHearing'
 import { GameKith } from './GameKith'
 import { GameOverview } from './GameOverview'
 import { GameRoster } from './GameRoster'
@@ -131,20 +132,29 @@ function GameSections({
   tab,
   wiki,
   kith,
-  kithDay
+  kithDay,
+  overview
 }: {
   game: Game
   tab: GameTab
   wiki: WikiView | undefined
   kithDay: string | undefined
+  /** The page has an Overview tab. */
+  overview: boolean
   kith: readonly [KithSide | null | undefined, (side: KithSide | null | undefined) => void]
 }) {
   const gameId = game._id
+  const [side, setSide] = kith
+  // Kith.town keeps how each player hears; its GM hears there.
+  const asksHearing = side?.campaignId != null && !game.mediator
+  const onKith = { side, gameId, mediator: game.mediator, onLinked: setSide }
   return (
     <div style={HUB_MAIN}>
       {/* A tab opened later waits for its own reads, beside a side half that stands. */}
       <Together key={tab}>
-        {tab === 'overview' && <GameOverview game={game} kithDay={kithDay} />}
+        {tab === 'overview' && (
+          <GameOverview game={game} kithDay={kithDay} asksHearing={asksHearing} />
+        )}
         {tab === 'party' && (
           <>
             <GameDowntime gameId={gameId} mediator={game.tableRunner} />
@@ -154,16 +164,18 @@ function GameSections({
               pregens={game.mediator ? game.templateUnitIds : undefined}
             />
             {game.tableRunner && <StartDowntime gameId={gameId} />}
+            {/* With no Overview to ask it on. */}
+            {!overview && asksHearing && <GameHearing gameId={gameId} />}
           </>
         )}
-        {tab === 'prep' && <GamePrep gameId={gameId} hasWiki={kith[0]?.campaignId != null} />}
+        {tab === 'prep' && <GamePrep gameId={gameId} hasWiki={side?.campaignId != null} />}
         {tab === 'wiki' && (
-          <OnKith side={kith[0]} label={tabLabel(tab)}>
+          <OnKith {...onKith} label={tabLabel(tab)}>
             <GameWiki gameId={gameId} view={wiki} />
           </OnKith>
         )}
         {tab === 'safety' && (
-          <OnKith side={kith[0]} label={tabLabel(tab)}>
+          <OnKith {...onKith} label={tabLabel(tab)}>
             <GameSafety gameId={gameId} mediator={game.mediator} />
           </OnKith>
         )}
@@ -260,7 +272,14 @@ export function GameHub({ gameId, tab: asked = 'overview', wiki }: GameHubProps)
         ) : game === null ? (
           <NotInGame />
         ) : (
-          <GameSections game={game} tab={tab} wiki={wiki} kith={kith} kithDay={kithDay} />
+          <GameSections
+            game={game}
+            tab={tab}
+            wiki={wiki}
+            kith={kith}
+            kithDay={kithDay}
+            overview={overviewHas !== false}
+          />
         )}
       </Together>
       <DeleteGameDialog

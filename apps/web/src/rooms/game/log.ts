@@ -2,15 +2,16 @@ import type { GameStore } from './store'
 
 /**
  * The table's Change Log: feed rows on the Game that change no unit (ADR-063
- * §7). The bot appends a member's rolls; a unit's change is its op, so its
- * history is `units.history`. `events.ts` reads the rows back.
+ * §7). A member's rolls, from a sheet or the bot's `/su roll`; a unit's change is
+ * its op, so its history is `units.history`. `events.ts` reads the rows back,
+ * and `rolls.ts` the rolls alone.
  *
  * Rows from Play keep who may read them. A roll logged `private` (ADR-051
  * §9a) is served to a Mediator only, and one logged `veiled` (§9b) to a player
  * as its veiled line, unless a Mediator had revealed it.
  */
 
-/** A row the bot appends, as `changeLog.appendChangeLog` takes it. */
+/** A row the Worker appends, as `changeLog.appendChangeLog` takes it. */
 export type LogEntry = {
   entityType: string
   field: string
@@ -20,12 +21,19 @@ export type LogEntry = {
 }
 
 /** A roll's row as its `after` keeps it. */
-type StoredRoll = {
+export type StoredRoll = {
   description?: unknown
   private?: unknown
   /** The line a player reads in its place. */
   veiled?: unknown
   revealed?: unknown
+  /** What was rolled, the dice and where they landed: on rows a sheet wrote. */
+  what?: unknown
+  rolls?: unknown
+  result?: unknown
+  /** Whose character it was rolled for, and whether the Mediator rolled it for them. */
+  character?: unknown
+  byGm?: unknown
 }
 
 /**

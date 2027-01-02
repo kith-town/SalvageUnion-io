@@ -38,6 +38,9 @@ const navigations: unknown[] = []
 let kithSide: unknown = { campaignId: null, table: null }
 /** How many times the page read its Kith side. */
 let kithReads = 0
+/** What Kith.town says before a link, and what comes of one. */
+const kithStart = { linked: true, away: false, tables: [] }
+let kithLinked: () => unknown = () => kithSide
 
 const serverMocks = await installServerMocks({
   call: (name, args) => {
@@ -48,9 +51,13 @@ const serverMocks = await installServerMocks({
     }
     // The Discord servers a Mediator could bind a channel of: none.
     if (name === 'channelBindings.places') return { servers: [] }
+    // What the page asks by itself: how this player hears about sessions.
+    if (name === 'kith.hearing' && !(args as { by?: string }).by) return { by: null, email: true }
     mutations.push({ name, args })
+    if (name === 'kith.start') return kithStart
     // A Kith write answers with the Game's Kith side as it now stands.
-    if (name === 'kith.link' || name === 'kith.answer') return kithSide
+    if (name === 'kith.link') return kithLinked()
+    if (name === 'kith.answer') return kithSide
     return undefined
   },
   // A router that records where Play goes. `useRouter` answers, so
@@ -104,7 +111,7 @@ beforeEach(() => {
   navigations.length = 0
   openRooms('g1')
   answerActs(({ name, args }) => {
-    mutations.push({ name, args })
+    if (name !== 'changeLog.rolls') mutations.push({ name, args })
   })
 })
 
@@ -1140,19 +1147,88 @@ function kithCard() {
 describe('Kith (ADR-070)', () => {
   const renderKith = (over: Parameters<typeof renderHub>[0]) => renderHub(over, 'kith')
 
-  test('a Campaign not linked yet says so, with the way to Kith.town, and asks nothing of anybody', async () => {
+  test('a Campaign not linked yet says so, and only its Mediator can link it', async () => {
     await renderKith({
       'games.get': { ...GAME, mediator: true, tableRunner: true },
       'kith.table': { campaignId: null, table: null, why: 'setup' }
     })
-    const powered = screen.getByRole('link', { name: 'Open Kith.town' })
-    expect(powered.getAttribute('href')).toBe('https://kith.town/')
-    // Kith.town sets the Game up on its own: nothing to paste or link.
+    expect(screen.getByRole('button', { name: 'Link to Kith.town' })).toBeTruthy()
     expect(screen.queryByRole('textbox')).toBeNull()
     expect(document.querySelector('st-campaign-card')).toBeNull()
     // Its Mediator can neither hide the section nor take the Game off Kith.town.
     expect(screen.queryByRole('button', { name: /Hide/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Stop running it/ })).toBeNull()
+    cleanup()
+    await renderKith({ 'kith.table': { campaignId: null, table: null, why: 'setup' } })
+    expect(screen.getByText(/Ask your Mediator to link it/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Link to Kith.town' })).toBeNull()
+  })
+
+  /** The kit's link dialog, open on the unlinked Campaign's tab. */
+  async function askToLink() {
+    await renderKith({
+      'games.get': { ...GAME, mediator: true, tableRunner: true },
+      'kith.table': { campaignId: null, table: null, why: 'setup' }
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Link to Kith.town' }))
+    })
+    const dialog = document.querySelector('st-link-dialog')
+    if (dialog === null) throw new Error('no link dialog')
+    const press = (event: string) =>
+      act(async () => {
+        dialog.dispatchEvent(new CustomEvent(event, { detail: { campaignId: null } }))
+      })
+    return { dialog, press }
+  }
+
+  test('its Mediator links it in the dialog, and the tab shows what Kith.town has', async () => {
+    kithLinked = () => ({ campaignId: 'hollow', table: HOLLOW })
+    const { dialog, press } = await askToLink()
+    expect(dialog).toMatchObject({ open: true, existing: true, linked: true, away: false })
+    await press('st-link')
+    expect(mutations).toContainEqual({ name: 'kith.link', args: { gameId: 'g1' } })
+    await waitFor(() => kithCard())
+  })
+
+  test('a link that waits for a sign-in on Kith.town, or that it refused, says so in the dialog', async () => {
+    kithLinked = () => ({ campaignId: null, table: null, why: 'setup', signIn: true })
+    const { dialog, press } = await askToLink()
+    await press('st-link')
+    expect(dialog).toMatchObject({ open: true, signedOut: true })
+    expect(dialog.error).toMatch(/Sign in to Kith\.town once/)
+    kithLinked = () => {
+      throw new Error('a defect')
+    }
+    await press('st-cancel')
+    expect(dialog.open).toBe(false)
+    cleanup()
+    const again = await askToLink()
+    await again.press('st-link')
+    expect(again.dialog.error).toMatch(/may not have been linked/)
+    expect(again.dialog.error).not.toContain('defect')
+  })
+
+  test('a player on a linked Campaign is asked how they want to hear; its Mediator, or one not on Kith.town, is not', async () => {
+    const linked = { campaignId: 'hollow', table: HOLLOW }
+    await renderHub({ 'kith.table': linked })
+    const asks = document.querySelector('st-hear-how') as HTMLElement & {
+      send: (by: string | null) => Promise<unknown>
+    }
+    await act(async () => void (await asks.send('discord')))
+    expect(mutations).toContainEqual({
+      name: 'kith.hearing',
+      args: { gameId: 'g1', by: 'discord', timezone: expect.any(String) }
+    })
+    cleanup()
+    await renderHub({
+      'games.get': { ...GAME, mediator: true, tableRunner: true },
+      'kith.table': linked
+    })
+    expect(document.querySelector('st-hear-how')).toBeNull()
+    cleanup()
+    await renderHub({ 'kith.table': { campaignId: null, table: null } })
+    expect(document.querySelector('st-hear-how')).toBeNull()
   })
 
   test('everything of Kith.town’s is on its own tab, and nothing of it on any other', async () => {

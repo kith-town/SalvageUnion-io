@@ -47,6 +47,7 @@ import { endGame, kithOf, started } from './kithGames'
 import { later } from './later'
 import type { Named } from './people'
 import { bindablePlaces, bindPicked } from './pickedChannel'
+import { keepRoll } from './rollLog'
 import { nameWhereShared } from './sharedChannel'
 import { act, findUnit, homeOf } from './unitHomes'
 
@@ -153,19 +154,16 @@ async function republished<T>(room: GameRoomStub, value: T): Promise<T> {
   return value
 }
 
-/** Who a roll card says rolled: the pilot, when the player may see it there, else the player. */
-async function rollerName(
+/** The pilot a roll was made for, by name, when the player may see it there. */
+async function pilotNamed(
   who: Caller,
   gameId: string,
   pilotId: string | undefined,
   deps: CallDeps
-) {
-  if (pilotId !== undefined) {
-    const unit = await act(deps.game(gameId), who.person, 'unit', { unitId: pilotId })
-    const named = unit?.kind === 'pilot' ? pilotLabelOf(unit.body) : null
-    if (named !== null) return named
-  }
-  return (await profileOf(deps, who)).displayName ?? 'Crewmate'
+): Promise<string | null> {
+  if (pilotId === undefined) return null
+  const unit = await act(deps.game(gameId), who.person, 'unit', { unitId: pilotId })
+  return unit?.kind === 'pilot' ? pilotLabelOf(unit.body) : null
 }
 
 const CALLS = {
@@ -460,7 +458,7 @@ const CALLS = {
     return read === null ? null : binding
   },
   ...KITH_CALLS,
-  /** A roll made on a unit's sheet, to the channel its Campaign's Mediator bound; none, and it stays here. */
+  /** A roll made on a unit's sheet: kept in its Campaign's rolls, and posted to the channel its Mediator bound. */
   'channelBindings.postRoll': async (
     who: Caller,
     a: {
@@ -476,20 +474,25 @@ const CALLS = {
       gameBindingView(deps.db, gameId)
     ])
     if (read === null) throw new RoomRefusal('Not a member of this Campaign')
+    const { tableName, rolls, label } = a.roll
+    const postable = isPostableRoll(tableName, rolls)
+    const character = postable ? await pilotNamed(who, gameId, a.pilotId, deps) : null
+    const roller = character ?? (await profileOf(deps, who)).displayName ?? 'Crewmate'
+    // The roll stands, and posts, whatever comes of keeping it.
+    if (postable)
+      await keepRoll(deps.game(gameId), who.person, a.roll, { roller, character }).catch(error =>
+        reportError(error, { where: 'rolls.keep', gameId })
+      )
     if (binding === null) return { kind: 'unbound' }
     const { channelId } = binding
-    const { tableName, rolls, label } = a.roll
-    if (!isPostableRoll(tableName, rolls)) {
+    if (!postable) {
       return { kind: 'failed', channelId, message: 'That roll cannot be posted.' }
     }
     const bot = deps.bot
     if (bot === undefined) {
       return { kind: 'failed', channelId, message: 'Posting to Discord is not set up.' }
     }
-    const [roller, game] = await Promise.all([
-      rollerName(who, gameId, a.pilotId, deps),
-      nameWhereShared(deps.db, gameId, channelId)
-    ])
+    const game = await nameWhereShared(deps.db, gameId, channelId)
     // A test account or one without Discord (`account:`) owns no Discord message.
     const isDiscord = !who.discordId.startsWith('test:') && !who.discordId.startsWith('account:')
     const request: PostRollRelayRequest = {
