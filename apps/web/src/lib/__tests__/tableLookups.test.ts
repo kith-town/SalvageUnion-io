@@ -14,7 +14,8 @@ test('the usual lookups all name a page the book still has', () => {
   for (const row of rows) expect(row.page).toMatch(/^p\.\d+$/)
 })
 
-test('Browse lists every chapter', () => {
+test('Browse lists every chapter, each with what it holds', () => {
   const rows = browseTheReference()
   expect(rows.map(row => row.href)).toEqual(buildChapters().map(chapter => chapter.href))
+  for (const row of rows) expect(row.page).toBeTruthy()
 })

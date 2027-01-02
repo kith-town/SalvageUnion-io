@@ -157,10 +157,16 @@ html[data-srd-signed-in] .su-home .su-halves__facts {
   margin: 0;
 }
 
+.su-home-part__body {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  margin: 0;
+}
+
 /* A phone keeps one screen: the pitch, the doors, and each part's name beside
    its way in; what the wider page says of them is left to the pages they open. */
 @media not (width >= 40rem) {
-  .su-home :is(.su-halves__facts, .su-home-yours__label) {
+  .su-home :is(.su-halves__facts, .su-home-part__body, .su-home-yours__label) {
     display: none;
   }
 
@@ -293,5 +299,9 @@ html[data-srd-signed-in] .su-home .su-halves__facts {
 
   .su-home-part__title {
     font-size: var(--text-display-lg);
+  }
+
+  .su-home-part__body {
+    font-size: var(--text-lede);
   }
 }

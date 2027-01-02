@@ -250,12 +250,14 @@ const STEPS: readonly StartHereStep[] = [
   {
     key: 'kit',
     title: pagesCopy('starterKitStep'),
-    tone: 'mech'
+    tone: 'pilot',
+    body: pagesCopy('starterKitStepBody')
   },
   {
     key: 'rules',
     title: pagesCopy('starterLearnTheFirstRules'),
-    tone: 'crawler'
+    tone: 'crawler',
+    body: pagesCopy('starterLearnTheFirstRulesBody')
   }
 ]
 

@@ -7,6 +7,7 @@ export const buildWizardCopy = messages({
   bio: 'Bio',
   tl2: 'TL {techLevel} · {name}',
   blank: 'Blank {label}',
+  anEmptySheetNoSteps: 'A blank sheet. No steps, no limits.',
   name: 'Name',
   callsign: 'Callsign',
   class: 'Class',

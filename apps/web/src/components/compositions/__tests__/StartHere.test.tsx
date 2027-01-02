@@ -3,17 +3,8 @@ import { render } from '@testing-library/react'
 import { StartHere } from '../StartHere'
 
 describe('StartHere', () => {
-  test('a step with no art is its band alone, with no frame', () => {
+  test("each step's frame wears its band's colour (R38)", () => {
     const { container } = render(<StartHere id="start" />)
-    const frames = [...container.querySelectorAll<HTMLElement>('.su-entity-index__frame')]
-    expect(frames).toHaveLength(3)
-    for (const frame of frames) expect(frame.style.borderColor).toBe('')
-  })
-
-  test("a door's frame wears its band's colour (R38)", () => {
-    const art = { url: '/scout.webp', alt: '' }
-    const steps = ['pilot', 'mech', 'crawler'].map(key => ({ key, title: key, tone: key, art }))
-    const { container } = render(<StartHere id="start" steps={steps} />)
     const frames = [...container.querySelectorAll<HTMLElement>('.su-entity-index__frame')]
     expect(frames).toHaveLength(3)
     for (const frame of frames) {

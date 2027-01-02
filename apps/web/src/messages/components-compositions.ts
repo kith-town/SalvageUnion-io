@@ -61,8 +61,12 @@ export const compositionsCopy = messages({
   entry: 'Entry',
   column: '{name}, column {rollRangeLabel}',
   createAPilot: 'Create a Pilot',
+  pickAClassAndYour: 'Pick a class and your first Ability.',
   createAMech: 'Create a Mech',
+  chooseAChassisAndPattern: 'Pick a Chassis, then add Systems and Modules.',
   joinOrMakeACrawler: 'Join or make a Crawler',
+  yourCrewSharesOneUnion:
+    'Your crew shares one Union Crawler. In a Campaign, the Mediator makes it.',
   step: 'Step',
   seeAllResults: 'See all {count} results',
   startHere: 'Start here',

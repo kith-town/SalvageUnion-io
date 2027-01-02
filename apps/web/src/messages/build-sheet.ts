@@ -130,8 +130,7 @@ export const buildSheetCopy = messages({
   new: 'New {subject}',
   payUpkeep: 'Pay Upkeep',
   techScrapPerDowntime: '{downtimeUpkeepScrap}× Tech {tl} Scrap per Downtime',
-  upkeepCostsScrapOfTech:
-    'Upkeep is {downtimeUpkeepScrap} Tech {tl}+ Scrap each Downtime. Paying it fills the Upgrade Pool. If you can’t pay, roll on the Crawler Deterioration Table.',
+  upkeepCostsScrapOfTech: 'Upkeep: {downtimeUpkeepScrap}× Tech {tl}+ Scrap.',
   thePoolIsScrapShort:
     '{shortfall} Scrap short. Add Scrap, trade at the Trading Bay, or roll Deterioration.',
   chooseABayAndMark: 'Choose a Bay and mark it Damaged using its status badge on the sheet.',
@@ -146,7 +145,6 @@ export const buildSheetCopy = messages({
   addToUpgradePool: 'Add to Upgrade Pool',
   moveScrapTechOrHigher: 'Move {contribution} Tech {tl}+ Scrap into the Upgrade Pool',
   poolHoldsScrapAtTech: 'Pool holds {contributable} scrap at Tech {tl}+.',
-  tech6IsTheHighest: 'Tech 6 is the highest a Union Crawler goes (p.218).',
   upgradeToTech: 'Upgrade to Tech {toTl}',
   upgrade: 'Upgrade',
   thePoolNoLongerCovers: 'The pool no longer covers that trade.',
@@ -169,8 +167,6 @@ export const buildSheetCopy = messages({
   thePoolOnlyHoldsT: 'The pool only holds {bucket}× T{fromTl}.',
   applyTheExchangeToThe: 'Apply the exchange to the pool',
   sourceWares: 'Source Wares',
-  oncePerDowntimeRollTo:
-    'Once per Downtime, roll to see what’s for trade. It’s one Tech Level above the crawler, and costs its Salvage Value in Scrap of that Tech Level.',
   rollAvailabilityD20: 'Roll Availability (d20)',
   tech2: ' (Tech {sourceTl})',
   close: 'Close',
@@ -273,8 +269,6 @@ export const buildSheetCopy = messages({
   chassisModder: 'Chassis Modder',
   addChassisAbility: 'Add Chassis Ability',
   changeAddedChassisAbility: 'Change Added Ability',
-  chassisModderSubtitle:
-    'Chassis Modder adds one Chassis Ability from any Mech your Crafting Bay could craft. Pick it again to remove it.',
   noMatchingChassisAbilities: 'No matching chassis abilities.',
   added: 'Added',
   cancelChassisAbility: 'Cancel',
@@ -517,8 +511,7 @@ export const buildSheetCopy = messages({
   scrapAtTech: 'scrap at Tech {tl}+.',
   upgradingConsumes: 'Upgrading from Tech {from} to Tech {to} consumes',
   fromTheUpgradePoolCurrently: 'from the Upgrade Pool (currently',
-  damagedBaysAreRepaired:
-    '). Damaged Bays are repaired during the upgrade; Upkeep rises to {upkeep}× Tech {to} Scrap.',
+  upkeepRises: '). Upkeep: {upkeep}× Tech {to} Scrap.',
   fixedEqualValueRates: 'fixed equal-value rates · no bartering',
   tradeFrom: 'From',
   tradeTo: 'To',

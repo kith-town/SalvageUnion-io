@@ -186,6 +186,11 @@ export const pagesCopy = messages({
   ogCardRender: 'OG card render',
   searchResults: 'Search results',
   browseTheReference: 'Browse the Reference',
+  pilotsHold: 'Classes, Abilities, Equipment',
+  mechsHold: 'Chassis, Systems, Modules',
+  crawlerHolds: 'Types, Bays, Tech Levels',
+  npcsHold: 'NPCs, Squads, Vehicles, Bio-Titans',
+  rulesHold: 'Guides, roll tables, keywords, traits',
   searchResultsDescription: 'Search the Salvage Union Reference.',
   homebrew: 'Homebrew',
   patterns: 'Patterns',
@@ -202,7 +207,10 @@ export const pagesCopy = messages({
   starterDescription:
     'The Starter Set’s rules, and where each chapter of its books is on this site.',
   starterKitStep: 'Use the Starter Kit',
+  starterKitStepBody: 'The Pilots and Mechs from the box. Take one and play it.',
   starterLearnTheFirstRules: 'Learn the first rules',
+  starterLearnTheFirstRulesBody:
+    'The rules for your first session, and where each chapter of your books is on this site.',
   starterFirstSession: 'Your first session',
   starterPilotsHandbook: 'Pilot’s Handbook',
   starterUnionCrawler: 'Pilot’s Handbook: Union Crawler',

@@ -5,6 +5,7 @@
 
 import type { CSSProperties } from 'react'
 import { useState } from 'react'
+import { bookQuote } from 'salvageunion-reference'
 import { crawlerUpkeepCost } from 'salvageunion-reference/rules'
 import { Cluster, DialogActions, FieldError } from '../../components/app'
 import { Button, capsLabel, ModalShell, Stack, Stat, tokens } from '../../components/index'
@@ -19,6 +20,15 @@ import { buildSheetCopy } from '../../messages/build-sheet'
 import type { EconomyDialogProps } from './economyDialog.model'
 import { BODY } from './economyStyles.model'
 import { freshEntity } from './freshEntity.model'
+
+const BAYS_REPAIRED = bookQuote(
+  { source: 'Salvage Union Workshop Manual', page: 219 },
+  'Any damaged bays are repaired during the upgrade process.'
+)
+const HIGHEST_TECH_LEVEL = bookQuote(
+  { source: 'Salvage Union Workshop Manual', page: 218 },
+  'Tech 6 is the highest level of Union Crawler and it cannot be upgraded further.'
+)
 
 const CONTRIBUTE_LABEL = {
   fontSize: tokens.fontSize.chip,
@@ -80,7 +90,8 @@ export function UpgradeDialog({ crawler, store, txn, onClose }: EconomyDialogPro
               {buildSheetCopy('upgradingConsumes', { from: quote.fromTl, to: quote.toTl })}{' '}
               <strong>{quote.cost}</strong> {buildSheetCopy('fromTheUpgradePoolCurrently')}{' '}
               <strong>{upgradePool}</strong>
-              {buildSheetCopy('damagedBaysAreRepaired', { upkeep: upkeepAfter, to: quote.toTl })}
+              {buildSheetCopy('upkeepRises', { upkeep: upkeepAfter, to: quote.toTl })}{' '}
+              {BAYS_REPAIRED}
             </p>
             {!quote.affordable && (
               <FieldError>
@@ -114,7 +125,7 @@ export function UpgradeDialog({ crawler, store, txn, onClose }: EconomyDialogPro
             <p style={SMALL}>{buildSheetCopy('poolHoldsScrapAtTech', { contributable, tl })}</p>
           </Stack>
         ) : (
-          <p>{buildSheetCopy('tech6IsTheHighest')}</p>
+          <p>{HIGHEST_TECH_LEVEL}</p>
         )}
         <DialogActions>
           <Button variant="ghost" size="compact" onClick={onClose}>

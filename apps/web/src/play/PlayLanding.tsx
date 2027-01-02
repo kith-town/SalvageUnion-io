@@ -70,17 +70,20 @@ const AT_THE_TABLE: readonly StartHereStep[] = [
   {
     key: 'pilot',
     title: playCopy('runYourPilot'),
-    tone: 'pilot'
+    tone: 'pilot',
+    body: playCopy('runYourPilotBody')
   },
   {
     key: 'table',
     title: playCopy('shareOneTable'),
-    tone: 'crawler'
+    tone: 'crawler',
+    body: playCopy('shareOneTableBody')
   },
   {
     key: 'mediate',
     title: playCopy('mediate'),
-    tone: 'ink'
+    tone: 'ink',
+    body: playCopy('mediateBody')
   }
 ]
 

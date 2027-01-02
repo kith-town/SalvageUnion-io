@@ -21,6 +21,7 @@ export const mechCopy = messages({
   chassis: 'Chassis',
   pickAChassisToReveal: 'Pick a Chassis to see its patterns.',
   customBuild: 'Custom build',
+  noPrefillCraftYourSystems: 'Start empty and pick your own Systems and Modules.',
   systems: 'Systems',
   modules: 'Modules',
   scrapLeftOverGoesIntoHold:
