@@ -170,3 +170,12 @@ wiki" (`npcOnWiki`) begins a hidden page from an NPC, which stays the site's own
 15. **How a player hears about sessions.** A player in a linked Game is asked once, on Overview
 (`GameHearing`, the kit's `<st-hear-how>`, `kith.hearing`): email, Discord or only on Kith.town. Kith.town
 keeps the answer, one for every campaign they are in, and sends what there is to send.
+16. **When the group played.** The room works out a sitting from its rolls and sheet changes
+(`rooms/game/sitting.ts`): half an hour or more, two people at it, over after ninety quiet minutes.
+Its alarm tells Kith.town when it was and who was there (`worker/sittings.ts`, the kit's `played`),
+never what was rolled, and again each hour while Kith.town is away. A Campaign linked later
+has its last one told, up to two weeks back, and one Kith.town missed while it was away is told
+before the next. Kith.town writes the session down; Overview shows `table.after` from it (the kit's `<st-after-session>`): the Mediator's recap and next date to do, or a line.
+17. **On their own.** The kit's `<st-next-step>` leads the Overview of a Campaign with nobody in it
+but its Mediator with the invite link (`useInviteUrl`), and a player's finished Pilot, while they are in no Campaign,
+with the ways into one (`PilotNextStep`).

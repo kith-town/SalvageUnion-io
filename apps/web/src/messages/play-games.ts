@@ -250,6 +250,7 @@ export const playGamesCopy = messages({
   inviteLinkCopyFailed: 'The invite link could not be copied. Select it above and copy it.',
   copyInviteLink: 'Copy link',
   inviteLinkUnread: 'The invite link could not be loaded. Close this and open it again.',
+  inviteLinkMissing: 'The invite link could not be loaded. Reload the page.',
   shareInviteLink: 'Share invite link',
   gameDeleteFailed: 'That Campaign could not be deleted. Try again.',
   howInvitesWork: 'Open the invite link from your Mediator and sign in. There’s no code.',

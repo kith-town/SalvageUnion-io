@@ -21,6 +21,7 @@ import { CrewParty } from './CrewParty'
 import type { LiveSheetStripItem } from './LiveSheet'
 import { LiveSheet } from './LiveSheet'
 import { PilotDowntime } from './PilotDowntime'
+import { PilotNextStep } from './PilotNextStep'
 import { PilotSheet } from './PilotSheet'
 import { usePilotSheetActions } from './pilotSheetActions.model'
 import type { SheetViewCommonProps } from './sheetViewProps.model'
@@ -98,6 +99,14 @@ export function PilotLiveSheet({
       <CrewParty gameId={pilot.gameId} pilotId={pilot.id} hrefFor={hrefFor} />
     ) : undefined
 
+  // Their own, finished and alive, in no Campaign: where it may go from here.
+  const asksNextStep =
+    !isPublic &&
+    liveInRead &&
+    typeof pilot.gameId !== 'string' &&
+    Boolean(pilot.classRef) &&
+    !isPilotDead(statInput)
+
   // The band's title is the callsign; a real name that differs follows it as
   // plain words.
   const callsign = pilotLabel(pilot)
@@ -114,6 +123,8 @@ export function PilotLiveSheet({
       lead={
         typeof pilot.gameId === 'string' && !isPublic ? (
           <PilotDowntime pilot={pilot} gameId={pilot.gameId} />
+        ) : asksNextStep ? (
+          <PilotNextStep />
         ) : undefined
       }
       name={callsign}

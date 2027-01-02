@@ -9,8 +9,8 @@
  * Uses toBeTruthy() not toBeInTheDocument() (Wave 4 workaround).
  */
 
-import { beforeAll, describe, expect, test } from 'bun:test'
-import { render, screen } from '@testing-library/react'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'bun:test'
+import { act, render, screen } from '@testing-library/react'
 import type { Pilot } from 'game-domain/schemas/pilot'
 import { FIXTURE_NOW } from '../../../components/__tests__/fixtures'
 import { hydrateStores } from '../../../components/__tests__/hydrateStores'
@@ -18,11 +18,16 @@ import {
   makeEntityLookupMock,
   makeSoftLinkStoreMock
 } from '../../../components/__tests__/mockEntityStore'
+import { installServerMocks, setQueryAnswers } from '../../../components/__tests__/serverMock'
 import type { SyncState } from '../../../replica/syncContext'
 import { SyncContext } from '../../../replica/syncContext'
 import { Sheet } from '../Sheet'
 
+const serverMocks = await installServerMocks()
+afterAll(() => serverMocks.restore())
+
 beforeAll(hydrateStores)
+beforeEach(() => setQueryAnswers({ 'games.listMine': [] }))
 
 const fakePilot: Pilot = {
   id: 'pilot-1',
@@ -81,8 +86,8 @@ const CONNECTING: SyncState = {
 describe('Sheet — writes blocked by connectivity', () => {
   const share = () => screen.queryByLabelText(/Share this pilot/i)
 
-  test('Connected renders Share', () => {
-    renderSheetIn(CONNECTED)
+  test('Connected renders Share', async () => {
+    await act(async () => void renderSheetIn(CONNECTED))
     expect(share()).toBeTruthy()
   })
 

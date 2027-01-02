@@ -399,6 +399,8 @@ export const pagesCopy = messages({
     'When you join or leave by invite, or get removed: that it happened, so your seat matches.',
   sitePrivacyKithPilot:
     'Your Pilot in that Campaign: their name, which anyone who can open the campaign there can see. If you share the sheet, its address too, which only people in the campaign and whoever runs its circle can see. Both come off when the Pilot dies, leaves or is deleted.',
+  sitePrivacyKithPlayed:
+    'After you play together in that Campaign: when it was, and who was there. It asks your Mediator for the recap and the next date.',
   sitePrivacyKithStop:
     'When you show the Stop Sign: that it was you. Only the Mediator can see that. The Discord post has no name. Kith.town also emails the Mediator, if they have an address there. If nothing reaches them, it emails anyone else who runs the circle, without your name.',
   sitePrivacyKithAfter:

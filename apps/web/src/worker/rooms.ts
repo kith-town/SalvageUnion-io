@@ -47,6 +47,7 @@ import { ACCOUNT_ROOM, GAME_ROOM } from '../rooms/schemas'
 import { unitVitals } from '../rooms/vitals'
 import { reportError } from './errorReports'
 import { sentHome } from './hiding'
+import type { KithEnv } from './kithDeps'
 import { dismissedFrom, keptAs } from './leaving'
 import { builtMech, countPatternBuild } from './patternBuilds'
 import { pilotsShown } from './pilotsOnKith'
@@ -68,6 +69,7 @@ import { AccountTotalsWriter } from './shared/signals'
 import type { StopSignEnv } from './shared/stopSign'
 import { isShelfAct, runShelfAct } from './shelfActs'
 import { shelved, unshelved } from './shelving'
+import { Sittings } from './sittings'
 import { TableDiscord } from './tableDiscord'
 
 /**
@@ -273,6 +275,9 @@ export class AccountRoom extends Room {
   }
 }
 
+/** The acts that are somebody playing: a change to a sheet, and a roll. */
+const PLAYED_ACTS: ReadonlySet<GameActName> = new Set(['submit', 'changeLog.appendChangeLog'])
+
 /**
  * @public A Game; loaded by workerd (`cloudflare.config.ts` `exports`), named by
  * its Game id. The Worker and the bot name the player (`actor`, a Discord id,
@@ -331,6 +336,7 @@ export class GameRoom extends Room {
         : []
     this.discord.add([...idle, ...events])
     this.discord.stopActed(name, answer, actor)
+    if (answer.ok && PLAYED_ACTS.has(name)) this.sittings.played()
     if (name === 'plan.set' && answer.ok && answer.value === null) {
       // The plan rides no socket: its author's other screens hear a change, and read it again.
       const heard = {
@@ -360,6 +366,19 @@ export class GameRoom extends Room {
       }
     }
     return answer
+  }
+
+  /** When the group played, for Kith.town. */
+  private readonly sittings = new Sittings({
+    storage: this.ctx.storage,
+    store: () => this.logic.store,
+    gameId: () => this.gameId,
+    env: () => this.env as unknown as Partial<KithEnv>
+  })
+
+  override async alarm(): Promise<void> {
+    await super.alarm()
+    await this.sittings.tell()
   }
 
   /** What the room posts to its bound Discord channel. */
@@ -450,6 +469,7 @@ export class GameRoom extends Room {
     if (told !== null) this.dropStrangers()
     this.discord.add(told ?? [])
     await this.republish()
+    await this.sittings.copied()
     return told !== null
   }
 
