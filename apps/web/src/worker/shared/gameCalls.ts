@@ -36,6 +36,7 @@ import { handOff } from '../../rooms/handoff'
 import { RoomRefusal } from '../../rooms/refusal'
 import { reportError } from '../errorReports'
 import type { GameRoomStub } from '../roomStubs'
+import { ABSENCE_CALLS, rolledFor } from './absences'
 import { profileOf, shownProfile } from './accounts'
 import { gameBindingView, soloBindingView } from './channelBindings'
 import type { SharedDb } from './db'
@@ -154,7 +155,7 @@ async function republished<T>(room: GameRoomStub, value: T): Promise<T> {
   return value
 }
 
-/** The pilot a roll was made for, by name, when the player may see it there. */
+/** The pilot a roll was made for, by name: their own, or one nobody holds. */
 async function pilotNamed(
   who: Caller,
   gameId: string,
@@ -162,8 +163,10 @@ async function pilotNamed(
   deps: CallDeps
 ): Promise<string | null> {
   if (pilotId === undefined) return null
-  const unit = await act(deps.game(gameId), who.person, 'unit', { unitId: pilotId })
-  return unit?.kind === 'pilot' ? pilotLabelOf(unit.body) : null
+  const units = await act(deps.game(gameId), who.person, 'units', undefined as never)
+  const pilot = units.find(one => one.id === pilotId && one.kind === 'pilot')
+  const theirs = pilot?.ownerId === null || pilot?.ownerId === who.person
+  return theirs ? pilotLabelOf(pilot?.body) : null
 }
 
 const CALLS = {
@@ -458,12 +461,17 @@ const CALLS = {
     return read === null ? null : binding
   },
   ...KITH_CALLS,
-  /** A roll made on a unit's sheet: kept in its Campaign's rolls, and posted to the channel its Mediator bound. */
+  ...ABSENCE_CALLS,
+  /**
+   * A roll made on a unit's sheet: kept in its Campaign's rolls, and posted to the channel its
+   * Mediator bound. `forUnit`: the sheet of a player who is out, their Mediator rolling for them.
+   */
   'channelBindings.postRoll': async (
     who: Caller,
     a: {
       gameId: string
       pilotId?: string
+      forUnit?: string
       roll: { tableName: string; rolls: number[]; label?: string | undefined }
     },
     deps: CallDeps
@@ -476,12 +484,19 @@ const CALLS = {
     if (read === null) throw new RoomRefusal('Not a member of this Campaign')
     const { tableName, rolls, label } = a.roll
     const postable = isPostableRoll(tableName, rolls)
-    const character = postable ? await pilotNamed(who, gameId, a.pilotId, deps) : null
-    const roller = character ?? (await profileOf(deps, who)).displayName ?? 'Crewmate'
+    const byGm = a.forUnit !== undefined
+    const character =
+      a.forUnit !== undefined
+        ? await rolledFor(who, { gameId, unitId: a.forUnit, pilotId: a.pilotId }, deps)
+        : postable
+          ? await pilotNamed(who, gameId, a.pilotId, deps)
+          : null
+    const named = character ?? (await profileOf(deps, who)).displayName ?? 'Crewmate'
+    const roller = byGm ? `Mediator for ${named}` : named
     // The roll stands, and posts, whatever comes of keeping it.
     if (postable)
-      await keepRoll(deps.game(gameId), who.person, a.roll, { roller, character }).catch(error =>
-        reportError(error, { where: 'rolls.keep', gameId })
+      await keepRoll(deps.game(gameId), who.person, a.roll, { roller, character, byGm }).catch(
+        error => reportError(error, { where: 'rolls.keep', gameId })
       )
     if (binding === null) return { kind: 'unbound' }
     const { channelId } = binding

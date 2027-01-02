@@ -55,15 +55,19 @@ import { isOwn } from '../../replica/replica'
 import type { UnitsState } from '../../replica/units'
 import { stated } from '../dash/itemFact.model'
 
-/** The sheet's own unit, with who it is linked to: a Mech's crawler is the one it is docked in. */
+/**
+ * The sheet's own unit, with who it is linked to: a Mech's crawler is the one it is docked in.
+ * `byGm`: another player's, who is out, their Mediator rolling for them.
+ */
 export type RollUnit =
-  | { kind: 'pilot'; pilot: Pilot; crawler: Crawler | null }
+  | { kind: 'pilot'; pilot: Pilot; crawler: Crawler | null; byGm?: boolean }
   | {
       kind: 'mech'
       mech: Mech
       pilot: Pilot | null
       pilotIsTheirs: boolean
       crawler: Crawler | null
+      byGm?: boolean
     }
   | { kind: 'crawler'; crawler: Crawler }
 
@@ -75,15 +79,17 @@ export function rollUnitOf(
     | { kind: 'crawler'; entity: Crawler },
   linked: { pilot: Pilot | null; crawler: Crawler | null },
   /** Whether this session holds a unit: a Push may hurt the pilot, where they are the viewer's own. */
-  holds: (type: 'pilot', id: string) => boolean
+  holds: (type: 'pilot', id: string) => boolean,
+  byGm = false
 ): RollUnit {
   if (shown.kind === 'crawler') return { kind: 'crawler', crawler: shown.entity }
-  if (shown.kind === 'pilot') return { kind: 'pilot', pilot: shown.entity, crawler: linked.crawler }
+  if (shown.kind === 'pilot')
+    return { kind: 'pilot', pilot: shown.entity, crawler: linked.crawler, byGm }
   const { pilot, crawler } = linked
   // This tab holds a crewmate's pilot too, which only they write.
   const pilotIsTheirs =
     pilot !== null && holds('pilot', pilot.id) && isOwn('pilot', pilot.id, myPerson())
-  return { kind: 'mech', mech: shown.entity, pilot, pilotIsTheirs, crawler }
+  return { kind: 'mech', mech: shown.entity, pilot, pilotIsTheirs, crawler, byGm }
 }
 
 /** The crawler a Mech's pilot crews, which sets their maxima: not always the one the Mech is docked in. */

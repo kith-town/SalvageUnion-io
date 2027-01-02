@@ -16,6 +16,7 @@ import { expect, test } from './fixtures'
  *     Party lists it.
  *  4. His name there opens his sheet, which names the Game.
  *  5. The Mediator edits his sheet, and his Change Log marks it Mediator edit.
+ *  6. They mark him out today and roll for him, which the Campaign's Rolls say.
  *
  * Two accounts, so it SKIPS without the test sign-in seam (`fixtures.ts`); it
  * runs for real in ci.yml's `build-web`, on every PR, and in the nightly `e2e`
@@ -90,6 +91,21 @@ test(
         `${new URL(player.page.url()).pathname.replace(/^\/build/, '')}?tab=log`
       )
       await expect(player.page.getByText('Mediator edit').first()).toBeVisible({ timeout: 20_000 })
+
+      // --- 6. Rolls are his, until he is marked out: then the Campaign's Rolls say who made it ---
+      const roll = page.getByRole('button', { name: 'Roll', exact: true })
+      await banner.getByRole('button', { name: 'Mediator edit' }).click()
+      const out = banner.getByRole('button', { name: 'Out today' })
+      await expect(out).toHaveAttribute('aria-pressed', 'false')
+      await expect(roll).toHaveCount(0)
+      await out.click()
+      await roll.click()
+      await page.getByRole('button', { name: 'Core Mechanic' }).first().click()
+      await expect(page.getByText(/on the Core Mechanic/).first()).toBeVisible({ timeout: 20_000 })
+      await openApp(player.page, `/campaigns/${gameId}`)
+      const rolls = player.page.getByRole('region', { name: 'Rolls' })
+      await expect(rolls).toContainText(PILOT, { timeout: 20_000 })
+      await expect(rolls).toContainText('Mediator')
     } finally {
       await player.context.close()
     }

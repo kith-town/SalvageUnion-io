@@ -125,6 +125,8 @@ type SheetProps = {
    * player's, and nothing waits offline.
    */
   gmEdit?: boolean
+  /** With `gmEdit`: its player is out, so the Mediator rolls for them too. */
+  gmRolls?: boolean
   /**
    * The viewer may not write the Game's crawler: a player, whose crawler the
    * Mediator keeps (ADR-038 §5). Only the server knows the viewer's role, so
@@ -188,6 +190,7 @@ export function Sheet({
   store = useUnits,
   readOnly: readOnlyProp = false,
   gmEdit = false,
+  gmRolls = false,
   crawlerReadOnly = false,
   back = { href: '/', label: buildSheetCopy('trainingBay') },
   pilotAbilities,
@@ -547,7 +550,8 @@ export function Sheet({
         onOpenChange={setChangeLogOpen}
       >
         <SheetRoll
-          unit={readOnlyProp || gmEdit ? null : rollUnitOf(resolved, composition, holds)}
+          unit={readOnlyProp ? null : rollUnitOf(resolved, composition, holds, gmEdit)}
+          allowed={!gmEdit || gmRolls}
           canWrite={!writesBlocked}
           store={storeState}
           undo={status === 'live' && !writesBlocked ? undo : null}

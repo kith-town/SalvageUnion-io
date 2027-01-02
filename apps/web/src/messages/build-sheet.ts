@@ -520,6 +520,12 @@ export const buildSheetCopy = messages({
   whyCrewmateSheet: 'This is a crewmate’s sheet. You can’t change it.',
   mediatorEdit: 'Mediator edit',
   whyMediatorMayEdit: 'This is a crewmate’s sheet.',
+  whyMediatorMayRoll:
+    'This is a crewmate’s sheet. They’re out. Press “Mediator edit” to roll for them.',
+  rollingAsMediator:
+    'They’re out, so you can roll for them. What you change is on this sheet’s Change Log as a Mediator edit.',
+  outToday: 'Out today',
+  couldNotMarkOut: 'Could not change who’s out.',
   editingAsMediator: 'What you change is on this sheet’s Change Log as a Mediator edit.',
   whyCrewCrawler: 'This is your crew’s crawler. Only the Mediator can change it.',
   whyCrewmateNpc: 'This is a crewmate’s NPC. You can’t change it.',
