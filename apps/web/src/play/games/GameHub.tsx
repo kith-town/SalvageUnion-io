@@ -158,6 +158,7 @@ function GameSections({
             kithDay={kithDay}
             after={side?.table?.after ?? null}
             asksHearing={asksHearing}
+            follows={side?.follows}
           />
         )}
         {tab === 'party' && (

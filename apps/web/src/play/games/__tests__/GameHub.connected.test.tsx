@@ -92,6 +92,8 @@ const serverMocks = await installServerMocks({
 
 const { GameHub } = await import('../GameHub')
 const { SyncContext } = await import('../../../replica/syncContext')
+const { gameScope, serve } = await import('../../../replica/replica')
+const { setSyncStatus, syncStatus } = await import('../../../replica/sync')
 const { useUnits } = await import('../../../replica/units')
 const { hydrateStores } = await import('../../../components/__tests__/hydrateStores')
 const { CHAPTER_BAND_COLOR, ToasterMount } = await import('../../../components/index')
@@ -1035,6 +1037,41 @@ describe('Overview, for a player with no Pilot here', () => {
     expect(
       within(box() as HTMLElement).getByRole('button', { name: 'Add from Builder' })
     ).toBeTruthy()
+  })
+
+  const DEADLY = Array(6).fill({ severity: 'major', note: '' })
+
+  test('in a Campaign that follows another, the living Pilots they still have there come first', async () => {
+    const pilots = [
+      pilotFixture({ id: 'kept', name: 'Wrench', gameId: 'old' }),
+      pilotFixture({ id: 'fell', name: 'Gauge', gameId: 'old', injuries: DEADLY })
+    ]
+    const theirs = (row: (typeof pilots)[number]) => ({
+      table: 'pilot' as const,
+      row,
+      version: 1,
+      owner: 'u1'
+    })
+    serve(gameScope('old'), ['pilot'], pilots.map(theirs))
+    const was = syncStatus()
+    setSyncStatus('live')
+    try {
+      const side = { campaignId: 'k1', table: null, follows: 'old' }
+      await renderHub({ ...listing(free), 'kith.table': side })
+      const ways = () =>
+        within(box() as HTMLElement)
+          .getAllByRole('button')
+          .map(button => button.textContent)
+      await waitFor(() => expect(ways()).toEqual(['Bring Wrench', 'Add from Builder']))
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Bring Wrench' }))
+      })
+      await waitFor(() => expect(mutations.map(({ name }) => name)).toContain('entities.move'))
+      expect(JSON.stringify(mutations)).toContain('kept')
+    } finally {
+      serve(gameScope('old'), ['pilot'], [])
+      setSyncStatus(was)
+    }
   })
 
   test('gone once they have one, and never asked of the Mediator', async () => {

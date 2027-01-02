@@ -7,6 +7,9 @@ export const ROOMS_HEALTH_PATH = `${ROOMS_PATH}/health`
 /** `POST`: one Games call by its name (`../worker/gameCalls.ts`). */
 export const ROOMS_CALL_PATH = `${ROOMS_PATH}/call`
 
+/** `GET`: what waits on the signed-in player, for the header's count (`../worker/waiting.ts`). */
+export const WAITING_PATH = `${ROOMS_PATH}/waiting`
+
 /** A Game's socket, for its members: its units, records and who is here. */
 export function gameSocketPath(gameId: string): string {
   return `${ROOMS_PATH}/games/${encodeURIComponent(gameId)}/socket`

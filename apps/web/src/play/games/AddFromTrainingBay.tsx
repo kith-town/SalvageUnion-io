@@ -41,7 +41,8 @@ export function AddFromTrainingBay({
   gameName,
   crawler,
   confirm,
-  variant = 'default'
+  variant = 'default',
+  before = []
 }: {
   gameId: string
   gameName: string | null
@@ -51,6 +52,8 @@ export function AddFromTrainingBay({
   confirm: Confirm
   /** `primary` where it is the page's one next step. */
   variant?: 'default' | 'primary'
+  /** Their pilots from the Campaign this one follows, each with a button of its own (`useSurvivors`). */
+  before?: readonly BringChoice[]
 }) {
   const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<readonly string[]>([])
@@ -163,6 +166,19 @@ export function AddFromTrainingBay({
 
   return (
     <>
+      {before.map(choice => (
+        <Button
+          key={choice.id}
+          variant="primary"
+          size="compact"
+          disabled={!canWrite}
+          onClick={() => bring([choice])}
+        >
+          {choice.mech
+            ? playGamesCopy('bringNamedWithMech', { name: choice.name, mech: choice.mech.name })
+            : playGamesCopy('bringNamed', { name: choice.name })}
+        </Button>
+      ))}
       <Button
         variant={variant}
         size="compact"

@@ -15,6 +15,7 @@ import { readAccountHint, readLastGame } from '../lib/accountHint'
 import { browserStorage, markLastGame, markSignedIn } from '../lib/accountState'
 import { appPath } from '../lib/appBase'
 import { watchCreateAccount } from '../lib/auth/signUpHref'
+import { storedSessionAccount } from '../lib/auth/storedSession'
 import { initBrowserObservability, installChunkRecovery } from '../lib/observability'
 import { keepSearchPlace } from '../lib/searchPlace'
 import { openSearchSheet } from '../lib/searchSheet'
@@ -22,6 +23,7 @@ import { correctShortcutHints, isSearchShortcut } from '../lib/searchShortcut'
 import { watchSharePage } from '../lib/sharePage'
 import { registerSiteWorker } from '../lib/sw/siteWorker'
 import { installTrustedTypesPolicy } from '../lib/trustedTypes'
+import { countWaiting } from '../lib/waitingCount'
 import { focusMarkedContent } from './focusMarked'
 import { isInstalledApp } from './installedApp'
 import { watchInstall } from './installPrompt'
@@ -56,6 +58,10 @@ installTrustedTypesPolicy()
 // Sign in hides while somebody is signed in (`lib/accountBar.ts`); the
 // account islands read the same hint (`directives/signedIn.ts`).
 markSignedIn(document, readAccountHint(browserStorage()) !== null)
+void countWaiting(
+  document,
+  readAccountHint(browserStorage()) === null ? null : storedSessionAccount(browserStorage())
+)
 // The home's welcome-back strip names the Game last opened, where the device remembers one.
 markLastGame(document, readLastGame(browserStorage()), gameId =>
   appPath(`/campaigns/${encodeURIComponent(gameId)}`)

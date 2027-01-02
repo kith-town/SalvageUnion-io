@@ -62,7 +62,13 @@ async function overview(
   await act(async () => {
     render(
       <SyncContext.Provider value={LIVE}>
-        <GameOverview game={game} kithDay={undefined} after={after} asksHearing={false} />
+        <GameOverview
+          game={game}
+          kithDay={undefined}
+          after={after}
+          asksHearing={false}
+          follows={undefined}
+        />
       </SyncContext.Provider>
     )
   })

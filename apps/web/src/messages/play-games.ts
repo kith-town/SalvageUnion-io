@@ -71,6 +71,8 @@ export const playGamesCopy = messages({
   openParty: 'Open Party',
   nobodyHasJoined: 'Nobody has joined yet.',
   youreIn: 'You’re in. Bring a Pilot.',
+  bringNamed: 'Bring {name}',
+  bringNamedWithMech: 'Bring {name} and {mech}',
   choosePilot: 'Choose a Pilot',
   newPilot: '+ New Pilot',
   newMech: '+ New Mech',

@@ -38,9 +38,14 @@ export function bringChoices(args: {
   softLinks: readonly LinkEnds[]
   /** The viewer may bring a crawler: they run this Game and it has none. */
   crawler: boolean
+  /** Out of this other Game of theirs instead of the Builder. */
+  from?: string
 }): { pilots: BringChoice[]; mechs: BringChoice[]; crawlers: BringChoice[]; owned: number } {
   const onShelf = <T extends Held>(list: readonly T[]) =>
-    list.filter(e => containerOf(e).kind === 'shelf')
+    list.filter(e => {
+      const at = containerOf(e)
+      return at.kind === 'game' ? at.gameId === args.from : args.from === undefined
+    })
   const mechs = onShelf(args.mechs)
   const flown = new Map<string, Movable>()
   for (const link of args.softLinks) {
@@ -75,7 +80,8 @@ export function bringChoices(args: {
 
 /**
  * What a pick moves: each picked line's unit and a pilot's mech with it, the
- * crawler first (the one a Game may refuse), and the links to redraw once
+ * crawler first (the one a Game may refuse), a pilot last (one still to come
+ * is offered again, if a move fails on the way), and the links to redraw once
  * they are all in the Game: those whose two ends both move.
  *
  * `pair` (LG2-07): one pilot with no mech and one mech with no pilot, picked
@@ -98,7 +104,7 @@ export function bringPlan<L extends LinkEnds>(
     const { mech, ...unit } = choice
     return mech === null ? [unit] : [unit, mech]
   })
-  const rank = (m: Movable) => (m.kind === 'crawler' ? 0 : m.kind === 'pilot' ? 1 : 2)
+  const rank = (m: Movable) => (m.kind === 'crawler' ? 0 : m.kind === 'pilot' ? 2 : 1)
   const moves = [...units].sort((a, b) => rank(a) - rank(b))
   const moving = new Set(moves.map(m => m.id))
   return {

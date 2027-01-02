@@ -12,6 +12,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { tokens } from '../../components/index'
 import { useMyPerson } from '../../lib/auth/session'
+import { GM_EDITS_SEEN_KEY as SEEN } from '../../lib/gmEditsSeen'
 import { playSafetyCopy } from '../../messages/play-safety'
 import { gameScope } from '../../replica/replica'
 import { onRoomOpen, roomOf } from '../../replica/roomSocket'
@@ -21,8 +22,6 @@ import type { EntityLogRow } from '../../rooms/ops'
 import type { GmEdit } from './gmNews.model'
 import { allToasted, gmEditsOf, namesOfNews } from './gmNews.model'
 import { SheetBannerContext } from './readOnlyBanner.model'
-
-const SEEN = 'su:gm-edits-seen'
 
 /** Clear of the header over it and the sheet's band under it. */
 const LINE = { paddingBlock: tokens.space[8] } satisfies CSSProperties
@@ -81,7 +80,8 @@ export function GmNews({
       room.act('changeLog.forEntity', { entityId: unitId }).then(
         answer => {
           if (!current) return
-          const edits = gmEditsOf(answer as EntityLogRow[])
+          const rows = answer as EntityLogRow[]
+          const edits = gmEditsOf(rows)
           held.current = edits
           const unseen = unseenGmEdits(SEEN, unitId, edits)
           const toasted =
@@ -92,6 +92,10 @@ export function GmNews({
             Date.now() - Number(live) < JUST_NOW_MS
           asked.current = unitId
           if (toasted) sawGmEdits(SEEN, unitId, edits)
+          // Taken back since, or off the end of the log: nothing to say here, so the header counts none.
+          else if (namesOfNews(unseen).length === 0)
+            // The log's oldest row, and no newer one of the player's: a fast clock here would hide the next edit.
+            sawGmEdits(SEEN, unitId, [...edits, ...rows.slice(-1)])
           setNews(toasted ? [] : unseen)
         },
         () => current && again()
