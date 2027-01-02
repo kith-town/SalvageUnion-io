@@ -33,6 +33,7 @@ import { playersReady, readyWords } from './seatRows.model'
 import { useAlone } from './useAlone'
 import { useInviteUrl } from './useInviteUrl'
 import { useNextSession } from './useNextSession'
+import { useSurvivors } from './useSurvivors'
 
 type Game = NonNullable<GameCallResult<'games.get'>>
 
@@ -42,6 +43,12 @@ const ABOUT = {
   flexDirection: 'column',
   gap: tokens.space[12],
   maxWidth: '65ch'
+} satisfies CSSProperties
+
+const WAYS_IN = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: tokens.space[8]
 } satisfies CSSProperties
 
 /** What the Game is and when it next meets, for every member (MD2-07). */
@@ -70,15 +77,17 @@ function AboutGame({ game, kithDay }: { game: Game; kithDay: string | undefined 
 /**
  * "You're in. Bring a Pilot.", with the one button that gets them there
  * soonest: a free pilot of the Game's is chosen on Party, one of their own is
- * brought from the Builder, and with neither they make one.
+ * brought from the Builder, and with neither they make one. In a Campaign that
+ * follows another, the pilots they still have there come first.
  */
-function BringAPilot({ game }: { game: Game }) {
+function BringAPilot({ game, follows }: { game: Game; follows: string | undefined }) {
   const gameId = game._id
   const viewerId = useMyPerson()
   const members = useTableRead('games.members', { gameId })
   const listing = useGameListing(gameId)
   useHydrateEntities(['pilot', 'mech', 'softLink'])
   const own = useOwnUnits('pilot')
+  const before = useSurvivors(follows)
   const { confirm, dialog } = useConfirm()
   const me = members?.find(m => m.userId === viewerId)
   if (me === undefined || me.mediator || listing === undefined) return null
@@ -91,8 +100,16 @@ function BringAPilot({ game }: { game: Game }) {
     <>
       {!hasOne && (
         <TitledBox as="section" title={playGamesCopy('youreIn')} titleAs="h2" tone="pilot">
-          <div>
-            {free ? (
+          <div style={WAYS_IN}>
+            {before.length > 0 ? (
+              <AddFromTrainingBay
+                gameId={gameId}
+                gameName={game.name}
+                crawler={false}
+                confirm={confirm}
+                before={before}
+              />
+            ) : free ? (
               <Button href={gameTabPath(gameId, 'party')} variant="primary">
                 {playGamesCopy('choosePilot')}
               </Button>
@@ -170,7 +187,8 @@ export function GameOverview({
   game,
   kithDay,
   after,
-  asksHearing
+  asksHearing,
+  follows
 }: {
   game: Game
   kithDay: string | undefined
@@ -178,6 +196,8 @@ export function GameOverview({
   after: SessionAfter | null
   /** A player's, on Kith.town. */
   asksHearing: boolean
+  /** The concluded Campaign this one follows, if the viewer was in it. */
+  follows: string | undefined
 }) {
   const gameId = game._id
   const plans = useNextSession(game, kithDay)
@@ -185,7 +205,7 @@ export function GameOverview({
   const dated = game.sessionDays?.some(day => day >= today) === true
   return (
     <>
-      <BringAPilot game={game} />
+      <BringAPilot game={game} follows={follows} />
       <AboutGame game={game} kithDay={kithDay} />
       {/* A next session that stands above it already is not said twice. */}
       {after && <AfterSession session={dated ? { ...after, next: null } : after} />}

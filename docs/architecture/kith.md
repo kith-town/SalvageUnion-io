@@ -179,3 +179,12 @@ before the next. Kith.town writes the session down; Overview shows `table.after`
 17. **On their own.** The kit's `<st-next-step>` leads the Overview of a Campaign with nobody in it
 but its Mediator with the invite link (`useInviteUrl`), and a player's finished Pilot, while they are in no Campaign,
 with the ways into one (`PilotNextStep`).
+18. **What waits on them.** Every page's header counts what waits on whoever is signed in (the
+kit's `<st-waiting>`, served empty in `AppBar`, told who is here by `lib/waitingCount.ts`): their
+Inbox on Kith.town, and each pilot and mech a Mediator edited in the last 30 days that this
+browser hasn't shown them (`GmNews`, `su:gm-edits-seen`). `GET /__rooms/waiting`
+(`worker/waiting.ts`) asks Kith.town and the room of each Game they play in, and stores nothing.
+19. **Playing again.** A campaign begun on Kith.town with "Play again with this group" names the one it
+follows, to a player who was in both (`follows` on `kith.table`). With no pilot in the new Game yet,
+its Overview has a button for each living one they still have in the old (`useSurvivors`): the same
+move as from the Builder, their mech with them. Lines and veils never come along.

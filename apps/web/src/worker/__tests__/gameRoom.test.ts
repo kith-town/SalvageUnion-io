@@ -237,6 +237,24 @@ describe('the Campaign room Durable Object', () => {
     expect(await to.unit(PLAYER, 'p1')).not.toBeNull()
   })
 
+  test('says which sheets of a player’s their Mediator edited, never what they changed themselves', async () => {
+    const { game } = await seeded('g-edited')
+    const edit = (actor: string, id: string, patch: Record<string, unknown>, at = Date.now()) =>
+      game.act(actor, 'submit', {
+        ops: [{ id, unitId: 'p1', baseSeq: null, at, kind: 'manual', source: 'live-sheet', patch }]
+      } as never)
+    edit(PLAYER, 'e1', { motto: 'Mine' })
+    expect(game.gmEdited(PLAYER)).toEqual([])
+    edit(CREATOR, 'e2', { motto: 'Theirs' })
+    expect(game.gmEdited(PLAYER)).toEqual([
+      { id: 'p1', kind: 'pilot', name: 'p1', at: expect.any(Number) }
+    ])
+    expect(game.gmEdited(CREATOR)).toEqual([])
+    setSystemTime(Date.now() + 31 * 24 * 60 * 60_000)
+    expect(game.gmEdited(PLAYER)).toEqual([])
+    setSystemTime()
+  })
+
   test('ending a Campaign hands everything to a Builder and wipes the room', async () => {
     const { game } = await seeded('g-end')
     expect(await game.disband(PLAYER)).toEqual({

@@ -220,6 +220,49 @@
   min-width: 0;
 }
 
+/* What waits on whoever is signed in (the kit's `<st-waiting>`): after the areas, in the
+   bar's spare room, so nothing moves as the count arrives. On a phone, before the search. */
+.su-waiting {
+  display: none;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.su-waiting:defined:not([empty]) {
+  display: block;
+}
+
+.su-waiting:defined:not([empty]) ~ :is(.su-union-bar__end, .su-union-bar__mobile) {
+  margin-left: 0;
+}
+
+.su-waiting::part(control) {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--su-bar-fg);
+  font-family: inherit;
+  height: var(--su-union-bar-control);
+  min-height: var(--su-union-bar-control);
+  min-width: var(--space-32);
+  padding-inline: var(--space-2);
+}
+
+/* The count alone where the areas' words and the search need the row: a phone's, and the
+   desktop bar's narrowest. */
+.su-waiting::part(icon) {
+  display: none;
+}
+
+@media (width >= 40rem) and (not (width >= 64rem)), (width >= 80rem) {
+  .su-waiting::part(control) {
+    padding-inline: var(--space-8);
+  }
+
+  .su-waiting::part(icon) {
+    display: block;
+  }
+}
+
 .su-union-bar__mobile {
   align-items: center;
   display: flex;

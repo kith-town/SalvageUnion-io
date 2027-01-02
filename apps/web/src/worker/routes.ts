@@ -37,7 +37,8 @@ import {
   gameOfSocketPath,
   gameOfWikiPath,
   ROOMS_CALL_PATH,
-  ROOMS_HEALTH_PATH
+  ROOMS_HEALTH_PATH,
+  WAITING_PATH
 } from '../rooms/routes'
 import { accountExportOf, isAccountPath, serveAccount } from './accountRoutes'
 import { serveApp } from './app'
@@ -58,6 +59,7 @@ import { deleteRoomAccount } from './shared/accountDeletion'
 import type { SharedDb } from './shared/db'
 import { named } from './shared/people'
 import { isSharedPath, serveShared } from './sharedRoutes'
+import { serveWaiting } from './waiting'
 
 /** `waitUntil`: the request's, for work that outlives the answer. */
 type Serve = (
@@ -158,6 +160,7 @@ async function roomsRoute(
   const wikiOf = gameOfWikiPath(pathname)
   if (wikiOf !== null) return serveGameWiki(request, wikiOf, env)
   if (pathname === accountSocketPath()) return serveAccountSocket(request, env)
+  if (pathname === WAITING_PATH) return serveWaiting(request, env)
   if (pathname === ROOMS_CALL_PATH) return serveGameCall(request, env, undefined, waitUntil)
   if (isAccountPath(pathname)) return serveAccount(request, env)
   return serveMiss(request, env)

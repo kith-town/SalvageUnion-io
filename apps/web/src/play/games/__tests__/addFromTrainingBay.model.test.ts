@@ -38,6 +38,19 @@ describe('bringChoices', () => {
     expect(offer.owned).toBe(3)
   })
 
+  test('out of the Campaign before, only what is still in it', () => {
+    const offer = bringChoices({
+      pilots: [unit('razor', 'old'), unit('mara'), unit('gauge', 'g2')],
+      mechs: [unit('thresher', 'old'), unit('spare')],
+      crawlers: [],
+      softLinks: links,
+      crawler: false,
+      from: 'old'
+    })
+    expect(offer.pilots.map(p => [p.id, p.mech?.id ?? null])).toEqual([['razor', 'thresher']])
+    expect(offer.mechs).toEqual([])
+  })
+
   test('a pilot is named as everywhere: by the label handed in', () => {
     const [razor] = bringChoices({
       pilots: [{ ...unit('razor'), label: 'RAZOR · Ines' }],
@@ -68,7 +81,7 @@ describe('bringPlan', () => {
       ],
       links
     )
-    expect(plan.moves.map(m => m.id)).toEqual(['razor', 'spare', 'thresher'])
+    expect(plan.moves.map(m => m.id)).toEqual(['spare', 'thresher', 'razor'])
     // The crawler stays behind, so that link is the move's to clear.
     expect(plan.keep.map(l => l.type)).toEqual(['mech-to-pilot'])
   })

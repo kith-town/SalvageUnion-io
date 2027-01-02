@@ -7,7 +7,10 @@ import {
   writeAccountHint,
   writeLastGame
 } from '../../lib/accountHint'
+import { useMyPerson } from '../../lib/auth/session'
+import { storedSessionAccount } from '../../lib/auth/storedSession'
 import { localStore } from '../../lib/safeLocalStorage'
+import { countWaiting } from '../../lib/waitingCount'
 import { useGamesQuery } from '../../replica/roomCalls'
 import { useSync } from '../../replica/syncContext'
 
@@ -32,6 +35,15 @@ export function AccountHintSync() {
   useEffect(() => {
     if (me) writeAccountHint({ name: me.displayName, avatarUrl: me.avatarUrl }, localStore())
   }, [me])
+
+  // The bar's count is the page's own, outside the app's root.
+  const person = useMyPerson()
+  useEffect(() => {
+    if (status === 'signedOut') void countWaiting(document, null)
+    else if (status === 'live' && person) {
+      void countWaiting(document, storedSessionAccount(localStore()))
+    }
+  }, [status, person])
 
   // The home's welcome-back strip names a Game on a device that has opened
   // none yet, and follows a rename (r3 I4). The listing is the one the pinned

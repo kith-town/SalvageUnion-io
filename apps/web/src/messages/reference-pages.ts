@@ -403,6 +403,8 @@ export const pagesCopy = messages({
     'After you play together in that Campaign: when it was, and who was there. It asks your Mediator for the recap and the next date.',
   sitePrivacyKithStop:
     'When you show the Stop Sign: that it was you. Only the Mediator can see that. The Discord post has no name. Kith.town also emails the Mediator, if they have an address there. If nothing reaches them, it emails anyone else who runs the circle, without your name.',
+  sitePrivacyKithWaiting:
+    'If you’re signed in, it tells us what is waiting in your Inbox there, for the count at the top of each page. We don’t keep it.',
   sitePrivacyKithAfter:
     'Kith.town’s change history keeps what it showed, and so may a campaign that ended there or was deleted here. Deleting your account here removes those too. For anything else Kith.town has, use its own Delete my data.',
   sitePrivacyCloudflare:

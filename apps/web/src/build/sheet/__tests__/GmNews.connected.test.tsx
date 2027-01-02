@@ -78,6 +78,14 @@ describe('a sheet its Mediator edited', () => {
     expect(line()).toBeNull()
   })
 
+  test('with nothing of theirs left in the log to say, the header counts none', async () => {
+    const ts = Date.now()
+    rows = [edit('o9', 'currentHP', ts, 'live-sheet')]
+    await open()
+    await waitFor(() => expect(localStorage.getItem('su:gm-edits-seen')).toContain(String(ts)))
+    expect(line()).toBeNull()
+  })
+
   test.each([
     ['says nothing of a vital changed while they look on: its toast did', [], null],
     [

@@ -1,6 +1,7 @@
 import { PRODUCT } from 'game-domain/product'
 import { ArrowUpRight } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
+import { createElement } from 'react'
 import { iconSize, layer, space } from '../../design/tokens'
 import { cn } from '../../lib/cn'
 import { DOC_PAGES } from '../../lib/docPages'
@@ -268,6 +269,12 @@ export function AppBar({
           </nav>
 
           {hasCrumbs && <BreadcrumbTrail breadcrumbs={breadcrumbs} placement="bar" />}
+
+          {/* What waits on whoever is signed in; nothing until `lib/waitingCount.ts` says who. */}
+          {createElement('st-waiting', {
+            className: 'su-waiting',
+            runner: compositionsCopy('mediator')
+          })}
 
           {/* Desktop: the right-hand cluster, pushed to the end. */}
           <div className="su-union-bar__end">

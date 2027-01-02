@@ -189,7 +189,7 @@ function page(): PageResult {
                   <li>{pagesCopy('sitePrivacyKithPlayed')}</li>
                   <li>{pagesCopy('sitePrivacyKithStop')}</li>
                 </ul>
-                {pagesCopy('sitePrivacyKithAfter')}
+                {pagesCopy('sitePrivacyKithWaiting')} {pagesCopy('sitePrivacyKithAfter')}
               </li>
               <li>
                 <strong>{pagesCopy('cloudflare')}</strong> {pagesCopy('sitePrivacyCloudflare')}

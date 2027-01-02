@@ -86,10 +86,15 @@ test(
       await expect(page.getByText('Scrap', { exact: true }).first()).toBeVisible()
       await banner.getByRole('button', { name: 'Done' }).click()
       await expect(banner.getByRole('button', { name: 'Mediator edit' })).toBeVisible()
-      await openApp(
-        player.page,
-        `${new URL(player.page.url()).pathname.replace(/^\/build/, '')}?tab=log`
-      )
+      // Any other page tells him so, in its header, which asks again after five minutes: as if they passed.
+      const sheet = new URL(player.page.url()).pathname
+      await player.page.evaluate(() => sessionStorage.removeItem('st-waiting'))
+      await player.page.goto('/about/')
+      await player.page.getByRole('button', { name: '1 waiting on you' }).click({ timeout: 20_000 })
+      await expect(
+        player.page.getByRole('link', { name: `Your Mediator edited ${PILOT}` })
+      ).toHaveAttribute('href', sheet)
+      await openApp(player.page, `${sheet.replace(/^\/build/, '')}?tab=log`)
       await expect(player.page.getByText('Mediator edit').first()).toBeVisible({ timeout: 20_000 })
 
       // --- 6. Rolls are his, until he is marked out: then the Campaign's Rolls say who made it ---

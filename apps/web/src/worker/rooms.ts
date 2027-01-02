@@ -31,6 +31,8 @@ import {
   refusedBatch
 } from '../rooms/game/feed'
 import { GameRoomLogic } from '../rooms/game/gameRoomLogic'
+import type { GmEdited } from '../rooms/game/gmEdited'
+import { gmEditedLately } from '../rooms/game/gmEdited'
 import {
   ACCOUNT_SOCKET_ACTS,
   actAnswer,
@@ -308,6 +310,11 @@ export class GameRoom extends Room {
   /** Who plays which pilot now, as Kith.town reads it to show it (`shared/kithGames.ts`). */
   pilotsShown(): ReturnType<typeof pilotsShown> {
     return pilotsShown(this.logic.store)
+  }
+
+  /** Which of `person`'s sheets here a Mediator edited lately (`waiting.ts`). */
+  gmEdited(person: string): GmEdited[] {
+    return gmEditedLately(this.logic.store, person, Date.now())
   }
 
   private get gameId(): string {
