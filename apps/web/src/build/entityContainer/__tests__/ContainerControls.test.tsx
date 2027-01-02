@@ -453,8 +453,8 @@ describe('MoveToGameDialog — "Move to a Campaign…" in a Builder item', () =>
 
     fireEvent.click(screen.getByRole('button', { name: 'The Long Haul' }))
 
-    await waitFor(() => expect(useUnits.getState().list('mech')[0]?.gameId).toBe('g2'))
-    expect(gameIdOf()).toBe('g2')
+    await waitFor(() => expect(gameIdOf()).toBe('g2'))
+    expect(useUnits.getState().list('mech')[0]?.gameId).toBe('g2')
     expect(screen.queryByRole('alertdialog')).toBeNull()
     // The pairing came through the move: redrawn once both ends are in the Game.
     await waitFor(() =>
@@ -463,8 +463,8 @@ describe('MoveToGameDialog — "Move to a Campaign…" in a Builder item', () =>
       ])
     )
     expect(serverWrites.filter(w => w.name === 'entities.move').map(w => w.args.appId)).toEqual([
-      'p1',
-      'm1'
+      'm1',
+      'p1'
     ])
   })
 
